@@ -1,10 +1,13 @@
 "use client";
 
-import { CHIP_CLS, chipStyle } from "@/components/ui/Chip";
+import { Chip } from "@/components/ui/Chip";
 import { useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon } from "@/components/ui/icons";
-import { FIELD_CLS, FIELD_STYLE, LABEL_CLS, LABEL_STYLE } from "@/components/ui/formField";
+import { Field } from "@/components/ui/Field";
+import { FormGroup } from "@/components/ui/FormGroup";
+import { FormShell } from "@/components/ui/FormShell";
+import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 
 export interface NewProductDraft {
   name: string;
@@ -66,56 +69,31 @@ export function ProductForm({
   const canSave = name.trim().length > 0 && (ingredients.length > 0 || draft.trim().length > 0) && !busy;
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-xl border p-4"
-      style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
-    >
-      <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-        New product
-      </p>
+    <FormShell title="New product" onSubmit={handleSubmit} onCancel={onCancel}>
+      <FormGroup>
+        <Field label="Name">
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={ROW_TEXT_CLS} style={ROW_STYLE} />
+        </Field>
+        <Field label={<>Brand <span style={{ color: "var(--text-muted)" }}>· optional</span></>}>
+          <input value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={120} placeholder="e.g. Maczfit" className={ROW_TEXT_CLS} style={ROW_STYLE} />
+        </Field>
+      </FormGroup>
 
-      <div className="flex flex-wrap gap-3">
-        <label className="flex min-w-40 flex-1 flex-col gap-1.5">
-          <span className={LABEL_CLS} style={LABEL_STYLE}>
-            Name
-          </span>
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={FIELD_CLS} style={FIELD_STYLE} />
-        </label>
-        <label className="flex min-w-40 flex-1 flex-col gap-1.5">
-          <span className={LABEL_CLS} style={LABEL_STYLE}>
-            Brand <span style={{ color: "var(--text-muted)" }}>· optional</span>
-          </span>
-          <input value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={120} placeholder="e.g. Maczfit" className={FIELD_CLS} style={FIELD_STYLE} />
-        </label>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <span className={LABEL_CLS} style={LABEL_STYLE}>
-          Ingredients
-        </span>
-        {ingredients.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {ingredients.map((ing) => (
-              <span
-                key={ing}
-                className={CHIP_CLS}
-                style={chipStyle(false)}
-              >
-                {ing}
-                <button
-                  type="button"
-                  onClick={() => setIngredients((prev) => prev.filter((i) => i !== ing))}
-                  aria-label={`Remove ${ing}`}
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  <CloseIcon size={11} />
-                </button>
-              </span>
-            ))}
+      <FormGroup title="Ingredients" footer="Anything you haven't tracked yet is added to your foods automatically.">
+        {ingredients.map((ing) => (
+          <div key={ing} className="flex min-h-11 items-center gap-3 px-3.5 text-sm" style={{ color: "var(--text-primary)" }}>
+            <span className="min-w-0 flex-1 truncate">{ing}</span>
+            <button
+              type="button"
+              onClick={() => setIngredients((prev) => prev.filter((i) => i !== ing))}
+              aria-label={`Remove ${ing}`}
+              style={{ color: "var(--text-muted)" }}
+            >
+              <CloseIcon size={13} />
+            </button>
           </div>
-        )}
-        <div className="flex gap-2">
+        ))}
+        <div className="flex min-h-11 items-center gap-2 px-3.5">
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -127,41 +105,35 @@ export function ProductForm({
             }}
             placeholder="Type an ingredient, e.g. Banana"
             maxLength={120}
-            className={`${FIELD_CLS} min-w-0 flex-1`}
-            style={FIELD_STYLE}
+            className={`${ROW_TEXT_CLS} flex-1`}
+            style={ROW_STYLE}
           />
-          <Button type="button" variant="tinted" accent={accent} onClick={() => addIngredient(draft)} disabled={!draft.trim()}>
+          <button
+            type="button"
+            onClick={() => addIngredient(draft)}
+            disabled={!draft.trim()}
+            className="text-sm font-medium disabled:opacity-40"
+            style={{ color: accent }}
+          >
             Add
-          </Button>
+          </button>
         </div>
         {suggestions.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 px-3.5 py-2.5">
             {suggestions.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => addIngredient(s)}
-                className="min-h-9 rounded-md border px-3 text-sm"
-                style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)", background: "var(--surface-1)" }}
-              >
+              <Chip key={s} onClick={() => addIngredient(s)}>
                 + {s}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
-        <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-          Anything you haven&apos;t tracked yet is added to your foods automatically.
-        </p>
-      </div>
+      </FormGroup>
 
       <div className="flex items-center gap-3">
         <Button type="submit" size="lg" accent={accent} disabled={!canSave}>
           {busy ? "Saving…" : "Add & log"}
         </Button>
-        <button type="button" onClick={onCancel} className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
-          Cancel
-        </button>
       </div>
-    </form>
+    </FormShell>
   );
 }
