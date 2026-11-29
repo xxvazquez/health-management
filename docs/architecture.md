@@ -230,6 +230,7 @@ A static site can't run anything in the background, so Supabase's `pg_cron` / `p
 - **API keys:** functions read the project's new keys from the injected `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` (`_shared/keys.ts`), falling back to the legacy `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY` only if those are missing. Shared code lives in `supabase/functions/_shared/`, which the deploy loop skips
 - **Database backups:** see below
 - **RLS tests:** CI applies `schema.sql` to a throwaway Postgres and runs `supabase/tests/rls.test.sql`; `sync.test.ts` covers the client's own `user_id` scoping, including an account switch
+- **Content Security Policy:** GitHub Pages can't set response headers, so the CSP (`src/app/layout.tsx`) ships as a `<meta>` tag instead — it can't cover `frame-ancestors`/`X-Frame-Options` (meta-ineffective per spec), and `script-src` needs `'unsafe-inline'` because the App Router's per-page RSC payload is an inline script that differs every build
 
 ### Database backups
 

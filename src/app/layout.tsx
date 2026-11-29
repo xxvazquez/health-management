@@ -25,6 +25,33 @@ import { MobileMenuProvider } from "@/components/MobileMenuProvider";
 // step with `applyThemePref` in src/lib/theme.ts.
 const THEME_INIT = `try{var v=localStorage.getItem("lauva-theme");var d=v==="dark"||(v!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";var lp=localStorage.getItem("lauva-palette-light");var dp=localStorage.getItem("lauva-palette-dark");var p=d?(dp==="d2"||dp==="d4"?dp:"d1"):(lp==="l1"||lp==="l4"||lp==="l5"?lp:"l3");if(p==="l3"||p==="d1"){delete document.documentElement.dataset.palette;}else{document.documentElement.dataset.palette=p;}var bg={l1:"#f6faf9",l3:"#f4f6f8",l4:"#f7f5fb",l5:"#ffffff",d1:"#12161b",d2:"#181613",d4:"#15161c"}[p];var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute("content",bg);}catch(e){}`;
 
+// Scoped to what the app actually loads/calls: same-origin assets, the
+// Supabase project (REST + Edge Functions), Google's OAuth/Drive APIs (My
+// Drive) and Google Identity Services' script (loaded at runtime, not
+// bundled). script-src needs 'unsafe-inline': the App Router injects each
+// page's RSC payload as an inline `self.__next_f.push(...)` script whose
+// content differs per page and per build, so a static export (no server to
+// mint a per-request nonce) can't pin it by hash or nonce. The other
+// directives still do real work even so — connect-src/img-src/form-action
+// keep an injected script from exfiltrating data or hijacking a form to
+// anywhere but these origins. Delivered via <meta> rather than a response
+// header because GitHub Pages serves static files with no way to set
+// custom HTTP headers — frame-ancestors/sandbox are meta-ineffective per
+// spec, so clickjacking defense isn't covered here.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://accounts.google.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self' https://*.supabase.co https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 // Inter is the fallback for non-Apple platforms (Apple devices render the
 // system face, SF Pro — see --font-app in globals.css). Not preloaded, so
 // Apple visitors never fetch it.
@@ -84,6 +111,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${bodyFont.variable} h-full antialiased`}>
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
+      </head>
       <body className="min-h-full flex flex-col lg:flex-row">
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <RegisterServiceWorker />
