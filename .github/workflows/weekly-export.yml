@@ -6,15 +6,17 @@ on:
   workflow_dispatch: {}
 
 # Every Sunday morning, emails the account owner a zipped JSON export of
-# their data (the same bundle as Settings → Your data). Nothing is kept on
-# GitHub: the repo is public, so the export never becomes an artifact.
+# their data (the same bundle as Settings → Your data), gpg-encrypted the
+# same way as the nightly backup. Nothing is kept on GitHub: the repo is
+# public, so the export never becomes an artifact.
 #
 # Secrets:
-#   SUPABASE_DB_URL  the Session pooler connection string, shared with backup.yml
-#   RESEND_API_KEY   shared with deploy-functions.yml
-#   EXPORT_EMAIL     your account's email address; the export goes there
-#   EXPORT_FROM      optional sender; without it Resend's test sender is used,
-#                    which only delivers to the Resend account's own address
+#   SUPABASE_DB_URL    the Session pooler connection string, shared with backup.yml
+#   RESEND_API_KEY     shared with deploy-functions.yml
+#   BACKUP_PASSPHRASE  shared with backup.yml — encrypts the attached zip
+#   EXPORT_EMAIL       your account's email address; the export goes there
+#   EXPORT_FROM        optional sender; without it Resend's test sender is used,
+#                      which only delivers to the Resend account's own address
 
 permissions:
   contents: read
@@ -35,6 +37,7 @@ jobs:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           EXPORT_EMAIL: ${{ secrets.EXPORT_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           EXPORT_FROM: ${{ secrets.EXPORT_FROM }}
         run: |
           command -v psql >/dev/null || sudo apt-get install -y -q postgresql-client

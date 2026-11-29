@@ -63,9 +63,10 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 `weekly-export.yml` emails the same JSON every Sunday at 06:00 UTC (or on demand from the Actions tab):
 
-- `.github/scripts/weekly-export.mjs` reads the table list from `exportData.ts`, pulls your rows in one query over `SUPABASE_DB_URL`, zips the JSON and sends it through Resend
+- `.github/scripts/weekly-export.mjs` reads the table list from `exportData.ts`, pulls your rows in one query over `SUPABASE_DB_URL`, zips the JSON, encrypts the zip with `gpg` (AES-256, the same `BACKUP_PASSPHRASE` as the nightly backup) and sends it through Resend
 - Nothing lands on GitHub: no artifact, and the log shows only row counts
-- Secrets: `SUPABASE_DB_URL` and `RESEND_API_KEY` (already set), plus `EXPORT_EMAIL` (your account's address, where it's sent) and optionally `EXPORT_FROM`. Without `EXPORT_FROM`, Resend's test sender only delivers to the Resend account's own address
+- Secrets: `SUPABASE_DB_URL`, `RESEND_API_KEY` and `BACKUP_PASSPHRASE` (all already set), plus `EXPORT_EMAIL` (your account's address, where it's sent) and optionally `EXPORT_FROM`. Without `EXPORT_FROM`, Resend's test sender only delivers to the Resend account's own address
+- The email itself says how to open it: `gpg -d <file> > <file without .gpg>`, then unzip
 
 ### Restore
 
