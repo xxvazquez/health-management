@@ -5,10 +5,12 @@
 //
 // Usage: node weekly-export.mjs            builds and emails the export
 //        node weekly-export.mjs --dry-run  prints the SQL it would run
-// Env:   DB_URL          Postgres connection string (the backup's Session pooler URL)
-//        EXPORT_EMAIL    the account's email address; also where it's sent
-//        RESEND_API_KEY  Resend key, as used by the reminder emails
-//        EXPORT_FROM     optional sender, e.g. "Lauva <export@your-domain>"
+// Env:   DB_URL            Postgres connection string (the backup's Session pooler URL)
+//        EXPORT_EMAIL      the account's email address; also where it's sent
+//        RESEND_API_KEY    Resend key, as used by the reminder emails
+//        BACKUP_PASSPHRASE same passphrase as the nightly DB backup — the zip is
+//                          encrypted with it before it's attached
+//        EXPORT_FROM       optional sender, e.g. "Lauva <export@your-domain>"
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -56,8 +58,10 @@ async function main() {
     return;
   }
 
-  const { DB_URL, EXPORT_EMAIL, RESEND_API_KEY, EXPORT_FROM } = process.env;
-  if (!DB_URL || !EXPORT_EMAIL || !RESEND_API_KEY) throw new Error("DB_URL, EXPORT_EMAIL and RESEND_API_KEY must all be set.");
+  const { DB_URL, EXPORT_EMAIL, RESEND_API_KEY, BACKUP_PASSPHRASE, EXPORT_FROM } = process.env;
+  if (!DB_URL || !EXPORT_EMAIL || !RESEND_API_KEY || !BACKUP_PASSPHRASE) {
+    throw new Error("DB_URL, EXPORT_EMAIL, RESEND_API_KEY and BACKUP_PASSPHRASE must all be set.");
+  }
 
   const userId = psql(DB_URL, "select id from auth.users where lower(email) = lower(:'email');\n", { email: EXPORT_EMAIL });
   if (!/^[0-9a-f-]{36}$/.test(userId)) throw new Error("No account found for EXPORT_EMAIL.");
@@ -73,7 +77,17 @@ async function main() {
   const zipName = `lauva-export-${date}.zip`;
   writeFileSync(join(dir, jsonName), JSON.stringify(bundle, null, 2));
   execFileSync("zip", ["-q", "-9", zipName, jsonName], { cwd: dir });
-  const zip = readFileSync(join(dir, zipName));
+
+  // Same gpg symmetric encryption as backup.yml, same passphrase — the
+  // export is just as sensitive as the nightly backup and now travels the
+  // same way, encrypted before it's ever attached to the email.
+  const gpgName = `${zipName}.gpg`;
+  execFileSync(
+    "gpg",
+    ["--batch", "--yes", "--pinentry-mode", "loopback", "--symmetric", "--cipher-algo", "AES256", "--passphrase-fd", "0", "-o", gpgName, zipName],
+    { cwd: dir, input: `${BACKUP_PASSPHRASE}\n` },
+  );
+  const attachment = readFileSync(join(dir, gpgName));
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -82,12 +96,12 @@ async function main() {
       from: EXPORT_FROM || "Lauva <onboarding@resend.dev>",
       to: [EXPORT_EMAIL],
       subject: `Your Lauva data · ${date}`,
-      text: `Your weekly Lauva export is attached: ${totalRows} records as JSON, the same as Settings → Your data.`,
-      attachments: [{ filename: zipName, content: zip.toString("base64") }],
+      text: `Your weekly Lauva export is attached, encrypted with the same passphrase as the nightly backup — decrypt with "gpg -d ${gpgName} > ${zipName}", then unzip. ${totalRows} records as JSON, the same as Settings → Your data.`,
+      attachments: [{ filename: gpgName, content: attachment.toString("base64") }],
     }),
   });
   if (!res.ok) throw new Error(`Sending the email failed: ${res.status} ${await res.text()}`);
-  console.log(`Sent ${totalRows} records across ${Object.keys(data).length} tables (${Math.round(zip.length / 1024)} KB zipped).`);
+  console.log(`Sent ${totalRows} records across ${Object.keys(data).length} tables (${Math.round(attachment.length / 1024)} KB encrypted).`);
 }
 
 main().catch((err) => {
