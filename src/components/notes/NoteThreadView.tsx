@@ -76,6 +76,15 @@ export function NoteThreadView({
   // the header and reply bar pin to what's on screen, not the page edges.
   const viewport = useVisualViewportInsets();
   const keyboardUp = useSoftKeyboardOpen();
+  // Switching the conversation to its fixed, keyboard-pinned layer takes it
+  // out of the page's normal flow, but WebKit can keep rendering it at the
+  // page's old (now out-of-range) scroll position until something scrolls —
+  // resetting the scroll here is what the next real touch would otherwise
+  // have to do, so the bar doesn't float detached from the keyboard for a
+  // moment first.
+  useLayoutEffect(() => {
+    if (keyboardUp) window.scrollTo(0, 0);
+  }, [keyboardUp]);
   // Like Messages: with the keyboard up the conversation becomes a fixed
   // layer over exactly the visible area — header on top, reply bar on the
   // keyboard, bubbles scrolling between — so typing never moves the page.
