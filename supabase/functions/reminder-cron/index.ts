@@ -327,15 +327,12 @@ function describeServiceKey(): Record<string, unknown> {
 }
 
 /** The pg_cron job sends the project's secret key on the `apikey` header
- * (read from Supabase Vault). The legacy anon JWT on Authorization is still
- * accepted while the job is being moved over; it stops working once
- * Supabase turns legacy keys off. */
+ * (read from Supabase Vault). That's the only accepted proof of origin —
+ * a legacy fallback that trusted the public anon key here used to let any
+ * caller trigger this job. */
 function isScheduledCall(req: Request): boolean {
   const secret = secretKey();
-  const apikey = req.headers.get("apikey");
-  if (secret && apikey === secret) return true;
-  const legacyAnon = Deno.env.get("SUPABASE_ANON_KEY");
-  return !!legacyAnon && req.headers.get("Authorization") === `Bearer ${legacyAnon}`;
+  return !!secret && req.headers.get("apikey") === secret;
 }
 
 Deno.serve(async (req) => {
