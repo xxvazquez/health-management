@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Smoke tests run signed out against the static export (`npm run build`
-// first), so every page renders the in-memory demo data and nothing
-// reaches Supabase.
+// first), so every page renders the in-memory demo data. CI builds it with a
+// placeholder Supabase URL, so the app behaves as in production while the
+// guard fixture blocks any request that tries to reach it.
 const PORT = 4391;
 
 export default defineConfig({
@@ -14,6 +15,7 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

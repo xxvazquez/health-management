@@ -13,7 +13,7 @@ const PAGES: { path: string; title: string; shows: string | RegExp }[] = [
   { path: "/manage/nutrition-evidence/", title: "Nutrition evidence", shows: "Leafy greens" },
   { path: "/help/", title: "Help", shows: "The day starts at 3 AM" },
   { path: "/my-drive/", title: "Google Drive", shows: "isn't set up for this deployment" },
-  { path: "/reset/", title: "Reset password", shows: "Cloud sync isn't set up" },
+  { path: "/reset/", title: "Reset password", shows: "This reset link is invalid or has expired" },
 ];
 
 for (const { path, title, shows } of PAGES) {
