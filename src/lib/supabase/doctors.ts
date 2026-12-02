@@ -152,7 +152,7 @@ export async function createDoctorSpecialty(name: string): Promise<DoctorSpecial
   return s;
 }
 
-export interface DoctorSpecialtyPatch {
+interface DoctorSpecialtyPatch {
   name?: string;
   icon?: string | null;
   color?: string | null;
@@ -322,7 +322,7 @@ export async function fetchDoctorAppointments(): Promise<DoctorAppointment[]> {
   return (data as AppointmentRow[]).map(toAppointment);
 }
 
-export interface NewAppointmentInput {
+interface NewAppointmentInput {
   doctorId: string;
   /** The doctor's current specialty — copied onto the appointment and frozen. */
   specialty: string;

@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/supabase/AuthContext";
  */
 
 /** Away from the app longer than this and Journal locks again. */
-export const RELOCK_AFTER_MS = 60_000;
+const RELOCK_AFTER_MS = 60_000;
 
 const STORAGE_PREFIX = "lauva:journal-lock:";
 /** Authenticator data flag: the user was verified (biometrics or passcode), not just present. */
@@ -36,7 +36,7 @@ if (typeof document !== "undefined") {
 }
 
 /** True when this device can verify its owner (Face ID, Touch ID, Windows Hello, fingerprint). */
-export async function platformLockAvailable(): Promise<boolean> {
+async function platformLockAvailable(): Promise<boolean> {
   if (typeof window === "undefined" || !window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable) return false;
   try {
     return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();

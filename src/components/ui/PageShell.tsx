@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
 
-export type ShellWidth = "narrow" | "standard" | "wide";
+type ShellWidth = "narrow" | "standard" | "wide";
 
 /**
  * Page-type-driven content width, plus an optional 300px right rail,

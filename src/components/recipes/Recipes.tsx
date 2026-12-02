@@ -31,7 +31,7 @@ function comboPhrase(items: string[]): string {
 
 /** Every food's id → name: logged ones from the events, plus the rest of
  * the catalogue from the local store. */
-export function useFoodNames(): Map<string, string> {
+function useFoodNames(): Map<string, string> {
   const { events } = useData();
   const [foods, setFoods] = useState<Map<string, string>>(new Map());
   useEffect(() => {

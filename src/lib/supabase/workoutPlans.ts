@@ -35,7 +35,7 @@ function parseSessions(value: unknown): WorkoutPlanSession[] {
   });
 }
 
-export function planFromRow(r: Record<string, unknown>): WorkoutPlan {
+function planFromRow(r: Record<string, unknown>): WorkoutPlan {
   return {
     id: r.id as string,
     name: (r.name as string) ?? "",

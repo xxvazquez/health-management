@@ -29,11 +29,11 @@ const TABLE_LABEL: Record<string, string> = {
   care_entry_files: "Linked Drive file",
 };
 
-export function friendlyTable(table: string): string {
+function friendlyTable(table: string): string {
   return TABLE_LABEL[table] ?? "Change";
 }
 
-export interface EntryDescription {
+interface EntryDescription {
   /** What the change is about — the item, note text or entry. */
   title: string;
   /** What kind of change it is, e.g. "Food log" or "Deleted food log". */

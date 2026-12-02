@@ -7,7 +7,7 @@ import { useSnapshotCache } from "@/lib/useSnapshotCache";
 import { queueRowSave } from "@/lib/queueRowSave";
 
 /** Room for plenty of colours without the swatch row turning into a wall. */
-export const PALETTE_LIMIT = 24;
+const PALETTE_LIMIT = 24;
 
 const PALETTE_TABLES = ["color_palette"] as const;
 

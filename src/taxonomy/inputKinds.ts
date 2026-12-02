@@ -29,7 +29,7 @@ export const DURATION_DEFAULT_MINUTES: Record<string, number> = {
 /** One tappable range for a "band" item. `value` is what gets stored on the
  * log, in minutes — the band's midpoint — so anything reading a duration
  * (sleep analytics, `formatMinutes`) keeps working with no schema change. */
-export interface BandOption {
+interface BandOption {
   label: string;
   value: number;
 }

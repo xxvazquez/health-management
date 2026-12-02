@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-export interface RankedBarDatum {
+interface RankedBarDatum {
   label: string;
   value: number;
   color?: string;

@@ -56,7 +56,7 @@ function loadGisScript(): Promise<void> {
 
 let tokenClient: GoogleTokenClient | null = null;
 
-export interface DriveToken {
+interface DriveToken {
   accessToken: string;
   expiresAt: number;
 }

@@ -128,7 +128,7 @@ export async function createReminderList(name: string, sortOrder: number, appear
   return list;
 }
 
-export interface ReminderListPatch {
+interface ReminderListPatch {
   name?: string;
   icon?: string | null;
   color?: string | null;
@@ -179,7 +179,7 @@ export async function fetchPersonalTasks(): Promise<TaskItem[]> {
   return (data as TaskRow[]).map((row) => toTask(row, subitemsByTask.get(row.id) ?? []));
 }
 
-export interface NewPersonalTaskInput {
+interface NewPersonalTaskInput {
   title: string;
   notes: string;
   dueAt: string | null;
@@ -303,7 +303,7 @@ export async function fetchPersonalItems(): Promise<PersonalItem[]> {
   return (data as ItemRow[]).map(toItem);
 }
 
-export interface NewPersonalItemInput {
+interface NewPersonalItemInput {
   name: string;
   expiresOn: string;
   remindDaysBefore: number;

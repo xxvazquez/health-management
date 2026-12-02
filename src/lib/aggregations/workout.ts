@@ -11,13 +11,13 @@ export function workoutTrainedDates(logs: RawWorkoutLog[]): Set<string> {
 
 /** Time-based exercises (a walk, a run): a shorter session isn't a
  * regression, and a day's entries add up rather than compete. */
-export function isTimedUnit(unit: WorkoutUnit): boolean {
+function isTimedUnit(unit: WorkoutUnit): boolean {
   return workoutValueLabel(unit) === "Duration";
 }
 
 /** One exercise on one day: the total time for a timed exercise, the
  * heaviest (or highest) entry for anything else. */
-export interface WorkoutSession {
+interface WorkoutSession {
   date: string;
   value: number;
 }
@@ -77,7 +77,7 @@ export function workoutExerciseSummaries(
   }).sort((a, b) => b.sessions.length - a.sessions.length || a.exercise.localeCompare(b.exercise));
 }
 
-export interface WorkoutWeek {
+interface WorkoutWeek {
   /** Monday of the week. */
   weekStart: string;
   /** Days trained that week, Monday to Sunday — the first week counts whole

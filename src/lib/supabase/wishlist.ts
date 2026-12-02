@@ -135,7 +135,7 @@ export async function createWishlistCategory(
   return c;
 }
 
-export interface WishlistCategoryPatch {
+interface WishlistCategoryPatch {
   name?: string;
   icon?: string | null;
   color?: string | null;
@@ -186,7 +186,7 @@ export async function createWishlistItem(input: NewWishlistItemInput): Promise<W
   return item;
 }
 
-export interface WishlistItemPatch {
+interface WishlistItemPatch {
   categoryId?: string;
   url?: string;
   title?: string;

@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
 
-export type NavDirection = "forward" | "back";
+type NavDirection = "forward" | "back";
 
 /** Phone-sized layouts get the iOS push/pop slide; desktop swaps in place. */
 const SLIDE_QUERY = "(max-width: 1023px) and (prefers-reduced-motion: no-preference)";

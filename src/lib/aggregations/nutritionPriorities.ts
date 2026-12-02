@@ -31,7 +31,7 @@ const CONSISTENCY_OCCASIONAL_CUTOFF = 0.7;
 const CONSISTENCY_CONSISTENT_CUTOFF = 1.15;
 
 type Consistency = "never" | "not-recent" | "rare" | "occasional" | "regular" | "consistent";
-export type GroupStatus = "not-enough-data" | "priority" | "increase" | "good" | "strong";
+type GroupStatus = "not-enough-data" | "priority" | "increase" | "good" | "strong";
 
 /** One vocabulary for "how well-represented is this in what you log",
  * shared with DIET_BALANCE_LABEL below so the per-group coverage table and
@@ -50,7 +50,7 @@ const STATUS_LABEL: Record<GroupStatus, string> = {
   strong: "Strongly represented",
 };
 
-export type DietBalanceStatus =
+type DietBalanceStatus =
   | "not-enough-data"
   | "underrepresented"
   | "could-use-more-variety"
@@ -132,7 +132,7 @@ interface PriorityCandidate {
   evidenceId: string | null;
 }
 
-export interface CoverageRow {
+interface CoverageRow {
   label: string;
   daysInRange: number;
   status: GroupStatus;
@@ -183,13 +183,13 @@ export interface PillarRow {
 
 /** A target Trends measures as a plain times-a-week count (Meat, Eggs…, or
  * a core group the user set as a limit): "at least" or "at most" `targetPerWeek`. */
-export interface ExtraTarget {
+interface ExtraTarget {
   group: TargetGroup;
   mode: "min" | "max";
   perWeek: number;
 }
 
-export interface ExtraTargetRow {
+interface ExtraTargetRow {
   group: TargetGroup;
   label: string;
   mode: "min" | "max";
@@ -242,7 +242,7 @@ interface TrendSummary {
   points: TrendPoint[];
 }
 
-export interface NutritionPriorities {
+interface NutritionPriorities {
   insufficientData: boolean;
   daysWithFoodTracked: number;
   topPriorities: PriorityCandidate[];

@@ -3,7 +3,7 @@ import { normalizeName } from "@/taxonomy/normalizeName";
 import { POLAND_SEASONAL_PRODUCE } from "@/lib/seasonalProduce";
 import { addDaysToDate } from "./common";
 
-export interface SeasonalPick {
+interface SeasonalPick {
   item: string;
   /** null = never logged at all, not just "not recently" */
   weeksSinceLastEaten: number | null;
@@ -56,7 +56,7 @@ export function hiddenPicksForMonth(month: number, hidden: Set<string>): string[
   return (POLAND_SEASONAL_PRODUCE[month] ?? []).filter((item) => hidden.has(normalizeName(item)));
 }
 
-export interface WeeklyCategoryStat {
+interface WeeklyCategoryStat {
   category: string;
   countThisWeek: number;
 }

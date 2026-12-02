@@ -87,7 +87,7 @@ export function sessionTargetKg(baseKg: number, session: Pick<WorkoutPlanSession
 }
 
 /** How a planned set stands against the log. */
-export type PlannedSetStatus = "done" | "short" | "missed" | "today" | "upcoming" | "skipped";
+type PlannedSetStatus = "done" | "short" | "missed" | "today" | "upcoming" | "skipped";
 
 export interface PlannedSet {
   planId: string;

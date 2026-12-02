@@ -5,7 +5,7 @@ function foodEvents(events: CanonicalEvent[]): CanonicalEvent[] {
   return events.filter((e) => e.itemType === "food" && e.completed);
 }
 
-export interface CategoryDistributionEntry {
+interface CategoryDistributionEntry {
   category: string;
   count: number;
   uniqueFoods: number;
@@ -35,7 +35,7 @@ export function foodCategoryDistribution(events: CanonicalEvent[]): CategoryDist
   return known.sort((a, b) => b.count - a.count);
 }
 
-export interface FoodRankEntry {
+interface FoodRankEntry {
   item: string;
   category: string;
   count: number;
@@ -53,7 +53,7 @@ export function rankedFoods(events: CanonicalEvent[]): FoodRankEntry[] {
 }
 
 
-export interface MealInstance {
+interface MealInstance {
   date: string;
   mealTag: string;
   items: string[];
@@ -156,7 +156,7 @@ function subsets(items: string[], maxSize: number): string[][] {
   return out;
 }
 
-export interface IngredientDiversity {
+interface IngredientDiversity {
   current: number;
   /** Unique-food count over the equivalent-length period immediately
    * preceding the selected range — null (never fabricated) when the
@@ -214,7 +214,7 @@ export function ingredientMealMatrix(instances: MealInstance[], topN = 12): Ingr
     .slice(0, topN);
 }
 
-export interface StapleEntry {
+interface StapleEntry {
   item: string;
   /** Distinct days logged within the selected range. */
   daysInRange: number;
@@ -224,7 +224,7 @@ export interface StapleEntry {
   percent: number;
 }
 
-export interface FallenOutEntry {
+interface FallenOutEntry {
   item: string;
   /** Distinct days logged in the equal-length period immediately before
    * the selected range. */
@@ -234,7 +234,7 @@ export interface FallenOutEntry {
   daysInRange: number;
 }
 
-export const STAPLE_MIN_PERCENT = 30;
+const STAPLE_MIN_PERCENT = 30;
 const FALLEN_OUT_MIN_DAYS_BEFORE = 3;
 const FALLEN_OUT_MAX_DAYS_IN_RANGE = 1;
 

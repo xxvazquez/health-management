@@ -141,7 +141,7 @@ export function ShowAllRow({ total, expanded, onToggle }: { total: number; expan
   );
 }
 
-export interface SplitStatItem {
+interface SplitStatItem {
   caption: string;
   value: string;
   unit?: string;

@@ -3,7 +3,7 @@
 
 type BpCategory = "low" | "normal" | "elevated" | "stage1" | "stage2" | "crisis";
 
-export interface BpCategoryInfo {
+interface BpCategoryInfo {
   id: BpCategory;
   label: string;
   /** CSS colour token for the dot / zone. */

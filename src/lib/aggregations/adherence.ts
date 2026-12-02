@@ -1,6 +1,6 @@
 import type { CanonicalEvent } from "@/lib/types";
 
-export type DayState = "done" | "missed";
+type DayState = "done" | "missed";
 
 /**
  * Per-day state for one item, for the adherence strip. Binary: a day is

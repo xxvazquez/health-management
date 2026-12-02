@@ -81,7 +81,7 @@ export function windowAxis(minMs: number, maxMs: number): { ticks: number[]; for
 }
 
 /** The row nearest to time `t`, or null for no rows. */
-export function nearestByTime<T extends { t: number }>(rows: readonly T[], t: number): T | null {
+function nearestByTime<T extends { t: number }>(rows: readonly T[], t: number): T | null {
   let best: T | null = null;
   for (const r of rows) if (!best || Math.abs(r.t - t) < Math.abs(best.t - t)) best = r;
   return best;

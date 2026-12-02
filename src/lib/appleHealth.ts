@@ -18,7 +18,7 @@ export function appleHealthLogId(userId: string, itemId: string, date: string): 
 }
 
 /** The row id of a day's imported weight or blood-pressure reading. */
-export function appleHealthVitalId(userId: string, kind: "weight" | "bp", date: string): Promise<string> {
+function appleHealthVitalId(userId: string, kind: "weight" | "bp", date: string): Promise<string> {
   return stableId(`apple-health:${userId}:${kind}:${date}`);
 }
 

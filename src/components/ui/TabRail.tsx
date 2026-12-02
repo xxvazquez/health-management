@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { useOverflowFade } from "@/lib/useOverflowFade";
 import { useRovingTabs } from "@/lib/useRovingTabs";
 
-export interface TabRailItem<T extends string = string> {
+interface TabRailItem<T extends string = string> {
   id: T;
   label: string;
   /** Optional leading icon — shown from `sm` up only, hidden on the narrow

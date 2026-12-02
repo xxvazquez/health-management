@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 /** A row's custom icon/colour, and how to change it — passed only by a
  * grouping that has `icon`/`color` columns to persist to. Shown as a tile on
  * the row and as the picker in its sheet. */
-export interface ManageRowAppearance {
+interface ManageRowAppearance {
   icon: string | null;
   color: string | null;
   /** Effective accent for this row right now (its own colour, or the

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { googleDriveConfigured } from "./config";
 import { requestDriveAccessToken, revokeDriveAccessToken } from "./gis";
 
-export type DriveConnectionStatus = "disconnected" | "connecting" | "connected" | "expired" | "error";
+type DriveConnectionStatus = "disconnected" | "connecting" | "connected" | "expired" | "error";
 
 /** Google's access token never touches storage — kept in a ref for the
  * lifetime of the tab only, matching "don't persist sensitive Google

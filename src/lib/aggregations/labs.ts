@@ -31,7 +31,7 @@ export const BAND_RIGHT_PCT = 70;
 /** How far outside the band a value can land before it stops at the end. */
 const OUTSIDE_PCT = 28;
 
-export interface RangeBar {
+interface RangeBar {
   /** 0–100 — the band's edges on the track. */
   bandLeftPct: number;
   bandRightPct: number;
@@ -115,7 +115,7 @@ export function clipMarkers(markers: LabMarker[], cutoff: string | null): LabMar
   return out;
 }
 
-export interface WindowSummary {
+interface WindowSummary {
   /** Readings in the window. */
   count: number;
   /** Mean of every reading in the window — the value Average mode reads. */

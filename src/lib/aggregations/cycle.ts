@@ -6,7 +6,7 @@ import { addDaysToDate, daysBetween } from "./common";
  * `RawPeriodLog` rows rather than stored as its own range object. A single
  * unlogged day inside a period is treated as forgotten and bridged; two or
  * more start a new run. */
-export interface PeriodRun {
+interface PeriodRun {
   startDate: string;
   endDate: string;
   /** Chronological, one per logged day in the run. */
@@ -61,7 +61,7 @@ export function cyclePhaseByDate(runs: PeriodRun[]): Map<string, CyclePhase> {
   return phases;
 }
 
-export interface PhaseCheckIns {
+interface PhaseCheckIns {
   phase: CyclePhase;
   /** Check-ins that fell in this phase. */
   days: number;
@@ -151,7 +151,7 @@ function median(values: number[]): number {
   return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 }
 
-export interface CurrentCycleStatus {
+interface CurrentCycleStatus {
   /** Days since the most recent period's start, day 1 = that start date.
    * Null when there's no recorded period on or before the target date. */
   cycleDay: number | null;
@@ -177,7 +177,7 @@ export function currentCycleStatus(runs: PeriodRun[], forDate: string): CurrentC
   };
 }
 
-export interface PredictedPeriod {
+interface PredictedPeriod {
   /** The single most likely start date — the median recent cycle length
    * applied forward from the last recorded period start. */
   expectedStart: string;
@@ -224,7 +224,7 @@ export function predictUpcomingPeriods(runs: PeriodRun[], count: number, today: 
   return predictions;
 }
 
-export interface CycleAnalysis {
+interface CycleAnalysis {
   /** The most recently completed cycle's length — distinct from the
    * average below, so a cycle that's currently running long (or short)
    * is visible on its own, not smoothed away. Null with fewer than 2
