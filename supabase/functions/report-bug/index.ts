@@ -47,6 +47,7 @@ Deno.serve(async (req) => {
   const page = text(body.page, 200, "unknown");
   const timestamp = text(body.timestamp, 40) || new Date().toISOString();
   const userAgent = text(body.userAgent, 300, "unknown");
+  const version = text(body.version, 100, "unknown");
 
   if (!BUG_TYPES.has(bugType) || !location) {
     return json({ error: "bugType and location are required" }, 400);
@@ -64,6 +65,7 @@ Deno.serve(async (req) => {
     `Type: ${bugType}`,
     `Location: ${location}`,
     `Page: ${page}`,
+    `Version: ${version}`,
     `Reported: ${timestamp}`,
     `User agent: ${userAgent}`,
     "",
