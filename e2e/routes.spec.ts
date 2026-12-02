@@ -1,0 +1,55 @@
+import { expect, open, test } from "./fixtures";
+
+// Each page with a line only the demo data renders, so a pass means the
+// data loaded and the page drew it, not just that the shell came up.
+const PAGES: { path: string; title: string; shows: string | RegExp }[] = [
+  { path: "/log/", title: "Log", shows: /Lunch\s*2 foods/ },
+  { path: "/agenda/", title: "Agenda", shows: "Book the CT scan" },
+  { path: "/analytics/", title: "Trends", shows: "Last 30 days" },
+  { path: "/medical/", title: "Health", shows: "Sharp pain, upper-left molar" },
+  { path: "/personal/", title: "Notes", shows: "Small things that went right" },
+  { path: "/notes/", title: "Messages", shows: "Can you swing by the pharmacy" },
+  { path: "/manage/", title: "Settings", shows: "Food targets" },
+  { path: "/manage/nutrition-evidence/", title: "Nutrition evidence", shows: "Leafy greens" },
+  { path: "/help/", title: "Help", shows: "The day starts at 3 AM" },
+  { path: "/my-drive/", title: "Google Drive", shows: "isn't set up for this deployment" },
+  { path: "/reset/", title: "Reset password", shows: "Cloud sync isn't set up" },
+];
+
+for (const { path, title, shows } of PAGES) {
+  test(`${path} renders its content`, async ({ page }) => {
+    await open(page, path, title);
+    await expect(page.locator("main").getByText(shows).first()).toBeVisible();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, "horizontal page scroll").toBeLessThanOrEqual(0);
+  });
+}
+
+const REDIRECTS: [from: string, to: string, title: string][] = [
+  ["/", "/log/", "Log"],
+  ["/doctors/", "/medical/", "Health"],
+  ["/home/", "/personal/", "Notes"],
+  ["/overview/", "/agenda/", "Agenda"],
+];
+
+for (const [from, to, title] of REDIRECTS) {
+  test(`${from} redirects to ${to}`, async ({ page }) => {
+    await open(page, from, title);
+    expect(new URL(page.url()).pathname).toBe(to);
+  });
+}
+
+test.describe("unknown route", () => {
+  // The missing page itself answers 404, which Chrome also logs.
+  test.use({ expectedProblems: /^(HTTP 404: .*\/no-such-page\/|console: Failed to load resource: .* 404)/ });
+
+  test("shows the 404 page with a way back", async ({ page }) => {
+    const response = await page.goto("/no-such-page/");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Nothing tracked here" })).toBeVisible();
+
+    await page.locator("main").getByRole("link", { name: /Log/ }).first().click();
+    await expect(page).toHaveURL(/\/log\/$/);
+  });
+});
