@@ -7,7 +7,6 @@ import { ChevronIcon } from "@/components/ui/icons";
 import type { RawItem, RawWorkoutLog } from "@/lib/types";
 import {
   WEEKDAY_SHORT,
-  addDays,
   describeSession,
   mondayOf,
   nextPlannedDate,
@@ -18,6 +17,7 @@ import {
   type PlannedSet,
   type WorkoutPlan,
 } from "@/lib/workoutPlans";
+import { addDaysToDate } from "@/lib/aggregations/common";
 import { ExerciseRow } from "./WorkoutTab";
 import { settingsHref } from "@/components/manage/ManageSection";
 
@@ -91,7 +91,7 @@ function WeekStrip({
   return (
     <div className="grid grid-cols-7">
       {WEEKDAY_SHORT.map((label, i) => {
-        const day = addDays(monday, i);
+        const day = addDaysToDate(monday, i);
         const daySets = sets.filter((s) => s.date === day);
         const done = daySets.filter((s) => s.status === "done").length;
         const bad = daySets.some((s) => s.status === "missed" || s.status === "short");

@@ -12,6 +12,8 @@
  * `workout_logs` rows, so charts and exports need no special case.
  */
 
+import { addDaysToDate as addDays, daysBetween } from "@/lib/aggregations/common";
+
 export type PlanAdjustMode = "kg" | "percent";
 
 /** One exercise in a plan (a `workout_items` id), its week-1 base and how
@@ -52,33 +54,14 @@ export interface WorkoutPlan {
 
 export const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
-// ---- Date helpers (UTC arithmetic on YYYY-MM-DD, so DST never shifts a day)
-
-function toUtc(iso: string): number {
-  const [y, m, d] = iso.split("-").map(Number);
-  return Date.UTC(y, m - 1, d);
-}
-
-function fromUtc(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
-}
-
-export function addDays(iso: string, days: number): string {
-  return fromUtc(toUtc(iso) + days * 86_400_000);
-}
-
 /** ISO weekday, 1 = Monday … 7 = Sunday. */
 export function isoWeekday(iso: string): number {
-  const day = new Date(toUtc(iso)).getUTCDay();
+  const day = new Date(`${iso}T00:00:00Z`).getUTCDay();
   return day === 0 ? 7 : day;
 }
 
 export function mondayOf(iso: string): string {
   return addDays(iso, 1 - isoWeekday(iso));
-}
-
-function daysBetween(from: string, to: string): number {
-  return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
 }
 
 /** 0-based plan week `date` falls in; negative before the plan starts. */
