@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { useAuth } from "@/lib/supabase/AuthContext";
 
 function FeedbackIcon() {
   return (
@@ -15,8 +16,12 @@ function FeedbackIcon() {
  * AccountPanel — see Nav.tsx). Two instances of this button exist, desktop
  * rail and mobile drawer, same as AccountMenuButton. Covers both a bug
  * report and a feature idea, so it reads as neutral feedback rather than
- * an alarm — no red, no bug icon. */
+ * an alarm — no red, no bug icon. Shown only when signed in, since the
+ * report-bug function accepts signed-in callers only. */
 export function BugReportButton({ collapsed, onClick }: { collapsed?: boolean; onClick: () => void }) {
+  const { configured, session } = useAuth();
+  if (!configured || !session) return null;
+
   return (
     <button
       type="button"
