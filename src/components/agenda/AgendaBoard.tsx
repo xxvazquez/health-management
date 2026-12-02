@@ -173,7 +173,7 @@ function ExpiryForm({
   );
 }
 
-export interface AgendaBoardProps {
+interface AgendaBoardProps {
   entries: AgendaEntry[];
   /** Client-only date string for the heading; undefined before hydration. */
   subtitle?: string;

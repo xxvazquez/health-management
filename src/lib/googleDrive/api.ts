@@ -89,7 +89,7 @@ export function searchDrive(query: string, accessToken: string, pageToken?: stri
 
 const UPLOAD_ENDPOINT = "https://www.googleapis.com/upload/drive/v3/files";
 const UPLOAD_FIELDS = "id,name,mimeType,webViewLink,iconLink";
-export const LAUVA_FOLDER_NAME = "Lauva attachments";
+const LAUVA_FOLDER_NAME = "Lauva attachments";
 
 function driveError(status: number): DriveApiError {
   if (status === 401) return new DriveApiError("Your Google Drive session expired.", true);

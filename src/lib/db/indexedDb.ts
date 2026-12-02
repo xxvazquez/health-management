@@ -63,7 +63,7 @@ export type NewOutboxEntry = Pick<OutboxEntry, "userId" | "dedupeKey" | "table" 
 // renders. Not a mirror: it stores what comes out of the transformers, which
 // is why it needs no per-feature schema and absorbs every join for free.
 // See src/lib/snapshotCache.ts for the typed helpers and the guard.
-export interface SnapshotRow {
+interface SnapshotRow {
   /** `${userId}:${feature}` */
   key: string;
   userId: string;

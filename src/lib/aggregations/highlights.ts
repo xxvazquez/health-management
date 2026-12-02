@@ -10,7 +10,7 @@ import { bristolAssessedDates, bristolTypeDates } from "./digestion";
 
 /** Each highlight compares this many days, ending yesterday, with the same
  * stretch just before. */
-export const HIGHLIGHT_WINDOW_DAYS = 30;
+const HIGHLIGHT_WINDOW_DAYS = 30;
 
 /** How a highlight's two numbers read. */
 export type HighlightFormat = "count" | "minutes" | "score" | "percent";

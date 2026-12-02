@@ -5,7 +5,7 @@ import { FormGroup } from "@/components/ui/FormGroup";
 import { SearchField, keepFieldFocus } from "@/components/ui/SearchField";
 import { CheckIcon } from "@/components/ui/icons";
 
-export interface PickerOption {
+interface PickerOption {
   value: string;
   label: string;
   /** Caption of the group the option is listed under. */

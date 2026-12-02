@@ -127,7 +127,7 @@ export async function fetchHouseholdTasks(): Promise<TaskItem[]> {
   return (data as TaskRow[]).map((row) => toTask(row, subitemsByTask.get(row.id) ?? []));
 }
 
-export interface NewHouseholdTaskInput {
+interface NewHouseholdTaskInput {
   title: string;
   notes: string;
   dueAt: string | null;
@@ -259,7 +259,7 @@ export async function fetchHouseholdItems(): Promise<ExpirationItem[]> {
   return (data as ItemRow[]).map(toItem);
 }
 
-export interface NewHouseholdItemInput {
+interface NewHouseholdItemInput {
   name: string;
   expiresOn: string;
   remindDaysBefore: number;

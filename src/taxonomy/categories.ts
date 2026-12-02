@@ -42,7 +42,7 @@ const FOOD_CATEGORIES = [
 // Magnesium *is* a mineral) that doesn't contradict any grouping choice
 // the app's tags make, so it's kept for dashboard usefulness. "Creams"
 // matches the app's own tag name for the topical item.
-export const SUPPLEMENT_CATEGORIES = [
+const SUPPLEMENT_CATEGORIES = [
   "Vitamins",
   "Minerals",
   "Omega-3",
@@ -67,7 +67,7 @@ const OUTCOME_CATEGORIES = [
 // obvious at a glance, not an exhaustive taxonomy. Food: sugar, fasting,
 // meal timing. Body: workout, walk, physiotherapy. Daily: everything else
 // routine (read, shower, sleep).
-export const HABIT_CATEGORIES = ["Food", "Body", "Daily"] as const;
+const HABIT_CATEGORIES = ["Food", "Body", "Daily"] as const;
 
 // Seeded from the 7 fixed lifts this app tracked before exercises became
 // user-editable — all genuinely strength work, so they all start under one

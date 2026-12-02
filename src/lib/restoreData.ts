@@ -16,7 +16,7 @@ export interface RestorePlan {
   totalRows: number;
 }
 
-export interface RestoreResult {
+interface RestoreResult {
   added: number;
   existing: number;
   /** Rows the database refused, e.g. a name that now belongs to another item. */

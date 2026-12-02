@@ -3,7 +3,7 @@
 import { CartesianGrid, Cell, ReferenceArea, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { DAY, toMs, tooltipDate, windowAxis } from "./timeAxis";
 
-export interface BristolDot {
+interface BristolDot {
   date: string;
   value: number;
 }

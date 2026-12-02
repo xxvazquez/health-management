@@ -11,13 +11,13 @@ import { ANALYTICS_START_DATE } from "@/lib/config";
 import { buildDemoDataset } from "@/lib/demoData";
 import { useAuth } from "@/lib/supabase/AuthContext";
 
-export type DataStatus = "loading" | "empty" | "ready" | "error";
+type DataStatus = "loading" | "empty" | "ready" | "error";
 
 /** How many local mutations are waiting to reach Supabase (`pending`) or
  * have permanently failed and won't be retried (`deadLetter`) — sourced
  * from the outbox (see lib/supabase/outbox.ts). Not a general error/status
  * system, just enough to make sync failures visible instead of silent. */
-export interface SyncState {
+interface SyncState {
   pending: number;
   deadLetter: number;
 }

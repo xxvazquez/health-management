@@ -7,7 +7,7 @@ export type ItemSchedule = { kind: "weekly"; times: number } | { kind: "days"; d
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Monday-based weekday index for a YYYY-MM-DD date. */
-export function weekdayIndex(date: string): number {
+function weekdayIndex(date: string): number {
   return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
 
@@ -24,7 +24,7 @@ export function isScheduledDay(schedule: ItemSchedule | undefined, date: string)
   return schedule?.kind !== "days" || schedule.days.includes(weekdayIndex(date));
 }
 
-export interface ScheduledAdherence {
+interface ScheduledAdherence {
   /** Share of what the schedule expected that was done; null when nothing was expected yet. */
   pct: number | null;
   /** Days logged in the window, on any day. */

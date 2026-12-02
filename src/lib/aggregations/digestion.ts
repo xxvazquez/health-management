@@ -46,7 +46,7 @@ function bandForScore(score: number): BristolBand | null {
   return null;
 }
 
-export interface BristolBandEntry {
+interface BristolBandEntry {
   band: BristolBand;
   count: number;
   sharePct: number;
@@ -71,7 +71,7 @@ export function bristolBandDistribution(stoolLogs: RawStoolLog[]): BristolBandEn
     .map((band) => ({ band, count: counts.get(band) ?? 0, sharePct: pct(counts.get(band) ?? 0, total) }));
 }
 
-export interface BristolScorePoint {
+interface BristolScorePoint {
   id: string;
   date: string;
   value: number;
@@ -92,7 +92,7 @@ export function bristolScoreSeries(stoolLogs: RawStoolLog[]): BristolScorePoint[
     .map(({ id, date, score }, i) => ({ id: `${id}:${i}`, date, value: score }));
 }
 
-export interface StoolDistributionEntry {
+interface StoolDistributionEntry {
   label: string;
   count: number;
   sharePct: number;
@@ -145,7 +145,7 @@ function inRange(date: string, range: DateRange): boolean {
   return date >= range.start && date <= range.end;
 }
 
-export interface MovementSummary {
+interface MovementSummary {
   count: number;
   /** Bowel movements a day, over the range from the first one ever logged. */
   perDay: number | null;
@@ -179,7 +179,7 @@ export function digestiveSymptomDays(events: CanonicalEvent[], range: DateRange)
   return { now: symptomDays(events, range, tracked), before: symptomDays(events, previousRange(range), tracked) };
 }
 
-export type TimeOfDay = "Morning" | "Afternoon" | "Evening" | "Night";
+type TimeOfDay = "Morning" | "Afternoon" | "Evening" | "Night";
 
 export function timeOfDay(hour: number): TimeOfDay {
   if (hour >= 5 && hour < 12) return "Morning";
@@ -188,14 +188,14 @@ export function timeOfDay(hour: number): TimeOfDay {
   return "Night";
 }
 
-export interface SymptomPeriodBar {
+interface SymptomPeriodBar {
   date: string;
   /** Share of the bucket's tracked days with the symptom, 0–1; null when
    * symptoms weren't logged at all then. */
   value: number | null;
 }
 
-export interface DigestiveSymptomDetail {
+interface DigestiveSymptomDetail {
   now: SymptomDaysCount;
   before: SymptomDaysCount;
   /** One bar a day for ranges up to 92 days, one a week beyond that. */

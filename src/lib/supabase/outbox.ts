@@ -8,7 +8,7 @@ import {
   type OutboxEntry,
 } from "@/lib/db/indexedDb";
 
-export type SendResult =
+type SendResult =
   | { outcome: "success" }
   | { outcome: "retryable"; message: string; code?: string }
   | { outcome: "permanent"; message: string; code?: string };
@@ -120,7 +120,7 @@ const OUTBOX_OPS = new Set(["upsert", "update", "insert", "delete"]);
  * truncated write, a bad manual edit, an older build's leftovers) would
  * otherwise be sent as-is and fail in a confusing way — or throw — on every
  * pass. */
-export function isSendableOutboxEntry(entry: OutboxEntry): boolean {
+function isSendableOutboxEntry(entry: OutboxEntry): boolean {
   return (
     typeof entry.table === "string" &&
     entry.table !== "" &&
@@ -133,7 +133,7 @@ export function isSendableOutboxEntry(entry: OutboxEntry): boolean {
 
 /** Marker stored as `lastErrorCode` on an entry that never left this device
  * because its own saved copy is damaged. */
-export const DAMAGED_ENTRY_CODE = "LOCAL_DAMAGED";
+const DAMAGED_ENTRY_CODE = "LOCAL_DAMAGED";
 
 /** The row an entry writes: its table and id, or its dedupe key for a
  * match-delete. Two keys can share a row (an item and its reminder reset). */

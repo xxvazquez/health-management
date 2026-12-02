@@ -37,7 +37,7 @@ export interface Preferences {
   journalLock?: boolean;
 }
 
-export interface HiddenPatternLink {
+interface HiddenPatternLink {
   symptom: string;
   trigger: string;
 }

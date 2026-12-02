@@ -2,8 +2,8 @@ import { isRecurringTask, isTaskDone, type ExpirationItem, type TaskItem } from 
 import { addDaysToDate, daysBetween } from "@/lib/aggregations/common";
 import type { DoctorFollowUpTask } from "@/lib/supabase/doctors";
 
-export type AgendaKind = "reminder" | "expiry" | "followup" | "appointment";
-export type AgendaScope = "mine" | "shared" | "medical";
+type AgendaKind = "reminder" | "expiry" | "followup" | "appointment";
+type AgendaScope = "mine" | "shared" | "medical";
 
 /** Urgency bands, in display order. `later` = dated but > 7 days out;
  * `someday` = a reminder with no due date at all. */

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { InfoButton } from "@/components/ui/InfoButton";
 
-export type CardTier = "primary" | "supporting" | "raw";
+type CardTier = "primary" | "supporting" | "raw";
 
 // Two elevations. `primary` is the one module per page that should win —
 // same white surface as the rest, set apart by a more defined border;

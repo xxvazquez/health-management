@@ -19,7 +19,7 @@ import { supplementStats } from "./supplements";
 import { habitStats } from "./habits";
 import { workoutTrainedDates } from "./workout";
 
-export interface ItemMatcher {
+interface ItemMatcher {
   label: string;
   /** Matches either a specific canonical item name or a whole category. */
   test: (e: CanonicalEvent) => boolean;
@@ -73,7 +73,7 @@ function outcomeTracked(events: CanonicalEvent[], outcomeDates: Set<string>, sym
 const MIN_SIDE_PCT = 2;
 
 /** True when neither side of a comparison is near zero. */
-export function bothSidesObserved(assoc: AssociationResult): boolean {
+function bothSidesObserved(assoc: AssociationResult): boolean {
   return assoc.withPct > MIN_SIDE_PCT && assoc.withoutPct > MIN_SIDE_PCT;
 }
 
@@ -94,7 +94,7 @@ export interface AssociationResult {
   phaseAdjusted?: boolean;
 }
 
-export type SampleTier = "insufficient" | "exploratory" | "moderate" | "strong";
+type SampleTier = "insufficient" | "exploratory" | "moderate" | "strong";
 
 /**
  * Tiers by exposed-day sample size (the harder-to-satisfy side in practice),
@@ -123,7 +123,7 @@ function sampleTier(withTotal: number, withoutTotal: number): SampleTier {
  * pair) share this one statistical implementation instead of each
  * reimplementing sample-tiering/lag math on its own.
  */
-export interface AssociationOptions {
+interface AssociationOptions {
   /** Days the cause's own section was tracked; a cause date outside it is
    * neither "with" nor "without" and is skipped. */
   causeTrackedDates?: Set<string>;
@@ -210,7 +210,7 @@ function associationFromTable([a, b, c, d]: Table, lagDays: number, causeLabel: 
 
 /** Something Patterns looks for links to: a logged symptom, or low mood /
  * low energy from the daily check-in. */
-export interface OutcomeOption {
+interface OutcomeOption {
   label: string;
   /** Symptom category — decides which delays are plausible. */
   category: string;
@@ -312,7 +312,7 @@ export function linkByDelay(
   return link ? computeLaggedAssociations(link.cause, link.outcome) : [];
 }
 
-export interface IntensityComparison {
+interface IntensityComparison {
   /** Average 1–3 on the days the symptom happened, with and without the trigger. */
   withAvg: number;
   withDays: number;
@@ -350,7 +350,7 @@ export function linkIntensity(
   return { withAvg: avg(withLevels), withDays: withLevels.length, withoutAvg: avg(withoutLevels), withoutDays: withoutLevels.length };
 }
 
-export const MIN_INTERESTING_DIFF_PCT = 15;
+const MIN_INTERESTING_DIFF_PCT = 15;
 const TOP_CANDIDATE_FOODS = 12;
 
 /**
@@ -382,7 +382,7 @@ function habitCauseCandidates(events: CanonicalEvent[]): ItemMatcher[] {
  * "is exercise related to symptoms at all?" is answerable in the UI, not
  * just in this module.
  */
-export interface CauseOption {
+interface CauseOption {
   label: string;
   dates: Set<string>;
   /** Days the cause's section was tracked — only these count as "without". */
@@ -449,7 +449,7 @@ function foodAndSupplementCauses(events: CanonicalEvent[]): CauseOption[] {
 }
 
 /** The Patterns tab's trigger pool: foods, supplements and cycle phases. */
-export function patternCauses(events: CanonicalEvent[], periodLogs: RawPeriodLog[] = []): CauseOption[] {
+function patternCauses(events: CanonicalEvent[], periodLogs: RawPeriodLog[] = []): CauseOption[] {
   return [...foodAndSupplementCauses(events), ...cyclePhaseCauses(periodLogs)];
 }
 

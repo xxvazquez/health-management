@@ -12,7 +12,7 @@ export const DEFAULT_RANGE_DAYS = 30;
 /** What was picked, not the dates it covered then: a rolling window keeps
  * ending at the newest entry, and each dashboard resolves it against its
  * own data. Only a custom span is kept as fixed dates. */
-export type RangeChoice = { days: number } | { all: true } | { start: string; end: string };
+type RangeChoice = { days: number } | { all: true } | { start: string; end: string };
 
 /** The choice behind a picked range: one ending at the newest entry is a
  * rolling window (the whole span is "all"), anything else a fixed span. */

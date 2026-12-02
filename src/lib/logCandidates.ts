@@ -123,7 +123,7 @@ export function autoLogTime({
   return usual < nowValue ? usual : nowValue;
 }
 
-export type ChipTapAction = "create" | "increment" | "decrement" | "toggle";
+type ChipTapAction = "create" | "increment" | "decrement" | "toggle";
 
 /**
  * Decides which action a tap on a Log-page chip should trigger. Pure

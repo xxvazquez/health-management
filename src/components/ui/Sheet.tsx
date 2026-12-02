@@ -27,7 +27,7 @@ const DISMISS_VELOCITY = 0.6;
  * and the header turns into the iOS form bar — Cancel on the left, the title
  * centred, the submit action on the right — in place of the close button.
  */
-export interface SheetForm {
+interface SheetForm {
   onSubmit: (e: FormEvent) => void;
   /** "Add" for a new record, "Done" when editing one, "Send" for a message. */
   submitLabel: string;

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import clsx from "clsx";
 import { useRovingTabs } from "@/lib/useRovingTabs";
 
-export interface SegmentedTabItem<T extends string = string> {
+interface SegmentedTabItem<T extends string = string> {
   id: T;
   label: string;
   /** Active-label tint — a small Lauva touch on the otherwise-neutral iOS

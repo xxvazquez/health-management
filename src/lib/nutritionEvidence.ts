@@ -33,7 +33,7 @@ import type { NutritionGroupId } from "@/taxonomy/nutritionGroups";
  */
 type EvidenceTier = "Strong" | "Moderate";
 
-export interface GroupEvidence {
+interface GroupEvidence {
   tier: EvidenceTier;
   weight: number;
   targetPerWeek: number;

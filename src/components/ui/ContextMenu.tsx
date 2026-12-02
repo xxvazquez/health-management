@@ -14,7 +14,7 @@ const EDGE = 8;
  * a click; ignore clicks this soon so it neither closes nor picks. */
 const GHOST_CLICK_MS = 400;
 
-export interface ContextMenuBind {
+interface ContextMenuBind {
   onTouchStart: (e: TouchEvent) => void;
   onTouchMove: (e: TouchEvent) => void;
   onTouchEnd: () => void;

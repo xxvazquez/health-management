@@ -162,7 +162,7 @@ function ScrollTypeValue({
 
 /** Step sizes for a workout unit. A custom unit typed in Settings has no
  * tuned preset, so it gets the whole-number minutes/reps one. */
-export function workoutStepPreset(unit: WorkoutUnit) {
+function workoutStepPreset(unit: WorkoutUnit) {
   return UNIT_STEP_PRESETS[unit] ?? UNIT_STEP_PRESETS.minutes;
 }
 

@@ -62,7 +62,7 @@ function hostFromUrl(url: string): string | null {
 const NEW_CATEGORY = "__new__";
 const FOR_ANYONE = "";
 
-export interface WishlistPeople {
+interface WishlistPeople {
   myUserId: string;
   partnerId: string | null;
 }
@@ -481,7 +481,7 @@ function CategoryDetail({
 /** Everything the "Add from your phone" panel needs. Absent in demo mode
  * and when cloud sync isn't configured — a token authenticates one real
  * account, so there's nothing to show. */
-export interface WishlistShareToPhone {
+interface WishlistShareToPhone {
   endpoint: string;
   authHeader: string;
   getToken: () => Promise<WishlistShareToken | null>;

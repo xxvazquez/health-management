@@ -59,7 +59,7 @@ export async function fetchJournalEntries(): Promise<JournalEntry[]> {
   return (data as JournalRow[]).map(toEntry);
 }
 
-export interface NewJournalEntryInput {
+interface NewJournalEntryInput {
   date: string;
   title: string;
   body: string;
@@ -85,7 +85,7 @@ export async function createJournalEntry(input: NewJournalEntryInput): Promise<J
   return toEntry(row);
 }
 
-export interface JournalEntryPatch {
+interface JournalEntryPatch {
   date?: string;
   title?: string;
   body?: string;

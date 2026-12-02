@@ -1,6 +1,6 @@
 import { UpDownChevronIcon } from "@/components/ui/icons";
 
-export interface RowMenuOption {
+interface RowMenuOption {
   value: string;
   label: string;
   disabled?: boolean;

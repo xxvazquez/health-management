@@ -1,7 +1,7 @@
 import type { CanonicalEvent } from "@/lib/types";
 import { addDaysToDate, daysBetween, symptomTrackedDates, trackedDatesForType, type DateRange } from "./common";
 
-export interface SymptomSummary {
+interface SymptomSummary {
   item: string;
   /** Days it was logged in the period. */
   days: number;
@@ -64,7 +64,7 @@ export function symptomSummaries(events: CanonicalEvent[], range: DateRange): Sy
   return out.sort((a, b) => b.days - a.days || a.item.localeCompare(b.item));
 }
 
-export interface SupplementSummary {
+interface SupplementSummary {
   item: string;
   itemIdentity: string;
   category: string;

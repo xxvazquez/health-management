@@ -10,7 +10,7 @@ import type { TimelineEntry } from "@/lib/logCandidates";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
 
-export type TimelineRow =
+type TimelineRow =
   | { kind: "entry"; entry: TimelineEntry }
   | { kind: "meal"; mealTag: string; entries: TimelineEntry[] }
   | { kind: "coffee"; key: string; at: string; time: string; name: string };

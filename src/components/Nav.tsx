@@ -153,7 +153,7 @@ export const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-export interface NavItem {
+interface NavItem {
   href: string;
   label: string;
   /** Key into the shared `ICONS` map. */

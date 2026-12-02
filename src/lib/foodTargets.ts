@@ -7,7 +7,7 @@ export const TARGET_GROUPS = ["vegetables", "fruit", "legumes", "grains", "nuts_
 export type TargetGroup = (typeof TARGET_GROUPS)[number];
 
 /** The groups the nutrition analysis understands as "eat at least this". */
-export const CORE_TARGET_GROUPS = ["vegetables", "fruit", "legumes", "grains", "nuts_seeds", "fish"] as const satisfies readonly TargetGroup[];
+const CORE_TARGET_GROUPS = ["vegetables", "fruit", "legumes", "grains", "nuts_seeds", "fish"] as const satisfies readonly TargetGroup[];
 export type CoreTargetGroup = (typeof CORE_TARGET_GROUPS)[number];
 
 export const TARGET_LABEL: Record<TargetGroup, string> = {
@@ -108,7 +108,7 @@ export interface FoodTargetsPref {
 }
 
 /** Every group's target as the user has it, including those switched off. */
-export type AllFoodTargets = Record<TargetGroup, GroupTarget>;
+type AllFoodTargets = Record<TargetGroup, GroupTarget>;
 
 /** The "at least" weekly target of each core group, or null when that
  * group is off or set as a limit — what the nutrition analysis reads. */

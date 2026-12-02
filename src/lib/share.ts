@@ -4,7 +4,7 @@ export interface ShareContent {
   url?: string;
 }
 
-export type ShareResult = "shared" | "copied" | "cancelled" | "failed";
+type ShareResult = "shared" | "copied" | "cancelled" | "failed";
 
 /** Opens the system share sheet where there is one (iPhone, Android,
  * desktop Chrome on macOS/Windows); elsewhere copies the text and link. */
