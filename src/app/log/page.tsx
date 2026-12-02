@@ -3,6 +3,24 @@
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { CheckInCard } from "@/components/log/CheckInCard";
+import { TapRow } from "@/components/log/TapRow";
+import { DayTimeline } from "@/components/log/DayTimeline";
+import { LogSectionList } from "@/components/log/LogSectionList";
+import { TimelineNote, TimelineWorkoutValue } from "@/components/log/TimelineFields";
+import {
+  COFFEE_ACCENT,
+  CYCLE_ACCENT,
+  MEAL_OPTIONS,
+  SECTION_LINKS,
+  STOOL_ACCENT,
+  SUMMARY_ACCENT,
+  TABS,
+  WORKOUT_ACCENT,
+  defaultMealForTime,
+  formatDateLabel,
+  tabFromUrl,
+  type LogTab,
+} from "@/components/log/logSections";
 import { CHIP_CLS, CHIP_SM_CLS, CONTROL_CLS, CONTROL_STYLE, chipStyle } from "@/components/ui/Chip";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
@@ -12,7 +30,6 @@ import { NAV_RESELECT_EVENT } from "@/lib/useDrillDown";
 import { navTransition } from "@/lib/navTransition";
 import { haptic } from "@/lib/haptic";
 import { useToday } from "@/lib/useToday";
-import { useAutosaveText } from "@/lib/useAutosaveText";
 import clsx from "clsx";
 import { useData } from "@/lib/DataContext";
 import { useCareLog } from "@/lib/useCareLog";
@@ -57,18 +74,18 @@ import { ensureCategoryId, ensureDefaultWorkoutItems } from "@/lib/categoryResol
 import { categoryComparator } from "@/lib/categoryOrder";
 import { hiddenPicksForMonth, seasonalPicksForMonth, weeklyCategoryPriority } from "@/lib/aggregations/seasonal";
 import { useHiddenSeasonalPicks } from "@/lib/useHiddenSeasonalPicks";
-import { addDaysToDate, formatMinutes } from "@/lib/aggregations/common";
+import { addDaysToDate } from "@/lib/aggregations/common";
 import { buildDemoDataset } from "@/lib/demoData";
 import { normalizeName, titleCaseFallback } from "@/taxonomy/normalizeName";
 import { TYPE_ACCENT, colorForCategorySlot, effectiveCategoryList, type ItemType } from "@/taxonomy/categories";
 import { lookupFoodCategory } from "@/taxonomy/classify";
 import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
-import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue, bandLabelForValue } from "@/taxonomy/inputKinds";
+import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue } from "@/taxonomy/inputKinds";
 import { DurationStepper } from "@/components/ui/DurationStepper";
 import { StoolTab, type NewStoolEntry, characteristicLabels } from "@/components/log/StoolTab";
 import { LastStoolCard, bristolHeadline, lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
-import { WorkoutTab, WorkoutValueStepper, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
+import { WorkoutTab, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
 import { WorkoutPlanView } from "@/components/log/WorkoutPlanView";
 import { useWorkoutPlans } from "@/lib/useWorkoutPlans";
 import { planCoversDate } from "@/lib/workoutPlans";
@@ -86,14 +103,12 @@ import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { Sheet } from "@/components/ui/Sheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ContextMenu, CONTEXT_OPEN_STYLE } from "@/components/ui/ContextMenu";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
-import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import { StarRating } from "@/components/ui/StarRating";
 import { useRecipes } from "@/lib/useRecipes";
 import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
-import { CheckIcon, ChevronIcon, CloseIcon, PlusIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { ChevronIcon, CloseIcon, PlusIcon, UpDownChevronIcon } from "@/components/ui/icons";
 import { CustomIcon, customColorValue, defaultCategoryIcon } from "@/components/ui/customIcons";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useMeals } from "@/lib/useMeals";
@@ -127,41 +142,6 @@ import {
   type WorkoutUnit,
 } from "@/lib/types";
 
-const TABS: { type: ItemType; label: string; singular: string; placeholder: string; defaultCategory: string; countable: boolean }[] = [
-  { type: "food", label: "Food", singular: "food", placeholder: "Add a food or ingredient…", defaultCategory: "Misc", countable: true },
-  { type: "outcome", label: "Symptoms", singular: "symptom", placeholder: "Add a symptom…", defaultCategory: "Other Symptom", countable: false },
-  // A supplement row counts doses instead (1 → 2 → 3 → clear, see
-  // `cycleDose`), one untagged log per dose.
-  { type: "supplement", label: "Supplements", singular: "supplement", placeholder: "Add a supplement…", defaultCategory: "Other", countable: false },
-  { type: "habit", label: "Habits", singular: "habit", placeholder: "Add a habit…", defaultCategory: "Daily", countable: false },
-];
-
-type LogTab = ItemType | "stool" | "workout" | "cycle" | "coffee" | "summary";
-
-/** Where each section's ⋯ menu points: its Settings section and its Trends dashboard. */
-const SECTION_LINKS: Partial<Record<LogTab, { manage?: string; trends?: string }>> = {
-  food: { manage: "Food", trends: "food" },
-  outcome: { manage: "Symptoms", trends: "patterns" },
-  supplement: { manage: "Supplements", trends: "supplements" },
-  habit: { manage: "Habits", trends: "habits" },
-  stool: { manage: "Stool options", trends: "digestion" },
-  workout: { manage: "Workout", trends: "workout" },
-  cycle: { trends: "cycle" },
-  coffee: { manage: "Coffee" },
-};
-const STOOL_ACCENT = "var(--series-indigo)";
-// Distinct from every TYPE_ACCENT and from STOOL_ACCENT so all seven tabs
-// stay visually distinguishable at a glance in this one nav row. Matches
-// TYPE_ACCENT.workout in taxonomy/categories.ts — kept as its own constant
-// here (rather than imported) since this file also needs accents for
-// stool/cycle, which aren't real ItemTypes and have no TYPE_ACCENT entry.
-const WORKOUT_ACCENT = "var(--series-activity)";
-const CYCLE_ACCENT = "var(--series-4)";
-const COFFEE_ACCENT = "var(--series-slate)";
-// Neutral rather than one more domain color — Summary doesn't own a food
-// group or tracker, it looks back across all of them.
-const SUMMARY_ACCENT = "var(--series-other)";
-
 const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
 /** The Food category strip's first tab — what's logged most at this meal. */
 const USUAL_TAB = "__usual__";
@@ -172,175 +152,6 @@ function categoryStorageKey(itemType: ItemType, category: string): string {
   return `${itemType}:${category}`;
 }
 
-const MEAL_OPTIONS = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
-
-/** Guesses which meal is being logged from the current time of day, so the
- * selector starts on something plausible instead of always "Breakfast" —
- * still just a starting point, never locked in. Snack is never auto-picked;
- * it's always a deliberate choice. Before 03:00 it's still the previous
- * day's evening (see `todayLocalISODate`), so Dinner. */
-function defaultMealForTime(now: Date = new Date()): (typeof MEAL_OPTIONS)[number] {
-  const h = now.getHours();
-  if (h < 3) return "Dinner";
-  if (h < 12) return "Breakfast";
-  if (h < 18) return "Lunch";
-  return "Dinner";
-}
-
-
-function addDaysLocal(date: string, days: number): string {
-  const [y, m, d] = date.split("-").map(Number);
-  const dt = new Date(y, m - 1, d);
-  dt.setDate(dt.getDate() + days);
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-}
-
-function formatDateLabel(date: string, today: string): string {
-  if (date === today) return "Today";
-  if (date === addDaysLocal(today, -1)) return "Yesterday";
-  const [y, m, d] = date.split("-").map(Number);
-  const sameYear = y === Number(today.slice(0, 4));
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" });
-}
-
-/** The note row in a timeline entry's sheet — a borderless text field,
- * saved when it loses focus, the sheet closes or the app is backgrounded. Read-only for demo data. */
-function TimelineNote({
-  note,
-  busy,
-  hidden,
-  onSave,
-}: {
-  note: string | null;
-  busy: boolean;
-  hidden: boolean;
-  onSave: (content: string) => void;
-}) {
-  const { text, setText, commit } = useAutosaveText(note ?? "", onSave);
-
-  if (hidden) {
-    return note ? (
-      <p className="text-sm break-words whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>
-        {note}
-      </p>
-    ) : null;
-  }
-
-  return (
-    <AutoGrowTextarea
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={commit}
-      rows={1}
-      disabled={busy}
-      placeholder="Add a note"
-      aria-label="Note"
-      className={`${ROW_TEXT_CLS} resize-none`}
-      style={ROW_STYLE}
-    />
-  );
-}
-
-/** The one tappable list row, Reminders-style: a leading circle that fills
- * in the accent with a tick once logged (or shows a symptom's 1–3 level),
- * then the name. The circle sits in a 28px slot so names line up with the
- * category name in a grouped list. A busy row ignores taps without dimming,
- * so a tick lands without the row flashing. */
-function TapRow({
-  name,
-  accent,
-  mark,
-  onTap,
-  label,
-  busy = false,
-}: {
-  name: ReactNode;
-  accent: string;
-  mark: ReactNode;
-  onTap: () => void;
-  label?: string;
-  busy?: boolean;
-}) {
-  const on = mark != null && mark !== false;
-  return (
-    <button
-      type="button"
-      onMouseDown={keepFieldFocus}
-      onClick={onTap}
-      disabled={busy}
-      aria-pressed={on}
-      aria-label={label}
-      className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-left text-sm leading-snug transition-colors hover:bg-black/[0.04] active:bg-black/5 lg:gap-2.5 lg:px-2.5 lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
-      style={{ color: "var(--text-primary)" }}
-    >
-      <span className="flex w-7 shrink-0 justify-center lg:w-auto" aria-hidden="true">
-        <span
-          className="flex h-[18px] w-[18px] items-center justify-center rounded-full border-[1.5px] text-[11px] font-semibold tabular-nums transition-colors"
-          style={on ? { background: accent, borderColor: accent, color: "var(--on-accent)" } : { borderColor: "color-mix(in oklab, var(--text-muted) 55%, transparent)" }}
-        >
-          {on && (mark === "✓" ? <CheckIcon size={11} /> : mark)}
-        </span>
-      </span>
-      <span className="min-w-0">{name}</span>
-    </button>
-  );
-}
-
-/** Workout entries only — what was logged (value + unit), read-only by
- * default same as every other field on this card; tapping Edit swaps in
- * the same tap stepper the Workout tab itself uses, so correcting a set
- * here never means retyping it. */
-/** The sheet's editable workout value — the same stepper as the Workout
- * rows. Steps show at once; the write waits until the value settles so a
- * drag doesn't send one update per step. */
-function TimelineWorkoutValue({
-  value,
-  unit,
-  name,
-  accent,
-  hidden,
-  onChange,
-}: {
-  value: number;
-  unit: WorkoutUnit;
-  name: string;
-  accent: string;
-  hidden: boolean;
-  onChange: (value: number) => void;
-}) {
-  const [draft, setDraft] = useState(value);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onChangeRef = useRef(onChange);
-  useEffect(() => {
-    onChangeRef.current = onChange;
-  });
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
-
-  if (hidden) {
-    return (
-      <span className="text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>
-        {value} {workoutUnitLabel(unit)}
-      </span>
-    );
-  }
-
-  return (
-    <WorkoutValueStepper
-      value={draft}
-      unit={unit}
-      accent={accent}
-      name={name}
-      onChange={(next) => {
-        setDraft(next);
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => onChangeRef.current(next), 600);
-      }}
-    />
-  );
-}
-
 interface Snapshot {
   items: RawItem[];
   logs: RawLog[];
@@ -349,36 +160,6 @@ interface Snapshot {
   stoolLogs: RawStoolLog[];
   workoutLogs: RawWorkoutLog[];
   periodLogs: RawPeriodLog[];
-}
-
-const TAB_ALIASES: Record<string, string> = { symptoms: "outcome", supplements: "supplement", habits: "habit" };
-
-/** The icon on each row of the phone's section list — the same glyphs as
- * the matching Settings rows. */
-const SECTION_ICON: Record<LogTab, string> = {
-  food: "fork",
-  outcome: "stomach",
-  supplement: "pill",
-  habit: "sparkle",
-  stool: "drop",
-  workout: "dumbbell",
-  cycle: "heart",
-  coffee: "mug",
-  summary: "calendar",
-};
-
-const ALL_LOG_TABS: readonly string[] = [...TABS.map((t) => t.type), "stool", "workout", "cycle", "coffee", "summary"];
-
-/** A section id from a `?tab=` value or saved preference — the visible
- * names work too (symptoms → outcome, supplements → supplement). */
-function parseLogTab(value: string | null): LogTab | null {
-  if (!value) return null;
-  const id = TAB_ALIASES[value] ?? value;
-  return ALL_LOG_TABS.includes(id) ? (id as LogTab) : null;
-}
-
-function tabFromUrl(): LogTab | null {
-  return parseLogTab(new URLSearchParams(window.location.search).get("tab"));
 }
 
 export default function LogPage() {
@@ -1727,6 +1508,16 @@ export default function LogPage() {
     await refreshAfterWrite();
   }
 
+  /** A timeline row's long-press / right-click menu. */
+  function timelineMenuItems(entry: TimelineEntry): MoreMenuItem[] {
+    const trends = SECTION_LINKS[entry.itemType as LogTab]?.trends;
+    return [
+      { label: "Edit", onClick: () => setDetailKey(entry.key) },
+      ...(trends ? [{ label: "Show trends", onClick: () => router.push(`/analytics/#${trends}`) }] : []),
+      ...(!isDemoData ? [{ label: "Delete", destructive: true, separated: true, onClick: () => setMenuDeleteEntry(entry) }] : []),
+    ];
+  }
+
   function renderChip(c: LogCandidate) {
     const logged = (mealCounts.get(c.key) ?? 0) > 0;
     return <TapRow key={c.key} name={c.item} accent={TYPE_ACCENT.food} mark={logged && "✓"} onTap={() => handleChipTap(c)} busy={isPending(c.key)} />;
@@ -2473,7 +2264,7 @@ export default function LogPage() {
         <div className="control-surface flex h-9 shrink-0 items-center rounded-[10px] lg:order-3 lg:ml-auto">
           <button
             type="button"
-            onClick={() => setDate((d) => addDaysLocal(d, -1))}
+            onClick={() => setDate((d) => addDaysToDate(d, -1))}
             className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px]"
             style={{ color: "var(--ui-accent)" }}
             aria-label="Previous day"
@@ -2495,7 +2286,7 @@ export default function LogPage() {
           />
           <button
             type="button"
-            onClick={() => setDate((d) => (d < today ? addDaysLocal(d, 1) : d))}
+            onClick={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
             disabled={date >= today}
             className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
             style={{ color: "var(--ui-accent)" }}
@@ -2656,37 +2447,7 @@ export default function LogPage() {
         {status !== "loading" && lastStool && prefs.showLastStool && isVisible("stool") && (
           <LastStoolCard entry={lastStool} dateLabel={formatDateLabel(lastStool.date, today)} accent={STOOL_ACCENT} onOpen={() => openSection("stool")} />
         )}
-        {status !== "loading" && (
-        <div className="inset-rows rounded-xl border [--row-inset:3.375rem] lg:hidden" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
-          {logTabs
-            .filter((t) => t.id !== "summary")
-            .map((t) => {
-              const figure = sectionFigure.get(t.id);
-              return (
-                <button key={t.id} type="button" onClick={() => openSection(t.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
-                  <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-                    style={{ color: t.accent, background: `color-mix(in oklab, ${t.accent} var(--tint-pct), transparent)` }}
-                    aria-hidden="true"
-                  >
-                    <CustomIcon icon={SECTION_ICON[t.id]} size={15} />
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                    {t.label}
-                  </span>
-                  {figure && (
-                    <span className="shrink-0 text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                      {figure}
-                    </span>
-                  )}
-                  <span style={{ color: "var(--text-muted)" }}>
-                    <ChevronIcon dir="right" size={14} />
-                  </span>
-                </button>
-              );
-            })}
-        </div>
-        )}
+        {status !== "loading" && <LogSectionList sections={logTabs} figures={sectionFigure} onOpen={openSection} />}
         </>
       ) : (
         <>
@@ -2861,113 +2622,16 @@ export default function LogPage() {
         </>
       )}
       {tab === "summary" && status !== "loading" && timelineRows.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
-            Timeline — {formatDateLabel(date, today).toLowerCase()}
-          </h2>
-          <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
-            {timelineRows.map((row) => {
-              if (row.kind === "meal") {
-                const latest = row.entries[0];
-                const rating = meals.ratingFor(date, row.mealTag);
-                return (
-                  <button
-                    key={`meal:${row.mealTag}`}
-                    type="button"
-                    onClick={() => setMealSheetTag(row.mealTag)}
-                    aria-haspopup="dialog"
-                    className="flex min-h-11 w-full items-center gap-2.5 px-3.5 text-left"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: TYPE_ACCENT.food }} aria-hidden="true" />
-                    <span className="w-11 shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                      {latest.time}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-sm" style={{ color: "var(--text-primary)" }}>
-                      {row.mealTag}
-                    </span>
-                    {rating != null && <StarRating value={rating} size="sm" accent={TYPE_ACCENT.food} />}
-                    <span className="shrink-0 text-right text-xs" style={{ color: "var(--text-secondary)" }}>
-                      {row.entries.length} {row.entries.length === 1 ? "food" : "foods"}
-                    </span>
-                    <ChevronIcon dir="right" size={13} />
-                  </button>
-                );
-              }
-              if (row.kind === "coffee") {
-                return (
-                  <button
-                    key={`coffee:${row.key}`}
-                    type="button"
-                    onClick={() => openSection("coffee")}
-                    className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: COFFEE_ACCENT }} aria-hidden="true" />
-                    <span className="w-11 shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                      {row.time}
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-                      {row.name}
-                    </span>
-                    <span className="shrink-0 text-xs" style={{ color: "var(--text-secondary)" }}>
-                      Coffee
-                    </span>
-                    <ChevronIcon dir="right" size={13} />
-                  </button>
-                );
-              }
-              const entry = row.entry;
-              const accent = entry.itemType === "stool" ? STOOL_ACCENT : TYPE_ACCENT[entry.itemType];
-              const valueSuffix =
-                entry.value == null
-                  ? null
-                  : INPUT_KIND[entry.item] === "band"
-                    ? bandLabelForValue(entry.item, entry.value)
-                    : INPUT_KIND[entry.item] === "duration"
-                      ? formatMinutes(entry.value)
-                      : entry.itemType === "outcome" && entry.value >= 1
-                        ? `Intensity ${entry.value}`
-                        : null;
-              // A value or time of day says more than a symptom's or habit's category.
-              const meta = valueSuffix || entry.mealTag || (entry.itemType === "workout" ? entry.category : null) || null;
-              const trends = SECTION_LINKS[entry.itemType as LogTab]?.trends;
-              const menuItems: MoreMenuItem[] = [
-                { label: "Edit", onClick: () => setDetailKey(entry.key) },
-                ...(trends ? [{ label: "Show trends", onClick: () => router.push(`/analytics/#${trends}`) }] : []),
-                ...(!isDemoData ? [{ label: "Delete", destructive: true, separated: true, onClick: () => setMenuDeleteEntry(entry) }] : []),
-              ];
-              return (
-                // A fixed-height row, tap-through to a detail sheet for
-                // anything editable — same idea as Reminders and Calendar,
-                // which never expand a row in place.
-                <ContextMenu key={entry.key} items={menuItems}>
-                  {(bind, menuOpen) => (
-                <button
-                  {...bind}
-                  type="button"
-                  onClick={() => setDetailKey(entry.key)}
-                  className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left"
-                  style={{ opacity: isPending(entry.key) ? 0.5 : 1, ...(menuOpen ? CONTEXT_OPEN_STYLE : {}) }}
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: accent }} aria-hidden="true" />
-                  <span className="w-11 shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                    {entry.time}
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-                    {entry.item}
-                  </span>
-                  {meta && (
-                    <span className="max-w-[35%] shrink-0 truncate text-right text-xs" style={{ color: "var(--text-secondary)" }}>
-                      {meta}
-                    </span>
-                  )}
-                  <ChevronIcon dir="right" size={13} />
-                </button>
-                  )}
-                </ContextMenu>
-              );
-            })}
-          </div>
-        </div>
+        <DayTimeline
+          title={`Timeline — ${formatDateLabel(date, today).toLowerCase()}`}
+          rows={timelineRows}
+          ratingFor={(mealTag) => meals.ratingFor(date, mealTag)}
+          isPending={isPending}
+          menuItemsFor={timelineMenuItems}
+          onOpenMeal={setMealSheetTag}
+          onOpenCoffee={() => openSection("coffee")}
+          onOpenEntry={setDetailKey}
+        />
       )}
       {menuDeleteEntry && (
         <ConfirmDialog
