@@ -225,11 +225,12 @@ npm run test:smoke  # Playwright smoke tests against the build in out/
 
 ### Smoke tests
 
-- `e2e/` runs the built static export signed out, so every page shows the in-memory demo data and nothing reaches Supabase.
-- Build without Supabase env vars first, as CI does, then `npx playwright install --only-shell chromium` once.
+- `e2e/` runs the built static export signed out, so every page shows the in-memory demo data.
+- Build it as CI does, with a placeholder Supabase project: `NEXT_PUBLIC_SUPABASE_URL=https://smoke.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=smoke npm run build`. Then run `npx playwright install --only-shell chromium` once.
 - Each test runs on desktop Chrome and a 375px Android phone.
 - Any uncaught error, console error, failed same-origin request or request to another origin fails the test (`e2e/fixtures.ts`).
-- Covered: every page renders its demo content without horizontal scroll, legacy redirects, the 404 page, primary navigation, Log's phone drill-down and desktop tabs, a timeline sheet, a Messages conversation, a visit summary, and a new reminder's validation and discard prompt.
+- On a CI failure, each failed test's screenshot and trace are uploaded as the `smoke-test-results` artifact (kept 7 days). Open a trace with `npx playwright show-trace <trace.zip>`.
+- Covered: every page renders its demo content without horizontal scroll, legacy redirects, the 404 page, primary navigation, Log's phone drill-down and desktop tabs, a timeline sheet, the sign-in sheet a signed-out tap opens, a Messages conversation, a visit summary, and a new reminder's validation and discard prompt.
 - Demo data is read-only, so writes, sync and persistence stay with the Vitest suite.
 
 ---

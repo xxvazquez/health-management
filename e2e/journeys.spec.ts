@@ -12,6 +12,17 @@ test("a Log timeline entry opens its detail sheet", async ({ page }) => {
   await expect(sheet).toBeHidden();
 });
 
+test("a signed-out tap to log opens the sign-in sheet", async ({ page }) => {
+  await open(page, "/log/?tab=habit", isPhone() ? "Habits" : "Log");
+  await page.getByRole("button", { name: "Physiotherapy" }).click();
+
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("textbox", { name: "Email" })).toBeVisible();
+  await expect(sheet.getByRole("textbox", { name: "Password" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Physiotherapy" })).toHaveAttribute("aria-pressed", "false");
+});
+
 test("a Messages conversation opens with its reply bar", async ({ page }) => {
   await open(page, "/notes/", "Messages");
   await page.getByText("Can you swing by the pharmacy").click();
