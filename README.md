@@ -223,6 +223,8 @@ npm run build       # production build (also type-checks)
 npm run test:smoke  # Playwright smoke tests against the build in out/
 ```
 
+Edge Functions are type-checked with Deno (CI does the same): `deno check --no-lock --node-modules-dir=none supabase/functions/*/index.ts`.
+
 ### Smoke tests
 
 - `e2e/` runs the built static export signed out, so every page shows the in-memory demo data.
@@ -304,7 +306,7 @@ Full detail: **[docs/architecture.md](docs/architecture.md)**.
 
 | What | How |
 |---|---|
-| Checks | `check.yml`: lint, typecheck, test, build and smoke tests on every push, plus an RLS test job against a throwaway Postgres |
+| Checks | `check.yml`: lint, typecheck, test, build and smoke tests on every push, plus a Deno type check of the Edge Functions and an RLS test job against a throwaway Postgres |
 | App deploy | Push to `main` → `deploy.yml` → GitHub Pages at `lauva.pl`. **A push to `main` is a deploy.** |
 | Edge Functions | `deploy-functions.yml` runs when `supabase/functions/` changes, and syncs their secrets |
 | Weekly export | `weekly-export.yml` every Sunday: the same JSON as Settings → Your data, zipped and emailed to you; never stored on GitHub ([setup](docs/architecture.md#weekly-email-export)) |

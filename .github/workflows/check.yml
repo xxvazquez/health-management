@@ -39,6 +39,20 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  functions:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # Type-checks every Edge Function. --node-modules-dir=none keeps Deno
+      # on its own npm cache instead of the app's package.json/node_modules.
+      - run: deno check --no-lock --node-modules-dir=none supabase/functions/*/index.ts
+
   rls:
     runs-on: ubuntu-latest
     # `supabase/postgres` (not a plain `postgres` image) — it ships with
