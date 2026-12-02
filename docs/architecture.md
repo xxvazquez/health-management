@@ -211,7 +211,7 @@ A static site can't run anything in the background, so Supabase's `pg_cron` / `p
 
 - Needs a **verified Resend domain**. The shared `onboarding@resend.dev` sender only delivers to the Resend account owner
 - `NOTES_FROM` / `REMINDERS_FROM` must be on exactly the verified domain: `send.lauva.pl`, e.g. `Lauva <reminders@send.lauva.pl>`. The parent `lauva.pl` is rejected
-- Bug reports go to `BUG_EMAIL` (the account owner), so they work either way
+- Bug reports go to `BUG_EMAIL` (the account owner), so they work either way. `report-bug` takes signed-in callers only, so Feedback is hidden when signed out
 
 ---
 
