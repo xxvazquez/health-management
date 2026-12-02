@@ -1,4 +1,5 @@
 import { supabase, supabaseConfigured } from "./client";
+import { appVersionLabel } from "@/lib/appVersion";
 
 export const BUG_TYPES = ["Wrong data", "Sync issue", "Display / layout", "Crash / error", "Idea", "Other"] as const;
 export type BugType = (typeof BUG_TYPES)[number];
@@ -24,6 +25,7 @@ export async function submitBugReport(input: BugReportInput): Promise<void> {
       page: typeof window !== "undefined" ? window.location.pathname : "",
       timestamp: new Date().toISOString(),
       userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
+      version: appVersionLabel(),
     },
   });
 
