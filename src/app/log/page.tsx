@@ -32,27 +32,20 @@ import { navTransition } from "@/lib/navTransition";
 import { haptic } from "@/lib/haptic";
 import { useToday } from "@/lib/useToday";
 import { useTapCycle } from "@/lib/useTapCycle";
+import { usePendingWrites } from "@/lib/usePendingWrites";
+import { useEntryWrites } from "@/components/log/useEntryWrites";
 import clsx from "clsx";
 import { useData } from "@/lib/DataContext";
 import { useCareLog } from "@/lib/useCareLog";
 import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
-  setDiaryNoteAndSync,
   incrementDailyLogAndSync,
-  deleteLogByIdAndSync,
   putItemAndSync,
-  putStoolLogAndSync,
-  deleteStoolLogByIdAndSync,
   putWorkoutLogAndSync,
-  deleteWorkoutLogAndSync,
-  putPeriodLogAndSync,
-  deletePeriodLogAndSync,
   setDailyDurationAndSync,
   toggleDailyLogAndSync,
-  updateLogMealTagAndSync,
   updateLogTimeAndSync,
-  updateStoolLogTimeAndSync,
   decrementDailyLogAndSync,
   decrementDailyLogForMealAndSync,
 } from "@/lib/supabase/sync";
@@ -83,7 +76,7 @@ import { lookupFoodCategory } from "@/taxonomy/classify";
 import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
 import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue } from "@/taxonomy/inputKinds";
 import { DurationStepper } from "@/components/ui/DurationStepper";
-import { StoolTab, type NewStoolEntry } from "@/components/log/StoolTab";
+import { StoolTab } from "@/components/log/StoolTab";
 import { LastStoolCard, bristolHeadline, lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
 import { WorkoutTab, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
@@ -134,8 +127,6 @@ import {
   type RawStoolLog,
   type RawWorkoutLog,
   type RawPeriodLog,
-  type PeriodIntensity,
-  type CollectionMethod,
   type WorkoutExercise,
   type WorkoutUnit,
 } from "@/lib/types";
@@ -236,28 +227,12 @@ export default function LogPage() {
   const workoutPlans = useWorkoutPlans();
   const [newItemText, setNewItemText] = useState("");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  // Keys of the writes in flight. A key is held for the whole write, so a
-  // second tap on the same row is ignored until the first one lands, and it
-  // always clears, even when the write throws.
-  const pendingRef = useRef<Set<string>>(new Set());
-  const [pendingKeys, setPendingKeys] = useState<ReadonlySet<string>>(() => new Set());
-  const isPending = useCallback((key: string) => pendingKeys.has(key), [pendingKeys]);
-  async function runPending(key: string, work: () => Promise<void>) {
-    if (pendingRef.current.has(key)) return;
-    pendingRef.current.add(key);
-    setPendingKeys(new Set(pendingRef.current));
-    try {
-      await work();
-    } finally {
-      pendingRef.current.delete(key);
-      setPendingKeys(new Set(pendingRef.current));
-    }
-  }
+  const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites();
   // Symptom intensity and supplement dose taps show at once and save once
   // the taps settle (see useTapCycle).
   const taps = useTapCycle<{ c: LogCandidate; kind: "dose" | "symptom" }>({
     commit: ({ c, kind }) => (kind === "dose" ? commitDose(c) : commitSymptom(c)),
-    isBusy: ({ c }) => pendingRef.current.has(c.key),
+    isBusy: ({ c }) => isBusy(c.key),
   });
   // Persisted across navigation/reloads (localStorage, keyed per item type so
   // same-named categories in different tabs don't collide) — defaults to
@@ -900,6 +875,28 @@ export default function LogPage() {
 
   /** Shows the write as soon as this page has re-read the cache; the app-wide
    * refresh follows in the background so the row isn't held waiting on it. */
+  const entryWrites = useEntryWrites({
+    date,
+    readOnly: isDemoData,
+    stoolLogs: effective.stoolLogs,
+    workoutLogs: effective.workoutLogs,
+    periodLogs: effective.periodLogs,
+    run: runPending,
+    afterWrite: refreshAfterWrite,
+  });
+
+  /** Deletes a timeline entry, closing its delete confirmation. */
+  async function handleDeleteEntry(entry: TimelineEntry) {
+    if (isDemoData) return;
+    setConfirmingDeleteKeys((prev) => {
+      if (!prev.has(entry.key)) return prev;
+      const next = new Set(prev);
+      next.delete(entry.key);
+      return next;
+    });
+    await entryWrites.deleteEntry(entry);
+  }
+
   async function refreshAfterWrite() {
     await loadSnapshot();
     void refresh().then((produced) => {
@@ -1040,100 +1037,10 @@ export default function LogPage() {
     });
   }
 
-  /** Undoes a specific mistaken tap from the day's timeline — deletes that
-   * exact entry, locally and (once synced) in Supabase too. Stool entries
-   * share this same timeline but live in their own table, so this branches
-   * on `itemType` rather than assuming every entry is a `RawLog` row. */
-  async function handleDeleteEntry(entry: TimelineEntry) {
-    if (isDemoData) return;
-    setConfirmingDeleteKeys((prev) => {
-      if (!prev.has(entry.key)) return prev;
-      const next = new Set(prev);
-      next.delete(entry.key);
-      return next;
-    });
-    await runPending(entry.key, async () => {
-      if (entry.itemType === "stool") {
-        await deleteStoolLogByIdAndSync(entry.key);
-        await refreshAfterWrite();
-        return;
-      }
-      if (entry.itemType === "workout") {
-        await deleteWorkoutLogAndSync(entry.key);
-        await refreshAfterWrite();
-        return;
-      }
-      await deleteLogByIdAndSync(entry.key, entry.itemType);
-      await refreshAfterWrite();
-    });
-  }
 
-  /** Corrects the meal/time-of-day tag on an already-logged entry, e.g.
-   * something typed as Lunch that was actually Dinner. Food and
-   * Supplements only — the timeline only ever offers this control for
-   * those two entry types (see hasMealTag below). */
-  async function handleChangeEntryMeal(entry: TimelineEntry, mealTag: string) {
-    if (isDemoData || entry.itemType === "stool") return;
-    await runPending(entry.key, async () => {
-      await updateLogMealTagAndSync(entry.key, mealTag);
-      await refreshAfterWrite();
-    });
-  }
 
-  /** Corrects when an entry actually happened — available everywhere in the
-   * timeline, food/supplement/habit/symptom, Stool, and Workout alike. */
-  async function handleChangeEntryTime(entry: TimelineEntry, time: string) {
-    if (isDemoData) return;
-    const iso = combineDateAndTime(date, time);
-    await runPending(entry.key, async () => {
-      if (entry.itemType === "stool") {
-        await updateStoolLogTimeAndSync(entry.key, iso);
-        await refreshAfterWrite();
-        return;
-      }
-      if (entry.itemType === "workout") {
-        // No dedicated updateWorkoutLogTimeAndSync — workout_logs has no generic
-        // *_logs shape to reuse (see RawWorkoutLog's own comment), so this just
-        // re-puts the existing row with a new `updatedAt`, the same write
-        // handleUpdateWorkoutEntry already does for every other field.
-        const existing = effective.workoutLogs.find((g) => g.id === entry.key);
-        if (existing) await putWorkoutLogAndSync({ ...existing, updatedAt: new Date(iso).getTime() });
-        await refreshAfterWrite();
-        return;
-      }
-      await updateLogTimeAndSync(entry.key, iso);
-      await refreshAfterWrite();
-    });
-  }
 
-  /** Corrects a logged set's value (weight/duration/reps, depending on the
-   * exercise's unit) in place — Workout only, from the day timeline. */
-  async function handleChangeEntryValue(entry: TimelineEntry, value: number) {
-    if (isDemoData || entry.itemType !== "workout") return;
-    await runPending(entry.key, async () => {
-      const existing = effective.workoutLogs.find((g) => g.id === entry.key);
-      if (existing) await putWorkoutLogAndSync({ ...existing, weightKg: value });
-      await refreshAfterWrite();
-    });
-  }
 
-  /** Optional context for one item on one day — structured data first, this
-   * is just a short note attached to it, never a required field. Stool has
-   * no diary row of its own (no item/category to key one by); its note
-   * lives directly on the stool_logs row, so this branches into a plain
-   * upsert of that row instead of the shared diary table. */
-  async function handleSaveNote(entry: TimelineEntry, content: string) {
-    if (isDemoData) return;
-    await runPending(`note:${entry.itemIdentity}`, async () => {
-      if (entry.itemType === "stool") {
-        const existing = effective.stoolLogs.find((s) => s.id === entry.itemIdentity);
-        if (existing) await putStoolLogAndSync({ ...existing, note: content.trim() || null, updatedAt: new Date().toISOString() });
-      } else {
-        await setDiaryNoteAndSync(entry.itemIdentity, entry.itemType, date, content.trim() || null);
-      }
-      await refreshAfterWrite();
-    });
-  }
 
   async function handleAddNew() {
     if (isDemoData || !tabConfig) return;
@@ -1352,49 +1259,9 @@ export default function LogPage() {
     }
   }
 
-  function stoolLogFromDraft(id: string, entry: NewStoolEntry): RawStoolLog {
-    return {
-      id,
-      date,
-      loggedAt: combineDateAndTime(date, entry.loggedAtTime),
-      bristolScores: entry.bristolScores,
-      color: entry.color,
-      floatation: entry.floatation,
-      characteristics: entry.characteristics,
-      hygiene: entry.hygiene,
-      symptoms: entry.symptoms,
-      timeOnToiletMinutes: entry.timeOnToiletMinutes,
-      note: entry.note,
-      updatedAt: new Date().toISOString(),
-    };
-  }
 
-  async function handleSaveStoolEntry(entry: NewStoolEntry) {
-    if (isDemoData) return;
-    haptic();
-    const log = stoolLogFromDraft(createTimeOrderedId(), entry);
-    await putStoolLogAndSync(log);
-    await refreshAfterWrite();
-  }
 
-  /** Corrects an already-saved entry in place — same id, so this is an
-   * update rather than a second entry alongside the mistaken one. */
-  async function handleUpdateStoolEntry(id: string, entry: NewStoolEntry) {
-    if (isDemoData) return;
-    await runPending(id, async () => {
-      const log = stoolLogFromDraft(id, entry);
-      await putStoolLogAndSync(log);
-      await refreshAfterWrite();
-    });
-  }
 
-  async function handleDeleteStoolEntry(id: string) {
-    if (isDemoData) return;
-    await runPending(id, async () => {
-      await deleteStoolLogByIdAndSync(id);
-      await refreshAfterWrite();
-    });
-  }
 
   async function handleSaveCoffeeLog(itemId: string, submission: CoffeeLogSubmission) {
     haptic();
@@ -1440,31 +1307,7 @@ export default function LogPage() {
     });
   }
 
-  /** Reuses the given date's existing period_logs id when one already
-   * exists (an edit), or mints a fresh one (a new period day) — the same
-   * division of labor putPeriodLogAndSync's own doc comment describes. */
-  async function handleSetPeriodDay(forDate: string, intensity: PeriodIntensity, collectionMethods: CollectionMethod[]) {
-    if (isDemoData) return;
-    haptic();
-    const existing = effective.periodLogs.find((p) => p.date === forDate);
-    const log: RawPeriodLog = {
-      id: existing?.id ?? crypto.randomUUID(),
-      date: forDate,
-      intensity,
-      collectionMethods,
-      updatedAt: Date.now(),
-    };
-    await putPeriodLogAndSync(log);
-    await refreshAfterWrite();
-  }
 
-  async function handleClearPeriodDay(forDate: string) {
-    if (isDemoData) return;
-    const existing = effective.periodLogs.find((p) => p.date === forDate);
-    if (!existing) return;
-    await deletePeriodLogAndSync(existing.id);
-    await refreshAfterWrite();
-  }
 
   /** A timeline row's long-press / right-click menu. */
   function timelineMenuItems(entry: TimelineEntry): MoreMenuItem[] {
@@ -2205,9 +2048,9 @@ export default function LogPage() {
             isDemoData={isDemoData}
             isPending={isPending}
             accent={STOOL_ACCENT}
-            onSave={handleSaveStoolEntry}
-            onUpdate={handleUpdateStoolEntry}
-            onDelete={handleDeleteStoolEntry}
+            onSave={entryWrites.saveStoolEntry}
+            onUpdate={entryWrites.updateStoolEntry}
+            onDelete={entryWrites.deleteStoolEntry}
           />
         ) : tab === "workout" ? (
           <div className="flex flex-col gap-3">
@@ -2255,8 +2098,8 @@ export default function LogPage() {
             today={today}
             isDemoData={isDemoData}
             accent={CYCLE_ACCENT}
-            onSetDay={handleSetPeriodDay}
-            onClearDay={handleClearPeriodDay}
+            onSetDay={entryWrites.setPeriodDay}
+            onClearDay={entryWrites.clearPeriodDay}
             onNavigateToDate={setDate}
           />
         )
@@ -2527,10 +2370,10 @@ export default function LogPage() {
           valueReadOnly={isDemoData || detailEntry.key === detailHealthId}
           stoolLog={detailEntry.itemType === "stool" ? effective.stoolLogs.find((l) => l.id === detailEntry.itemIdentity) : undefined}
           confirmingDelete={confirmingDeleteKeys.has(detailEntry.key)}
-          onChangeTime={(t) => void handleChangeEntryTime(detailEntry, t)}
-          onChangeMeal={(v) => void handleChangeEntryMeal(detailEntry, v)}
-          onChangeValue={(v) => void handleChangeEntryValue(detailEntry, v)}
-          onSaveNote={(content) => void handleSaveNote(detailEntry, content)}
+          onChangeTime={(t) => void entryWrites.changeEntryTime(detailEntry, t)}
+          onChangeMeal={(v) => void entryWrites.changeEntryMeal(detailEntry, v)}
+          onChangeValue={(v) => void entryWrites.changeEntryValue(detailEntry, v)}
+          onSaveNote={(content) => void entryWrites.saveNote(detailEntry, content)}
           onToggleDelete={() => toggleConfirmDelete(detailEntry.key)}
           onConfirmDelete={() => {
             void handleDeleteEntry(detailEntry);
