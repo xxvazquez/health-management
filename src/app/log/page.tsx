@@ -30,6 +30,7 @@ import { NAV_RESELECT_EVENT } from "@/lib/useDrillDown";
 import { navTransition } from "@/lib/navTransition";
 import { haptic } from "@/lib/haptic";
 import { useToday } from "@/lib/useToday";
+import { useTapCycle } from "@/lib/useTapCycle";
 import clsx from "clsx";
 import { useData } from "@/lib/DataContext";
 import { useCareLog } from "@/lib/useCareLog";
@@ -252,45 +253,12 @@ export default function LogPage() {
       setPendingKeys(new Set(pendingRef.current));
     }
   }
-  // Symptom intensity and supplement dose taps: optimistic and coalesced.
-  // Each tap bumps the shown value immediately (absent → 1 → 2 → 3 →
-  // absent) via `tapTargets`; a single debounced write persists the settled
-  // value. Without this, four quick taps all read the same pre-write
-  // snapshot and never advance past 1 or clear. `tapTargetsRef` mirrors
-  // the state so the debounced commit reads the value the user landed on.
-  const [tapTargets, setTapTargets] = useState<Map<string, number | null>>(() => new Map());
-  const tapTargetsRef = useRef(tapTargets);
-  const tapTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  // The debounced write runs this render's commit, which reads the counts a
-  // finished save just refreshed rather than the ones from the tap's render.
-  const latestCommit = useRef<Record<"dose" | "symptom", (c: LogCandidate) => Promise<void>> | null>(null);
-  useEffect(() => {
-    latestCommit.current = { dose: commitDose, symptom: commitSymptom };
+  // Symptom intensity and supplement dose taps show at once and save once
+  // the taps settle (see useTapCycle).
+  const taps = useTapCycle<{ c: LogCandidate; kind: "dose" | "symptom" }>({
+    commit: ({ c, kind }) => (kind === "dose" ? commitDose(c) : commitSymptom(c)),
+    isBusy: ({ c }) => pendingRef.current.has(c.key),
   });
-  // Taps still inside their debounce, so leaving the app can save them now.
-  const queuedTaps = useRef(new Map<string, { c: LogCandidate; kind: "dose" | "symptom" }>());
-  useEffect(() => {
-    // Closing or backgrounding the app right after a tap would otherwise lose
-    // it with the timer; start those writes straight away instead.
-    function flush() {
-      for (const [id, { c, kind }] of queuedTaps.current) {
-        if (pendingRef.current.has(c.key)) continue;
-        clearTimeout(tapTimers.current.get(id));
-        tapTimers.current.delete(id);
-        queuedTaps.current.delete(id);
-        void latestCommit.current?.[kind](c);
-      }
-    }
-    function onVisibility() {
-      if (document.visibilityState === "hidden") flush();
-    }
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", flush);
-    };
-  }, []);
   // Persisted across navigation/reloads (localStorage, keyed per item type so
   // same-named categories in different tabs don't collide) — defaults to
   // empty (everything collapsed) until the mount effect below hydrates it
@@ -393,13 +361,6 @@ export default function LogPage() {
       Promise.all([getAllItems(), getAllLogs(), getAllDiary(), getAllCategories(), getAllStoolLogs(), getAllWorkoutLogs(), getAllPeriodLogs()]),
     );
     setSnapshot({ items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs });
-  }, []);
-
-  useEffect(() => {
-    const timers = tapTimers.current;
-    return () => {
-      for (const t of timers.values()) clearTimeout(t);
-    };
   }, []);
 
   useEffect(() => {
@@ -1525,63 +1486,17 @@ export default function LogPage() {
   //     (accent tick + tint + left bar). Sleep gets range buckets on its
   //     row, supplements a dose count, a present symptom a 1/2/3 selector.
 
-  /** The intensity to show for a symptom right now — the optimistic target
-   * while taps are still settling, otherwise whatever's actually logged. */
+  /** The intensity to show for a symptom right now — the settling tap's
+   * value, otherwise whatever's actually logged. */
   function symptomDisplayValue(identity: string): number | null {
-    return tapTargets.has(identity)
-      ? (tapTargets.get(identity) ?? null)
-      : (durationValueForDate.get(identity) ?? null);
+    return taps.display(identity, durationValueForDate.get(identity) ?? null);
   }
 
-  function setTapTarget(id: string, value: number | null) {
-    const next = new Map(tapTargetsRef.current).set(id, value);
-    tapTargetsRef.current = next;
-    setTapTargets(next);
-  }
-
-  function clearTapTarget(id: string) {
-    const next = new Map(tapTargetsRef.current);
-    next.delete(id);
-    tapTargetsRef.current = next;
-    setTapTargets(next);
-  }
-
-  /** Symptom tap cycles absent → 1 → 2 → 3 → absent. The display updates on
-   * every tap; the actual write is debounced so a burst of taps commits
-   * once, as the value the user landed on. */
-  /** One tap of the 1 → 2 → 3 → clear cycle; `commit` writes the value
-   * the taps settle on. */
+  /** One tap of a symptom's or supplement's 1 → 2 → 3 → clear cycle. */
   function cycleTap(c: LogCandidate, persisted: number | null, kind: "dose" | "symptom") {
     if (isDemoData) return openPanel();
     haptic();
-    const id = c.itemIdentity;
-    const cur = tapTargetsRef.current.has(id) ? (tapTargetsRef.current.get(id) ?? null) : persisted;
-    const next = cur == null ? 1 : cur >= 3 ? null : cur + 1;
-    setTapTarget(id, next);
-    scheduleCommit(c, kind);
-  }
-
-  function scheduleCommit(c: LogCandidate, kind: "dose" | "symptom") {
-    const id = c.itemIdentity;
-    const running = tapTimers.current.get(id);
-    if (running) clearTimeout(running);
-    queuedTaps.current.set(id, { c, kind });
-    tapTimers.current.set(
-      id,
-      setTimeout(() => {
-        tapTimers.current.delete(id);
-        queuedTaps.current.delete(id);
-        // Still saving the previous tap: wait for it, so this one isn't lost.
-        if (pendingRef.current.has(c.key)) scheduleCommit(c, kind);
-        else void latestCommit.current?.[kind](c);
-      }, 500),
-    );
-  }
-
-  /** Drops the shown value once it's saved, unless another tap changed it
-   * while the save ran — that one has its own write queued. */
-  function settleTapTarget(id: string, saved: number | null | undefined) {
-    if (!tapTimers.current.has(id) && tapTargetsRef.current.get(id) === saved) clearTapTarget(id);
+    taps.cycle(c.itemIdentity, { c, kind }, persisted);
   }
 
   function cycleSymptom(c: LogCandidate) {
@@ -1590,7 +1505,7 @@ export default function LogPage() {
 
   /** How many doses of a supplement show as taken right now. */
   function doseDisplayValue(identity: string): number | null {
-    return tapTargets.has(identity) ? (tapTargets.get(identity) ?? null) : (counts.get(identity) ?? null);
+    return taps.display(identity, counts.get(identity) ?? null);
   }
 
   function cycleDose(c: LogCandidate) {
@@ -1600,7 +1515,7 @@ export default function LogPage() {
   /** Adds or removes one log per dose until the day holds the settled count. */
   async function commitDose(c: LogCandidate) {
     const id = c.itemIdentity;
-    const settled = tapTargetsRef.current.get(id);
+    const settled = taps.target(id);
     const target = settled ?? 0;
     const current = counts.get(id) ?? 0;
     await runPending(c.key, async () => {
@@ -1613,14 +1528,14 @@ export default function LogPage() {
         }
         await refreshAfterWrite();
       } finally {
-        settleTapTarget(id, settled);
+        taps.settle(id, settled);
       }
     });
   }
 
   async function commitSymptom(c: LogCandidate) {
     const id = c.itemIdentity;
-    const settled = tapTargetsRef.current.get(id);
+    const settled = taps.target(id);
     const target = settled ?? null;
     // No write has happened yet during this tap burst, so `durationValueForDate`
     // still reflects the true persisted state before the taps.
@@ -1637,7 +1552,7 @@ export default function LogPage() {
         }
         await refreshAfterWrite();
       } finally {
-        settleTapTarget(id, settled);
+        taps.settle(id, settled);
       }
     });
   }
