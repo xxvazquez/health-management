@@ -22,7 +22,6 @@ import { useWorkoutPlans } from "@/lib/useWorkoutPlans";
 import type { RawItem, RawWorkoutLog } from "@/lib/types";
 import {
   WEEKDAY_SHORT,
-  addDays,
   describeSession,
   mondayOf,
   planCoversDate,
@@ -34,6 +33,7 @@ import {
   type PlanAdjustMode,
   type WorkoutPlan,
 } from "@/lib/workoutPlans";
+import { addDaysToDate } from "@/lib/aggregations/common";
 
 const ACCENT = "var(--ui-accent)";
 
@@ -89,7 +89,7 @@ function newDraft(today: string): Draft {
     id: crypto.randomUUID(),
     isNew: true,
     name: "",
-    startDate: addDays(mondayOf(today), 7),
+    startDate: addDaysToDate(mondayOf(today), 7),
     weeks: 0,
     hold: true,
     active: true,
@@ -139,7 +139,7 @@ function planSubtitle(plan: WorkoutPlan, today: string): string {
  * that's finished. */
 function Preview({ plan, today, logged, nameOf }: { plan: WorkoutPlan; today: string; logged: LoggedValues; nameOf: (id: string) => string }) {
   const firstMonday = plan.startDate > today ? plan.startDate : mondayOf(today);
-  const weeks = [0, 1, 2, 3].map((i) => addDays(firstMonday, i * 7)).filter((monday) => planCoversDate(plan, monday));
+  const weeks = [0, 1, 2, 3].map((i) => addDaysToDate(firstMonday, i * 7)).filter((monday) => planCoversDate(plan, monday));
   if (weeks.length === 0) return <p className="px-3.5 py-2.5 text-sm" style={{ color: "var(--text-muted)" }}>This plan has finished.</p>;
   return (
     <>

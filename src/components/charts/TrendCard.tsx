@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { Segmented } from "@/components/ui/Segmented";
 import { ChevronIcon } from "@/components/ui/icons";
 import { Card } from "@/components/ui/Card";
+import { addDaysToDate } from "@/lib/aggregations/common";
 
 export type ChartPeriod = "6M" | "1Y" | "2Y" | "5Y" | "All";
 
@@ -18,19 +19,13 @@ function addMonths(date: string, months: number): string {
   return t.toISOString().slice(0, 10);
 }
 
-function addDays(date: string, days: number): string {
-  const t = new Date(`${date}T00:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + days);
-  return t.toISOString().slice(0, 10);
-}
-
 /** The date window a period shows, `offset` periods back from today. "All"
  * runs from the first reading to today and never pages. */
 export function periodWindow(period: ChartPeriod, offset: number, earliest: string, today: string): { start: string; end: string } {
   if (period === "All") return { start: earliest < today ? earliest : today, end: today };
   const months = PERIOD_MONTHS[period];
   const end = addMonths(today, -months * offset);
-  return { start: addDays(addMonths(end, -months), 1), end };
+  return { start: addDaysToDate(addMonths(end, -months), 1), end };
 }
 
 function monthYear(date: string, withYear: boolean): string {

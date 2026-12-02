@@ -327,9 +327,7 @@ function describeServiceKey(): Record<string, unknown> {
 }
 
 /** The pg_cron job sends the project's secret key on the `apikey` header
- * (read from Supabase Vault). That's the only accepted proof of origin —
- * a legacy fallback that trusted the public anon key here used to let any
- * caller trigger this job. */
+ * (read from Supabase Vault). That's the only accepted proof of origin. */
 function isScheduledCall(req: Request): boolean {
   const secret = secretKey();
   return !!secret && req.headers.get("apikey") === secret;

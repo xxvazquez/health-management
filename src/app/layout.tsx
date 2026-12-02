@@ -37,10 +37,11 @@ const THEME_INIT = `try{var v=localStorage.getItem("lauva-theme");var d=v==="dar
 // anywhere but these origins. Delivered via <meta> rather than a response
 // header because GitHub Pages serves static files with no way to set
 // custom HTTP headers — frame-ancestors/sandbox are meta-ineffective per
-// spec, so clickjacking defense isn't covered here.
+// spec, so clickjacking defense isn't covered here. Dev mode adds
+// 'unsafe-eval', which React's dev build needs; production never gets it.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://accounts.google.com",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://accounts.google.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",

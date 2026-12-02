@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  addDays,
   describeSession,
   isoWeekday,
   liftBasesByWeek,
@@ -42,7 +41,6 @@ describe("date helpers", () => {
     expect(mondayOf("2026-09-13")).toBe("2026-09-07");
     expect(mondayOf("2026-09-07")).toBe("2026-09-07");
     expect(isoWeekday("2026-09-13")).toBe(7);
-    expect(addDays("2026-10-24", 8)).toBe("2026-11-01");
   });
 });
 
