@@ -1,0 +1,54 @@
+import { expect, isPhone, open, test } from "./fixtures";
+
+test("a Log timeline entry opens its detail sheet", async ({ page }) => {
+  await open(page, "/log/", "Log");
+  await page.getByRole("button", { name: /Lunch\s*2 foods/ }).click();
+
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toContainText("Milk");
+  await expect(sheet).toContainText("Potatoes");
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+});
+
+test("a Messages conversation opens with its reply bar", async ({ page }) => {
+  await open(page, "/notes/", "Messages");
+  await page.getByText("Can you swing by the pharmacy").click();
+
+  await expect(page.getByRole("textbox", { name: "Reply" })).toBeVisible();
+  await expect(page.locator("main").getByText("Can you swing by the pharmacy")).toBeVisible();
+
+  await page.getByRole("button", { name: "‹ Back" }).click();
+  await expect(page.getByRole("heading", { name: "Messages" })).toBeVisible();
+});
+
+test("a doctor's visit summary opens from Health", async ({ page }) => {
+  await open(page, "/medical/#doctors", "Health");
+  if (isPhone()) await page.getByRole("button", { name: /^Dr Kowalska/ }).click();
+  await page.getByRole("link", { name: /Visit summary/ }).click();
+
+  await expect(page).toHaveURL(/\/medical\/summary\/\?doctor=/);
+  await expect(page.locator("main")).toContainText("Dr Kowalska");
+  await expect(page.locator("main")).toContainText("Molar pain");
+});
+
+test("a new reminder sheet guards its required field and unsaved text", async ({ page }) => {
+  await open(page, "/agenda/", "Agenda");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("menuitem", { name: "My reminder" }).click();
+
+  const sheet = page.getByRole("dialog");
+  const add = sheet.getByRole("button", { name: "Add", exact: true });
+  await expect(add).toBeDisabled();
+
+  await sheet.getByRole("textbox").first().fill("QA smoke reminder");
+  await expect(add).toBeEnabled();
+
+  await sheet.getByRole("button", { name: "Cancel" }).click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm).toContainText("Discard changes?");
+  await confirm.getByRole("button", { name: "Discard" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText("QA smoke reminder")).toHaveCount(0);
+});

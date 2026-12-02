@@ -182,7 +182,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 | Backend | Supabase: Postgres, Auth, Row-Level Security, Edge Functions |
 | Local store | IndexedDB (`idb`), a cache plus an offline write queue |
 | Libraries | Recharts, lucide-react, react-markdown + remark-gfm, jszip |
-| Tests | Vitest (+ `fake-indexeddb`, jsdom for components) |
+| Tests | Vitest (+ `fake-indexeddb`, jsdom for components); Playwright smoke tests |
 
 ---
 
@@ -220,7 +220,17 @@ npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm run test        # vitest
 npm run build       # production build (also type-checks)
+npm run test:smoke  # Playwright smoke tests against the build in out/
 ```
+
+### Smoke tests
+
+- `e2e/` runs the built static export signed out, so every page shows the in-memory demo data and nothing reaches Supabase.
+- Build without Supabase env vars first, as CI does, then `npx playwright install --only-shell chromium` once.
+- Each test runs on desktop Chrome and a 375px Android phone.
+- Any uncaught error, console error, failed same-origin request or request to another origin fails the test (`e2e/fixtures.ts`).
+- Covered: every page renders its demo content without horizontal scroll, legacy redirects, the 404 page, primary navigation, Log's phone drill-down and desktop tabs, a timeline sheet, a Messages conversation, a visit summary, and a new reminder's validation and discard prompt.
+- Demo data is read-only, so writes, sync and persistence stay with the Vitest suite.
 
 ---
 
@@ -240,6 +250,7 @@ supabase/
   schema.sql          full schema + RLS: the source of truth
   functions/          Edge Functions (cron, push, email, link titles, phone share, Apple Health and card-payment imports)
   tests/rls.test.sql  RLS isolation tests (run in CI)
+e2e/                  Playwright smoke tests and the static server they use
 docs/
   architecture.md     sync, offline, data shapes, cron, email
   data-model.md       schema map with ER diagrams
@@ -292,7 +303,7 @@ Full detail: **[docs/architecture.md](docs/architecture.md)**.
 
 | What | How |
 |---|---|
-| Checks | `check.yml`: lint, typecheck, test and build on every push, plus an RLS test job against a throwaway Postgres |
+| Checks | `check.yml`: lint, typecheck, test, build and smoke tests on every push, plus an RLS test job against a throwaway Postgres |
 | App deploy | Push to `main` → `deploy.yml` → GitHub Pages at `lauva.pl`. **A push to `main` is a deploy.** |
 | Edge Functions | `deploy-functions.yml` runs when `supabase/functions/` changes, and syncs their secrets |
 | Weekly export | `weekly-export.yml` every Sunday: the same JSON as Settings → Your data, zipped and emailed to you; never stored on GitHub ([setup](docs/architecture.md#weekly-email-export)) |
