@@ -6,7 +6,7 @@ import { CheckInCard } from "@/components/log/CheckInCard";
 import { TapRow } from "@/components/log/TapRow";
 import { DayTimeline } from "@/components/log/DayTimeline";
 import { LogSectionList } from "@/components/log/LogSectionList";
-import { TimelineNote, TimelineWorkoutValue } from "@/components/log/TimelineFields";
+import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
 import {
   COFFEE_ACCENT,
   CYCLE_ACCENT,
@@ -63,7 +63,6 @@ import {
   autoLogTime,
   defaultLogTimeValue,
   loggedCountsForDate,
-  toTimeInputValue,
   type LogCandidate,
   type TimelineEntry,
 } from "@/lib/logCandidates";
@@ -82,7 +81,7 @@ import { lookupFoodCategory } from "@/taxonomy/classify";
 import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
 import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue } from "@/taxonomy/inputKinds";
 import { DurationStepper } from "@/components/ui/DurationStepper";
-import { StoolTab, type NewStoolEntry, characteristicLabels } from "@/components/log/StoolTab";
+import { StoolTab, type NewStoolEntry } from "@/components/log/StoolTab";
 import { LastStoolCard, bristolHeadline, lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
 import { WorkoutTab, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
@@ -98,13 +97,12 @@ import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
 import { SearchField, keepFieldFocus } from "@/components/ui/SearchField";
 import { Button } from "@/components/ui/Button";
 import { FormShell } from "@/components/ui/FormShell";
-import { DatePicker, TimePicker } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { Sheet } from "@/components/ui/Sheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
-import { StarRating } from "@/components/ui/StarRating";
 import { useRecipes } from "@/lib/useRecipes";
 import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
@@ -127,7 +125,6 @@ import { settingsHref } from "@/components/manage/ManageSection";
 import { useAppleHealthLogId } from "@/lib/appleHealth";
 import {
   workoutUnitLabel,
-  workoutValueLabel,
   defaultWorkoutUnitForCategory,
   type RawLog,
   type RawItem,
@@ -2683,226 +2680,43 @@ export default function LogPage() {
           );
         })()}
       {mealSheetTag && mealSheetEntries && !detailEntry && (
-        <Sheet
-          title={mealSheetTag}
-          titleId="timeline-meal-title"
+        <MealTimelineSheet
+          key={`${date}|${mealSheetTag}`}
+          mealTag={mealSheetTag}
+          entries={mealSheetEntries}
+          sharedTime={mealSheetSharedTime}
+          rating={meals.ratingFor(date, mealSheetTag)}
+          onRate={(r) => void meals.setRating(date, mealSheetTag, r)}
+          note={meals.noteFor(date, mealSheetTag)}
+          onSaveNote={(note) => void meals.setNote(date, mealSheetTag, note)}
+          productName={(id) => productNameById.get(id) ?? "product"}
+          isPending={isPending}
+          onOpenEntry={setDetailKey}
+          onSaveAsRecipe={(itemIds) => saveMealAsRecipe(mealSheetTag, itemIds)}
           onClose={() => setMealSheetTag(null)}
-          subtitle={
-            <span className="text-xs font-medium" style={{ color: TYPE_ACCENT.food }}>
-              {mealSheetEntries.length} {mealSheetEntries.length === 1 ? "food" : "foods"}
-              {mealSheetSharedTime && ` · ${mealSheetSharedTime}`}
-            </span>
-          }
-        >
-          <div className="flex flex-col gap-4">
-            <FormGroup>
-              <div className="flex min-h-11 items-center justify-between gap-3 pr-1.5 pl-3.5">
-                <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                  Rating
-                </span>
-                <StarRating
-                  value={meals.ratingFor(date, mealSheetTag)}
-                  onChange={(r) => void meals.setRating(date, mealSheetTag, r)}
-                  accent={TYPE_ACCENT.food}
-                  label={`Rate ${mealSheetTag}`}
-                />
-              </div>
-              <div className="px-3.5 py-1">
-                <TimelineNote key={`${date}|${mealSheetTag}`} note={meals.noteFor(date, mealSheetTag)} busy={false} hidden={false} onSave={(note) => void meals.setNote(date, mealSheetTag, note)} />
-              </div>
-            </FormGroup>
-            <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
-            {[...mealSheetEntries].reverse().map((entry) => (
-              <button
-                key={entry.key}
-                type="button"
-                onClick={() => setDetailKey(entry.key)}
-                className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left"
-                style={{ opacity: isPending(entry.key) ? 0.5 : 1 }}
-              >
-                {!mealSheetSharedTime && (
-                  <span className="w-11 shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                    {entry.time}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-                  {entry.productId ? `${entry.item} (${productNameById.get(entry.productId) ?? "product"})` : entry.item}
-                </span>
-                <ChevronIcon dir="right" size={13} />
-              </button>
-            ))}
-          </div>
-            <FormGroup>
-              <button
-                type="button"
-                onClick={() => {
-                  saveMealAsRecipe(mealSheetTag, mealSheetEntries.filter((e) => e.itemType === "food").map((e) => e.itemIdentity));
-                  setMealSheetTag(null);
-                }}
-                className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium"
-                style={{ color: TYPE_ACCENT.food }}
-              >
-                Save as recipe
-              </button>
-            </FormGroup>
-          </div>
-        </Sheet>
+        />
       )}
-      {detailEntry &&
-        (() => {
-          const entry = detailEntry;
-          const busy = isPending(entry.key);
-          const hasMealTag = entry.itemType === "food" && (entry.mealTag || !isDemoData);
-          const hasNote = !isDemoData || entry.note;
-          const accent = entry.itemType === "stool" ? STOOL_ACCENT : TYPE_ACCENT[entry.itemType];
-          return (
-            <Sheet
-              title={entry.item}
-              titleId="timeline-entry-title"
-              onClose={() => setDetailKey(null)}
-              subtitle={
-                <span className="text-xs font-medium" style={{ color: accent }}>
-                  {entry.time}
-                </span>
-              }
-            >
-              <div className="flex flex-col gap-3">
-                <FormGroup>
-                  <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
-                    <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                      {entry.itemType === "outcome" ? "Started" : "Time"}
-                    </span>
-                    {isDemoData ? (
-                      <span className="text-sm tabular-nums" style={{ color: "var(--text-muted)" }}>
-                        {entry.time}
-                      </span>
-                    ) : (
-                      <TimePicker
-                        value={toTimeInputValue(entry.updatedAt)}
-                        disabled={busy}
-                        onChange={(t) => void handleChangeEntryTime(entry, t)}
-                        ariaLabel={entry.itemType === "outcome" ? `When ${entry.item} started` : `Change time for ${entry.item}`}
-                        title={entry.itemType === "outcome" ? "When did it start?" : "Time"}
-                      />
-                    )}
-                  </div>
-
-                  {entry.itemType === "workout" && entry.category && (
-                    <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
-                      <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                        Category
-                      </span>
-                      <span className="text-sm" style={{ color: "var(--text-secondary)" }}>
-                        {entry.category}
-                      </span>
-                    </div>
-                  )}
-
-                  {hasMealTag && (
-                    <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
-                      <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                        {entry.itemType === "supplement" ? "Time of day" : "Meal"}
-                      </span>
-                      {isDemoData ? (
-                        <span className="text-sm" style={{ color: "var(--text-secondary)" }}>
-                          {entry.mealTag ?? "—"}
-                        </span>
-                      ) : (
-                        <RowMenu
-                          value={entry.mealTag ?? ""}
-                          disabled={busy}
-                          onChange={(v) => void handleChangeEntryMeal(entry, v)}
-                          ariaLabel={entry.itemType === "supplement" ? "Time of day" : "Meal"}
-                          accent={accent}
-                          options={[{ value: "", label: "Set meal", disabled: true }, ...MEAL_OPTIONS.map((m) => ({ value: m, label: m }))]}
-                        />
-                      )}
-                    </div>
-                  )}
-
-                  {entry.itemType === "workout" && entry.value != null && (
-                    <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
-                      <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                        {workoutValueLabel(entry.unit ?? "kg")}
-                      </span>
-                      <TimelineWorkoutValue
-                        value={entry.value}
-                        unit={entry.unit ?? "kg"}
-                        name={entry.item}
-                        accent={accent}
-                        hidden={isDemoData || entry.key === detailHealthId}
-                        onChange={(v) => void handleChangeEntryValue(entry, v)}
-                      />
-                    </div>
-                  )}
-                </FormGroup>
-
-                {entry.itemType === "stool" &&
-                  (() => {
-                    const full = effective.stoolLogs.find((s) => s.id === entry.itemIdentity);
-                    if (!full) return null;
-                    const labels = characteristicLabels(full);
-                    const hasDetails =
-                      full.color || full.floatation || full.hygiene.length > 0 || full.symptoms.length > 0 || full.timeOnToiletMinutes != null || labels.length > 0;
-                    if (!hasDetails) return null;
-                    return (
-                      <FormGroup title="Details">
-                        <div className="flex flex-col gap-0.5 px-3.5 py-3 text-sm" style={{ color: "var(--text-secondary)" }}>
-                          {full.color && <span>Color: {full.color}</span>}
-                          {full.floatation && <span>{full.floatation}</span>}
-                          {labels.length > 0 && <span>{labels.join(", ")}</span>}
-                          {full.symptoms.length > 0 && <span>{full.symptoms.join(", ")}</span>}
-                          {full.hygiene.length > 0 && <span>Hygiene: {full.hygiene.join(", ")}</span>}
-                          {full.timeOnToiletMinutes != null && <span>{full.timeOnToiletMinutes}m on toilet</span>}
-                        </div>
-                      </FormGroup>
-                    );
-                  })()}
-
-                {hasNote && (
-                  <FormGroup title="Note">
-                    <div className="px-3.5 py-3">
-                      <TimelineNote
-                        note={entry.note}
-                        busy={isPending(`note:${entry.itemIdentity}`)}
-                        hidden={isDemoData}
-                        onSave={(content) => void handleSaveNote(entry, content)}
-                      />
-                    </div>
-                  </FormGroup>
-                )}
-
-                {!isDemoData && (
-                  <FormGroup>
-                    <button
-                      type="button"
-                      onClick={() => toggleConfirmDelete(entry.key)}
-                      disabled={busy}
-                      className="flex min-h-11 w-full items-center justify-center px-3.5 text-sm disabled:opacity-40"
-                      style={{ color: "var(--status-critical)" }}
-                    >
-                      Delete
-                    </button>
-                    {confirmingDeleteKeys.has(entry.key) && (
-                      <ConfirmDialog
-                        title={`Delete ${entry.item}?`}
-                        message={`The ${entry.time} entry will be removed.`}
-                        confirmLabel="Delete"
-                        destructive
-                        busy={busy}
-                        onConfirm={() => {
-                          void handleDeleteEntry(entry);
-                          setDetailKey(null);
-                        }}
-                        onClose={() => toggleConfirmDelete(entry.key)}
-                      />
-                    )}
-                  </FormGroup>
-                )}
-              </div>
-            </Sheet>
-          );
-        })()}
+      {detailEntry && (
+        <TimelineEntrySheet
+          entry={detailEntry}
+          busy={isPending(detailEntry.key)}
+          noteBusy={isPending(`note:${detailEntry.itemIdentity}`)}
+          readOnly={isDemoData}
+          valueReadOnly={isDemoData || detailEntry.key === detailHealthId}
+          stoolLog={detailEntry.itemType === "stool" ? effective.stoolLogs.find((l) => l.id === detailEntry.itemIdentity) : undefined}
+          confirmingDelete={confirmingDeleteKeys.has(detailEntry.key)}
+          onChangeTime={(t) => void handleChangeEntryTime(detailEntry, t)}
+          onChangeMeal={(v) => void handleChangeEntryMeal(detailEntry, v)}
+          onChangeValue={(v) => void handleChangeEntryValue(detailEntry, v)}
+          onSaveNote={(content) => void handleSaveNote(detailEntry, content)}
+          onToggleDelete={() => toggleConfirmDelete(detailEntry.key)}
+          onConfirmDelete={() => {
+            void handleDeleteEntry(detailEntry);
+            setDetailKey(null);
+          }}
+          onClose={() => setDetailKey(null)}
+        />
+      )}
       {copyTarget && (
         <Sheet title={`Copy ${meal.toLowerCase()}`} titleId="copy-meal-title" onClose={() => setCopyTarget(null)}>
           <div className="flex flex-col gap-3">
