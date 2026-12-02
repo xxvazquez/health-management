@@ -48,17 +48,22 @@ function readStoredSession(): Session | null {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(supabaseConfigured);
+  // Starts loading even without Supabase so the prerendered HTML is the
+  // same skeleton either way; demo content only renders on the client.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
 
   useEffect(() => {
-    if (!supabase) return;
+    // Mount-time auth setup, not a render-state sync loop.
+    if (!supabase) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     const stored = readStoredSession();
     if (stored) {
-      // Reading persisted storage on mount — not a render-state sync loop.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSession(stored);
       setLoading(false);
     }
