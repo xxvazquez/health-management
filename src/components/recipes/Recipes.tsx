@@ -16,6 +16,7 @@ import { ShareRow } from "@/components/ui/ShareRow";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import { PickerList } from "@/components/ui/PickerList";
 import { InfoIcon, MinusIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { RowMenu } from "@/components/ui/RowMenu";
 import { TrendGroup, ShowAllRow } from "@/components/analytics/TrendList";
 import { ROW_INLINE_CLS, ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { parseNum } from "@/lib/aggregations/labs";
@@ -332,28 +333,15 @@ function RecipeSheet({
           <Field label="Name">
             <input value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="Pumpkin soup" maxLength={80} className={ROW_TEXT_CLS} style={ROW_STYLE} />
           </Field>
-          <label className="relative flex min-h-11 items-center gap-3 px-3.5">
-            <span className="flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-              Meal
-            </span>
-            <span className="flex items-center gap-1 text-sm" style={{ color: draft.mealTag ? accent : "var(--text-muted)" }}>
-              {draft.mealTag ?? "Any"}
-              <UpDownChevronIcon size={11} />
-            </span>
-            <select
+          <Field label="Meal" inline>
+            <RowMenu
               value={draft.mealTag ?? ""}
-              onChange={(e) => set({ mealTag: e.target.value || null })}
-              aria-label="Meal"
-              className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-            >
-              <option value="">Any</option>
-              {MEALS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(v) => set({ mealTag: v || null })}
+              ariaLabel="Meal"
+              accent={draft.mealTag ? accent : "var(--text-muted)"}
+              options={[{ value: "", label: "Any" }, ...MEALS.map((m) => ({ value: m, label: m }))]}
+            />
+          </Field>
           <div className="flex min-h-11 items-center justify-between gap-3 pr-1.5 pl-3.5">
             <span className="text-sm" style={{ color: "var(--text-primary)" }}>
               Rating
