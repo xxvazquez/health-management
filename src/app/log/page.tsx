@@ -4,6 +4,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { CheckInCard } from "@/components/log/CheckInCard";
 import { TapRow } from "@/components/log/TapRow";
+import { CategoryBrowser, ItemList } from "@/components/log/CategoryBrowser";
 import { DayTimeline } from "@/components/log/DayTimeline";
 import { LogSectionList } from "@/components/log/LogSectionList";
 import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
@@ -114,7 +115,6 @@ import { useMeals } from "@/lib/useMeals";
 import { useFoodProducts } from "@/lib/useFoodProducts";
 import type { FoodProduct } from "@/lib/supabase/foodProducts";
 import { ProductForm, type NewProductDraft } from "@/components/log/ProductForm";
-import { TabRail } from "@/components/ui/TabRail";
 import { TimeField } from "@/components/ui/TimeField";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 import { ErrorState } from "@/components/ui/EmptyState";
@@ -1665,102 +1665,6 @@ export default function LogPage() {
     return <CustomIcon icon={chrome.iconKey ?? defaultCategoryIcon(type, category)} size={14} />;
   }
 
-  /** Browse-by-category, shared by Food and the other list tabs. On a phone
-   * the categories are a scrolling rail above the list; from `lg` up they
-   * become a sidebar (Mac Reminders-style) with each category's logged
-   * count, so every category stays in view and the list gets the width. */
-  function renderCategoryBrowser({
-    ariaLabel,
-    accent,
-    tabs,
-    activeId,
-    onSelect,
-    body,
-  }: {
-    ariaLabel: string;
-    accent: string;
-    tabs: { id: string; label: string; icon?: ReactNode; logged: number }[];
-    activeId: string;
-    onSelect: (id: string) => void;
-    body: ReactNode;
-  }) {
-    const activeLabel = tabs.find((t) => t.id === activeId)?.label;
-    return (
-      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-4">
-        <TabRail
-          ariaLabel={ariaLabel}
-          wrap={false}
-          className="lg:hidden"
-          style={{ borderColor: "var(--border-hairline)" }}
-          items={tabs.map((t) => ({ id: t.id, label: t.label, accent, icon: t.icon }))}
-          activeId={activeId}
-          onSelect={onSelect}
-          tall
-        />
-        <nav
-          aria-label={ariaLabel}
-          className="hidden flex-col gap-0.5 rounded-xl border p-1.5 lg:sticky lg:top-4 lg:flex lg:min-w-52 lg:max-w-72"
-          style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
-        >
-          {tabs.map((t) => {
-            const active = t.id === activeId;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => onSelect(t.id)}
-                aria-current={active ? "true" : undefined}
-                className={clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 pointer-fine:min-h-8 text-left text-sm transition-colors", !active && "hover:bg-[var(--page-plane)]")}
-                style={{
-                  background: active ? `color-mix(in oklab, ${accent} var(--tint-pct), transparent)` : "transparent",
-                  color: "var(--text-primary)",
-                  fontWeight: active ? 600 : 400,
-                }}
-              >
-                <span className="flex w-4 shrink-0 justify-center" style={{ color: active ? accent : "var(--text-muted)" }} aria-hidden="true">
-                  {t.icon}
-                </span>
-                {/* The hidden semibold copy keeps the width the same whichever row is selected. */}
-                <span className="grid min-w-0 flex-1">
-                  <span>{t.label}</span>
-                  <span className="invisible h-0 font-semibold" aria-hidden="true">
-                    {t.label}
-                  </span>
-                </span>
-                {t.logged > 0 && (
-                  <span className="shrink-0 text-xs font-medium tabular-nums" style={{ color: accent }}>
-                    {t.logged}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <p className="hidden px-3.5 text-xs font-semibold tracking-wide uppercase lg:block" style={{ color: "var(--text-muted)" }}>
-            {activeLabel}
-          </p>
-          {body}
-        </div>
-      </div>
-    );
-  }
-
-  /** The item list for one category, A–Z: grouped rows on a phone; from
-   * `lg` up as many newspaper columns as fit, reading down each column,
-   * each wide enough for the longest name. */
-  function renderItemList(items: LogCandidate[], renderItem: (c: LogCandidate) => ReactNode, ranked = false) {
-    const sorted = ranked ? items : [...items].sort((a, b) => a.item.localeCompare(b.item));
-    return (
-      <div
-        className="inset-rows rounded-xl border text-sm [--row-inset:3.375rem] lg:columns-(--col-w) lg:gap-x-3 lg:p-1.5 lg:[&>*]:break-inside-avoid lg:[&>*]:rounded-lg lg:[&>*::before]:hidden"
-        style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", "--col-w": fitColumnWidth(sorted.map((c) => c.item)) } as CSSProperties}
-      >
-        {sorted.map((c) => renderItem(c))}
-      </div>
-    );
-  }
-
   /** What's already logged for the selected meal, as removable chips above
    * the browser — so the meal so far is readable at a glance, whichever
    * category is open. */
@@ -1842,21 +1746,21 @@ export default function LogPage() {
     return (
       <div className="flex flex-col gap-3">
         {renderLoggedForMeal(groups)}
-        {renderCategoryBrowser({
-          ariaLabel: "Food category",
-          accent: TYPE_ACCENT.food,
-          tabs: tabs.map((g) => ({
+        <CategoryBrowser
+          ariaLabel="Food category"
+          accent={TYPE_ACCENT.food}
+          tabs={tabs.map((g) => ({
             id: g.category,
             label: g === usual ? "Usual" : g.category,
             icon: g === usual ? <CustomIcon icon="star" size={14} /> : railIcon("food", g.category),
             logged: loggedIn(g.items),
-          })),
-          activeId: active.category,
-          onSelect: setFoodCategory,
-          body:
+          }))}
+          activeId={active.category}
+          onSelect={setFoodCategory}
+          body={
             active === usual ? (
               <div className="flex flex-col gap-4">
-                {usual.items.length > 0 && renderItemList(usual.items, renderChip, true)}
+                {usual.items.length > 0 && <ItemList items={usual.items} renderItem={renderChip} ranked />}
                 <button
                   type="button"
                   onClick={() => setRecipesOpen({})}
@@ -1883,9 +1787,10 @@ export default function LogPage() {
                 )}
               </div>
             ) : (
-              renderItemList(active.items, renderChip)
-            ),
-        })}
+              <ItemList items={active.items} renderItem={renderChip} />
+            )
+          }
+        />
       </div>
     );
   }
@@ -1897,14 +1802,16 @@ export default function LogPage() {
     if (!tabConfig || groups.length === 0) return null;
     const type = tabConfig.type;
     const active = groups.find((g) => g.category === trackerCategory[type]) ?? groups[0];
-    return renderCategoryBrowser({
-      ariaLabel: `${tabConfig.label} category`,
-      accent: TYPE_ACCENT[type],
-      tabs: groups.map((g) => ({ id: g.category, label: g.category, icon: railIcon(type, g.category), logged: loggedIn(g.items) })),
-      activeId: active.category,
-      onSelect: (id) => setTrackerCategory((prev) => ({ ...prev, [type]: id })),
-      body: renderItemList(active.items, renderItem),
-    });
+    return (
+      <CategoryBrowser
+        ariaLabel={`${tabConfig.label} category`}
+        accent={TYPE_ACCENT[type]}
+        tabs={groups.map((g) => ({ id: g.category, label: g.category, icon: railIcon(type, g.category), logged: loggedIn(g.items) }))}
+        activeId={active.category}
+        onSelect={(id) => setTrackerCategory((prev) => ({ ...prev, [type]: id }))}
+        body={<ItemList items={active.items} renderItem={renderItem} />}
+      />
+    );
   }
 
   /** The grouped category list every Log tab shares: one rounded card, an
