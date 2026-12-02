@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
-import { ChevronIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { ChevronIcon } from "@/components/ui/icons";
+import { Field } from "@/components/ui/Field";
+import { RowMenu } from "@/components/ui/RowMenu";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
@@ -78,27 +80,9 @@ export function FoodTargetsCard({ searchQuery }: { searchQuery: string }) {
     <CollapsibleManageCard title="Food targets" subtitle={`${DIET_LABEL[diet]} · ${onCount} on`} forceOpen={isSearching} bare>
       <div className="flex flex-col gap-1.5">
         <div className={GROUP_CLS} style={GROUP_STYLE}>
-          <label className="relative flex min-h-11 items-center gap-3 px-3.5">
-            <span className="flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-              Diet
-            </span>
-            <span className="flex items-center gap-1 text-sm" style={{ color: ACCENT }}>
-              {DIET_LABEL[diet]}
-              <UpDownChevronIcon size={11} />
-            </span>
-            <select
-              value={diet}
-              onChange={(e) => chooseDiet(e.target.value as Diet)}
-              aria-label="Diet"
-              className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-            >
-              {DIETS.map((d) => (
-                <option key={d} value={d}>
-                  {DIET_LABEL[d]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field label="Diet" inline>
+            <RowMenu value={diet} onChange={(v) => chooseDiet(v as Diet)} ariaLabel="Diet" accent={ACCENT} options={DIETS.map((d) => ({ value: d, label: DIET_LABEL[d] }))} />
+          </Field>
         </div>
         <GroupNote>Choosing a diet sets every target to its defaults.</GroupNote>
       </div>
