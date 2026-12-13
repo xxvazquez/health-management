@@ -135,7 +135,7 @@ export function TrendRow({
 /** The "Show all N" / "Show fewer" row closing a trimmed list. */
 export function ShowAllRow({ total, expanded, onToggle }: { total: number; expanded: boolean; onToggle: () => void }) {
   return (
-    <button type="button" onClick={onToggle} className="block min-h-11 w-full px-3.5 text-left text-sm" style={{ color: "var(--ui-accent)" }}>
+    <button type="button" onClick={onToggle} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: "var(--ui-accent)" }}>
       {expanded ? "Show fewer" : `Show all ${total}`}
     </button>
   );
