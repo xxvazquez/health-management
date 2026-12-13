@@ -71,43 +71,132 @@ export function bristolBandDistribution(stoolLogs: RawStoolLog[]): BristolBandEn
     .map((band) => ({ band, count: counts.get(band) ?? 0, sharePct: pct(counts.get(band) ?? 0, total) }));
 }
 
-interface BristolScorePoint {
-  id: string;
-  date: string;
-  value: number;
-}
-
-/**
- * Every Bristol reading, chronological, as one numeric 1–7 series — the
- * single-line "Bristol over time" chart. Multiple same-day readings are
- * never merged or averaged into an invented value — each stays its own
- * point, ordered by `loggedAt`.
- */
-export function bristolScoreSeries(stoolLogs: RawStoolLog[]): BristolScorePoint[] {
-  return flattenedBristolScores(stoolLogs)
-    .sort((a, b) => {
-      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-      return a.loggedAt.localeCompare(b.loggedAt);
-    })
-    .map(({ id, date, score }, i) => ({ id: `${id}:${i}`, date, value: score }));
-}
-
 interface StoolDistributionEntry {
   label: string;
   count: number;
   sharePct: number;
 }
 
-/** Distribution of logged stool color, entries with no color set excluded. */
-export function stoolColorDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
-  const withColor = stoolLogs.filter((s) => s.color != null);
-  const total = withColor.length;
+/** Distribution of one single-choice field, entries with it unset excluded. */
+function fieldDistribution(stoolLogs: RawStoolLog[], field: (s: RawStoolLog) => string | null): StoolDistributionEntry[] {
+  const values = stoolLogs.map(field).filter((v): v is string => v != null);
+  const total = values.length;
   if (total === 0) return [];
   const counts = new Map<string, number>();
-  for (const s of withColor) counts.set(s.color as string, (counts.get(s.color as string) ?? 0) + 1);
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
   return Array.from(counts.entries())
     .map(([label, count]) => ({ label, count, sharePct: pct(count, total) }))
     .sort((a, b) => b.count - a.count);
+}
+
+/** Distribution of logged stool color, entries with no color set excluded. */
+export function stoolColorDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
+  return fieldDistribution(stoolLogs, (s) => s.color);
+}
+
+export function stoolSizeDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
+  return fieldDistribution(stoolLogs, (s) => s.size);
+}
+
+export function stoolAmountDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
+  return fieldDistribution(stoolLogs, (s) => s.amount);
+}
+
+/** Mean of every Bristol reading, or null with none. */
+export function bristolAverage(stoolLogs: RawStoolLog[]): number | null {
+  const scores = stoolLogs.flatMap((s) => s.bristolScores);
+  return scores.length === 0 ? null : round1(scores.reduce((a, v) => a + v, 0) / scores.length);
+}
+
+/** Each day of `range`, the mean Bristol reading over the `windowDays`
+ * ending that day — null where that stretch has no reading. */
+export function bristolRollingAverage(stoolLogs: RawStoolLog[], range: DateRange, windowDays: number): { date: string; value: number | null }[] {
+  const byDate = new Map<string, number[]>();
+  for (const s of stoolLogs) byDate.set(s.date, [...(byDate.get(s.date) ?? []), ...s.bristolScores]);
+  return listDatesBetween(range.start, range.end).map((date) => {
+    const scores: number[] = [];
+    for (let k = 0; k < windowDays; k++) scores.push(...(byDate.get(addDaysToDate(date, -k)) ?? []));
+    return { date, value: scores.length === 0 ? null : round1(scores.reduce((a, v) => a + v, 0) / scores.length) };
+  });
+}
+
+interface Regularity {
+  /** Days counted: from the first movement ever logged, today left out until it has one. */
+  days: number;
+  /** Of those, days with no bowel movement. */
+  daysWithout: number;
+  /** The longest run of days without one. */
+  longestGap: { days: number; start: string; end: string } | null;
+}
+
+/** Days without a bowel movement in `range`. No row means none that day. */
+export function stoolRegularity(stoolLogs: RawStoolLog[], range: DateRange, today: string): Regularity {
+  const logged = new Set(stoolLogs.map((s) => s.date));
+  const first = stoolLogs.reduce<string | null>((min, s) => (min === null || s.date < min ? s.date : min), null);
+  if (!first || first > range.end) return { days: 0, daysWithout: 0, longestGap: null };
+  const start = first > range.start ? first : range.start;
+  let end = range.end > today ? today : range.end;
+  if (end === today && !logged.has(today)) end = addDaysToDate(today, -1);
+  let days = 0;
+  let daysWithout = 0;
+  let runStart = "";
+  let runDays = 0;
+  let longestGap: Regularity["longestGap"] = null;
+  for (const d of listDatesBetween(start, end)) {
+    days++;
+    if (logged.has(d)) {
+      runDays = 0;
+      continue;
+    }
+    daysWithout++;
+    if (runDays === 0) runStart = d;
+    runDays++;
+    if (!longestGap || runDays > longestGap.days) longestGap = { days: runDays, start: runStart, end: d };
+  }
+  return { days, daysWithout, longestGap };
+}
+
+/** The time of day most movements were logged at, and its share. */
+export function usualStoolTime(stoolLogs: RawStoolLog[]): { label: TimeOfDay; sharePct: number } | null {
+  const counts = new Map<TimeOfDay, number>();
+  let total = 0;
+  for (const s of stoolLogs) {
+    const t = new Date(s.loggedAt);
+    if (Number.isNaN(t.getTime())) continue;
+    const label = timeOfDay(t.getHours());
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+    total++;
+  }
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  return top ? { label: top[0], sharePct: pct(top[1], total) } : null;
+}
+
+export interface BandShares {
+  readings: number;
+  hard: number;
+  normal: number;
+  loose: number;
+}
+
+/** Hard / normal / loose as percentages of the readings. */
+export function bandShares(stoolLogs: RawStoolLog[]): BandShares {
+  const dist = bristolBandDistribution(stoolLogs);
+  const share = (band: BristolBand) => dist.find((b) => b.band === band)?.sharePct ?? 0;
+  return {
+    readings: stoolLogs.reduce((n, s) => n + s.bristolScores.length, 0),
+    hard: share("Hard (1–2)"),
+    normal: share("Normal (3–4)"),
+    loose: share("Loose (5–7)"),
+  };
+}
+
+const MIN_PHASE_READINGS = 5;
+
+/** Bristol bands in each cycle phase, for phases with enough readings. */
+export function bandSharesByPhase<P extends string>(stoolLogs: RawStoolLog[], phases: Map<string, P>, order: readonly P[]): ({ phase: P } & BandShares)[] {
+  return order
+    .map((phase) => ({ phase, ...bandShares(stoolLogs.filter((s) => phases.get(s.date) === phase)) }))
+    .filter((p) => p.readings >= MIN_PHASE_READINGS);
 }
 
 /** Distribution of logged hygiene grades/methods. One entry can record more
@@ -246,10 +335,17 @@ export function digestiveSymptomDetail(events: CanonicalEvent[], item: string, r
 }
 
 /** Stool characteristics and movement symptoms as one list — how many of
- * the range's bowel movements had each. */
-export function withMovementStats(stoolLogs: RawStoolLog[]): { label: string; count: number; total: number }[] {
+ * the range's bowel movements had each, and the Bristol band it mostly came
+ * with when it's mostly hard or mostly loose (at least 60% of its readings, 3 or more). */
+export function withMovementStats(stoolLogs: RawStoolLog[]): { label: string; count: number; total: number; mostlyWith: { band: "hard" | "loose"; pct: number } | null }[] {
   const total = stoolLogs.length;
-  const counts = new Map<string, number>();
-  for (const s of stoolLogs) for (const label of new Set([...s.characteristics, ...s.symptoms])) counts.set(label, (counts.get(label) ?? 0) + 1);
-  return [...counts.entries()].map(([label, count]) => ({ label, count, total })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  const groups = new Map<string, RawStoolLog[]>();
+  for (const s of stoolLogs) for (const label of new Set([...s.characteristics, ...s.symptoms])) groups.set(label, [...(groups.get(label) ?? []), s]);
+  return [...groups.entries()]
+    .map(([label, logs]) => {
+      const shares = bandShares(logs);
+      const top = (["hard", "loose"] as const).map((band) => ({ band, pct: shares[band] })).sort((a, b) => b.pct - a.pct)[0];
+      return { label, count: logs.length, total, mostlyWith: shares.readings >= 3 && top.pct >= 60 ? { band: top.band, pct: Math.round(top.pct) } : null };
+    })
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
