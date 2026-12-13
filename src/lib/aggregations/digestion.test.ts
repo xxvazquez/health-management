@@ -10,6 +10,8 @@ import {
   stoolColorDistribution,
   movementSummary,
   bandSharesByPhase,
+  bandSplit,
+  typeShares,
   stoolRegularity,
   usualStoolTime,
   stoolSizeDistribution,
@@ -161,15 +163,31 @@ describe("usualStoolTime / bandSharesByPhase", () => {
     expect(usualStoolTime([at("08"), at("09"), at("20")])).toEqual({ label: "Morning", sharePct: 66.7 });
   });
 
-  it("splits bands by phase, leaving out phases with too few readings", () => {
+  it("splits bands by phase, leaving out phases with too few movements", () => {
     const logs = [1, 2, 3, 4, 5].map((d) => makeStoolLog({ date: `2026-01-0${d}`, bristolScores: [d === 5 ? 6 : 4] }));
     const phases = new Map(logs.map((l) => [l.date, "Luteal" as const]));
-    expect(bandSharesByPhase(logs, phases, ["Menstrual", "Luteal"] as const)).toEqual([{ phase: "Luteal", readings: 5, hard: 0, normal: 80, loose: 20 }]);
+    expect(bandSharesByPhase(logs, phases, ["Menstrual", "Luteal"] as const)).toEqual([{ phase: "Luteal", movements: 5, hard: 0, normal: 80, loose: 20 }]);
   });
 });
 
 describe("stoolSizeDistribution", () => {  it("ranks sizes, unset ones left out", () => {
     const logs = [makeStoolLog({ size: "Large" }), makeStoolLog({ size: "Small" }), makeStoolLog({ size: "Large" }), makeStoolLog({ size: null })];
     expect(stoolSizeDistribution(logs)[0]).toEqual({ label: "Large", count: 2, sharePct: 66.7 });
+  });
+});
+
+describe("typeShares / bandSplit", () => {
+  it("counts every movement once, as the average of its logged types", () => {
+    const logs = [makeStoolLog({ bristolScores: [1] }), makeStoolLog({ bristolScores: [1, 4] }), makeStoolLog({ bristolScores: [2, 4] }), makeStoolLog({ bristolScores: [] })];
+    const { movements, shares } = typeShares(logs);
+    expect(movements).toBe(3);
+    // 1; 1 and 4 average 2.5 (half type 2, half type 3); 2 and 4 average 3.
+    expect(shares.map((v) => Math.round(v * 10) / 10)).toEqual([33.3, 16.7, 50, 0, 0, 0, 0]);
+  });
+
+  it("rounds the three bands to add up to exactly 100", () => {
+    expect(bandSplit([33.4, 0, 33.3, 0, 33.3, 0, 0])).toEqual({ hard: 34, normal: 33, loose: 33 });
+    expect(bandSplit([5.3, 5.3, 20.1, 20.1, 49.2, 0, 0])).toEqual({ hard: 11, normal: 40, loose: 49 });
+    expect(bandSplit([0, 0, 0, 0, 0, 0, 0])).toEqual({ hard: 0, normal: 0, loose: 0 });
   });
 });

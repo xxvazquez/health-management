@@ -153,32 +153,67 @@ export function usualStoolTime(stoolLogs: RawStoolLog[]): { label: TimeOfDay; sh
   return top ? { label: top[0], sharePct: pct(top[1], total) } : null;
 }
 
-export interface BandShares {
-  readings: number;
+/** Share of bowel movements per Bristol type (index 0 = type 1). Every
+ * movement counts once, as the average of the types logged for it; an
+ * average between two types (1 and 4 → 2.5) is shared between them by how
+ * close it sits to each. */
+export function typeShares(stoolLogs: RawStoolLog[]): { movements: number; shares: number[] } {
+  const weights = [0, 0, 0, 0, 0, 0, 0];
+  let movements = 0;
+  for (const s of stoolLogs) {
+    const scores = s.bristolScores.filter((sc) => sc >= 1 && sc <= 7);
+    if (scores.length === 0) continue;
+    movements++;
+    const avg = scores.reduce((n, v) => n + v, 0) / scores.length;
+    const low = Math.floor(avg);
+    const frac = avg - low;
+    weights[low - 1] += 1 - frac;
+    if (frac > 0) weights[low] += frac;
+  }
+  return { movements, shares: weights.map((w) => (movements > 0 ? (w / movements) * 100 : 0)) };
+}
+
+export interface BandSplit {
   hard: number;
   normal: number;
   loose: number;
 }
 
-/** Hard / normal / loose as percentages of the readings. */
-export function bandShares(stoolLogs: RawStoolLog[]): BandShares {
-  const dist = bristolBandDistribution(stoolLogs);
-  const share = (band: BristolBand) => dist.find((b) => b.band === band)?.sharePct ?? 0;
-  return {
-    readings: stoolLogs.reduce((n, s) => n + s.bristolScores.length, 0),
-    hard: share("Hard (1–2)"),
-    normal: share("Normal (3–4)"),
-    loose: share("Loose (5–7)"),
-  };
+/** Hard 1–2 / normal 3–4 / loose 5–7 from per-type shares, as whole
+ * percentages that add up to exactly 100 (largest remainder). */
+export function bandSplit(shares: number[]): BandSplit {
+  const sum = (from: number, to: number) => shares.slice(from, to).reduce((n, v) => n + v, 0);
+  const raw = { hard: sum(0, 2), normal: sum(2, 4), loose: sum(4, 7) };
+  const total = raw.hard + raw.normal + raw.loose;
+  if (total === 0) return { hard: 0, normal: 0, loose: 0 };
+  const keys = ["hard", "normal", "loose"] as const;
+  const out = { hard: Math.floor(raw.hard), normal: Math.floor(raw.normal), loose: Math.floor(raw.loose) };
+  let left = Math.round(total) - (out.hard + out.normal + out.loose);
+  for (const k of [...keys].sort((x, y) => raw[y] - Math.floor(raw[y]) - (raw[x] - Math.floor(raw[x])))) {
+    if (left <= 0) break;
+    out[k]++;
+    left--;
+  }
+  return out;
 }
 
-const MIN_PHASE_READINGS = 5;
+export interface BandShares extends BandSplit {
+  movements: number;
+}
 
-/** Bristol bands in each cycle phase, for phases with enough readings. */
+/** Hard / normal / loose as percentages of the bowel movements. */
+export function bandShares(stoolLogs: RawStoolLog[]): BandShares {
+  const { movements, shares } = typeShares(stoolLogs);
+  return { movements, ...bandSplit(shares) };
+}
+
+const MIN_PHASE_MOVEMENTS = 5;
+
+/** Bristol bands in each cycle phase, for phases with enough movements. */
 export function bandSharesByPhase<P extends string>(stoolLogs: RawStoolLog[], phases: Map<string, P>, order: readonly P[]): ({ phase: P } & BandShares)[] {
   return order
     .map((phase) => ({ phase, ...bandShares(stoolLogs.filter((s) => phases.get(s.date) === phase)) }))
-    .filter((p) => p.readings >= MIN_PHASE_READINGS);
+    .filter((p) => p.movements >= MIN_PHASE_MOVEMENTS);
 }
 
 /** Distribution of logged hygiene grades/methods. One entry can record more
@@ -318,7 +353,7 @@ export function digestiveSymptomDetail(events: CanonicalEvent[], item: string, r
 
 /** Stool characteristics and movement symptoms as one list — how many of
  * the range's bowel movements had each, and the Bristol band it mostly came
- * with when it's mostly hard or mostly loose (at least 60% of its readings, 3 or more). */
+ * with when it's mostly hard or mostly loose (at least 60% of 3 or more movements). */
 export function withMovementStats(stoolLogs: RawStoolLog[]): { label: string; count: number; total: number; mostlyWith: { band: "hard" | "loose"; pct: number } | null }[] {
   const total = stoolLogs.length;
   const groups = new Map<string, RawStoolLog[]>();
@@ -327,7 +362,7 @@ export function withMovementStats(stoolLogs: RawStoolLog[]): { label: string; co
     .map(([label, logs]) => {
       const shares = bandShares(logs);
       const top = (["hard", "loose"] as const).map((band) => ({ band, pct: shares[band] })).sort((a, b) => b.pct - a.pct)[0];
-      return { label, count: logs.length, total, mostlyWith: shares.readings >= 3 && top.pct >= 60 ? { band: top.band, pct: Math.round(top.pct) } : null };
+      return { label, count: logs.length, total, mostlyWith: shares.movements >= 3 && top.pct >= 60 ? { band: top.band, pct: Math.round(top.pct) } : null };
     })
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
