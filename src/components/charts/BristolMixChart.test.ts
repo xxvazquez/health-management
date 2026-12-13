@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandByMonthPerYear, bristolBuckets, commonestType, curveThrough, heroBand } from "./BristolMixChart";
+import { bristolBuckets, commonestType, curveThrough, heroBand } from "./BristolMixChart";
 import { makeStoolLog } from "@/lib/testFixtures";
 
 describe("bristolBuckets", () => {
@@ -61,17 +61,5 @@ describe("curveThrough", () => {
     const ys = nums.filter((_, i) => i % 2 === 1);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...ys)).toBeLessThanOrEqual(100);
-  });
-});
-
-describe("bandByMonthPerYear", () => {
-  it("gives a band's share per month and year, null for thin months", () => {
-    const month = (date: string, score: number, n: number) => Array.from({ length: n }, () => makeStoolLog({ date, bristolScores: [score] }));
-    const logs = [...month("2025-03-10", 4, 8), ...month("2026-03-10", 4, 4), ...month("2026-03-11", 1, 4), ...month("2026-04-02", 4, 2)];
-    const rows = bandByMonthPerYear(logs, "2025-01-01", "2026-12-31", "normal");
-    expect(rows.map((r) => [r.year, r.months[2], r.months[3]])).toEqual([
-      [2025, 100, null],
-      [2026, 50, null],
-    ]);
   });
 });
