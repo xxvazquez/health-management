@@ -65,23 +65,32 @@ export function dailyBuckets(points: { date: string; value: number }[], start: s
   return buckets;
 }
 
-/** An axis label centred on its tick, held inside the plot at either end. */
-export function axisLabelStyle(at: number): CSSProperties {
-  if (at < 5) return { left: 0 };
-  if (at > 95) return { right: 0 };
+export interface AxisLabel {
+  t: number;
+  text: string;
+  /** Hold a wide label at the plot's edge instead of centring it there. */
+  align?: "start" | "end";
+}
+
+/** An axis label centred on its tick, or held inside the plot at an edge. */
+export function axisLabelStyle(at: number, align?: AxisLabel["align"]): CSSProperties {
+  if (align === "start") return { left: 0 };
+  if (align === "end") return { right: 0 };
   return { left: `${at}%`, transform: "translateX(-50%)" };
 }
 
-export function windowLabels(minMs: number, maxMs: number): { t: number; text: string }[] {
+export function windowLabels(minMs: number, maxMs: number): AxisLabel[] {
   const days = Math.round((maxMs - minMs) / DAY);
   if (days <= 50) {
     // Day bars: a label under the first day's bar and every week's after it
     // (every day within ten), centred on its bar.
     const step = days <= 10 ? 1 : 7;
-    const out: { t: number; text: string }[] = [];
+    const out: AxisLabel[] = [];
     for (let d = 0; d < days; d += step) {
       const t = minMs + d * DAY;
-      out.push({ t: t + DAY / 2, text: new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) });
+      // "14 Nov" is wider than a bar, so the first and a last one near the end sit flush with the plot.
+      const align = d === 0 ? "start" : d >= days - 3 ? "end" : undefined;
+      out.push({ t: t + DAY / 2, text: new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), align });
     }
     return out;
   }
@@ -91,9 +100,9 @@ export function windowLabels(minMs: number, maxMs: number): { t: number; text: s
 
 /** Every month in the window labelled at its middle, or null below month
  * bars or past about 14 months, where the year labels take over. */
-export function monthLabels(buckets: { kind: DailyBucket["kind"] }[], minMs: number, maxMs: number): { t: number; text: string }[] | null {
+export function monthLabels(buckets: { kind: DailyBucket["kind"] }[], minMs: number, maxMs: number): AxisLabel[] | null {
   if (buckets[0]?.kind !== "month") return null;
-  const out: { t: number; text: string }[] = [];
+  const out: AxisLabel[] = [];
   const first = new Date(minMs);
   const count = Math.round((maxMs - minMs) / (DAY * 30.44));
   if (count > 14) return null;
@@ -204,8 +213,8 @@ export function DailyBarChart({
         </div>
       </div>
       <div className="relative h-5 text-xs" style={{ marginRight: yWidth, color: "var(--text-muted)" }} aria-hidden="true">
-        {labels.map(({ t, text }) => (
-          <span key={t} className="absolute top-1 whitespace-nowrap" style={axisLabelStyle(pct(t))}>
+        {labels.map(({ t, text, align }) => (
+          <span key={t} className="absolute top-1 whitespace-nowrap" style={axisLabelStyle(pct(t), align)}>
             {text}
           </span>
         ))}

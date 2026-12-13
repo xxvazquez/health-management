@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode
 import type { RawStoolLog } from "@/lib/types";
 import { bandSplit, movementType, typeShares, type BandSplit } from "@/lib/aggregations/digestion";
 import { DAY, toMs } from "./timeAxis";
-import { axisLabelStyle, bucketing, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
+import { axisLabelStyle, bucketing, type AxisLabel, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
 
 export interface BristolBucket {
   start: string;
@@ -151,7 +151,7 @@ function ScrubPlot({
   minMs: number;
   maxMs: number;
   items: PlotItem[];
-  labels: { t: number; text: string }[];
+  labels: AxisLabel[];
   label: string;
   table: ReactNode;
   picked: string | null;
@@ -223,8 +223,8 @@ function ScrubPlot({
         </div>
       </div>
       <div className="relative h-5 text-xs" style={{ marginRight: Y_WIDTH, color: "var(--text-muted)" }} aria-hidden="true">
-        {labels.map(({ t, text }) => (
-          <span key={t} className="absolute top-1 whitespace-nowrap" style={axisLabelStyle(pct(t))}>
+        {labels.map(({ t, text, align }) => (
+          <span key={t} className="absolute top-1 whitespace-nowrap" style={axisLabelStyle(pct(t), align)}>
             {text}
           </span>
         ))}
@@ -342,7 +342,12 @@ export function BristolBandChart({
   );
 }
 
-const TREND_LINE = "var(--series-3)";
+/** Digestion's accent: the trend is the chart's one strong mark. */
+const TREND_LINE = "var(--series-indigo)";
+/** The movements' key swatch: the Bristol colours from hard to loose. */
+const MOVEMENT_SWATCH = `linear-gradient(to right, ${BRISTOL_TYPE_COLORS.join(", ")})`;
+
+export type BristolTypeLayer = "movements" | "trend";
 
 /** A smoothed trend of Bristol type over time: a Gaussian-weighted mean of
  * the movements around each of `samples` points, weighted over about two
@@ -381,6 +386,7 @@ const typeAt = (type: number) => ((type - 0.5) / 7) * 100;
 export function BristolTypeChart({
   stoolLogs,
   buckets,
+  hidden,
   start,
   end,
   periodLabel,
@@ -389,6 +395,7 @@ export function BristolTypeChart({
 }: {
   stoolLogs: RawStoolLog[];
   buckets: BristolBucket[];
+  hidden: ReadonlySet<BristolTypeLayer>;
   start: string;
   end: string;
   periodLabel: (b: BristolBucket) => string;
@@ -446,19 +453,21 @@ export function BristolTypeChart({
       {(pct) => (
         <>
           <span className="absolute inset-x-0" style={{ bottom: `${typeAt(2.5)}%`, height: `${typeAt(4.5) - typeAt(2.5)}%`, background: "var(--band-good)" }} aria-hidden="true" />
-          {[...dots.values()].map((d) => {
+          {!hidden.has("movements") &&
+            [...dots.values()].map((d) => {
             const inPicked = pickedBucket && d.t >= pickedBucket.startMs && d.t < pickedBucket.endMs;
             return (
               <span
                 key={`${d.t}:${d.type}`}
                 className="absolute size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full"
-                style={{ left: `${pct(d.t)}%`, bottom: `${typeAt(d.type)}%`, background: BRISTOL_TYPE_COLORS[d.type - 1], opacity: pickedBucket && !inPicked ? 0.2 : 0.6 }}
+                style={{ left: `${pct(d.t)}%`, bottom: `${typeAt(d.type)}%`, background: BRISTOL_TYPE_COLORS[d.type - 1], opacity: pickedBucket && !inPicked ? 0.2 : 0.75 }}
                 aria-hidden="true"
               />
             );
           })}
           <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-            {lines.map((pts) => (
+            {!hidden.has("trend") &&
+              lines.map((pts) => (
               <path key={pts[0].x} d={curve(pts)} fill="none" stroke={TREND_LINE} strokeWidth={3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             ))}
           </svg>
@@ -468,23 +477,17 @@ export function BristolTypeChart({
   );
 }
 
-/** What the Bristol type chart's marks mean. */
-export function BristolTypeChartKey() {
+/** The Bristol type chart's two layers; tapping one hides or shows it. */
+export function BristolTypeChartKey({ hidden, onToggle }: { hidden: ReadonlySet<BristolTypeLayer>; onToggle: (layer: BristolTypeLayer) => void }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2 rounded-full" style={{ background: "var(--text-muted)" }} aria-hidden="true" />
-        Each movement
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="h-[3px] w-3 rounded-full" style={{ background: TREND_LINE }} aria-hidden="true" />
-        Trend
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="h-2 w-3 rounded-[2px]" style={{ background: "var(--band-good-strong)" }} aria-hidden="true" />
-        Normal 3–4
-      </span>
-    </div>
+    <ToggleKey
+      items={[
+        { key: "trend" as const, label: "Trend", color: TREND_LINE },
+        { key: "movements" as const, label: "Each movement", color: MOVEMENT_SWATCH, edge: "var(--bristol-2)" },
+      ]}
+      hidden={hidden}
+      onToggle={onToggle}
+    />
   );
 }
 
@@ -590,7 +593,8 @@ function ToggleKey<K extends string | number>({
   onToggle,
 }: {
   lead?: string;
-  items: { key: K; label: string; color: string }[];
+  /** `color` fills the swatch (any CSS background); `edge` outlines it when that isn't a plain colour. */
+  items: { key: K; label: string; color: string; edge?: string }[];
   hidden: ReadonlySet<K>;
   onToggle: (key: K) => void;
 }) {
@@ -610,7 +614,7 @@ function ToggleKey<K extends string | number>({
             className="hit-slop flex items-center gap-1 rounded-[4px]"
             style={{ color: off ? "var(--text-muted)" : "var(--text-secondary)", opacity: off ? 0.5 : 1 }}
           >
-            <span className="size-2.5 rounded-[3px] border" style={{ background: off ? "transparent" : item.color, borderColor: item.color }} aria-hidden="true" />
+            <span className="size-2.5 rounded-[3px] border" style={{ background: off ? "transparent" : item.color, borderColor: item.edge ?? item.color }} aria-hidden="true" />
             {item.label}
           </button>
         );
