@@ -23,6 +23,7 @@ import {
   BRISTOL_BANDS,
   type BristolBandKey as BristolBandKeyName,
   type BristolBucket,
+  type BristolTypeLayer,
 } from "@/components/charts/BristolMixChart";
 import { toMs } from "@/components/charts/timeAxis";
 import { TrendHeadline } from "@/components/charts/TrendCard";
@@ -54,7 +55,7 @@ import {
 } from "@/lib/aggregations/digestion";
 
 const ACCENT = "var(--series-indigo)";
-const SYMPTOM_COLOR = "var(--series-8)";
+const SYMPTOM_COLOR = ACCENT;
 const SYMPTOMS_SHOWN = 4;
 const MOVEMENT_ROWS_SHOWN = 3;
 
@@ -179,6 +180,7 @@ export function DigestionDashboard() {
   const [scrub, setScrub] = useState<BristolBucket | null>(null);
   const [bandScrub, setBandScrub] = useState<BristolBucket | null>(null);
   const [typeScrub, setTypeScrub] = useState<BristolBucket | null>(null);
+  const [hiddenLayers, setHiddenLayers] = useState<ReadonlySet<BristolTypeLayer>>(new Set());
   const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<number>>(new Set());
   const [hiddenBands, setHiddenBands] = useState<ReadonlySet<BristolBandKeyName>>(new Set());
   const hero = heroBand(hiddenBands);
@@ -366,10 +368,10 @@ export function DigestionDashboard() {
             detail={typeScrub?.thin ? THIN_NOTE : undefined}
           />
           <div className="mt-3">
-            <BristolTypeChart stoolLogs={rangeStools} buckets={bandTrend} start={range.start} end={range.end} periodLabel={(b) => bucketLabel(b, today)} onScrub={setTypeScrub} />
+            <BristolTypeChart stoolLogs={rangeStools} buckets={bandTrend} hidden={hiddenLayers} start={range.start} end={range.end} periodLabel={(b) => bucketLabel(b, today)} onScrub={setTypeScrub} />
           </div>
           <div className="mt-1">
-            <BristolTypeChartKey />
+            <BristolTypeChartKey hidden={hiddenLayers} onToggle={(l) => setHiddenLayers((h) => toggled(h, l))} />
           </div>
         </HealthCard>
       )}
