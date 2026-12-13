@@ -13,7 +13,7 @@ import {
   trackedDatesForType,
 } from "./common";
 import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "./cycle";
-import { bristolAssessedDates, bristolTypeDates } from "./digestion";
+import { bristolAssessedDates, bristolTypeDates, movementType } from "./digestion";
 import { foodCategoryDistribution, rankedFoods } from "./food";
 import { supplementStats } from "./supplements";
 import { habitStats } from "./habits";
@@ -239,8 +239,8 @@ export function checkInOutcomes(checkIns: CheckIn[]): OutcomeOption[] {
   return [outcome("Low mood", (c) => c.mood), outcome("Low energy", (c) => c.energy)].filter((o) => o.tracked.size > 0);
 }
 
-/** Hard (Bristol 1–2) and loose (5–7) stools, out of the days any bowel
- * movement was logged. */
+/** Hard (Bristol 1–2) and loose (5–7) stools — each movement at its
+ * averaged type — out of the days any bowel movement was logged. */
 export function stoolOutcomes(stoolLogs: RawStoolLog[]): OutcomeOption[] {
   const tracked = bristolAssessedDates(stoolLogs);
   if (tracked.size === 0) return [];
@@ -249,7 +249,7 @@ export function stoolOutcomes(stoolLogs: RawStoolLog[]): OutcomeOption[] {
     const times = new Map<string, number>();
     for (const s of stoolLogs) {
       const t = Date.parse(s.loggedAt);
-      if (Number.isNaN(t) || !s.bristolScores.some((sc) => scores.includes(sc))) continue;
+      if (Number.isNaN(t) || !scores.includes(movementType(s.bristolScores) ?? 0)) continue;
       const prev = times.get(s.date);
       if (prev === undefined || t < prev) times.set(s.date, t);
     }

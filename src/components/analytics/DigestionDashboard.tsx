@@ -56,12 +56,8 @@ const SYMPTOM_COLOR = "var(--series-8)";
 const SYMPTOMS_SHOWN = 4;
 const MOVEMENT_ROWS_SHOWN = 3;
 
-/** Blue = hard, green = normal, red = loose, as on every chart. */
-const BANDS = [
-  { key: "hard", label: "Hard", range: "1–2", color: "var(--bristol-2)" },
-  { key: "normal", label: "Normal", range: "3–4", color: "var(--bristol-4)" },
-  { key: "loose", label: "Loose", range: "5–7", color: "var(--bristol-6)" },
-] as const;
+/** Hard, normal, loose in reading order, coloured as on the charts. */
+const BAND_ROWS = (["hard", "normal", "loose"] as const).map((key) => BRISTOL_BANDS.find((b) => b.key === key)!);
 
 const PHASES: readonly CyclePhase[] = ["Menstrual", "Follicular", "Ovulation", "Luteal"];
 
@@ -380,7 +376,7 @@ export function DigestionDashboard() {
           {sharesNow.movements > 0 && sharesBefore && sharesBefore.movements > 0 && (
             <section className="flex flex-col gap-1.5">
               <TrendGroup caption="Type · vs the period before">
-                {BANDS.map((b) => (
+                {BAND_ROWS.map((b) => (
                   <ComparisonRow key={b.key} label={`${b.label} ${b.range}`} before={sharesBefore[b.key]} now={sharesNow[b.key]} max={100} color={b.color} />
                 ))}
               </TrendGroup>

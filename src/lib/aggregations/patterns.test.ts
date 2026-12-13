@@ -207,13 +207,14 @@ describe("stoolOutcomes", () => {
     const logs = [
       makeStoolLog({ date: "2026-01-01", bristolScores: [1] }),
       makeStoolLog({ date: "2026-01-02", bristolScores: [4] }),
-      makeStoolLog({ date: "2026-01-03", bristolScores: [3, 6] }),
+      makeStoolLog({ date: "2026-01-03", bristolScores: [5, 6] }),
+      makeStoolLog({ date: "2026-01-04", bristolScores: [1, 7] }),
     ];
     const [hard, loose] = stoolOutcomes(logs);
     expect(hard.label).toBe("Hard stool");
     expect(hard.dates).toEqual(new Set(["2026-01-01"]));
     expect(loose.dates).toEqual(new Set(["2026-01-03"]));
-    expect(loose.tracked.size).toBe(3);
+    expect(loose.tracked.size).toBe(4);
   });
 
   it("adds nothing without stool logs", () => {
