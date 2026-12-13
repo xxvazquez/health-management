@@ -67,15 +67,16 @@
      dark mode, where the same tint vanishes into the card. */
   --band-good: color-mix(in oklab, var(--status-good) 14%, transparent);
   --band-good-strong: color-mix(in oklab, var(--status-good) 22%, transparent);
-  /* Bristol types 1–7: blue for hard, green for normal, red for loose,
-     darkest at the ends; adjacent steps pass colour-blind separation. */
-  --bristol-1: #1f4e79;
-  --bristol-2: #74a6e0;
-  --bristol-3: #9fd49a;
-  --bristol-4: #2f7a55;
-  --bristol-5: #f4a39a;
-  --bristol-6: #cf5068;
-  --bristol-7: #8c1f3a;
+  /* Bristol types 1–7 from the brand arc: wave blue for hard, leaf green
+     for normal, dot rose for loose, deepest at the ends; adjacent steps
+     pass colour-blind separation. */
+  --bristol-1: #3c78a7;
+  --bristol-2: #86aee8;
+  --bristol-3: #bde0b4;
+  --bristol-4: #5c8a7a;
+  --bristol-5: #f6bccb;
+  --bristol-6: #e07795;
+  --bristol-7: #b83d68;
   /* Lightness floor (oklch) for colours users pick freely — see
      `customColorValue`. None in light mode; dark mode lifts only a colour
      too dark to see on the dark ground, keeping its hue. */
@@ -177,13 +178,13 @@
   --tint-pct: 24%;
   --band-good: color-mix(in oklab, var(--status-good) 26%, transparent);
   --band-good-strong: color-mix(in oklab, var(--status-good) 36%, transparent);
-  --bristol-1: #4a86c8;
-  --bristol-2: #8fbdf0;
-  --bristol-3: #b2e3a8;
-  --bristol-4: #4f9a72;
-  --bristol-5: #f9cdbf;
-  --bristol-6: #ec7a8f;
-  --bristol-7: #c2335b;
+  --bristol-1: #5689b6;
+  --bristol-2: #a4c6f2;
+  --bristol-3: #cdeab4;
+  --bristol-4: #6a9e89;
+  --bristol-5: #fad2da;
+  --bristol-6: #e8869f;
+  --bristol-7: #c24873;
   --custom-color-min-l: 0.6;
   --gridline: color-mix(in oklab, var(--text-muted) 20%, var(--surface-1));
   --baseline: color-mix(in oklab, var(--text-muted) 45%, var(--surface-1));
