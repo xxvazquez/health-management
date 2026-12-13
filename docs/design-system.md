@@ -134,7 +134,7 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 - Keyboard focus shows a 2px accent ring (`:focus-visible`); borderless text rows in a form group (`ROW_TEXT_CLS`/`ROW_INLINE_CLS`, tagged `.row-control`) show only the caret, no box
 - Text on a solid accent fill (any accent, not just `--ui-accent`) uses `--on-accent`: white in light mode, near-black in dark, where the accents are lighter. A partial fill (55–80%) uses `--on-accent-mid`
 - Chart normal/optimal bands use `--band-good` / `--band-good-strong`, stronger in dark mode
-- The Digestion charts (`BristolCharts.tsx`) use the app-wide range colours — `--series-2` hard, `--status-good` normal, `--status-critical` loose — as a 100% band bar per period and an Apple Health range chart (capsule from lowest to highest type, dot at the usual one, normal 3–4 band shaded).
+- Stool consistency has its own soft tokens, `--stool-hard` / `--stool-normal` / `--stool-loose` (wave blue, leaf, dot rose), tuned per mode to stay apart for colour-blind readers; the Digestion band chart (`BristolCharts.tsx`) is a 100% bar per week or month in them.
 - Soft accent fills (icon tiles, selected rows, tinted buttons) mix the accent at `--tint-pct` (14% light, 24% dark): `color-mix(in oklab, <accent> var(--tint-pct), transparent)`
 - Motion respects `prefers-reduced-motion`
 

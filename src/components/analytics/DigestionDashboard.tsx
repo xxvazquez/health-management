@@ -8,9 +8,10 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { ComparisonKey, ComparisonRow, ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
-import { BRISTOL_BANDS, BristolBandChart, BristolBandKey, BristolRangeChart, MIN_MOVEMENTS, bandTrendSize, bristolBuckets, type BristolBucket } from "@/components/charts/BristolCharts";
+import { BRISTOL_BANDS, BristolBandChart, BristolBandKey, MIN_MOVEMENTS, bandTrendSize, bristolBuckets, type BristolBucket } from "@/components/charts/BristolCharts";
 import { toMs } from "@/components/charts/timeAxis";
 import { TrendHeadline } from "@/components/charts/TrendCard";
+import { BRISTOL_DESCRIPTION } from "@/components/log/StoolTab";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
 import { usePreferences } from "@/lib/usePreferences";
 import { useCheckIns } from "@/lib/useCheckIns";
@@ -22,7 +23,6 @@ import {
   bandShares,
   bandSharesByPhase,
   bandSplit,
-  movementType,
   typeShares,
   digestiveSymptomDays,
   digestiveSymptomDetail,
@@ -78,10 +78,6 @@ function mostly(entry: { label: string; sharePct: number }): string {
 
 function oneDecimal(n: number): string {
   return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
-}
-
-function bandWord(type: number): string {
-  return type <= 2 ? "Hard" : type <= 4 ? "Normal" : "Loose";
 }
 
 /** "Week of 3 Nov", "November 2026 · so far" for the one still under way. */
@@ -153,18 +149,8 @@ export function DigestionDashboard() {
     () => (range && firstStool && firstStool <= previousRange(range).start ? filterByDateRange(stoolLogs, previousRange(range)) : null),
     [stoolLogs, range, firstStool],
   );
-  const mix = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end) : []), [stoolLogs, range]);
   const rangeTotal = useMemo(() => typeShares(rangeStools), [rangeStools]);
-  // The whole range's usual (median) type and its spread.
-  const rangeSpread = useMemo(() => {
-    const types = rangeStools
-      .map((s) => movementType(s.bristolScores))
-      .filter((t): t is number => t !== null)
-      .sort((x, y) => x - y);
-    return types.length === 0 ? null : { low: types[0], usual: types[Math.floor((types.length - 1) / 2)], high: types[types.length - 1], movements: types.length, thin: false };
-  }, [rangeStools]);
   const bandTrend = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end, bandTrendSize(range.start, range.end)) : []), [stoolLogs, range]);
-  const [scrub, setScrub] = useState<BristolBucket | null>(null);
   const [bandScrub, setBandScrub] = useState<BristolBucket | null>(null);
   const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
   const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
@@ -286,8 +272,7 @@ export function DigestionDashboard() {
   // The headline leads with whichever band most movements fell in.
   const lead = BRISTOL_BANDS.reduce((a, b) => (bandNow[b.key] > bandNow[a.key] ? b : a));
   const bandThin = bandTrend.some((b) => b.thin);
-  const typeShown = scrub ?? rangeSpread;
-  const typeThin = mix.some((b) => b.thin);
+  const bandOf = (type: number) => BRISTOL_BANDS[type <= 2 ? 0 : type <= 4 ? 1 : 2];
   const count = (n: number) => `${n} ${n === 1 ? "movement" : "movements"}`;
   const perDayBefore = movementsBefore?.perDay ?? null;
 
@@ -331,23 +316,20 @@ export function DigestionDashboard() {
         )}
       </HealthCard>
 
-      {typeShown && (
-        <HealthCard caption={`Bristol type · by ${mix[0]?.kind ?? "day"}`}>
-          <TrendHeadline
-            caption={scrub ? bucketLabel(scrub, today) : "Usually"}
-            value={`Type ${typeShown.usual}`}
-            unit={`${bandWord(typeShown.usual)} · ${typeShown.low === typeShown.high ? "every time" : `${typeShown.low} to ${typeShown.high}`}`}
-            detail={typeShown.thin ? THIN_NOTE : count(typeShown.movements)}
-          />
-          <div className="mt-3">
-            <BristolRangeChart buckets={mix} start={range.start} end={range.end} periodLabel={(b) => bucketLabel(b, today)} onScrub={setScrub} />
-          </div>
-          {typeThin && (
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              Faded: fewer than {MIN_MOVEMENTS[mix[0].kind]} movements that {mix[0].kind}.
-            </p>
+      {rangeTotal.movements > 0 && (
+        <TrendGroup caption={`Bristol type · ${when}`}>
+          {rangeTotal.shares.map((share, i) =>
+            share > 0 ? (
+              <TrendRow
+                key={i}
+                label={`Type ${i + 1}`}
+                sublabel={BRISTOL_DESCRIPTION[i + 1]}
+                value={`${Math.round(share)}%`}
+                bar={{ pct: share, color: bandOf(i + 1).color }}
+              />
+            ) : null,
           )}
-        </HealthCard>
+        </TrendGroup>
       )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

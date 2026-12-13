@@ -2,8 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { RawStoolLog } from "@/lib/types";
-import { bandSplit, movementType, typeShares } from "@/lib/aggregations/digestion";
-import { optimalStatusColor } from "@/components/doctors/labStatus";
+import { bandSplit, typeShares } from "@/lib/aggregations/digestion";
 import { DAY, toMs } from "./timeAxis";
 import { bucketing, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
 
@@ -16,10 +15,6 @@ export interface BristolBucket {
   movements: number;
   /** Share of those movements per type, index 0 = type 1. */
   shares: number[];
-  /** Lowest, usual (median) and highest movement type in the bucket. */
-  low: number;
-  usual: number;
-  high: number;
   /** False when the range cuts the day, week or month short. */
   complete: boolean;
   /** Too few movements for its shares to mean much (`MIN_MOVEMENTS`). */
@@ -43,12 +38,8 @@ export function bristolBuckets(stoolLogs: RawStoolLog[], start: string, end: str
   const buckets: BristolBucket[] = [];
   for (let b = bucketStart(minMs); b < maxMs; b = nextStart(b)) {
     const logs = groups.get(b) ?? [];
-    const types = logs
-      .map((s) => movementType(s.bristolScores))
-      .filter((t): t is number => t !== null)
-      .sort((x, y) => x - y);
-    if (types.length === 0) continue;
     const { movements, shares } = typeShares(logs);
+    if (movements === 0) continue;
     const startMs = Math.max(b, minMs);
     buckets.push({
       start: iso(startMs),
@@ -57,9 +48,6 @@ export function bristolBuckets(stoolLogs: RawStoolLog[], start: string, end: str
       kind,
       movements,
       shares,
-      low: types[0],
-      usual: types[Math.floor((types.length - 1) / 2)],
-      high: types[types.length - 1],
       complete: b >= minMs && nextStart(b) <= maxMs,
       thin: movements < MIN_MOVEMENTS[kind],
     });
@@ -71,20 +59,6 @@ export function bristolBuckets(stoolLogs: RawStoolLog[], start: string, end: str
  * would only swing between 0 and 100%. */
 export function bandTrendSize(start: string, end: string): DailyBucket["kind"] {
   return (toMs(end) - toMs(start)) / DAY < 200 ? "week" : "month";
-}
-
-/** The most common type and its share, or null with none. */
-export function commonestType(shares: number[]): { type: number; pct: number } | null {
-  let best: { type: number; pct: number } | null = null;
-  shares.forEach((pct, i) => {
-    if (pct > 0 && (!best || pct > best.pct)) best = { type: i + 1, pct };
-  });
-  return best;
-}
-
-/** Blue below the normal 3–4, green inside it, red above — as on every chart. */
-export function typeColor(type: number): string {
-  return optimalStatusColor(type < 3 ? "low" : type > 4 ? "high" : "in");
 }
 
 const Y_WIDTH = 40;
@@ -198,12 +172,11 @@ function opacityOf(b: BristolBucket, picked: string | null): number {
   return (picked && picked !== b.start ? 0.35 : 1) * (b.thin ? 0.4 : 1);
 }
 
-/** Hard (1–2), normal (3–4) and loose (5–7) in scale order, blue below
- * the normal band, green inside it, red above — as on every chart. */
+/** Hard (1–2), normal (3–4) and loose (5–7) in scale order. */
 export const BRISTOL_BANDS = [
-  { key: "hard", label: "Hard", range: "1–2", color: "var(--series-2)" },
-  { key: "normal", label: "Normal", range: "3–4", color: "var(--status-good)" },
-  { key: "loose", label: "Loose", range: "5–7", color: "var(--status-critical)" },
+  { key: "hard", label: "Hard", range: "1–2", color: "var(--stool-hard)" },
+  { key: "normal", label: "Normal", range: "3–4", color: "var(--stool-normal)" },
+  { key: "loose", label: "Loose", range: "5–7", color: "var(--stool-loose)" },
 ] as const;
 
 /** How each week or month split between hard, normal and loose: one 100%
@@ -294,87 +267,5 @@ export function BristolBandKey() {
         </span>
       ))}
     </div>
-  );
-}
-
-/** The spread of Bristol types per day, week or month, as Apple Health
- * draws a range: a thin capsule from the lowest to the highest type logged
- * and a dot at the usual one, coloured blue below the shaded normal 3–4
- * band, green inside it, red above. */
-export function BristolRangeChart({
-  buckets,
-  start,
-  end,
-  periodLabel,
-  onScrub,
-  height = 160,
-}: {
-  buckets: BristolBucket[];
-  start: string;
-  end: string;
-  periodLabel: (b: BristolBucket) => string;
-  onScrub: (bucket: BristolBucket | null) => void;
-  height?: number;
-}) {
-  // Types 1–7 on a scale with half a type of room at each end.
-  const at = (type: number) => ((type - 0.5) / 7) * 100;
-  return (
-    <ScrubPlot
-      buckets={buckets}
-      start={start}
-      end={end}
-      yTicks={[1, 2, 3, 4, 5, 6, 7].map((t) => ({ at: at(t), label: String(t) }))}
-      label="Range and usual Bristol type over time"
-      height={height}
-      onScrub={onScrub}
-      table={
-        <>
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th>Movements</th>
-              <th>Usual type</th>
-              <th>Lowest</th>
-              <th>Highest</th>
-            </tr>
-          </thead>
-          <tbody>
-            {buckets.map((b) => (
-              <tr key={b.start}>
-                <td>{periodLabel(b)}</td>
-                <td>{b.movements}</td>
-                <td>{b.usual}</td>
-                <td>{b.low}</td>
-                <td>{b.high}</td>
-              </tr>
-            ))}
-          </tbody>
-        </>
-      }
-    >
-      {(pct, picked) => (
-        <>
-          <span className="absolute inset-x-0" style={{ bottom: `${at(2.5)}%`, height: `${at(4.5) - at(2.5)}%`, background: "var(--band-good)" }} aria-hidden="true" />
-          {buckets.map((b) => {
-            const x = pct((b.startMs + b.endMs) / 2);
-            const color = typeColor(b.usual);
-            return (
-              <span key={b.start} className="absolute inset-y-0" style={{ left: `${x}%`, opacity: opacityOf(b, picked) }}>
-                {b.high > b.low && (
-                  <span
-                    className="absolute w-1.5 -translate-x-1/2 rounded-full"
-                    style={{ bottom: `${at(b.low)}%`, height: `${at(b.high) - at(b.low)}%`, background: color, opacity: 0.35 }}
-                  />
-                )}
-                <span
-                  className="absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full"
-                  style={{ bottom: `${at(b.usual)}%`, background: color, boxShadow: "0 0 0 1.5px var(--surface-1)" }}
-                />
-              </span>
-            );
-          })}
-        </>
-      )}
-    </ScrubPlot>
   );
 }
