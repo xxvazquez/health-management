@@ -8,7 +8,17 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { ComparisonKey, ComparisonRow, ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
-import { BristolBandChart, BristolBandKey, BristolMixChart, BristolTypeKey, bandTrendSize, bristolBuckets, type BristolBucket } from "@/components/charts/BristolMixChart";
+import {
+  BristolBandChart,
+  BristolBandKey,
+  BristolMixChart,
+  BristolTypeKey,
+  bandSplit,
+  bandTrendSize,
+  bristolBuckets,
+  type BristolBandKey as BristolBandKeyName,
+  type BristolBucket,
+} from "@/components/charts/BristolMixChart";
 import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
 import { usePreferences } from "@/lib/usePreferences";
@@ -79,6 +89,13 @@ function mostly(entry: { label: string; sharePct: number }): string {
 
 function oneDecimal(n: number): string {
   return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
+/** A copy of `set` with `key` added or removed. */
+function toggled<K>(set: ReadonlySet<K>, key: K): ReadonlySet<K> {
+  const next = new Set(set);
+  if (!next.delete(key)) next.add(key);
+  return next;
 }
 
 function bandWord(type: number): string {
@@ -170,6 +187,9 @@ export function DigestionDashboard() {
   const mixTotal = useMemo(() => rangeShares(mix), [mix]);
   const bandTrend = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end, bandTrendSize(range.start, range.end)) : []), [stoolLogs, range]);
   const [scrub, setScrub] = useState<BristolBucket | null>(null);
+  const [bandScrub, setBandScrub] = useState<BristolBucket | null>(null);
+  const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<number>>(new Set());
+  const [hiddenBands, setHiddenBands] = useState<ReadonlySet<BristolBandKeyName>>(new Set());
   const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
   const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
   const movements = useMemo(() => (range ? movementSummary(stoolLogs, range) : null), [stoolLogs, range]);
@@ -286,6 +306,9 @@ export function DigestionDashboard() {
   ].filter((d): d is { label: string; value: string } => !!d);
 
   const shown = scrub ?? mixTotal;
+  // The band trend opens on its latest week or month.
+  const bandShown = bandScrub ?? bandTrend[bandTrend.length - 1];
+  const bandNow = bandShown ? bandSplit(bandShown.shares) : null;
   const common = commonestType(shown.shares);
   const perDayBefore = movementsBefore?.perDay ?? null;
 
@@ -303,10 +326,10 @@ export function DigestionDashboard() {
               detail={bandLine(shown.shares)}
             />
             <div className="mt-3">
-              <BristolMixChart buckets={mix} start={range.start} end={range.end} onScrub={setScrub} />
+              <BristolMixChart buckets={mix} start={range.start} end={range.end} hidden={hiddenTypes} onScrub={setScrub} />
             </div>
             <div className="mt-1">
-              <BristolTypeKey />
+              <BristolTypeKey hidden={hiddenTypes} onToggle={(t) => setHiddenTypes((h) => toggled(h, t))} />
             </div>
           </>
         ) : (
@@ -316,11 +339,19 @@ export function DigestionDashboard() {
         )}
       </HealthCard>
 
-      {bandTrend.length >= 2 && (
+      {bandTrend.length >= 2 && bandShown && bandNow && (
         <HealthCard caption={`Hard, normal and loose · by ${bandTrend[0].kind}`}>
-          <BristolBandChart buckets={bandTrend} start={range.start} end={range.end} label={(b) => bucketLabel(b, today)} />
+          <TrendHeadline
+            caption={bucketLabel(bandShown, today)}
+            value={`${bandNow.normal}%`}
+            unit={`normal · ${bandShown.readings} ${bandShown.readings === 1 ? "reading" : "readings"}`}
+            detail={`Hard ${bandNow.hard}% · Loose ${bandNow.loose}%`}
+          />
+          <div className="mt-3">
+            <BristolBandChart buckets={bandTrend} start={range.start} end={range.end} hidden={hiddenBands} onScrub={setBandScrub} />
+          </div>
           <div className="mt-1">
-            <BristolBandKey />
+            <BristolBandKey hidden={hiddenBands} onToggle={(b) => setHiddenBands((h) => toggled(h, b))} />
           </div>
         </HealthCard>
       )}
