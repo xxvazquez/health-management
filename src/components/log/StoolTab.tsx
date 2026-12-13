@@ -63,55 +63,24 @@ const CHARACTERISTIC_ICON: Record<string, ReactNode> = {
   ),
 };
 
-/** Dots for the paper-cleanliness grades; a droplet for water; a folded
- * sheet for wipes. */
-function HygieneIcon({ option }: { option: HygieneOption }) {
-  if (option === "Water" || option === "Water and soap") {
-    return (
-      <ChipIconWrap>
-        <path d="M10 3c3 4 4.5 6.5 4.5 9a4.5 4.5 0 0 1-9 0c0-2.5 1.5-5 4.5-9Z" />
-      </ChipIconWrap>
-    );
-  }
-  if (option === "Wet wipes") {
-    return (
-      <ChipIconWrap>
-        <rect x="4" y="5" width="12" height="10" rx="1.5" />
-        <path d="M4 9h12" />
-      </ChipIconWrap>
-    );
-  }
-  const dots: [number, number][] =
-    option === "Clean"
-      ? [[10, 6]]
-      : option === "Slightly Dirty"
-        ? [
-            [7, 7],
-            [12, 5.5],
-            [9.5, 12],
-          ]
-        : option === "Dirty"
-          ? [
-              [6, 5.5],
-              [10.5, 4.5],
-              [14, 7],
-              [8, 11],
-              [12.5, 12.5],
-            ]
-          : [
-              [5, 5],
-              [9.5, 4],
-              [14, 5.5],
-              [6.5, 9.5],
-              [11, 10],
-              [15, 11],
-              [8.5, 14],
-              [13, 15],
-            ];
+/** Hygiene splits into how clean the paper was (one grade) and what was
+ * used to wash (any of them). */
+const PAPER_GRADES: readonly HygieneOption[] = HYGIENE_OPTIONS.slice(0, 4);
+const WASH_OPTIONS: readonly HygieneOption[] = HYGIENE_OPTIONS.slice(4);
+/** A sheet of paper with more marks the dirtier it was. */
+const PAPER_MARKS: Partial<Record<HygieneOption, [number, number][]>> = {
+  Clean: [],
+  "Slightly Dirty": [[10, 10]],
+  Dirty: [[8, 8], [12, 11], [9, 13]],
+  "Very Dirty": [[7.5, 7], [11, 6.5], [12.5, 10], [8, 10.5], [10, 13.5], [13, 13.5], [7, 14]],
+};
+
+function PaperIcon({ grade }: { grade: HygieneOption }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
-      {dots.map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r="1.1" />
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <rect x="4.5" y="3.5" width="11" height="13" rx="2" />
+      {PAPER_MARKS[grade]?.map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="1.1" fill="currentColor" stroke="none" />
       ))}
     </svg>
   );
@@ -405,6 +374,13 @@ function StoolSheet({
   }
 
   const [symptomsOpen, setSymptomsOpen] = useState(false);
+  const paperGrade = draft.hygiene.find((h) => PAPER_GRADES.includes(h));
+  // One paper grade at most; tapping the current one clears it.
+  const pickPaperGrade = (grade: HygieneOption) =>
+    setDraft((d) => ({
+      ...d,
+      hygiene: [...d.hygiene.filter((h) => !PAPER_GRADES.includes(h)), ...(d.hygiene.includes(grade) ? [] : [grade])],
+    }));
   const lastScore = draft.bristolScores[draft.bristolScores.length - 1];
   const pick = <K extends "amount" | "size" | "color" | "floatation" | "timeOnToiletMinutes">(key: K, value: NewStoolEntry[K]) =>
     setDraft((d) => ({ ...d, [key]: d[key] === value ? null : value }));
@@ -527,8 +503,8 @@ function StoolSheet({
           <span className="shrink-0" style={{ color: "var(--text-primary)" }}>
             Symptoms
           </span>
-          <span className="min-w-0 flex-1 truncate text-right" style={{ color: draft.symptoms.length > 0 ? accent : "var(--text-muted)" }}>
-            {draft.symptoms.length > 0 ? draft.symptoms.join(", ") : "None"}
+          <span className="min-w-0 flex-1 truncate text-right tabular-nums" style={{ color: draft.symptoms.length > 0 ? accent : "var(--text-muted)" }}>
+            {draft.symptoms.length > 0 ? draft.symptoms.length : "None"}
           </span>
           <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
             <ChevronIcon dir={symptomsOpen ? "up" : "down"} size={14} />
@@ -557,10 +533,27 @@ function StoolSheet({
       </FormGroup>
 
       <FormGroup title="Hygiene">
-        <div className="flex flex-col gap-1.5 px-3.5 py-3">
-          <Cells cols={2} accent={accent} options={HYGIENE_OPTIONS.slice(0, 4)} icon={(h) => <HygieneIcon option={h} />} isOn={(h) => draft.hygiene.includes(h)} onTap={(h) => toggle("hygiene", h)} />
-          <Cells cols={3} accent={accent} options={HYGIENE_OPTIONS.slice(4)} label={(h) => (h === "Water and soap" ? "Soap" : h === "Wet wipes" ? "Wipes" : h)} icon={(h) => <HygieneIcon option={h} />} isOn={(h) => draft.hygiene.includes(h)} onTap={(h) => toggle("hygiene", h)} />
-        </div>
+        <LabelledCells label={paperGrade ? `Paper · ${paperGrade}` : "Paper"}>
+          <Cells
+            cols={4}
+            accent={accent}
+            options={PAPER_GRADES}
+            label={() => ""}
+            icon={(h) => <PaperIcon grade={h} />}
+            isOn={(h) => draft.hygiene.includes(h)}
+            onTap={pickPaperGrade}
+          />
+        </LabelledCells>
+        <LabelledCells label="Washed with">
+          <Cells
+            cols={3}
+            accent={accent}
+            options={WASH_OPTIONS}
+            label={(h) => (h === "Water and soap" ? "Soap" : h === "Wet wipes" ? "Wipes" : h)}
+            isOn={(h) => draft.hygiene.includes(h)}
+            onTap={(h) => toggle("hygiene", h)}
+          />
+        </LabelledCells>
       </FormGroup>
 
       <FormGroup>
