@@ -1,6 +1,7 @@
 "use client";
 
 import { characteristicLabels } from "@/components/log/StoolTab";
+import { stoolLabel } from "@/components/log/LastStoolCard";
 import { MEAL_OPTIONS, STOOL_ACCENT } from "@/components/log/logSections";
 import { TimelineNote, TimelineWorkoutValue } from "@/components/log/TimelineFields";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -240,12 +241,12 @@ export function TimelineEntrySheet({
             return (
               <FormGroup title="Details">
                 <div className="flex flex-col gap-0.5 px-3.5 py-3 text-sm" style={{ color: "var(--text-secondary)" }}>
-                  {(full.amount || full.size) && <span>{[full.amount, full.size].filter(Boolean).join(", ")}</span>}
-                  {full.color && <span>Color: {full.color}</span>}
-                  {full.floatation && <span>{full.floatation}</span>}
-                  {labels.length > 0 && <span>{labels.join(", ")}</span>}
-                  {full.symptoms.length > 0 && <span>{full.symptoms.join(", ")}</span>}
-                  {full.hygiene.length > 0 && <span>Hygiene: {full.hygiene.join(", ")}</span>}
+                  {(full.amount || full.size) && <span>{[full.amount, full.size].filter((v): v is NonNullable<typeof v> => Boolean(v)).map(stoolLabel).join(", ")}</span>}
+                  {full.color && <span>Colour: {stoolLabel(full.color)}</span>}
+                  {full.floatation && <span>{stoolLabel(full.floatation)}</span>}
+                  {labels.length > 0 && <span>{labels.map(stoolLabel).join(", ")}</span>}
+                  {full.symptoms.length > 0 && <span>{full.symptoms.map(stoolLabel).join(", ")}</span>}
+                  {full.hygiene.length > 0 && <span>Hygiene: {full.hygiene.map(stoolLabel).join(", ")}</span>}
                   {full.timeOnToiletMinutes != null && <span>{full.timeOnToiletMinutes}m on toilet</span>}
                 </div>
               </FormGroup>

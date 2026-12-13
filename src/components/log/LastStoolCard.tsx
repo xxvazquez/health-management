@@ -15,6 +15,14 @@ export function lastStoolOnOrBefore(stoolLogs: RawStoolLog[], date: string): Raw
   return last;
 }
 
+/** A stored stool value as shown on screen: sentence case, with
+ * "Partly floats" for the stored "Partially Floats". The stored words
+ * themselves are left as they are. */
+export function stoolLabel(value: string): string {
+  if (value === "Partially Floats") return "Partly floats";
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+}
+
 /** Plain words for the standard Bristol bands (1–2 hard, 3–4 normal, 5–7
  * loose), one per band present — a mixed movement reads "Hard, Normal". */
 export function bristolHeadline(scores: number[]): string {
@@ -41,7 +49,10 @@ export function LastStoolCard({
   onOpen: () => void;
 }) {
   const time = new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  const details = [entry.amount, entry.size, entry.color, entry.floatation, ...entry.characteristics, ...entry.symptoms].filter(Boolean).join(" · ");
+  const details = [entry.amount, entry.size, entry.color, entry.floatation, ...entry.characteristics, ...entry.symptoms]
+    .filter((v): v is string => Boolean(v))
+    .map(stoolLabel)
+    .join(" · ");
   return (
     <button
       type="button"

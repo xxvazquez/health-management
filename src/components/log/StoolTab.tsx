@@ -14,7 +14,7 @@ import { defaultLogTimeValue, toTimeInputValue } from "@/lib/logCandidates";
 import type { ResolvedStoolOptions } from "@/lib/useStoolOptions";
 import { HYGIENE_OPTIONS, STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS, STOOL_SIZES, type RawStoolLog, type HygieneOption, type StoolAmount, type StoolSize } from "@/lib/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { bristolHeadline } from "@/components/log/LastStoolCard";
+import { bristolHeadline, stoolLabel } from "@/components/log/LastStoolCard";
 
 const BRISTOL_SCORES = [1, 2, 3, 4, 5, 6, 7];
 
@@ -82,6 +82,27 @@ function PaperIcon({ grade }: { grade: HygieneOption }) {
       {PAPER_MARKS[grade]?.map(([cx, cy], i) => (
         <circle key={i} cx={cx} cy={cy} r="1.1" fill="currentColor" stroke="none" />
       ))}
+    </svg>
+  );
+}
+
+/** The built-in floatation levels, most first, so the row reads as a
+ * scale; custom ones follow in their own order. */
+const FLOAT_RANK = ["Floats", "Partially Floats"];
+
+function byFloatRank(values: readonly string[]): string[] {
+  const rank = (v: string) => (FLOAT_RANK.includes(v) ? FLOAT_RANK.indexOf(v) : FLOAT_RANK.length);
+  return [...values].sort((a, b) => rank(a) - rank(b));
+}
+
+/** A wave across the glyph: the shape sits on it (floats) or is cut by
+ * it (partly floats). */
+function FloatIcon({ level }: { level: string }) {
+  const floats = level === "Floats";
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <ellipse cx="10" cy={floats ? 7 : 11} rx="4.5" ry="2.8" />
+      <path d="M1.5 12.5c1.4-1.2 2.8-1.2 4.2 0s2.8 1.2 4.2 0 2.8-1.2 4.2 0 2.8 1.2 4.2 0" />
     </svg>
   );
 }
@@ -231,12 +252,8 @@ export function characteristicLabels(entry: { characteristics: string[] }): stri
 function entrySummary(entry: RawStoolLog): string {
   return [
     new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-    entry.amount,
-    entry.size,
-    entry.color,
-    entry.floatation,
+    ...[entry.amount, entry.size, entry.color, entry.floatation].filter((v): v is string => Boolean(v)).map(stoolLabel),
   ]
-    .filter(Boolean)
     .join(" · ");
 }
 
@@ -432,7 +449,7 @@ function StoolSheet({
         </div>
       </FormGroup>
 
-      <FormGroup title={draft.color ? `Colour · ${draft.color}` : "Colour"}>
+      <FormGroup title={draft.color ? `Colour · ${stoolLabel(draft.color)}` : "Colour"}>
         <div className="grid justify-items-center gap-1 px-3.5 py-3" style={{ gridTemplateColumns: `repeat(${options.color.length}, minmax(0, 1fr))` }}>
           {options.color.map((c) => {
             const on = draft.color === c;
@@ -441,9 +458,9 @@ function StoolSheet({
               <button
                 key={c}
                 type="button"
-                aria-label={c}
+                aria-label={stoolLabel(c)}
                 aria-pressed={on}
-                title={c}
+                title={stoolLabel(c)}
                 onClick={() => pick("color", c)}
                 className="tap-target flex aspect-square w-full max-w-9 items-center justify-center rounded-full border-2 transition-colors"
                 style={{ borderColor: on ? accent : "transparent" }}
@@ -461,7 +478,15 @@ function StoolSheet({
       {options.floatation.length > 0 && (
         <FormGroup title="Floatation">
           <div className="px-3.5 py-3">
-            <Cells cols={Math.min(options.floatation.length, 3)} accent={accent} options={options.floatation} isOn={(v) => draft.floatation === v} onTap={(v) => pick("floatation", v)} />
+            <Cells
+              cols={Math.min(options.floatation.length, 3)}
+              accent={accent}
+              options={byFloatRank(options.floatation)}
+              label={stoolLabel}
+              icon={(v) => (FLOAT_RANK.includes(v) ? <FloatIcon level={v} /> : null)}
+              isOn={(v) => draft.floatation === v}
+              onTap={(v) => pick("floatation", v)}
+            />
           </div>
         </FormGroup>
       )}
@@ -485,6 +510,7 @@ function StoolSheet({
               cols={Math.min(options.characteristic.length, 3)}
               accent={accent}
               options={options.characteristic}
+              label={stoolLabel}
               icon={(c) => CHARACTERISTIC_ICON[c]}
               isOn={(c) => draft.characteristics.includes(c)}
               onTap={(c) => toggle("characteristics", c)}
@@ -493,7 +519,7 @@ function StoolSheet({
         </FormGroup>
       )}
 
-      <FormGroup>
+      <FormGroup title="Symptoms">
         <button
           type="button"
           aria-expanded={symptomsOpen}
@@ -501,7 +527,7 @@ function StoolSheet({
           className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left text-sm"
         >
           <span className="shrink-0" style={{ color: "var(--text-primary)" }}>
-            Symptoms
+            Selected
           </span>
           <span className="min-w-0 flex-1 truncate text-right tabular-nums" style={{ color: draft.symptoms.length > 0 ? accent : "var(--text-muted)" }}>
             {draft.symptoms.length > 0 ? draft.symptoms.length : "None"}
@@ -521,7 +547,7 @@ function StoolSheet({
               className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm"
               style={{ color: "var(--text-primary)" }}
             >
-              {s}
+              {stoolLabel(s)}
               {on && (
                 <span className="shrink-0" style={{ color: accent }}>
                   <CheckIcon size={16} />
@@ -533,7 +559,7 @@ function StoolSheet({
       </FormGroup>
 
       <FormGroup title="Hygiene">
-        <LabelledCells label={paperGrade ? `Paper · ${paperGrade}` : "Paper"}>
+        <LabelledCells label={paperGrade ? `Paper · ${stoolLabel(paperGrade)}` : "Paper"}>
           <Cells
             cols={4}
             accent={accent}
