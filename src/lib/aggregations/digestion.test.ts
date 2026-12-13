@@ -10,7 +10,6 @@ import {
   stoolColorDistribution,
   movementSummary,
   bandSharesByPhase,
-  bristolRollingAverage,
   stoolRegularity,
   usualStoolTime,
   stoolSizeDistribution,
@@ -153,13 +152,6 @@ describe("stoolRegularity", () => {
     const logs = ["2026-01-02", "2026-01-03", "2026-01-07"].map((date) => makeStoolLog({ date }));
     const r = stoolRegularity(logs, { start: "2026-01-01", end: "2026-01-09" }, "2026-01-09");
     expect(r).toEqual({ days: 7, daysWithout: 4, longestGap: { days: 3, start: "2026-01-04", end: "2026-01-06" } });
-  });
-});
-
-describe("bristolRollingAverage", () => {
-  it("averages the readings of the trailing window, null with none", () => {
-    const logs = [makeStoolLog({ date: "2026-01-01", bristolScores: [2] }), makeStoolLog({ date: "2026-01-03", bristolScores: [6] })];
-    expect(bristolRollingAverage(logs, { start: "2025-12-31", end: "2026-01-05" }, 3).map((d) => d.value)).toEqual([null, 2, 2, 4, 6, 6]);
   });
 });
 

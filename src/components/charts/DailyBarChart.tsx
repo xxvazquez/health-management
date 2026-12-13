@@ -15,14 +15,13 @@ export interface DailyBucket {
   kind: "day" | "week" | "month";
 }
 
-function iso(ms: number): string {
+export function iso(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-/** Apple Health's grouping for a daily count: a bar a day up to about a
- * month, a weekly average up to about six months, a monthly average beyond.
- * Days without a value are left out of an average, never counted as zero. */
-export function dailyBuckets(points: { date: string; value: number }[], start: string, end: string): DailyBucket[] {
+/** The bar size for a window — a day up to about a month, a week up to
+ * about six months, a month beyond — and its bucket boundaries. */
+export function bucketing(start: string, end: string) {
   const minMs = toMs(start);
   const maxMs = toMs(end) + DAY;
   const days = (maxMs - minMs) / DAY;
@@ -39,6 +38,14 @@ export function dailyBuckets(points: { date: string; value: number }[], start: s
     const d = new Date(ms);
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
   };
+  return { minMs, maxMs, kind, bucketStart, nextStart };
+}
+
+/** Apple Health's grouping for a daily count: a bar a day up to about a
+ * month, a weekly average up to about six months, a monthly average beyond.
+ * Days without a value are left out of an average, never counted as zero. */
+export function dailyBuckets(points: { date: string; value: number }[], start: string, end: string): DailyBucket[] {
+  const { minMs, maxMs, kind, bucketStart, nextStart } = bucketing(start, end);
   const sums = new Map<number, { total: number; n: number }>();
   for (const p of points) {
     const t = toMs(p.date);
@@ -57,13 +64,13 @@ export function dailyBuckets(points: { date: string; value: number }[], start: s
   return buckets;
 }
 
-function windowLabels(minMs: number, maxMs: number): { t: number; text: string }[] {
+export function windowLabels(minMs: number, maxMs: number): { t: number; text: string }[] {
   const axis = windowAxis(minMs, maxMs - DAY);
   return axis.ticks.map((t) => ({ t, text: axis.format(t) }));
 }
 
 /** Every month in the window labelled at its middle, or null below month bars. */
-function monthLabels(buckets: DailyBucket[], minMs: number, maxMs: number): { t: number; text: string }[] | null {
+export function monthLabels(buckets: { kind: DailyBucket["kind"] }[], minMs: number, maxMs: number): { t: number; text: string }[] | null {
   if (buckets[0]?.kind !== "month") return null;
   const out: { t: number; text: string }[] = [];
   const first = new Date(minMs);

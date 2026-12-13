@@ -8,7 +8,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { ComparisonKey, ComparisonRow, ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
-import { BristolTrendChart } from "@/components/charts/BristolTrendChart";
+import { BristolMixChart, BristolTypeKey, bristolBuckets, type BristolBucket } from "@/components/charts/BristolMixChart";
 import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
 import { usePreferences } from "@/lib/usePreferences";
@@ -20,8 +20,6 @@ import {
   averageTimeOnToiletMinutes,
   bandShares,
   bandSharesByPhase,
-  bristolAverage,
-  bristolRollingAverage,
   digestiveSymptomDays,
   digestiveSymptomDetail,
   digestiveSymptomStats,
@@ -83,18 +81,37 @@ function oneDecimal(n: number): string {
   return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 }
 
-/** Where an average Bristol type sits on the scale. */
-function bristolWord(avg: number): string {
-  if (avg < 2.5) return "Hard";
-  if (avg < 3) return "On the hard side";
-  if (avg <= 4) return "Normal";
-  if (avg <= 4.5) return "On the loose side";
-  return "Loose";
+function bandWord(type: number): string {
+  return type <= 2 ? "Hard" : type <= 4 ? "Normal" : "Loose";
 }
 
-/** Distance from the normal 3–4 band — 0 inside it. */
-function offNormal(avg: number): number {
-  return avg < 3 ? 3 - avg : avg > 4 ? avg - 4 : 0;
+/** The most common type and its share of readings. */
+function commonestType(shares: number[]): { type: number; pct: number } {
+  const i = shares.reduce((best, v, k) => (v > shares[best] ? k : best), 0);
+  return { type: i + 1, pct: shares[i] };
+}
+
+/** Every reading in `range`, as one bucket's shares. */
+function rangeShares(buckets: BristolBucket[]): { readings: number; shares: number[] } {
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+  let readings = 0;
+  for (const b of buckets) {
+    readings += b.readings;
+    b.shares.forEach((s, i) => (counts[i] += (s / 100) * b.readings));
+  }
+  return { readings, shares: counts.map((c) => (readings > 0 ? (c / readings) * 100 : 0)) };
+}
+
+function bucketLabel(b: BristolBucket, today: string): string {
+  if (b.kind === "day") return dayLabel(b.start, today);
+  if (b.kind === "week") return `Week of ${dayLabel(b.start, today)}`;
+  return new Date(`${b.start}T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+}
+
+/** "Hard 40% · Normal 55% · Loose 5%" for one bucket. */
+function bandLine(shares: number[]): string {
+  const sum = (from: number, to: number) => Math.round(shares.slice(from, to).reduce((n, v) => n + v, 0));
+  return `Hard ${sum(0, 2)}% · Normal ${sum(2, 4)}% · Loose ${sum(4, 7)}%`;
 }
 
 /** "More often loose the day after Coffee" / "Less often hard in the luteal phase". */
@@ -149,10 +166,9 @@ export function DigestionDashboard() {
     () => (range && firstStool && firstStool <= previousRange(range).start ? filterByDateRange(stoolLogs, previousRange(range)) : null),
     [stoolLogs, range, firstStool],
   );
-  const rangeDays = range ? daysBetween(range.start, range.end) + 1 : 0;
-  const trend = useMemo(() => (range ? bristolRollingAverage(stoolLogs, range, rangeDays > 120 ? 28 : 7) : []), [stoolLogs, range, rangeDays]);
-  const avgNow = useMemo(() => bristolAverage(rangeStools), [rangeStools]);
-  const avgBefore = useMemo(() => (beforeStools ? bristolAverage(beforeStools) : null), [beforeStools]);
+  const mix = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end) : []), [stoolLogs, range]);
+  const mixTotal = useMemo(() => rangeShares(mix), [mix]);
+  const [scrub, setScrub] = useState<BristolBucket | null>(null);
   const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
   const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
   const movements = useMemo(() => (range ? movementSummary(stoolLogs, range) : null), [stoolLogs, range]);
@@ -268,14 +284,8 @@ export function DigestionDashboard() {
     toiletMinutes !== null && { label: "Time on the toilet", value: `${Math.round(toiletMinutes)} min average` },
   ].filter((d): d is { label: string; value: string } => !!d);
 
-  // Moving away from the 3–4 band by a quarter of a type or more is a change worth colouring.
-  const drift = avgNow !== null && avgBefore !== null ? offNormal(avgNow) - offNormal(avgBefore) : 0;
-  const avgDetail =
-    avgBefore !== null ? (
-      <span style={{ color: drift >= 0.25 ? "var(--status-critical)" : drift <= -0.25 ? "var(--status-good)" : undefined }}>
-        was {oneDecimal(avgBefore)} the {rangeDays} days before
-      </span>
-    ) : undefined;
+  const shown = scrub ?? mixTotal;
+  const common = commonestType(shown.shares);
   const perDayBefore = movementsBefore?.perDay ?? null;
 
   return (
@@ -283,15 +293,20 @@ export function DigestionDashboard() {
       {filter}
 
       <HealthCard caption={`Consistency · ${when}`}>
-        {avgNow !== null ? (
+        {mixTotal.readings > 0 ? (
           <>
-            <TrendHeadline caption="Average Bristol type" value={oneDecimal(avgNow)} unit={bristolWord(avgNow)} detail={avgDetail} />
+            <TrendHeadline
+              caption={scrub ? bucketLabel(scrub, today) : "Most often"}
+              value={`Type ${common.type}`}
+              unit={`${bandWord(common.type)} · ${Math.round(common.pct)}% of ${shown.readings} ${shown.readings === 1 ? "reading" : "readings"}`}
+              detail={bandLine(shown.shares)}
+            />
             <div className="mt-3">
-              <BristolTrendChart data={trend} start={range.start} end={range.end} color={ACCENT} />
+              <BristolMixChart buckets={mix} start={range.start} end={range.end} onScrub={setScrub} />
             </div>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              {rangeDays > 120 ? "4-week" : "7-day"} average · normal 3–4 shaded
-            </p>
+            <div className="mt-1">
+              <BristolTypeKey />
+            </div>
           </>
         ) : (
           <p className="py-6 text-center text-sm" style={{ color: "var(--text-muted)" }}>
@@ -302,18 +317,14 @@ export function DigestionDashboard() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          {sharesNow.readings > 0 && (
+          {sharesNow.readings > 0 && sharesBefore && sharesBefore.readings > 0 && (
             <section className="flex flex-col gap-1.5">
-              <TrendGroup caption={sharesBefore && sharesBefore.readings > 0 ? "Type · vs the period before" : "Type"}>
-                {BANDS.map((b) =>
-                  sharesBefore && sharesBefore.readings > 0 ? (
-                    <ComparisonRow key={b.key} label={`${b.label} ${b.range}`} before={Math.round(sharesBefore[b.key])} now={Math.round(sharesNow[b.key])} max={100} color={b.color} />
-                  ) : (
-                    <TrendRow key={b.key} label={`${b.label} ${b.range}`} value={`${Math.round(sharesNow[b.key])}%`} bar={{ pct: sharesNow[b.key], color: b.color }} />
-                  ),
-                )}
+              <TrendGroup caption="Type · vs the period before">
+                {BANDS.map((b) => (
+                  <ComparisonRow key={b.key} label={`${b.label} ${b.range}`} before={Math.round(sharesBefore[b.key])} now={Math.round(sharesNow[b.key])} max={100} color={b.color} />
+                ))}
               </TrendGroup>
-              {sharesBefore && sharesBefore.readings > 0 && <ComparisonKey color="var(--text-secondary)" unit="% of readings" />}
+              <ComparisonKey color="var(--text-secondary)" unit="% of readings" />
             </section>
           )}
 

@@ -102,24 +102,6 @@ export function stoolAmountDistribution(stoolLogs: RawStoolLog[]): StoolDistribu
   return fieldDistribution(stoolLogs, (s) => s.amount);
 }
 
-/** Mean of every Bristol reading, or null with none. */
-export function bristolAverage(stoolLogs: RawStoolLog[]): number | null {
-  const scores = stoolLogs.flatMap((s) => s.bristolScores);
-  return scores.length === 0 ? null : round1(scores.reduce((a, v) => a + v, 0) / scores.length);
-}
-
-/** Each day of `range`, the mean Bristol reading over the `windowDays`
- * ending that day — null where that stretch has no reading. */
-export function bristolRollingAverage(stoolLogs: RawStoolLog[], range: DateRange, windowDays: number): { date: string; value: number | null }[] {
-  const byDate = new Map<string, number[]>();
-  for (const s of stoolLogs) byDate.set(s.date, [...(byDate.get(s.date) ?? []), ...s.bristolScores]);
-  return listDatesBetween(range.start, range.end).map((date) => {
-    const scores: number[] = [];
-    for (let k = 0; k < windowDays; k++) scores.push(...(byDate.get(addDaysToDate(date, -k)) ?? []));
-    return { date, value: scores.length === 0 ? null : round1(scores.reduce((a, v) => a + v, 0) / scores.length) };
-  });
-}
-
 interface Regularity {
   /** Days counted: from the first movement ever logged, today left out until it has one. */
   days: number;
