@@ -2105,13 +2105,27 @@ export default function LogPage() {
           />
         )
       ) : tab === "summary" ? (
-        <>
-        <CheckInCard date={date} />
-        {status !== "loading" && lastStool && prefs.showLastStool && isVisible("stool") && (
-          <LastStoolCard entry={lastStool} dateLabel={formatDateLabel(lastStool.date, today)} accent={STOOL_ACCENT} onOpen={() => openSection("stool")} />
-        )}
-        {status !== "loading" && <LogSectionList sections={logTabs} figures={sectionFigure} onOpen={openSection} />}
-        </>
+        <div className="flex flex-col gap-3 lg:max-w-xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:items-start xl:gap-5">
+          <div className="flex flex-col gap-3">
+            <CheckInCard date={date} />
+            {status !== "loading" && lastStool && prefs.showLastStool && isVisible("stool") && (
+              <LastStoolCard entry={lastStool} dateLabel={formatDateLabel(lastStool.date, today)} accent={STOOL_ACCENT} onOpen={() => openSection("stool")} />
+            )}
+            {status !== "loading" && <LogSectionList sections={logTabs} figures={sectionFigure} onOpen={openSection} />}
+          </div>
+          {status !== "loading" && timelineRows.length > 0 && (
+            <DayTimeline
+              title={`Timeline — ${formatDateLabel(date, today).toLowerCase()}`}
+              rows={timelineRows}
+              ratingFor={(mealTag) => meals.ratingFor(date, mealTag)}
+              isPending={isPending}
+              menuItemsFor={timelineMenuItems}
+              onOpenMeal={setMealSheetTag}
+              onOpenCoffee={() => openSection("coffee")}
+              onOpenEntry={setDetailKey}
+            />
+          )}
+        </div>
       ) : (
         <>
           {!dataReady || !tabConfig ? (
@@ -2283,18 +2297,6 @@ export default function LogPage() {
             </div>
           )}
         </>
-      )}
-      {tab === "summary" && status !== "loading" && timelineRows.length > 0 && (
-        <DayTimeline
-          title={`Timeline — ${formatDateLabel(date, today).toLowerCase()}`}
-          rows={timelineRows}
-          ratingFor={(mealTag) => meals.ratingFor(date, mealTag)}
-          isPending={isPending}
-          menuItemsFor={timelineMenuItems}
-          onOpenMeal={setMealSheetTag}
-          onOpenCoffee={() => openSection("coffee")}
-          onOpenEntry={setDetailKey}
-        />
       )}
       {menuDeleteEntry && (
         <ConfirmDialog

@@ -148,7 +148,7 @@ export function CheckInCard({ date }: { date: string }) {
   if ((loading && !isDemo) || error) return null;
   const today = forDate(date);
   return (
-    <FormGroup title="Check-in" className="lg:max-w-xl">
+    <FormGroup title="Check-in">
       <ScaleRow label="Mood" words={MOOD_WORDS} value={today?.mood ?? null} onChange={(mood) => void save(date, { mood })} />
       <ScaleRow label="Energy" words={ENERGY_WORDS} value={today?.energy ?? null} onChange={(energy) => void save(date, { energy })} />
       <NoteRow key={date} initial={today?.note ?? ""} onSave={(note) => void save(date, { note })} />
