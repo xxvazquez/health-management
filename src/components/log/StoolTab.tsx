@@ -19,7 +19,7 @@ import { bristolHeadline, stoolLabel } from "@/components/log/LastStoolCard";
 const BRISTOL_SCORES = [1, 2, 3, 4, 5, 6, 7];
 
 /** The standard Bristol descriptions, shortened to fit one footer line. */
-export const BRISTOL_DESCRIPTION: Record<number, string> = {
+const BRISTOL_DESCRIPTION: Record<number, string> = {
   1: "Separate hard lumps",
   2: "Lumpy, sausage-shaped",
   3: "Sausage with cracks",

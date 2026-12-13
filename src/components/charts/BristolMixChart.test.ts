@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bristolBuckets } from "./BristolCharts";
+import { bristolBuckets, commonestType, curveThrough, heroBand } from "./BristolMixChart";
 import { makeStoolLog } from "@/lib/testFixtures";
 
 describe("bristolBuckets", () => {
@@ -28,5 +28,38 @@ describe("bristolBuckets", () => {
       ["2026-02-01", false],
     ]);
     expect(bristolBuckets(logs, "2026-01-01", "2026-01-31", "month")[0].complete).toBe(true);
+  });
+});
+
+describe("commonestType / heroBand", () => {
+  it("picks the most common shown type", () => {
+    const shares = [50, 30, 0, 20, 0, 0, 0];
+    expect(commonestType(shares, new Set())).toEqual({ type: 1, pct: 50 });
+    expect(commonestType(shares, new Set([1]))).toEqual({ type: 2, pct: 30 });
+    expect(commonestType(shares, new Set([1, 2, 4]))).toBeNull();
+  });
+
+  it("leads with normal, then hard, then loose", () => {
+    expect(heroBand(new Set()).key).toBe("normal");
+    expect(heroBand(new Set(["normal"])).key).toBe("hard");
+    expect(heroBand(new Set(["normal", "hard"])).key).toBe("loose");
+  });
+});
+
+describe("curveThrough", () => {
+  it("never overshoots the points it passes through", () => {
+    const pts = [
+      { x: 0, y: 50 },
+      { x: 10, y: 0 },
+      { x: 20, y: 0 },
+      { x: 30, y: 100 },
+    ];
+    const nums = curveThrough(pts)
+      .split(/[C ,]/)
+      .filter(Boolean)
+      .map(Number);
+    const ys = nums.filter((_, i) => i % 2 === 1);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(100);
   });
 });
