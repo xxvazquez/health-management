@@ -122,7 +122,7 @@ export function TrendRow({
       )}
     </>
   );
-  const cls = "block min-h-11 w-full px-3.5 py-2.5 text-left";
+  const cls = "flex min-h-11 w-full flex-col justify-center px-3.5 py-2.5 text-left";
   return onClick ? (
     <button type="button" onClick={onClick} className={cls}>
       {body}
