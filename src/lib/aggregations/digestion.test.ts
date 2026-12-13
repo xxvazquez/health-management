@@ -3,13 +3,17 @@ import {
   averageTimeOnToiletMinutes,
   bristolAssessedDates,
   bristolBandDistribution,
-  bristolScoreSeries,
   bristolTypeDates,
   digestiveSymptomDays,
   digestiveSymptomDetail,
   hygieneDistribution,
   stoolColorDistribution,
   movementSummary,
+  bandSharesByPhase,
+  bristolRollingAverage,
+  stoolRegularity,
+  usualStoolTime,
+  stoolSizeDistribution,
   timeOfDay,
   withMovementStats,
 } from "./digestion";
@@ -57,31 +61,6 @@ describe("bristolBandDistribution", () => {
   it("excludes entries with no scores from the distribution entirely", () => {
     const logs = [makeStoolLog({ bristolScores: [] })];
     expect(bristolBandDistribution(logs)).toEqual([]);
-  });
-});
-
-describe("bristolScoreSeries", () => {
-  it("excludes entries with no scores", () => {
-    const logs = [makeStoolLog({ bristolScores: [] })];
-    expect(bristolScoreSeries(logs)).toEqual([]);
-  });
-
-  it("emits one point per score, not per entry, for a multi-score entry", () => {
-    const logs = [makeStoolLog({ id: "s1", date: "2026-01-01", loggedAt: "2026-01-01T09:00:00.000Z", bristolScores: [1, 5] })];
-    const series = bristolScoreSeries(logs);
-    expect(series).toHaveLength(2);
-    expect(series.map((p) => p.value).sort()).toEqual([1, 5]);
-    expect(series.every((p) => p.date === "2026-01-01")).toBe(true);
-  });
-
-  it("orders chronologically by date then by logged time within a day", () => {
-    const logs = [
-      makeStoolLog({ id: "later", date: "2026-01-01", loggedAt: "2026-01-01T18:00:00.000Z", bristolScores: [7] }),
-      makeStoolLog({ id: "earlier", date: "2026-01-01", loggedAt: "2026-01-01T07:00:00.000Z", bristolScores: [1] }),
-      makeStoolLog({ id: "next-day", date: "2026-01-02", loggedAt: "2026-01-02T07:00:00.000Z", bristolScores: [4] }),
-    ];
-    const series = bristolScoreSeries(logs);
-    expect(series.map((p) => p.value)).toEqual([1, 7, 4]);
   });
 });
 
@@ -158,8 +137,47 @@ describe("withMovementStats", () => {
   it("merges characteristics and movement symptoms, counted once per movement", () => {
     const logs = [makeStoolLog({ characteristics: ["Sticky"], symptoms: ["Urgency"] }), makeStoolLog({ characteristics: [], symptoms: ["Urgency"] })];
     expect(withMovementStats(logs)).toEqual([
-      { label: "Urgency", count: 2, total: 2 },
-      { label: "Sticky", count: 1, total: 2 },
+      { label: "Urgency", count: 2, total: 2, mostlyWith: null },
+      { label: "Sticky", count: 1, total: 2, mostlyWith: null },
     ]);
+  });
+
+  it("names the band a characteristic mostly comes with", () => {
+    const logs = [1, 2, 1, 4].map((score) => makeStoolLog({ bristolScores: [score], characteristics: ["Straining"] }));
+    expect(withMovementStats(logs)[0].mostlyWith).toEqual({ band: "hard", pct: 75 });
+  });
+});
+
+describe("stoolRegularity", () => {
+  it("counts days without a movement from the first one, today left out until logged", () => {
+    const logs = ["2026-01-02", "2026-01-03", "2026-01-07"].map((date) => makeStoolLog({ date }));
+    const r = stoolRegularity(logs, { start: "2026-01-01", end: "2026-01-09" }, "2026-01-09");
+    expect(r).toEqual({ days: 7, daysWithout: 4, longestGap: { days: 3, start: "2026-01-04", end: "2026-01-06" } });
+  });
+});
+
+describe("bristolRollingAverage", () => {
+  it("averages the readings of the trailing window, null with none", () => {
+    const logs = [makeStoolLog({ date: "2026-01-01", bristolScores: [2] }), makeStoolLog({ date: "2026-01-03", bristolScores: [6] })];
+    expect(bristolRollingAverage(logs, { start: "2025-12-31", end: "2026-01-05" }, 3).map((d) => d.value)).toEqual([null, 2, 2, 4, 6, 6]);
+  });
+});
+
+describe("usualStoolTime / bandSharesByPhase", () => {
+  it("finds the usual time of day", () => {
+    const at = (h: string) => makeStoolLog({ loggedAt: `2026-01-01T${h}:00:00` });
+    expect(usualStoolTime([at("08"), at("09"), at("20")])).toEqual({ label: "Morning", sharePct: 66.7 });
+  });
+
+  it("splits bands by phase, leaving out phases with too few readings", () => {
+    const logs = [1, 2, 3, 4, 5].map((d) => makeStoolLog({ date: `2026-01-0${d}`, bristolScores: [d === 5 ? 6 : 4] }));
+    const phases = new Map(logs.map((l) => [l.date, "Luteal" as const]));
+    expect(bandSharesByPhase(logs, phases, ["Menstrual", "Luteal"] as const)).toEqual([{ phase: "Luteal", readings: 5, hard: 0, normal: 80, loose: 20 }]);
+  });
+});
+
+describe("stoolSizeDistribution", () => {  it("ranks sizes, unset ones left out", () => {
+    const logs = [makeStoolLog({ size: "Large" }), makeStoolLog({ size: "Small" }), makeStoolLog({ size: "Large" }), makeStoolLog({ size: null })];
+    expect(stoolSizeDistribution(logs)[0]).toEqual({ label: "Large", count: 2, sharePct: 66.7 });
   });
 });

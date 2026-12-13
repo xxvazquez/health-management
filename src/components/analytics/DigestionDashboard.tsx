@@ -6,21 +6,33 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
-import { ShowAllRow, SplitStatCard, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
+import { ComparisonKey, ComparisonRow, ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
-import { BristolDotChart, bristolColor } from "@/components/charts/BristolDotChart";
+import { BristolTrendChart } from "@/components/charts/BristolTrendChart";
+import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
+import { usePreferences } from "@/lib/usePreferences";
+import { useCheckIns } from "@/lib/useCheckIns";
 import { addDaysToDate, daysBetween, filterByDateRange, todayLocalISODate, type DateRange } from "@/lib/aggregations/common";
+import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "@/lib/aggregations/cycle";
+import { generateTopPatterns, patternLinkKey, type AssociationResult } from "@/lib/aggregations/patterns";
 import {
   averageTimeOnToiletMinutes,
-  bristolBandDistribution,
-  bristolScoreSeries,
+  bandShares,
+  bandSharesByPhase,
+  bristolAverage,
+  bristolRollingAverage,
   digestiveSymptomDays,
   digestiveSymptomDetail,
   digestiveSymptomStats,
   hygieneDistribution,
   movementSummary,
+  previousRange,
+  stoolAmountDistribution,
   stoolColorDistribution,
+  stoolRegularity,
+  stoolSizeDistribution,
+  usualStoolTime,
   withMovementStats,
   type SymptomDaysCount,
 } from "@/lib/aggregations/digestion";
@@ -30,11 +42,14 @@ const SYMPTOM_COLOR = "var(--series-8)";
 const SYMPTOMS_SHOWN = 4;
 const MOVEMENT_ROWS_SHOWN = 3;
 
+/** Blue = hard, green = normal, red = loose, as on every chart. */
 const BANDS = [
-  { band: "Hard (1–2)", label: "Hard", range: "1–2", color: bristolColor(1) },
-  { band: "Normal (3–4)", label: "Normal", range: "3–4", color: bristolColor(3) },
-  { band: "Loose (5–7)", label: "Loose", range: "5–7", color: bristolColor(5) },
+  { key: "hard", label: "Hard", range: "1–2", color: "var(--series-2)" },
+  { key: "normal", label: "Normal", range: "3–4", color: "var(--status-good)" },
+  { key: "loose", label: "Loose", range: "5–7", color: "var(--status-critical)" },
 ] as const;
+
+const PHASES: readonly CyclePhase[] = ["Menstrual", "Follicular", "Ovulation", "Luteal"];
 
 /** "Last 30 days", "All time" or "3 Sept – 1 Oct" — the caption suffix. */
 function rangeText(span: DateRange, range: DateRange): string {
@@ -59,6 +74,38 @@ function dayLabel(date: string, today: string): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric" });
 }
 
+/** "Brown", or "Mostly brown" when it isn't every time. */
+function mostly(entry: { label: string; sharePct: number }): string {
+  return entry.sharePct >= 100 ? entry.label : `Mostly ${entry.label.toLowerCase()}`;
+}
+
+function oneDecimal(n: number): string {
+  return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
+/** Where an average Bristol type sits on the scale. */
+function bristolWord(avg: number): string {
+  if (avg < 2.5) return "Hard";
+  if (avg < 3) return "On the hard side";
+  if (avg <= 4) return "Normal";
+  if (avg <= 4.5) return "On the loose side";
+  return "Loose";
+}
+
+/** Distance from the normal 3–4 band — 0 inside it. */
+function offNormal(avg: number): number {
+  return avg < 3 ? 3 - avg : avg > 4 ? avg - 4 : 0;
+}
+
+/** "More often loose the day after Coffee" / "Less often hard in the luteal phase". */
+function stoolLinkText(link: AssociationResult): string {
+  const more = link.diffPct > 0 ? "More" : "Less";
+  const kind = link.outcomeLabel === "Hard stool" ? "hard" : "loose";
+  if (link.causeLabel.endsWith(" phase")) return `${more} often ${kind} in the ${link.causeLabel.toLowerCase()}`;
+  const when = link.lagDays === 0 ? "the same day as" : link.lagDays === 1 ? "the day after" : `${link.lagDays} days after`;
+  return `${more} often ${kind} ${when} ${link.causeLabel}`;
+}
+
 function HealthCard({ caption, children }: { caption: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5">
@@ -71,8 +118,12 @@ function HealthCard({ caption, children }: { caption: ReactNode; children: React
 }
 
 export function DigestionDashboard() {
-  const { status, events, stoolLogs } = useData();
+  const { status, events, stoolLogs, periodLogs } = useData();
   const { span, range, setRange, filtered } = useDateRangeFilter(events, DEFAULT_RANGE_DAYS);
+  const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError } = useCheckIns();
+  const checkIns = useMemo(() => (checkInsLoading || checkInsError ? [] : allCheckIns), [allCheckIns, checkInsLoading, checkInsError]);
+  const { prefs } = usePreferences();
+  const hiddenLinks = prefs.hiddenPatternLinks;
   const [openSymptom, setOpenSymptom] = useState<string | null>(null);
   const [showAllSymptoms, setShowAllSymptoms] = useState(false);
   const [showAllMovement, setShowAllMovement] = useState(false);
@@ -90,14 +141,37 @@ export function DigestionDashboard() {
     window.scrollTo(0, 0);
   }
 
+  const today = todayLocalISODate();
   const rangeStools = useMemo(() => filterByDateRange(stoolLogs, range ?? undefined), [stoolLogs, range]);
-  const dots = useMemo(() => bristolScoreSeries(rangeStools), [rangeStools]);
-  const bands = useMemo(() => bristolBandDistribution(rangeStools), [rangeStools]);
+  const firstStool = useMemo(() => stoolLogs.reduce<string | null>((min, s) => (min === null || s.date < min ? s.date : min), null), [stoolLogs]);
+  // The period before is compared only when logging already covered all of it.
+  const beforeStools = useMemo(
+    () => (range && firstStool && firstStool <= previousRange(range).start ? filterByDateRange(stoolLogs, previousRange(range)) : null),
+    [stoolLogs, range, firstStool],
+  );
+  const rangeDays = range ? daysBetween(range.start, range.end) + 1 : 0;
+  const trend = useMemo(() => (range ? bristolRollingAverage(stoolLogs, range, rangeDays > 120 ? 28 : 7) : []), [stoolLogs, range, rangeDays]);
+  const avgNow = useMemo(() => bristolAverage(rangeStools), [rangeStools]);
+  const avgBefore = useMemo(() => (beforeStools ? bristolAverage(beforeStools) : null), [beforeStools]);
+  const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
+  const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
   const movements = useMemo(() => (range ? movementSummary(stoolLogs, range) : null), [stoolLogs, range]);
+  const movementsBefore = useMemo(() => (range && beforeStools ? movementSummary(stoolLogs, previousRange(range)) : null), [stoolLogs, range, beforeStools]);
+  const regularity = useMemo(() => (range ? stoolRegularity(stoolLogs, range, today) : null), [stoolLogs, range, today]);
+  const usualTime = useMemo(() => usualStoolTime(rangeStools), [rangeStools]);
+  const byPhase = useMemo(() => bandSharesByPhase(rangeStools, cyclePhaseByDate(groupIntoPeriodRuns(periodLogs)), PHASES), [rangeStools, periodLogs]);
+  const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);
+  // Links need the whole history, as on Patterns, so they ignore the range.
+  const links = useMemo(
+    () => generateTopPatterns(events, hidden, periodLogs, checkIns, stoolLogs).filter((l) => l.outcomeLabel === "Hard stool" || l.outcomeLabel === "Loose stool"),
+    [events, hidden, periodLogs, checkIns, stoolLogs],
+  );
   const symptomDays = useMemo(() => (range ? digestiveSymptomDays(events, range) : null), [events, range]);
   const symptoms = useMemo(() => digestiveSymptomStats(filtered).filter((s) => s.daysCompleted > 0).sort((a, b) => b.daysCompleted - a.daysCompleted || a.item.localeCompare(b.item)), [filtered]);
   const withMovement = useMemo(() => withMovementStats(rangeStools), [rangeStools]);
   const colour = useMemo(() => stoolColorDistribution(rangeStools)[0], [rangeStools]);
+  const size = useMemo(() => stoolSizeDistribution(rangeStools)[0], [rangeStools]);
+  const amount = useMemo(() => stoolAmountDistribution(rangeStools)[0], [rangeStools]);
   const hygiene = useMemo(() => hygieneDistribution(rangeStools)[0], [rangeStools]);
   const toiletMinutes = useMemo(() => averageTimeOnToiletMinutes(rangeStools), [rangeStools]);
   const detail = useMemo(() => (openSymptom && range ? digestiveSymptomDetail(events, openSymptom, range) : null), [events, openSymptom, range]);
@@ -107,7 +181,6 @@ export function DigestionDashboard() {
   if (!span || !range) return null;
 
   const when = rangeText(span, range);
-  const today = todayLocalISODate();
   const filter = (
     <TrendsActions>
       <DateRangeFilter span={span} value={range} onChange={setRange} accent={ACCENT} />
@@ -183,36 +256,42 @@ export function DigestionDashboard() {
     );
   }
 
-  const bandCount = (band: string) => bands.find((b) => b.band === band)?.count ?? 0;
   const shownSymptoms = showAllSymptoms ? symptoms : symptoms.slice(0, SYMPTOMS_SHOWN);
   const shownMovement = showAllMovement ? withMovement : withMovement.slice(0, MOVEMENT_ROWS_SHOWN);
   const trackedDays = symptomDays?.now.trackedDays ?? 0;
+  const symptomChange = symptomDays ? changeDetail(symptomDays.now, symptomDays.before) : {};
   const details = [
-    colour && { label: "Colour", value: `Mostly ${colour.label.toLowerCase()}` },
-    hygiene && { label: "Hygiene", value: `Mostly ${hygiene.label.toLowerCase()}` },
+    colour && { label: "Colour", value: mostly(colour) },
+    size && { label: "Size", value: mostly(size) },
+    amount && { label: "Amount", value: mostly(amount) },
+    hygiene && { label: "Hygiene", value: mostly(hygiene) },
     toiletMinutes !== null && { label: "Time on the toilet", value: `${Math.round(toiletMinutes)} min average` },
   ].filter((d): d is { label: string; value: string } => !!d);
+
+  // Moving away from the 3–4 band by a quarter of a type or more is a change worth colouring.
+  const drift = avgNow !== null && avgBefore !== null ? offNormal(avgNow) - offNormal(avgBefore) : 0;
+  const avgDetail =
+    avgBefore !== null ? (
+      <span style={{ color: drift >= 0.25 ? "var(--status-critical)" : drift <= -0.25 ? "var(--status-good)" : undefined }}>
+        was {oneDecimal(avgBefore)} the {rangeDays} days before
+      </span>
+    ) : undefined;
+  const perDayBefore = movementsBefore?.perDay ?? null;
 
   return (
     <div className="flex flex-col gap-4">
       {filter}
 
-      <HealthCard caption={`Bristol scale · ${when}`}>
-        {dots.length > 0 ? (
+      <HealthCard caption={`Consistency · ${when}`}>
+        {avgNow !== null ? (
           <>
-            <BristolDotChart data={dots} start={range.start} end={range.end} />
-            <div className="mt-3 grid grid-cols-3 border-t pt-2.5" style={{ borderColor: "var(--border-hairline)" }}>
-              {BANDS.map((b) => (
-                <div key={b.band} className="min-w-0">
-                  <p className="text-xs font-semibold tracking-wide uppercase" style={{ color: b.color }}>
-                    {b.label} <span className="font-normal">{b.range}</span>
-                  </p>
-                  <p className="text-base font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
-                    {bandCount(b.band)}
-                  </p>
-                </div>
-              ))}
+            <TrendHeadline caption="Average Bristol type" value={oneDecimal(avgNow)} unit={bristolWord(avgNow)} detail={avgDetail} />
+            <div className="mt-3">
+              <BristolTrendChart data={trend} start={range.start} end={range.end} color={ACCENT} />
             </div>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
+              {rangeDays > 120 ? "4-week" : "7-day"} average · normal 3–4 shaded
+            </p>
           </>
         ) : (
           <p className="py-6 text-center text-sm" style={{ color: "var(--text-muted)" }}>
@@ -222,52 +301,113 @@ export function DigestionDashboard() {
       </HealthCard>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-      <div className="flex flex-col gap-4">
-      {movements && symptomDays && (
-        <SplitStatCard
-          items={[
-            { caption: "Movements", value: String(movements.count), detail: movements.perDay !== null ? `${movements.perDay} a day` : undefined },
-            trackedDays > 0
-              ? { caption: "Symptom days", value: String(symptomDays.now.days), unit: `of ${trackedDays}`, ...changeDetail(symptomDays.now, symptomDays.before) }
-              : { caption: "Symptom days", value: "—" },
-          ]}
-        />
-      )}
+        <div className="flex flex-col gap-4">
+          {sharesNow.readings > 0 && (
+            <section className="flex flex-col gap-1.5">
+              <TrendGroup caption={sharesBefore && sharesBefore.readings > 0 ? "Type · vs the period before" : "Type"}>
+                {BANDS.map((b) =>
+                  sharesBefore && sharesBefore.readings > 0 ? (
+                    <ComparisonRow key={b.key} label={`${b.label} ${b.range}`} before={Math.round(sharesBefore[b.key])} now={Math.round(sharesNow[b.key])} max={100} color={b.color} />
+                  ) : (
+                    <TrendRow key={b.key} label={`${b.label} ${b.range}`} value={`${Math.round(sharesNow[b.key])}%`} bar={{ pct: sharesNow[b.key], color: b.color }} />
+                  ),
+                )}
+              </TrendGroup>
+              {sharesBefore && sharesBefore.readings > 0 && <ComparisonKey color="var(--text-secondary)" unit="% of readings" />}
+            </section>
+          )}
 
-      {symptoms.length > 0 && (
-        <TrendGroup caption={`Digestive symptoms · ${when}`}>
-          {shownSymptoms.map((s) => (
-            <TrendRow
-              key={s.item}
-              label={s.item}
-              value={`${s.daysCompleted} ${s.daysCompleted === 1 ? "day" : "days"}`}
-              bar={{ pct: trackedDays > 0 ? (s.daysCompleted / trackedDays) * 100 : 0, color: SYMPTOM_COLOR }}
-              onClick={() => openDetail(s.item)}
-            />
-          ))}
-          {symptoms.length > SYMPTOMS_SHOWN && <ShowAllRow total={symptoms.length} expanded={showAllSymptoms} onToggle={() => setShowAllSymptoms((v) => !v)} />}
-        </TrendGroup>
-      )}
+          {regularity && regularity.days > 0 && movements && (
+            <TrendGroup caption="Regularity">
+              <TrendRow
+                label="Movements a day"
+                sublabel={perDayBefore !== null ? `was ${oneDecimal(perDayBefore)} before` : undefined}
+                value={movements.perDay !== null ? oneDecimal(movements.perDay) : "—"}
+              />
+              <TrendRow label="Days without one" value={`${regularity.daysWithout} of ${regularity.days}`} />
+              {regularity.longestGap && regularity.longestGap.days > 1 && (
+                <TrendRow
+                  label="Longest gap"
+                  sublabel={`${dayLabel(regularity.longestGap.start, today)} – ${dayLabel(regularity.longestGap.end, today)}`}
+                  value={`${regularity.longestGap.days} days`}
+                />
+              )}
+              {usualTime && <TrendRow label="Usually" value={`${usualTime.label} · ${Math.round(usualTime.sharePct)}%`} />}
+            </TrendGroup>
+          )}
 
-      </div>
-      <div className="flex flex-col gap-4">
-      {withMovement.length > 0 && (
-        <TrendGroup caption="With bowel movements">
-          {shownMovement.map((m) => (
-            <TrendRow key={m.label} label={m.label} value={`${m.count} of ${m.total}`} />
-          ))}
-          {withMovement.length > MOVEMENT_ROWS_SHOWN && <ShowAllRow total={withMovement.length} expanded={showAllMovement} onToggle={() => setShowAllMovement((v) => !v)} />}
-        </TrendGroup>
-      )}
+          {byPhase.length >= 2 && (
+            <TrendGroup caption="By cycle phase">
+              {byPhase.map((p) => (
+                <TrendRow
+                  key={p.phase}
+                  label={p.phase}
+                  sublabel={`Hard ${Math.round(p.hard)}% · Loose ${Math.round(p.loose)}%`}
+                  value={`${Math.round(p.normal)}% normal`}
+                  bar={{ pct: p.normal, color: "var(--status-good)" }}
+                />
+              ))}
+            </TrendGroup>
+          )}
+        </div>
 
-      {details.length > 0 && (
-        <TrendGroup caption="Details">
-          {details.map((d) => (
-            <TrendRow key={d.label} label={d.label} value={d.value} />
-          ))}
-        </TrendGroup>
-      )}
-      </div>
+        <div className="flex flex-col gap-4">
+          <TrendGroup caption="Linked to hard or loose stools" note={links.length > 0 ? "From all your history, tested for chance." : undefined}>
+            {links.length > 0 ? (
+              links.map((l) => (
+                <TrendRow
+                  key={patternLinkKey(l.outcomeLabel, l.causeLabel)}
+                  label={stoolLinkText(l)}
+                  value={`${Math.round(l.withPct)}% vs ${Math.round(l.withoutPct)}%`}
+                />
+              ))
+            ) : (
+              <TrendRow label="Nothing stands out yet" />
+            )}
+          </TrendGroup>
+
+          {withMovement.length > 0 && (
+            <TrendGroup caption="With bowel movements">
+              {shownMovement.map((m) => (
+                <TrendRow
+                  key={m.label}
+                  label={m.label}
+                  sublabel={m.mostlyWith ? `Mostly with ${m.mostlyWith.band} stools (${m.mostlyWith.pct}%)` : undefined}
+                  value={`${Math.round((m.count / m.total) * 100)}%`}
+                />
+              ))}
+              {withMovement.length > MOVEMENT_ROWS_SHOWN && <ShowAllRow total={withMovement.length} expanded={showAllMovement} onToggle={() => setShowAllMovement((v) => !v)} />}
+            </TrendGroup>
+          )}
+
+          {symptomDays && (
+            <TrendGroup caption={`Digestive symptoms · ${when}`}>
+              <TrendRow
+                label="Days with symptoms"
+                sublabel={symptomChange.detail && <span style={{ color: symptomChange.detailColor }}>{symptomChange.detail} before</span>}
+                value={trackedDays > 0 ? `${symptomDays.now.days} of ${trackedDays}` : "—"}
+              />
+              {shownSymptoms.map((s) => (
+                <TrendRow
+                  key={s.item}
+                  label={s.item}
+                  value={`${s.daysCompleted} ${s.daysCompleted === 1 ? "day" : "days"}`}
+                  bar={{ pct: trackedDays > 0 ? (s.daysCompleted / trackedDays) * 100 : 0, color: SYMPTOM_COLOR }}
+                  onClick={() => openDetail(s.item)}
+                />
+              ))}
+              {symptoms.length > SYMPTOMS_SHOWN && <ShowAllRow total={symptoms.length} expanded={showAllSymptoms} onToggle={() => setShowAllSymptoms((v) => !v)} />}
+            </TrendGroup>
+          )}
+
+          {details.length > 0 && (
+            <TrendGroup caption="Usually">
+              {details.map((d) => (
+                <TrendRow key={d.label} label={d.label} value={d.value} />
+              ))}
+            </TrendGroup>
+          )}
+        </div>
       </div>
     </div>
   );
