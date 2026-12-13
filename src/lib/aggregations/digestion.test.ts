@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   averageTimeOnToiletMinutes,
   bristolAssessedDates,
-  bristolBandDistribution,
+  movementType,
   bristolTypeDates,
   digestiveSymptomDays,
   digestiveSymptomDetail,
@@ -27,41 +27,21 @@ describe("bristolAssessedDates", () => {
   });
 });
 
-describe("bristolTypeDates", () => {
-  it("matches a date if any of the entry's scores is in the wanted set", () => {
-    const logs = [makeStoolLog({ date: "2026-01-01", bristolScores: [1, 4] })];
+describe("movementType / bristolTypeDates", () => {
+  it("averages a movement's types, a half rounded toward normal", () => {
+    expect(movementType([4])).toBe(4);
+    expect(movementType([1, 4])).toBe(3);
+    expect(movementType([1, 2])).toBe(2);
+    expect(movementType([4, 5])).toBe(4);
+    expect(movementType([6, 7])).toBe(6);
+    expect(movementType([1, 7])).toBe(4);
+    expect(movementType([])).toBeNull();
+  });
+
+  it("matches a date by each movement's averaged type", () => {
+    const logs = [makeStoolLog({ date: "2026-01-01", bristolScores: [1, 4] }), makeStoolLog({ date: "2026-01-02", bristolScores: [] })];
     expect(bristolTypeDates(logs, [3, 4])).toEqual(new Set(["2026-01-01"]));
-    expect(bristolTypeDates(logs, [6, 7])).toEqual(new Set());
-  });
-
-  it("matches nothing for an entry with no scores", () => {
-    const logs = [makeStoolLog({ date: "2026-01-01", bristolScores: [] })];
-    expect(bristolTypeDates(logs, [1, 2, 3, 4, 5, 6, 7])).toEqual(new Set());
-  });
-});
-
-describe("bristolBandDistribution", () => {
-  it("bands 1-2 as Hard, 3-4 as Normal, 5-7 as Loose", () => {
-    const logs = [makeStoolLog({ bristolScores: [1] }), makeStoolLog({ bristolScores: [4] }), makeStoolLog({ bristolScores: [7] })];
-    const dist = bristolBandDistribution(logs);
-    expect(dist.map((d) => d.band).sort()).toEqual(["Hard (1–2)", "Loose (5–7)", "Normal (3–4)"].sort());
-  });
-
-  it("counts both scores of a mixed entry, one in each of two bands", () => {
-    const logs = [makeStoolLog({ bristolScores: [1, 4] })]; // one Hard reading, one Normal reading
-    const dist = bristolBandDistribution(logs);
-    const hard = dist.find((d) => d.band === "Hard (1–2)")!;
-    const normal = dist.find((d) => d.band === "Normal (3–4)")!;
-    expect(hard.count).toBe(1);
-    expect(normal.count).toBe(1);
-    // Two readings total from one entry, so each is 50% of the reading pool.
-    expect(hard.sharePct).toBe(50);
-    expect(normal.sharePct).toBe(50);
-  });
-
-  it("excludes entries with no scores from the distribution entirely", () => {
-    const logs = [makeStoolLog({ bristolScores: [] })];
-    expect(bristolBandDistribution(logs)).toEqual([]);
+    expect(bristolTypeDates(logs, [1, 2])).toEqual(new Set());
   });
 });
 
@@ -177,12 +157,11 @@ describe("stoolSizeDistribution", () => {  it("ranks sizes, unset ones left out"
 });
 
 describe("typeShares / bandSplit", () => {
-  it("counts every movement once, as the average of its logged types", () => {
+  it("counts every movement once, at its averaged type", () => {
     const logs = [makeStoolLog({ bristolScores: [1] }), makeStoolLog({ bristolScores: [1, 4] }), makeStoolLog({ bristolScores: [2, 4] }), makeStoolLog({ bristolScores: [] })];
     const { movements, shares } = typeShares(logs);
     expect(movements).toBe(3);
-    // 1; 1 and 4 average 2.5 (half type 2, half type 3); 2 and 4 average 3.
-    expect(shares.map((v) => Math.round(v * 10) / 10)).toEqual([33.3, 16.7, 50, 0, 0, 0, 0]);
+    expect(shares.map((v) => Math.round(v * 10) / 10)).toEqual([33.3, 0, 66.7, 0, 0, 0, 0]);
   });
 
   it("rounds the three bands to add up to exactly 100", () => {

@@ -13,62 +13,21 @@ export function bristolAssessedDates(stoolLogs: RawStoolLog[]): Set<string> {
   return new Set(stoolLogs.map((s) => s.date));
 }
 
-/**
- * Dates where a logged Bristol reading was one of the given scores (e.g.
- * `[3, 4]`) — the building block for any Bristol comparison. An entry with
- * more than one score counts if any of them matches.
- */
-export function bristolTypeDates(stoolLogs: RawStoolLog[], scores: readonly number[]): Set<string> {
-  const wanted = new Set(scores);
-  return new Set(stoolLogs.filter((s) => s.bristolScores.some((sc) => wanted.has(sc))).map((s) => s.date));
+/** A movement's one Bristol type: the average of the types logged for
+ * it, a half rounded toward normal (1 and 4 → 3, 4 and 5 → 4), or null
+ * with none. */
+export function movementType(scores: readonly number[]): number | null {
+  const valid = scores.filter((sc) => sc >= 1 && sc <= 7);
+  if (valid.length === 0) return null;
+  const avg = valid.reduce((n, v) => n + v, 0) / valid.length;
+  return avg < 3.5 ? Math.floor(avg + 0.5) : Math.ceil(avg - 0.5);
 }
 
-/** Every individual Bristol reading, flattened out of its parent entry —
- * the unit every numeric Bristol stat (band distribution, target-range
- * share, the score chart) operates on, since one entry can carry more than
- * one score and each stays its own data point rather than being merged or
- * averaged away. */
-function flattenedBristolScores(stoolLogs: RawStoolLog[]): { id: string; date: string; loggedAt: string; score: number }[] {
-  return stoolLogs.flatMap((s) => s.bristolScores.map((score) => ({ id: s.id, date: s.date, loggedAt: s.loggedAt, score })));
-}
-
-type BristolBand = "Hard (1–2)" | "Normal (3–4)" | "Loose (5–7)";
-
-/** Standard Bristol banding (1–2 harder/constipated, 3–4 normal, 5–7
- * looser/diarrhea) — display-only grouping computed here at render time,
- * never stored. `bristolScore` itself always stays the raw 1–7 value
- * everywhere else; this page never asserts a medical reading of it, only
- * describes what was logged. */
-function bandForScore(score: number): BristolBand | null {
-  if (score <= 2) return "Hard (1–2)";
-  if (score <= 4) return "Normal (3–4)";
-  if (score <= 7) return "Loose (5–7)";
-  return null;
-}
-
-interface BristolBandEntry {
-  band: BristolBand;
-  count: number;
-  sharePct: number;
-}
-
-/** Coarser 3-band grouping of classified Bristol readings, for a quicker
- * read than 7 separate types — counts individual readings, not entries, so
- * a bowel movement logged as both Bristol 1 and 3 contributes to both
- * bands rather than being forced into one or the other. */
-export function bristolBandDistribution(stoolLogs: RawStoolLog[]): BristolBandEntry[] {
-  const scores = flattenedBristolScores(stoolLogs);
-  const total = scores.length;
-  const counts = new Map<BristolBand, number>();
-  for (const s of scores) {
-    const band = bandForScore(s.score);
-    if (!band) continue;
-    counts.set(band, (counts.get(band) ?? 0) + 1);
-  }
-  const order: BristolBand[] = ["Hard (1–2)", "Normal (3–4)", "Loose (5–7)"];
-  return order
-    .filter((band) => counts.has(band))
-    .map((band) => ({ band, count: counts.get(band) ?? 0, sharePct: pct(counts.get(band) ?? 0, total) }));
+/** Dates with a bowel movement whose type (`movementType`) is one of
+ * `types` — the building block for any Bristol comparison. */
+export function bristolTypeDates(stoolLogs: RawStoolLog[], types: readonly number[]): Set<string> {
+  const wanted = new Set(types);
+  return new Set(stoolLogs.filter((s) => wanted.has(movementType(s.bristolScores) ?? 0)).map((s) => s.date));
 }
 
 interface StoolDistributionEntry {
@@ -153,24 +112,18 @@ export function usualStoolTime(stoolLogs: RawStoolLog[]): { label: TimeOfDay; sh
   return top ? { label: top[0], sharePct: pct(top[1], total) } : null;
 }
 
-/** Share of bowel movements per Bristol type (index 0 = type 1). Every
- * movement counts once, as the average of the types logged for it; an
- * average between two types (1 and 4 → 2.5) is shared between them by how
- * close it sits to each. */
+/** Share of bowel movements per Bristol type (index 0 = type 1), each
+ * movement counted once at its `movementType`. */
 export function typeShares(stoolLogs: RawStoolLog[]): { movements: number; shares: number[] } {
-  const weights = [0, 0, 0, 0, 0, 0, 0];
+  const counts = [0, 0, 0, 0, 0, 0, 0];
   let movements = 0;
   for (const s of stoolLogs) {
-    const scores = s.bristolScores.filter((sc) => sc >= 1 && sc <= 7);
-    if (scores.length === 0) continue;
+    const type = movementType(s.bristolScores);
+    if (type === null) continue;
     movements++;
-    const avg = scores.reduce((n, v) => n + v, 0) / scores.length;
-    const low = Math.floor(avg);
-    const frac = avg - low;
-    weights[low - 1] += 1 - frac;
-    if (frac > 0) weights[low] += frac;
+    counts[type - 1]++;
   }
-  return { movements, shares: weights.map((w) => (movements > 0 ? (w / movements) * 100 : 0)) };
+  return { movements, shares: counts.map((c) => (movements > 0 ? (c / movements) * 100 : 0)) };
 }
 
 export interface BandSplit {
