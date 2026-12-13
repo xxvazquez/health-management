@@ -13,10 +13,7 @@ import {
   BristolBandKey,
   BristolMixChart,
   BristolTypeKey,
-  BristolYearChart,
-  BristolYearKey,
   MIN_MOVEMENTS,
-  bandByMonthPerYear,
   bandTrendSize,
   bristolBuckets,
   commonestType,
@@ -125,10 +122,6 @@ function bucketLabel(b: BristolBucket, today: string): string {
 
 const THIN_NOTE = "Too few movements to read much into";
 
-function monthName(m: number): string {
-  return new Date(Date.UTC(2026, m, 1)).toLocaleDateString(undefined, { month: "long", timeZone: "UTC" });
-}
-
 /** "More often loose the day after Coffee" / "Less often hard in the luteal phase". */
 function stoolLinkText(link: AssociationResult): string {
   const more = link.diffPct > 0 ? "More" : "Less";
@@ -189,12 +182,9 @@ export function DigestionDashboard() {
   const bandTrend = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end, bandTrendSize(range.start, range.end)) : []), [stoolLogs, range]);
   const [scrub, setScrub] = useState<BristolBucket | null>(null);
   const [bandScrub, setBandScrub] = useState<BristolBucket | null>(null);
-  const [yearScrub, setYearScrub] = useState<number | null>(null);
   const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<number>>(new Set());
   const [hiddenBands, setHiddenBands] = useState<ReadonlySet<BristolBandKeyName>>(new Set());
-  const [hiddenYears, setHiddenYears] = useState<ReadonlySet<number>>(new Set());
   const hero = heroBand(hiddenBands);
-  const yearRows = useMemo(() => (range ? bandByMonthPerYear(stoolLogs, range.start, range.end, hero.key) : []), [stoolLogs, range, hero.key]);
   const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
   const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
   const movements = useMemo(() => (range ? movementSummary(stoolLogs, range) : null), [stoolLogs, range]);
@@ -319,12 +309,6 @@ export function DigestionDashboard() {
   const typeShown = scrub ?? rangeTotal;
   const common = commonestType(typeShown.shares, hiddenTypes);
   const typeThin = mix.some((b) => b.thin);
-  // Year on year shows for the whole history or at least two years, once
-  // two years have enough logged.
-  const isAllTime = range.start === span.start && range.end === span.end;
-  const showYears = (isAllTime || daysBetween(range.start, range.end) + 1 >= 730) && yearRows.length >= 2;
-  const latestYear = yearRows[yearRows.length - 1];
-  const yearMonth = yearScrub ?? (latestYear ? latestYear.months.reduce<number>((last, v, m) => (v !== null ? m : last), 0) : 0);
   const count = (n: number) => `${n} ${n === 1 ? "movement" : "movements"}`;
   const perDayBefore = movementsBefore?.perDay ?? null;
 
@@ -368,32 +352,6 @@ export function DigestionDashboard() {
           </p>
         )}
       </HealthCard>
-
-      {showYears && latestYear && (
-        <HealthCard caption={`Year on year · ${hero.label.toLowerCase()} by month`}>
-          <TrendHeadline
-            caption={`${monthName(yearMonth)}${latestYear.year === Number(today.slice(0, 4)) && yearMonth === Number(today.slice(5, 7)) - 1 ? " · so far" : ""}`}
-            value={latestYear.months[yearMonth] === null ? "—" : `${latestYear.months[yearMonth]}%`}
-            unit={`${hero.label.toLowerCase()} in ${latestYear.year}`}
-            detail={yearRows
-              .slice(0, -1)
-              .reverse()
-              .map((r) => `${r.year} ${r.months[yearMonth] === null ? "—" : `${r.months[yearMonth]}%`}`)
-              .join(" · ")}
-          />
-          <div className="mt-3">
-            <BristolYearChart rows={yearRows} hidden={hiddenYears} bandLabel={hero.label} onScrub={setYearScrub} />
-          </div>
-          <div className="mt-1 flex flex-col gap-1">
-            <BristolYearKey years={yearRows.map((r) => r.year)} hidden={hiddenYears} onToggle={(y) => setHiddenYears((h) => toggled(h, y))} />
-            {yearRows.some((r) => r.months.some((v) => v === null)) && (
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                Gaps: fewer than {MIN_MOVEMENTS.month} movements that month.
-              </p>
-            )}
-          </div>
-        </HealthCard>
-      )}
 
       {rangeTotal.movements > 0 && (
         <HealthCard caption={`Bristol types · by ${mix[0]?.kind ?? "day"}`}>
