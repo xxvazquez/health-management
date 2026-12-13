@@ -114,7 +114,7 @@ Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cyc
 
 ### Trends
 
-Highlights first, then one dashboard per Log section, plus Patterns. The time range sits in the title row and opens on the last 30 days; a picked window (say 7 days) keeps rolling forward and carries to the other dashboards. Highlights, Patterns and Cycle have no range picker; Patterns and Cycle read the whole history. Trends starts on 1 Jan 2026, except Workout and Cycle, which keep everything (Apple Health back-fills steps further).
+Highlights first, then one dashboard per Log section, plus Patterns. The time range sits in the title row and opens on the last 30 days; a picked window (say 7 days) keeps rolling forward and carries to the other dashboards. Highlights, Patterns and Cycle have no range picker; Patterns and Cycle read the whole history. Trends starts on 1 Jan 2026, except Workout, Cycle and Digestion's stool history, which keep everything (Apple Health back-fills steps further; stool logs go back to 2024).
 
 | Dashboard | Shows |
 |---|---|
