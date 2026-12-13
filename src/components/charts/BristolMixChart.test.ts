@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bristolBuckets, commonestType, curveThrough, heroBand } from "./BristolMixChart";
+import { bristolBuckets, bristolTrend, commonestType, curveThrough, heroBand } from "./BristolMixChart";
 import { makeStoolLog } from "@/lib/testFixtures";
 
 describe("bristolBuckets", () => {
@@ -61,5 +61,16 @@ describe("curveThrough", () => {
     const ys = nums.filter((_, i) => i % 2 === 1);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...ys)).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("bristolTrend", () => {
+  const DAY = 86_400_000;
+  it("follows the types and breaks across a stretch with nothing logged", () => {
+    const pts = [0, 1, 2, 3, 4].map((d) => ({ t: d * DAY, type: 1 })).concat([96, 97, 98, 99, 100].map((d) => ({ t: d * DAY, type: 4 })));
+    const runs = bristolTrend(pts, 0, 100 * DAY, 100);
+    expect(runs).toHaveLength(2);
+    expect(runs[0][0].v).toBeCloseTo(1);
+    expect(runs[1][runs[1].length - 1].v).toBeCloseTo(4);
   });
 });

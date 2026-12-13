@@ -6,12 +6,14 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
-import { ComparisonKey, ComparisonRow, ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
+import { ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
 import {
   BristolBandChart,
   BristolBandKey,
   BristolMixChart,
+  BristolTypeChart,
+  BristolTypeChartKey,
   BristolTypeKey,
   MIN_MOVEMENTS,
   bandTrendSize,
@@ -32,7 +34,7 @@ import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "@/lib/ag
 import { generateTopPatterns, patternLinkKey, type AssociationResult } from "@/lib/aggregations/patterns";
 import {
   averageTimeOnToiletMinutes,
-  bandShares,
+  movementType,
   bandSharesByPhase,
   bandSplit,
   typeShares,
@@ -56,8 +58,6 @@ const SYMPTOM_COLOR = "var(--series-8)";
 const SYMPTOMS_SHOWN = 4;
 const MOVEMENT_ROWS_SHOWN = 3;
 
-/** Hard, normal, loose in reading order, coloured as on the charts. */
-const BAND_ROWS = (["hard", "normal", "loose"] as const).map((key) => BRISTOL_BANDS.find((b) => b.key === key)!);
 
 const PHASES: readonly CyclePhase[] = ["Menstrual", "Follicular", "Ovulation", "Luteal"];
 
@@ -178,11 +178,10 @@ export function DigestionDashboard() {
   const bandTrend = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end, bandTrendSize(range.start, range.end)) : []), [stoolLogs, range]);
   const [scrub, setScrub] = useState<BristolBucket | null>(null);
   const [bandScrub, setBandScrub] = useState<BristolBucket | null>(null);
+  const [typeScrub, setTypeScrub] = useState<BristolBucket | null>(null);
   const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<number>>(new Set());
   const [hiddenBands, setHiddenBands] = useState<ReadonlySet<BristolBandKeyName>>(new Set());
   const hero = heroBand(hiddenBands);
-  const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
-  const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
   const movements = useMemo(() => (range ? movementSummary(stoolLogs, range) : null), [stoolLogs, range]);
   const movementsBefore = useMemo(() => (range && beforeStools ? movementSummary(stoolLogs, previousRange(range)) : null), [stoolLogs, range, beforeStools]);
   const regularity = useMemo(() => (range ? stoolRegularity(stoolLogs, range, today) : null), [stoolLogs, range, today]);
@@ -302,6 +301,15 @@ export function DigestionDashboard() {
     .map((b) => `${b.label} ${bandNow[b.key]}%`)
     .join(" · ");
   const bandThin = bandTrend.some((b) => b.thin);
+  // The whole range's usual type: the median movement, as per period.
+  const usualType = (() => {
+    const types = rangeStools
+      .map((s) => movementType(s.bristolScores))
+      .filter((t): t is number => t !== null)
+      .sort((x, y) => x - y);
+    const half = (types.length - 1) / 2;
+    return types.length ? movementType([types[Math.floor(half)], types[Math.ceil(half)]]) : null;
+  })();
   const typeShown = scrub ?? rangeTotal;
   const common = commonestType(typeShown.shares, hiddenTypes);
   const typeThin = mix.some((b) => b.thin);
@@ -349,6 +357,23 @@ export function DigestionDashboard() {
         )}
       </HealthCard>
 
+      {usualType !== null && bandTrend.length >= 2 && (
+        <HealthCard caption={`Bristol type · ${when}`}>
+          <TrendHeadline
+            caption={typeScrub ? bucketLabel(typeScrub, today) : "Usually"}
+            value={`Type ${typeScrub ? typeScrub.usual : usualType}`}
+            unit={`${bandWord(typeScrub ? typeScrub.usual : usualType)} · ${count(typeScrub ? typeScrub.movements : rangeTotal.movements)}`}
+            detail={typeScrub?.thin ? THIN_NOTE : undefined}
+          />
+          <div className="mt-3">
+            <BristolTypeChart stoolLogs={rangeStools} buckets={bandTrend} start={range.start} end={range.end} periodLabel={(b) => bucketLabel(b, today)} onScrub={setTypeScrub} />
+          </div>
+          <div className="mt-1">
+            <BristolTypeChartKey />
+          </div>
+        </HealthCard>
+      )}
+
       {rangeTotal.movements > 0 && (
         <HealthCard caption={`Bristol types · by ${mix[0]?.kind ?? "day"}`}>
           <TrendHeadline
@@ -373,17 +398,6 @@ export function DigestionDashboard() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          {sharesNow.movements > 0 && sharesBefore && sharesBefore.movements > 0 && (
-            <section className="flex flex-col gap-1.5">
-              <TrendGroup caption="Type · vs the period before">
-                {BAND_ROWS.map((b) => (
-                  <ComparisonRow key={b.key} label={`${b.label} ${b.range}`} before={sharesBefore[b.key]} now={sharesNow[b.key]} max={100} color={b.color} />
-                ))}
-              </TrendGroup>
-              <ComparisonKey color="var(--text-secondary)" unit="% of movements" />
-            </section>
-          )}
-
           {regularity && regularity.days > 0 && movements && (
             <TrendGroup caption="Regularity">
               <TrendRow
