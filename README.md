@@ -80,7 +80,7 @@ Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cyc
 #### Stool
 
 - Tap a Bristol type (1–7) to start an entry; a sheet opens with that type picked and the time set to now.
-- The sheet: Bristol types (several allowed), amount, size, colour, floatation and time on toilet as menus, and characteristics, symptoms and hygiene as checklists one tap deeper.
+- Every field in the sheet is one tap: Bristol types (several allowed), amount, size, colour (one row of swatches), floatation and time on toilet as cells (tap again to clear), symptoms as a checklist.
 - The day's entries are listed below; tap one to edit or delete it.
 
 #### Summary

@@ -8,7 +8,6 @@ import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
-import { RowMenu } from "@/components/ui/RowMenu";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimeField } from "@/components/ui/TimeField";
 import { defaultLogTimeValue, toTimeInputValue } from "@/lib/logCandidates";
@@ -37,15 +36,6 @@ function ChipIconWrap({ children }: { children: ReactNode }) {
     <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
-  );
-}
-
-function ColorDot({ swatch }: { swatch: string | null }) {
-  return (
-    <span
-      className="h-2.5 w-2.5 shrink-0 rounded-full"
-      style={{ background: swatch ?? "transparent", border: swatch ? "none" : "1.5px solid var(--text-muted)" }}
-    />
   );
 }
 
@@ -130,15 +120,6 @@ function HygieneIcon({ option }: { option: HygieneOption }) {
 /** 5-minute steps up to 50. */
 const TIME_ON_TOILET_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
-const NONE = "";
-
-/** A pick-one row's menu options, "None" first; a saved value that's no
- * longer offered stays listed so it isn't silently dropped. */
-function menuOptions(values: readonly string[], current: string | null, label: (v: string) => string = (v) => v) {
-  const all = current && !values.includes(current) ? [...values, current] : values;
-  return [{ value: NONE, label: "None" }, ...all.map((v) => ({ value: v, label: label(v) }))];
-}
-
 export interface NewStoolEntry {
   bristolScores: number[];
   color: string | null;
@@ -187,14 +168,64 @@ function entryToDraft(entry: RawStoolLog): NewStoolEntry {
   };
 }
 
-type PickManyKey = "characteristics" | "symptoms" | "hygiene";
+/** "More than 10 pellets" → ">10": the Pellets / Pieces label says the rest. */
+function shortAmount(amount: string): string {
+  return amount.replace(/^More than /, ">").replace(/ (pellets?|pieces)$/, "");
+}
 
-/** The pick-many fields: a row each, opening a checklist inside the sheet. */
-const PICK_MANY: { key: PickManyKey; label: string }[] = [
-  { key: "characteristics", label: "Characteristics" },
-  { key: "symptoms", label: "Symptoms" },
-  { key: "hygiene", label: "Hygiene" },
-];
+/** Equal cells in fixed columns — every pick is one tap, and cells line
+ * up whatever their labels. Tapping the active one clears it. */
+function Cells<T extends string>({
+  options,
+  cols,
+  accent,
+  isOn,
+  onTap,
+  label = (v) => v,
+  icon,
+}: {
+  options: readonly T[];
+  cols: number;
+  accent: string;
+  isOn: (value: T) => boolean;
+  onTap: (value: T) => void;
+  label?: (value: T) => string;
+  icon?: (value: T) => ReactNode;
+}) {
+  return (
+    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {options.map((v) => {
+        const on = isOn(v);
+        return (
+          <button
+            key={v}
+            type="button"
+            aria-label={v}
+            aria-pressed={on}
+            onClick={() => onTap(v)}
+            className="hit-slop flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-[10px] border px-1 text-sm tabular-nums transition-colors active:opacity-70"
+            style={chipStyle(on, accent)}
+          >
+            {icon?.(v)}
+            <span className="truncate">{label(v)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A captioned row of cells inside a card ("Pellets", "Pieces"). */
+function LabelledCells({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5 px-3.5 py-2.5">
+      <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
 
 /** The seven Bristol types in one row of equal cells, glyph over number. */
 function BristolRow({ selected, accent, onPick }: { selected: number[]; accent: string; onPick: (score: number) => void }) {
@@ -373,48 +404,9 @@ function StoolSheet({
     });
   }
 
-  const [picking, setPicking] = useState<PickManyKey | null>(null);
-
-  if (picking) {
-    const field = PICK_MANY.find((f) => f.key === picking)!;
-    const values: readonly string[] = picking === "characteristics" ? options.characteristic : picking === "symptoms" ? options.symptom : HYGIENE_OPTIONS;
-    const picked = draft[picking] as string[];
-    return (
-      <Sheet title={field.label} titleId="stool-pick-title" onClose={onClose} back={{ label: "Back", onClick: () => setPicking(null) }}>
-        <FormGroup footer="Tap all that apply.">
-          {values.map((v) => {
-            const on = picked.includes(v);
-            const icon = picking === "characteristics" ? CHARACTERISTIC_ICON[v] : picking === "hygiene" ? <HygieneIcon option={v as HygieneOption} /> : null;
-            return (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(picking, v as never)}
-                className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left text-sm"
-                style={{ color: "var(--text-primary)" }}
-              >
-                {icon && (
-                  <span className="flex w-4 shrink-0 justify-center" style={{ color: "var(--text-secondary)" }}>
-                    {icon}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1">{v}</span>
-                {on && (
-                  <span className="shrink-0" style={{ color: accent }}>
-                    <CheckIcon size={16} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </FormGroup>
-      </Sheet>
-    );
-  }
-
   const lastScore = draft.bristolScores[draft.bristolScores.length - 1];
-  const swatch = draft.color ? options.swatchFor(draft.color) : null;
+  const pick = <K extends "amount" | "size" | "color" | "floatation" | "timeOnToiletMinutes">(key: K, value: NewStoolEntry[K]) =>
+    setDraft((d) => ({ ...d, [key]: d[key] === value ? null : value }));
 
   return (
     <Sheet
@@ -448,83 +440,110 @@ function StoolSheet({
         <BristolRow selected={draft.bristolScores} accent={accent} onPick={(s) => toggle("bristolScores", s)} />
       </FormGroup>
 
-      <FormGroup>
-        <Field label="Amount" inline>
-          <RowMenu
-            ariaLabel="Amount"
-            accent={draft.amount ? accent : "var(--text-muted)"}
-            value={draft.amount ?? NONE}
-            options={menuOptions([...STOOL_PELLET_AMOUNTS, ...STOOL_PIECE_AMOUNTS], draft.amount)}
-            onChange={(v) => setDraft((d) => ({ ...d, amount: (v || null) as StoolAmount | null }))}
-          />
-        </Field>
-        <Field label="Size" inline>
-          <RowMenu
-            ariaLabel="Size"
-            accent={draft.size ? accent : "var(--text-muted)"}
-            value={draft.size ?? NONE}
-            options={menuOptions(STOOL_SIZES, draft.size)}
-            onChange={(v) => setDraft((d) => ({ ...d, size: (v || null) as StoolSize | null }))}
-          />
-        </Field>
-        <Field label="Colour" inline>
-          <span className="flex min-w-0 items-center gap-2">
-            {swatch && <ColorDot swatch={swatch} />}
-            <RowMenu
-              ariaLabel="Colour"
-              accent={draft.color ? accent : "var(--text-muted)"}
-              value={draft.color ?? NONE}
-              options={menuOptions(options.color, draft.color)}
-              onChange={(v) => setDraft((d) => ({ ...d, color: v || null }))}
-            />
-          </span>
-        </Field>
-        <Field label="Floatation" inline>
-          <RowMenu
-            ariaLabel="Floatation"
-            accent={draft.floatation ? accent : "var(--text-muted)"}
-            value={draft.floatation ?? NONE}
-            options={menuOptions(options.floatation, draft.floatation)}
-            onChange={(v) => setDraft((d) => ({ ...d, floatation: v || null }))}
-          />
-        </Field>
-        <Field label="Time on toilet" inline>
-          <RowMenu
-            ariaLabel="Time on toilet"
-            accent={draft.timeOnToiletMinutes != null ? accent : "var(--text-muted)"}
-            value={draft.timeOnToiletMinutes == null ? NONE : String(draft.timeOnToiletMinutes)}
-            options={menuOptions(
-              [...new Set([...TIME_ON_TOILET_OPTIONS, ...(draft.timeOnToiletMinutes == null ? [] : [draft.timeOnToiletMinutes])])].sort((a, b) => a - b).map(String),
-              null,
-              (v) => `${v} min`,
-            )}
-            onChange={(v) => setDraft((d) => ({ ...d, timeOnToiletMinutes: v ? Number(v) : null }))}
-          />
-        </Field>
+      <FormGroup title="Amount">
+        <LabelledCells label="Pellets">
+          <Cells cols={5} accent={accent} options={STOOL_PELLET_AMOUNTS} label={shortAmount} isOn={(a) => draft.amount === a} onTap={(a) => pick("amount", a)} />
+        </LabelledCells>
+        <LabelledCells label="Pieces">
+          <Cells cols={3} accent={accent} options={STOOL_PIECE_AMOUNTS} label={shortAmount} isOn={(a) => draft.amount === a} onTap={(a) => pick("amount", a)} />
+        </LabelledCells>
       </FormGroup>
 
-      <FormGroup>
-        {PICK_MANY.map(({ key, label }) => {
-          const picked = draft[key] as string[];
+      <FormGroup title="Size">
+        <div className="px-3.5 py-3">
+          <Cells cols={3} accent={accent} options={STOOL_SIZES} isOn={(v) => draft.size === v} onTap={(v) => pick("size", v)} />
+        </div>
+      </FormGroup>
+
+      <FormGroup title={draft.color ? `Colour · ${draft.color}` : "Colour"}>
+        <div className="grid justify-items-center gap-1 px-3.5 py-3" style={{ gridTemplateColumns: `repeat(${options.color.length}, minmax(0, 1fr))` }}>
+          {options.color.map((c) => {
+            const on = draft.color === c;
+            const swatch = options.swatchFor(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-label={c}
+                aria-pressed={on}
+                title={c}
+                onClick={() => pick("color", c)}
+                className="tap-target flex aspect-square w-full max-w-9 items-center justify-center rounded-full border-2 transition-colors"
+                style={{ borderColor: on ? accent : "transparent" }}
+              >
+                <span
+                  className="aspect-square w-[78%] rounded-full"
+                  style={{ background: swatch ?? "transparent", border: swatch ? "1px solid var(--border-hairline)" : "1.5px solid var(--text-muted)" }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </FormGroup>
+
+      {options.floatation.length > 0 && (
+        <FormGroup title="Floatation">
+          <div className="px-3.5 py-3">
+            <Cells cols={Math.min(options.floatation.length, 3)} accent={accent} options={options.floatation} isOn={(v) => draft.floatation === v} onTap={(v) => pick("floatation", v)} />
+          </div>
+        </FormGroup>
+      )}
+
+      <FormGroup title="Time on toilet · minutes">
+        <div className="px-3.5 py-3">
+          <Cells
+            cols={5}
+            accent={accent}
+            options={TIME_ON_TOILET_OPTIONS.map(String)}
+            isOn={(v) => draft.timeOnToiletMinutes === Number(v)}
+            onTap={(v) => pick("timeOnToiletMinutes", Number(v))}
+          />
+        </div>
+      </FormGroup>
+
+      {options.characteristic.length > 0 && (
+        <FormGroup title="Characteristics">
+          <div className="px-3.5 py-3">
+            <Cells
+              cols={Math.min(options.characteristic.length, 3)}
+              accent={accent}
+              options={options.characteristic}
+              icon={(c) => CHARACTERISTIC_ICON[c]}
+              isOn={(c) => draft.characteristics.includes(c)}
+              onTap={(c) => toggle("characteristics", c)}
+            />
+          </div>
+        </FormGroup>
+      )}
+
+      <FormGroup title="Symptoms">
+        {options.symptom.map((s) => {
+          const on = draft.symptoms.includes(s);
           return (
             <button
-              key={key}
+              key={s}
               type="button"
-              onClick={() => setPicking(key)}
-              className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left text-sm"
+              aria-pressed={on}
+              onClick={() => toggle("symptoms", s)}
+              className="flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm"
+              style={{ color: "var(--text-primary)" }}
             >
-              <span className="shrink-0" style={{ color: "var(--text-primary)" }}>
-                {label}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-right" style={{ color: picked.length > 0 ? accent : "var(--text-muted)" }}>
-                {picked.length > 0 ? picked.join(", ") : "None"}
-              </span>
-              <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-                <ChevronIcon size={14} />
-              </span>
+              {s}
+              {on && (
+                <span className="shrink-0" style={{ color: accent }}>
+                  <CheckIcon size={16} />
+                </span>
+              )}
             </button>
           );
         })}
+      </FormGroup>
+
+      <FormGroup title="Hygiene">
+        <div className="flex flex-col gap-1.5 px-3.5 py-3">
+          <Cells cols={2} accent={accent} options={HYGIENE_OPTIONS.slice(0, 4)} icon={(h) => <HygieneIcon option={h} />} isOn={(h) => draft.hygiene.includes(h)} onTap={(h) => toggle("hygiene", h)} />
+          <Cells cols={3} accent={accent} options={HYGIENE_OPTIONS.slice(4)} label={(h) => (h === "Water and soap" ? "Soap" : h === "Wet wipes" ? "Wipes" : h)} icon={(h) => <HygieneIcon option={h} />} isOn={(h) => draft.hygiene.includes(h)} onTap={(h) => toggle("hygiene", h)} />
+        </div>
       </FormGroup>
 
       <FormGroup>
