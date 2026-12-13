@@ -270,7 +270,7 @@ export function BristolBandChart({
       key: run[0].start,
       bands: shown.map((band, i) => {
         const lower = edge(i - 1).reverse();
-        return { key: band.key, color: band.color, d: `${curve(edge(i))}L${lower[0].x},${lower[0].y}${curveThrough(lower)}Z`, edge: curve(edge(i)) };
+        return { key: band.key, color: band.color, d: `${curve(edge(i))}L${lower[0].x},${lower[0].y}${curveThrough(lower)}Z` };
       }),
     };
   });
@@ -319,10 +319,6 @@ export function BristolBandChart({
             <g key={a.key}>
               {a.bands.map((band) => (
                 <path key={band.key} d={band.d} fill={band.color} />
-              ))}
-              {/* A 2px surface gap between bands; none along the 100% top. */}
-              {a.bands.slice(0, -1).map((band) => (
-                <path key={band.key} d={band.edge} fill="none" stroke="var(--surface-1)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
               ))}
             </g>
           ))}
@@ -407,15 +403,13 @@ export function BristolMixChart({
                 opacity: (picked && picked !== b.start ? 0.35 : 1) * (b.thin ? 0.4 : 1),
               }}
             >
-              {segments.map(({ s, i }, k) => (
+              {segments.map(({ s, i }) => (
                 <span
                   key={i}
                   className="shrink-0"
                   style={{
                     flexBasis: `${(s / visible) * 100}%`,
                     background: BRISTOL_TYPE_COLORS[i],
-                    // A 2px surface gap between stacked types.
-                    borderTop: k < segments.length - 1 ? "2px solid var(--surface-1)" : undefined,
                   }}
                 />
               ))}
