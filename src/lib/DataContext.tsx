@@ -211,7 +211,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       const scoped = buildCanonicalEvents(items, logs, diary).filter((e) => e.date >= ANALYTICS_START_DATE);
       setEvents(scoped);
       setWorkoutLogs(workoutLogsNow);
-      setStoolLogs(stoolLogsAll.filter((s) => s.date >= ANALYTICS_START_DATE));
+      // Stool history is kept whole too: it reaches back before
+      // ANALYTICS_START_DATE, and none of it is the old 2019 burst.
+      setStoolLogs(stoolLogsAll);
       setPeriodLogs(periodLogsNow);
       setIsDemoData(false);
       setStatus("ready");
