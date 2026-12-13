@@ -404,6 +404,7 @@ function StoolSheet({
     });
   }
 
+  const [symptomsOpen, setSymptomsOpen] = useState(false);
   const lastScore = draft.bristolScores[draft.bristolScores.length - 1];
   const pick = <K extends "amount" | "size" | "color" | "floatation" | "timeOnToiletMinutes">(key: K, value: NewStoolEntry[K]) =>
     setDraft((d) => ({ ...d, [key]: d[key] === value ? null : value }));
@@ -516,8 +517,24 @@ function StoolSheet({
         </FormGroup>
       )}
 
-      <FormGroup title="Symptoms">
-        {options.symptom.map((s) => {
+      <FormGroup>
+        <button
+          type="button"
+          aria-expanded={symptomsOpen}
+          onClick={() => setSymptomsOpen((o) => !o)}
+          className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left text-sm"
+        >
+          <span className="shrink-0" style={{ color: "var(--text-primary)" }}>
+            Symptoms
+          </span>
+          <span className="min-w-0 flex-1 truncate text-right" style={{ color: draft.symptoms.length > 0 ? accent : "var(--text-muted)" }}>
+            {draft.symptoms.length > 0 ? draft.symptoms.join(", ") : "None"}
+          </span>
+          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+            <ChevronIcon dir={symptomsOpen ? "up" : "down"} size={14} />
+          </span>
+        </button>
+        {symptomsOpen && options.symptom.map((s) => {
           const on = draft.symptoms.includes(s);
           return (
             <button
