@@ -37,7 +37,7 @@ export function DayTimeline({
   onOpenEntry: (key: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 lg:max-w-xl">
       <h2 className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
         {title}
       </h2>
