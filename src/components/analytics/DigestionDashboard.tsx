@@ -8,7 +8,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { ComparisonKey, ComparisonRow, ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
-import { BristolMixChart, BristolTypeKey, bristolBuckets, type BristolBucket } from "@/components/charts/BristolMixChart";
+import { BristolBandChart, BristolBandKey, BristolMixChart, BristolTypeKey, bandTrendSize, bristolBuckets, type BristolBucket } from "@/components/charts/BristolMixChart";
 import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
 import { usePreferences } from "@/lib/usePreferences";
@@ -168,6 +168,7 @@ export function DigestionDashboard() {
   );
   const mix = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end) : []), [stoolLogs, range]);
   const mixTotal = useMemo(() => rangeShares(mix), [mix]);
+  const bandTrend = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end, bandTrendSize(range.start, range.end)) : []), [stoolLogs, range]);
   const [scrub, setScrub] = useState<BristolBucket | null>(null);
   const sharesNow = useMemo(() => bandShares(rangeStools), [rangeStools]);
   const sharesBefore = useMemo(() => (beforeStools ? bandShares(beforeStools) : null), [beforeStools]);
@@ -314,6 +315,15 @@ export function DigestionDashboard() {
           </p>
         )}
       </HealthCard>
+
+      {bandTrend.length >= 2 && (
+        <HealthCard caption={`Hard, normal and loose · by ${bandTrend[0].kind}`}>
+          <BristolBandChart buckets={bandTrend} start={range.start} end={range.end} label={(b) => bucketLabel(b, today)} />
+          <div className="mt-1">
+            <BristolBandKey />
+          </div>
+        </HealthCard>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">

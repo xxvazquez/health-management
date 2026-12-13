@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { RawStoolLog } from "@/lib/types";
-import { DAY, toMs } from "./timeAxis";
+import { DAY, toMs, windowAxis } from "./timeAxis";
 import { bucketing, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
 
 export interface BristolBucket {
@@ -18,8 +19,8 @@ export interface BristolBucket {
 
 /** Bristol readings grouped into the same day / week / month bars as the
  * other daily charts. A bucket with no reading is left out, never empty. */
-export function bristolBuckets(stoolLogs: RawStoolLog[], start: string, end: string): BristolBucket[] {
-  const { minMs, maxMs, kind, bucketStart, nextStart } = bucketing(start, end);
+export function bristolBuckets(stoolLogs: RawStoolLog[], start: string, end: string, size?: DailyBucket["kind"]): BristolBucket[] {
+  const { minMs, maxMs, kind, bucketStart, nextStart } = bucketing(start, end, size);
   const counts = new Map<number, number[]>();
   for (const s of stoolLogs) {
     const t = toMs(s.date);
@@ -160,6 +161,120 @@ export function BristolTypeKey() {
         <span key={i} className="flex items-center gap-1">
           <span className="size-2.5 rounded-[3px]" style={{ background: c }} aria-hidden="true" />
           {i + 1}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Hard 1–2, normal 3–4 and loose 5–7 in the same colours as the type key. */
+export const BRISTOL_BANDS = [
+  { key: "hard", label: "Hard", from: 0, to: 2, color: BRISTOL_TYPE_COLORS[0] },
+  { key: "normal", label: "Normal", from: 2, to: 4, color: BRISTOL_TYPE_COLORS[3] },
+  { key: "loose", label: "Loose", from: 4, to: 7, color: BRISTOL_TYPE_COLORS[6] },
+] as const;
+
+/** Weeks up to about six months, months beyond — never single days, which
+ * would only swing between 0 and 100%. */
+export function bandTrendSize(start: string, end: string): DailyBucket["kind"] {
+  return (toMs(end) - toMs(start)) / DAY < 200 ? "week" : "month";
+}
+
+/** The hard / normal / loose share of readings per week or month as three
+ * straight lines on a 0–100% scale — the plain-reading version of the mix
+ * columns above it. */
+export function BristolBandChart({
+  buckets,
+  start,
+  end,
+  label,
+  height = 180,
+}: {
+  buckets: BristolBucket[];
+  start: string;
+  end: string;
+  label: (b: BristolBucket) => string;
+  height?: number;
+}) {
+  const rows = buckets.map((b) => ({
+    t: (b.startMs + b.endMs) / 2,
+    bucket: b,
+    ...Object.fromEntries(BRISTOL_BANDS.map((band) => [band.key, Math.round(b.shares.slice(band.from, band.to).reduce((n, v) => n + v, 0))])),
+  }));
+  const minMs = toMs(start);
+  const maxMs = toMs(end) + DAY;
+  const axis = windowAxis(minMs, maxMs);
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <LineChart data={rows} margin={{ top: 8, right: 0, bottom: 0, left: 4 }}>
+        <CartesianGrid vertical={false} stroke="var(--gridline)" strokeOpacity={0.7} />
+        <XAxis
+          type="number"
+          dataKey="t"
+          scale="time"
+          domain={[minMs, maxMs]}
+          ticks={axis.ticks}
+          interval={0}
+          tickFormatter={axis.format}
+          tickLine={false}
+          axisLine={{ stroke: "var(--baseline)" }}
+          tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+          height={24}
+          tickMargin={6}
+        />
+        <YAxis
+          type="number"
+          orientation="right"
+          domain={[0, 100]}
+          ticks={Y_TICKS}
+          tickFormatter={(v) => `${v}%`}
+          tickLine={false}
+          axisLine={false}
+          tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+          width={40}
+        />
+        <Tooltip
+          cursor={{ stroke: "var(--baseline)" }}
+          contentStyle={{
+            background: "var(--surface-1)",
+            border: "1px solid var(--border-hairline)",
+            borderRadius: 8,
+            fontSize: 12,
+            color: "var(--text-primary)",
+          }}
+          labelFormatter={(_, payload) => {
+            const b = payload?.[0]?.payload?.bucket as BristolBucket | undefined;
+            return b ? `${label(b)} · ${b.readings} ${b.readings === 1 ? "reading" : "readings"}` : "";
+          }}
+          formatter={(v, name) => [`${v}%`, BRISTOL_BANDS.find((b) => b.key === name)?.label ?? String(name)]}
+          itemSorter={(item) => BRISTOL_BANDS.findIndex((b) => b.key === item.dataKey)}
+          separator=" "
+        />
+        {BRISTOL_BANDS.map((band) => (
+          <Line
+            key={band.key}
+            type="linear"
+            dataKey={band.key}
+            stroke={band.color}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 4 }}
+            isAnimationActive={false}
+          />
+        ))}
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** The hard / normal / loose colour key. */
+export function BristolBandKey() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: "var(--text-muted)" }}>
+      {BRISTOL_BANDS.map((b) => (
+        <span key={b.key} className="flex items-center gap-1">
+          <span className="h-0.5 w-3 rounded-full" style={{ background: b.color }} aria-hidden="true" />
+          {b.label} {b.from + 1}–{b.to}
         </span>
       ))}
     </div>
