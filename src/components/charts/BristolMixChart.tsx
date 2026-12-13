@@ -345,11 +345,12 @@ export function BristolBandChart({
 const TREND_LINE = "var(--series-3)";
 
 /** A smoothed trend of Bristol type over time: a Gaussian-weighted mean of
- * the movements around each of `samples` points, about a tenth of the span
- * wide (at least four days). It breaks where fewer than about one movement
- * sits nearby, so it never bridges a stretch with nothing logged. */
-export function bristolTrend(points: { t: number; type: number }[], minMs: number, maxMs: number, samples = 80): { t: number; v: number }[][] {
-  const h = Math.max(4 * DAY, (maxMs - minMs) / 10);
+ * the movements around each of `samples` points, weighted over about two
+ * weeks either side (less on short ranges) so a good or bad month still
+ * shows. It breaks where fewer than about one movement sits nearby, so it
+ * never bridges a stretch with nothing logged. */
+export function bristolTrend(points: { t: number; type: number }[], minMs: number, maxMs: number, samples = 150): { t: number; v: number }[][] {
+  const h = Math.min(7 * DAY, Math.max(2 * DAY, (maxMs - minMs) / 12));
   const out: { t: number; v: number }[][] = [];
   let run: { t: number; v: number }[] = [];
   for (let i = 0; i <= samples; i++) {
