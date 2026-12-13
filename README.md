@@ -77,6 +77,12 @@ Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cyc
 
 - Tap a supplement once per dose: ✓, then 2, 3; a fourth tap clears the day.
 
+#### Stool
+
+- Tap a Bristol type (1–7) to start an entry; a sheet opens with that type picked and the time set to now.
+- The sheet: Bristol types (several allowed), amount, size, colour, floatation and time on toilet as menus, and characteristics, symptoms and hygiene as checklists one tap deeper.
+- The day's entries are listed below; tap one to edit or delete it.
+
 #### Summary
 
 - **Check-in** at the top: mood and energy, 1 (low) to 5 (high), each one row: name, stepped slider, and the chosen level named ("Unpleasant", "High"…), plus a wrapping note. Tap the current step again to clear it. On a phone it sits above the section list.
