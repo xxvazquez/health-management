@@ -19,3 +19,13 @@ describe("bristolBuckets", () => {
     expect(buckets[1].shares[5]).toBe(100);
   });
 });
+
+describe("bristolBuckets with a set size", () => {
+  it("groups by month when asked, even for a short window", () => {
+    const logs = [makeStoolLog({ date: "2026-01-05", bristolScores: [1] }), makeStoolLog({ date: "2026-02-03", bristolScores: [4] })];
+    expect(bristolBuckets(logs, "2026-01-01", "2026-02-28", "month").map((b) => [b.start, b.kind])).toEqual([
+      ["2026-01-01", "month"],
+      ["2026-02-01", "month"],
+    ]);
+  });
+});

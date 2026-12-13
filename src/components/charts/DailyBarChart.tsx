@@ -20,12 +20,13 @@ export function iso(ms: number): string {
 }
 
 /** The bar size for a window — a day up to about a month, a week up to
- * about six months, a month beyond — and its bucket boundaries. */
-export function bucketing(start: string, end: string) {
+ * about six months, a month beyond, unless `size` sets one — and its
+ * bucket boundaries. */
+export function bucketing(start: string, end: string, size?: DailyBucket["kind"]) {
   const minMs = toMs(start);
   const maxMs = toMs(end) + DAY;
   const days = (maxMs - minMs) / DAY;
-  const kind: DailyBucket["kind"] = days <= 35 ? "day" : days <= 200 ? "week" : "month";
+  const kind: DailyBucket["kind"] = size ?? (days <= 35 ? "day" : days <= 200 ? "week" : "month");
   const bucketStart = (ms: number) => {
     if (kind === "day") return ms;
     const d = new Date(ms);
