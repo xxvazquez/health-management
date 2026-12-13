@@ -40,7 +40,7 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 
 - Weights: 400, 500, 600 only. Never 700
 - Inputs are 16px on phones so iOS doesn't zoom in
-- Long text wraps, never overflows: `body` sets `text-wrap: pretty` + `overflow-wrap: break-word`, headings `balance`. Truncate only where a second line would break a fixed-height row
+- Long text wraps, never overflows: `body` sets `text-wrap: pretty` + `overflow-wrap: break-word`, headings `balance`, text fields plain `wrap` (so typed lines never re-flow). Truncate only where a second line would break a fixed-height row
 
 ---
 
