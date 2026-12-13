@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { DAY, toMs, windowAxis } from "./timeAxis";
 import { niceScale } from "./LabMarkerChart";
 
@@ -65,7 +65,26 @@ export function dailyBuckets(points: { date: string; value: number }[], start: s
   return buckets;
 }
 
+/** An axis label centred on its tick, held inside the plot at either end. */
+export function axisLabelStyle(at: number): CSSProperties {
+  if (at < 5) return { left: 0 };
+  if (at > 95) return { right: 0 };
+  return { left: `${at}%`, transform: "translateX(-50%)" };
+}
+
 export function windowLabels(minMs: number, maxMs: number): { t: number; text: string }[] {
+  const days = Math.round((maxMs - minMs) / DAY);
+  if (days <= 50) {
+    // Day bars: a label under the first day's bar and every week's after it
+    // (every day within ten), centred on its bar.
+    const step = days <= 10 ? 1 : 7;
+    const out: { t: number; text: string }[] = [];
+    for (let d = 0; d < days; d += step) {
+      const t = minMs + d * DAY;
+      out.push({ t: t + DAY / 2, text: new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) });
+    }
+    return out;
+  }
   const axis = windowAxis(minMs, maxMs - DAY);
   return axis.ticks.map((t) => ({ t, text: axis.format(t) }));
 }
@@ -186,7 +205,7 @@ export function DailyBarChart({
       </div>
       <div className="relative h-5 text-xs" style={{ marginRight: yWidth, color: "var(--text-muted)" }} aria-hidden="true">
         {labels.map(({ t, text }) => (
-          <span key={t} className="absolute top-1 -translate-x-1/2 whitespace-nowrap" style={{ left: `${pct(t)}%` }}>
+          <span key={t} className="absolute top-1 whitespace-nowrap" style={axisLabelStyle(pct(t))}>
             {text}
           </span>
         ))}
