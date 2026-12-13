@@ -70,12 +70,14 @@ export function windowLabels(minMs: number, maxMs: number): { t: number; text: s
   return axis.ticks.map((t) => ({ t, text: axis.format(t) }));
 }
 
-/** Every month in the window labelled at its middle, or null below month bars. */
+/** Every month in the window labelled at its middle, or null below month
+ * bars or past about 14 months, where the year labels take over. */
 export function monthLabels(buckets: { kind: DailyBucket["kind"] }[], minMs: number, maxMs: number): { t: number; text: string }[] | null {
   if (buckets[0]?.kind !== "month") return null;
   const out: { t: number; text: string }[] = [];
   const first = new Date(minMs);
   const count = Math.round((maxMs - minMs) / (DAY * 30.44));
+  if (count > 14) return null;
   for (let m = Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1); m < maxMs; ) {
     const d = new Date(m);
     const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
