@@ -2,9 +2,9 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { RawStoolLog } from "@/lib/types";
-import { bandSplit, typeShares, type BandSplit } from "@/lib/aggregations/digestion";
+import { bandSplit, movementType, typeShares, type BandSplit } from "@/lib/aggregations/digestion";
 import { DAY, toMs } from "./timeAxis";
-import { bucketing, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
+import { axisLabelStyle, bucketing, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
 
 export interface BristolBucket {
   start: string;
@@ -15,6 +15,8 @@ export interface BristolBucket {
   movements: number;
   /** Share of those movements per type, index 0 = type 1. */
   shares: number[];
+  /** The median movement's type, a split median rounded toward normal. */
+  usual: number;
   /** False when the range cuts the day, week or month short. */
   complete: boolean;
   /** Too few movements for its shares to mean much (`MIN_MOVEMENTS`). */
@@ -37,11 +39,18 @@ export function bristolBuckets(stoolLogs: RawStoolLog[], start: string, end: str
   }
   const buckets: BristolBucket[] = [];
   for (let b = bucketStart(minMs); b < maxMs; b = nextStart(b)) {
-    const { movements, shares } = typeShares(groups.get(b) ?? []);
+    const logs = groups.get(b) ?? [];
+    const { movements, shares } = typeShares(logs);
     if (movements === 0) continue;
+    const types = logs
+      .map((s) => movementType(s.bristolScores))
+      .filter((t): t is number => t !== null)
+      .sort((x, y) => x - y);
+    const half = (types.length - 1) / 2;
+    const usual = movementType([types[Math.floor(half)], types[Math.ceil(half)]])!;
     const startMs = Math.max(b, minMs);
     const endMs = Math.min(nextStart(b), maxMs);
-    buckets.push({ start: iso(startMs), startMs, endMs, kind, movements, shares, complete: b >= minMs && nextStart(b) <= maxMs, thin: movements < MIN_MOVEMENTS[kind] });
+    buckets.push({ start: iso(startMs), startMs, endMs, kind, movements, shares, usual, complete: b >= minMs && nextStart(b) <= maxMs, thin: movements < MIN_MOVEMENTS[kind] });
   }
   return buckets;
 }
@@ -102,8 +111,8 @@ export function heroBand(hidden: ReadonlySet<BristolBandKey>): (typeof BRISTOL_B
   return BRISTOL_BANDS.find((b) => b.key === key)!;
 }
 
-const Y_TICKS = [0, 50, 100];
 const Y_WIDTH = 40;
+const PCT_TICKS = [0, 50, 100].map((v) => ({ at: v, label: `${v}%` }));
 
 /** Runs of back-to-back items, so a gap stays a gap. */
 function runs<T extends { startMs: number; endMs: number }>(items: T[]): T[][] {
@@ -136,6 +145,7 @@ function ScrubPlot({
   picked,
   onPick,
   height,
+  yTicks = PCT_TICKS,
   children,
 }: {
   minMs: number;
@@ -147,6 +157,8 @@ function ScrubPlot({
   picked: string | null;
   onPick: (key: string | null) => void;
   height: number;
+  /** Scale marks, `at` 0–100 up the plot. */
+  yTicks?: { at: number; label: string }[];
   children: (pct: (ms: number) => number) => ReactNode;
 }) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -188,9 +200,11 @@ function ScrubPlot({
           onKeyDown={step}
           onBlur={() => onPick(null)}
         >
-          {Y_TICKS.slice(1).map((t) => (
-            <span key={t} className="absolute inset-x-0 border-t" style={{ bottom: `${t}%`, borderColor: "var(--gridline)" }} aria-hidden="true" />
-          ))}
+          {yTicks
+            .filter((t) => t.at > 0)
+            .map((t) => (
+              <span key={t.at} className="absolute inset-x-0 border-t" style={{ bottom: `${t.at}%`, borderColor: "var(--gridline)" }} aria-hidden="true" />
+            ))}
           {children(pct)}
           {pickedItem && (
             <span
@@ -201,16 +215,16 @@ function ScrubPlot({
           )}
         </div>
         <div className="relative shrink-0 text-xs tabular-nums" style={{ width: Y_WIDTH, color: "var(--text-muted)" }} aria-hidden="true">
-          {Y_TICKS.map((t) => (
-            <span key={t} className="absolute right-0 translate-y-1/2" style={{ bottom: `${t}%` }}>
-              {t}%
+          {yTicks.map((t) => (
+            <span key={t.at} className="absolute right-0 translate-y-1/2" style={{ bottom: `${t.at}%` }}>
+              {t.label}
             </span>
           ))}
         </div>
       </div>
       <div className="relative h-5 text-xs" style={{ marginRight: Y_WIDTH, color: "var(--text-muted)" }} aria-hidden="true">
         {labels.map(({ t, text }) => (
-          <span key={t} className="absolute top-1 -translate-x-1/2 whitespace-nowrap" style={{ left: `${pct(t)}%` }}>
+          <span key={t} className="absolute top-1 whitespace-nowrap" style={axisLabelStyle(pct(t))}>
             {text}
           </span>
         ))}
@@ -325,6 +339,151 @@ export function BristolBandChart({
         </svg>
       )}
     </ScrubPlot>
+  );
+}
+
+const TREND_LINE = "var(--series-3)";
+
+/** A smoothed trend of Bristol type over time: a Gaussian-weighted mean of
+ * the movements around each of `samples` points, about a tenth of the span
+ * wide (at least four days). It breaks where fewer than about one movement
+ * sits nearby, so it never bridges a stretch with nothing logged. */
+export function bristolTrend(points: { t: number; type: number }[], minMs: number, maxMs: number, samples = 80): { t: number; v: number }[][] {
+  const h = Math.max(4 * DAY, (maxMs - minMs) / 10);
+  const out: { t: number; v: number }[][] = [];
+  let run: { t: number; v: number }[] = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = minMs + ((maxMs - minMs) * i) / samples;
+    let w = 0;
+    let sum = 0;
+    for (const p of points) {
+      const k = Math.exp(-0.5 * ((t - p.t) / h) ** 2);
+      w += k;
+      sum += k * p.type;
+    }
+    if (w >= 1) run.push({ t, v: sum / w });
+    else if (run.length) {
+      out.push(run);
+      run = [];
+    }
+  }
+  if (run.length) out.push(run);
+  return out.filter((r) => r.length > 1);
+}
+
+/** Height up the plot (0–100) of a Bristol type, half a type of room at each end. */
+const typeAt = (type: number) => ((type - 0.5) / 7) * 100;
+
+/** Every bowel movement as a dot at its Bristol type (1 at the bottom, 7 at
+ * the top) on its day, over the shaded normal 3–4 band, with the smoothed
+ * trend (`bristolTrend`) drawn over them. */
+export function BristolTypeChart({
+  stoolLogs,
+  buckets,
+  start,
+  end,
+  periodLabel,
+  onScrub,
+  height = 180,
+}: {
+  stoolLogs: RawStoolLog[];
+  buckets: BristolBucket[];
+  start: string;
+  end: string;
+  periodLabel: (b: BristolBucket) => string;
+  onScrub: (bucket: BristolBucket | null) => void;
+  height?: number;
+}) {
+  const { picked, onPick } = usePicked(buckets, onScrub);
+  const minMs = toMs(start);
+  const maxMs = toMs(end) + DAY;
+  const x = (ms: number) => ((ms - minMs) / (maxMs - minMs)) * 1000;
+  const pickedBucket = buckets.find((b) => b.start === picked) ?? null;
+
+  const points: { t: number; type: number }[] = [];
+  for (const s of stoolLogs) {
+    const t = toMs(s.date);
+    const type = movementType(s.bristolScores);
+    if (type !== null && t >= minMs && t < maxMs) points.push({ t: t + DAY / 2, type });
+  }
+  // One dot per day and type; repeats sit on top of each other.
+  const dots = new Map(points.map((p) => [`${p.t}:${p.type}`, p]));
+  const lines = bristolTrend(points, minMs, maxMs).map((run) => run.map((p) => ({ x: x(p.t), y: 100 - typeAt(p.v) })));
+
+  return (
+    <ScrubPlot
+      minMs={minMs}
+      maxMs={maxMs}
+      items={buckets.map((b) => ({ key: b.start, startMs: b.startMs, endMs: b.endMs }))}
+      labels={monthLabels(buckets, minMs, maxMs) ?? windowLabels(minMs, maxMs)}
+      label="Bristol type of each bowel movement over time"
+      picked={picked}
+      onPick={onPick}
+      height={height}
+      yTicks={[1, 2, 3, 4, 5, 6, 7].map((t) => ({ at: typeAt(t), label: String(t) }))}
+      table={
+        <>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Movements</th>
+              <th>Usual type</th>
+            </tr>
+          </thead>
+          <tbody>
+            {buckets.map((b) => (
+              <tr key={b.start}>
+                <td>{periodLabel(b)}</td>
+                <td>{b.movements}</td>
+                <td>{b.usual}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      }
+    >
+      {(pct) => (
+        <>
+          <span className="absolute inset-x-0" style={{ bottom: `${typeAt(2.5)}%`, height: `${typeAt(4.5) - typeAt(2.5)}%`, background: "var(--band-good)" }} aria-hidden="true" />
+          {[...dots.values()].map((d) => {
+            const inPicked = pickedBucket && d.t >= pickedBucket.startMs && d.t < pickedBucket.endMs;
+            return (
+              <span
+                key={`${d.t}:${d.type}`}
+                className="absolute size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full"
+                style={{ left: `${pct(d.t)}%`, bottom: `${typeAt(d.type)}%`, background: BRISTOL_TYPE_COLORS[d.type - 1], opacity: pickedBucket && !inPicked ? 0.2 : 0.6 }}
+                aria-hidden="true"
+              />
+            );
+          })}
+          <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+            {lines.map((pts) => (
+              <path key={pts[0].x} d={curve(pts)} fill="none" stroke={TREND_LINE} strokeWidth={3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            ))}
+          </svg>
+        </>
+      )}
+    </ScrubPlot>
+  );
+}
+
+/** What the Bristol type chart's marks mean. */
+export function BristolTypeChartKey() {
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2 rounded-full" style={{ background: "var(--text-muted)" }} aria-hidden="true" />
+        Each movement
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-[3px] w-3 rounded-full" style={{ background: TREND_LINE }} aria-hidden="true" />
+        Trend
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-2 w-3 rounded-[2px]" style={{ background: "var(--band-good-strong)" }} aria-hidden="true" />
+        Normal 3–4
+      </span>
+    </div>
   );
 }
 
