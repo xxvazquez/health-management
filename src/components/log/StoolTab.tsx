@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { TimeField } from "@/components/ui/TimeField";
 import { defaultLogTimeValue, toTimeInputValue } from "@/lib/logCandidates";
 import type { ResolvedStoolOptions } from "@/lib/useStoolOptions";
-import { HYGIENE_OPTIONS, type RawStoolLog, type HygieneOption } from "@/lib/types";
+import { HYGIENE_OPTIONS, STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS, STOOL_SIZES, type RawStoolLog, type HygieneOption, type StoolAmount, type StoolSize } from "@/lib/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { bristolHeadline } from "@/components/log/LastStoolCard";
 
@@ -135,6 +135,8 @@ export interface NewStoolEntry {
   bristolScores: number[];
   color: string | null;
   floatation: string | null;
+  amount: StoolAmount | null;
+  size: StoolSize | null;
   characteristics: string[];
   hygiene: HygieneOption[];
   symptoms: string[];
@@ -151,6 +153,8 @@ function blankEntry(): NewStoolEntry {
     bristolScores: [],
     color: null,
     floatation: null,
+    amount: null,
+    size: null,
     characteristics: [],
     hygiene: [],
     symptoms: [],
@@ -165,6 +169,8 @@ function entryToDraft(entry: RawStoolLog): NewStoolEntry {
     bristolScores: entry.bristolScores,
     color: entry.color,
     floatation: entry.floatation,
+    amount: entry.amount,
+    size: entry.size,
     characteristics: entry.characteristics,
     hygiene: entry.hygiene,
     symptoms: entry.symptoms,
@@ -309,6 +315,14 @@ export function StoolTab({
     setDraft((d) => ({ ...d, floatation: d.floatation === level ? null : level }));
   }
 
+  function pickAmount(amount: StoolAmount) {
+    setDraft((d) => ({ ...d, amount: d.amount === amount ? null : amount }));
+  }
+
+  function pickSize(size: StoolSize) {
+    setDraft((d) => ({ ...d, size: d.size === size ? null : size }));
+  }
+
   function pickTimeOnToilet(minutes: number) {
     setDraft((d) => ({ ...d, timeOnToiletMinutes: d.timeOnToiletMinutes === minutes ? null : minutes }));
   }
@@ -355,6 +369,22 @@ export function StoolTab({
         </div>
       </FormGroup>
 
+      <FormGroup title="Amount">
+        {[STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS].map((amounts) => (
+          <div key={amounts[0]} className={`${CHIP_GRID} px-3.5 py-3`}>
+            {amounts.map((a) => (
+              <Chip key={a} label={a} active={draft.amount === a} onClick={() => pickAmount(a)} accent={accent} />
+            ))}
+          </div>
+        ))}
+      </FormGroup>
+      <FormGroup title="Size">
+        <div className="grid grid-cols-3 gap-1.5 px-3.5 py-3">
+          {STOOL_SIZES.map((s) => (
+            <Chip key={s} block label={s} active={draft.size === s} onClick={() => pickSize(s)} accent={accent} />
+          ))}
+        </div>
+      </FormGroup>
       <FormGroup title="Color">
         <div className={`${CHIP_GRID} px-3.5 py-3`}>
           {options.color.map((c) => (
@@ -443,6 +473,8 @@ export function StoolTab({
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                     {bristolHeadline(entry.bristolScores)}
+                    {entry.amount && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.amount}</span>}
+                    {entry.size && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.size}</span>}
                     {entry.color && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.color}</span>}
                     {entry.floatation && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.floatation}</span>}
                   </span>

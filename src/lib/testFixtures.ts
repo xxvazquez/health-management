@@ -80,6 +80,8 @@ export function makeStoolLog(overrides: Partial<RawStoolLog> = {}): RawStoolLog 
     bristolScores: [4],
     color: "Brown",
     floatation: null,
+    amount: null,
+    size: null,
     characteristics: [],
     hygiene: ["Clean"],
     symptoms: [],

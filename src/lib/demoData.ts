@@ -267,6 +267,8 @@ export function buildDemoDataset(): DemoDataset {
         bristolScores,
         color: "Brown",
         floatation: chance(0.1) ? (chance(0.5) ? "Floats" : "Partially Floats") : null,
+        amount: bristolScores.includes(1) ? "3–6 pellets" : chance(0.7) ? "1–2 pieces" : "2–3 pieces",
+        size: chance(0.6) ? "Medium" : chance(0.5) ? "Small" : "Large",
         characteristics: [
           ...(chance(0.1) ? ["Sticky"] : []),
           ...(chance(0.08) ? ["Smelly"] : []),

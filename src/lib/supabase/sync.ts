@@ -41,7 +41,7 @@ import {
   type OutboxEntry,
 } from "@/lib/db/indexedDb";
 import { drainOutbox, retryOutboxEntry } from "./outbox";
-import type { RawDiaryEntry, RawLog, RawItem, RawWorkoutLog, RawCategory, RawStoolLog, RawPeriodLog, HygieneOption, WorkoutUnit, PeriodIntensity } from "@/lib/types";
+import type { RawDiaryEntry, RawLog, RawItem, RawWorkoutLog, RawCategory, RawStoolLog, RawPeriodLog, HygieneOption, StoolAmount, StoolSize, WorkoutUnit, PeriodIntensity } from "@/lib/types";
 import type { ItemType } from "@/taxonomy/categories";
 import { normalizeName } from "@/taxonomy/normalizeName";
 
@@ -164,6 +164,8 @@ function buildStoolLogRow(log: RawStoolLog, userId: string): Record<string, unkn
     bristol_scores: log.bristolScores,
     color: log.color,
     floatation: log.floatation,
+    amount: log.amount,
+    size: log.size,
     characteristics: log.characteristics,
     hygiene: log.hygiene,
     symptoms: log.symptoms,
@@ -521,6 +523,8 @@ interface StoolLogRow {
   bristol_scores: number[] | null;
   color: string | null;
   floatation: string | null;
+  amount?: string | null;
+  size?: string | null;
   characteristics: string[] | null;
   hygiene: string[] | null;
   symptoms: string[] | null;
@@ -1111,6 +1115,8 @@ function stoolLogFromRow(row: StoolLogRow): RawStoolLog {
     bristolScores: row.bristol_scores ?? [],
     color: row.color ?? null,
     floatation: row.floatation ?? null,
+    amount: (row.amount as StoolAmount | null | undefined) ?? null,
+    size: (row.size as StoolSize | null | undefined) ?? null,
     characteristics: row.characteristics ?? [],
     hygiene: (row.hygiene as HygieneOption[] | null) ?? [],
     symptoms: row.symptoms ?? [],
