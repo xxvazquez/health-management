@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bristolBuckets, commonestType, curveThrough, heroBand } from "./BristolMixChart";
+import { bristolBuckets, commonestType, typeColor } from "./BristolCharts";
 import { makeStoolLog } from "@/lib/testFixtures";
 
 describe("bristolBuckets", () => {
@@ -18,6 +18,13 @@ describe("bristolBuckets", () => {
     ]);
     expect(buckets[0].shares.map(Math.round)).toEqual([67, 0, 0, 33, 0, 0, 0]);
     expect(buckets[1].shares[5]).toBe(100);
+    expect([buckets[0].low, buckets[0].usual, buckets[0].high]).toEqual([1, 1, 4]);
+  });
+
+  it("takes each movement's averaged type for its range", () => {
+    const logs = [makeStoolLog({ date: "2026-01-05", bristolScores: [1, 4] }), makeStoolLog({ date: "2026-01-06", bristolScores: [6, 7] })];
+    const [b] = bristolBuckets(logs, "2026-01-01", "2026-03-01");
+    expect([b.low, b.usual, b.high]).toEqual([3, 3, 6]);
   });
 
   it("marks buckets the range cuts short", () => {
@@ -31,35 +38,16 @@ describe("bristolBuckets", () => {
   });
 });
 
-describe("commonestType / heroBand", () => {
-  it("picks the most common shown type", () => {
-    const shares = [50, 30, 0, 20, 0, 0, 0];
-    expect(commonestType(shares, new Set())).toEqual({ type: 1, pct: 50 });
-    expect(commonestType(shares, new Set([1]))).toEqual({ type: 2, pct: 30 });
-    expect(commonestType(shares, new Set([1, 2, 4]))).toBeNull();
+describe("commonestType / typeColor", () => {
+  it("picks the most common type", () => {
+    expect(commonestType([50, 30, 0, 20, 0, 0, 0])).toEqual({ type: 1, pct: 50 });
+    expect(commonestType([0, 0, 0, 0, 0, 0, 0])).toBeNull();
   });
 
-  it("leads with normal, then hard, then loose", () => {
-    expect(heroBand(new Set()).key).toBe("normal");
-    expect(heroBand(new Set(["normal"])).key).toBe("hard");
-    expect(heroBand(new Set(["normal", "hard"])).key).toBe("loose");
-  });
-});
-
-describe("curveThrough", () => {
-  it("never overshoots the points it passes through", () => {
-    const pts = [
-      { x: 0, y: 50 },
-      { x: 10, y: 0 },
-      { x: 20, y: 0 },
-      { x: 30, y: 100 },
-    ];
-    const nums = curveThrough(pts)
-      .split(/[C ,]/)
-      .filter(Boolean)
-      .map(Number);
-    const ys = nums.filter((_, i) => i % 2 === 1);
-    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...ys)).toBeLessThanOrEqual(100);
+  it("colours below normal blue, normal green and above red", () => {
+    expect(typeColor(2)).toBe("var(--series-2)");
+    expect(typeColor(3)).toBe("var(--status-good)");
+    expect(typeColor(4)).toBe("var(--status-good)");
+    expect(typeColor(5)).toBe("var(--status-critical)");
   });
 });
