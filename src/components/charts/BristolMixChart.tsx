@@ -491,6 +491,47 @@ export function BristolTypeChartKey({ hidden, onToggle }: { hidden: ReadonlySet<
   );
 }
 
+/** How the Bristol types split in each cycle phase: one column per phase,
+ * type 1 at the bottom up to type 7, each type at its share of that phase's
+ * movements, the normal share above it and the movement count below.
+ * Hidden types drop out without the rest being stretched. */
+export function BristolPhaseChart({
+  phases,
+  hidden,
+  height = 160,
+}: {
+  phases: { phase: string; movements: number; shares: number[] }[];
+  hidden: ReadonlySet<number>;
+  height?: number;
+}) {
+  return (
+    <div>
+      <div className="flex gap-3">
+        {phases.map((p) => {
+          const normal = bandSplit(p.shares).normal;
+          return (
+            <div key={p.phase} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <span className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
+                {normal}% normal
+              </span>
+              <span className="flex w-full max-w-16 flex-col-reverse overflow-hidden rounded-t-[4px]" style={{ height }} role="img" aria-label={`${p.phase}: ${p.shares.map((v, i) => `type ${i + 1} ${Math.round(v)}%`).join(", ")}`}>
+                {p.shares.map((v, i) => (v > 0 && !hidden.has(i + 1) ? <span key={i} className="shrink-0" style={{ height: `${v}%`, background: BRISTOL_TYPE_COLORS[i] }} /> : null))}
+              </span>
+              <span className="w-full border-t" style={{ borderColor: "var(--baseline)" }} aria-hidden="true" />
+              <span className="text-xs" style={{ color: "var(--text-primary)" }}>
+                {p.phase}
+              </span>
+              <span className="-mt-1 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
+                {p.movements} times
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** How the mix of Bristol types changed: one column per day, week or month,
  * type 1 at the bottom up to type 7, each type at its share of movements.
  * Hidden types drop out without the rest being stretched; columns resting
