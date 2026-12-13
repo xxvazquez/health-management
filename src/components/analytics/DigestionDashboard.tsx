@@ -12,6 +12,7 @@ import {
   BristolBandChart,
   BristolBandKey,
   BristolMixChart,
+  BristolPhaseChart,
   BristolTypeChart,
   BristolTypeChartKey,
   BristolTypeKey,
@@ -35,7 +36,6 @@ import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "@/lib/ag
 import { generateTopPatterns, patternLinkKey, type AssociationResult } from "@/lib/aggregations/patterns";
 import {
   averageTimeOnToiletMinutes,
-  bandShares,
   movementType,
   bandSharesByPhase,
   bandSplit,
@@ -53,7 +53,6 @@ import {
   usualStoolTime,
   withMovementStats,
   type SymptomDaysCount,
-  type BandSplit,
 } from "@/lib/aggregations/digestion";
 
 const ACCENT = "var(--series-indigo)";
@@ -130,33 +129,6 @@ function stoolLinkText(link: AssociationResult): string {
   return `${more} often ${kind} ${when} ${link.causeLabel}`;
 }
 
-/** A cycle phase's split as one bar — normal, loose, hard from the left in
- * the Bristol colours — with a line at the all-phases normal share, so a
- * phase that runs more or less normal than usual shows at a glance. */
-function PhaseRow({ phase, split, baseline, detail }: { phase: string; split: BandSplit; baseline: number; detail: string }) {
-  return (
-    <div className="flex min-h-11 flex-col justify-center px-3.5 py-2.5">
-      <span className="flex items-baseline gap-3">
-        <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-          {phase}
-        </span>
-        <span className="shrink-0 text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>
-          {split.normal}% normal
-        </span>
-      </span>
-      <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>
-        {detail}
-      </span>
-      <span className="relative mt-2 block" role="img" aria-label={`Normal ${split.normal}%, loose ${split.loose}%, hard ${split.hard}%`}>
-        <span className="flex h-2 overflow-hidden rounded-full">
-          {BRISTOL_BANDS.map((b) => (split[b.key] > 0 ? <span key={b.key} style={{ width: `${split[b.key]}%`, background: b.color }} /> : null))}
-        </span>
-        <span className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full" style={{ left: `${baseline}%`, background: "var(--text-primary)" }} aria-hidden="true" />
-      </span>
-    </div>
-  );
-}
-
 function HealthCard({ caption, children }: { caption: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5">
@@ -219,8 +191,11 @@ export function DigestionDashboard() {
   const usualTime = useMemo(() => usualStoolTime(rangeStools), [rangeStools]);
   const phaseByDate = useMemo(() => cyclePhaseByDate(groupIntoPeriodRuns(periodLogs)), [periodLogs]);
   const byPhase = useMemo(() => bandSharesByPhase(rangeStools, phaseByDate, PHASES), [rangeStools, phaseByDate]);
-  // The yardstick for each phase: all movements on days with a known phase.
-  const phaseBaseline = useMemo(() => bandShares(rangeStools.filter((s) => phaseByDate.has(s.date))), [rangeStools, phaseByDate]);
+  const phaseMix = useMemo(
+    () => byPhase.map((p) => ({ phase: p.phase, ...typeShares(rangeStools.filter((s) => phaseByDate.get(s.date) === p.phase)) })),
+    [byPhase, rangeStools, phaseByDate],
+  );
+  const [hiddenPhaseTypes, setHiddenPhaseTypes] = useState<ReadonlySet<number>>(new Set());
   const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);
   // Links need the whole history, as on Patterns, so they ignore the range.
   const links = useMemo(
@@ -335,6 +310,9 @@ export function DigestionDashboard() {
     .map((b) => `${b.label} ${bandNow[b.key]}%`)
     .join(" · ");
   const bandThin = bandTrend.some((b) => b.thin);
+  const byNormal = [...byPhase].sort((a, b) => b.normal - a.normal);
+  const mostNormalPhase = byNormal[0];
+  const leastNormalPhase = byNormal[byNormal.length - 1];
   // The whole range's usual type: the median movement, as per period.
   const usualType = (() => {
     const types = rangeStools
@@ -452,20 +430,20 @@ export function DigestionDashboard() {
           )}
 
           {byPhase.length >= 2 && (
-            <TrendGroup caption="By cycle phase" note={`The line marks your ${phaseBaseline.normal}% normal across all phases.`}>
-              {byPhase.map((p) => {
-                const diff = p.normal - phaseBaseline.normal;
-                return (
-                  <PhaseRow
-                    key={p.phase}
-                    phase={p.phase}
-                    split={p}
-                    baseline={phaseBaseline.normal}
-                    detail={`${count(p.movements)} · ${Math.abs(diff) < 3 ? "about usual" : `${diff > 0 ? "more" : "less"} normal than usual`}`}
-                  />
-                );
-              })}
-            </TrendGroup>
+            <HealthCard caption="By cycle phase">
+              <TrendHeadline
+                caption="Most normal"
+                value={mostNormalPhase.phase}
+                unit={`${mostNormalPhase.normal}% normal`}
+                detail={`Least: ${leastNormalPhase.phase} · ${leastNormalPhase.normal}%`}
+              />
+              <div className="mt-3">
+                <BristolPhaseChart phases={phaseMix} hidden={hiddenPhaseTypes} />
+              </div>
+              <div className="mt-2">
+                <BristolTypeKey hidden={hiddenPhaseTypes} onToggle={(t) => setHiddenPhaseTypes((h) => toggled(h, t))} />
+              </div>
+            </HealthCard>
           )}
         </div>
 
