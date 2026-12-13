@@ -113,6 +113,8 @@ export function useEntryWrites({
       bristolScores: entry.bristolScores,
       color: entry.color,
       floatation: entry.floatation,
+      amount: entry.amount,
+      size: entry.size,
       characteristics: entry.characteristics,
       hygiene: entry.hygiene,
       symptoms: entry.symptoms,

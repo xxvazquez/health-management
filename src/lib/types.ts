@@ -250,6 +250,16 @@ export const DEFAULT_STOOL_CHARACTERISTICS = ["Smelly", "Sticky", "Straining"];
 export const HYGIENE_OPTIONS = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty", "Water", "Water and soap", "Wet wipes"] as const;
 export type HygieneOption = (typeof HYGIENE_OPTIONS)[number];
 
+/** How much stool there was — counted in pellets for hard, separate lumps,
+ * in pieces otherwise. One pick per movement; not user-editable. */
+export const STOOL_PELLET_AMOUNTS = ["1 pellet", "2–3 pellets", "3–6 pellets", "6–10 pellets", "More than 10 pellets"] as const;
+export const STOOL_PIECE_AMOUNTS = ["1–2 pieces", "2–3 pieces", "More than 3 pieces"] as const;
+export type StoolAmount = (typeof STOOL_PELLET_AMOUNTS)[number] | (typeof STOOL_PIECE_AMOUNTS)[number];
+
+/** How big those pellets or pieces were. */
+export const STOOL_SIZES = ["Small", "Medium", "Large"] as const;
+export type StoolSize = (typeof STOOL_SIZES)[number];
+
 /**
  * One bowel movement — Supabase's `stool_logs` table. Its own first-class
  * log type, not an "outcome" item with a subcategory hack: no name, no
@@ -269,6 +279,10 @@ export interface RawStoolLog {
   /** Unset (null) means neither observed — a normal sinking stool isn't
    * itself trackable, only the two notable states are. */
   floatation: string | null;
+  /** How many pellets or pieces — null if not logged. */
+  amount: StoolAmount | null;
+  /** How big they were — null if not logged. */
+  size: StoolSize | null;
   /** Properties of the stool / the act — "Smelly", "Sticky", "Straining"
    * by default, editable from Settings. Empty if none logged. */
   characteristics: string[];

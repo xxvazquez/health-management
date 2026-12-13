@@ -164,6 +164,8 @@ erDiagram
         smallint    bristol_scores "array of 1-7, never empty"
         text        color "free text; chips from stool_options"
         text        floatation "free text; chips from stool_options"
+        text        amount "1 pellet … More than 3 pieces, one pick"
+        text        size "Small / Medium / Large"
         text        characteristics "array (Smelly / Sticky / Straining …)"
         text        hygiene "array: cleanliness grade(s) + method(s)"
         text        symptoms "array: movement-level symptoms"
