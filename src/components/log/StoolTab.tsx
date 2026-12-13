@@ -1,13 +1,15 @@
 "use client";
 
-import { Chip as BaseChip } from "@/components/ui/Chip";
-import { useEffect, useState, type ReactNode } from "react";
+import { chipStyle } from "@/components/ui/Chip";
+import { useState, type ReactNode } from "react";
 import { BristolIcon } from "@/components/icons/BristolIcons";
-import { CloseIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronIcon } from "@/components/ui/icons";
 import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
-import { Button } from "@/components/ui/Button";
+import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+import { RowMenu } from "@/components/ui/RowMenu";
+import { Sheet } from "@/components/ui/Sheet";
 import { TimeField } from "@/components/ui/TimeField";
 import { defaultLogTimeValue, toTimeInputValue } from "@/lib/logCandidates";
 import type { ResolvedStoolOptions } from "@/lib/useStoolOptions";
@@ -16,6 +18,17 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { bristolHeadline } from "@/components/log/LastStoolCard";
 
 const BRISTOL_SCORES = [1, 2, 3, 4, 5, 6, 7];
+
+/** The standard Bristol descriptions, shortened to fit one footer line. */
+const BRISTOL_DESCRIPTION: Record<number, string> = {
+  1: "Separate hard lumps",
+  2: "Lumpy, sausage-shaped",
+  3: "Sausage with cracks",
+  4: "Smooth, soft sausage",
+  5: "Soft blobs, clear edges",
+  6: "Mushy, ragged pieces",
+  7: "Watery, no solid pieces",
+};
 
 /** Same thin-stroke icon language as the Bristol icons and the Nav's own
  * icons — small enough (14px) to sit inline in front of a chip label. */
@@ -33,15 +46,6 @@ function ColorDot({ swatch }: { swatch: string | null }) {
       className="h-2.5 w-2.5 shrink-0 rounded-full"
       style={{ background: swatch ?? "transparent", border: swatch ? "none" : "1.5px solid var(--text-muted)" }}
     />
-  );
-}
-
-function FloatationIcon() {
-  return (
-    <ChipIconWrap>
-      <path d="M2.5 8.5c1.7-1.7 3.5-1.7 5.2 0s3.5 1.7 5.2 0 3.5-1.7 5.2 0" />
-      <path d="M2.5 12.5c1.7-1.7 3.5-1.7 5.2 0s3.5 1.7 5.2 0 3.5-1.7 5.2 0" />
-    </ChipIconWrap>
   );
 }
 
@@ -123,12 +127,16 @@ function HygieneIcon({ option }: { option: HygieneOption }) {
   );
 }
 
-/** 5-minute steps up to 50 — tap-to-select, same interaction as every
- * other stool field, instead of a +/- stepper. */
-const TIME_ON_TOILET_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50] as const;
+/** 5-minute steps up to 50. */
+const TIME_ON_TOILET_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
-function timeOnToiletLabel(minutes: number): string {
-  return `${minutes}m`;
+const NONE = "";
+
+/** A pick-one row's menu options, "None" first; a saved value that's no
+ * longer offered stays listed so it isn't silently dropped. */
+function menuOptions(values: readonly string[], current: string | null, label: (v: string) => string = (v) => v) {
+  const all = current && !values.includes(current) ? [...values, current] : values;
+  return [{ value: NONE, label: "None" }, ...all.map((v) => ({ value: v, label: label(v) }))];
 }
 
 export interface NewStoolEntry {
@@ -142,15 +150,14 @@ export interface NewStoolEntry {
   symptoms: string[];
   timeOnToiletMinutes: number | null;
   note: string | null;
-  /** Local "HH:MM" — defaults to the moment the form was opened, editable
-   * before saving (and pre-filled from the real entry while editing one),
-   * rather than always hard-coding "now" at save time. */
+  /** Local "HH:MM" — the moment the sheet opened for a new entry, the
+   * entry's own time when editing; editable before saving. */
   loggedAtTime: string;
 }
 
-function blankEntry(): NewStoolEntry {
+function blankEntry(bristolScores: number[] = []): NewStoolEntry {
   return {
-    bristolScores: [],
+    bristolScores,
     color: null,
     floatation: null,
     amount: null,
@@ -180,38 +187,57 @@ function entryToDraft(entry: RawStoolLog): NewStoolEntry {
   };
 }
 
-function Chip({
-  label,
-  active,
-  onClick,
-  accent,
-  icon,
-  ariaLabel,
-  block = false,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  accent: string;
-  icon?: ReactNode;
-  ariaLabel?: string;
-  /** Fill its grid cell (equal-width pill grid) instead of hugging its label. */
-  block?: boolean;
-}) {
+type PickManyKey = "characteristics" | "symptoms" | "hygiene";
+
+/** The pick-many fields: a row each, opening a checklist inside the sheet. */
+const PICK_MANY: { key: PickManyKey; label: string }[] = [
+  { key: "characteristics", label: "Characteristics" },
+  { key: "symptoms", label: "Symptoms" },
+  { key: "hygiene", label: "Hygiene" },
+];
+
+/** The seven Bristol types in one row of equal cells, glyph over number. */
+function BristolRow({ selected, accent, onPick }: { selected: number[]; accent: string; onPick: (score: number) => void }) {
   return (
-    <BaseChip active={active} accent={accent} aria-label={ariaLabel} block={block} nowrap={!block} onClick={onClick}>
-      {icon}
-      <span>{label}</span>
-    </BaseChip>
+    <div className="grid grid-cols-7 gap-1.5 px-3.5 py-3">
+      {BRISTOL_SCORES.map((score) => {
+        const active = selected.includes(score);
+        return (
+          <button
+            key={score}
+            type="button"
+            aria-label={`Type ${score}: ${BRISTOL_DESCRIPTION[score]}`}
+            aria-pressed={active}
+            onClick={() => onPick(score)}
+            className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-[10px] border text-sm tabular-nums transition-colors active:opacity-70"
+            style={chipStyle(active, accent)}
+          >
+            <span style={{ color: accent }}>
+              <BristolIcon score={score} size={22} />
+            </span>
+            {score}
+          </button>
+        );
+      })}
+    </div>
   );
 }
-
-/** Wrapping row of natural-width chips, used for every detail field. */
-const CHIP_GRID = "flex flex-wrap gap-1.5";
 
 /** The stool properties logged against an entry — "Smelly", "Sticky", … */
 export function characteristicLabels(entry: { characteristics: string[] }): string[] {
   return entry.characteristics;
+}
+
+function entrySummary(entry: RawStoolLog): string {
+  return [
+    new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+    entry.amount,
+    entry.size,
+    entry.color,
+    entry.floatation,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function StoolTab({
@@ -219,6 +245,7 @@ export function StoolTab({
   options,
   isDemoData,
   isPending,
+  isToday,
   accent,
   onSave,
   onUpdate,
@@ -228,318 +255,324 @@ export function StoolTab({
   options: ResolvedStoolOptions;
   isDemoData: boolean;
   isPending: (id: string) => boolean;
+  /** The day being viewed is today — "Logged today" vs "Logged". */
+  isToday: boolean;
   accent: string;
   onSave: (entry: NewStoolEntry) => Promise<void>;
   onUpdate: (id: string, entry: NewStoolEntry) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }) {
+  // null = closed; "new" = a new entry; otherwise the id being edited.
+  const [sheet, setSheet] = useState<string | null>(null);
   const [draft, setDraft] = useState<NewStoolEntry>(blankEntry);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  // A new entry's time follows the clock until it's picked by hand, so a
-  // tab left open (or an app resumed hours later) doesn't log a stale time.
-  const [timePicked, setTimePicked] = useState(false);
-  useEffect(() => {
-    if (editingId || timePicked) return;
-    const onVisible = () => {
-      if (document.visibilityState === "visible") setDraft((d) => ({ ...d, loggedAtTime: defaultLogTimeValue() }));
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [editingId, timePicked]);
 
-  const canSave = draft.bristolScores.length > 0;
-
-  async function handleSave() {
-    if (!canSave || saving || isDemoData) return;
-    setSaving(true);
-    if (editingId) {
-      await onUpdate(editingId, draft);
-    } else {
-      await onSave(timePicked ? draft : { ...draft, loggedAtTime: defaultLogTimeValue() });
-    }
-    setDraft(blankEntry());
-    setEditingId(null);
-    setTimePicked(false);
-    setSaving(false);
+  function openNew(score: number) {
+    setDraft(blankEntry([score]));
+    setSheet("new");
   }
 
-  function startEdit(entry: RawStoolLog) {
-    setEditingId(entry.id);
+  function openEdit(entry: RawStoolLog) {
     setDraft(entryToDraft(entry));
-  }
-
-  function cancelEdit() {
-    setEditingId(null);
-    setTimePicked(false);
-    setDraft(blankEntry());
-  }
-
-  function toggleBristol(score: number) {
-    setDraft((d) =>
-      d.bristolScores.includes(score)
-        ? { ...d, bristolScores: d.bristolScores.filter((s) => s !== score) }
-        : { ...d, bristolScores: [...d.bristolScores, score] },
-    );
-  }
-
-  function toggleHygiene(option: HygieneOption) {
-    setDraft((d) => ({
-      ...d,
-      hygiene: d.hygiene.includes(option) ? d.hygiene.filter((h) => h !== option) : [...d.hygiene, option],
-    }));
-  }
-
-  function toggleSymptom(symptom: string) {
-    setDraft((d) => ({
-      ...d,
-      symptoms: d.symptoms.includes(symptom) ? d.symptoms.filter((s) => s !== symptom) : [...d.symptoms, symptom],
-    }));
-  }
-
-  function toggleCharacteristic(label: string) {
-    setDraft((d) => ({
-      ...d,
-      characteristics: d.characteristics.includes(label)
-        ? d.characteristics.filter((c) => c !== label)
-        : [...d.characteristics, label],
-    }));
-  }
-
-  function pickColor(color: string) {
-    setDraft((d) => ({ ...d, color: d.color === color ? null : color }));
-  }
-
-  function pickFloatation(level: string) {
-    setDraft((d) => ({ ...d, floatation: d.floatation === level ? null : level }));
-  }
-
-  function pickAmount(amount: StoolAmount) {
-    setDraft((d) => ({ ...d, amount: d.amount === amount ? null : amount }));
-  }
-
-  function pickSize(size: StoolSize) {
-    setDraft((d) => ({ ...d, size: d.size === size ? null : size }));
-  }
-
-  function pickTimeOnToilet(minutes: number) {
-    setDraft((d) => ({ ...d, timeOnToiletMinutes: d.timeOnToiletMinutes === minutes ? null : minutes }));
+    setSheet(entry.id);
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {editingId && (
-        <FormGroup>
-          <div className="flex min-h-11 items-center justify-between gap-3 px-3.5 text-sm" style={{ color: "var(--text-secondary)" }}>
-            Editing an existing entry
-            <button type="button" onClick={cancelEdit} className="font-medium" style={{ color: "var(--ui-accent)" }}>
-              Cancel
+    <div className="flex max-w-2xl flex-col gap-3">
+      <FormGroup title="New entry · Bristol type">
+        <BristolRow selected={[]} accent={accent} onPick={openNew} />
+      </FormGroup>
+
+      {entries.length > 0 && (
+        <FormGroup title={isToday ? "Logged today" : "Logged"}>
+          {entries.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              onClick={() => openEdit(entry)}
+              disabled={isPending(entry.id)}
+              className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left disabled:opacity-50"
+            >
+              <span className="flex shrink-0 items-center" style={{ color: accent }}>
+                {entry.bristolScores.map((score) => (
+                  <BristolIcon key={score} score={score} size={22} />
+                ))}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm" style={{ color: "var(--text-primary)" }}>
+                  {bristolHeadline(entry.bristolScores)}
+                </span>
+                <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                  {entrySummary(entry)}
+                </span>
+              </span>
+              <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                <ChevronIcon size={14} />
+              </span>
             </button>
-          </div>
+          ))}
         </FormGroup>
       )}
 
-      <FormGroup title="Bristol type — tap all that apply">
+      {sheet !== null && (
+        <StoolSheet
+          draft={draft}
+          setDraft={setDraft}
+          editingId={sheet === "new" ? null : sheet}
+          options={options}
+          accent={accent}
+          isDemoData={isDemoData}
+          onClose={() => setSheet(null)}
+          onSave={(d) => (sheet === "new" ? onSave(d) : onUpdate(sheet, d))}
+          onDelete={() => onDelete(sheet)}
+        />
+      )}
+    </div>
+  );
+}
+
+function StoolSheet({
+  draft,
+  setDraft,
+  editingId,
+  options,
+  accent,
+  isDemoData,
+  onClose,
+  onSave,
+  onDelete,
+}: {
+  draft: NewStoolEntry;
+  setDraft: (update: (d: NewStoolEntry) => NewStoolEntry) => void;
+  editingId: string | null;
+  options: ResolvedStoolOptions;
+  accent: string;
+  isDemoData: boolean;
+  onClose: () => void;
+  onSave: (draft: NewStoolEntry) => Promise<void>;
+  onDelete: () => Promise<void>;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const canSave = draft.bristolScores.length > 0 && !isDemoData;
+
+  async function handleSave() {
+    if (!canSave || saving) return;
+    setSaving(true);
+    try {
+      await onSave(draft);
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function toggle<K extends "bristolScores" | "characteristics" | "hygiene" | "symptoms">(key: K, value: NewStoolEntry[K][number]) {
+    setDraft((d) => {
+      const list = d[key] as (typeof value)[];
+      return { ...d, [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] };
+    });
+  }
+
+  const [picking, setPicking] = useState<PickManyKey | null>(null);
+
+  if (picking) {
+    const field = PICK_MANY.find((f) => f.key === picking)!;
+    const values: readonly string[] = picking === "characteristics" ? options.characteristic : picking === "symptoms" ? options.symptom : HYGIENE_OPTIONS;
+    const picked = draft[picking] as string[];
+    return (
+      <Sheet title={field.label} titleId="stool-pick-title" onClose={onClose} back={{ label: "Back", onClick: () => setPicking(null) }}>
+        <FormGroup footer="Tap all that apply.">
+          {values.map((v) => {
+            const on = picked.includes(v);
+            const icon = picking === "characteristics" ? CHARACTERISTIC_ICON[v] : picking === "hygiene" ? <HygieneIcon option={v as HygieneOption} /> : null;
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(picking, v as never)}
+                className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left text-sm"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {icon && (
+                  <span className="flex w-4 shrink-0 justify-center" style={{ color: "var(--text-secondary)" }}>
+                    {icon}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">{v}</span>
+                {on && (
+                  <span className="shrink-0" style={{ color: accent }}>
+                    <CheckIcon size={16} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </FormGroup>
+      </Sheet>
+    );
+  }
+
+  const lastScore = draft.bristolScores[draft.bristolScores.length - 1];
+  const swatch = draft.color ? options.swatchFor(draft.color) : null;
+
+  return (
+    <Sheet
+      title="Bowel movement"
+      titleId="stool-sheet-title"
+      onClose={onClose}
+      form={{
+        onSubmit: (e) => {
+          e.preventDefault();
+          void handleSave();
+        },
+        submitLabel: editingId ? "Done" : "Add",
+        busy: saving,
+        submitDisabled: !canSave || saving,
+        accent,
+      }}
+    >
+      <FormGroup>
         <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
           <span className="text-sm" style={{ color: "var(--text-primary)" }}>
             Time
           </span>
-          <TimeField
-            value={draft.loggedAtTime}
-            onChange={(t) => {
-              setTimePicked(true);
-              setDraft((d) => ({ ...d, loggedAtTime: t }));
-            }}
-          />
-        </div>
-        <div className="grid grid-cols-4 gap-1.5 px-3.5 py-3">
-          {BRISTOL_SCORES.map((score) => (
-            <Chip
-              key={score}
-              block
-              label={String(score)}
-              ariaLabel={`Bristol ${score}`}
-              icon={<BristolIcon score={score} size={16} />}
-              active={draft.bristolScores.includes(score)}
-              onClick={() => toggleBristol(score)}
-              accent={accent}
-            />
-          ))}
+          <TimeField value={draft.loggedAtTime} onChange={(t) => setDraft((d) => ({ ...d, loggedAtTime: t }))} />
         </div>
       </FormGroup>
 
-      <FormGroup title="Amount">
-        {[STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS].map((amounts) => (
-          <div key={amounts[0]} className={`${CHIP_GRID} px-3.5 py-3`}>
-            {amounts.map((a) => (
-              <Chip key={a} label={a} active={draft.amount === a} onClick={() => pickAmount(a)} accent={accent} />
-            ))}
-          </div>
-        ))}
+      <FormGroup
+        title="Bristol type · tap all that apply"
+        footer={lastScore ? `Type ${lastScore}: ${BRISTOL_DESCRIPTION[lastScore]}` : "Pick at least one type."}
+      >
+        <BristolRow selected={draft.bristolScores} accent={accent} onPick={(s) => toggle("bristolScores", s)} />
       </FormGroup>
-      <FormGroup title="Size">
-        <div className="grid grid-cols-3 gap-1.5 px-3.5 py-3">
-          {STOOL_SIZES.map((s) => (
-            <Chip key={s} block label={s} active={draft.size === s} onClick={() => pickSize(s)} accent={accent} />
-          ))}
-        </div>
+
+      <FormGroup>
+        <Field label="Amount" inline>
+          <RowMenu
+            ariaLabel="Amount"
+            accent={draft.amount ? accent : "var(--text-muted)"}
+            value={draft.amount ?? NONE}
+            options={menuOptions([...STOOL_PELLET_AMOUNTS, ...STOOL_PIECE_AMOUNTS], draft.amount)}
+            onChange={(v) => setDraft((d) => ({ ...d, amount: (v || null) as StoolAmount | null }))}
+          />
+        </Field>
+        <Field label="Size" inline>
+          <RowMenu
+            ariaLabel="Size"
+            accent={draft.size ? accent : "var(--text-muted)"}
+            value={draft.size ?? NONE}
+            options={menuOptions(STOOL_SIZES, draft.size)}
+            onChange={(v) => setDraft((d) => ({ ...d, size: (v || null) as StoolSize | null }))}
+          />
+        </Field>
+        <Field label="Colour" inline>
+          <span className="flex min-w-0 items-center gap-2">
+            {swatch && <ColorDot swatch={swatch} />}
+            <RowMenu
+              ariaLabel="Colour"
+              accent={draft.color ? accent : "var(--text-muted)"}
+              value={draft.color ?? NONE}
+              options={menuOptions(options.color, draft.color)}
+              onChange={(v) => setDraft((d) => ({ ...d, color: v || null }))}
+            />
+          </span>
+        </Field>
+        <Field label="Floatation" inline>
+          <RowMenu
+            ariaLabel="Floatation"
+            accent={draft.floatation ? accent : "var(--text-muted)"}
+            value={draft.floatation ?? NONE}
+            options={menuOptions(options.floatation, draft.floatation)}
+            onChange={(v) => setDraft((d) => ({ ...d, floatation: v || null }))}
+          />
+        </Field>
+        <Field label="Time on toilet" inline>
+          <RowMenu
+            ariaLabel="Time on toilet"
+            accent={draft.timeOnToiletMinutes != null ? accent : "var(--text-muted)"}
+            value={draft.timeOnToiletMinutes == null ? NONE : String(draft.timeOnToiletMinutes)}
+            options={menuOptions(
+              [...new Set([...TIME_ON_TOILET_OPTIONS, ...(draft.timeOnToiletMinutes == null ? [] : [draft.timeOnToiletMinutes])])].sort((a, b) => a - b).map(String),
+              null,
+              (v) => `${v} min`,
+            )}
+            onChange={(v) => setDraft((d) => ({ ...d, timeOnToiletMinutes: v ? Number(v) : null }))}
+          />
+        </Field>
       </FormGroup>
-      <FormGroup title="Color">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {options.color.map((c) => (
-            <Chip key={c} label={c} icon={<ColorDot swatch={options.swatchFor(c)} />} active={draft.color === c} onClick={() => pickColor(c)} accent={accent} />
-          ))}
-        </div>
+
+      <FormGroup>
+        {PICK_MANY.map(({ key, label }) => {
+          const picked = draft[key] as string[];
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setPicking(key)}
+              className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left text-sm"
+            >
+              <span className="shrink-0" style={{ color: "var(--text-primary)" }}>
+                {label}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-right" style={{ color: picked.length > 0 ? accent : "var(--text-muted)" }}>
+                {picked.length > 0 ? picked.join(", ") : "None"}
+              </span>
+              <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                <ChevronIcon size={14} />
+              </span>
+            </button>
+          );
+        })}
       </FormGroup>
-      <FormGroup title="Floatation">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {options.floatation.map((f) => (
-            <Chip key={f} label={f} icon={<FloatationIcon />} active={draft.floatation === f} onClick={() => pickFloatation(f)} accent={accent} />
-          ))}
-        </div>
-      </FormGroup>
-      <FormGroup title="Characteristics">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {options.characteristic.map((c) => (
-            <Chip key={c} label={c} icon={CHARACTERISTIC_ICON[c]} active={draft.characteristics.includes(c)} onClick={() => toggleCharacteristic(c)} accent={accent} />
-          ))}
-        </div>
-      </FormGroup>
-      <FormGroup title="Symptoms">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {options.symptom.map((s) => (
-            <Chip key={s} label={s} active={draft.symptoms.includes(s)} onClick={() => toggleSymptom(s)} accent={accent} />
-          ))}
-        </div>
-      </FormGroup>
-      <FormGroup title="Hygiene">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {HYGIENE_OPTIONS.map((h) => (
-            <Chip key={h} label={h} icon={<HygieneIcon option={h} />} active={draft.hygiene.includes(h)} onClick={() => toggleHygiene(h)} accent={accent} />
-          ))}
-        </div>
-      </FormGroup>
-      <FormGroup title="Time on toilet">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {TIME_ON_TOILET_OPTIONS.map((m) => (
-            <Chip key={m} label={timeOnToiletLabel(m)} active={draft.timeOnToiletMinutes === m} onClick={() => pickTimeOnToilet(m)} accent={accent} />
-          ))}
-        </div>
-      </FormGroup>
+
       <FormGroup>
         <Field label="Notes">
-          <input
+          <AutoGrowTextarea
             value={draft.note ?? ""}
             onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
+            rows={1}
             placeholder="Add a note…"
-            className={ROW_TEXT_CLS}
+            className={`${ROW_TEXT_CLS} resize-none`}
             style={ROW_STYLE}
           />
         </Field>
       </FormGroup>
 
-      <Button type="button" size="sm" onClick={() => void handleSave()} disabled={!canSave || saving || isDemoData} accent={accent} className="self-start">
-        {isDemoData ? "Sign in to log" : saving ? "Saving…" : editingId ? "Update entry" : "Save entry"}
-      </Button>
+      {editingId && !isDemoData && (
+        <FormGroup>
+          <button
+            type="button"
+            onClick={() => setConfirmingDelete(true)}
+            disabled={saving}
+            className="flex min-h-11 w-full items-center justify-center px-3.5 text-sm disabled:opacity-40"
+            style={{ color: "var(--status-critical)" }}
+          >
+            Delete
+          </button>
+        </FormGroup>
+      )}
+      {confirmingDelete && (
+        <ConfirmDialog
+          title="Delete this entry?"
+          message="This can't be undone."
+          confirmLabel="Delete"
+          destructive
+          onConfirm={() => {
+            setConfirmingDelete(false);
+            onClose();
+            void onDelete();
+          }}
+          onClose={() => setConfirmingDelete(false)}
+        />
+      )}
 
-      {loggedList()}
-    </div>
-  );
-
-  function loggedList() {
-    if (entries.length === 0) return null;
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
-          Logged today
+      {isDemoData && (
+        <p className="px-3.5 text-xs" style={{ color: "var(--text-muted)" }}>
+          Sign in to log a bowel movement.
         </p>
-        <div className="flex flex-col gap-2">
-          {entries.map((entry) => {
-            const busy = isPending(entry.id);
-            return (
-              <div
-                key={entry.id}
-                className="flex flex-wrap items-center gap-3 rounded-xl border p-2.5"
-                style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", opacity: busy ? 0.5 : 1 }}
-              >
-                <span className="flex shrink-0 items-center gap-0.5" style={{ color: accent }}>
-                  {entry.bristolScores.map((score) => (
-                    <span key={score} className="flex h-8 w-8 items-center justify-center">
-                      <BristolIcon score={score} />
-                    </span>
-                  ))}
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                    {bristolHeadline(entry.bristolScores)}
-                    {entry.amount && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.amount}</span>}
-                    {entry.size && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.size}</span>}
-                    {entry.color && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.color}</span>}
-                    {entry.floatation && <span className="ml-1.5 font-normal" style={{ color: "var(--text-secondary)" }}>· {entry.floatation}</span>}
-                  </span>
-                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    {new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
-                    {entry.hygiene.length > 0 && ` · ${entry.hygiene.join(", ")}`}
-                    {entry.timeOnToiletMinutes != null && ` · ${entry.timeOnToiletMinutes}m on toilet`}
-                  </span>
-                  {entry.characteristics.length > 0 && (
-                    <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                      {entry.characteristics.join(", ")}
-                    </span>
-                  )}
-                  {entry.symptoms.length > 0 && (
-                    <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                      {entry.symptoms.join(", ")}
-                    </span>
-                  )}
-                  {entry.note && (
-                    <span className="text-xs break-words whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>
-                      {entry.note}
-                    </span>
-                  )}
-                </div>
-                {!isDemoData && (
-                  <div className="flex shrink-0 items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(entry)}
-                      disabled={busy}
-                      className="text-xs font-medium disabled:opacity-40"
-                      style={{ color: "var(--ui-accent)" }}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(entry.id)}
-                      disabled={busy}
-                      aria-label="Delete entry"
-                      className="disabled:opacity-40"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      <CloseIcon size={12} />
-                    </button>
-                    {confirmDeleteId === entry.id && (
-                      <ConfirmDialog
-                        title="Delete this entry?"
-                        message="This can't be undone."
-                        confirmLabel="Delete"
-                        destructive
-                        onConfirm={() => {
-                          setConfirmDeleteId(null);
-                          void onDelete(entry.id);
-                        }}
-                        onClose={() => setConfirmDeleteId(null)}
-                      />
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
+      )}
+    </Sheet>
+  );
 }

@@ -2046,6 +2046,7 @@ export default function LogPage() {
             entries={stoolEntriesForDate}
             options={stoolOptions}
             isDemoData={isDemoData}
+            isToday={date === today}
             isPending={isPending}
             accent={STOOL_ACCENT}
             onSave={entryWrites.saveStoolEntry}
