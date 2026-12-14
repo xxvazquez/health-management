@@ -10,6 +10,7 @@ import { SwitchRow } from "@/components/ui/Switch";
 import { STOOL_COLOR_SWATCH, type StoolOptionKind } from "@/lib/types";
 import { createStoolOption, defaultStoolOptions, deleteStoolOption, ensureStoolOptions, fetchStoolOptions, updateStoolOption, type StoolOption, type StoolOptionPatch } from "@/lib/supabase/stoolOptions";
 import { usePreferences } from "@/lib/usePreferences";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 const STOOL_OPTION_KINDS: { kind: StoolOptionKind; title: string; placeholder: string }[] = [
   { kind: "color", title: "Colours", placeholder: "New colour" },
@@ -78,9 +79,9 @@ export function OptionKindGroup<T extends { id: string; label: string; isArchive
   );
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+      <SectionHeader className="px-4">
         {title}
-      </h3>
+      </SectionHeader>
       <ul className={GROUP_CLS}>
         {orderedActive.map(row)}
         <AddRow

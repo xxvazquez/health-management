@@ -25,6 +25,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { useJournalLock } from "@/lib/journalLock";
 import { useScrollEdge } from "@/lib/useScrollEdge";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 function journalMonthLabel(date: string): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -488,9 +489,9 @@ export function JournalTab({ isDemoData, accent }: { isDemoData: boolean; accent
         <div className="flex flex-col gap-5">
           {monthGroups.map((group) => (
             <section key={group.label} className="flex flex-col gap-2">
-              <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+              <SectionHeader className="px-3.5">
                 {group.label}
-              </h3>
+              </SectionHeader>
               <NoteList>
                 {group.entries.map((entry) => (
                   <NoteRow

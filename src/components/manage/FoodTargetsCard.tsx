@@ -27,8 +27,8 @@ import {
   type TargetMode,
 } from "@/lib/foodTargets";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
+import { SectionHeader } from "@/components/ui/ListSection";
 
-const CAPTION_CLS = "px-4 text-xs font-semibold tracking-wide uppercase";
 const ACCENT = TYPE_ACCENT.food;
 
 const SECTIONS: { mode: TargetMode; caption: string; footer?: string }[] = [
@@ -92,9 +92,9 @@ export function FoodTargetsCard({ searchQuery }: { searchQuery: string }) {
         if (groups.length === 0) return null;
         return (
           <div key={mode} className="flex flex-col gap-1.5">
-            <h3 className={CAPTION_CLS} style={{ color: "var(--text-muted)" }}>
+            <SectionHeader className="px-4">
               {caption}
-            </h3>
+            </SectionHeader>
             <div className={GROUP_CLS}>
               {groups.map((group) => (
                 <button

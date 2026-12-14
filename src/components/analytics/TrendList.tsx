@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
 import { InfoButton } from "@/components/ui/InfoButton";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** The building blocks every Trends page is made of: iOS inset-grouped
  * sections of one-line rows (name left, one value right, an optional thin
@@ -15,9 +16,9 @@ export const BEFORE_COLOR = "color-mix(in oklab, var(--text-muted) 60%, var(--su
 
 export function TrendCaption({ children, color }: { children: ReactNode; color?: string }) {
   return (
-    <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: color ?? "var(--text-muted)" }}>
+    <SectionHeader className="px-3.5" color={color}>
       {children}
-    </h3>
+    </SectionHeader>
   );
 }
 

@@ -7,6 +7,7 @@ import { workoutUnitLabel, type RawWorkoutLog, type RawItem, type WorkoutUnit } 
 import { UNIT_STEP_PRESETS } from "@/components/ui/NumberStepper";
 import { CustomIcon } from "@/components/ui/customIcons";
 import { useAppleHealthLogId } from "@/lib/appleHealth";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Vertical drag distance, in px, worth one `step` of value change — tuned
  * so a natural swipe adjusts a useful range without feeling twitchy or
@@ -383,14 +384,14 @@ export function WorkoutTab({
     <div className={`grid gap-4 ${groups.length > 1 ? "lg:grid-cols-2 lg:items-start" : ""}`}>
       {groups.map((group) => (
         <section key={group.category} className="flex flex-col gap-1.5">
-          <h3 className="flex items-center gap-1.5 px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader className="flex items-center gap-1.5 px-3.5">
             {group.chrome.iconKey && (
               <span style={{ color: group.chrome.color ?? accent }}>
                 <CustomIcon icon={group.chrome.iconKey} size={13} />
               </span>
             )}
             {group.category}
-          </h3>
+          </SectionHeader>
           <div className="inset-rows grouped-card">
             {group.items.map((item) => (
               <ExerciseRow

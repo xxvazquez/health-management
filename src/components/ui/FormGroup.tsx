@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { InfoButton } from "@/components/ui/InfoButton";
 import clsx from "clsx";
+import { SectionHeader } from "./ListSection";
 
 /** An iOS inset-grouped form section: rows (`Field`, switch rows) in one
  * white rounded card with hairline separators. `title` is the small
@@ -25,9 +26,9 @@ export function FormGroup({
       {(title || info) && (
         <div className="flex items-center gap-1 px-3.5">
           {title && (
-            <h4 className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader as="h4">
               {title}
-            </h4>
+            </SectionHeader>
           )}
           {info && <InfoButton open={infoOpen} onToggle={() => setInfoOpen((o) => !o)} size={12} />}
         </div>

@@ -33,6 +33,7 @@ import { TabRail } from "@/components/ui/TabRail";
 import { DetailPlaceholder, MedicalSplit, useIsDesktop } from "./MedicalSplit";
 import { DrillDownHeader, useReportDrillDown } from "@/components/ui/DrillDownHeader";
 import { AREA_ACCENT } from "@/components/navLabels";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 const ACCENT = AREA_ACCENT.health;
 
@@ -227,9 +228,9 @@ export function LabsOverview({
                   <CustomIcon icon={s.icon} size={13} />
                 </span>
               )}
-              <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+              <SectionHeader>
                 {s.name}
-              </h3>
+              </SectionHeader>
             </div>
             {rows(s.markers)}
           </div>
@@ -678,9 +679,9 @@ function MarkerDetailView({
       {newest.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between px-4">
-            <h3 className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader>
               Readings
-            </h3>
+            </SectionHeader>
             {onAddValue && (
               <button type="button" onClick={onAddValue} className="hit-slop text-sm font-medium" style={{ color: ACCENT }}>
                 Add

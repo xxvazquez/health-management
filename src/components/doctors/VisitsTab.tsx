@@ -16,6 +16,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { ChevronIcon } from "@/components/ui/icons";
 import { AddMenu } from "@/components/ui/AddMenu";
 import { InlineEmpty } from "@/components/ui/EmptyState";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 type DoctorsApi = ReturnType<typeof useDoctors>;
 export type VisitsAddMode = null | "note" | "appointment";
@@ -27,9 +28,9 @@ const KIND_GROUP_ORDER: CareEntryKind[] = ["decision", "note", "observation"];
 
 function Caption({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+    <SectionHeader className="px-3.5">
       {children}
-    </h3>
+    </SectionHeader>
   );
 }
 

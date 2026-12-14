@@ -17,6 +17,7 @@ import { repeatLabel } from "@/lib/aggregations/home";
 import { HOME_REPEATS, type HomeRepeat, type HomeTask, type NewHomeTask } from "@/lib/supabase/homeTasks";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { usePreferences } from "@/lib/usePreferences";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 type Scope = "shared" | "personal";
 
@@ -113,9 +114,9 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
 
       {groupList.map(([category, list], i) => (
         <section key={category} className="flex flex-col gap-1.5">
-          <h4 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader as="h4" className="px-3.5">
             {category}
-          </h4>
+          </SectionHeader>
           <ul className={GROUP_CLS}>
             {list.map(row)}
             {!isSearching && i === groupList.length - 1 && <SheetAddRow label="New task" onClick={() => setAdding(true)} />}
@@ -130,9 +131,9 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
 
       {hidden.length > 0 && (
         <section className="flex flex-col gap-1.5">
-          <h4 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader as="h4" className="px-3.5">
             Hidden
-          </h4>
+          </SectionHeader>
           <ul className={GROUP_CLS}>
             {hidden.map(row)}
           </ul>

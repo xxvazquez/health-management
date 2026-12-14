@@ -22,6 +22,7 @@ import { FormGroup } from "@/components/ui/FormGroup";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { usePreferences } from "@/lib/usePreferences";
 import { scheduleLabel, type ItemSchedule } from "@/lib/aggregations/schedule";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 export const TYPE_SECTIONS: { type: ItemType; label: string; placeholder: string }[] = [
   { type: "food", label: "Food", placeholder: "e.g. Kohlrabi" },
@@ -730,9 +731,9 @@ export function ItemSection({
   return (
     <div className="flex flex-col gap-1.5">
       {mode === "inline" && (
-        <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+        <SectionHeader className="px-4">
           {label}
-        </h3>
+        </SectionHeader>
       )}
       <div className="flex flex-col gap-4">
         {mode === "detail" ? (

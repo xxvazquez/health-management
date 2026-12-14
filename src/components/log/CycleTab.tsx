@@ -7,6 +7,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { groupIntoPeriodRuns, currentCycleStatus, predictUpcomingPeriods } from "@/lib/aggregations/cycle";
 import { PERIOD_INTENSITIES, COLLECTION_METHODS, type RawPeriodLog, type PeriodIntensity, type CollectionMethod } from "@/lib/types";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Same wrap-row chip layout as Stool's detail sections. */
 const CHIP_GRID = "flex flex-wrap gap-1.5";
@@ -374,9 +375,9 @@ export function CycleTab({
           >
             <ChevronIcon dir="left" size={15} />
           </button>
-          <p className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader as="p" className="px-0.5">
             Period calendar
-          </p>
+          </SectionHeader>
           <button
             type="button"
             onClick={() => setCalendarMonth((m) => shiftMonth(m, 1))}

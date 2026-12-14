@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronIcon } from "@/components/ui/icons";
 import { CustomIcon } from "@/components/ui/customIcons";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Which Settings section is open as its own screen (`null` = the list of
  * sections). Provided by the Settings page; each section reads it to decide
@@ -218,9 +219,9 @@ export function CollapsibleManageCard({
   return (
     <div className="flex flex-col gap-1.5">
       {mode === "inline" && (
-        <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+        <SectionHeader className="px-4">
           {title}
-        </h3>
+        </SectionHeader>
       )}
       {bare ? (
         <div className="flex flex-col gap-3">{children}</div>

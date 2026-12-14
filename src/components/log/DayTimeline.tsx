@@ -9,6 +9,7 @@ import { formatMinutes } from "@/lib/aggregations/common";
 import type { TimelineEntry } from "@/lib/logCandidates";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 type TimelineRow =
   | { kind: "entry"; entry: TimelineEntry }
@@ -38,9 +39,9 @@ export function DayTimeline({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+      <SectionHeader as="h2" className="px-0.5">
         {title}
-      </h2>
+      </SectionHeader>
       <div className="inset-rows grouped-card">
         {rows.map((row) => {
           if (row.kind === "meal") {

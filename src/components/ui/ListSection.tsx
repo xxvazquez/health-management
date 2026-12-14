@@ -1,7 +1,29 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import clsx from "clsx";
 import { ChevronIcon } from "@/components/ui/icons";
+
+/** The small uppercase caption above a group of rows (iOS section header).
+ * Muted by default; `color` tints it when the group needs emphasis. Its
+ * horizontal inset comes from `className`, matching the rows below it. */
+export function SectionHeader({
+  as: Tag = "h3",
+  color,
+  className,
+  children,
+}: {
+  as?: "h2" | "h3" | "h4" | "p" | "span";
+  color?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Tag className={clsx("text-xs font-semibold tracking-wide uppercase", className)} style={{ color: color ?? "var(--text-muted)" }}>
+      {children}
+    </Tag>
+  );
+}
 
 /** A titled group inside a list screen (Expiration's date buckets,
  * Reminders' per-list groups, the Agenda urgency buckets): an iOS-style
@@ -45,9 +67,7 @@ export function ListSection({
           </span>
         )
       )}
-      <h3 className="text-xs font-semibold tracking-wide uppercase" style={{ color: headColor }}>
-        {label}
-      </h3>
+      <SectionHeader color={headColor}>{label}</SectionHeader>
       {count != null && (
         <span className="ml-auto text-xs font-medium tabular-nums" style={{ color: "var(--text-muted)" }}>
           {count}

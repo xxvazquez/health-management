@@ -32,6 +32,7 @@ import { ShareRow } from "@/components/ui/ShareRow";
 import { useContextMenu, CONTEXT_OPEN_STYLE } from "@/components/ui/ContextMenu";
 import { shareOrCopy } from "@/lib/share";
 import { settingsHref } from "@/components/manage/ManageSection";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Fallback per-category accent, keyed off the category's position in the
  * (oldest-first) list — see fetchWishlist. Used when the category has no
@@ -805,9 +806,9 @@ export function WishlistBoard({
               const catAccent = accentByCategoryId.get(category.id) ?? accent;
               return (
                 <section key={category.id} className="flex flex-col gap-1.5">
-                  <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+                  <SectionHeader className="px-3.5">
                     {category.name}
-                  </h3>
+                  </SectionHeader>
                   <div className="inset-rows flex flex-col grouped-card">
                     {items.map((item) => (
                       <ItemRow

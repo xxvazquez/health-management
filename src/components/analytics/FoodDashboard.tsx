@@ -41,6 +41,7 @@ import { LabMarkerChart, type LabMarkerChartPoint } from "@/components/charts/La
 import { LovedCombos } from "@/components/recipes/Recipes";
 import { formatShortDate } from "@/components/doctors/shared";
 import { settingsHref } from "@/components/manage/ManageSection";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 
 /** A food group counts as on target from this share of its weekly target. */
@@ -487,9 +488,9 @@ function FavoriteCombosByMeal({ combos, mealInstanceCount }: { combos: MealCombo
             const mealCombos = combos.filter((c) => c.mealTag === mealTag).slice(0, 5);
             return (
               <section key={mealTag} className="flex min-w-0 flex-col gap-1">
-                <h3 className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+                <SectionHeader>
                   {mealTag}
-                </h3>
+                </SectionHeader>
                 {mealCombos.length === 0 ? (
                   <p className="py-2 text-sm" style={{ color: "var(--text-muted)" }}>
                     No repeated combination yet.

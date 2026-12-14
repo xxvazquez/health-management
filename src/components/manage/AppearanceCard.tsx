@@ -4,6 +4,7 @@ import { CollapsibleManageCard, GROUP_CLS, GroupNote } from "@/components/manage
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useSetAppearance } from "@/components/ThemeManager";
 import { useThemePref, useLightPalette, useDarkPalette, PALETTE_INFO, LIGHT_PALETTES, DARK_PALETTES, type LightPalette, type DarkPalette } from "@/lib/theme";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** One palette choice: a swatch (page ground + accent dot), its name, and a
  * check on the active one. */
@@ -54,9 +55,9 @@ export function AppearanceCard() {
       />
       <GroupNote>Light, dark, or match your device.</GroupNote>
       <div className="mt-3 flex flex-col gap-1.5">
-        <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+        <SectionHeader className="px-4">
           Light palette
-        </h3>
+        </SectionHeader>
         <div className={GROUP_CLS}>
           {LIGHT_PALETTES.map((id) => (
             <PaletteRow key={id} id={id} active={id === lightPalette} onClick={() => setLight(id)} />
@@ -64,9 +65,9 @@ export function AppearanceCard() {
         </div>
       </div>
       <div className="mt-3 flex flex-col gap-1.5">
-        <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+        <SectionHeader className="px-4">
           Dark palette
-        </h3>
+        </SectionHeader>
         <div className={GROUP_CLS}>
           {DARK_PALETTES.map((id) => (
             <PaletteRow key={id} id={id} active={id === darkPalette} onClick={() => setDark(id)} />

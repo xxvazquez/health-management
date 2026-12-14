@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { SearchField } from "@/components/ui/SearchField";
 import { InlineEmpty } from "@/components/ui/EmptyState";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 type Entry = { title: string; body: string };
 
@@ -202,9 +203,9 @@ function GroupCard({ children }: { children: React.ReactNode }) {
 
 function GroupHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+    <SectionHeader as="h2" className="px-4">
       {children}
-    </h2>
+    </SectionHeader>
   );
 }
 

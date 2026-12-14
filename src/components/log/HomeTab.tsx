@@ -13,6 +13,7 @@ import { settingsHref } from "@/components/manage/ManageSection";
 import { addMonths, formatCount, monthLabel, repeatLabel } from "@/lib/aggregations/home";
 import { BOTH, type HomeCount, type HomeEntry, type HomeTask } from "@/lib/supabase/homeTasks";
 import type { HomePerson } from "@/lib/useHomeTasks";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** The month the Home section shows, in the Log title row where the other
  * sections keep their day stepper. */
@@ -205,9 +206,9 @@ export function HomeTab({
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         {groups.map(([category, list]) => (
           <section key={category} className="flex flex-col gap-1.5">
-            <h2 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader as="h2" className="px-3.5">
               {category}
-            </h2>
+            </SectionHeader>
             <div className="inset-rows grouped-card [--row-inset:0.875rem]">
               {list.map((task) => {
                 const values = people(task).map((p) => ({ person: p, value: countFor(task.id, p.id) }));
