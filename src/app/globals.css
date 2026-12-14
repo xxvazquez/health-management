@@ -110,6 +110,8 @@
   --home-me: var(--series-2);
   --home-partner: var(--brand-lavender);
   --home-partner-ink: var(--series-3);
+  --home-both: color-mix(in oklab, var(--home-me) 50%, var(--home-partner));
+  --home-both-ink: color-mix(in oklab, var(--home-me) 50%, var(--home-partner-ink));
   --series-magenta: #9d43a3; /* between lavender and dot */
   /* The one warm domain hue: Workout, coloured like Apple Health's Activity. */
   --series-activity: #b85410;

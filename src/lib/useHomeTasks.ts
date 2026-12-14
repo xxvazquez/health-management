@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
   addHomeEntry,
+  BOTH,
   createHomeTask,
   deleteHomeEntry,
   deleteHomeTask,
@@ -40,6 +41,8 @@ export interface HomePerson {
 export const ME_COLOR = "var(--home-me)";
 export const PARTNER_COLOR = "var(--home-partner)";
 const PARTNER_INK = "var(--home-partner-ink)";
+const BOTH_COLOR = "var(--home-both)";
+const BOTH_INK = "var(--home-both-ink)";
 
 function demoId(): string {
   return `demo-home-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -100,6 +103,10 @@ export function useHomeTasks() {
     () => (partnerId ? { id: partnerId, name: prefs.homeNames?.partner?.trim() || "Partner", color: PARTNER_COLOR, ink: PARTNER_INK } : null),
     [partnerId, prefs.homeNames?.partner],
   );
+
+  /** "Both of you, together": counted once for each of you. Only with a
+   * linked partner. */
+  const both: HomePerson | null = useMemo(() => (partnerId ? { id: BOTH, name: "Both", color: BOTH_COLOR, ink: BOTH_INK } : null), [partnerId]);
 
   const sorted = useMemo(() => [...tasks].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)), [tasks]);
 
@@ -184,5 +191,5 @@ export function useHomeTasks() {
     [isDemo],
   );
 
-  return { tasks: sorted, entries, counts, me, partner, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry };
+  return { tasks: sorted, entries, counts, me, partner, both, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry };
 }

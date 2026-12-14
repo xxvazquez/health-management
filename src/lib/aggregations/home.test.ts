@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, countsFromEntries, daysSoFar, personalCounts, possibleInMonth, sharedHistory, sharedSplitByTask, splitByCategory, totalSplit } from "./home";
-import type { HomeCount, HomeEntry, HomeTask } from "@/lib/supabase/homeTasks";
+import { BOTH, type HomeCount, type HomeEntry, type HomeTask } from "@/lib/supabase/homeTasks";
 
 const task = (id: string, over: Partial<HomeTask> = {}): HomeTask => ({
   id,
@@ -91,5 +91,18 @@ describe("countsFromEntries", () => {
       { taskId: "t", personId: "partner", month: "2026-12", count: 0 },
       { taskId: "t", personId: "me", month: "2026-11", count: 1 },
     ]);
+  });
+});
+
+describe("together", () => {
+  it("counts a both entry once for each of you, and once as done", () => {
+    const shared = [task("w", { shared: true })];
+    const counts: HomeCount[] = [
+      { taskId: "w", personId: "me", month: "2026-12", count: 9 },
+      { taskId: "w", personId: "partner", month: "2026-12", count: 5 },
+      { taskId: "w", personId: BOTH, month: "2026-12", count: 1 },
+    ];
+    expect(sharedSplitByTask(shared, counts, "2026-12", "me")).toEqual([{ task: shared[0], mine: 10, theirs: 6, both: 1 }]);
+    expect(sharedHistory(shared, counts, "2026-12", "me")).toEqual([{ month: "2026-12", mine: 10, theirs: 6 }]);
   });
 });

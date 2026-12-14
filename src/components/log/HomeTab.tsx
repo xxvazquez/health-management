@@ -11,7 +11,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { settingsHref } from "@/components/manage/ManageSection";
 import { addMonths, formatCount, monthLabel, repeatLabel } from "@/lib/aggregations/home";
-import type { HomeCount, HomeEntry, HomeTask } from "@/lib/supabase/homeTasks";
+import { BOTH, type HomeCount, type HomeEntry, type HomeTask } from "@/lib/supabase/homeTasks";
 import type { HomePerson } from "@/lib/useHomeTasks";
 
 /** The month the Home section shows, in the Log title row where the other
@@ -104,6 +104,7 @@ export function HomeTab({
   counts,
   me,
   partner,
+  both,
   month,
   today,
   accent,
@@ -115,6 +116,7 @@ export function HomeTab({
   counts: HomeCount[];
   me: HomePerson;
   partner: HomePerson | null;
+  both: HomePerson | null;
   month: string;
   today: string;
   accent: string;
@@ -129,7 +131,7 @@ export function HomeTab({
   const [openId, setOpenId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const monthEntries = useMemo(() => entries.filter((e) => e.month === month).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [entries, month]);
-  const personById = useMemo(() => new Map([me, ...(partner ? [partner] : [])].map((p) => [p.id, p])), [me, partner]);
+  const personById = useMemo(() => new Map([me, ...(partner ? [partner] : []), ...(both ? [both] : [])].map((p) => [p.id, p])), [me, partner, both]);
 
   const monthCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -148,6 +150,15 @@ export function HomeTab({
   }, [active, scope]);
 
   const people = (task: HomeTask) => (task.shared && partner ? [me, partner] : [me]);
+  const addPeople = (task: HomeTask) => (task.shared && partner && both ? [me, partner, both] : people(task));
+  /** A person's count for the month, together-times included; "Both" on
+   * its own. Undefined when nothing was logged for them. */
+  const countFor = (taskId: string, personId: string): number | undefined => {
+    const own = monthCounts.get(`${taskId}:${personId}`);
+    if (personId === BOTH) return own;
+    const together = monthCounts.get(`${taskId}:${BOTH}`);
+    return own === undefined && together === undefined ? undefined : (own ?? 0) + (together ?? 0);
+  };
   const open = active.find((t) => t.id === openId) ?? null;
 
   if (active.length === 0) {
@@ -199,7 +210,7 @@ export function HomeTab({
             </h2>
             <div className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
               {list.map((task) => {
-                const values = people(task).map((p) => ({ person: p, value: monthCounts.get(`${task.id}:${p.id}`) }));
+                const values = people(task).map((p) => ({ person: p, value: countFor(task.id, p.id) }));
                 const counted = values.some((v) => v.value !== undefined);
                 return (
                   <button key={task.id} type="button" onClick={() => setOpenId(task.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
@@ -246,8 +257,8 @@ export function HomeTab({
         <CountSheet
           key={open.id}
           task={open}
-          people={people(open)}
-          totals={people(open).map((p) => monthCounts.get(`${open.id}:${p.id}`) ?? null)}
+          people={addPeople(open)}
+          totals={addPeople(open).map((p) => countFor(open.id, p.id) ?? null)}
           entries={monthEntries.filter((e) => e.taskId === open.id)}
           personById={personById}
           month={month}
@@ -503,7 +514,7 @@ function CountSheet({
         )}
         {entries.length > 0 && (
           <>
-            <FormGroup title={`${label} so far`}>
+            <FormGroup title={`${label} so far`} footer={people.some((p) => p.id === BOTH) ? "Together counts once for each of you." : undefined}>
               {people.map((person, i) => (
                 <div key={person.id} className="flex min-h-11 items-center gap-3 px-3.5 py-1.5">
                   {people.length > 1 && <Dot color={person.color} />}

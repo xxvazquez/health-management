@@ -2044,6 +2044,7 @@ export default function LogPage() {
             counts={home.counts}
             me={home.me}
             partner={home.partner}
+            both={home.both}
             month={homeMonth}
             today={today}
             accent={HOME_ACCENT}

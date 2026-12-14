@@ -314,7 +314,7 @@ erDiagram
     HOME_TASK_ENTRIES {
         uuid        id PK
         uuid        task_id FK
-        uuid        person_id FK "who did it: you or your partner"
+        uuid        person_id FK "who did it; null = both of you together"
         date        month "first day of the month it counts toward"
         numeric     amount "0 or more, in half steps"
         uuid        added_by FK "who logged it"
@@ -323,6 +323,7 @@ erDiagram
 ```
 
 - A month's count is the sum of its entries; a month with none wasn't counted, and Trends leaves it out rather than treating it as 0.
+- A `null` `person_id` (shared tasks only) is something you did together: it adds to each person's count, and Trends counts it once toward done of possible.
 - Entries are write-once (no update policy): a mistake is deleted and logged again. Each is sent with `insertDirect` keyed by its id, so an offline add-then-delete cancels in the outbox.
 - A task with entries can only be hidden; deleting one is refused in the app (the foreign key would cascade).
 - RLS: tasks `auth.uid() = owner_id or (is_shared and is_household_member(owner_id))`, inserts as yourself. Entries join back to their task; an insert must have `added_by = auth.uid()` and be for yourself or your partner on a shared task, or for the owner on a personal one.

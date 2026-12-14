@@ -1285,14 +1285,15 @@ create table public.home_tasks (
 );
 
 -- One logged batch: `amount` times one person did a task, counted toward
--- `month` (its first day). `added_by` is whoever logged it, which may be
+-- `month` (its first day). A null `person_id` means you both did it
+-- together (shared tasks only): once for each of you, once as done. `added_by` is whoever logged it, which may be
 -- the partner. Entries are never edited, only deleted; a month's count is
 -- the sum of its entries, and a month with none wasn't counted, which the
 -- stats keep apart from a logged 0.
 create table public.home_task_entries (
   id uuid primary key,
   task_id uuid not null references public.home_tasks(id) on delete cascade,
-  person_id uuid not null references auth.users(id),
+  person_id uuid references auth.users(id),
   month date not null check (extract(day from month) = 1),
   amount numeric(5, 1) not null check (amount >= 0 and amount * 2 = floor(amount * 2)),
   added_by uuid not null default auth.uid() references auth.users(id),
@@ -1635,7 +1636,7 @@ create policy "home_task_entries_insert" on public.home_task_entries for insert 
   and exists (
     select 1 from public.home_tasks t where t.id = task_id
       and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id)))
-      and (case when t.is_shared then person_id = auth.uid() or public.is_household_member(person_id) else person_id = t.owner_id end)
+      and (case when t.is_shared then person_id is null or person_id = auth.uid() or public.is_household_member(person_id) else person_id = t.owner_id end)
   )
 );
 create policy "home_task_entries_delete" on public.home_task_entries for delete using (
