@@ -148,6 +148,13 @@ describe("LogSummary", () => {
     expect(screen.getByRole("button", { name: /Stool/ })).toBeTruthy();
   });
 
+  it("keeps the section list but swaps the timeline for an error when the day can't be read", () => {
+    renderSummary({ error: true });
+    expect(screen.getByText(/Couldn.t load this day.s log/)).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: /Timeline/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Symptoms/ })).toBeTruthy();
+  });
+
   it("shows only the check-in while loading", () => {
     renderSummary({ loading: true });
     expect(screen.getByText(`Check-in for ${TODAY}`)).toBeTruthy();

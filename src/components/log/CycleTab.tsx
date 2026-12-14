@@ -288,12 +288,17 @@ export function CycleTab({
   async function setIntensity(level: PeriodIntensity) {
     if (isDemoData || pending) return;
     setPending(true);
-    if (selectedEntry?.intensity === level) {
-      await onClearDay(date);
-    } else {
-      await onSetDay(date, level, selectedEntry?.collectionMethods ?? []);
+    try {
+      if (selectedEntry?.intensity === level) {
+        await onClearDay(date);
+      } else {
+        await onSetDay(date, level, selectedEntry?.collectionMethods ?? []);
+      }
+    } catch (err) {
+      console.error("period day save failed", err);
+    } finally {
+      setPending(false);
     }
-    setPending(false);
   }
 
   async function toggleCollectionMethod(method: CollectionMethod) {
@@ -302,8 +307,13 @@ export function CycleTab({
     const methods = selectedEntry.collectionMethods.includes(method)
       ? selectedEntry.collectionMethods.filter((m) => m !== method)
       : [...selectedEntry.collectionMethods, method];
-    await onSetDay(date, selectedEntry.intensity, methods);
-    setPending(false);
+    try {
+      await onSetDay(date, selectedEntry.intensity, methods);
+    } catch (err) {
+      console.error("period day save failed", err);
+    } finally {
+      setPending(false);
+    }
   }
 
   const secondMonth = useMemo(() => shiftMonth(calendarMonth, 1), [calendarMonth]);

@@ -8,6 +8,7 @@ const store = vi.hoisted(() => ({
   logs: [] as unknown[],
   reads: 0,
   locked: 0,
+  failReads: 0,
   ensureDefaults: vi.fn(async () => {}),
 }));
 
@@ -18,6 +19,10 @@ vi.mock("@/lib/db/indexedDb", () => ({
   },
   getAllItems: async () => {
     store.reads++;
+    if (store.failReads > 0) {
+      store.failReads--;
+      throw new Error("read failed");
+    }
     return [...store.items];
   },
   getAllLogs: async () => [...store.logs],
@@ -57,6 +62,7 @@ beforeEach(() => {
   store.logs = [];
   store.reads = 0;
   store.locked = 0;
+  store.failReads = 0;
   store.ensureDefaults.mockClear();
 });
 afterEach(() => {
@@ -190,5 +196,54 @@ describe("useLogSnapshot: first-run workout setup", () => {
     await waitFor(() => expect(store.reads).toBe(1));
     await act(async () => {});
     expect(store.ensureDefaults).not.toHaveBeenCalled();
+  });
+});
+
+describe("useLogSnapshot: failed reads", () => {
+  it("reports an error instead of an empty day when the first read fails", async () => {
+    store.failReads = 1;
+    const { result } = setup();
+    await waitFor(() => expect(result.current.error).toBe(true));
+    expect(result.current.ready).toBe(false);
+  });
+
+  it("recovers on the next DataContext refresh", async () => {
+    store.failReads = 1;
+    store.logs = [aLog];
+    const { result, rerender, props } = setup();
+    await waitFor(() => expect(result.current.error).toBe(true));
+    rerender({ ...props, events: [] });
+    await waitFor(() => expect(result.current.data.logs).toEqual([aLog]));
+    expect(result.current.error).toBe(false);
+    expect(result.current.ready).toBe(true);
+  });
+
+  it("keeps the last good day on screen when a later read fails", async () => {
+    store.logs = [aLog];
+    const { result, rerender, props } = setup();
+    await waitFor(() => expect(result.current.data.logs).toEqual([aLog]));
+    store.failReads = 1;
+    rerender({ ...props, events: [] });
+    await waitFor(() => expect(store.reads).toBe(2));
+    expect(result.current.data.logs).toEqual([aLog]);
+    expect(result.current.error).toBe(false);
+    expect(result.current.ready).toBe(true);
+  });
+
+  it("refreshAfterWrite still refreshes when its read fails", async () => {
+    const { result, refresh } = setup();
+    await waitFor(() => expect(store.reads).toBe(1));
+    store.failReads = 1;
+    await act(() => result.current.refreshAfterWrite());
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("never reports an error over the demo", async () => {
+    store.failReads = 1;
+    const { result } = setup({ isDemoData: true });
+    await waitFor(() => expect(store.reads).toBe(1));
+    await act(async () => {});
+    expect(result.current.error).toBe(false);
+    expect(result.current.ready).toBe(true);
   });
 });

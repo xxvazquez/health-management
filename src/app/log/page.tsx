@@ -237,7 +237,7 @@ export default function LogPage() {
   // Open Recipes sheet; `recipeId` opens straight onto that recipe, `seed` onto a new one.
   const [recipesOpen, setRecipesOpen] = useState<{ recipeId?: string; seed?: Partial<RecipeDraft> } | null>(null);
 
-  const { data: effective, ready: dataReady, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
+  const { data: effective, ready: dataReady, error: dataError, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
 
   const candidates = useMemo(() => buildLogCandidates(effective.items, effective.logs), [effective]);
 
@@ -1037,7 +1037,9 @@ export default function LogPage() {
         />
         )
       ) : tab === "stool" || tab === "workout" || tab === "cycle" ? (
-        !dataReady ? (
+        dataError ? (
+          <ErrorState what="this day's log" />
+        ) : !dataReady ? (
           <ListSkeleton rows={3} />
         ) : tab === "stool" ? (
           <StoolTab
@@ -1107,6 +1109,7 @@ export default function LogPage() {
           date={date}
           today={today}
           loading={status === "loading"}
+          error={dataError}
           lastStool={lastStool && prefs.showLastStool && isVisible("stool") ? lastStool : null}
           sections={logTabs}
           figures={sectionFigure}
@@ -1120,7 +1123,9 @@ export default function LogPage() {
         />
       ) : (
         <>
-          {!dataReady || !tabConfig ? (
+          {dataError ? (
+            <ErrorState what="this day's log" />
+          ) : !dataReady || !tabConfig ? (
             <ListSkeleton rows={3} />
           ) : (
             <div className="flex flex-col gap-3">

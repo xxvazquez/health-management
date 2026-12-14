@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { CycleTab } from "./CycleTab";
+import type { RawPeriodLog } from "@/lib/types";
+
+const DAY = "2026-12-14";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+function setup(overrides: { periodLogs?: RawPeriodLog[]; onSetDay?: () => Promise<void>; onClearDay?: () => Promise<void> } = {}) {
+  const onSetDay = vi.fn(overrides.onSetDay ?? (async () => {}));
+  const onClearDay = vi.fn(overrides.onClearDay ?? (async () => {}));
+  render(
+    <CycleTab
+      periodLogs={overrides.periodLogs ?? []}
+      date={DAY}
+      today={DAY}
+      isDemoData={false}
+      accent="red"
+      onSetDay={onSetDay}
+      onClearDay={onClearDay}
+      onNavigateToDate={vi.fn()}
+    />,
+  );
+  return { onSetDay, onClearDay };
+}
+
+const tap = (name: string) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+
+describe("CycleTab: period intensity", () => {
+  it("sets the day's intensity", async () => {
+    const { onSetDay } = setup();
+    await tap("Light");
+    expect(onSetDay).toHaveBeenCalledWith(DAY, "Light", []);
+  });
+
+  it("ignores a second tap while the first save is running", async () => {
+    let finish = () => {};
+    const { onSetDay } = setup({ onSetDay: () => new Promise<void>((resolve) => (finish = resolve)) });
+    await tap("Light");
+    await tap("Medium");
+    expect(onSetDay).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    await tap("Medium");
+    expect(onSetDay).toHaveBeenCalledTimes(2);
+  });
+
+  it("can be tapped again after a failed save", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { onSetDay } = setup({ onSetDay: vi.fn().mockRejectedValueOnce(new Error("write failed")).mockResolvedValue(undefined) });
+    await tap("Light");
+    expect(error).toHaveBeenCalledWith("period day save failed", expect.any(Error));
+    await tap("Light");
+    expect(onSetDay).toHaveBeenCalledTimes(2);
+  });
+
+  it("can be tapped again after a failed clear", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const logged: RawPeriodLog = { id: "p1", date: DAY, intensity: "Light", collectionMethods: [], updatedAt: 0 };
+    const { onClearDay } = setup({ periodLogs: [logged], onClearDay: vi.fn().mockRejectedValueOnce(new Error("write failed")).mockResolvedValue(undefined) });
+    await tap("Light");
+    await tap("Light");
+    expect(onClearDay).toHaveBeenCalledTimes(2);
+  });
+
+  it("can change the collection method again after a failed save", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const logged: RawPeriodLog = { id: "p1", date: DAY, intensity: "Light", collectionMethods: [], updatedAt: 0 };
+    const { onSetDay } = setup({ periodLogs: [logged], onSetDay: vi.fn().mockRejectedValueOnce(new Error("write failed")).mockResolvedValue(undefined) });
+    await tap("Tampon");
+    await tap("Tampon");
+    expect(onSetDay).toHaveBeenNthCalledWith(2, DAY, "Light", ["Tampon"]);
+  });
+});
