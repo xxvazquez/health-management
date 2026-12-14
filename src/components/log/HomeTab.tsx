@@ -62,13 +62,13 @@ function Dot({ color }: { color: string }) {
 
 /** One person's count on a row: the number in their colour on a soft tint
  * of it, the same width on every row so the columns line up. */
-function CountTile({ value, color }: { value: number | undefined; color: string }) {
+function CountTile({ value, color, ink }: { value: number | undefined; color: string; ink: string }) {
   const empty = value === undefined;
   return (
     <span
       className="flex h-7 min-w-10 items-center justify-center rounded-md px-1.5 text-sm font-medium tabular-nums"
       style={{
-        color: empty ? "var(--text-muted)" : color,
+        color: empty ? "var(--text-muted)" : ink,
         background: empty ? "transparent" : `color-mix(in oklab, ${color} var(--tint-pct), transparent)`,
       }}
     >
@@ -183,7 +183,7 @@ export function HomeTab({
                     {counted ? (
                       <span className="flex shrink-0 items-center gap-1.5">
                         {values.map(({ person, value }) => (
-                          <CountTile key={person.id} value={value} color={person.color} />
+                          <CountTile key={person.id} value={value} color={person.color} ink={person.ink} />
                         ))}
                       </span>
                     ) : (

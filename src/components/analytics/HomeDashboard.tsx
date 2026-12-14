@@ -184,7 +184,7 @@ function SharedView({
           <div className="flex justify-between gap-3">
             {people.map(({ person, value }, i) => (
               <div key={person.id} className={i === 1 ? "text-right" : ""}>
-                <div className="text-2xl leading-tight font-semibold tabular-nums" style={{ color: person.color }}>
+                <div className="text-2xl leading-tight font-semibold tabular-nums" style={{ color: person.ink }}>
                   {sharePct(value, sum)}
                 </div>
                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
@@ -221,7 +221,7 @@ function SharedView({
                 <li key={h.month} className={`grid ${history.every((x) => x.month.startsWith(today.slice(0, 4))) ? "grid-cols-[2.5rem_minmax(0,1fr)_2.75rem]" : "grid-cols-[5.5rem_minmax(0,1fr)_2.75rem]"} items-center gap-3 text-sm`}>
                   <span style={{ color: "var(--text-primary)" }}>{shortMonth(h.month, today)}</span>
                   <SplitBar mine={h.mine} theirs={h.theirs} me={me} partner={partner} />
-                  <span className="text-right tabular-nums" style={{ color: me.color }}>
+                  <span className="text-right tabular-nums" style={{ color: me.ink }}>
                     {sharePct(h.mine, h.mine + h.theirs)}
                   </span>
                 </li>

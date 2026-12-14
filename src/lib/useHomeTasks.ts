@@ -29,11 +29,15 @@ const HOME_TABLES = ["home_tasks", "home_task_counts"] as const;
 export interface HomePerson {
   id: string;
   name: string;
+  /** Fill for bars, dots and tiles. */
   color: string;
+  /** Text in that colour, readable on the page. */
+  ink: string;
 }
 
-export const ME_COLOR = "var(--series-1)";
-export const PARTNER_COLOR = "var(--series-indigo)";
+export const ME_COLOR = "var(--home-me)";
+export const PARTNER_COLOR = "var(--home-partner)";
+const PARTNER_INK = "var(--home-partner-ink)";
 
 function demoId(): string {
   return `demo-home-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -86,11 +90,11 @@ export function useHomeTasks() {
 
   const myId = isDemo ? DEMO_ME : userId;
   const me: HomePerson | null = useMemo(
-    () => (myId ? { id: myId, name: prefs.homeNames?.me?.trim() || "You", color: ME_COLOR } : null),
+    () => (myId ? { id: myId, name: prefs.homeNames?.me?.trim() || "You", color: ME_COLOR, ink: ME_COLOR } : null),
     [myId, prefs.homeNames?.me],
   );
   const partner: HomePerson | null = useMemo(
-    () => (partnerId ? { id: partnerId, name: prefs.homeNames?.partner?.trim() || "Partner", color: PARTNER_COLOR } : null),
+    () => (partnerId ? { id: partnerId, name: prefs.homeNames?.partner?.trim() || "Partner", color: PARTNER_COLOR, ink: PARTNER_INK } : null),
     [partnerId, prefs.homeNames?.partner],
   );
 
