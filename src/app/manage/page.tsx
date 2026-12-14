@@ -48,6 +48,7 @@ import { HomeTasksCard } from "@/components/manage/HomeTasksCard";
 import { DoctorsCard } from "@/components/manage/DoctorsCard";
 import { FoodProductsCard } from "@/components/manage/FoodProductsCard";
 import { ItemSection, TYPE_SECTIONS, displayCategoryNames, toManageable } from "@/components/manage/ItemSection";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 export default function ManagePage() {
   const { status, events, isDemoData, refresh: refreshShared } = useData();
@@ -695,9 +696,9 @@ export default function ManagePage() {
         ) : (
           groups.map((group) => (
             <div key={group.title} className="flex flex-col gap-1.5">
-              <h2 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+              <SectionHeader as="h2" className="px-4">
                 {group.title}
-              </h2>
+              </SectionHeader>
               <div className={`${groupBox} [--row-inset:3.375rem]`}>
                 {group.labels.filter(isShown).map((label) => sectionByLabel.get(label))}
                 {group.title === "App" && (

@@ -11,6 +11,7 @@ import { AddRow, CollapsibleManageCard, SheetAddRow, GROUP_CLS, GroupNote } from
 import { useLabs } from "@/lib/useLabs";
 import { MarkerForm } from "@/components/doctors/labForms";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Lab markers and panels behind Health → Results. All definition —
  * marker name, unit, reference + optimal ranges, panel grouping, panel
@@ -67,9 +68,9 @@ export function LabResultsCard({ searchQuery }: { searchQuery: string }) {
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader className="px-4">
               Panels
-            </h3>
+            </SectionHeader>
             {(shownPanels.length > 0 || !isSearching) && (
               <ul className={GROUP_CLS}>
                 {shownPanels.map((p) => (
@@ -97,9 +98,9 @@ export function LabResultsCard({ searchQuery }: { searchQuery: string }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader className="px-4">
               Markers
-            </h3>
+            </SectionHeader>
             {addingMarker && <MarkerForm labs={labs} accent={accent} fields="all" onSaved={() => setAddingMarker(false)} onCancel={() => setAddingMarker(false)} />}
 
             {groups.length === 0 ? (
@@ -112,9 +113,9 @@ export function LabResultsCard({ searchQuery }: { searchQuery: string }) {
               <div className="flex flex-col gap-4">
                 {groups.map((g, gi) => (
                   <div key={g.id || "__none__"} className="flex flex-col gap-1.5">
-                    <p className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+                    <SectionHeader as="p" className="px-4">
                       {g.name}
-                    </p>
+                    </SectionHeader>
                     <ul className={GROUP_CLS}>
                       {g.markers.map((m) => {
                         const isEditing = editingMarkerId === m.id;

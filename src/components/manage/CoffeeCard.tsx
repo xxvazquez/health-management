@@ -12,6 +12,7 @@ import { createCoffeeOption, defaultCoffeeOptions, deleteCoffeeOption, ensureCof
 import { useCoffee } from "@/lib/useCoffee";
 import { OptionKindGroup } from "@/components/manage/StoolOptionsCard";
 import { EditorField, FIELD_VALUE, FIELD_VALUE_STYLE } from "@/components/manage/ItemSection";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 const COFFEE_OPTION_KINDS: { kind: CoffeeOptionKind; title: string; placeholder: string }[] = [
   { kind: "brewing_type", title: "Brewing types", placeholder: "New brewing type" },
@@ -245,9 +246,9 @@ export function CoffeeCard({ isDemoData, searchQuery }: { isDemoData: boolean; s
           })}
 
           <div className="flex flex-col gap-1.5">
-            <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader className="px-4">
               Your coffees
-            </h3>
+            </SectionHeader>
             {isSearching && items.length === 0 ? (
               <GroupNote>No coffee matches that search.</GroupNote>
             ) : (

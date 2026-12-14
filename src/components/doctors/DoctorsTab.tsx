@@ -13,6 +13,7 @@ import { InlineEmpty } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { ChevronIcon } from "@/components/ui/icons";
 import { settingsHref } from "@/components/manage/ManageSection";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 type DoctorsApi = ReturnType<typeof useDoctors>;
 
@@ -69,9 +70,9 @@ function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; docto
 
       {doctor.notes && (
         <section className="flex flex-col gap-1.5">
-          <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader className="px-4">
             Notes
-          </h3>
+          </SectionHeader>
           <p
             className="grouped-card px-3.5 py-3 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]"
             style={{ color: "var(--text-primary)" }}
@@ -82,9 +83,9 @@ function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; docto
       )}
 
       <section className="flex flex-col gap-1.5">
-        <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+        <SectionHeader className="px-4">
           Appointments
-        </h3>
+        </SectionHeader>
         <AppointmentList api={api} appointments={theirAppointments} accent={accent} showDoctor={false} emptyMessage={`No appointments with ${doctor.name} yet.`} />
       </section>
     </div>

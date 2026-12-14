@@ -7,6 +7,7 @@ import { useData } from "@/lib/DataContext";
 import { Sheet } from "@/components/ui/Sheet";
 import { getAllItems, type OutboxEntry, type OutboxOperation } from "@/lib/db/indexedDb";
 import { describeOutboxEntry, formatSavedAt } from "@/lib/supabase/describeOutboxEntry";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Translates the Postgres/PostgREST error codes classifySupabaseError
  * treats as permanent (see lib/supabase/outbox.ts) into plain language —
@@ -154,9 +155,9 @@ export function SyncDetailsSheet({ onClose }: { onClose: () => void }) {
     <Sheet title="Cloud backup" titleId="sync-details-title" onClose={onClose}>
       {deadLetterEntries.length > 0 && (
         <section className="flex flex-col gap-1">
-          <h3 className="px-1 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader className="px-1">
             Didn&apos;t back up — still saved on this device
-          </h3>
+          </SectionHeader>
           <ul className="inset-rows flex flex-col rounded-xl px-3.5" style={{ background: "var(--surface-1)" }}>
             {deadLetterEntries.map((entry) => {
               const { reason, action } = friendlyReason(entry.lastErrorCode, entry.op, entry.table);
@@ -202,9 +203,9 @@ export function SyncDetailsSheet({ onClose }: { onClose: () => void }) {
       {pendingEntries.length > 0 && (
         <section className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-3 px-1">
-            <h3 className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader>
               {offline ? "Offline — waiting to sync" : "Waiting to sync"}
-            </h3>
+            </SectionHeader>
             {!offline && (
               <button
                 type="button"

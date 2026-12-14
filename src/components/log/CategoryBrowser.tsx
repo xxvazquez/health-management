@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { TabRail } from "@/components/ui/TabRail";
 import { fitColumnWidth } from "@/lib/fitColumnWidth";
 import type { LogCandidate } from "@/lib/logCandidates";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** Browse-by-category, shared by Food and the other list tabs. On a phone
  * the categories are a scrolling rail above the list; from `lg` up they
@@ -77,9 +78,9 @@ export function CategoryBrowser({
         })}
       </nav>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <p className="hidden px-3.5 text-xs font-semibold tracking-wide uppercase lg:block" style={{ color: "var(--text-muted)" }}>
+        <SectionHeader as="p" className="hidden px-3.5 lg:block">
           {activeLabel}
-        </p>
+        </SectionHeader>
         {body}
       </div>
     </div>

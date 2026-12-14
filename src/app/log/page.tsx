@@ -134,6 +134,7 @@ import {
   type WorkoutUnit,
 } from "@/lib/types";
 import { PageTitle } from "@/components/ui/PageHeading";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
 /** The Food category strip's first tab — what's logged most at this meal. */
@@ -1533,9 +1534,7 @@ export default function LogPage() {
     return (
       <div className="flex flex-col gap-1">
         <div className="flex min-h-8 items-center justify-between gap-3 px-0.5">
-          <span className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
-            {logged.length > 0 ? `${meal} · ${logged.length}` : meal}
-          </span>
+          <SectionHeader as="span">{logged.length > 0 ? `${meal} · ${logged.length}` : meal}</SectionHeader>
           {!isDemoData && logged.length > 0 && (
             <span className="flex items-center gap-4">
               <button
@@ -1631,9 +1630,9 @@ export default function LogPage() {
                 </button>
                 {hasSeasonalPicks && (
                   <section className="flex flex-col gap-1.5">
-                    <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+                    <SectionHeader className="px-3.5">
                       In season · {monthShort}
-                    </h3>
+                    </SectionHeader>
                     {seasonalPicksPanel}
                   </section>
                 )}
@@ -1745,9 +1744,9 @@ export default function LogPage() {
           : renderCategoryCards(plainGroups, (c) => (tab === "outcome" ? renderSymptomRow(c, accent) : renderHabitRow(c, accent)))}
         {measureItems.length > 0 && (
           <section className="flex flex-col gap-1.5">
-            <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+            <SectionHeader className="px-3.5">
               Measures
-            </h3>
+            </SectionHeader>
             <ul className={box}>
               {measureItems.map((c) => renderMeasureRow(c, accent))}
             </ul>
@@ -2229,9 +2228,9 @@ export default function LogPage() {
 
               {tab === "food" && matchingProducts.length > 0 && (
                 <div className="flex flex-col gap-1.5">
-                  <p className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+                  <SectionHeader as="p" className="px-0.5">
                     Products
-                  </p>
+                  </SectionHeader>
                   <div ref={foodProductsRef} className="no-scrollbar fade-x -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                     {matchingProducts
                       .map((p) => {

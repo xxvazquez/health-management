@@ -11,6 +11,7 @@ import { combineDateAndTime } from "@/lib/logCandidates";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ChevronIcon } from "@/components/ui/icons";
 import { useToday } from "@/lib/useToday";
+import { SectionHeader } from "@/components/ui/ListSection";
 
 /** What the dialog's draft plus the page's own date/time resolve to — the
  * caller (log/page.tsx) fills in `itemId`/`date` since only it knows which
@@ -195,9 +196,9 @@ export function CoffeeTab({
 
       {showAddNew && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader className="px-4">
             New coffee
-          </h3>
+          </SectionHeader>
           <div className="inset-rows grouped-card">
             <div className="flex min-h-11 items-center gap-3 px-3.5">
               <span className="w-16 shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
@@ -245,9 +246,9 @@ export function CoffeeTab({
 
       {usual.length > 0 && items.length > 6 && !trimmedSearch && (
         <div className="flex flex-col gap-1.5">
-          <p className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <SectionHeader as="p" className="px-0.5">
             Your usual
-          </p>
+          </SectionHeader>
           <div className="no-scrollbar fade-x -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {usual.map((it) => (
               <button
