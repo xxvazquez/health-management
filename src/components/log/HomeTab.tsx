@@ -60,6 +60,23 @@ function Dot({ color }: { color: string }) {
   return <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />;
 }
 
+/** One person's count on a row: the number in their colour on a soft tint
+ * of it, the same width on every row so the columns line up. */
+function CountTile({ value, color }: { value: number | undefined; color: string }) {
+  const empty = value === undefined;
+  return (
+    <span
+      className="flex h-7 min-w-10 items-center justify-center rounded-md px-1.5 text-sm font-medium tabular-nums"
+      style={{
+        color: empty ? "var(--text-muted)" : color,
+        background: empty ? "transparent" : `color-mix(in oklab, ${color} var(--tint-pct), transparent)`,
+      }}
+    >
+      {empty ? "–" : formatCount(value)}
+    </span>
+  );
+}
+
 /** Log → Home: each task's count for the month, per person, grouped by
  * category. A row opens a sheet to change the numbers. */
 export function HomeTab({
@@ -137,6 +154,17 @@ export function HomeTab({
         </div>
       )}
 
+      {scope === "shared" && partner && (
+        <p className="flex items-center gap-3 px-3.5 text-xs" style={{ color: "var(--text-muted)" }}>
+          {[me, partner].map((p) => (
+            <span key={p.id} className="flex items-center gap-1.5">
+              <Dot color={p.color} />
+              {p.name}
+            </span>
+          ))}
+        </p>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         {groups.map(([category, list]) => (
           <section key={category} className="flex flex-col gap-1.5">
@@ -153,12 +181,9 @@ export function HomeTab({
                       {task.name}
                     </span>
                     {counted ? (
-                      <span className="flex shrink-0 items-center gap-3 text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>
+                      <span className="flex shrink-0 items-center gap-1.5">
                         {values.map(({ person, value }) => (
-                          <span key={person.id} className="flex min-w-[2.75rem] items-center justify-end gap-1.5">
-                            {values.length > 1 && <Dot color={person.color} />}
-                            {value === undefined ? "–" : formatCount(value)}
-                          </span>
+                          <CountTile key={person.id} value={value} color={person.color} />
                         ))}
                       </span>
                     ) : (
@@ -176,17 +201,6 @@ export function HomeTab({
           </section>
         ))}
       </div>
-
-      {scope === "shared" && partner && (
-        <p className="flex items-center gap-3 px-3.5 text-xs" style={{ color: "var(--text-muted)" }}>
-          {[me, partner].map((p) => (
-            <span key={p.id} className="flex items-center gap-1.5">
-              <Dot color={p.color} />
-              {p.name}
-            </span>
-          ))}
-        </p>
-      )}
 
       {open && (
         <CountSheet
