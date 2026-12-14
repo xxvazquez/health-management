@@ -5,12 +5,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DateRange } from "@/lib/aggregations/common";
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { useDialogA11y } from "./useDialogA11y";
-import { DatePicker } from "@/components/ui/DatePicker";
+import { DatePicker, MonthPicker } from "@/components/ui/DatePicker";
+import { addMonths } from "@/lib/aggregations/home";
 
 export interface DateRangePreset {
   label: string;
+  /** How far back the window reaches from the latest date: days, or months
+   * with `unit="month"` (1 = just the latest month). */
   days: number | "all";
 }
+
+/** Days hold `YYYY-MM-DD`; months hold `YYYY-MM` for data counted by month. */
+type Unit = "day" | "month";
 
 interface Props {
   span: DateRange;
@@ -29,6 +35,7 @@ interface Props {
    * "Latest"). While it's active the trigger shows its label and no preset
    * is ticked; picking a preset or custom range is the host's cue to clear it. */
   lead?: { label: string; active: boolean; onSelect: () => void };
+  unit?: Unit;
 }
 
 export const DEFAULT_PRESETS: DateRangePreset[] = [
@@ -40,9 +47,11 @@ export const DEFAULT_PRESETS: DateRangePreset[] = [
   { label: "All time", days: "all" },
 ];
 
-function presetRange(preset: DateRangePreset, span: DateRange): DateRange {
+const stepBack = (end: string, n: number, unit: Unit) => (unit === "month" ? addMonths(end, -n) : addDaysToDate(end, -n));
+
+function presetRange(preset: DateRangePreset, span: DateRange, unit: Unit): DateRange {
   if (preset.days === "all") return { start: span.start, end: span.end };
-  const start = addDaysToDate(span.end, -(preset.days - 1));
+  const start = stepBack(span.end, preset.days - 1, unit);
   return { start: start < span.start ? span.start : start, end: span.end };
 }
 
@@ -50,21 +59,32 @@ function fmtShort(d: string): string {
   return new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
 
+/** "Oct", "October 2025" for a lone month, a year only where it's needed. */
+function fmtMonths(value: DateRange): string {
+  const thisYear = String(new Date().getFullYear());
+  const fmt = (ym: string, month: "short" | "long", withYear: boolean) => new Date(`${ym}-01T00:00:00`).toLocaleDateString(undefined, withYear ? { month, year: "numeric" } : { month });
+  if (value.start === value.end) return fmt(value.start, "long", !value.start.startsWith(thisYear));
+  const sameYear = value.start.slice(0, 4) === value.end.slice(0, 4);
+  return `${fmt(value.start, "short", !sameYear)} – ${fmt(value.end, "short", !sameYear || !value.end.startsWith(thisYear))}`;
+}
+
 /** The presets that cover a different stretch than "All time": a window
- * reaching back past the first entry would only repeat it. */
-function fittingPresets(presets: DateRangePreset[], span: DateRange): DateRangePreset[] {
-  return presets.filter((p) => p.days === "all" || addDaysToDate(span.end, -(p.days - 1)) > span.start);
+ * reaching back past the first entry would only repeat it. A single month
+ * always stays, so a page counted by month can still say "This month". */
+function fittingPresets(presets: DateRangePreset[], span: DateRange, unit: Unit): DateRangePreset[] {
+  return presets.filter((p) => p.days === "all" || stepBack(span.end, p.days - 1, unit) > span.start || (unit === "month" && p.days === 1));
 }
 
 /** The label shown on the trigger button — a matching preset's name, or a
  * plain formatted span. Exported so a page can echo the active range in
  * prose ("Showing …") using the exact same wording as the control. */
-export function describeDateRange(presets: DateRangePreset[], span: DateRange, value: DateRange): string {
-  const active = fittingPresets(presets, span).find((p) => {
-    const r = presetRange(p, span);
+export function describeDateRange(presets: DateRangePreset[], span: DateRange, value: DateRange, unit: Unit = "day"): string {
+  const active = fittingPresets(presets, span, unit).find((p) => {
+    const r = presetRange(p, span, unit);
     return r.start === value.start && r.end === value.end;
   });
-  return active ? active.label : `${fmtShort(value.start)} – ${fmtShort(value.end)}`;
+  if (active) return active.label;
+  return unit === "month" ? fmtMonths(value) : `${fmtShort(value.start)} – ${fmtShort(value.end)}`;
 }
 
 /**
@@ -78,7 +98,7 @@ export function describeDateRange(presets: DateRangePreset[], span: DateRange, v
  * selection reads correctly even after `useDateRangeFilter` rehydrates a
  * range picked on another dashboard.
  */
-export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESETS, accent = "var(--ui-accent)", lead }: Props) {
+export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESETS, accent = "var(--ui-accent)", lead, unit = "day" }: Props) {
   const [open, setOpen] = useState(false);
   // Which edge of the trigger the popover hangs from: the left edge when the
   // trigger sits in the left half of the screen (so it opens into the page,
@@ -115,14 +135,14 @@ export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESE
     };
   }, [open]);
 
-  const shown = fittingPresets(presets, span);
+  const shown = fittingPresets(presets, span, unit);
   const activePreset = lead?.active
     ? undefined
     : shown.find((p) => {
-        const r = presetRange(p, span);
+        const r = presetRange(p, span, unit);
         return r.start === value.start && r.end === value.end;
       });
-  const triggerLabel = lead?.active ? lead.label : describeDateRange(presets, span, value);
+  const triggerLabel = lead?.active ? lead.label : describeDateRange(presets, span, value, unit);
 
   return (
     <div ref={rootRef} className="relative shrink-0">
@@ -173,7 +193,7 @@ export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESE
                   type="button"
                   onClick={() => {
                     if (isLead) lead.onSelect();
-                    else onChange(presetRange(preset, span));
+                    else onChange(presetRange(preset, span, unit));
                     setOpen(false);
                   }}
                   className="flex min-h-10 items-center justify-between rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-black/[0.04]"
@@ -197,6 +217,30 @@ export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESE
             <p className="mb-1.5 px-2 text-xs font-medium" style={{ color: "var(--text-muted)" }}>
               Custom range
             </p>
+            {unit === "month" ? (
+              <div className="flex flex-col">
+                <div className="flex min-h-11 items-center justify-between gap-3 px-2 text-sm" style={{ color: "var(--text-primary)" }}>
+                  From
+                  <MonthPicker
+                    value={value.start}
+                    onChange={(v) => v && onChange({ start: v < span.start ? span.start : v, end: v > value.end ? v : value.end })}
+                    max={span.end}
+                    title="From"
+                    ariaLabel="First month"
+                  />
+                </div>
+                <div className="flex min-h-11 items-center justify-between gap-3 px-2 text-sm" style={{ color: "var(--text-primary)" }}>
+                  To
+                  <MonthPicker
+                    value={value.end}
+                    onChange={(v) => v && onChange({ start: v < value.start ? v : value.start, end: v })}
+                    max={span.end}
+                    title="To"
+                    ariaLabel="Last month"
+                  />
+                </div>
+              </div>
+            ) : (
             <div className="flex flex-col">
               <div className="flex min-h-11 items-center justify-between gap-3 px-2 text-sm" style={{ color: "var(--text-primary)" }}>
                 From
@@ -207,6 +251,7 @@ export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESE
                 <DatePicker value={value.end} onChange={(v) => v && onChange({ ...value, end: v })} min={value.start} max={span.end} title="To" ariaLabel="End date" />
               </div>
             </div>
+            )}
           </div>
         </div>
       )}

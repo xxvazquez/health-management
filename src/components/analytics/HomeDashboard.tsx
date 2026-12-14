@@ -3,32 +3,51 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { TrendCaption } from "@/components/analytics/TrendList";
-import { MonthPicker } from "@/components/ui/DatePicker";
+import { GridScale, MonthBars, TaskMonthGrid, type GridRow, type MonthBar } from "@/components/analytics/HomeCharts";
+import { DateRangeFilter, type DateRangePreset } from "@/components/ui/DateRangeFilter";
 import { Segmented } from "@/components/ui/Segmented";
-import { CONTROL_CLS, CONTROL_STYLE } from "@/components/ui/Chip";
-import { ChevronIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { ChevronIcon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/Sheet";
 import { InlineEmpty, ErrorState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { HOME_ACCENT } from "@/components/log/logSections";
 import {
+  daysSoFar,
   formatCount,
+  historyRange,
   monthLabel,
+  monthsIn,
   personalHistory,
   personalStats,
   possibleInMonth,
+  possibleInMonths,
+  previousRange,
+  type MonthRange,
   type PersonalRow,
-  type RateTotal,
   sharePct,
   sharedHistory,
   sharedSplitByTask,
+  sharedTotals,
   splitByCategory,
-  totalSplit,
+  type SharedTotals,
+  type TaskSplit,
 } from "@/lib/aggregations/home";
+import type { HomeCount, HomeTask } from "@/lib/supabase/homeTasks";
 import { useHomeTasks, type HomePerson } from "@/lib/useHomeTasks";
 import { useToday } from "@/lib/useToday";
 
 type Scope = "shared" | "personal";
+
+/** The Home accent softened for large fills, so charts stay pastel. */
+const HOME_SOFT = `color-mix(in oklab, ${HOME_ACCENT} 55%, var(--surface-1))`;
+
+const PRESETS: DateRangePreset[] = [
+  { label: "This month", days: 1 },
+  { label: "3 months", days: 3 },
+  { label: "6 months", days: 6 },
+  { label: "1 year", days: 12 },
+  { label: "All time", days: "all" },
+];
 
 /** "Nov", or "Nov 2025" outside the current year. */
 function shortMonth(ym: string, today: string): string {
@@ -62,47 +81,75 @@ function SplitBar({ mine, theirs, me, partner, height = 8 }: { mine: number; the
   );
 }
 
-/** Trends → Home: who does what on the shared tasks, and how often your
- * personal ones got done, for one month. */
+/** "▲ 6 pts on Nov", or "Same as Nov". */
+function Change({ now, before, against, unit = "pts" }: { now: number; before: number; against: string; unit?: string }) {
+  const delta = Math.round(now - before);
+  return (
+    <span className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
+      {delta === 0 ? `Same as ${against}` : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)} ${unit} on ${against}`}
+    </span>
+  );
+}
+
+function Dot({ color }: { color: string }) {
+  return <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />;
+}
+
+function Legend({ items }: { items: { name: string; color: string }[] }) {
+  return (
+    <div className="mt-3 flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs" style={{ color: "var(--text-muted)" }}>
+      {items.map((p) => (
+        <span key={p.name} className="flex items-center gap-1.5">
+          <Dot color={p.color} />
+          {p.name}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The month a chart's headline shows: the one tapped, else the latest. */
+function useSelectedMonth(months: string[]) {
+  const [choice, setChoice] = useState<string | null>(null);
+  const selected = choice && months.includes(choice) ? choice : (months[months.length - 1] ?? null);
+  return [selected, setChoice] as const;
+}
+
+/** Trends → Home: who does what on the shared tasks and how consistent your
+ * personal ones are, over a month or a run of months, each compared with
+ * the same stretch before it and charted month by month. */
 export function HomeDashboard() {
   const home = useHomeTasks();
   const today = useToday();
   const thisMonth = today.slice(0, 7);
-  const [monthChoice, setMonth] = useState<string | null>(null);
-  const month = monthChoice ?? thisMonth;
+  const firstMonth = useMemo(() => home.counts.reduce((min, c) => (c.month < min ? c.month : min), thisMonth), [home.counts, thisMonth]);
+  const span = useMemo(() => ({ start: firstMonth, end: thisMonth }), [firstMonth, thisMonth]);
+  const [rangeChoice, setRange] = useState<MonthRange | null>(null);
+  const range = useMemo(() => rangeChoice ?? { start: thisMonth, end: thisMonth }, [rangeChoice, thisMonth]);
+  const prev = useMemo(() => previousRange(range), [range]);
+  const chart = useMemo(() => {
+    const c = historyRange(range);
+    return c.start < firstMonth ? { ...c, start: firstMonth } : c;
+  }, [range, firstMonth]);
   const [scopeChoice, setScope] = useState<Scope>("shared");
 
-  const me = home.me;
-  const partner = home.partner;
-  const splits = useMemo(() => (me ? sharedSplitByTask(home.tasks, home.counts, month, me.id) : []), [home.tasks, home.counts, month, me]);
-  const personal = useMemo(() => (me ? personalStats(home.tasks, home.counts, month, today, me.id) : null), [home.tasks, home.counts, month, today, me]);
-  const personalMonths = useMemo(() => (me ? personalHistory(home.tasks, home.counts, month, today, me.id).slice(-6) : []), [home.tasks, home.counts, month, today, me]);
-  const history = useMemo(() => (me ? sharedHistory(home.tasks, home.counts, month, me.id).slice(-6) : []), [home.tasks, home.counts, month, me]);
+  const single = range.start === range.end;
+  const periodText = single ? `in ${monthLabel(range.start, today)}` : "in this period";
+  const prevText = single ? shortMonth(prev.start, today) : `the ${monthsIn(range).length} months before`;
 
   const hasShared = home.tasks.some((t) => t.shared);
   const hasPersonal = home.tasks.some((t) => !t.shared);
   const scope: Scope = !hasShared ? "personal" : !hasPersonal ? "shared" : scopeChoice;
 
   if (home.error) return <ErrorState what="your home counts" />;
-  if (home.loading || !me) return <PageSkeleton />;
-
-  const label = monthLabel(month, today);
+  if (home.loading || !home.me) return <PageSkeleton />;
+  const me = home.me;
+  const partner = home.partner;
 
   return (
     <div className="flex flex-col gap-5">
       <TrendsActions>
-        <MonthPicker
-          value={month}
-          onChange={(v) => v && setMonth(v)}
-          max={thisMonth}
-          title="Month"
-          renderTrigger={(open) => (
-            <button type="button" onClick={open} className={CONTROL_CLS} style={{ ...CONTROL_STYLE, color: "var(--ui-accent)" }} aria-label="Pick a month">
-              {label}
-              <UpDownChevronIcon size={11} />
-            </button>
-          )}
-        />
+        <DateRangeFilter span={span} value={range} onChange={setRange} presets={PRESETS} unit="month" accent={HOME_ACCENT} />
       </TrendsActions>
 
       {hasShared && hasPersonal && (
@@ -121,21 +168,104 @@ export function HomeDashboard() {
       )}
 
       {scope === "shared" ? (
-        splits.length === 0 || !partner ? (
-          <InlineEmpty
-            title={partner ? `Nothing counted in ${label}` : "No partner linked"}
-            description={partner ? "Add counts on Log → Home." : "Link a partner in Settings to compare shared tasks."}
-          />
+        !partner ? (
+          <InlineEmpty title="No partner linked" description="Link a partner in Settings to compare shared tasks." />
         ) : (
-          <SharedView splits={splits} history={history} me={me} partner={partner} both={home.both} month={month} today={today} />
+          <SharedView
+            tasks={home.tasks}
+            counts={home.counts}
+            range={range}
+            prev={prev}
+            prevText={prevText}
+            periodText={periodText}
+            chart={chart}
+            me={me}
+            partner={partner}
+            both={home.both}
+            today={today}
+          />
         )
-      ) : !personal || personal.rows.length === 0 ? (
-        <InlineEmpty title={`Nothing counted in ${label}`} description="Add counts on Log → Home." />
       ) : (
-        <PersonalView stats={personal} history={personalMonths} month={month} today={today} />
+        <PersonalView
+          tasks={home.tasks}
+          counts={home.counts}
+          range={range}
+          prev={prev}
+          prevText={prevText}
+          periodText={periodText}
+          chart={chart}
+          me={me}
+          today={today}
+        />
       )}
     </div>
   );
+}
+
+interface ViewProps {
+  tasks: HomeTask[];
+  counts: HomeCount[];
+  range: MonthRange;
+  prev: MonthRange;
+  prevText: string;
+  periodText: string;
+  /** The months the charts walk through. */
+  chart: MonthRange;
+  me: HomePerson;
+  today: string;
+}
+
+/** "December" plus "so far" while it's still running. */
+function monthHeading(month: string, today: string): string {
+  return `${monthLabel(month, today)}${month === today.slice(0, 7) ? " so far" : ""}`;
+}
+
+/** A task's cells across the chart months: how much of what was possible got
+ * done, or for a task rarer than monthly its count against its busiest month. */
+function taskRows(
+  tasks: HomeTask[],
+  months: string[],
+  today: string,
+  doneIn: (task: HomeTask, month: string) => number | undefined,
+  withCategory: Set<string>,
+): GridRow[] {
+  const rows: GridRow[] = [];
+  for (const task of tasks) {
+    const done = new Map<string, number>();
+    for (const m of months) {
+      const d = doneIn(task, m);
+      if (d !== undefined) done.set(m, d);
+    }
+    if (done.size === 0) continue;
+    const busiest = Math.max(1, ...done.values());
+    const cells = new Map<string, { level: number; text: string }>();
+    for (const [m, d] of done) {
+      const possible = possibleInMonth(task, m, today);
+      cells.set(m, {
+        level: possible ? Math.min(1, d / possible) : d / busiest,
+        text: `${task.name}, ${monthLabel(m, today)}: ${formatCount(d)}${possible ? ` of ${possible}` : ""}`,
+      });
+    }
+    rows.push({
+      key: task.id,
+      label: (
+        <>
+          {task.name}
+          {withCategory.has(task.name) && task.category && <span style={{ color: "var(--text-muted)" }}> · {task.category}</span>}
+        </>
+      ),
+      cells,
+    });
+  }
+  return rows;
+}
+
+/** Task names that appear more than once, which need their category to tell apart. */
+function repeatedNames(tasks: HomeTask[]): Set<string> {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const t of tasks) (seen.has(t.name) ? repeated : seen).add(t.name);
+  return repeated;
 }
 
 const pct = (rate: number) => `${Math.round(rate * 100)}%`;
@@ -177,24 +307,21 @@ function Ring({ parts, size = 64 }: { parts: { value: number; color: string }[];
   );
 }
 
-function PersonalView({
-  stats,
-  history,
-  month,
-  today,
-}: {
-  stats: ReturnType<typeof personalStats>;
-  history: ({ month: string } & RateTotal)[];
-  month: string;
-  today: string;
-}) {
+function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart, me, today }: ViewProps) {
+  const stats = useMemo(() => personalStats(tasks, counts, range, today, me.id), [tasks, counts, range, today, me.id]);
+  const before = useMemo(() => personalStats(tasks, counts, prev, today, me.id).overall, [tasks, counts, prev, today, me.id]);
+  const history = useMemo(() => personalHistory(tasks, counts, chart, today, me.id), [tasks, counts, chart, today, me.id]);
+  const months = monthsIn(chart);
   const [openRoutine, setOpenRoutine] = useState<string | null>(null);
+  const [selected, setSelected] = useSelectedMonth(history.map((h) => h.month));
+
+  if (stats.rows.length === 0) return <InlineEmpty title={`Nothing counted ${periodText}`} description="Add counts on Log → Home." />;
+
   const routineIndex = stats.byRoutine.findIndex((g) => g.category === openRoutine);
   const routine = routineIndex >= 0 ? stats.byRoutine[routineIndex] : null;
   const colorOf = (category: string) => routineColor(Math.max(0, stats.byRoutine.findIndex((g) => g.category === (category || "Other"))));
-  const repeated = new Set<string>();
-  const seen = new Set<string>();
-  for (const { task } of stats.rows) (seen.has(task.name) ? repeated : seen).add(task.name);
+  const personalTasks = tasks.filter((t) => !t.shared);
+  const repeated = repeatedNames(personalTasks);
   const nameOf = (r: PersonalRow, withRoutine: boolean) => (
     <>
       {r.task.name}
@@ -205,10 +332,22 @@ function PersonalView({
   const rated = stats.rows.filter((r): r is PersonalRow & { rate: number; possible: number } => r.rate !== null && r.possible !== null);
   const strong = [...rated].filter((r) => r.rate >= 0.75).sort((a, b) => b.rate - a.rate || b.count - a.count).slice(0, 3);
   const weak = [...rated].filter((r) => r.rate < 0.5).sort((a, b) => a.rate - b.rate || a.task.sortOrder - b.task.sortOrder).slice(0, 3);
-  const previous = history.length > 1 && history[history.length - 1].month === month ? history[history.length - 2] : null;
-  const days = stats.rows.find((r) => r.task.repeat === "daily")?.possible ?? null;
+  const days = range.start === range.end ? daysSoFar(range.start, today) : null;
   const overall = stats.overall;
-  const delta = overall && previous ? Math.round((overall.rate - previous.rate) * 100) : null;
+
+  const columns = new Map<string, MonthBar[]>(
+    history.map((h) => [
+      h.month,
+      [{ segments: h.stats.byRoutine.map((g) => ({ value: g.total ? g.total.done / h.possible : 0, color: colorOf(g.category).fill })) }],
+    ]),
+  );
+  const shown = history.find((h) => h.month === selected);
+
+  const rowsByMonth = new Map(history.map((h) => [h.month, new Map(h.stats.rows.map((r) => [r.task.id, r.count]))]));
+  const grid = taskRows(personalTasks, months, today, (task, m) => rowsByMonth.get(m)?.get(task.id), repeated).map((row) => {
+    const task = personalTasks.find((t) => t.id === row.key);
+    return { ...row, color: colorOf(task?.category ?? "").fill };
+  });
 
   const TaskRow = ({ r, withRoutine = true }: { r: PersonalRow; withRoutine?: boolean }) => (
     <li className="flex flex-col gap-1">
@@ -236,15 +375,50 @@ function PersonalView({
                 <span className="text-xs" style={{ color: "var(--text-muted)" }}>
                   {formatCount(overall.done)} of {overall.possible} possible{days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
                 </span>
-                {delta !== null && previous && (
-                  <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-                    {delta === 0 ? "Same as" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)} points on`} {shortMonth(previous.month, today)}
-                  </span>
-                )}
+                {before && <Change now={overall.rate * 100} before={before.rate * 100} against={prevText} />}
               </div>
             </div>
           </Panel>
         )}
+        {history.length > 1 && (
+          <Panel className="max-lg:order-3" caption="Month by month">
+            {shown && (
+              <div className="mb-3 flex flex-col">
+                <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                  {monthHeading(shown.month, today)}
+                </span>
+                <span className="text-sm tabular-nums" style={{ color: "var(--text-primary)" }}>
+                  <span className="font-semibold">{pct(shown.rate)}</span>
+                  <span style={{ color: "var(--text-secondary)" }}>
+                    {" "}
+                    · {formatCount(shown.done)} of {shown.possible}
+                  </span>
+                </span>
+              </div>
+            )}
+            <MonthBars
+              months={months}
+              columns={columns}
+              max={1}
+              format={(v) => `${Math.round(v * 100)}%`}
+              selected={selected}
+              onSelect={setSelected}
+              label={(m) => {
+                const h = history.find((x) => x.month === m);
+                return h ? `${monthLabel(m, today)}: ${pct(h.rate)}` : `${monthLabel(m, today)}: not counted`;
+              }}
+            />
+            {stats.byRoutine.length > 1 && <Legend items={stats.byRoutine.map((g, i) => ({ name: g.category, color: routineColor(i).fill }))} />}
+          </Panel>
+        )}
+        {grid.length > 0 && months.length > 1 && (
+          <Panel className="max-lg:order-5" caption="Each task by month">
+            <TaskMonthGrid months={months} rows={grid} color="var(--home-routine-1)" selected={selected} />
+            <GridScale color="var(--text-muted)" />
+          </Panel>
+        )}
+      </div>
+      <div className="flex flex-col gap-5 max-lg:contents">
         <section className="flex flex-col gap-1.5 max-lg:order-2">
           <TrendCaption>By routine</TrendCaption>
           <div className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
@@ -266,25 +440,8 @@ function PersonalView({
             ))}
           </div>
         </section>
-        {history.length > 1 && (
-          <Panel className="max-lg:order-5" caption="By month">
-            <ul className="flex flex-col gap-3">
-              {history.map((h) => (
-                <li key={h.month} className={`grid ${history.every((x) => x.month.startsWith(today.slice(0, 4))) ? "grid-cols-[2.5rem_minmax(0,1fr)_2.75rem]" : "grid-cols-[5.5rem_minmax(0,1fr)_2.75rem]"} items-center gap-3 text-sm`}>
-                  <span style={{ color: "var(--text-primary)" }}>{shortMonth(h.month, today)}</span>
-                  <RateBar rate={h.rate} color="var(--home-routine-1)" />
-                  <span className="text-right tabular-nums" style={{ color: "var(--home-routine-1-ink)" }}>
-                    {pct(h.rate)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
-      </div>
-      <div className="flex flex-col gap-5 max-lg:contents">
         {(strong.length > 0 || weak.length > 0) && (
-          <div className="flex flex-col gap-5 max-lg:order-3">
+          <div className="flex flex-col gap-5 max-lg:order-4">
             {strong.length > 0 && (
               <Panel caption="Going well">
                 <ul className="flex flex-col gap-3">
@@ -324,58 +481,175 @@ function PersonalView({
   );
 }
 
+type ChartMode = "count" | "share" | "done";
+
 function SharedView({
-  splits,
-  history,
+  tasks,
+  counts,
+  range,
+  prev,
+  prevText,
+  periodText,
+  chart,
   me,
   partner,
   both,
-  month,
   today,
-}: {
-  splits: ReturnType<typeof sharedSplitByTask>;
-  history: ReturnType<typeof sharedHistory>;
-  me: HomePerson;
-  partner: HomePerson;
-  both: HomePerson | null;
-  month: string;
-  today: string;
-}) {
-  const total = totalSplit(splits);
+}: ViewProps & { partner: HomePerson; both: HomePerson | null }) {
+  const splits = useMemo(() => sharedSplitByTask(tasks, counts, range, me.id), [tasks, counts, range, me.id]);
+  const beforeSplits = useMemo(() => sharedSplitByTask(tasks, counts, prev, me.id), [tasks, counts, prev, me.id]);
+  const history = useMemo(() => sharedHistory(tasks, counts, chart, me.id, today), [tasks, counts, chart, me.id, today]);
+  const months = monthsIn(chart);
+  const [mode, setMode] = useState<ChartMode>("count");
+  const [selected, setSelected] = useSelectedMonth(history.map((h) => h.month));
+
+  if (splits.length === 0) return <InlineEmpty title={`Nothing counted ${periodText}`} description="Add counts on Log → Home." />;
+
+  const total = sharedTotals(splits, today);
+  const before: SharedTotals | null = beforeSplits.length > 0 ? sharedTotals(beforeSplits, today) : null;
   const sum = total.mine + total.theirs;
   const categories = splitByCategory(splits);
   const maxSide = Math.max(1, ...splits.flatMap((s) => [s.mine, s.theirs]));
   const withPossible = splits
-    .map((s) => ({ ...s, possible: possibleInMonth(s.task, month, today) }))
-    .filter((s): s is typeof s & { possible: number } => s.possible !== null && s.possible > 0);
-  const anyTogether = withPossible.some((s) => s.both > 0);
+    .map((s) => ({ ...s, possible: possibleInMonths(s.task, s.months, today) }))
+    .filter((s): s is TaskSplit & { possible: number } => s.possible !== null && s.possible > 0);
+  const anyTogether = splits.some((s) => s.both > 0);
+  const bothColor = both?.color ?? me.color;
   const people = [
-    { person: me, value: total.mine },
-    { person: partner, value: total.theirs },
+    { person: me, value: total.mine, before: before ? before.mine : null },
+    { person: partner, value: total.theirs, before: before ? before.theirs : null },
   ];
+  const beforeSum = before ? before.mine + before.theirs : 0;
+
+  const columns = new Map<string, MonthBar[]>(
+    history.map((h) => {
+      if (mode === "count")
+        return [
+          h.month,
+          [
+            { segments: [{ value: h.mine - h.both, color: me.color }, { value: h.both, color: bothColor }] },
+            { segments: [{ value: h.theirs - h.both, color: partner.color }, { value: h.both, color: bothColor }] },
+          ],
+        ];
+      if (mode === "share") {
+        const s = h.mine + h.theirs || 1;
+        return [h.month, [{ segments: [{ value: h.mine / s, color: me.color }, { value: h.theirs / s, color: partner.color }] }]];
+      }
+      return [h.month, h.rate ? [{ segments: [{ value: h.rate.rate, color: HOME_SOFT }] }] : []];
+    }),
+  );
+  const shown = history.find((h) => h.month === selected);
+  const countMax = Math.max(1, ...history.flatMap((h) => [h.mine, h.theirs]));
+
+  const splitsByMonth = new Map(history.map((h) => [h.month, new Map(sharedSplitByTask(tasks, counts, { start: h.month, end: h.month }, me.id).map((s) => [s.task.id, s.mine + s.theirs - s.both]))]));
+  const sharedTasks = tasks.filter((t) => t.shared);
+  const grid = taskRows(sharedTasks, months, today, (task, m) => splitsByMonth.get(m)?.get(task.id), repeatedNames(sharedTasks));
 
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
       <div className="flex flex-col gap-5 max-lg:contents">
         <Panel className="max-lg:order-1" caption="Who did what">
           <div className="flex justify-between gap-3">
-            {people.map(({ person, value }, i) => (
-              <div key={person.id} className={i === 1 ? "text-right" : ""}>
+            {people.map(({ person, value, before: was }, i) => (
+              <div key={person.id} className={`flex flex-col ${i === 1 ? "items-end text-right" : ""}`}>
                 <div className="text-2xl leading-tight font-semibold tabular-nums" style={{ color: person.ink }}>
                   {sharePct(value, sum)}
                 </div>
                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
                   {person.name} · {formatCount(value)}
                 </div>
+                {was !== null && beforeSum > 0 && <Change now={(value / sum) * 100} before={(was / beforeSum) * 100} against={prevText} />}
               </div>
             ))}
           </div>
           <div className="mt-3">
             <SplitBar mine={total.mine} theirs={total.theirs} me={me} partner={partner} height={10} />
           </div>
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t pt-2.5" style={{ borderColor: "var(--gridline)" }}>
+            <span className="text-sm tabular-nums" style={{ color: "var(--text-primary)" }}>
+              Done {formatCount(total.done)}
+              {total.rate && <span style={{ color: "var(--text-secondary)" }}> · {pct(total.rate.rate)} of possible</span>}
+              {anyTogether && <span style={{ color: "var(--text-secondary)" }}> · {formatCount(total.both)} together</span>}
+            </span>
+            {before?.rate && total.rate ? (
+              <Change now={total.rate.rate * 100} before={before.rate.rate * 100} against={prevText} />
+            ) : before ? (
+              <Change now={total.done} before={before.done} against={prevText} unit="times" />
+            ) : null}
+          </div>
         </Panel>
+        {history.length > 1 && (
+          <Panel className="max-lg:order-3" caption="Month by month">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              {shown && (
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                    {monthHeading(shown.month, today)}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-2.5 text-sm tabular-nums" style={{ color: "var(--text-primary)" }}>
+                    {mode === "done" ? (
+                      shown.rate ? (
+                        <span>
+                          <span className="font-semibold">{pct(shown.rate.rate)}</span>
+                          <span style={{ color: "var(--text-secondary)" }}>
+                            {" "}
+                            · {formatCount(shown.rate.done)} of {shown.rate.possible}
+                          </span>
+                        </span>
+                      ) : (
+                        <span style={{ color: "var(--text-secondary)" }}>Done {formatCount(shown.done)}</span>
+                      )
+                    ) : (
+                      [
+                        { p: me, v: shown.mine },
+                        { p: partner, v: shown.theirs },
+                      ].map(({ p, v }) => (
+                        <span key={p.id} className="flex items-center gap-1.5">
+                          <Dot color={p.color} />
+                          <span className="font-semibold">{mode === "share" ? sharePct(v, shown.mine + shown.theirs) : formatCount(v)}</span>
+                        </span>
+                      ))
+                    )}
+                  </span>
+                </div>
+              )}
+              <Segmented
+                value={mode}
+                onChange={setMode}
+                options={[
+                  ["count", "Count"],
+                  ["share", "Share"],
+                  ["done", "Done"],
+                ]}
+                accent={HOME_ACCENT}
+              />
+            </div>
+            <MonthBars
+              months={months}
+              columns={columns}
+              max={mode === "count" ? countMax : 1}
+              format={(v) => (mode === "count" ? formatCount(v) : `${Math.round(v * 100)}%`)}
+              selected={selected}
+              onSelect={setSelected}
+              label={(m) => {
+                const h = history.find((x) => x.month === m);
+                if (!h) return `${monthLabel(m, today)}: not counted`;
+                return `${monthLabel(m, today)}: ${me.name} ${formatCount(h.mine)}, ${partner.name} ${formatCount(h.theirs)}${h.rate ? `, ${pct(h.rate.rate)} of possible` : ""}`;
+              }}
+            />
+            {mode !== "done" && (
+              <Legend
+                items={[
+                  { name: me.name, color: me.color },
+                  ...(mode === "count" && anyTogether && both ? [{ name: both.name, color: both.color }] : []),
+                  { name: partner.name, color: partner.color },
+                ]}
+              />
+            )}
+          </Panel>
+        )}
         {categories.length > 1 && (
-          <Panel className="max-lg:order-3" caption="By category">
+          <Panel className="max-lg:order-5" caption="By category">
             <ul className="flex flex-col gap-3">
               {categories.map((c) => (
                 <li key={c.category} className="flex flex-col gap-1">
@@ -386,21 +660,6 @@ function SharedView({
                     </span>
                   </span>
                   <SplitBar mine={c.mine} theirs={c.theirs} me={me} partner={partner} />
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
-        {history.length > 1 && (
-          <Panel className="max-lg:order-5" caption={me.name === "You" ? "Your share by month" : `${me.name}’s share by month`}>
-            <ul className="flex flex-col gap-3">
-              {history.map((h) => (
-                <li key={h.month} className={`grid ${history.every((x) => x.month.startsWith(today.slice(0, 4))) ? "grid-cols-[2.5rem_minmax(0,1fr)_2.75rem]" : "grid-cols-[5.5rem_minmax(0,1fr)_2.75rem]"} items-center gap-3 text-sm`}>
-                  <span style={{ color: "var(--text-primary)" }}>{shortMonth(h.month, today)}</span>
-                  <SplitBar mine={h.mine} theirs={h.theirs} me={me} partner={partner} />
-                  <span className="text-right tabular-nums" style={{ color: me.ink }}>
-                    {sharePct(h.mine, h.mine + h.theirs)}
-                  </span>
                 </li>
               ))}
             </ul>
@@ -446,7 +705,7 @@ function SharedView({
               {withPossible.map(({ task, mine, theirs, both: together, possible }) => {
                 const parts = [
                   { value: mine - together, color: me.color },
-                  { value: together, color: both?.color ?? me.color },
+                  { value: together, color: bothColor },
                   { value: theirs - together, color: partner.color },
                 ];
                 let left = 100;
@@ -469,14 +728,13 @@ function SharedView({
                 );
               })}
             </ul>
-            <div className="mt-3 flex justify-end gap-3 text-xs" style={{ color: "var(--text-muted)" }}>
-              {[me, ...(anyTogether && both ? [both] : []), partner].map((p) => (
-                <span key={p.id} className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full" style={{ background: p.color }} aria-hidden="true" />
-                  {p.name}
-                </span>
-              ))}
-            </div>
+            <Legend items={[me, ...(withPossible.some((s) => s.both > 0) && both ? [both] : []), partner].map((p) => ({ name: p.name, color: p.color }))} />
+          </Panel>
+        )}
+        {grid.length > 0 && months.length > 1 && (
+          <Panel className="max-lg:order-6" caption="Each task by month">
+            <TaskMonthGrid months={months} rows={grid} color={HOME_SOFT} selected={selected} />
+            <GridScale color={HOME_SOFT} />
           </Panel>
         )}
       </div>

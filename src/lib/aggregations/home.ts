@@ -49,6 +49,45 @@ export function possibleInMonth(task: Pick<HomeTask, "repeat" | "perPeriod">, mo
   }
 }
 
+/** An inclusive span of months, `YYYY-MM`. */
+export interface MonthRange {
+  start: string;
+  end: string;
+}
+
+/** Every month in the range, oldest first. */
+export function monthsIn(range: MonthRange): string[] {
+  const out: string[] = [];
+  for (let m = range.start; m <= range.end; m = addMonths(m, 1)) out.push(m);
+  return out;
+}
+
+/** The same number of months straight before the range. */
+export function previousRange(range: MonthRange): MonthRange {
+  const n = monthsIn(range).length;
+  return { start: addMonths(range.start, -n), end: addMonths(range.start, -1) };
+}
+
+/** The months a chart walks through: the range itself, or for a single
+ * month the six up to it, so there's something to compare against. */
+export function historyRange(range: MonthRange): MonthRange {
+  return range.start === range.end ? { start: addMonths(range.end, -5), end: range.end } : range;
+}
+
+const inRange = (month: string, range: MonthRange) => month >= range.start && month <= range.end;
+
+/** What a task could have been done across the given months, or null for
+ * tasks done less than monthly. */
+export function possibleInMonths(task: Pick<HomeTask, "repeat" | "perPeriod">, months: string[], today: string): number | null {
+  let total: number | null = null;
+  for (const m of months) {
+    const p = possibleInMonth(task, m, today);
+    if (p === null) return null;
+    total = (total ?? 0) + p;
+  }
+  return total;
+}
+
 export interface PersonSplit {
   mine: number;
   theirs: number;
@@ -59,21 +98,24 @@ export interface TaskSplit extends PersonSplit {
   /** Times you did it together; already counted in both `mine` and
    * `theirs`, so the times it was done at all is mine + theirs − both. */
   both: number;
+  /** The months it was counted in, which are the only ones its possible
+   * covers: a month nobody counted is not a miss. */
+  months: string[];
 }
 
-function countsFor(counts: HomeCount[], month: string) {
+function countsFor(counts: HomeCount[], range: MonthRange) {
   const byTask = new Map<string, HomeCount[]>();
   for (const c of counts) {
-    if (c.month !== month) continue;
+    if (!inRange(c.month, range)) continue;
     byTask.set(c.taskId, [...(byTask.get(c.taskId) ?? []), c]);
   }
   return byTask;
 }
 
-/** Each shared task counted in `month`, with what each of you did. A task
+/** Each shared task counted in the range, with what each of you did. A task
  * nobody counted is left out — that's "not counted", not zero. */
-export function sharedSplitByTask(tasks: HomeTask[], counts: HomeCount[], month: string, meId: string): TaskSplit[] {
-  const byTask = countsFor(counts, month);
+export function sharedSplitByTask(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, meId: string): TaskSplit[] {
+  const byTask = countsFor(counts, range);
   const out: TaskSplit[] = [];
   for (const task of tasks) {
     if (!task.shared) continue;
@@ -87,7 +129,8 @@ export function sharedSplitByTask(tasks: HomeTask[], counts: HomeCount[], month:
       else if (r.personId === meId) mine += r.count;
       else theirs += r.count;
     }
-    out.push({ task, mine: mine + both, theirs: theirs + both, both });
+    const months = [...new Set(rows.map((r) => r.month))].sort();
+    out.push({ task, mine: mine + both, theirs: theirs + both, both, months });
   }
   return out;
 }
@@ -96,7 +139,7 @@ export function totalSplit(splits: PersonSplit[]): PersonSplit {
   return splits.reduce((acc, s) => ({ mine: acc.mine + s.mine, theirs: acc.theirs + s.theirs }), { mine: 0, theirs: 0 });
 }
 
-/** The month's shared counts summed per category, in first-seen order. */
+/** The shared counts summed per category, in first-seen order. */
 export function splitByCategory(splits: TaskSplit[]): { category: string; mine: number; theirs: number }[] {
   const map = new Map<string, PersonSplit>();
   for (const s of splits) {
@@ -107,33 +150,51 @@ export function splitByCategory(splits: TaskSplit[]): { category: string; mine: 
   return [...map].map(([category, v]) => ({ category, ...v }));
 }
 
-/** Every month with any shared count, oldest first, up to `month`. */
-export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], month: string, meId: string): ({ month: string } & PersonSplit)[] {
-  const shared = new Set(tasks.filter((t) => t.shared).map((t) => t.id));
-  const map = new Map<string, PersonSplit>();
-  for (const c of counts) {
-    if (!shared.has(c.taskId) || c.month > month) continue;
-    const acc = map.get(c.month) ?? { mine: 0, theirs: 0 };
-    if (c.personId === BOTH) {
-      acc.mine += c.count;
-      acc.theirs += c.count;
-    } else if (c.personId === meId) acc.mine += c.count;
-    else acc.theirs += c.count;
-    map.set(c.month, acc);
-  }
-  return [...map].sort(([a], [b]) => a.localeCompare(b)).map(([m, v]) => ({ month: m, ...v }));
+export interface SharedTotals extends PersonSplit {
+  both: number;
+  /** Times the tasks got done at all: a together entry counts once. */
+  done: number;
+  /** Done against what was possible, over the tasks that have a possible. */
+  rate: RateTotal | null;
 }
 
-/** Your personal tasks counted in `month`, most done first, with how many
- * times each could have been done so far. */
-export function personalCounts(tasks: HomeTask[], counts: HomeCount[], month: string, today: string, meId: string) {
-  const byTask = countsFor(counts, month);
+/** The splits added up, with the done-of-possible rate across them. */
+export function sharedTotals(splits: TaskSplit[], today: string): SharedTotals {
+  let mine = 0;
+  let theirs = 0;
+  let both = 0;
+  let rateDone = 0;
+  let possible = 0;
+  for (const s of splits) {
+    mine += s.mine;
+    theirs += s.theirs;
+    both += s.both;
+    const p = possibleInMonths(s.task, s.months, today);
+    if (!p) continue;
+    rateDone += Math.min(p, s.mine + s.theirs - s.both);
+    possible += p;
+  }
+  return { mine, theirs, both, done: mine + theirs - both, rate: possible > 0 ? { done: rateDone, possible, rate: rateDone / possible } : null };
+}
+
+/** Every month in the range with any shared count, oldest first. */
+export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, meId: string, today: string): ({ month: string } & SharedTotals)[] {
+  const shared = new Set(tasks.filter((t) => t.shared).map((t) => t.id));
+  const months = [...new Set(counts.filter((c) => shared.has(c.taskId) && inRange(c.month, range)).map((c) => c.month))].sort();
+  return months.map((m) => ({ month: m, ...sharedTotals(sharedSplitByTask(tasks, counts, { start: m, end: m }, meId), today) }));
+}
+
+/** Your personal tasks counted in the range, most done first, with how many
+ * times each could have been done in the months you counted it. */
+export function personalCounts(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, today: string, meId: string) {
+  const byTask = countsFor(counts, range);
   const out: { task: HomeTask; count: number; possible: number | null }[] = [];
   for (const task of tasks) {
     if (task.shared) continue;
-    const row = byTask.get(task.id)?.find((c) => c.personId === meId);
-    if (!row) continue;
-    out.push({ task, count: row.count, possible: possibleInMonth(task, month, today) });
+    const rows = byTask.get(task.id)?.filter((c) => c.personId === meId);
+    if (!rows?.length) continue;
+    const count = rows.reduce((sum, r) => sum + r.count, 0);
+    out.push({ task, count, possible: possibleInMonths(task, [...new Set(rows.map((r) => r.month))], today) });
   }
   return out.sort((a, b) => b.count - a.count || a.task.sortOrder - b.task.sortOrder);
 }
@@ -164,11 +225,11 @@ function rateTotal(rows: PersonalRow[]): RateTotal | null {
   return possible > 0 ? { done, possible, rate: done / possible } : null;
 }
 
-/** Your personal tasks for `month` as rates against what was possible so
- * far, the overall rate, and the rate per routine (category) in task order.
- * Only tasks counted that month take part: not counted is not a miss. */
-export function personalStats(tasks: HomeTask[], counts: HomeCount[], month: string, today: string, meId: string) {
-  const rows: PersonalRow[] = personalCounts(tasks, counts, month, today, meId).map((r) => ({
+/** Your personal tasks for the range as rates against what was possible,
+ * the overall rate, and the rate per routine (category) in task order.
+ * Only months a task was counted take part: not counted is not a miss. */
+export function personalStats(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, today: string, meId: string) {
+  const rows: PersonalRow[] = personalCounts(tasks, counts, range, today, meId).map((r) => ({
     ...r,
     rate: r.possible ? Math.min(1, r.count / r.possible) : null,
   }));
@@ -185,14 +246,14 @@ export function personalStats(tasks: HomeTask[], counts: HomeCount[], month: str
   return { rows, overall: rateTotal(rows), byRoutine };
 }
 
-/** The overall personal rate for each month up to `month` that has any
- * personal count, oldest first. */
-export function personalHistory(tasks: HomeTask[], counts: HomeCount[], month: string, today: string, meId: string): ({ month: string } & RateTotal)[] {
+/** Each month in the range with any personal count, oldest first: the
+ * overall rate, the rate per routine, and each task's row. */
+export function personalHistory(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, today: string, meId: string) {
   const personal = new Set(tasks.filter((t) => !t.shared).map((t) => t.id));
-  const months = [...new Set(counts.filter((c) => personal.has(c.taskId) && c.personId === meId && c.month <= month).map((c) => c.month))].sort();
+  const months = [...new Set(counts.filter((c) => personal.has(c.taskId) && c.personId === meId && inRange(c.month, range)).map((c) => c.month))].sort();
   return months.flatMap((m) => {
-    const total = personalStats(tasks, counts, m, today, meId).overall;
-    return total ? [{ month: m, ...total }] : [];
+    const stats = personalStats(tasks, counts, { start: m, end: m }, today, meId);
+    return stats.overall ? [{ month: m, ...stats.overall, stats }] : [];
   });
 }
 
