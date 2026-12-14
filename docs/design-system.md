@@ -63,6 +63,10 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 
 ---
 
+## Page titles
+
+Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `PageHeading` wraps it with the actions and menu button for a normal page; `DrillDownHeader` for a phone detail screen; a page with its own header row (Log) places `PageTitle` directly. Never a hand-styled `<h1>`.
+
 ## Page width
 
 `ContentContainer` caps each page's width by type (Messages 2xl, Agenda 720px, Help 3xl, Log and Trends 6xl, everything else 4xl) but never centres it: every page starts at the same left edge beside the sidebar, so the title doesn't shift when switching pages.

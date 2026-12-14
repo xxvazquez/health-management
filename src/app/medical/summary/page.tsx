@@ -20,6 +20,7 @@ import { TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { fmtNum, lastTestNote } from "@/components/doctors/LabsOverview";
 import { optimalStatusColor } from "@/components/doctors/labStatus";
 import { formatDate, toLocalDateInput } from "@/components/doctors/shared";
+import { PageTitle } from "@/components/ui/PageHeading";
 
 type Period = "3M" | "6M" | "1Y";
 const PERIOD_DAYS: Record<Period, number> = { "3M": 91, "6M": 182, "1Y": 365 };
@@ -124,9 +125,7 @@ export default function VisitSummaryPage() {
     <div className="flex max-w-2xl flex-col gap-5">
       <div>
         {back}
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
-          Visit summary
-        </h1>
+        <PageTitle>Visit summary</PageTitle>
         <p className="mt-1 text-sm" style={{ color: "var(--text-secondary)" }}>
           {[doctor.name, doctor.specialty].filter(Boolean).join(" · ")}
         </p>

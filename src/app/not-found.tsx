@@ -1,5 +1,6 @@
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/Button";
+import { PageTitle } from "@/components/ui/PageHeading";
 
 export default function NotFound() {
   return (
@@ -11,9 +12,7 @@ export default function NotFound() {
       <p className="mt-6 text-sm font-semibold tracking-[0.3em]" style={{ color: "var(--text-muted)" }}>
         404
       </p>
-      <h1 className="mt-2 text-2xl leading-tight font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
-        Nothing tracked here
-      </h1>
+      <PageTitle className="mt-2">Nothing tracked here</PageTitle>
       <p className="mt-2 max-w-sm text-sm" style={{ color: "var(--text-secondary)" }}>
         This page doesn&apos;t exist, or moved. Nothing was lost — your data lives on the pages below.
       </p>

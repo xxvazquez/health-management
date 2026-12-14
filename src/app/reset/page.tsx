@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
+import { PageTitle } from "@/components/ui/PageHeading";
 
 /** Where the password-reset email link lands. Supabase's JS client picks
  * the recovery token out of the URL on load and establishes a session;
@@ -48,9 +49,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-sm py-6">
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
-          Reset password
-        </h1>
+        <PageTitle>Reset password</PageTitle>
 
         {!configured ? (
           <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
