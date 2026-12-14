@@ -380,7 +380,7 @@ export function CycleTab({
           <button
             type="button"
             onClick={() => setCalendarMonth((m) => shiftMonth(m, -1))}
-            className="flex h-7 w-7 items-center justify-center rounded-md"
+            className="tap-target flex h-7 w-7 items-center justify-center rounded-md"
             style={{ color: "var(--text-secondary)" }}
             aria-label="Previous month"
           >
@@ -392,7 +392,7 @@ export function CycleTab({
           <button
             type="button"
             onClick={() => setCalendarMonth((m) => shiftMonth(m, 1))}
-            className="flex h-7 w-7 items-center justify-center rounded-md"
+            className="tap-target flex h-7 w-7 items-center justify-center rounded-md"
             style={{ color: "var(--text-secondary)" }}
             aria-label="Next month"
           >

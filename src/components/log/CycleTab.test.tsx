@@ -85,3 +85,21 @@ describe("CycleTab: period intensity", () => {
     expect(onSetDay).toHaveBeenNthCalledWith(2, DAY, "Light", ["Tampon"]);
   });
 });
+
+describe("CycleTab: period calendar", () => {
+  it("pages the months with 44px tap targets on its arrows", async () => {
+    setup();
+    for (const name of ["Previous month", "Next month"]) {
+      expect(screen.getByRole("button", { name }).classList.contains("tap-target")).toBe(true);
+    }
+    expect(screen.getByText("December 2026")).toBeTruthy();
+
+    await tap("Next month");
+    expect(screen.queryByText("December 2026")).toBeNull();
+    expect(screen.getByText("March 2027")).toBeTruthy();
+
+    await tap("Previous month");
+    await tap("Previous month");
+    expect(screen.getByText("November 2026")).toBeTruthy();
+  });
+});
