@@ -1,6 +1,6 @@
 import { supabase } from "./client";
 import { fetchPaged } from "./paged";
-import { deleteDirect, deleteWhereDirect, updateDirect, upsertDirect } from "./directWrite";
+import { deleteDirect, deleteWhereDirect, insertDirect, updateDirect, upsertDirect } from "./directWrite";
 import { getPartnerLink } from "./partner";
 import { createTimeOrderedId } from "@/lib/sortableId";
 
@@ -22,7 +22,8 @@ export interface HomeTask {
   archived: boolean;
 }
 
-/** How many times one person did one task in one month (`YYYY-MM`). */
+/** How many times one person did one task in one month (`YYYY-MM`): the
+ * sum of that month's entries. */
 export interface HomeCount {
   taskId: string;
   personId: string;
@@ -30,11 +31,23 @@ export interface HomeCount {
   count: number;
 }
 
+/** One logged batch: `amount` times `personId` did a task, counted toward
+ * `month` (`YYYY-MM`), logged by `addedBy` at `createdAt`. */
+export interface HomeEntry {
+  id: string;
+  taskId: string;
+  personId: string;
+  month: string;
+  amount: number;
+  addedBy: string;
+  createdAt: string;
+}
+
 export type NewHomeTask = Pick<HomeTask, "name" | "category" | "shared" | "repeat" | "perPeriod">;
 export type HomeTaskPatch = Partial<Omit<HomeTask, "id" | "ownerId">>;
 
 const TASKS = "home_tasks";
-const COUNTS = "home_task_counts";
+const ENTRIES = "home_task_entries";
 
 async function currentUserId(): Promise<string | null> {
   if (!supabase) return null;
@@ -63,10 +76,19 @@ function toTask(r: Record<string, unknown>): HomeTask | null {
   };
 }
 
-function toCount(r: Record<string, unknown>): HomeCount | null {
-  const count = typeof r.count === "number" ? r.count : Number(r.count);
-  if (typeof r.task_id !== "string" || typeof r.person_id !== "string" || typeof r.month !== "string" || !Number.isFinite(count)) return null;
-  return { taskId: r.task_id, personId: r.person_id, month: r.month.slice(0, 7), count };
+function toEntry(r: Record<string, unknown>): HomeEntry | null {
+  const amount = typeof r.amount === "number" ? r.amount : Number(r.amount);
+  if (
+    typeof r.id !== "string" ||
+    typeof r.task_id !== "string" ||
+    typeof r.person_id !== "string" ||
+    typeof r.month !== "string" ||
+    typeof r.added_by !== "string" ||
+    typeof r.created_at !== "string" ||
+    !Number.isFinite(amount)
+  )
+    return null;
+  return { id: r.id, taskId: r.task_id, personId: r.person_id, month: r.month.slice(0, 7), amount, addedBy: r.added_by, createdAt: r.created_at };
 }
 
 function taskRow(task: HomeTask): Record<string, unknown> {
@@ -84,36 +106,23 @@ function taskRow(task: HomeTask): Record<string, unknown> {
   };
 }
 
-/** The count row's natural key, written the same way for its upsert and its
- * delete so an offline save-then-clear cancels out in the outbox. */
-function countMatch(taskId: string, personId: string, month: string): Record<string, string> {
-  return { month: `${month}-01`, person_id: personId, task_id: taskId };
-}
-
-function countKey(match: Record<string, string>): string {
-  return Object.keys(match)
-    .sort()
-    .map((k) => `${k}=${match[k]}`)
-    .join("&");
-}
-
-/** Every task and count the signed-in user can see (their own plus their
+/** Every task and entry the signed-in user can see (their own plus their
  * partner's shared ones; RLS scopes it), and who the partner is. */
-export async function fetchHomeData(): Promise<{ tasks: HomeTask[]; counts: HomeCount[]; partnerId: string | null }> {
-  if (!supabase) return { tasks: [], counts: [], partnerId: null };
+export async function fetchHomeData(): Promise<{ tasks: HomeTask[]; entries: HomeEntry[]; partnerId: string | null }> {
+  if (!supabase) return { tasks: [], entries: [], partnerId: null };
   const client = supabase;
-  const [taskRows, countRows, link] = await Promise.all([
+  const [taskRows, entryRows, link] = await Promise.all([
     fetchPaged<Record<string, unknown>>((from, to) =>
       client.from(TASKS).select("id, owner_id, name, category, is_shared, repeat, per_period, sort_order, is_archived").order("sort_order").order("id").range(from, to),
     ),
     fetchPaged<Record<string, unknown>>((from, to) =>
-      client.from(COUNTS).select("task_id, person_id, month, count").order("month").order("task_id").order("person_id").range(from, to),
+      client.from(ENTRIES).select("id, task_id, person_id, month, amount, added_by, created_at").order("created_at").order("id").range(from, to),
     ),
     getPartnerLink(),
   ]);
   return {
     tasks: taskRows.map(toTask).filter((t): t is HomeTask => t !== null),
-    counts: countRows.map(toCount).filter((c): c is HomeCount => c !== null),
+    entries: entryRows.map(toEntry).filter((e): e is HomeEntry => e !== null),
     partnerId: link?.partnerId ?? null,
   };
 }
@@ -133,22 +142,36 @@ export async function updateHomeTask(task: HomeTask): Promise<void> {
   await updateDirect(myUserId, TASKS, task.id, taskRow(task));
 }
 
-/** Deletes a task and, through the foreign key, its counts. */
+/** Deletes a task and, through the foreign key, its entries. */
 export async function deleteHomeTask(id: string): Promise<void> {
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
   await deleteDirect(myUserId, TASKS, id);
 }
 
-export async function saveHomeCount(count: HomeCount): Promise<void> {
-  const myUserId = await currentUserId();
-  if (!myUserId) throw new Error("Sign in first.");
-  const match = countMatch(count.taskId, count.personId, count.month);
-  await upsertDirect(myUserId, COUNTS, countKey(match), { ...match, count: count.count, updated_at: new Date().toISOString() });
+/** A new entry logged by the signed-in user, not yet saved. */
+export function newHomeEntry(myUserId: string, taskId: string, personId: string, month: string, amount: number): HomeEntry {
+  return { id: createTimeOrderedId(), taskId, personId, month, amount, addedBy: myUserId, createdAt: new Date().toISOString() };
 }
 
-export async function clearHomeCount(taskId: string, personId: string, month: string): Promise<void> {
+/** Entries are write-once; keyed by id so an offline add-then-delete
+ * cancels in the outbox. */
+export async function addHomeEntry(entry: HomeEntry): Promise<void> {
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
-  await deleteWhereDirect(myUserId, COUNTS, countMatch(taskId, personId, month));
+  await insertDirect(myUserId, ENTRIES, { id: entry.id }, {
+    id: entry.id,
+    task_id: entry.taskId,
+    person_id: entry.personId,
+    month: `${entry.month}-01`,
+    amount: entry.amount,
+    added_by: entry.addedBy,
+    created_at: entry.createdAt,
+  });
+}
+
+export async function deleteHomeEntry(id: string): Promise<void> {
+  const myUserId = await currentUserId();
+  if (!myUserId) throw new Error("Sign in first.");
+  await deleteWhereDirect(myUserId, ENTRIES, { id });
 }

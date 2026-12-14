@@ -298,7 +298,7 @@ like Coffee. A shared task follows the household pair rule
   "fontFamily": "Inter, -apple-system, sans-serif", "fontSize": "14px"
 }}}%%
 erDiagram
-    HOME_TASKS ||--o{ HOME_TASK_COUNTS : "per person, per month"
+    HOME_TASKS ||--o{ HOME_TASK_ENTRIES : "logged batches"
 
     HOME_TASKS {
         uuid     id PK
@@ -311,18 +311,21 @@ erDiagram
         int      sort_order
         boolean  is_archived "hidden from Log, kept in the stats"
     }
-    HOME_TASK_COUNTS {
-        uuid    task_id PK, FK
-        uuid    person_id PK, FK "you or your partner"
-        date    month PK "first day of the month"
-        numeric count "0 or more, in half steps"
+    HOME_TASK_ENTRIES {
+        uuid        id PK
+        uuid        task_id FK
+        uuid        person_id FK "who did it: you or your partner"
+        date        month "first day of the month it counts toward"
+        numeric     amount "0 or more, in half steps"
+        uuid        added_by FK "who logged it"
+        timestamptz created_at
     }
 ```
 
-- No count row means the month wasn't counted; Trends leaves it out rather than treating it as 0.
-- A count's natural key is its primary key, so its upsert and its delete share one outbox key and cancel offline.
-- A counted task can only be hidden; deleting one with counts is refused in the app (the foreign key would cascade).
-- RLS: tasks `auth.uid() = owner_id or (is_shared and is_household_member(owner_id))`, inserts as yourself. Counts join back to their task, and a write must be for yourself or your partner on a shared task, or for the owner on a personal one.
+- A month's count is the sum of its entries; a month with none wasn't counted, and Trends leaves it out rather than treating it as 0.
+- Entries are write-once (no update policy): a mistake is deleted and logged again. Each is sent with `insertDirect` keyed by its id, so an offline add-then-delete cancels in the outbox.
+- A task with entries can only be hidden; deleting one is refused in the app (the foreign key would cascade).
+- RLS: tasks `auth.uid() = owner_id or (is_shared and is_household_member(owner_id))`, inserts as yourself. Entries join back to their task; an insert must have `added_by = auth.uid()` and be for yourself or your partner on a shared task, or for the owner on a personal one.
 
 ## Connect → Notes
 
@@ -780,7 +783,7 @@ phone"). Regenerating is a delete + insert, so there's no UPDATE policy.
 | `partner_links` | SELECT/DELETE only: `auth.uid() in (user_a_id, user_b_id)` — no INSERT/UPDATE (created via `redeem_partner_invite()`) |
 | `notes` | SELECT/UPDATE: `auth.uid() in (sender_id, recipient_id)`. INSERT: must be yourself, to your actual linked partner, into a thread you're part of. No DELETE. |
 | `household_notes` / `household_tasks` / `household_items` / `household_codes` / `household_task_completions` / `wishlist_categories` / `wishlist_items` | `auth.uid() = owner_id or is_household_member(owner_id)` — visible and editable by the creator and their one linked partner. INSERT must be as `owner_id = auth.uid()`; `wishlist_items` also checks the target category is one you can see. |
-| `home_tasks` / `home_task_counts` | Shared tasks follow the pair rule above, personal ones `auth.uid() = owner_id`; counts join back to their task and may only be for you or your partner (see Home tasks). |
+| `home_tasks` / `home_task_entries` | Shared tasks follow the pair rule above, personal ones `auth.uid() = owner_id`; entries join back to their task, are logged as yourself and may only be for you or your partner (see Home tasks). |
 | `wishlist_share_tokens` | SELECT/INSERT/DELETE only, `auth.uid() = owner_id` — personal, never pair-visible. |
 | `health_import_tokens` | Same as `wishlist_share_tokens`. |
 

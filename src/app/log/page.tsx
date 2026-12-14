@@ -2040,13 +2040,15 @@ export default function LogPage() {
         ) : (
           <HomeTab
             tasks={home.tasks}
+            entries={home.entries}
             counts={home.counts}
             me={home.me}
             partner={home.partner}
             month={homeMonth}
             today={today}
             accent={HOME_ACCENT}
-            onSetCount={home.setCount}
+            onAdd={home.addEntries}
+            onRemoveEntry={home.removeEntry}
           />
         )
       ) : tab === "coffee" ? (
