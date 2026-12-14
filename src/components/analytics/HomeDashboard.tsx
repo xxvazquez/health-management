@@ -30,7 +30,6 @@ import {
   sharedTotals,
   splitByCategory,
   type SharedTotals,
-  type TaskSplit,
 } from "@/lib/aggregations/home";
 import type { HomeCount, HomeTask } from "@/lib/supabase/homeTasks";
 import { useHomeTasks, type HomePerson } from "@/lib/useHomeTasks";
@@ -220,8 +219,7 @@ function monthHeading(month: string, today: string): string {
   return `${monthLabel(month, today)}${month === today.slice(0, 7) ? " so far" : ""}`;
 }
 
-/** A task's cells across the chart months: how much of what was possible got
- * done, or for a task rarer than monthly its count against its busiest month. */
+/** A task's cells across the chart months: how much of what was possible got done. */
 function taskRows(
   tasks: HomeTask[],
   months: string[],
@@ -237,12 +235,11 @@ function taskRows(
       if (d !== undefined) done.set(m, d);
     }
     if (done.size === 0) continue;
-    const busiest = Math.max(1, ...done.values());
     const cells = new Map<string, { level: number; text: string }>();
     for (const [m, d] of done) {
       const possible = possibleInMonth(task, m, today);
       cells.set(m, {
-        level: possible ? Math.min(1, d / possible) : d / busiest,
+        level: possible ? Math.min(1, d / possible) : 0,
         text: `${task.name}, ${monthLabel(m, today)}: ${formatCount(d)}${possible ? ` of ${possible}` : ""}`,
       });
     }
@@ -331,7 +328,7 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
     </>
   );
 
-  const rated = stats.rows.filter((r): r is PersonalRow & { rate: number; possible: number } => r.rate !== null && r.possible !== null);
+  const rated = stats.rows.filter((r): r is PersonalRow & { rate: number } => r.rate !== null);
   const strong = [...rated].filter((r) => r.rate >= 0.75).sort((a, b) => b.rate - a.rate || b.count - a.count).slice(0, 3);
   const weak = [...rated].filter((r) => r.rate < 0.5).sort((a, b) => a.rate - b.rate || a.task.sortOrder - b.task.sortOrder).slice(0, 3);
   const days = range.start === range.end ? daysSoFar(range.start, today) : null;
@@ -515,7 +512,7 @@ function SharedView({
   const maxSide = Math.max(1, ...splits.flatMap((s) => [s.mine, s.theirs]));
   const withPossible = splits
     .map((s) => ({ ...s, possible: possibleInMonths(s.task, s.months, today) }))
-    .filter((s): s is TaskSplit & { possible: number } => s.possible !== null && s.possible > 0);
+    .filter((s) => s.possible > 0);
   const anyTogether = splits.some((s) => s.both > 0);
   const bothColor = both?.color ?? me.color;
   const people = [
