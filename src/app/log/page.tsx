@@ -10,6 +10,7 @@ import { LogSectionList } from "@/components/log/LogSectionList";
 import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
 import {
   COFFEE_ACCENT,
+  HOME_ACCENT,
   CYCLE_ACCENT,
   MEAL_OPTIONS,
   SECTION_LINKS,
@@ -86,6 +87,8 @@ import { planCoversDate } from "@/lib/workoutPlans";
 import { Segmented } from "@/components/ui/Segmented";
 import { CycleTab } from "@/components/log/CycleTab";
 import { CoffeeTab, type CoffeeLogSubmission } from "@/components/log/CoffeeTab";
+import { HomeMonthStepper, HomeTab } from "@/components/log/HomeTab";
+import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
 import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
@@ -166,6 +169,10 @@ export default function LogPage() {
   const foodProducts = useFoodProducts();
   const today = useToday();
   const [date, setDate] = useState(today);
+  const home = useHomeTasks();
+  // Home counts by month; it follows the calendar until one is picked.
+  const [homeMonthChoice, setHomeMonth] = useState<string | null>(null);
+  const homeMonth = homeMonthChoice ?? today.slice(0, 7);
   const [tab, setTab] = useState<LogTab>("summary");
   const tabRef = useRef(tab);
   tabRef.current = tab;
@@ -446,6 +453,7 @@ export default function LogPage() {
       { id: "workout", label: "Workout", accent: WORKOUT_ACCENT, domain: "workout" },
       { id: "cycle", label: "Cycle", accent: CYCLE_ACCENT, domain: "cycle" },
       { id: "coffee", label: "Coffee", accent: COFFEE_ACCENT, domain: "coffee" },
+      { id: "home", label: "Home", accent: HOME_ACCENT, domain: "home" },
       // No `domain` — this isn't a trackable thing to hide from Settings,
       // it's a read-back-over-everything-else view, so it always shows.
       { id: "summary", label: "Summary", accent: SUMMARY_ACCENT },
@@ -1923,40 +1931,44 @@ export default function LogPage() {
           <span className="lg:hidden">{tab === "summary" ? "Log" : allLogTabs.find((t) => t.id === tab)?.label}</span>
           <span className="hidden lg:inline">Log</span>
         </h1>
-        <div className="control-surface flex h-9 shrink-0 items-center rounded-[10px] lg:order-3 lg:ml-auto">
-          <button
-            type="button"
-            onClick={() => setDate((d) => addDaysToDate(d, -1))}
-            className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px]"
-            style={{ color: "var(--ui-accent)" }}
-            aria-label="Previous day"
-          >
-            <ChevronIcon dir="left" size={15} />
-          </button>
-          <DatePicker
-            value={date}
-            onChange={(v) => v && setDate(v)}
-            max={today}
-            title="Go to date"
-            renderTrigger={(open) => (
-              <button type="button" onClick={open} aria-label="Pick a date" className="flex h-9 min-w-20 shrink-0 items-center justify-center rounded-lg px-1.5">
-                <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
-                  {formatDateLabel(date, today)}
-                </span>
-              </button>
-            )}
-          />
-          <button
-            type="button"
-            onClick={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
-            disabled={date >= today}
-            className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
-            style={{ color: "var(--ui-accent)" }}
-            aria-label="Next day"
-          >
-            <ChevronIcon dir="right" size={15} />
-          </button>
-        </div>
+        {tab === "home" ? (
+          <HomeMonthStepper month={homeMonth} onChange={setHomeMonth} thisMonth={today.slice(0, 7)} today={today} />
+        ) : (
+          <div className="control-surface flex h-9 shrink-0 items-center rounded-[10px] lg:order-3 lg:ml-auto">
+            <button
+              type="button"
+              onClick={() => setDate((d) => addDaysToDate(d, -1))}
+              className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px]"
+              style={{ color: "var(--ui-accent)" }}
+              aria-label="Previous day"
+            >
+              <ChevronIcon dir="left" size={15} />
+            </button>
+            <DatePicker
+              value={date}
+              onChange={(v) => v && setDate(v)}
+              max={today}
+              title="Go to date"
+              renderTrigger={(open) => (
+                <button type="button" onClick={open} aria-label="Pick a date" className="flex h-9 min-w-20 shrink-0 items-center justify-center rounded-lg px-1.5">
+                  <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
+                    {formatDateLabel(date, today)}
+                  </span>
+                </button>
+              )}
+            />
+            <button
+              type="button"
+              onClick={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
+              disabled={date >= today}
+              className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
+              style={{ color: "var(--ui-accent)" }}
+              aria-label="Next day"
+            >
+              <ChevronIcon dir="right" size={15} />
+            </button>
+          </div>
+        )}
         {sectionMenu.length > 0 && (
           <div className={`lg:order-4 ${tab !== "summary" ? "max-lg:hidden" : ""}`}>
             <MoreMenu label="Section actions" items={sectionMenu} />
@@ -2020,7 +2032,24 @@ export default function LogPage() {
         )}
       </div>
 
-      {tab === "coffee" ? (
+      {tab === "home" ? (
+        home.error ? (
+          <ErrorState what="your home counts" />
+        ) : home.loading || !home.me ? (
+          <ListSkeleton rows={4} />
+        ) : (
+          <HomeTab
+            tasks={home.tasks}
+            counts={home.counts}
+            me={home.me}
+            partner={home.partner}
+            month={homeMonth}
+            today={today}
+            accent={HOME_ACCENT}
+            onSetCount={home.setCount}
+          />
+        )
+      ) : tab === "coffee" ? (
         coffee.error ? (
           <ErrorState what="your coffee log" />
         ) : (

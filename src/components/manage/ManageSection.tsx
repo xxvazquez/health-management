@@ -56,6 +56,7 @@ const SECTION_ICON: Record<string, { icon: string; color: string }> = {
   "Workout plans": { icon: "calendar", color: "var(--series-activity)" },
   "Apple Health": { icon: "lucide:heart-pulse", color: "var(--series-4)" },
   Coffee: { icon: "mug", color: "var(--series-slate)" },
+  Home: { icon: "home", color: "var(--series-magenta)" },
   "Stool options": { icon: "drop", color: "var(--series-indigo)" },
   "Hidden links": { icon: "eye", color: TYPE_ACCENT.outcome },
   Doctors: { icon: "cross", color: "var(--series-2)" },

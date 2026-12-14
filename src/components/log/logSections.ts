@@ -13,7 +13,7 @@ export const TABS: { type: ItemType; label: string; singular: string; placeholde
   { type: "habit", label: "Habits", singular: "habit", placeholder: "Add a habit…", defaultCategory: "Daily", countable: false },
 ];
 
-export type LogTab = ItemType | "stool" | "workout" | "cycle" | "coffee" | "summary";
+export type LogTab = ItemType | "stool" | "workout" | "cycle" | "coffee" | "home" | "summary";
 
 /** Where each section's ⋯ menu points: its Settings section and its Trends dashboard. */
 export const SECTION_LINKS: Partial<Record<LogTab, { manage?: string; trends?: string }>> = {
@@ -25,6 +25,7 @@ export const SECTION_LINKS: Partial<Record<LogTab, { manage?: string; trends?: s
   workout: { manage: "Workout", trends: "workout" },
   cycle: { trends: "cycle" },
   coffee: { manage: "Coffee" },
+  home: { manage: "Home", trends: "home" },
 };
 export const STOOL_ACCENT = "var(--series-indigo)";
 // Distinct from every TYPE_ACCENT and from STOOL_ACCENT so all seven tabs
@@ -35,6 +36,7 @@ export const STOOL_ACCENT = "var(--series-indigo)";
 export const WORKOUT_ACCENT = "var(--series-activity)";
 export const CYCLE_ACCENT = "var(--series-4)";
 export const COFFEE_ACCENT = "var(--series-slate)";
+export const HOME_ACCENT = "var(--series-magenta)";
 // Neutral rather than one more domain color — Summary doesn't own a food
 // group or tracker, it looks back across all of them.
 export const SUMMARY_ACCENT = "var(--series-other)";
@@ -75,10 +77,11 @@ export const SECTION_ICON: Record<LogTab, string> = {
   workout: "dumbbell",
   cycle: "heart",
   coffee: "mug",
+  home: "home",
   summary: "calendar",
 };
 
-const ALL_LOG_TABS: readonly string[] = [...TABS.map((t) => t.type), "stool", "workout", "cycle", "coffee", "summary"];
+const ALL_LOG_TABS: readonly string[] = [...TABS.map((t) => t.type), "stool", "workout", "cycle", "coffee", "home", "summary"];
 
 /** A section id from a `?tab=` value or saved preference — the visible
  * names work too (symptoms → outcome, supplements → supplement). */

@@ -1,6 +1,6 @@
 # Lauva
 
-A personal health tracker: food, symptoms, supplements, habits, stool, workouts, cycle and coffee, plus dashboards to make sense of it. Live at **[lauva.pl](https://lauva.pl)**.
+A personal health tracker: food, symptoms, supplements, habits, stool, workouts, cycle, coffee and home tasks, plus dashboards to make sense of it. Live at **[lauva.pl](https://lauva.pl)**.
 
 - Works fully offline, syncs to Supabase once you sign in
 - Installs as a PWA on iPhone and Android, and works as a normal desktop site
@@ -50,7 +50,7 @@ Old routes redirect: `/overview` → `/agenda`, `/doctors` → `/medical`, `/hom
 
 ### Log
 
-Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cycle · Coffee · Summary**
+Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cycle · Coffee · Home · Summary**
 
 #### Getting around
 
@@ -112,6 +112,13 @@ Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cyc
 - Grouped by brand. Tapping a coffee opens a per-cup form: café, price, brewing, water temperature, tasting notes.
 - The day's cups list below the coffees; tap one to edit or delete it.
 
+#### Home
+
+- Monthly counts of home and self-care tasks (one per time done), stepped by month instead of by day.
+- Shared and Personal tabs; tasks grouped by category, each row showing that month's count for you and your partner.
+- A row opens a sheet with − / + steppers per person; halves are typed (3.5). Clear sets the month back to "Not counted", which the stats keep apart from 0.
+- Tasks, their category, how often they can be done, and the two names shown live in Settings → Home.
+
 ### Trends
 
 Highlights first, then one dashboard per Log section, plus Patterns. The time range sits in the title row and opens on the last 30 days; a picked window (say 7 days) keeps rolling forward and carries to the other dashboards. Highlights, Patterns and Cycle have no range picker; Patterns and Cycle read the whole history. Trends starts on 1 Jan 2026, except Workout and Cycle, which keep everything (Apple Health back-fills steps further).
@@ -124,6 +131,7 @@ Highlights first, then one dashboard per Log section, plus Patterns. The time ra
 | Supplements, Habits | A card per item with the days you logged it and consistency against its schedule; Sleep shades each day by hours slept and shows the typical band instead; archived ones list their course dates and consistency |
 | Digestion | Normal / loose / hard share of bowel movements as a smooth stacked area by week or month (normal on the baseline, thin periods left as gaps); every movement as a dot at its Bristol type 1–7 with a smoothed trend line over the normal 3–4 band (each layer toggles from its legend); Bristol types 1–7 per day, week or month (thin periods faded); a movement logged as several types counts once, as their average (a half rounds toward normal); legends tap to hide a series and headlines follow; regularity (movements a day, days without one, longest gap, usual time); Bristol type mix per cycle phase as side-by-side columns, headed by the most and least normal phase; foods, supplements and phases linked to hard or loose stools (Patterns' tested links); what came with bowel movements and which type it skews to; symptom days and each digestive symptom's own screen; usual colour, size, amount, hygiene and time |
 | Workout | Each exercise first (latest value, change and a sparkline), then training days (step counts aren't sessions): the weekly average and a bar per Monday–Sunday week; an exercise opens its per-session chart with best, average and last; Steps instead shows the daily average with bars (a day each up to a month, weekly then monthly averages beyond), best day, latest and the previous period's daily average (when your history covers it) |
+| Home | One month at a time (month picker in the title row). Shared: each person's share, a two-sided bar per task, the split per category, done against possible (from each task's repeat, counting only days so far), and your share by month. Personal: each task's count against the days so far. Months a task wasn't counted are left out |
 | Cycle | Current cycle day and the next period (or how late it is), typical cycle length (the median the prediction uses), average period, variation, every cycle as a history row, a length chart from three cycles, mood and energy per phase |
 
 ### Health
@@ -141,7 +149,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 
 | Group | What you can do |
 |---|---|
-| Tracking | Add, rename, archive or delete items and categories. Edit products, coffees and the Stool and Coffee option chips (Stool options also turns on the Summary's last bowel movement). Set food targets. Build workout plans |
+| Tracking | Add, rename, archive or delete items and categories. Edit products, coffees and the Stool and Coffee option chips (Stool options also turns on the Summary's last bowel movement). Set food targets. Build workout plans. Home tasks (shared or personal, how often) and the names shown for you and your partner |
 | Health | Doctors, doctor types, lab markers and panels, the weight goal |
 | Lists | Reminder lists and wishlist lists |
 | App | Appearance, visible sections, usual meal times, Journal lock, data export and restore |
@@ -152,7 +160,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 - **Links in:** every Edit / Manage / Goal link elsewhere goes straight to its section, and to the doctor or list it came from (`settingsHref` → `/manage/?section=<title>&item=<id>`).
 - **Food products** and **Workout plans** open from a row at the bottom of the Food and Workout screens.
 - **Workout plans:** lifts with a starting weight and weekly gain, and which days get +kg or a % of that week's base.
-- **Visible sections:** show or hide each Log section (also hides it on Trends and its rows in Settings), each with an optional daily "remind me to log" time.
+- **Visible sections:** show or hide each Log section (also hides it on Trends and its rows in Settings), each with an optional daily "remind me to log" time (not Home, which is counted monthly).
 - **Notifications** are on by default once you sign in: the app asks for permission on your first tap and quietly re-subscribes the device if the subscription lapses. Only the bell at the top of Settings turns them off, per device, and they stay off until switched back on.
 - **Your data:** export the whole account (messages included) as JSON, or one section or everything as CSV.
 - **Restore:** load a JSON export back in; it only adds rows that are missing and never changes or deletes anything.

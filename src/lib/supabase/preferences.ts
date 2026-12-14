@@ -35,6 +35,8 @@ export interface Preferences {
   showLastStool?: boolean;
   /** Settings → Journal lock: Face ID / Touch ID / passcode before Journal shows. */
   journalLock?: boolean;
+  /** Settings → Home: the names shown for you and your partner on Log and Trends → Home. */
+  homeNames?: { me?: string; partner?: string };
 }
 
 interface HiddenPatternLink {

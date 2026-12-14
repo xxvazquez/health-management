@@ -46,7 +46,7 @@ describe("export table list", () => {
 
   it("only scopes rows by an ownership column", () => {
     for (const { owner } of entries) {
-      expect(["user_id", "owner_id", "completed_by"]).toContain(owner);
+      expect(["user_id", "owner_id", "completed_by", "person_id"]).toContain(owner);
     }
   });
 });

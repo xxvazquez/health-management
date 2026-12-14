@@ -3,13 +3,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useData } from "@/lib/DataContext";
 import { useCoffee } from "@/lib/useCoffee";
+import { useHomeTasks } from "@/lib/useHomeTasks";
 import { applyOrder, usePreferences } from "@/lib/usePreferences";
 
 /** Every top-level tracked section a user might not want — the Log page's
  * tabs plus the two standalone ones (Stool, Workout also doubles as a Log
  * tab), matched 1:1 against Nav's analytics links wherever one exists. Not
  * an `ItemType` on its own since Stool/Workout/Cycle aren't item types. */
-export type TrackedDomain = "food" | "outcome" | "supplement" | "habit" | "stool" | "workout" | "cycle" | "coffee";
+export type TrackedDomain = "food" | "outcome" | "supplement" | "habit" | "stool" | "workout" | "cycle" | "coffee" | "home";
 
 export const DOMAIN_LABELS: Record<TrackedDomain, string> = {
   food: "Food",
@@ -20,6 +21,7 @@ export const DOMAIN_LABELS: Record<TrackedDomain, string> = {
   workout: "Workout",
   cycle: "Cycle",
   coffee: "Coffee",
+  home: "Home",
 };
 
 const ALL_DOMAINS = Object.keys(DOMAIN_LABELS) as TrackedDomain[];
@@ -75,6 +77,7 @@ export function VisibleDomainsProvider({ children }: { children: ReactNode }) {
   // useCoffee.ts) — fetched here too, same as every other domain, just via
   // its own modern snapshot-cache hook instead of DataContext's.
   const coffee = useCoffee();
+  const home = useHomeTasks();
   const { prefs, loaded, update } = usePreferences();
   const overrides = useMemo(() => (prefs.domainVisibility ?? {}) as Overrides, [prefs.domainVisibility]);
 
@@ -111,8 +114,9 @@ export function VisibleDomainsProvider({ children }: { children: ReactNode }) {
     if (stoolLogs.length > 0) domains.add("stool");
     if (periodLogs.length > 0) domains.add("cycle");
     if (coffee.logs.data.length > 0) domains.add("coffee");
+    if (home.counts.length > 0) domains.add("home");
     return { domains, showAll: isDemoData || domains.size === 0 };
-  }, [events, workoutLogs, stoolLogs, periodLogs, isDemoData, coffee.logs.data]);
+  }, [events, workoutLogs, stoolLogs, periodLogs, isDemoData, coffee.logs.data, home.counts]);
 
   const isVisible = useCallback(
     (domain: TrackedDomain) => {

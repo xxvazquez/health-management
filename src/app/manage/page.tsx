@@ -44,6 +44,7 @@ import { ReminderListsCard } from "@/components/manage/ReminderListsCard";
 import { DoctorSpecialtiesCard } from "@/components/manage/DoctorSpecialtiesCard";
 import { StoolOptionsCard } from "@/components/manage/StoolOptionsCard";
 import { CoffeeCard } from "@/components/manage/CoffeeCard";
+import { HomeTasksCard } from "@/components/manage/HomeTasksCard";
 import { DoctorsCard } from "@/components/manage/DoctorsCard";
 import { FoodProductsCard } from "@/components/manage/FoodProductsCard";
 import { ItemSection, TYPE_SECTIONS, displayCategoryNames, toManageable } from "@/components/manage/ItemSection";
@@ -553,6 +554,7 @@ export default function ManagePage() {
     { label: "Lab results", el: <LabResultsCard key="lab-results" searchQuery={searchQuery} /> },
     { label: "Stool options", el: <StoolOptionsCard key="stool-options" isDemoData={isDemoData} searchQuery={searchQuery} /> },
     { label: "Coffee", el: <CoffeeCard key="coffee" isDemoData={isDemoData} searchQuery={searchQuery} /> },
+    { label: "Home", el: <HomeTasksCard key="home" searchQuery={searchQuery} /> },
     {
       label: "Workout plans",
       el: (
@@ -635,12 +637,13 @@ export default function ManagePage() {
     "Workout plans": "workout",
     "Apple Health": "workout",
     Coffee: "coffee",
+    Home: "home",
     "Stool options": "stool",
   };
   const isShown = (label: string) => !(label in sectionDomain) || isDomainVisible(sectionDomain[label]);
   const subSections = Object.entries(SECTION_PARENT).filter(([, parent]) => parent === activeSection).map(([label]) => label).filter(isShown);
   const groups: { title: string; labels: string[] }[] = [
-    { title: "Tracking", labels: ["Food", "Food targets", "Symptoms", "Supplements", "Habits", "Workout", "Coffee", "Stool options", "Hidden links"] },
+    { title: "Tracking", labels: ["Food", "Food targets", "Symptoms", "Supplements", "Habits", "Workout", "Coffee", "Home", "Stool options", "Hidden links"] },
     { title: "Health", labels: ["Doctors", "Doctor types", "Lab results", "Weight goal"] },
     { title: "Lists", labels: ["Reminder lists", "Wishlist lists"] },
     { title: "App", labels: ["Appearance", "Visible sections", "Usual times", "Journal lock", "Your data"] },
