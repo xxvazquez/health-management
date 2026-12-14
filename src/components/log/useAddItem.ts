@@ -39,7 +39,7 @@ export interface AddItemOptions {
   /** Food products not archived. */
   products: FoodProduct[];
   readOnly: boolean;
-  run: (key: string, work: () => Promise<void>) => Promise<void>;
+  run: (key: string, work: () => Promise<void>) => Promise<unknown>;
   afterWrite: () => Promise<void>;
   /** Offered instead of adding on example data. */
   onSignIn: () => void;

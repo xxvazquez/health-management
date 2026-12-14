@@ -7,6 +7,7 @@ import * as sync from "@/lib/supabase/sync";
 import { combineDateAndTime } from "@/lib/logCandidates";
 import { useEntryWrites } from "./useEntryWrites";
 import { usePendingWrites } from "@/lib/usePendingWrites";
+import { onSaveFailure } from "@/lib/saveFailure";
 
 afterEach(cleanup);
 
@@ -109,26 +110,54 @@ describe("useEntryWrites", () => {
   });
 });
 
-describe("usePendingWrites", () => {
-  it("ignores a second write on a busy key and always releases it", async () => {
-    const { result } = renderHook(() => usePendingWrites());
-    let release!: () => void;
-    const first = vi.fn(() => new Promise<void>((r) => (release = r)));
-    const second = vi.fn(async () => {});
-    let p!: Promise<void>;
-    act(() => {
-      p = result.current.run("k", first);
-    });
-    expect(result.current.isPending("k")).toBe(true);
-    await act(() => result.current.run("k", second));
-    expect(second).not.toHaveBeenCalled();
-    await act(async () => {
-      release();
-      await p;
-    });
-    expect(result.current.isPending("k")).toBe(false);
+describe("useEntryWrites: failed saves", () => {
+  const failures = vi.fn();
+  let stop = () => {};
+  beforeEach(() => {
+    vi.clearAllMocks();
+    stop = onSaveFailure(failures);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    stop();
+    vi.restoreAllMocks();
+  });
 
-    await act(() => result.current.run("k", async () => Promise.reject(new Error("x"))).catch(() => {}));
-    expect(result.current.isBusy("k")).toBe(false);
+  const draft = { loggedAtTime: "08:00", bristolScores: [4], color: null, floatation: null, amount: null, size: null, characteristics: [], hygiene: [], symptoms: [], timeOnToiletMinutes: null, note: null } as never;
+
+  it.each([
+    ["a new Stool entry", "putStoolLogAndSync", (w: ReturnType<typeof useEntryWrites>) => w.saveStoolEntry(draft)],
+    ["a Stool edit", "putStoolLogAndSync", (w: ReturnType<typeof useEntryWrites>) => w.updateStoolEntry("s1", draft)],
+    ["a period day", "putPeriodLogAndSync", (w: ReturnType<typeof useEntryWrites>) => w.setPeriodDay(DATE, "Heavy", [])],
+    ["clearing a period day", "deletePeriodLogAndSync", (w: ReturnType<typeof useEntryWrites>) => w.clearPeriodDay(DATE)],
+    ["a timeline time change", "updateLogTimeAndSync", (w: ReturnType<typeof useEntryWrites>) => w.changeEntryTime(entry({}), "09:30")],
+    ["a timeline delete", "deleteLogByIdAndSync", (w: ReturnType<typeof useEntryWrites>) => w.deleteEntry(entry({}))],
+  ] as const)("reports %s that fails, resolves false, and saves on retry", async (_what, write, save) => {
+    vi.mocked(sync[write]).mockRejectedValueOnce(new Error("write failed"));
+    const { w, afterWrite } = setup();
+    expect(await act(() => save(w()))).toBe(false);
+    expect(failures).toHaveBeenCalledTimes(1);
+    expect(afterWrite).not.toHaveBeenCalled();
+    expect(await act(() => save(w()))).toBe(true);
+    expect(sync[write]).toHaveBeenCalledTimes(2);
+    expect(afterWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves a new Stool entry once when Save is tapped twice", async () => {
+    let finish = () => {};
+    vi.mocked(sync.putStoolLogAndSync).mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
+    const { w } = setup();
+    let first!: Promise<boolean>;
+    act(() => {
+      first = w().saveStoolEntry(draft);
+    });
+    expect(await act(() => w().saveStoolEntry(draft))).toBe(false);
+    await act(async () => {
+      finish();
+      expect(await first).toBe(true);
+    });
+    expect(sync.putStoolLogAndSync).toHaveBeenCalledTimes(1);
+    expect(failures).not.toHaveBeenCalled();
   });
 });
+

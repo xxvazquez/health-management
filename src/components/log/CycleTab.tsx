@@ -8,6 +8,7 @@ import { FormGroup } from "@/components/ui/FormGroup";
 import { groupIntoPeriodRuns, currentCycleStatus, predictUpcomingPeriods } from "@/lib/aggregations/cycle";
 import { PERIOD_INTENSITIES, COLLECTION_METHODS, type RawPeriodLog, type PeriodIntensity, type CollectionMethod } from "@/lib/types";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { reportSaveFailure } from "@/lib/saveFailure";
 
 /** Same wrap-row chip layout as Stool's detail sections. */
 const CHIP_GRID = "flex flex-wrap gap-1.5";
@@ -229,8 +230,8 @@ export function CycleTab({
   today: string;
   isDemoData: boolean;
   accent: string;
-  onSetDay: (date: string, intensity: PeriodIntensity, collectionMethods: CollectionMethod[]) => Promise<void>;
-  onClearDay: (date: string) => Promise<void>;
+  onSetDay: (date: string, intensity: PeriodIntensity, collectionMethods: CollectionMethod[]) => Promise<unknown>;
+  onClearDay: (date: string) => Promise<unknown>;
   onNavigateToDate: (date: string) => void;
 }) {
   const [calendarMonth, setCalendarMonth] = useState(() => monthStart(date));
@@ -295,7 +296,7 @@ export function CycleTab({
         await onSetDay(date, level, selectedEntry?.collectionMethods ?? []);
       }
     } catch (err) {
-      console.error("period day save failed", err);
+      reportSaveFailure(err);
     } finally {
       setPending(false);
     }
@@ -310,7 +311,7 @@ export function CycleTab({
     try {
       await onSetDay(date, selectedEntry.intensity, methods);
     } catch (err) {
-      console.error("period day save failed", err);
+      reportSaveFailure(err);
     } finally {
       setPending(false);
     }

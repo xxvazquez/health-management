@@ -8,6 +8,7 @@ import { UNIT_STEP_PRESETS } from "@/components/ui/NumberStepper";
 import { CustomIcon } from "@/components/ui/customIcons";
 import { useAppleHealthLogId } from "@/lib/appleHealth";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { reportSaveFailure } from "@/lib/saveFailure";
 
 /** Vertical drag distance, in px, worth one `step` of value change — tuned
  * so a natural swipe adjusts a useful range without feeling twitchy or
@@ -267,7 +268,7 @@ export function ExerciseRow({
     try {
       await onLog(value);
     } catch (err) {
-      console.error("workout log failed", err);
+      reportSaveFailure(err);
     } finally {
       setSaving(false);
     }
