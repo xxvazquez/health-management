@@ -74,12 +74,12 @@ const TABLES: { table: string; owner: string }[] = [
   { table: "household_items", owner: "owner_id" },
   { table: "household_codes", owner: "owner_id" },
   { table: "home_tasks", owner: "owner_id" },
-  { table: "home_task_entries", owner: "person_id" },
 ];
 
-/** Tables scoped some other way: messages you sent or received, and the
- * checklist lines of your own household reminders. */
-const RELATED_TABLES = ["notes", "household_task_subitems"] as const;
+/** Tables scoped some other way: messages you sent or received, the
+ * checklist lines of your own household reminders, and every entry on your
+ * own Home tasks (yours, your partner's and ones done together). */
+const RELATED_TABLES = ["notes", "household_task_subitems", "home_task_entries"] as const;
 
 /** Every exported table in an order where a row's foreign keys point only
  * at tables earlier in the list, so a restore can insert front to back. */
@@ -181,7 +181,12 @@ export async function buildExport(userId: string): Promise<ExportBundle> {
   for (let i = 0; i < taskIds.length; i += 200) {
     tables.household_task_subitems.push(...(await fetchAll("household_task_subitems", "task_id", taskIds.slice(i, i + 200))));
   }
-  totalRows += tables.notes.length + tables.household_task_subitems.length;
+  const homeTaskIds = (tables.home_tasks as { id: string }[]).map((t) => t.id);
+  tables.home_task_entries = [];
+  for (let i = 0; i < homeTaskIds.length; i += 200) {
+    tables.home_task_entries.push(...(await fetchAll("home_task_entries", "task_id", homeTaskIds.slice(i, i + 200))));
+  }
+  totalRows += tables.notes.length + tables.household_task_subitems.length + tables.home_task_entries.length;
   return { exportedAt: new Date().toISOString(), userId, tables, totalRows };
 }
 

@@ -75,6 +75,12 @@ describe("parseBackup", () => {
           { id: "s1", task_id: "t1" },
           { id: "s2", task_id: "other" },
         ],
+        home_tasks: [{ id: "h1", owner_id: ME }],
+        home_task_entries: [
+          { id: "e1", task_id: "h1", person_id: PARTNER },
+          { id: "e2", task_id: "h1", person_id: null },
+          { id: "e3", task_id: "other", person_id: ME },
+        ],
         not_a_table: [{ id: "x", user_id: ME }],
       }),
       ME,
@@ -83,8 +89,9 @@ describe("parseBackup", () => {
     expect(byTable.food_items).toEqual([{ id: "a", user_id: ME, name: "Apple" }]);
     expect(byTable.notes.map((r) => r.id)).toEqual(["n1"]);
     expect(byTable.household_task_subitems.map((r) => r.id)).toEqual(["s1"]);
+    expect(byTable.home_task_entries.map((r) => r.id)).toEqual(["e1", "e2"]);
     expect(byTable.not_a_table).toBeUndefined();
-    expect(plan.totalRows).toBe(4);
+    expect(plan.totalRows).toBe(7);
   });
 
   it("orders rows oldest first", () => {
