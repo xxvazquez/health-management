@@ -31,10 +31,22 @@ function weekdaysSoFar(month: string, days: number): number {
   return n;
 }
 
-/** How many times a task could have been done in `month` up to `today`, or
- * null for tasks done less than monthly, where a month says nothing. */
-export function possibleInMonth(task: Pick<HomeTask, "repeat" | "perPeriod">, month: string, today: string): number | null {
+/** Months in one period of a task done less than monthly. */
+const RARE_PERIOD_MONTHS: Partial<Record<HomeTask["repeat"], number>> = { quarterly: 3, "twice-yearly": 6 };
+
+/** The calendar period (quarter or half-year) a month falls in, for a task
+ * done less than monthly. */
+function rarePeriodOf(month: string, length: number): string {
+  const [y, m] = month.split("-").map(Number);
+  return `${y}-${Math.floor((m - 1) / length)}`;
+}
+
+/** How many times a task could have been done in `month` up to `today`. A
+ * task done less than monthly counts its whole period's times in any month
+ * it falls due. */
+export function possibleInMonth(task: Pick<HomeTask, "repeat" | "perPeriod">, month: string, today: string): number {
   const days = daysSoFar(month, today);
+  if (days === 0) return 0;
   switch (task.repeat) {
     case "daily":
       return days * task.perPeriod;
@@ -42,10 +54,8 @@ export function possibleInMonth(task: Pick<HomeTask, "repeat" | "perPeriod">, mo
       return weekdaysSoFar(month, days) * task.perPeriod;
     case "weekly":
       return Math.max(1, Math.round(days / 7)) * task.perPeriod;
-    case "monthly":
-      return task.perPeriod;
     default:
-      return null;
+      return task.perPeriod;
   }
 }
 
@@ -76,16 +86,15 @@ export function historyRange(range: MonthRange): MonthRange {
 
 const inRange = (month: string, range: MonthRange) => month >= range.start && month <= range.end;
 
-/** What a task could have been done across the given months, or null for
- * tasks done less than monthly. */
-export function possibleInMonths(task: Pick<HomeTask, "repeat" | "perPeriod">, months: string[], today: string): number | null {
-  let total: number | null = null;
-  for (const m of months) {
-    const p = possibleInMonth(task, m, today);
-    if (p === null) return null;
-    total = (total ?? 0) + p;
+/** What a task could have been done across the given months. A task done
+ * less than monthly counts each quarter or half-year they touch once. */
+export function possibleInMonths(task: Pick<HomeTask, "repeat" | "perPeriod">, months: string[], today: string): number {
+  const length = RARE_PERIOD_MONTHS[task.repeat];
+  if (length) {
+    const periods = new Set(months.filter((m) => daysSoFar(m, today) > 0).map((m) => rarePeriodOf(m, length)));
+    return periods.size * task.perPeriod;
   }
-  return total;
+  return months.reduce((sum, m) => sum + possibleInMonth(task, m, today), 0);
 }
 
 export interface PersonSplit {
@@ -188,7 +197,7 @@ export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], range: Mon
  * times each could have been done in the months you counted it. */
 export function personalCounts(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, today: string, meId: string) {
   const byTask = countsFor(counts, range);
-  const out: { task: HomeTask; count: number; possible: number | null }[] = [];
+  const out: { task: HomeTask; count: number; possible: number }[] = [];
   for (const task of tasks) {
     if (task.shared) continue;
     const rows = byTask.get(task.id)?.filter((c) => c.personId === meId);
@@ -202,9 +211,9 @@ export function personalCounts(tasks: HomeTask[], counts: HomeCount[], range: Mo
 export interface PersonalRow {
   task: HomeTask;
   count: number;
-  /** Times it could have been done so far; null for tasks rarer than monthly. */
-  possible: number | null;
-  /** count ÷ possible, capped at 1; null without a possible. */
+  /** Times it could have been done so far. */
+  possible: number;
+  /** count ÷ possible, capped at 1; null when nothing was possible yet. */
   rate: number | null;
 }
 

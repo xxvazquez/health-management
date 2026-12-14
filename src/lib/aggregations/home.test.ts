@@ -9,6 +9,7 @@ import {
   personalHistory,
   personalStats,
   possibleInMonth,
+  possibleInMonths,
   previousRange,
   sharedHistory,
   sharedSplitByTask,
@@ -45,10 +46,18 @@ describe("possibleInMonth", () => {
     expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2027-01", "2026-12-14")).toBe(0);
   });
 
-  it("counts weekdays and weeks, and has no figure for rarer tasks", () => {
+  it("counts weekdays and weeks, and a rarer task's whole period in a month", () => {
     expect(possibleInMonth({ repeat: "weekdays", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(10);
     expect(possibleInMonth({ repeat: "weekly", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(2);
-    expect(possibleInMonth({ repeat: "quarterly", perPeriod: 1 }, "2026-12", "2026-12-14")).toBeNull();
+    expect(possibleInMonth({ repeat: "quarterly", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(1);
+    expect(possibleInMonth({ repeat: "twice-yearly", perPeriod: 2 }, "2027-01", "2026-12-14")).toBe(0);
+  });
+
+  it("counts a rarer task once per quarter or half-year across months", () => {
+    const months = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+    expect(possibleInMonths({ repeat: "quarterly", perPeriod: 1 }, months, "2026-12-14")).toBe(2);
+    expect(possibleInMonths({ repeat: "twice-yearly", perPeriod: 1 }, months, "2026-12-14")).toBe(1);
+    expect(possibleInMonths({ repeat: "monthly", perPeriod: 2 }, months, "2026-12-14")).toBe(10);
   });
 });
 
