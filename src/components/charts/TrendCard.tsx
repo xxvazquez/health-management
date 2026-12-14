@@ -110,7 +110,7 @@ export function TrendCard({
             onClick={() => onOffset(offset + 1)}
             disabled={!canGoBack}
             aria-label="Earlier"
-            className="tap-target flex h-8 w-8 items-center justify-center rounded-[10px] disabled:opacity-30"
+            className="tap-target flex h-8 w-8 items-center justify-center rounded-control disabled:opacity-30"
             style={{ color: accent ?? "var(--ui-accent)" }}
           >
             <ChevronIcon dir="left" size={16} />
@@ -123,7 +123,7 @@ export function TrendCard({
             onClick={() => onOffset(offset - 1)}
             disabled={!canGoForward}
             aria-label="Later"
-            className="tap-target flex h-8 w-8 items-center justify-center rounded-[10px] disabled:opacity-30"
+            className="tap-target flex h-8 w-8 items-center justify-center rounded-control disabled:opacity-30"
             style={{ color: accent ?? "var(--ui-accent)" }}
           >
             <ChevronIcon dir="right" size={16} />

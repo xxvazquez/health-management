@@ -12,6 +12,8 @@ Lauva aims to look like a native **iOS 26** app while still working as a normal 
 - `--brand-*` is the true Lauva palette (logo, large fills)
 - The other tokens are deepened versions tuned for readable text and charts
 - `--ui-accent` is the default interactive tint; each Log domain has its own `--series-*` colour (Workout is the one warm hue, `--series-activity`, as Apple Health colours activity)
+- Each top-level area's accent comes from `AREA_ACCENT` (`components/navLabels.ts`: Agenda berry, Messages magenta, Health and Settings `--ui-accent`); Log sections and Trends dashboards use `TYPE_ACCENT` and the constants in `components/log/logSections.ts`. Never re-declare an accent locally
+- Text and surface tokens are also Tailwind colours: `text-ink`, `text-ink-secondary`, `text-ink-muted`, `bg-surface`, `border-hairline` — use them in new code instead of an inline `style={{ color }}`
 - `--text-muted` clears 4.5:1 on the page, cards and raised controls in every palette. Re-measure after changing any ground colour; never lighten it
 - A user's own picked colour (`#rrggbb`) renders as picked, except in dark mode where one darker than `--custom-color-min-l` (oklch lightness 0.6) is lifted to it, hue kept (`customColorValue`)
 
@@ -48,12 +50,13 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 
 | Element | Radius | Surface |
 |---|---|---|
-| Toolbar controls, buttons, chips | 10px | `.control-surface`: white, defined edge (`--control-edge`, 16% of the text colour), faint shadow |
+| Toolbar controls, buttons, chips | 10px (`rounded-control`) | `.control-surface`: white, defined edge (`--control-edge`, 16% of the text colour), faint shadow |
 | Cards, grouped lists | 16px (`rounded-xl`) | White with a hairline border |
-| Popover menus | 12px | `.menu-surface`: white, the same defined edge, deeper shadow |
-| Sheets | 20px | Grey plane; floats 8px in from the edges on phones |
-| Alerts | 20px | `.menu-surface` |
+| Popover menus | 12px (`rounded-menu`) | `.menu-surface`: white, the same defined edge, deeper shadow |
+| Sheets | 20px (`rounded-sheet`) | Grey plane; floats 8px in from the edges on phones |
+| Alerts | 20px (`rounded-sheet`) | `.menu-surface` |
 
+- Radii are `@theme` tokens in `globals.css`; never a literal `rounded-[10px]`. Chart marks keep their own small radii
 - No full "pill" buttons. Controls and buttons stay at 10px
 - No grey filled boxes for search or controls
 - Pinned bars (sheet headers, the Trends switcher, the Journal editor's Save bar) are solid and show a hairline only while content scrolls under them (`useScrollEdge`, `lib/useScrollEdge.ts`)

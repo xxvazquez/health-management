@@ -201,7 +201,7 @@ export function ResultsTab({
       {markerFormSheet}
       {flash && (
         <p
-          className="rounded-[10px] border px-3 py-2 text-xs font-medium"
+          className="rounded-control border px-3 py-2 text-xs font-medium"
           style={{ borderColor: accent, background: `color-mix(in oklab, ${accent} 10%, var(--surface-1))`, color: "var(--text-secondary)" }}
         >
           {flash}

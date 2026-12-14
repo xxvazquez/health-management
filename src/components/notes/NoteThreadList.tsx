@@ -10,8 +10,9 @@ import { CONTEXT_OPEN_STYLE, ContextMenu } from "@/components/ui/ContextMenu";
 import { ErrorState, InlineEmpty } from "@/components/ui/EmptyState";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { NOTE_CATEGORY_LABEL, type NoteThread, type NoteView } from "@/lib/supabase/notes";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--series-magenta)";
+const ACCENT = AREA_ACCENT.messages;
 
 
 /** The centred stamp over a burst of messages: "Wed, 29 Sep at 23:50", with

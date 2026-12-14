@@ -47,7 +47,7 @@ function StepSlider({
       aria-valuemax={STEPS}
       aria-valuenow={shown ?? undefined}
       aria-valuetext={shown ? words[shown - 1] : "Not set"}
-      className="relative h-11 min-w-0 flex-1 cursor-pointer touch-none select-none rounded-[10px]"
+      className="relative h-11 min-w-0 flex-1 cursor-pointer touch-none select-none rounded-control"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         moved.current = false;

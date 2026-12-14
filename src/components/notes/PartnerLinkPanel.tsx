@@ -5,8 +5,9 @@ import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { createPartnerInvite, redeemPartnerInvite, type PartnerInvite } from "@/lib/supabase/partner";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--series-magenta)";
+const ACCENT = AREA_ACCENT.messages;
 
 /** Shown on the Notes page until the signed-in user has a partner linked —
  * nothing else here works without one. Two independent flows on one

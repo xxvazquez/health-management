@@ -21,3 +21,14 @@ export const NAV_LABEL: Record<string, string> = {
   "/my-drive": "Google Drive",
   "/help": "Help",
 };
+
+/** Each top-level area's own accent, for its create button, menus and
+ * badges. Log's sections and Trends' dashboards take theirs from
+ * `components/log/logSections.ts` and `TYPE_ACCENT`. */
+export const AREA_ACCENT = {
+  agenda: "var(--series-berry)",
+  messages: "var(--series-magenta)",
+  health: "var(--ui-accent)",
+  settings: "var(--ui-accent)",
+  app: "var(--ui-accent)",
+} as const;

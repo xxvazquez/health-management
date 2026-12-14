@@ -18,11 +18,11 @@ import type { HomePerson } from "@/lib/useHomeTasks";
  * sections keep their day stepper. */
 export function HomeMonthStepper({ month, onChange, thisMonth, today }: { month: string; onChange: (m: string) => void; thisMonth: string; today: string }) {
   return (
-    <div className="control-surface flex h-9 shrink-0 items-center rounded-[10px] lg:order-3 lg:ml-auto">
+    <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">
       <button
         type="button"
         onClick={() => onChange(addMonths(month, -1))}
-        className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px]"
+        className="hit-slop flex h-9 w-10 items-center justify-center rounded-control"
         style={{ color: "var(--ui-accent)" }}
         aria-label="Previous month"
       >
@@ -45,7 +45,7 @@ export function HomeMonthStepper({ month, onChange, thisMonth, today }: { month:
         type="button"
         onClick={() => month < thisMonth && onChange(addMonths(month, 1))}
         disabled={month >= thisMonth}
-        className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
+        className="hit-slop flex h-9 w-10 items-center justify-center rounded-control disabled:opacity-30"
         style={{ color: "var(--ui-accent)" }}
         aria-label="Next month"
       >
@@ -484,7 +484,7 @@ function CountSheet({
                 type="button"
                 onClick={() => step(i, -1)}
                 disabled={!(typeof parsed[i] === "number" && (parsed[i] as number) > 0)}
-                className="control-surface hit-slop flex h-8 w-8 items-center justify-center rounded-[10px] disabled:opacity-40"
+                className="control-surface hit-slop flex h-8 w-8 items-center justify-center rounded-control disabled:opacity-40"
                 style={{ color: accent }}
                 aria-label={`One less for ${person.name}`}
               >
@@ -503,7 +503,7 @@ function CountSheet({
               <button
                 type="button"
                 onClick={() => step(i, 1)}
-                className="control-surface hit-slop flex h-8 w-8 items-center justify-center rounded-[10px]"
+                className="control-surface hit-slop flex h-8 w-8 items-center justify-center rounded-control"
                 style={{ color: accent }}
                 aria-label={`One more for ${person.name}`}
               >

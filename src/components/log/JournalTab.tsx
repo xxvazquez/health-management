@@ -452,7 +452,7 @@ export function JournalTab({ isDemoData, accent }: { isDemoData: boolean; accent
           onClick={() => setOldestFirst((v) => !v)}
           aria-label={oldestFirst ? "Oldest first — tap for newest first" : "Newest first — tap for oldest first"}
           title={oldestFirst ? "Oldest first" : "Newest first"}
-          className="control-surface flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+          className="control-surface flex h-9 w-9 shrink-0 items-center justify-center rounded-control"
           style={{ color: "var(--text-secondary)" }}
         >
           <svg

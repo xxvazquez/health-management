@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useMobileMenu } from "@/components/MobileMenuProvider";
 import { useUnreadNoteCount } from "@/lib/useUnreadNoteCount";
+import { AREA_ACCENT } from "@/components/navLabels";
 
 /** The one escape hatch to Settings / Help / My Drive / the account, on
  * mobile — the drawer's trigger, sitting at the trailing edge of every
@@ -30,7 +31,7 @@ export function MobileMenuButton() {
       {unread > 0 && (
         <span
           className="absolute top-1 right-1 h-2 w-2 rounded-full ring-2"
-          style={{ background: "var(--series-magenta)", ["--tw-ring-color" as string]: "var(--control-bg)" }}
+          style={{ background: AREA_ACCENT.messages, ["--tw-ring-color" as string]: "var(--control-bg)" }}
           aria-hidden="true"
         />
       )}

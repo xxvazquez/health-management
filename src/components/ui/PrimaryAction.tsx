@@ -31,7 +31,7 @@ export function PrimaryAction({
       title={label}
       aria-haspopup={menuOpen === undefined ? undefined : "menu"}
       aria-expanded={menuOpen}
-      className={`control-surface hit-slop flex h-9 w-9 shrink-0 items-center justify-center transition-opacity active:opacity-60 disabled:opacity-40 ${round ? "rounded-full" : "rounded-[10px]"}`}
+      className={`control-surface hit-slop flex h-9 w-9 shrink-0 items-center justify-center transition-opacity active:opacity-60 disabled:opacity-40 ${round ? "rounded-full" : "rounded-control"}`}
       style={{ color: accent }}
     >
       <PlusIcon size={18} />

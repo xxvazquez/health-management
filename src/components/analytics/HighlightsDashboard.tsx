@@ -15,6 +15,7 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { Methodology } from "@/components/ui/Methodology";
 import { ChevronIcon } from "@/components/ui/icons";
 import { BEFORE_COLOR, TrendBar } from "@/components/analytics/TrendList";
+import { STOOL_ACCENT } from "@/components/log/logSections";
 
 /** Cards shown before "Show all". */
 const VISIBLE_COUNT = 4;
@@ -25,7 +26,7 @@ const DOMAIN_ACCENT: Partial<Record<TrackedDomain, string>> = {
   habit: TYPE_ACCENT.habit,
   outcome: TYPE_ACCENT.outcome,
   workout: TYPE_ACCENT.workout,
-  stool: "var(--series-indigo)",
+  stool: STOOL_ACCENT,
 };
 
 function formatValue(n: number, format: HighlightFormat): string {

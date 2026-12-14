@@ -19,9 +19,10 @@ import {
   type CycleHistoryEntry,
 } from "@/lib/aggregations/cycle";
 import { daysBetween } from "@/lib/aggregations/common";
+import { CYCLE_ACCENT } from "@/components/log/logSections";
 
 // Same rose accent as the Log page's Cycle tab.
-const ACCENT = "var(--series-4)";
+const ACCENT = CYCLE_ACCENT;
 const PALE = "color-mix(in oklab, var(--series-4) 28%, var(--surface-1))";
 const HISTORY_SHOWN = 6;
 const MIN_CYCLES_FOR_VARIATION = 3;

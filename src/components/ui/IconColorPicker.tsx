@@ -81,7 +81,7 @@ export function IconColorPicker({
         aria-label={label}
         title={label}
         onClick={() => onIconChange(key === defaultIcon ? null : key)}
-        className="flex h-9 w-9 items-center justify-center rounded-[10px] border transition-colors"
+        className="flex h-9 w-9 items-center justify-center rounded-control border transition-colors"
         style={{
           borderColor: selected ? accent : "var(--border-hairline)",
           background: selected ? `color-mix(in oklab, ${accent} 14%, var(--surface-1))` : "var(--surface-1)",

@@ -35,7 +35,7 @@ const PALETTE = [
 type View = "month" | "year";
 
 /** Same raised stepper shape as the Log page's day nav. */
-const NAV_GROUP = "control-surface flex h-9 items-center rounded-[10px]";
+const NAV_GROUP = "control-surface flex h-9 items-center rounded-control";
 
 function ViewToggle({ value, onChange }: { value: View; onChange: (v: View) => void }) {
   return (
@@ -79,7 +79,7 @@ function PeriodNav({
         onClick={() => onShift(-step)}
         disabled={!canPrev}
         aria-label="Previous"
-        className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
+        className="hit-slop flex h-9 w-10 items-center justify-center rounded-control disabled:opacity-30"
         style={{ color: "var(--ui-accent)" }}
       >
         <ChevronIcon dir="left" size={15} />
@@ -108,7 +108,7 @@ function PeriodNav({
         onClick={() => onShift(step)}
         disabled={!canNext}
         aria-label="Next"
-        className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
+        className="hit-slop flex h-9 w-10 items-center justify-center rounded-control disabled:opacity-30"
         style={{ color: "var(--ui-accent)" }}
       >
         <ChevronIcon dir="right" size={15} />

@@ -208,7 +208,7 @@ export function SegmentedTabs<T extends string>({
       <div
         ref={trackRef}
         aria-label={ariaLabel}
-        className="flex w-full items-stretch gap-0.5 rounded-[10px] p-0.5"
+        className="flex w-full items-stretch gap-0.5 rounded-control p-0.5"
         style={{ background: "var(--segment-track)", boxShadow: "inset 0 0 0 0.5px var(--border-hairline)" }}
       >
         {visible.map((t) => {

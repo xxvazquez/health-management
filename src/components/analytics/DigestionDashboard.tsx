@@ -54,8 +54,9 @@ import {
   withMovementStats,
   type SymptomDaysCount,
 } from "@/lib/aggregations/digestion";
+import { STOOL_ACCENT } from "@/components/log/logSections";
 
-const ACCENT = "var(--series-indigo)";
+const ACCENT = STOOL_ACCENT;
 const SYMPTOM_COLOR = ACCENT;
 const SYMPTOMS_SHOWN = 4;
 const MOVEMENT_ROWS_SHOWN = 3;

@@ -322,6 +322,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* Text and surface tokens as utilities: `text-ink`, `text-ink-secondary`,
+     `text-ink-muted`, `bg-surface`, `border-hairline`. */
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-surface: var(--surface-1);
+  --color-hairline: var(--border-hairline);
   --font-sans: var(--font-app);
 }
 
@@ -335,9 +342,13 @@
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
-  /* `rounded-xl` is the card / grouped-list radius — a step softer than
-     the 10px controls that sit inside them. */
+  /* Corner radii: `rounded-control` for controls and buttons, `rounded-xl`
+     for cards and grouped lists, `rounded-menu` for popover menus,
+     `rounded-sheet` for sheets and alerts. */
+  --radius-control: 10px;
   --radius-xl: 1rem;
+  --radius-menu: 12px;
+  --radius-sheet: 20px;
 }
 
 * {
@@ -547,7 +558,7 @@ select:focus-visible {
      white panel with a hairline edge and a deeper drop than a control. */
   .menu-surface {
     background: var(--surface-1);
-    border-radius: 12px;
+    border-radius: var(--radius-menu);
     box-shadow:
       0 0 0 0.5px var(--control-edge),
       var(--menu-shadow);

@@ -56,7 +56,7 @@ export function NumberStepper({
   };
 
   return (
-    <div className="control-surface inline-flex h-8 shrink-0 items-center rounded-[10px]">
+    <div className="control-surface inline-flex h-8 shrink-0 items-center rounded-control">
       {!compact && stepButton(-bigStep)}
       {stepButton(-step)}
       <span className="min-w-12 shrink-0 px-1.5 text-center text-sm font-medium whitespace-nowrap tabular-nums" style={{ color: "var(--text-primary)" }}>

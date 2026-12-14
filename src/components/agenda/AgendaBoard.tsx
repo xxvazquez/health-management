@@ -23,8 +23,9 @@ import { ROW_INLINE_CLS, ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formFie
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useSwipeReveal, SWIPE_REVEAL_CLASS } from "@/lib/useSwipeReveal";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--series-berry)";
+const ACCENT = AREA_ACCENT.agenda;
 
 // Each time section's colour, warm to cool as it gets further away: it tints
 // the section heading, the row's date, its dot and its checkbox ring.
