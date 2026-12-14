@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ExerciseRow } from "./WorkoutTab";
+import { onSaveFailure } from "@/lib/saveFailure";
 import type { RawItem } from "@/lib/types";
 
 vi.mock("@/lib/supabase/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
 
+const failures = vi.fn();
+let stopListening = () => {};
+beforeEach(() => {
+  failures.mockClear();
+  stopListening = onSaveFailure(failures);
+});
+
 afterEach(() => {
+  stopListening();
   cleanup();
   vi.restoreAllMocks();
 });
@@ -51,11 +60,11 @@ describe("ExerciseRow: Log", () => {
   });
 
   it("is usable again after a failed write", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const onLog = vi.fn().mockRejectedValueOnce(new Error("write failed")).mockResolvedValue(undefined);
     const log = setup(onLog);
     await act(async () => void fireEvent.click(log));
-    expect(error).toHaveBeenCalledWith("workout log failed", expect.any(Error));
+    expect(failures).toHaveBeenCalledTimes(1);
     expect(log.textContent).toBe("Log");
     expect(log.hasAttribute("disabled")).toBe(false);
     await act(async () => void fireEvent.click(log));

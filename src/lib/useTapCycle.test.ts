@@ -2,6 +2,8 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTapCycle } from "./useTapCycle";
+import { usePendingWrites } from "./usePendingWrites";
+import { onSaveFailure } from "./saveFailure";
 
 describe("useTapCycle", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -76,3 +78,50 @@ describe("useTapCycle", () => {
     expect(commits).toEqual([1]);
   });
 });
+
+describe("useTapCycle with usePendingWrites: a failed symptom or dose save", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("is reported, falls back to the saved value, and a new tap saves again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failures = vi.fn();
+    const stop = onSaveFailure(failures);
+    const write = vi.fn().mockRejectedValueOnce(new Error("write failed")).mockResolvedValue(undefined);
+    const hook = renderHook(() => {
+      const pending = usePendingWrites();
+      const taps = useTapCycle<string>({
+        // Like the Log page's commit: save the settled value, then drop the optimistic one.
+        commit: (id) =>
+          pending.run(id, async () => {
+            const settled = taps.target(id);
+            try {
+              await write(id, settled);
+            } finally {
+              taps.settle(id, settled);
+            }
+          }).then(() => undefined),
+        isBusy: pending.isBusy,
+      });
+      return taps;
+    });
+    act(() => hook.result.current.cycle("headache", "headache", null));
+    expect(hook.result.current.display("headache", null)).toBe(1);
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(failures).toHaveBeenCalledTimes(1);
+    // Nothing was saved, so the row shows what's stored, not the failed tap.
+    expect(hook.result.current.display("headache", null)).toBe(null);
+
+    act(() => hook.result.current.cycle("headache", "headache", null));
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(write).toHaveBeenLastCalledWith("headache", 1);
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(failures).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});
+

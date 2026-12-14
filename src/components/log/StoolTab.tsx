@@ -275,9 +275,10 @@ export function StoolTab({
   /** The day being viewed is today — "Logged today" vs "Logged". */
   isToday: boolean;
   accent: string;
-  onSave: (entry: NewStoolEntry) => Promise<void>;
-  onUpdate: (id: string, entry: NewStoolEntry) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  /** Resolve true once saved; a failure is reported by the caller and keeps the sheet open. */
+  onSave: (entry: NewStoolEntry) => Promise<boolean>;
+  onUpdate: (id: string, entry: NewStoolEntry) => Promise<boolean>;
+  onDelete: (id: string) => Promise<unknown>;
 }) {
   // null = closed; "new" = a new entry; otherwise the id being edited.
   const [sheet, setSheet] = useState<string | null>(null);
@@ -365,8 +366,8 @@ function StoolSheet({
   accent: string;
   isDemoData: boolean;
   onClose: () => void;
-  onSave: (draft: NewStoolEntry) => Promise<void>;
-  onDelete: () => Promise<void>;
+  onSave: (draft: NewStoolEntry) => Promise<boolean>;
+  onDelete: () => Promise<unknown>;
 }) {
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -376,8 +377,7 @@ function StoolSheet({
     if (!canSave || saving) return;
     setSaving(true);
     try {
-      await onSave(draft);
-      onClose();
+      if (await onSave(draft)) onClose();
     } finally {
       setSaving(false);
     }

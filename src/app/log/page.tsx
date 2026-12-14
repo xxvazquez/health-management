@@ -202,7 +202,9 @@ export default function LogPage() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [tabRef]);
   const workoutPlans = useWorkoutPlans();
-  const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites();
+  const { data: effective, ready: dataReady, error: dataError, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
+  // A failed write is reported by `runPending`; the day is re-read so whatever part of it saved shows.
+  const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites({ onFailure: refreshAfterWrite });
   // Symptom intensity and supplement dose taps show at once and save once
   // the taps settle (see useTapCycle).
   const taps = useTapCycle<{ c: LogCandidate; kind: "dose" | "symptom" }>({
@@ -234,7 +236,6 @@ export default function LogPage() {
   // Open Recipes sheet; `recipeId` opens straight onto that recipe, `seed` onto a new one.
   const [recipesOpen, setRecipesOpen] = useState<{ recipeId?: string; seed?: Partial<RecipeDraft> } | null>(null);
 
-  const { data: effective, ready: dataReady, error: dataError, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
 
   const candidates = useMemo(() => buildLogCandidates(effective.items, effective.logs), [effective]);
 
@@ -545,9 +546,10 @@ export default function LogPage() {
 
   /** Logs a recipe's foods for the current meal, skipping any already
    * logged there so logging it twice never doubles the meal. */
-  async function handleLogRecipe(recipe: Recipe) {
-    if (isDemoData || recipe.ingredients.length === 0) return;
-    await runPending(`recipe:${recipe.id}`, async () => {
+  async function handleLogRecipe(recipe: Recipe): Promise<boolean> {
+    if (isDemoData) return false;
+    if (recipe.ingredients.length === 0) return true;
+    return runPending(`recipe:${recipe.id}`, async () => {
       const existing = loggedCountsForDate(effective.logs, date, meal);
       for (const ing of recipe.ingredients) {
         if (existing.has(ing.itemId)) continue;
@@ -1214,7 +1216,8 @@ export default function LogPage() {
             isDemoData
               ? undefined
               : (r) =>
-                  void handleLogRecipe(r).then(() => {
+                  void handleLogRecipe(r).then((logged) => {
+                    if (!logged) return;
                     setRecipesOpen(null);
                     selectTab("food");
                   })

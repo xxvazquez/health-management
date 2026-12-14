@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CycleTab } from "./CycleTab";
+import { onSaveFailure } from "@/lib/saveFailure";
 import type { RawPeriodLog } from "@/lib/types";
 
 const DAY = "2026-12-14";
 
+const failures = vi.fn();
+let stopListening = () => {};
+beforeEach(() => {
+  failures.mockClear();
+  stopListening = onSaveFailure(failures);
+});
+
 afterEach(() => {
+  stopListening();
   cleanup();
   vi.restoreAllMocks();
 });
@@ -50,10 +59,10 @@ describe("CycleTab: period intensity", () => {
   });
 
   it("can be tapped again after a failed save", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const { onSetDay } = setup({ onSetDay: vi.fn().mockRejectedValueOnce(new Error("write failed")).mockResolvedValue(undefined) });
     await tap("Light");
-    expect(error).toHaveBeenCalledWith("period day save failed", expect.any(Error));
+    expect(failures).toHaveBeenCalledTimes(1);
     await tap("Light");
     expect(onSetDay).toHaveBeenCalledTimes(2);
   });

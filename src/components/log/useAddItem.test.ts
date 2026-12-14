@@ -5,6 +5,7 @@ import type { LogCandidate } from "@/lib/logCandidates";
 import type { FoodProduct } from "@/lib/supabase/foodProducts";
 import type { RawItem } from "@/lib/types";
 import { usePendingWrites } from "@/lib/usePendingWrites";
+import { onSaveFailure } from "@/lib/saveFailure";
 import { TABS } from "./logSections";
 import { ADD_ITEM_KEYS, useAddItem, type AddItemOptions } from "./useAddItem";
 
@@ -194,17 +195,32 @@ describe("useAddItem — new item", () => {
     expect(opts.saveItem).toHaveBeenCalledWith({ name: "Apple", category: "Daily" });
   });
 
-  it("keeps the form open if the save fails", async () => {
-    const { flow, opts, pending } = setup({ saveItem: vi.fn(async () => Promise.reject(new Error("offline"))) });
-    act(() => {
-      flow().startItem();
-      flow().setName("Zqx");
-    });
-    await act(() => expect(flow().submitItem()).rejects.toThrow("offline"));
-    expect(flow().addingItem).toBe(true);
-    expect(flow().name).toBe("Zqx");
-    expect(opts.afterWrite).not.toHaveBeenCalled();
-    expect(pending().isPending(ADD_ITEM_KEYS.item)).toBe(false);
+  it("keeps the form open and reports it if the save fails, then saves on retry", async () => {
+    const failures = vi.fn();
+    const stop = onSaveFailure(failures);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const saveItem = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+      const { flow, opts, pending } = setup({ saveItem });
+      act(() => {
+        flow().startItem();
+        flow().setName("Zqx");
+      });
+      await act(() => flow().submitItem());
+      expect(failures).toHaveBeenCalledTimes(1);
+      expect(flow().addingItem).toBe(true);
+      expect(flow().name).toBe("Zqx");
+      expect(opts.afterWrite).not.toHaveBeenCalled();
+      expect(pending().isPending(ADD_ITEM_KEYS.item)).toBe(false);
+
+      await act(() => flow().submitItem());
+      expect(saveItem).toHaveBeenCalledTimes(2);
+      expect(flow().addingItem).toBe(false);
+      expect(opts.afterWrite).toHaveBeenCalledTimes(1);
+    } finally {
+      stop();
+      vi.restoreAllMocks();
+    }
   });
 
   it("ignores a second submit while the first is saving", async () => {
