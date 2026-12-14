@@ -110,34 +110,32 @@ export default function NotesPage() {
       {tab === "journal" && <JournalTab isDemoData={keep.isDemo} accent={NOTES_ACCENT} />}
 
       {tab === "wishlist" && (
-        <div className="max-w-4xl">
-          <WishlistBoard
-            categories={keep.wishlist.data}
-            loading={!keep.isDemo && keep.wishlist.loading}
-            error={keep.wishlist.error}
-            accent={NOTES_ACCENT}
-            people={keep.myUserId ? { myUserId: keep.myUserId, partnerId: keep.partnerId } : undefined}
-            forLabel={completedByLabel}
-            sharedUrl={sharedUrl}
-            onSharedUrlConsumed={() => setSharedUrl(null)}
-            shareToPhone={
-              !keep.isDemo && wishlistShareEndpoint() && wishlistShareAuthHeader()
-                ? {
-                    endpoint: wishlistShareEndpoint() as string,
-                    authHeader: wishlistShareAuthHeader() as string,
-                    getToken: fetchMyShareToken,
-                    regenerate: regenerateMyShareToken,
-                    disable: deleteMyShareToken,
-                  }
-                : undefined
-            }
-            onFetchTitle={keep.isDemo ? undefined : (url) => fetchLinkMetadata(url).then((r) => r.title)}
-            onCreateCategory={keep.wishlist.createCategory}
-            onCreateItem={keep.wishlist.createItem}
-            onUpdateItem={keep.wishlist.updateItem}
-            onDeleteItem={keep.wishlist.deleteItem}
-          />
-        </div>
+        <WishlistBoard
+          categories={keep.wishlist.data}
+          loading={!keep.isDemo && keep.wishlist.loading}
+          error={keep.wishlist.error}
+          accent={NOTES_ACCENT}
+          people={keep.myUserId ? { myUserId: keep.myUserId, partnerId: keep.partnerId } : undefined}
+          forLabel={completedByLabel}
+          sharedUrl={sharedUrl}
+          onSharedUrlConsumed={() => setSharedUrl(null)}
+          shareToPhone={
+            !keep.isDemo && wishlistShareEndpoint() && wishlistShareAuthHeader()
+              ? {
+                  endpoint: wishlistShareEndpoint() as string,
+                  authHeader: wishlistShareAuthHeader() as string,
+                  getToken: fetchMyShareToken,
+                  regenerate: regenerateMyShareToken,
+                  disable: deleteMyShareToken,
+                }
+              : undefined
+          }
+          onFetchTitle={keep.isDemo ? undefined : (url) => fetchLinkMetadata(url).then((r) => r.title)}
+          onCreateCategory={keep.wishlist.createCategory}
+          onCreateItem={keep.wishlist.createItem}
+          onUpdateItem={keep.wishlist.updateItem}
+          onDeleteItem={keep.wishlist.deleteItem}
+        />
       )}
 
       {tab === "codes" && (
