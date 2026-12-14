@@ -174,6 +174,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 
 - **Tap-only.** No forms on the tracking tabs: pick a category, tap an item.
 - **Symptoms** cycle through intensity 1 → 2 → 3 → clear. **Sleep** takes a band (`<5h` … `9h+`).
+- **One-off symptoms** logged as observations in Health → Visits show under Symptoms as an **Isolated symptoms** row that opens them in a sheet.
 - **A logged item** gets a filled circle with a tick (Reminders-style); a symptom's circle shows its level.
 - **The day rolls over at 3 AM.** Anything logged before 3 AM counts toward the previous day.
 - **The meal is auto-picked by time:** Breakfast before noon, Lunch before 6pm, Dinner after that.

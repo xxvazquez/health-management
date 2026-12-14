@@ -16,11 +16,9 @@ import {
   TABS,
   WORKOUT_ACCENT,
   defaultMealForTime,
-  formatDateLabel,
   type LogTab,
 } from "@/components/log/logSections";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MoreMenuItem } from "@/components/ui/MoreMenu";
 import { haptic } from "@/lib/haptic";
@@ -91,6 +89,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { CycleTab } from "@/components/log/CycleTab";
 import { CoffeeTab, type CoffeeLogSubmission } from "@/components/log/CoffeeTab";
 import { HomeTab } from "@/components/log/HomeTab";
+import { IsolatedSymptoms } from "@/components/log/IsolatedSymptoms";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
@@ -98,7 +97,6 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useRecipes } from "@/lib/useRecipes";
 import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
-import { ChevronIcon } from "@/components/ui/icons";
 import { CustomIcon, customColorValue, defaultCategoryIcon } from "@/components/ui/customIcons";
 import { useMeals } from "@/lib/useMeals";
 import { useFoodProducts } from "@/lib/useFoodProducts";
@@ -150,7 +148,6 @@ export default function LogPage() {
   // Home counts by month; it follows the calendar until one is picked.
   const [homeMonthChoice, setHomeMonth] = useState<string | null>(null);
   const homeMonth = homeMonthChoice ?? today.slice(0, 7);
-  const [isolatedOpen, setIsolatedOpen] = useState(false);
   // Filters the category grid below by name — cleared on tab switch since
   // each tab's items are a different set (see selectTab).
   const [search, setSearch] = useState("");
@@ -1195,56 +1192,7 @@ export default function LogPage() {
                 </>
               )}
 
-              {tab === "outcome" && isolatedObservations.length > 0 && (
-                <div className="overflow-hidden grouped-card">
-                  <button
-                    type="button"
-                    onClick={() => setIsolatedOpen((v) => !v)}
-                    aria-expanded={isolatedOpen}
-                    className="flex min-h-11 w-full items-center gap-3 px-3.5 text-left text-sm"
-                    style={{ color: "var(--text-primary)" }}
-                  >
-                    Isolated symptoms
-                    <span className="ml-auto flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-                      {isolatedObservations.length} in your care log
-                      <ChevronIcon dir={isolatedOpen ? "down" : "right"} size={14} />
-                    </span>
-                  </button>
-                  {isolatedOpen && (
-                    <div className="flex flex-col gap-2 border-t p-3" style={{ borderColor: "var(--gridline)" }}>
-                      <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                        One-off things you noticed and logged for a doctor&apos;s visit — not tracked day to day.
-                      </p>
-                      <ul className="flex flex-col divide-y divide-[color:var(--gridline)]">
-                        {isolatedObservations.map((e) => (
-                          <li key={e.id} className="py-2">
-                            <Link href="/medical/#visits" className="block">
-                              <span className="text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                                {formatDateLabel(e.happenedOn, today)}
-                              </span>
-                              <span className="mt-0.5 block text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                                {e.title}
-                              </span>
-                              {e.body && (
-                                <span className="mt-0.5 line-clamp-2 block text-xs leading-snug" style={{ color: "var(--text-secondary)" }}>
-                                  {e.body}
-                                </span>
-                              )}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                      <Link
-                        href="/medical/#visits"
-                        className="self-start text-xs font-medium"
-                        style={{ color: "var(--ui-accent)" }}
-                      >
-                        Add or edit under Health → Visits
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              )}
+              {tab === "outcome" && <IsolatedSymptoms observations={isolatedObservations} today={today} />}
 
               {groupedByCategory.length === 0 && !searchQuery && (
                 <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
