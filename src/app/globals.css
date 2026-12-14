@@ -113,6 +113,20 @@
   /* Together: Lauva's dot pink, warm beside the cool blue and lavender. */
   --home-both: var(--brand-dot);
   --home-both-ink: var(--series-4);
+  /* Trends → Home → Personal: one soft brand hue per routine, a deeper
+     one for its text. */
+  --home-routine-1: var(--brand-wave);
+  --home-routine-1-ink: var(--series-2);
+  --home-routine-2: var(--brand-lavender);
+  --home-routine-2-ink: var(--series-3);
+  --home-routine-3: var(--brand-dot);
+  --home-routine-3-ink: var(--series-4);
+  --home-routine-4: color-mix(in oklab, var(--series-1) 60%, var(--surface-1));
+  --home-routine-4-ink: var(--series-1);
+  --home-routine-5: color-mix(in oklab, var(--series-activity) 45%, var(--surface-1));
+  --home-routine-5-ink: var(--series-activity);
+  --home-routine-6: color-mix(in oklab, var(--series-magenta) 40%, var(--surface-1));
+  --home-routine-6-ink: var(--series-magenta);
   --series-magenta: #9d43a3; /* between lavender and dot */
   /* The one warm domain hue: Workout, coloured like Apple Health's Activity. */
   --series-activity: #b85410;

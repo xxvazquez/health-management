@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, countsFromEntries, daysSoFar, personalCounts, possibleInMonth, sharedHistory, sharedSplitByTask, splitByCategory, totalSplit } from "./home";
+import { addMonths, countsFromEntries, daysSoFar, personalCounts, personalHistory, personalStats, possibleInMonth, sharedHistory, sharedSplitByTask, splitByCategory, totalSplit } from "./home";
 import { BOTH, type HomeCount, type HomeEntry, type HomeTask } from "@/lib/supabase/homeTasks";
 
 const task = (id: string, over: Partial<HomeTask> = {}): HomeTask => ({
@@ -104,5 +104,41 @@ describe("together", () => {
     ];
     expect(sharedSplitByTask(shared, counts, "2026-12", "me")).toEqual([{ task: shared[0], mine: 10, theirs: 6, both: 1 }]);
     expect(sharedHistory(shared, counts, "2026-12", "me")).toEqual([{ month: "2026-12", mine: 10, theirs: 6 }]);
+  });
+});
+
+describe("personalStats", () => {
+  const routine = [
+    task("floss", { shared: false, category: "Night routine", sortOrder: 1 }),
+    task("face", { shared: false, category: "Night routine", sortOrder: 2 }),
+    task("gym", { shared: false, category: "Weekly", repeat: "weekly", sortOrder: 3 }),
+    task("skip", { shared: false, category: "Night routine", sortOrder: 4 }),
+  ];
+  const counts: HomeCount[] = [
+    { taskId: "floss", personId: "me", month: "2026-12", count: 7 },
+    { taskId: "face", personId: "me", month: "2026-12", count: 20 },
+    { taskId: "gym", personId: "me", month: "2026-12", count: 1 },
+    { taskId: "floss", personId: "me", month: "2026-11", count: 15 },
+  ];
+
+  it("rates each task against the days so far, capped, and leaves out uncounted tasks", () => {
+    const stats = personalStats(routine, counts, "2026-12", "2026-12-14", "me");
+    expect(stats.rows.map((r) => [r.task.id, r.rate])).toEqual([
+      ["face", 1],
+      ["floss", 0.5],
+      ["gym", 0.5],
+    ]);
+    expect(stats.overall).toEqual({ done: 22, possible: 30, rate: 22 / 30 });
+    expect(stats.byRoutine.map((g) => [g.category, g.total?.rate])).toEqual([
+      ["Night routine", 21 / 28],
+      ["Weekly", 0.5],
+    ]);
+  });
+
+  it("gives one overall rate per month", () => {
+    expect(personalHistory(routine, counts, "2026-12", "2026-12-14", "me").map((h) => [h.month, h.done, h.possible])).toEqual([
+      ["2026-11", 15, 30],
+      ["2026-12", 22, 30],
+    ]);
   });
 });
