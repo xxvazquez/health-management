@@ -1,7 +1,6 @@
 "use client";
 
 import { ListSkeleton } from "@/components/ui/Skeleton";
-import { RowMenu } from "@/components/ui/RowMenu";
 import { TrackerList } from "@/components/log/TrackerList";
 import { FoodSection, CopyMealSheet } from "@/components/log/FoodSection";
 import { LogHeader } from "@/components/log/LogHeader";
@@ -81,7 +80,6 @@ import { addDaysToDate } from "@/lib/aggregations/common";
 import { normalizeName, titleCaseFallback } from "@/taxonomy/normalizeName";
 import { TYPE_ACCENT, colorForCategorySlot, type ItemType } from "@/taxonomy/categories";
 import { lookupFoodCategory } from "@/taxonomy/classify";
-import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
 import { StoolTab } from "@/components/log/StoolTab";
 import { lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
@@ -96,21 +94,18 @@ import { HomeTab } from "@/components/log/HomeTab";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
-import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
-import { FormShell } from "@/components/ui/FormShell";
-import { Field } from "@/components/ui/Field";
-import { FormGroup } from "@/components/ui/FormGroup";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { useRecipes } from "@/lib/useRecipes";
 import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
-import { ChevronIcon, PlusIcon } from "@/components/ui/icons";
+import { ChevronIcon } from "@/components/ui/icons";
 import { CustomIcon, customColorValue, defaultCategoryIcon } from "@/components/ui/customIcons";
 import { useMeals } from "@/lib/useMeals";
 import { useFoodProducts } from "@/lib/useFoodProducts";
 import type { FoodProduct } from "@/lib/supabase/foodProducts";
-import { ProductForm, type NewProductDraft } from "@/components/log/ProductForm";
+import type { NewProductDraft } from "@/components/log/ProductForm";
+import { AddFromSearchRow, AddItemSheets } from "@/components/log/AddItemSheets";
+import { useAddItem, type NewItemDraft } from "@/components/log/useAddItem";
 import { TimeField } from "@/components/ui/TimeField";
 import { ErrorState } from "@/components/ui/EmptyState";
 import { usePreferences } from "@/lib/usePreferences";
@@ -149,10 +144,6 @@ export default function LogPage() {
   // Home counts by month; it follows the calendar until one is picked.
   const [homeMonthChoice, setHomeMonth] = useState<string | null>(null);
   const homeMonth = homeMonthChoice ?? today.slice(0, 7);
-  const [addingNew, setAddingNew] = useState(false);
-  const [addingProduct, setAddingProduct] = useState(false);
-  const [newItemCategory, setNewItemCategory] = useState("");
-  const [duplicateConflict, setDuplicateConflict] = useState<RawItem | null>(null);
   const [isolatedOpen, setIsolatedOpen] = useState(false);
   // Filters the category grid below by name — cleared on tab switch since
   // each tab's items are a different set (see selectTab).
@@ -208,7 +199,6 @@ export default function LogPage() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [tabRef]);
   const workoutPlans = useWorkoutPlans();
-  const [newItemText, setNewItemText] = useState("");
   const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites();
   // Symptom intensity and supplement dose taps show at once and save once
   // the taps settle (see useTapCycle).
@@ -370,8 +360,6 @@ export default function LogPage() {
 
   const workoutLastWeights = useMemo(() => lastWeightByExercise(effective.workoutLogs), [effective]);
 
-  const trimmedNewItemText = newItemText.trim();
-
   // The order the user arranged this tab's categories in Settings.
   const compareCategory = useMemo(
     () => (tabConfig ? categoryComparator(effective.categories, tabConfig.type) : (a: string, b: string) => a.localeCompare(b)),
@@ -385,14 +373,6 @@ export default function LogPage() {
 
   // Food's list whatever the tab: seasonal picks and catalog quick-logs are food-only.
   const foodCategoryNames = useMemo(() => categoryNamesFor(effective.categories, "food"), [effective.categories]);
-
-  // Food can often guess its own category from the name; every other type
-  // has no classifier to guess from, so it always asks.
-  const newItemNeedsCategory = useMemo(() => {
-    if (!trimmedNewItemText || !tabConfig) return false;
-    if (tabConfig.type === "food") return !lookupFoodCategory(trimmedNewItemText, categoryNamesForTab);
-    return true;
-  }, [trimmedNewItemText, tabConfig, categoryNamesForTab]);
 
   const groupedByCategory = useMemo(
     () =>
@@ -700,70 +680,33 @@ export default function LogPage() {
 
 
 
-  async function handleAddNew() {
-    if (isDemoData || !tabConfig) return;
-    const name = titleCaseFallback(newItemText);
-    if (!name) return;
-    const key = normalizeName(name);
-
-    // Reuse an existing candidate under the same canonical name instead of
-    // creating a duplicate item.
-    const existingCandidate = candidates.find((c) => c.itemType === tabConfig.type && normalizeName(c.item) === key);
-    if (existingCandidate) {
-      setNewItemText("");
-      setAddingNew(false);
-      if (tabConfig.countable) {
-        await handleIncrement(existingCandidate);
-      } else {
-        await handleToggle(existingCandidate);
-      }
-      return;
+  /** Creates a new item from the add form and logs it like a tap would. */
+  async function saveNewItem({ name, category }: NewItemDraft) {
+    if (!tabConfig) return;
+    const categoryId = await ensureCategoryId(tabConfig.type, category);
+    const item: RawItem = {
+      identity: crypto.randomUUID(),
+      itemType: tabConfig.type,
+      rawName: name,
+      category,
+      categoryId,
+      isArchived: false,
+      createdDate: date,
+      reminderTime: null,
+      unit: tabConfig.type === "workout" ? defaultWorkoutUnitForCategory(category) : null,
+    };
+    await putItemAndSync(item);
+    if (tabConfig.countable) {
+      await applyLogTime(await incrementDailyLogAndSync(item.identity, item.itemType, date, meal));
+    } else {
+      const { added } = await toggleDailyLogAndSync(item.identity, item.itemType, date);
+      await applyLogTime(added);
     }
-
-    // Archived items aren't in `candidates` above, so check separately —
-    // otherwise this would try to create a second item under the same
-    // name, which the DB's per-user unique-name constraint rejects.
-    const archivedMatch = effective.items.find(
-      (i) => i.itemType === tabConfig.type && i.isArchived && normalizeName(i.rawName) === key,
-    );
-    if (archivedMatch) {
-      setDuplicateConflict(archivedMatch);
-      return;
-    }
-
-    const guessed = tabConfig.type === "food" ? lookupFoodCategory(name, categoryNamesForTab) : null;
-    const category = guessed ?? (newItemCategory || categoryNamesForTab[0]);
-
-    await runPending("__new__", async () => {
-      const categoryId = await ensureCategoryId(tabConfig.type, category);
-      const item: RawItem = {
-        identity: crypto.randomUUID(),
-        itemType: tabConfig.type,
-        rawName: name,
-        category,
-        categoryId,
-        isArchived: false,
-        createdDate: date,
-        reminderTime: null,
-        unit: tabConfig.type === "workout" ? defaultWorkoutUnitForCategory(category) : null,
-      };
-      await putItemAndSync(item);
-      if (tabConfig.countable) {
-        await applyLogTime(await incrementDailyLogAndSync(item.identity, item.itemType, date, meal));
-      } else {
-        const { added } = await toggleDailyLogAndSync(item.identity, item.itemType, date);
-        await applyLogTime(added);
-      }
-      setNewItemText("");
-      setNewItemCategory("");
-      setAddingNew(false);
-      await refreshAfterWrite();
-    });
   }
 
   /** A typed ingredient name -> a food item id: reuses the item already
    * tracked under that name (bringing it back if archived), otherwise
-   * creates it, guessing its category the way `handleAddNew` does. */
+   * creates it, guessing its category from the name. */
   async function resolveFoodIngredient(name: string): Promise<string> {
     const clean = titleCaseFallback(name);
     const key = normalizeName(clean);
@@ -788,32 +731,14 @@ export default function LogPage() {
     return item.identity;
   }
 
-  /** Creates the product with its ingredients, then logs it for the
-   * current meal like a tap on its chip would. */
-  async function handleAddProduct(draft: NewProductDraft) {
-    if (isDemoData) return;
-    await runPending("__new-product__", async () => {
-      const ids: string[] = [];
-      for (const ingredient of draft.ingredients) {
-        const id = await resolveFoodIngredient(ingredient);
-        if (!ids.includes(id)) ids.push(id);
-      }
-      const created = await foodProducts.create({ name: draft.name, brand: draft.brand, ingredientItemIds: ids });
-      setAddingProduct(false);
-      setSearch("");
-      await refreshAfterWrite();
-      if (created) await handleLogProduct(created);
-    });
-  }
-
-  async function handleUnarchiveDuplicate() {
-    if (!duplicateConflict) return;
-    await runPending("__unarchive-duplicate__", async () => {
-      const item = { ...duplicateConflict, isArchived: false };
-      await putItemAndSync(item);
-      setDuplicateConflict(null);
-      await refreshAfterWrite();
-    });
+  /** Creates a product, resolving each ingredient name to a food item. */
+  async function saveProduct(draft: NewProductDraft) {
+    const ids: string[] = [];
+    for (const ingredient of draft.ingredients) {
+      const id = await resolveFoodIngredient(ingredient);
+      if (!ids.includes(id)) ids.push(id);
+    }
+    return foodProducts.create({ name: draft.name, brand: draft.brand, ingredientItemIds: ids });
   }
 
   /** Shared by the seasonal-picks and Poland-catalog quick-log flows:
@@ -1133,58 +1058,32 @@ export default function LogPage() {
   const [logHrs, logMins] = logTime.split(":").map(Number);
   const timeIsExplicit = date !== today || Math.abs((logHrs || 0) * 60 + (logMins || 0) - nowMinutes) > 5;
 
-  // Searching for a name that isn't tracked offers to add it, in place of a
-  // standing "add" button. On Food it can also be added as a product — a
-  // named bundle of ingredients that logs them all at once.
   const searchQuery = search.trim();
   const activeProducts = foodProducts.data.filter((p) => !p.isArchived);
   const matchingProducts = tab === "food" && searchQuery ? activeProducts.filter((p) => `${p.name} ${p.brand ?? ""}`.toLowerCase().includes(searchQuery.toLowerCase())) : activeProducts;
-  const offerAddFromSearch =
-    Boolean(searchQuery) &&
-    !addingNew &&
-    !addingProduct &&
-    !groupedByCategory.some((g) => g.items.some((c) => normalizeName(c.item) === normalizeName(searchQuery))) &&
-    !(tab === "food" && activeProducts.some((p) => normalizeName(p.name) === normalizeName(searchQuery)));
-  const addRowCls = "flex min-h-11 w-full items-center gap-2 px-3.5 text-left text-sm font-medium";
-  const addRow =
-    offerAddFromSearch && tabConfig ? (
-      <div className="inset-rows flex flex-col grouped-card" style={{ color: "var(--ui-accent)" }}>
-        <button
-          type="button"
-          onClick={() => {
-            if (isDemoData) return openPanel();
-            setNewItemText(searchQuery);
-            setAddingNew(true);
-          }}
-          className={addRowCls}
-        >
-          <PlusIcon size={13} />
-          <span className="min-w-0 truncate">{isDemoData ? `Sign in to add “${searchQuery}”` : `Add “${searchQuery}”`}</span>
-        </button>
-        {tab === "food" && !isDemoData && (
-          <button
-            type="button"
-            onClick={() => {
-              setNewItemText(searchQuery);
-              setAddingProduct(true);
-            }}
-            className={addRowCls}
-          >
-            <PlusIcon size={13} />
-            <span className="min-w-0 truncate">Add “{searchQuery}” as a product with ingredients</span>
-          </button>
-        )}
-      </div>
-    ) : null;
-
-  // Every food name already tracked or in the catalog — what the product
-  // form suggests while typing an ingredient.
-  const knownFoodNames = useMemo(() => {
-    const names = new Set<string>();
-    for (const i of effective.items) if (i.itemType === "food" && !i.isArchived) names.add(i.rawName);
-    for (const list of Object.values(POLAND_FOOD_CATALOG)) for (const n of list) names.add(n);
-    return Array.from(names).sort((a, b) => a.localeCompare(b));
-  }, [effective.items]);
+  const addItem = useAddItem({
+    tab: tabConfig ?? null,
+    query: searchQuery,
+    candidates,
+    items: effective.items,
+    categoryNames: categoryNamesForTab,
+    listed: groupedByCategory,
+    products: activeProducts,
+    readOnly: isDemoData,
+    run: runPending,
+    afterWrite: refreshAfterWrite,
+    onSignIn: openPanel,
+    onLogExisting: (c) => (tabConfig?.countable ? handleIncrement(c) : handleToggle(c)),
+    saveItem: saveNewItem,
+    saveProduct,
+    onProductSaved: async (created) => {
+      setSearch("");
+      await refreshAfterWrite();
+      if (created) await handleLogProduct(created);
+    },
+    unarchive: (item) => putItemAndSync({ ...item, isArchived: false }),
+  });
+  const addRow = <AddFromSearchRow flow={addItem} readOnly={isDemoData} />;
 
   const seasonalLoggedForMeal = new Set(
     candidates.filter((c) => c.itemType === "food" && (mealCounts.get(c.key) ?? 0) > 0).map((c) => normalizeName(c.item)),
@@ -1349,71 +1248,7 @@ export default function LogPage() {
             <ListSkeleton rows={3} />
           ) : (
             <div className="flex flex-col gap-3">
-              {addingProduct && (
-                <ProductForm
-                  initialName={newItemText}
-                  knownFoods={knownFoodNames}
-                  accent={TYPE_ACCENT.food}
-                  busy={isPending("__new-product__")}
-                  onSubmit={(draft) => void handleAddProduct(draft)}
-                  onCancel={() => {
-                    setAddingProduct(false);
-                    setNewItemText("");
-                  }}
-                />
-              )}
-
-              {addingNew && (
-                <FormShell
-                  title={`New ${tabConfig.singular}`}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void handleAddNew();
-                  }}
-                  onCancel={() => {
-                    setAddingNew(false);
-                    setNewItemText("");
-                    setNewItemCategory("");
-                  }}
-                  submitLabel="Add"
-                  submitDisabled={!newItemText.trim()}
-                  busy={isPending("__new__")}
-                  accent={TYPE_ACCENT[tabConfig.type]}
-                >
-                  <FormGroup
-                    footer={
-                      newItemNeedsCategory
-                        ? `Adds it and logs it${tabConfig.countable ? ` for ${meal}` : ""}.`
-                        : newItemText.trim()
-                          ? `Already recognized — it'll file under its usual category and be logged${tabConfig.countable ? ` for ${meal}` : ""}.`
-                          : undefined
-                    }
-                  >
-                    <Field label="Name">
-                      <input
-                        autoFocus
-                        type="text"
-                        value={newItemText}
-                        onChange={(e) => setNewItemText(e.target.value)}
-                        placeholder={tabConfig.placeholder}
-                        className={ROW_TEXT_CLS}
-                        style={ROW_STYLE}
-                      />
-                    </Field>
-                    {newItemNeedsCategory && (
-                      <Field label="Category" inline>
-                        <RowMenu
-                          value={newItemCategory || categoryNamesForTab[0]}
-                          onChange={setNewItemCategory}
-                          ariaLabel="Category"
-                          accent={TYPE_ACCENT[tabConfig.type]}
-                          options={categoryNamesForTab.map((c) => ({ value: c, label: c }))}
-                        />
-                      </Field>
-                    )}
-                  </FormGroup>
-                </FormShell>
-              )}
+              <AddItemSheets flow={addItem} tab={tabConfig} meal={meal} isPending={isPending} />
 
               {tab === "food" ? (
                 <FoodSection
@@ -1622,15 +1457,6 @@ export default function LogPage() {
         />
       )}
 
-      {duplicateConflict && (
-        <DuplicateItemDialog
-          name={duplicateConflict.rawName}
-          isArchived={duplicateConflict.isArchived}
-          busy={isPending("__unarchive-duplicate__")}
-          onClose={() => setDuplicateConflict(null)}
-          onUnarchive={() => void handleUnarchiveDuplicate()}
-        />
-      )}
     </div>
   );
 }
