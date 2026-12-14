@@ -35,6 +35,7 @@ import { useToday } from "@/lib/useToday";
 import { useTapCycle } from "@/lib/useTapCycle";
 import { usePendingWrites } from "@/lib/usePendingWrites";
 import { useEntryWrites } from "@/components/log/useEntryWrites";
+import { useLogSnapshot } from "@/components/log/useLogSnapshot";
 import {
   categoryNamesFor,
   groupByCategory,
@@ -63,7 +64,6 @@ import {
   decrementDailyLogAndSync,
   decrementDailyLogForMealAndSync,
 } from "@/lib/supabase/sync";
-import { getAllDiary, getAllItems, getAllLogs, getAllCategories, getAllStoolLogs, getAllWorkoutLogs, getAllPeriodLogs, withDataLock } from "@/lib/db/indexedDb";
 import {
   buildLogCandidates,
   combineDateAndTime,
@@ -78,12 +78,11 @@ import {
 import { buildCanonicalEvents } from "@/lib/canonical/buildCanonicalEvents";
 import { createTimeOrderedId } from "@/lib/sortableId";
 import { fitColumnWidth } from "@/lib/fitColumnWidth";
-import { ensureCategoryId, ensureDefaultWorkoutItems } from "@/lib/categoryResolution";
+import { ensureCategoryId } from "@/lib/categoryResolution";
 import { categoryComparator } from "@/lib/categoryOrder";
 import { hiddenPicksForMonth, seasonalPicksForMonth, weeklyCategoryPriority } from "@/lib/aggregations/seasonal";
 import { useHiddenSeasonalPicks } from "@/lib/useHiddenSeasonalPicks";
 import { addDaysToDate } from "@/lib/aggregations/common";
-import { buildDemoDataset } from "@/lib/demoData";
 import { normalizeName, titleCaseFallback } from "@/taxonomy/normalizeName";
 import { TYPE_ACCENT, colorForCategorySlot, type ItemType } from "@/taxonomy/categories";
 import { lookupFoodCategory } from "@/taxonomy/classify";
@@ -137,11 +136,7 @@ import {
   defaultWorkoutUnitForCategory,
   type RawLog,
   type RawItem,
-  type RawDiaryEntry,
-  type RawCategory,
-  type RawStoolLog,
   type RawWorkoutLog,
-  type RawPeriodLog,
   type WorkoutUnit,
 } from "@/lib/types";
 import { PageTitle } from "@/components/ui/PageHeading";
@@ -154,16 +149,6 @@ const USUAL_TAB = "__usual__";
 
 function categoryStorageKey(itemType: ItemType, category: string): string {
   return `${itemType}:${category}`;
-}
-
-interface Snapshot {
-  items: RawItem[];
-  logs: RawLog[];
-  diary: RawDiaryEntry[];
-  categories: RawCategory[];
-  stoolLogs: RawStoolLog[];
-  workoutLogs: RawWorkoutLog[];
-  periodLogs: RawPeriodLog[];
 }
 
 export default function LogPage() {
@@ -245,7 +230,6 @@ export default function LogPage() {
   }, []);
   const workoutPlans = useWorkoutPlans();
   const [newItemText, setNewItemText] = useState("");
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites();
   // Symptom intensity and supplement dose taps show at once and save once
   // the taps settle (see useTapCycle).
@@ -342,61 +326,7 @@ export default function LogPage() {
   const foodProductsRef = useOverflowFade<HTMLDivElement>();
   const loggedMealRef = useOverflowFade<HTMLDivElement>();
 
-  // Events from a refresh that ran right after this page reloaded its own
-  // snapshot, so the reload effect doesn't read the cache again.
-  const ownRefreshEvents = useRef(new WeakSet<object>());
-
-  const loadSnapshot = useCallback(async () => {
-    // One atomic read against withDataLock — pullFromCloud's destructive
-    // clear-and-repopulate is also one withDataLock call (see sync.ts), so
-    // this can never land mid-pull and see an empty or half-repopulated
-    // cache across these seven stores.
-    const [items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs] = await withDataLock(() =>
-      Promise.all([getAllItems(), getAllLogs(), getAllDiary(), getAllCategories(), getAllStoolLogs(), getAllWorkoutLogs(), getAllPeriodLogs()]),
-    );
-    setSnapshot({ items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs });
-  }, []);
-
-  useEffect(() => {
-    // Re-reads local IndexedDB after every DataContext refresh (a new
-    // `events` array each time), not just status changes — a background
-    // pull that refills the cache leaves status at "ready", and this page
-    // would otherwise keep showing what it read before the pull landed.
-    if (ownRefreshEvents.current.has(events)) return;
-    void loadSnapshot();
-  }, [status, events, loadSnapshot]);
-
-  // One-time bootstrap for a signed-in user with no workout items yet (see
-  // ensureDefaultWorkoutItems's own doc comment) — guarded by a ref so it
-  // fires once per snapshot load rather than on every re-render, and only
-  // once real (non-demo) data has actually loaded.
-  const bootstrappedWorkoutItems = useRef(false);
-  useEffect(() => {
-    if (isDemoData || !snapshot || bootstrappedWorkoutItems.current) return;
-    if (snapshot.items.some((i) => i.itemType === "workout")) {
-      bootstrappedWorkoutItems.current = true;
-      return;
-    }
-    bootstrappedWorkoutItems.current = true;
-    void ensureDefaultWorkoutItems().then(() => void loadSnapshot());
-  }, [isDemoData, snapshot, loadSnapshot]);
-
-  // Signed out with nothing logged locally yet — show the same static demo
-  // dataset the rest of the app uses (see DataContext), so the Log page
-  // looks and reads exactly like a real day instead of an empty shell.
-  // Every write handler below no-ops while this is true; the only way to
-  // actually log something is to sign in or log something for real first.
-  const demo = useMemo(() => (isDemoData ? buildDemoDataset() : null), [isDemoData]);
-  // A cache with nothing logged waits for DataContext to decide on demo data, so a
-  // signed-out first paint doesn't flash a blank day.
-  const dataReady = demo !== null || (snapshot !== null && (snapshot.logs.length > 0 || status !== "loading"));
-  const effective = useMemo<Snapshot>(
-    () =>
-      demo
-        ? { items: demo.items, logs: demo.logs, diary: [], categories: [], stoolLogs: demo.stoolLogs, workoutLogs: demo.workoutLogs, periodLogs: demo.periodLogs }
-        : (snapshot ?? { items: [], logs: [], diary: [], categories: [], stoolLogs: [], workoutLogs: [], periodLogs: [] }),
-    [demo, snapshot],
-  );
+  const { data: effective, ready: dataReady, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
 
   /** Opens a section. `history` says whether the URL gets a new entry (a
    * tap), replaces the current one, or is left alone (it already says so). */
@@ -718,13 +648,6 @@ export default function LogPage() {
       return next;
     });
     await entryWrites.deleteEntry(entry);
-  }
-
-  async function refreshAfterWrite() {
-    await loadSnapshot();
-    void refresh().then((produced) => {
-      if (produced) ownRefreshEvents.current.add(produced);
-    });
   }
 
   /** Applies the currently-selected Time (see `logTime` state) to a
