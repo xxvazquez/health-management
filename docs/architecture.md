@@ -21,7 +21,8 @@ How Lauva stores, syncs and sends data. For the schema itself see [data-model.md
 
 - IndexedDB is refreshed from Supabase on sign-in, tab focus, reconnect, and every 60 s while the tab is visible.
 - Writes still waiting in the outbox are replayed on top of each fresh copy (`replayUnsyncedWrites`), so they never disappear from the screen.
-- Every pull filters `.eq("user_id", …)` explicitly rather than trusting RLS alone.
+- Every pull of a user's own table filters `.eq("user_id", …)` explicitly rather than trusting RLS alone.
+- Shared tables are the exception: `household_*` (filtered by RLS to the owner or their household pair), `notes` (filtered by `sender_id`/`recipient_id`) and `partner_*` (one link per person) rely on their RLS policies.
 - Tables that can pass Supabase's 1000-row response cap are read page by page in primary-key order (`fetchPaged` in `paged.ts`), so no row is dropped or repeated between pages.
 
 ### Writing
