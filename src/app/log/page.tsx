@@ -19,7 +19,7 @@ import {
   formatDateLabel,
   type LogTab,
 } from "@/components/log/logSections";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MoreMenuItem } from "@/components/ui/MoreMenu";
@@ -36,6 +36,7 @@ import {
   groupWorkoutItems,
   lastWeightByExercise,
   mergeDayTimeline,
+  seasonalMonth,
   sectionFigures,
   stoolEntriesOn,
   timelineRowsFor,
@@ -43,7 +44,6 @@ import {
   valuesForDate,
   workoutEntriesOn,
 } from "@/components/log/logDerived";
-import clsx from "clsx";
 import { useData } from "@/lib/DataContext";
 import { useCareLog } from "@/lib/useCareLog";
 import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
@@ -71,7 +71,6 @@ import {
 } from "@/lib/logCandidates";
 import { buildCanonicalEvents } from "@/lib/canonical/buildCanonicalEvents";
 import { createTimeOrderedId } from "@/lib/sortableId";
-import { fitColumnWidth } from "@/lib/fitColumnWidth";
 import { ensureCategoryId } from "@/lib/categoryResolution";
 import { categoryComparator } from "@/lib/categoryOrder";
 import { hiddenPicksForMonth, seasonalPicksForMonth, weeklyCategoryPriority } from "@/lib/aggregations/seasonal";
@@ -79,6 +78,7 @@ import { useHiddenSeasonalPicks } from "@/lib/useHiddenSeasonalPicks";
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { normalizeName, titleCaseFallback } from "@/taxonomy/normalizeName";
 import { TYPE_ACCENT, colorForCategorySlot, type ItemType } from "@/taxonomy/categories";
+import { CategoryCards } from "@/components/log/CategoryBrowser";
 import { lookupFoodCategory } from "@/taxonomy/classify";
 import { StoolTab } from "@/components/log/StoolTab";
 import { lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
@@ -120,11 +120,17 @@ import {
   type WorkoutUnit,
 } from "@/lib/types";
 
-const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
-
-function categoryStorageKey(itemType: ItemType, category: string): string {
-  return `${itemType}:${category}`;
-}
+/** Every Log section, each dropping out when hidden from Settings. Summary
+ * has no `domain`: it reads back over the others, so it always shows. */
+const ALL_LOG_TABS: { id: LogTab; label: string; accent: string; domain?: TrackedDomain }[] = [
+  ...TABS.map((t) => ({ id: t.type as LogTab, label: t.label, accent: TYPE_ACCENT[t.type], domain: t.type })),
+  { id: "stool", label: "Stool", accent: STOOL_ACCENT, domain: "stool" },
+  { id: "workout", label: "Workout", accent: WORKOUT_ACCENT, domain: "workout" },
+  { id: "cycle", label: "Cycle", accent: CYCLE_ACCENT, domain: "cycle" },
+  { id: "coffee", label: "Coffee", accent: COFFEE_ACCENT, domain: "coffee" },
+  { id: "home", label: "Home", accent: HOME_ACCENT, domain: "home" },
+  { id: "summary", label: "Summary", accent: SUMMARY_ACCENT },
+];
 
 export default function LogPage() {
   const { refresh, isDemoData, status, events } = useData();
@@ -206,29 +212,10 @@ export default function LogPage() {
     commit: ({ c, kind }) => (kind === "dose" ? commitDose(c) : commitSymptom(c)),
     isBusy: ({ c }) => isBusy(c.key),
   });
-  // Persisted across navigation/reloads (localStorage, keyed per item type so
-  // same-named categories in different tabs don't collide) — defaults to
-  // empty (everything collapsed) until the mount effect below hydrates it
-  // from whatever the user last expanded, so this never overrides a saved
-  // choice with a fresh reset. Desktop always renders expanded regardless
-  // of this set (see the `lg:grid` override at the item grid below); only
-  // mobile actually collapses, so the set only matters there.
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-  // Food categories the user has opened past their most-used items.
+  // The category open in Food's browser.
   const [foodCategory, setFoodCategory] = useState("");
   // Same idea as `foodCategory`, kept per tab so each opens on its own first category.
   const [trackerCategory, setTrackerCategory] = useState<Partial<Record<ItemType, string>>>({});
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(EXPANDED_CATEGORIES_STORAGE_KEY);
-      // Reading from localStorage on mount — an external-system read, not a
-      // React-state sync loop, same pattern as DataContext's mount effects.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setExpandedCategories(new Set(JSON.parse(raw) as string[]));
-    } catch {
-      // Corrupt or inaccessible storage — fall back to everything collapsed.
-    }
-  }, []);
   const [confirmingDeleteKeys, setConfirmingDeleteKeys] = useState<Set<string>>(new Set());
   // A timeline entry deleted from its long-press / right-click menu.
   const [menuDeleteEntry, setMenuDeleteEntry] = useState<TimelineEntry | null>(null);
@@ -247,14 +234,11 @@ export default function LogPage() {
   // whose food list sheet is open (a food's own sheet opens on top of it).
   const [mealSheetTag, setMealSheetTag] = useState<string | null>(null);
   const recipes = useRecipes();
-  // The meal (date|tag) just saved as a recipe, so its sheet links there.
   // Open Recipes sheet; `recipeId` opens straight onto that recipe, `seed` onto a new one.
   const [recipesOpen, setRecipesOpen] = useState<{ recipeId?: string; seed?: Partial<RecipeDraft> } | null>(null);
 
   const { data: effective, ready: dataReady, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
 
-  /** Opens a section. `history` says whether the URL gets a new entry (a
-   * tap), replaces the current one, or is left alone (it already says so). */
   const candidates = useMemo(() => buildLogCandidates(effective.items, effective.logs), [effective]);
 
   const counts = useMemo(() => loggedCountsForDate(effective.logs, date), [effective, date]);
@@ -287,30 +271,15 @@ export default function LogPage() {
     [careLog.data],
   );
 
-  // The whole tab bar as data — the seven tracking domains, each dropping
-  // out when hidden from Settings. (Journal and private notes are their own
-  // Notes area; reminders and expiry are on Agenda.)
-  const allLogTabs = useMemo(() => {
-    const all: { id: LogTab; label: string; accent: string; domain?: TrackedDomain }[] = [
-      ...TABS.map((t) => ({ id: t.type as LogTab, label: t.label, accent: TYPE_ACCENT[t.type], domain: t.type })),
-      { id: "stool", label: "Stool", accent: STOOL_ACCENT, domain: "stool" },
-      { id: "workout", label: "Workout", accent: WORKOUT_ACCENT, domain: "workout" },
-      { id: "cycle", label: "Cycle", accent: CYCLE_ACCENT, domain: "cycle" },
-      { id: "coffee", label: "Coffee", accent: COFFEE_ACCENT, domain: "coffee" },
-      { id: "home", label: "Home", accent: HOME_ACCENT, domain: "home" },
-      // No `domain` — this isn't a trackable thing to hide from Settings,
-      // it's a read-back-over-everything-else view, so it always shows.
-      { id: "summary", label: "Summary", accent: SUMMARY_ACCENT },
-    ];
-    return all;
-  }, []);
-  const logTabs = useMemo(() => {
-    // In the account's chosen order (Settings → Visible sections); Summary,
-    // which isn't a tracked section, stays last.
-    return allLogTabs
-      .filter((t) => !t.domain || isVisible(t.domain))
-      .sort((a, b) => (a.domain ? domainOrder.indexOf(a.domain) : 99) - (b.domain ? domainOrder.indexOf(b.domain) : 99));
-  }, [allLogTabs, isVisible, domainOrder]);
+  // In the account's chosen order (Settings → Visible sections); Summary,
+  // which isn't a tracked section, stays last.
+  const logTabs = useMemo(
+    () =>
+      ALL_LOG_TABS.filter((t) => !t.domain || isVisible(t.domain)).sort(
+        (a, b) => (a.domain ? domainOrder.indexOf(a.domain) : 99) - (b.domain ? domainOrder.indexOf(b.domain) : 99),
+      ),
+    [isVisible, domainOrder],
+  );
 
   // For the Food tab specifically, a chip's checkmark reflects whether it
   // was logged for the *currently selected meal*, not the whole day — so
@@ -410,9 +379,8 @@ export default function LogPage() {
     [categoryAppearance],
   );
 
-  // Every workout item, active or archived — archived ones still need to
-  // resolve older timeline entries/notes correctly by name, same reasoning
-  // as the Food catalog's `known` set above.
+  // Every workout item, archived included, so older timeline entries and
+  // notes still resolve by name.
   const workoutItems = useMemo(() => effective.items.filter((i) => i.itemType === "workout"), [effective.items]);
   const workoutItemIdByName = useMemo(
     () => new Map(workoutItems.map((i) => [normalizeName(i.rawName), i.identity])),
@@ -453,7 +421,6 @@ export default function LogPage() {
     [combinedTimeline, coffeeShown, coffee.items.data, coffee.logs.data, date],
   );
   const mealSheetEntries = mealSheetTag ? (timelineRows.find((r) => r.kind === "meal" && r.mealTag === mealSheetTag) as { entries: TimelineEntry[] } | undefined)?.entries ?? null : null;
-  // Logged all at once, a meal's foods share one time — shown once then.
   /** Opens a new recipe filled in from a logged meal's foods, rating and note. */
   function saveMealAsRecipe(mealTag: string, itemIds: string[]) {
     const note = meals.noteFor(date, mealTag).trim();
@@ -467,6 +434,7 @@ export default function LogPage() {
     });
   }
 
+  // Logged all at once, a meal's foods share one time — shown once then.
   const mealSheetSharedTime = mealSheetEntries?.every((e) => e.time === mealSheetEntries[0].time) ? mealSheetEntries[0].time : null;
   // Close the meal sheet once its last food is gone, or on another day.
   useEffect(() => {
@@ -484,8 +452,7 @@ export default function LogPage() {
   // from the regular dashboards.
   const seasonalCanonical = useMemo(() => buildCanonicalEvents(effective.items, effective.logs, []), [effective]);
 
-  const currentMonth = useMemo(() => new Date().getMonth() + 1, []);
-  const monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][currentMonth - 1];
+  const { month: currentMonth, short: monthShort } = seasonalMonth(today);
   const { hidden: hiddenSeasonalPicks, hide: hideSeasonalPick, unhide: unhideSeasonalPick } = useHiddenSeasonalPicks();
   const seasonalPicks = useMemo(
     () => seasonalPicksForMonth(seasonalCanonical, currentMonth, today, hiddenSeasonalPicks),
@@ -518,8 +485,6 @@ export default function LogPage() {
     });
   }
 
-  /** Shows the write as soon as this page has re-read the cache; the app-wide
-   * refresh follows in the background so the row isn't held waiting on it. */
   const entryWrites = useEntryWrites({
     date,
     readOnly: isDemoData,
@@ -675,11 +640,6 @@ export default function LogPage() {
     });
   }
 
-
-
-
-
-
   /** Creates a new item from the add form and logs it like a tap would. */
   async function saveNewItem({ name, category }: NewItemDraft) {
     if (!tabConfig) return;
@@ -774,31 +734,6 @@ export default function LogPage() {
     });
   }
 
-  function toggleCategoryExpanded(category: string) {
-    if (!tabConfig) return;
-    const key = categoryStorageKey(tabConfig.type, category);
-    setExpandedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else {
-        // Food's categories are long lists, so opening one closes the rest
-        // — the page stays about one category tall.
-        if (tabConfig.type === "food") {
-          const prefix = categoryStorageKey("food", "");
-          for (const k of next) if (k.startsWith(prefix)) next.delete(k);
-        }
-        next.add(key);
-      }
-      try {
-        window.localStorage.setItem(EXPANDED_CATEGORIES_STORAGE_KEY, JSON.stringify(Array.from(next)));
-      } catch {
-        // Storage unavailable (private browsing, quota) — expand still
-        // works for this session, it just won't persist.
-      }
-      return next;
-    });
-  }
-
   function handleQuickLogSeasonal(itemName: string) {
     if (isDemoData) return openPanel();
     setSearch("");
@@ -841,10 +776,6 @@ export default function LogPage() {
         break;
     }
   }
-
-
-
-
 
   async function handleSaveCoffeeLog(itemId: string, submission: CoffeeLogSubmission) {
     haptic();
@@ -889,8 +820,6 @@ export default function LogPage() {
       setWorkoutMerge(null);
     });
   }
-
-
 
   /** A timeline row's long-press / right-click menu. */
   function timelineMenuItems(entry: TimelineEntry): MoreMenuItem[] {
@@ -973,13 +902,6 @@ export default function LogPage() {
     });
   }
 
-  /** Every category always shows its full, alphabetically-sorted item list —
-   * no "most used first, rest behind All N" truncation, since hiding items
-   * just costs an extra tap when logging. */
-  function previewFoodItems(items: LogCandidate[]) {
-    return { visibleItems: items, hiddenCount: 0 };
-  }
-
   /** A category's icon — its own from Settings, else the built-in default
    * for that name (or the tab's fallback). The phone rail shows it from `sm` up. */
   function railIcon(type: ItemType, category: string) {
@@ -987,66 +909,20 @@ export default function LogPage() {
     return <CustomIcon icon={chrome.iconKey ?? defaultCategoryIcon(type, category)} size={14} />;
   }
 
-  /** The grouped category list every Log tab shares: one rounded card, an
-   * icon + name + count header per category (collapsible on mobile), and
-   * tappable rows underneath (a grid of them from `lg` up). */
+  /** The grouped category card every Log tab shares for search results and
+   * single-category tabs. */
   function renderCategoryCards(groups: { category: string; items: LogCandidate[] }[], renderItem: (c: LogCandidate) => ReactNode) {
-    if (!tabConfig || groups.length === 0) return null;
+    if (!tabConfig) return null;
     const type = tabConfig.type;
-    // A lone category, or a short tracker list, has nothing worth folding.
-    const single = groups.length === 1 || (type !== "food" && groups.reduce((n, g) => n + g.items.length, 0) <= 12);
-    // One column width across every category, so the grids line up.
-    const colWidth = fitColumnWidth(groups.flatMap((g) => g.items.map((c) => c.item)));
     return (
-      <div className="inset-rows grouped-card" style={{ "--col-w": colWidth } as CSSProperties}>
-        {groups.map((group) => {
-          const chrome = categoryChrome(type, group.category);
-          const accent = chrome.color ?? colorForCategorySlot(group.category);
-          const icon = <CustomIcon icon={chrome.iconKey ?? defaultCategoryIcon(type, group.category)} size={15} />;
-          // Collapse only hides anything below `lg` — desktop always shows
-          // every section expanded.
-          const storageKey = categoryStorageKey(type, group.category);
-          const collapsed = !searchQuery && !single && !expandedCategories.has(storageKey);
-          const { visibleItems } = previewFoodItems(group.items);
-          return (
-            <div key={group.category}>
-              <button
-                type="button"
-                onClick={() => toggleCategoryExpanded(group.category)}
-                aria-expanded={!collapsed}
-                className="flex min-h-11 w-full items-center gap-3 px-3.5 text-left text-sm"
-                style={{ color: "var(--text-primary)" }}
-              >
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-                  style={{ color: accent, background: `color-mix(in oklab, ${accent} var(--tint-pct), transparent)` }}
-                >
-                  {icon ?? <span className="text-xs font-semibold">{group.category.charAt(0)}</span>}
-                </span>
-                {group.category}
-                <span className="ml-auto flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-                  {group.items.length}
-                  {!single && (
-                    <span className="lg:hidden">
-                      <ChevronIcon dir={collapsed ? "right" : "down"} size={14} />
-                    </span>
-                  )}
-                </span>
-              </button>
-              <div
-                className={clsx(
-                  "border-t",
-                  "inset-rows flex-col text-sm [--row-inset:3.375rem] lg:grid lg:grid-cols-[repeat(auto-fill,minmax(min(var(--col-w),100%),1fr))] lg:gap-x-3 lg:p-1.5 lg:[&>*::before]:hidden",
-                  collapsed ? "hidden lg:grid" : "flex lg:grid",
-                )}
-                style={{ borderColor: "var(--gridline)" }}
-              >
-                {visibleItems.map((c) => renderItem(c))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <CategoryCards
+        groups={groups}
+        appearance={(category) => {
+          const chrome = categoryChrome(type, category);
+          return { color: chrome.color ?? colorForCategorySlot(category), icon: chrome.iconKey ?? defaultCategoryIcon(type, category) };
+        }}
+        renderItem={renderItem}
+      />
     );
   }
 
@@ -1093,7 +969,7 @@ export default function LogPage() {
     <div className="flex flex-col gap-3">
       <LogHeader
         tab={tab}
-        sectionLabel={allLogTabs.find((t) => t.id === tab)?.label}
+        sectionLabel={ALL_LOG_TABS.find((t) => t.id === tab)?.label}
         tabs={logTabs}
         onSelectTab={(t) => selectTab(t)}
         onBack={backToList}
@@ -1456,7 +1332,6 @@ export default function LogPage() {
           onClose={() => setCopyTarget(null)}
         />
       )}
-
     </div>
   );
 }

@@ -6,6 +6,12 @@ import { TabRail } from "@/components/ui/TabRail";
 import { fitColumnWidth } from "@/lib/fitColumnWidth";
 import type { LogCandidate } from "@/lib/logCandidates";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { CustomIcon } from "@/components/ui/customIcons";
+
+/** Item rows A–Z: one list on a phone; from `lg` up as many newspaper
+ * columns as fit, reading down each column, each `--col-w` wide. */
+const ITEM_COLUMNS_CLS =
+  "inset-rows text-sm [--row-inset:3.375rem] lg:columns-(--col-w) lg:gap-x-3 lg:p-1.5 lg:[&>*]:break-inside-avoid lg:[&>*]:rounded-lg lg:[&>*::before]:hidden";
 
 /** Browse-by-category, shared by Food and the other list tabs. On a phone
  * the categories are a scrolling rail above the list; from `lg` up they
@@ -87,17 +93,57 @@ export function CategoryBrowser({
   );
 }
 
-/** The item list for one category, A–Z: grouped rows on a phone; from
- * `lg` up as many newspaper columns as fit, reading down each column,
- * each wide enough for the longest name. */
+/** The item list for one category, A–Z, its columns wide enough for the
+ * longest name. */
 export function ItemList({ items, renderItem, ranked = false }: { items: LogCandidate[]; renderItem: (c: LogCandidate) => ReactNode; ranked?: boolean }) {
   const sorted = ranked ? items : [...items].sort((a, b) => a.item.localeCompare(b.item));
   return (
-    <div
-      className="inset-rows grouped-card text-sm [--row-inset:3.375rem] lg:columns-(--col-w) lg:gap-x-3 lg:p-1.5 lg:[&>*]:break-inside-avoid lg:[&>*]:rounded-lg lg:[&>*::before]:hidden"
-      style={{ "--col-w": fitColumnWidth(sorted.map((c) => c.item)) } as CSSProperties}
-    >
+    <div className={clsx(ITEM_COLUMNS_CLS, "grouped-card")} style={{ "--col-w": fitColumnWidth(sorted.map((c) => c.item)) } as CSSProperties}>
       {sorted.map((c) => renderItem(c))}
+    </div>
+  );
+}
+
+/** Every category in one card, each under a header with its icon and item
+ * count, its rows laid out as in `ItemList` — search results, or a tab with
+ * a single category. One column width across all of them, so they line up. */
+export function CategoryCards({
+  groups,
+  appearance,
+  renderItem,
+}: {
+  groups: { category: string; items: LogCandidate[] }[];
+  /** A category's tint and icon. */
+  appearance: (category: string) => { color: string; icon: string };
+  renderItem: (c: LogCandidate) => ReactNode;
+}) {
+  if (groups.length === 0) return null;
+  const colWidth = fitColumnWidth(groups.flatMap((g) => g.items.map((c) => c.item)));
+  return (
+    <div className="inset-rows grouped-card" style={{ "--col-w": colWidth } as CSSProperties}>
+      {groups.map((group) => {
+        const { color, icon } = appearance(group.category);
+        return (
+          <section key={group.category} aria-label={group.category}>
+            <div className="flex min-h-11 items-center gap-3 px-3.5 text-sm" style={{ color: "var(--text-primary)" }}>
+              <span
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
+                style={{ color, background: `color-mix(in oklab, ${color} var(--tint-pct), transparent)` }}
+                aria-hidden="true"
+              >
+                <CustomIcon icon={icon} size={15} />
+              </span>
+              {group.category}
+              <span className="ml-auto" style={{ color: "var(--text-muted)" }}>
+                {group.items.length}
+              </span>
+            </div>
+            <div className={clsx(ITEM_COLUMNS_CLS, "border-t")} style={{ borderColor: "var(--gridline)" }}>
+              {group.items.map((c) => renderItem(c))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

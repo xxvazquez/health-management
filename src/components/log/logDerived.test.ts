@@ -10,6 +10,7 @@ import {
   groupWorkoutItems,
   lastWeightByExercise,
   mergeDayTimeline,
+  seasonalMonth,
   sectionFigures,
   stoolEntriesOn,
   timelineRowsFor,
@@ -311,5 +312,13 @@ describe("timelineRowsFor", () => {
     const rows = timelineRowsFor([], null);
     expect(rows).toEqual([]);
     expect(timelineRowsFor([], { items: [], logs: [cup("a", "x", `${DAY}T08:00:00.000Z`)], date: DAY })).toHaveLength(1);
+  });
+});
+
+describe("seasonalMonth", () => {
+  it("follows the calendar day across a month boundary", () => {
+    expect(seasonalMonth("2026-11-30")).toEqual({ month: 11, short: "Nov" });
+    expect(seasonalMonth("2026-12-01")).toEqual({ month: 12, short: "Dec" });
+    expect(seasonalMonth("2027-01-01")).toEqual({ month: 1, short: "Jan" });
   });
 });
