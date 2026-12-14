@@ -455,7 +455,7 @@ function CategoryDetail({
         <PrimaryAction label="Add link" accent={accent} onClick={onAddItem} />
       </div>
 
-      <div className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="inset-rows flex flex-col grouped-card">
         {category.items.length === 0 ? (
           <p className="px-3.5 py-4 text-sm" style={{ color: "var(--text-muted)" }}>
             Nothing here yet — add the first link.
@@ -808,7 +808,7 @@ export function WishlistBoard({
                   <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
                     {category.name}
                   </h3>
-                  <div className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+                  <div className="inset-rows flex flex-col grouped-card">
                     {items.map((item) => (
                       <ItemRow
                         key={item.id}
@@ -826,7 +826,7 @@ export function WishlistBoard({
           </div>
         )
       ) : (
-        <div className="inset-rows overflow-hidden rounded-xl border [--row-inset:3.75rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+        <div className="inset-rows overflow-hidden grouped-card [--row-inset:3.75rem]">
           {categories.map((category) => (
             <CategoryRow
               key={category.id}

@@ -5,7 +5,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ManageRow } from "@/components/ui/ManageRow";
 import { ReorderGrip, useManageOrder } from "@/components/manage/Reorder";
 import { customColorValue } from "@/components/ui/customIcons";
-import { AddRow, CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote, ManageNavContext } from "@/components/manage/ManageSection";
+import { AddRow, CollapsibleManageCard, GROUP_CLS, GroupNote, ManageNavContext } from "@/components/manage/ManageSection";
 import { createWishlistCategory, deleteWishlistCategory, fetchWishlist, updateWishlistCategory, type WishlistCategory } from "@/lib/supabase/wishlist";
 import { buildDemoWishlist } from "@/lib/demoWishlist";
 
@@ -85,7 +85,7 @@ export function WishlistListsCard({ isDemoData, searchQuery }: { isDemoData: boo
       {loading ? (
         <ListSkeleton rows={3} />
       ) : (
-        <ul className={GROUP_CLS} style={GROUP_STYLE}>
+        <ul className={GROUP_CLS}>
           {!isSearching && lists.length === 0 && (
             <li className="px-3.5 py-3 text-sm" style={{ color: "var(--text-muted)" }}>
               No lists yet.

@@ -108,15 +108,14 @@ export function SectionRow({ title, subtitle }: { title: string; subtitle?: stri
 
 /** An iOS inset group: white rounded rows on the grey page, hairlines
  * between them (see `.inset-rows`). */
-export const GROUP_CLS = "inset-rows rounded-xl border";
-export const GROUP_STYLE = { borderColor: "var(--border-hairline)", background: "var(--surface-1)" } as const;
+export const GROUP_CLS = "inset-rows grouped-card";
 
 /** Small grey caption under a group, like a Settings footnote. */
 /** A one-row group that jumps to a Log tab — for heading back to log once
  * something is set up here. */
 export function OpenInLogRow({ tab, label }: { tab: string; label: string }) {
   return (
-    <div className={GROUP_CLS} style={GROUP_STYLE}>
+    <div className={GROUP_CLS}>
       <Link href={`/log/?tab=${tab}`} className="flex min-h-11 items-center gap-2 px-3.5 text-sm" style={{ color: "var(--ui-accent)" }}>
         {label}
         <span className="ml-auto" style={{ color: "var(--text-muted)" }}>

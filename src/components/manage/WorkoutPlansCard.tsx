@@ -15,7 +15,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { SwitchRow } from "@/components/ui/Switch";
 import { ROW_INLINE_CLS, ROW_STYLE } from "@/components/ui/formField";
 import { useLoggedValues } from "@/components/log/WorkoutPlanView";
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote, OpenInLogRow } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, GroupNote, OpenInLogRow } from "@/components/manage/ManageSection";
 import { getAllWorkoutLogs } from "@/lib/db/indexedDb";
 import { buildDemoDataset } from "@/lib/demoData";
 import { useWorkoutPlans } from "@/lib/useWorkoutPlans";
@@ -199,7 +199,7 @@ function LiftSheet({
             <NumberWheel values={GAIN_VALUES} value={gain} onChange={(v) => onChange({ gain: v })} format={(v) => `+${v} kg`} label="Added each week" />
           </ValueRow>
         </FormGroup>
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <button type="button" onClick={onRemove} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: "var(--status-critical)" }}>
             Remove from plan
           </button>
@@ -283,7 +283,7 @@ function DaySheet({
             </FormGroup>
           );
         })}
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <button type="button" onClick={onAdd} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: ACCENT }}>
             Add exercise
           </button>
@@ -518,7 +518,7 @@ function PlanEditor({
         </p>
       )}
 
-      <div className={GROUP_CLS} style={GROUP_STYLE}>
+      <div className={GROUP_CLS}>
         <div className="flex min-h-11 items-center justify-between px-3.5">
           <button type="button" onClick={onCancel} className="min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
             Cancel
@@ -611,7 +611,7 @@ export function WorkoutPlansCard({ isDemoData, searchQuery, workoutItems }: { is
         </div>
       ) : (
         <>
-          <div className={GROUP_CLS} style={GROUP_STYLE}>
+          <div className={GROUP_CLS}>
             {plans.map((plan) => (
               <button key={plan.id} type="button" onClick={() => setEditing(draftFromPlan(plan))} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
                 <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>

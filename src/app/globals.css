@@ -554,6 +554,14 @@ select:focus-visible {
       inset 0 0.5px 0 var(--control-highlight);
   }
 
+  /* A card or grouped list on the page: white, hairline edge, 16px corners,
+     no shadow. `Card` is the lifted variant for dashboards. */
+  .grouped-card {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-xl);
+    background: var(--surface-1);
+  }
+
   /* Popover menus (date range, "More", pickers, suggestions) and alerts: a
      white panel with a hairline edge and a deeper drop than a control. */
   .menu-surface {

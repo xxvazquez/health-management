@@ -198,7 +198,7 @@ export function CoffeeTab({
           <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
             New coffee
           </h3>
-          <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <div className="inset-rows grouped-card">
             <div className="flex min-h-11 items-center gap-3 px-3.5">
               <span className="w-16 shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
                 Name
@@ -275,13 +275,13 @@ export function CoffeeTab({
             onSelect={setActiveBrand}
             tall
           />
-          <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <div className="inset-rows grouped-card">
             {activeGroup.items.map((it) => renderCoffeeRow(it))}
           </div>
         </div>
       ) : (
         groupedByBrand.length > 0 && (
-          <div className="overflow-hidden rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <div className="overflow-hidden grouped-card">
             {groupedByBrand.map((group, gi) => (
               <div key={group.brand} className={gi > 0 ? "border-t" : undefined} style={{ borderColor: "var(--gridline)" }}>
                 <p className="flex min-h-11 items-center px-3.5 text-sm" style={{ color: "var(--text-primary)" }}>

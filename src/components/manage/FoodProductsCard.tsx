@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { ChevronIcon, CloseIcon } from "@/components/ui/icons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { CollapsibleManageCard, SheetAddRow, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, SheetAddRow, GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { type ManageableItem } from "@/lib/useItemActions";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { FormShell } from "@/components/ui/FormShell";
@@ -53,7 +53,7 @@ export function FoodProductsCard({
       forceOpen={isSearching}
       bare
     >
-      <ul className={GROUP_CLS} style={GROUP_STYLE}>
+      <ul className={GROUP_CLS}>
         {shown.map((product) => (
           <li key={product.id}>
             <button type="button" onClick={() => setEditingId(product.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1 text-left">

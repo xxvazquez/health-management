@@ -1,6 +1,6 @@
 "use client";
 
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote, useSectionMode } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, GroupNote, useSectionMode } from "@/components/manage/ManageSection";
 import { usePreferences } from "@/lib/usePreferences";
 
 /** Settings → Hidden links: Trends → Patterns links marked "Not related",
@@ -24,7 +24,7 @@ export function HiddenLinksCard({ searchQuery }: { searchQuery: string }) {
   return (
     <CollapsibleManageCard title="Hidden links" subtitle={String(hidden.length)} forceOpen={isSearching} bare>
       <div className="flex flex-col gap-1.5">
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           {hidden.map((link, i) => (
             <div key={`${link.symptom}\u0000${link.trigger}`} className="flex min-h-11 items-center gap-3 px-3.5 py-1.5">
               <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>

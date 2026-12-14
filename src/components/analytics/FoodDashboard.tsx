@@ -311,7 +311,7 @@ export function FoodDashboard() {
       <PageSection id="variety" activeId={activeSection} headingLabel="Variety">
         {priorities.insufficientData ? null : (
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl border px-3.5 py-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+            <div className="grouped-card px-3.5 py-3">
               <TrendHeadline
                 caption={plantScrub ? `Plant foods · 30 days to ${formatShortDate(plantScrub.date)}` : "Plant foods · last 30 days"}
                 value={String(plantScrub?.value ?? plantsLast30 ?? priorities.variety.uniquePlantFoods)}

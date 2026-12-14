@@ -391,7 +391,7 @@ export function WorkoutTab({
             )}
             {group.category}
           </h3>
-          <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <div className="inset-rows grouped-card">
             {group.items.map((item) => (
               <ExerciseRow
                 key={item.identity}

@@ -359,7 +359,7 @@ export function CareEntryDetail({
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="flex flex-col gap-3 grouped-card p-4">
         <CareEntryMeta entry={entry} accent={accent} />
 
         {entry.body && (

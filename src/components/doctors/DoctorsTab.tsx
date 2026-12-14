@@ -55,8 +55,8 @@ function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; docto
 
       <Link
         href={`/medical/summary/?doctor=${doctor.id}`}
-        className="flex min-h-11 items-center gap-3 rounded-xl border px-3.5 text-sm"
-        style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-primary)" }}
+        className="flex min-h-11 items-center gap-3 grouped-card px-3.5 text-sm"
+        style={{ color: "var(--text-primary)" }}
       >
         Visit summary
         <span className="ml-auto text-xs" style={{ color: "var(--text-muted)" }}>
@@ -73,8 +73,8 @@ function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; docto
             Notes
           </h3>
           <p
-            className="rounded-xl border px-3.5 py-3 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]"
-            style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-primary)" }}
+            className="grouped-card px-3.5 py-3 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]"
+            style={{ color: "var(--text-primary)" }}
           >
             {doctor.notes}
           </p>
@@ -109,7 +109,7 @@ export function DoctorsTab({ api, accent, onDrillDown }: { api: DoctorsApi; acce
   const selected = doctors.data.find((d) => d.id === activeId) ?? null;
 
   const list = (
-    <ul className="inset-rows flex flex-col rounded-xl border [--row-inset:1rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+    <ul className="inset-rows flex flex-col grouped-card [--row-inset:1rem]">
       {doctors.data.map((doctor) => {
         const count = appointments.data.filter((a) => a.doctorId === doctor.id).length;
         const active = doctor.id === activeId;

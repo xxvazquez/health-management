@@ -183,7 +183,7 @@ function ThreadRow({
 
 function ThreadGroup({ children }: { children: ReactNode }) {
   return (
-    <div className="inset-rows rounded-xl border [--row-inset:3.25rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+    <div className="inset-rows grouped-card [--row-inset:3.25rem]">
       {children}
     </div>
   );

@@ -185,7 +185,7 @@ export function DatePicker({
         )
       }
     >
-      <div className="rounded-xl border p-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="grouped-card p-3">
         <Calendar
           value={value}
           min={min}
@@ -260,7 +260,7 @@ export function TimePicker({
         )
       }
     >
-      <div className="rounded-xl border py-2" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="grouped-card py-2">
         <TimeWheels value={display || "12:00"} onChange={onChange} />
       </div>
       <PickerActions>
@@ -328,7 +328,7 @@ export function DateTimePicker({
       onClose={() => setOpen(false)}
       trigger={<Trigger display={display} placeholder={placeholder} empty={!display} onOpen={() => setOpen(true)} ariaLabel={ariaLabel} disabled={disabled} className={className} />}
     >
-      <div className="flex flex-col gap-3 rounded-xl border p-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="flex flex-col gap-3 grouped-card p-3">
         <Calendar value={date} min={min?.slice(0, 10)} max={max?.slice(0, 10)} onPick={(iso) => onChange(joinDateTime(iso, time || nowTime))} />
         <div className="border-t pt-2" style={{ borderColor: "var(--gridline)" }}>
           <TimeWheels value={time || nowTime} onChange={(t) => onChange(joinDateTime(date || todayISO(), t))} />
@@ -393,7 +393,7 @@ export function MonthPicker({
         )
       }
     >
-      <div className="rounded-xl border p-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="grouped-card p-3">
         <MonthGrid
           year={year}
           month={parsed && parsed.y === year ? parsed.m : -1}

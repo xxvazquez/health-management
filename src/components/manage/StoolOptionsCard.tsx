@@ -5,7 +5,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
 import { ManageRow } from "@/components/ui/ManageRow";
 import { ReorderGrip, useManageOrder } from "@/components/manage/Reorder";
-import { AddRow, CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote, SaveFailedNote } from "@/components/manage/ManageSection";
+import { AddRow, CollapsibleManageCard, GROUP_CLS, GroupNote, SaveFailedNote } from "@/components/manage/ManageSection";
 import { SwitchRow } from "@/components/ui/Switch";
 import { STOOL_COLOR_SWATCH, type StoolOptionKind } from "@/lib/types";
 import { createStoolOption, defaultStoolOptions, deleteStoolOption, ensureStoolOptions, fetchStoolOptions, updateStoolOption, type StoolOption, type StoolOptionPatch } from "@/lib/supabase/stoolOptions";
@@ -81,7 +81,7 @@ export function OptionKindGroup<T extends { id: string; label: string; isArchive
       <h3 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
         {title}
       </h3>
-      <ul className={GROUP_CLS} style={GROUP_STYLE}>
+      <ul className={GROUP_CLS}>
         {orderedActive.map(row)}
         <AddRow
           value={newLabel}
@@ -96,7 +96,7 @@ export function OptionKindGroup<T extends { id: string; label: string; isArchive
         />
       </ul>
       {hidden.length > 0 && (
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <button
             type="button"
             onClick={onToggleHidden}
@@ -255,7 +255,7 @@ export function StoolOptionsCard({ isDemoData, searchQuery }: { isDemoData: bool
     >
       {saveFailed && <SaveFailedNote />}
       {!isSearching && (
-        <div className={`${GROUP_CLS} mb-5`} style={GROUP_STYLE}>
+        <div className={`${GROUP_CLS} mb-5`}>
           <SwitchRow
             label="Show last movement on Summary"
             on={prefs.showLastStool === true}

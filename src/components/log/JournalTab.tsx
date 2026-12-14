@@ -246,7 +246,7 @@ function JournalEntryView({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="flex flex-col gap-3 grouped-card p-4">
         <div className="flex flex-col gap-0.5">
           <p className="text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
             {journalFullDate(entry.date)}

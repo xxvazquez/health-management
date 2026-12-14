@@ -37,7 +37,7 @@ export function FormGroup({
           {info}
         </p>
       )}
-      <div className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="inset-rows grouped-card [--row-inset:0.875rem]">
         {children}
       </div>
       {footer && (

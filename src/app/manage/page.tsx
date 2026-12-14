@@ -649,8 +649,7 @@ export default function ManagePage() {
     { title: "App", labels: ["Appearance", "Visible sections", "Usual times", "Journal lock", "Your data"] },
   ];
   const isSearching = searchQuery.trim().length > 0;
-  const groupBox = "inset-rows rounded-xl border";
-  const groupBoxStyle = { borderColor: "var(--border-hairline)", background: "var(--surface-1)" } as const;
+  const groupBox = "inset-rows grouped-card";
 
   return (
     <ManageNavContext.Provider value={{ active: activeSection, open: openSection, linkedItem }}>
@@ -686,7 +685,7 @@ export default function ManagePage() {
           <>
             {sectionByLabel.get(activeSection)}
             {subSections.length > 0 && (
-              <div className={groupBox} style={groupBoxStyle}>
+              <div className={groupBox}>
                 {subSections.map((label) => sectionByLabel.get(label))}
               </div>
             )}
@@ -699,7 +698,7 @@ export default function ManagePage() {
               <h2 className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
                 {group.title}
               </h2>
-              <div className={`${groupBox} [--row-inset:3.375rem]`} style={groupBoxStyle}>
+              <div className={`${groupBox} [--row-inset:3.375rem]`}>
                 {group.labels.filter(isShown).map((label) => sectionByLabel.get(label))}
                 {group.title === "App" && (
                   <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-3 px-3.5">

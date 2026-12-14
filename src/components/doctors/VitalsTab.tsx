@@ -505,7 +505,7 @@ export function VitalsTab({ accent, composing, setComposing }: { accent: string;
                 </div>
               </>,
             )}
-            <ul className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+            <ul className="inset-rows flex flex-col grouped-card">
               {vitals.bp.data.map((r) => (
                 <BpRow key={r.id} reading={r} fromHealth={bpFromHealth.has(r.id)} onEdit={() => setEditingBp(r)} onDelete={() => void vitals.bp.remove(r.id)} />
               ))}
@@ -553,7 +553,7 @@ export function VitalsTab({ accent, composing, setComposing }: { accent: string;
               emptyPeriod
             ),
           )}
-          <ul className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <ul className="inset-rows flex flex-col grouped-card">
             {vitals.weight.data.map((r, i) => (
               <WeightRow
                 key={r.id}

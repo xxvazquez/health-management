@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { ChevronIcon } from "@/components/ui/icons";
 import { Field } from "@/components/ui/Field";
 import { RowMenu } from "@/components/ui/RowMenu";
@@ -79,7 +79,7 @@ export function FoodTargetsCard({ searchQuery }: { searchQuery: string }) {
   return (
     <CollapsibleManageCard title="Food targets" subtitle={`${DIET_LABEL[diet]} · ${onCount} on`} forceOpen={isSearching} bare>
       <div className="flex flex-col gap-1.5">
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <Field label="Diet" inline>
             <RowMenu value={diet} onChange={(v) => chooseDiet(v as Diet)} ariaLabel="Diet" accent={ACCENT} options={DIETS.map((d) => ({ value: d, label: DIET_LABEL[d] }))} />
           </Field>
@@ -95,7 +95,7 @@ export function FoodTargetsCard({ searchQuery }: { searchQuery: string }) {
             <h3 className={CAPTION_CLS} style={{ color: "var(--text-muted)" }}>
               {caption}
             </h3>
-            <div className={GROUP_CLS} style={GROUP_STYLE}>
+            <div className={GROUP_CLS}>
               {groups.map((group) => (
                 <button
                   key={group}
@@ -124,7 +124,7 @@ export function FoodTargetsCard({ searchQuery }: { searchQuery: string }) {
       })}
 
       {customised && (
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <button type="button" onClick={() => setDiet(diet)} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: "var(--ui-accent)" }}>
             Reset to {DIET_LABEL[diet].toLowerCase()} defaults
           </button>

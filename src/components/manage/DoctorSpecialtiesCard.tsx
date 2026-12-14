@@ -6,7 +6,7 @@ import { ChevronIcon } from "@/components/ui/icons";
 import { ManageRow } from "@/components/ui/ManageRow";
 import { ReorderGrip, useManageOrder } from "@/components/manage/Reorder";
 import { customColorValue } from "@/components/ui/customIcons";
-import { AddRow, CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote, SaveFailedNote } from "@/components/manage/ManageSection";
+import { AddRow, CollapsibleManageCard, GROUP_CLS, GroupNote, SaveFailedNote } from "@/components/manage/ManageSection";
 import { createDoctorSpecialty, deleteDoctorSpecialty, ensureDoctorSpecialties, fetchDoctorSpecialties, renameDoctorSpecialty, setDoctorSpecialtyArchived, type DoctorSpecialty } from "@/lib/supabase/doctors";
 import { buildDemoDoctorSpecialties } from "@/lib/demoDoctors";
 import { DEFAULT_DOCTOR_SPECIALTIES } from "@/lib/doctors";
@@ -202,7 +202,7 @@ export function DoctorSpecialtiesCard({ isDemoData, searchQuery }: { isDemoData:
         <ListSkeleton rows={3} />
       ) : (
         <>
-          <ul className={GROUP_CLS} style={GROUP_STYLE}>
+          <ul className={GROUP_CLS}>
             {active.length === 0 && !isSearching && (
               <li className="px-3.5 py-3 text-sm" style={{ color: "var(--text-muted)" }}>
                 Every type is hidden.
@@ -213,7 +213,7 @@ export function DoctorSpecialtiesCard({ isDemoData, searchQuery }: { isDemoData:
           </ul>
 
           {hidden.length > 0 && (
-            <div className={GROUP_CLS} style={GROUP_STYLE}>
+            <div className={GROUP_CLS}>
               <button
                 type="button"
                 onClick={() => setHiddenOpen((v) => !v)}

@@ -173,7 +173,7 @@ export function WorkoutPlanView({
   return (
     <div className="flex flex-col gap-3">
       {running.length === 0 && active.length > 0 && (
-        <div className="rounded-xl border px-3.5 py-3 text-sm" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-secondary)" }}>
+        <div className="grouped-card px-3.5 py-3 text-sm" style={{ color: "var(--text-secondary)" }}>
           No plan runs on this day.
           {upcoming.map((p) => (
             <p key={p.id} className="mt-1">
@@ -209,7 +209,7 @@ export function WorkoutPlanView({
               </p>
             )}
             <WeekStrip sets={weekSets} monday={monday} date={date} today={today} accent={accent} onNavigateToDate={onNavigateToDate} />
-            <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+            <div className="inset-rows grouped-card">
               {daySets.length === 0 ? (
                 next ? (
                   <button type="button" onClick={() => onNavigateToDate(next)} className="flex min-h-11 w-full items-center gap-2 px-3.5 text-left text-sm" style={{ color: "var(--text-secondary)" }}>
@@ -247,7 +247,7 @@ export function WorkoutPlanView({
         );
       })}
 
-      <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="inset-rows grouped-card">
         <Link href={settingsHref("Workout plans")} className="flex min-h-11 items-center gap-2 px-3.5 text-sm" style={{ color: active.length === 0 ? accent : "var(--text-primary)" }}>
           {active.length === 0 ? "Create a weekly plan" : "Manage plans in Settings"}
           <span className="ml-auto" style={{ color: "var(--text-muted)" }}>

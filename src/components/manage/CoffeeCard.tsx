@@ -5,7 +5,7 @@ import { useVisibleDomains } from "@/lib/visibleDomains";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { AddRow, CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote, SaveFailedNote } from "@/components/manage/ManageSection";
+import { AddRow, CollapsibleManageCard, GROUP_CLS, GroupNote, SaveFailedNote } from "@/components/manage/ManageSection";
 import { Sheet } from "@/components/ui/Sheet";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { createCoffeeOption, defaultCoffeeOptions, deleteCoffeeOption, ensureCoffeeOptions, fetchCoffeeOptions, updateCoffeeOption, type CoffeeOption, type CoffeeOptionKind, type CoffeeOptionPatch } from "@/lib/supabase/coffeeOptions";
@@ -199,7 +199,7 @@ export function CoffeeCard({ isDemoData, searchQuery }: { isDemoData: boolean; s
       bare
     >
       {saveFailed && <SaveFailedNote />}
-      <label className={`${GROUP_CLS} flex min-h-11 items-center gap-3 px-3.5`} style={GROUP_STYLE}>
+      <label className={`${GROUP_CLS} flex min-h-11 items-center gap-3 px-3.5`}>
         <span className="shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
           Currency
         </span>
@@ -251,7 +251,7 @@ export function CoffeeCard({ isDemoData, searchQuery }: { isDemoData: boolean; s
             {isSearching && items.length === 0 ? (
               <GroupNote>No coffee matches that search.</GroupNote>
             ) : (
-              <ul className={GROUP_CLS} style={GROUP_STYLE}>
+              <ul className={GROUP_CLS}>
                 {items.map((it) => {
                   return (
                     <li key={it.id}>

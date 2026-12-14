@@ -3,7 +3,7 @@
 import { useContext, useState, type FormEvent } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { CollapsibleManageCard, SheetAddRow, GROUP_CLS, GROUP_STYLE, GroupNote, ManageNavContext } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, SheetAddRow, GROUP_CLS, GroupNote, ManageNavContext } from "@/components/manage/ManageSection";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { FormShell } from "@/components/ui/FormShell";
 import { Field } from "@/components/ui/Field";
@@ -57,7 +57,7 @@ export function DoctorsCard({ searchQuery }: { searchQuery: string }) {
       forceOpen={isSearching}
       bare
     >
-      <ul className={GROUP_CLS} style={GROUP_STYLE}>
+      <ul className={GROUP_CLS}>
         {shown.map((doctor) => {
           const visits = api.appointments.data.filter((a) => a.doctorId === doctor.id).length;
           return (

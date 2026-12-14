@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { clearWeightTarget, fetchWeightTarget, setWeightTarget, type WeightTarget } from "@/lib/supabase/vitals";
 import { buildDemoWeightTarget } from "@/lib/demoVitals";
 import { FIELD_VALUE, FIELD_VALUE_STYLE } from "@/components/manage/ItemSection";
@@ -69,7 +69,7 @@ export function WeightGoalCard({ isDemoData, searchQuery }: { isDemoData: boolea
           <ListSkeleton rows={3} />
         </div>
       ) : editing ? (
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <label className="flex min-h-11 items-center gap-3 px-3.5">
             <span className="shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
               From (kg)
@@ -106,7 +106,7 @@ export function WeightGoalCard({ isDemoData, searchQuery }: { isDemoData: boolea
           </div>
         </div>
       ) : target ? (
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <button type="button" onClick={startEditing} className="flex min-h-11 w-full items-center gap-3 px-3.5 text-left">
             <span className="flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
               Target range
@@ -121,7 +121,7 @@ export function WeightGoalCard({ isDemoData, searchQuery }: { isDemoData: boolea
           </button>
         </div>
       ) : (
-        <div className={GROUP_CLS} style={GROUP_STYLE}>
+        <div className={GROUP_CLS}>
           <button type="button" onClick={startEditing} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: "var(--ui-accent)" }}>
             Set a target range
           </button>

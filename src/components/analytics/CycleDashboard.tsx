@@ -43,7 +43,7 @@ function Panel({ caption, children }: { caption: ReactNode; children: ReactNode 
   return (
     <section className="flex flex-col gap-1.5">
       <TrendCaption>{caption}</TrendCaption>
-      <div className="rounded-xl border px-3.5 py-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="grouped-card px-3.5 py-3">
         {children}
       </div>
     </section>

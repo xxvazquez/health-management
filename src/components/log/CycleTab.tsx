@@ -363,7 +363,7 @@ export function CycleTab({
       </FormGroup>
 
       {/* ---- 2. Period calendar ---- */}
-      <div className="flex flex-col gap-3 rounded-xl border p-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="flex flex-col gap-3 grouped-card p-3">
         <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border-hairline)" }}>
           <button
             type="button"

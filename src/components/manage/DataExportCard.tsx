@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import { useData } from "@/lib/DataContext";
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { Sheet } from "@/components/ui/Sheet";
@@ -86,7 +86,7 @@ export function DataExportCard({ isDemoData }: { isDemoData: boolean }) {
 
   return (
     <CollapsibleManageCard title="Your data" bare>
-      <div className={GROUP_CLS} style={GROUP_STYLE}>
+      <div className={GROUP_CLS}>
         <button type="button" onClick={exportJson} disabled={busy} className={rowCls} style={{ color: "var(--ui-accent)" }}>
           {json === "working" ? "Gathering…" : "Download everything (JSON)"}
         </button>
@@ -102,7 +102,7 @@ export function DataExportCard({ isDemoData }: { isDemoData: boolean }) {
         </p>
       )}
 
-      <div className={`${GROUP_CLS} mt-3`} style={GROUP_STYLE}>
+      <div className={`${GROUP_CLS} mt-3`}>
         <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
           <span className="shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
             Section

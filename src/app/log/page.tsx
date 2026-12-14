@@ -1616,8 +1616,8 @@ export default function LogPage() {
                   type="button"
                   onClick={() => setRecipesOpen({})}
                   aria-haspopup="dialog"
-                  className="flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 text-left text-sm"
-                  style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-primary)" }}
+                  className="flex min-h-11 w-full items-center gap-3 grouped-card px-3.5 text-left text-sm"
+                  style={{ color: "var(--text-primary)" }}
                 >
                   <span style={{ color: TYPE_ACCENT.food }}>
                     <CustomIcon icon="book" size={16} />
@@ -1676,7 +1676,7 @@ export default function LogPage() {
     // One column width across every category, so the grids line up.
     const colWidth = fitColumnWidth(groups.flatMap((g) => g.items.map((c) => c.item)));
     return (
-      <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", "--col-w": colWidth } as CSSProperties}>
+      <div className="inset-rows grouped-card" style={{ "--col-w": colWidth } as CSSProperties}>
         {groups.map((group) => {
           const chrome = categoryChrome(type, group.category);
           const accent = chrome.color ?? colorForCategorySlot(group.category);
@@ -1736,8 +1736,7 @@ export default function LogPage() {
     const plainGroups = groupedByCategory
       .map((g) => ({ category: g.category, items: g.items.filter((c) => !isMeasure(c)) }))
       .filter((g) => g.items.length > 0);
-    const box = "inset-rows rounded-xl border";
-    const boxStyle = { borderColor: "var(--border-hairline)", background: "var(--surface-1)" } as const;
+    const box = "inset-rows grouped-card";
     return (
       <div className="flex flex-col gap-3">
         {!searchQuery && plainGroups.length > 1
@@ -1748,7 +1747,7 @@ export default function LogPage() {
             <h3 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
               Measures
             </h3>
-            <ul className={box} style={boxStyle}>
+            <ul className={box}>
               {measureItems.map((c) => renderMeasureRow(c, accent))}
             </ul>
           </section>
@@ -1780,7 +1779,7 @@ export default function LogPage() {
   const addRowCls = "flex min-h-11 w-full items-center gap-2 px-3.5 text-left text-sm font-medium";
   const addRow =
     offerAddFromSearch && tabConfig ? (
-      <div className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--ui-accent)" }}>
+      <div className="inset-rows flex flex-col grouped-card" style={{ color: "var(--ui-accent)" }}>
         <button
           type="button"
           onClick={() => {
@@ -1828,8 +1827,8 @@ export default function LogPage() {
     <div className="flex flex-col gap-2">
       {seasonalPicksSorted.length > 0 && (
         <div
-          className="inset-rows rounded-xl border text-sm [--row-inset:3.375rem] lg:grid lg:grid-cols-[repeat(auto-fill,minmax(min(var(--col-w),100%),1fr))] lg:gap-x-3 lg:p-1.5 lg:[&>*::before]:hidden"
-          style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", "--col-w": fitColumnWidth(seasonalPicksSorted.map((p) => p.item), "7rem", 12) } as CSSProperties}
+          className="inset-rows grouped-card text-sm [--row-inset:3.375rem] lg:grid lg:grid-cols-[repeat(auto-fill,minmax(min(var(--col-w),100%),1fr))] lg:gap-x-3 lg:p-1.5 lg:[&>*::before]:hidden"
+          style={{ "--col-w": fitColumnWidth(seasonalPicksSorted.map((p) => p.item), "7rem", 12) } as CSSProperties}
         >
           {seasonalPicksSorted.map((pick) => (
             <div key={pick.item} className="flex items-center lg:rounded-lg">
@@ -2271,7 +2270,7 @@ export default function LogPage() {
 
 
               {tab === "outcome" && isolatedObservations.length > 0 && (
-                <div className="overflow-hidden rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+                <div className="overflow-hidden grouped-card">
                   <button
                     type="button"
                     onClick={() => setIsolatedOpen((v) => !v)}

@@ -156,7 +156,7 @@ export function NoteRow({
  * like an iOS grouped list. */
 export function NoteList({ children }: { children: ReactNode }) {
   return (
-    <ul className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+    <ul className="inset-rows grouped-card [--row-inset:0.875rem]">
       {children}
     </ul>
   );

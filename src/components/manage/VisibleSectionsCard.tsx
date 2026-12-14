@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useVisibleDomains, DOMAIN_LABELS, type TrackedDomain } from "@/lib/visibleDomains";
 import { GripIcon } from "@/components/ui/icons";
 import { CustomIcon } from "@/components/ui/customIcons";
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { SwitchKnob } from "@/components/ui/Switch";
 import { TimePicker } from "@/components/ui/DatePicker";
 import { useDragReorder } from "@/lib/useDragReorder";
@@ -61,7 +61,7 @@ export function VisibleSectionsCard({ isDemoData }: { isDemoData: boolean }) {
 
   return (
     <CollapsibleManageCard title="Visible sections" subtitle={`${shownCount} of ${DOMAIN_TOGGLE_ORDER.length} on`} bare>
-      <div className={GROUP_CLS} style={GROUP_STYLE}>
+      <div className={GROUP_CLS}>
         {(drag.order as TrackedDomain[]).map((domain) => {
           const on = isVisible(domain);
           const reminderTime = reminders[domain];
