@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useDialogA11y } from "./useDialogA11y";
 
 /** Shown instead of silently creating a duplicate when adding an item
@@ -7,7 +8,8 @@ import { useDialogA11y } from "./useDialogA11y";
  * match just can't be re-added under the same name, an archived one offers
  * a one-click way to bring it back instead of typing it fresh. Shared by
  * the Manage page and the Log page's "add new item" flow, the two places
- * that create items. */
+ * that create items. Portalled to <body> so it shows above the add sheet
+ * it's raised from. */
 export function DuplicateItemDialog({
   name,
   isArchived,
@@ -25,7 +27,8 @@ export function DuplicateItemDialog({
   // component at all, rather than passing it its own `open` prop.
   const containerRef = useDialogA11y(true, onClose);
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-6" role="alertdialog" aria-modal="true" aria-labelledby="duplicate-item-title">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="menu-surface relative flex w-full max-w-xs flex-col gap-4 rounded-sheet p-5">
@@ -61,6 +64,7 @@ export function DuplicateItemDialog({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
