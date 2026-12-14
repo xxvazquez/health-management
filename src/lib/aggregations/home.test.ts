@@ -37,27 +37,34 @@ const task = (id: string, over: Partial<HomeTask> = {}): HomeTask => ({
 
 describe("possibleInMonth", () => {
   it("counts only the days so far in the current month", () => {
-    expect(daysSoFar("2026-12", "2026-12-14")).toBe(14);
-    expect(possibleInMonth({ repeat: "daily", perPeriod: 2 }, "2026-12", "2026-12-14")).toBe(28);
+    expect(daysSoFar("2026-12", "2026-12-15")).toBe(14);
+    expect(possibleInMonth({ repeat: "daily", perPeriod: 2 }, "2026-12", "2026-12-15")).toBe(28);
+  });
+
+  it("leaves today out until it's over", () => {
+    expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(13);
+    expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2026-12", "2026-12-01")).toBe(0);
+    expect(possibleInMonth({ repeat: "weekly", perPeriod: 1 }, "2026-12", "2026-12-01")).toBe(0);
+    expect(possibleInMonth({ repeat: "monthly", perPeriod: 1 }, "2026-12", "2026-12-01")).toBe(1);
   });
 
   it("uses the whole month once it's over, and nothing for a future one", () => {
-    expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2026-11", "2026-12-14")).toBe(30);
-    expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2027-01", "2026-12-14")).toBe(0);
+    expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2026-11", "2026-12-15")).toBe(30);
+    expect(possibleInMonth({ repeat: "daily", perPeriod: 1 }, "2027-01", "2026-12-15")).toBe(0);
   });
 
   it("counts weekdays and weeks, and a rarer task's whole period in a month", () => {
-    expect(possibleInMonth({ repeat: "weekdays", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(10);
-    expect(possibleInMonth({ repeat: "weekly", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(2);
-    expect(possibleInMonth({ repeat: "quarterly", perPeriod: 1 }, "2026-12", "2026-12-14")).toBe(1);
-    expect(possibleInMonth({ repeat: "twice-yearly", perPeriod: 2 }, "2027-01", "2026-12-14")).toBe(0);
+    expect(possibleInMonth({ repeat: "weekdays", perPeriod: 1 }, "2026-12", "2026-12-15")).toBe(10);
+    expect(possibleInMonth({ repeat: "weekly", perPeriod: 1 }, "2026-12", "2026-12-15")).toBe(2);
+    expect(possibleInMonth({ repeat: "quarterly", perPeriod: 1 }, "2026-12", "2026-12-15")).toBe(1);
+    expect(possibleInMonth({ repeat: "twice-yearly", perPeriod: 2 }, "2027-01", "2026-12-15")).toBe(0);
   });
 
   it("counts a rarer task once per quarter or half-year across months", () => {
     const months = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
-    expect(possibleInMonths({ repeat: "quarterly", perPeriod: 1 }, months, "2026-12-14")).toBe(2);
-    expect(possibleInMonths({ repeat: "twice-yearly", perPeriod: 1 }, months, "2026-12-14")).toBe(1);
-    expect(possibleInMonths({ repeat: "monthly", perPeriod: 2 }, months, "2026-12-14")).toBe(10);
+    expect(possibleInMonths({ repeat: "quarterly", perPeriod: 1 }, months, "2026-12-15")).toBe(2);
+    expect(possibleInMonths({ repeat: "twice-yearly", perPeriod: 1 }, months, "2026-12-15")).toBe(1);
+    expect(possibleInMonths({ repeat: "monthly", perPeriod: 2 }, months, "2026-12-15")).toBe(10);
   });
 });
 
@@ -82,11 +89,11 @@ describe("shared splits", () => {
   });
 
   it("builds the month history inside the range", () => {
-    expect(sharedHistory(tasks, counts, UP_TO_DEC, "me", "2026-12-14").map((h) => [h.month, h.mine, h.theirs])).toEqual([
+    expect(sharedHistory(tasks, counts, UP_TO_DEC, "me", "2026-12-15").map((h) => [h.month, h.mine, h.theirs])).toEqual([
       ["2026-11", 0, 4],
       ["2026-12", 6.5, 6],
     ]);
-    expect(sharedHistory(tasks, counts, { start: "2026-01", end: "2026-11" }, "me", "2026-12-14")).toHaveLength(1);
+    expect(sharedHistory(tasks, counts, { start: "2026-01", end: "2026-11" }, "me", "2026-12-15")).toHaveLength(1);
   });
 
   it("adds a range up, with possible only over the months each task was counted", () => {
@@ -97,11 +104,11 @@ describe("shared splits", () => {
       ["in", 3.5, 4, ["2026-11", "2026-12"]],
     ]);
     // out: 9 of 14 so far in Dec; in: 7.5 of 30 + 14.
-    expect(sharedTotals(splits, "2026-12-14").rate).toEqual({ done: 16.5, possible: 58, rate: 16.5 / 58 });
+    expect(sharedTotals(splits, "2026-12-15").rate).toEqual({ done: 16.5, possible: 58, rate: 16.5 / 58 });
   });
 
   it("lists personal counts with what was possible", () => {
-    expect(personalCounts(tasks, counts, DEC, "2026-12-14", "me")).toEqual([{ task: tasks[3], count: 3, possible: 14 }]);
+    expect(personalCounts(tasks, counts, DEC, "2026-12-15", "me")).toEqual([{ task: tasks[3], count: 3, possible: 14 }]);
   });
 });
 
@@ -142,7 +149,7 @@ describe("together", () => {
       { taskId: "w", personId: BOTH, month: "2026-12", count: 1 },
     ];
     expect(sharedSplitByTask(shared, counts, DEC, "me")).toEqual([{ task: shared[0], mine: 10, theirs: 6, both: 1, months: ["2026-12"] }]);
-    expect(sharedHistory(shared, counts, DEC, "me", "2026-12-14")).toEqual([
+    expect(sharedHistory(shared, counts, DEC, "me", "2026-12-15")).toEqual([
       { month: "2026-12", mine: 10, theirs: 6, both: 1, done: 15, rate: { done: 14, possible: 14, rate: 1 } },
     ]);
   });
@@ -163,7 +170,7 @@ describe("personalStats", () => {
   ];
 
   it("rates each task against the days so far, capped, and leaves out uncounted tasks", () => {
-    const stats = personalStats(routine, counts, DEC, "2026-12-14", "me");
+    const stats = personalStats(routine, counts, DEC, "2026-12-15", "me");
     expect(stats.rows.map((r) => [r.task.id, r.rate])).toEqual([
       ["face", 1],
       ["floss", 0.5],
@@ -177,7 +184,7 @@ describe("personalStats", () => {
   });
 
   it("gives one overall rate per month", () => {
-    expect(personalHistory(routine, counts, UP_TO_DEC, "2026-12-14", "me").map((h) => [h.month, h.done, h.possible])).toEqual([
+    expect(personalHistory(routine, counts, UP_TO_DEC, "2026-12-15", "me").map((h) => [h.month, h.done, h.possible])).toEqual([
       ["2026-11", 15, 30],
       ["2026-12", 22, 30],
     ]);
@@ -202,7 +209,7 @@ describe("month ranges", () => {
       { taskId: "floss", personId: "me", month: "2026-12", count: 7 },
       { taskId: "floss", personId: "me", month: "2026-10", count: 31 },
     ];
-    const stats = personalStats(floss, counts, { start: "2026-10", end: "2026-12" }, "2026-12-14", "me");
+    const stats = personalStats(floss, counts, { start: "2026-10", end: "2026-12" }, "2026-12-15", "me");
     expect(stats.overall).toEqual({ done: 38, possible: 45, rate: 38 / 45 });
   });
 });
