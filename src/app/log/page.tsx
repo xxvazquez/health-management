@@ -35,6 +35,19 @@ import { useToday } from "@/lib/useToday";
 import { useTapCycle } from "@/lib/useTapCycle";
 import { usePendingWrites } from "@/lib/usePendingWrites";
 import { useEntryWrites } from "@/components/log/useEntryWrites";
+import {
+  categoryNamesFor,
+  groupByCategory,
+  groupWorkoutItems,
+  lastWeightByExercise,
+  mergeDayTimeline,
+  sectionFigures,
+  stoolEntriesOn,
+  timelineRowsFor,
+  usualFoodsAtMeal,
+  valuesForDate,
+  workoutEntriesOn,
+} from "@/components/log/logDerived";
 import clsx from "clsx";
 import { useData } from "@/lib/DataContext";
 import { useCareLog } from "@/lib/useCareLog";
@@ -72,13 +85,13 @@ import { useHiddenSeasonalPicks } from "@/lib/useHiddenSeasonalPicks";
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { buildDemoDataset } from "@/lib/demoData";
 import { normalizeName, titleCaseFallback } from "@/taxonomy/normalizeName";
-import { TYPE_ACCENT, colorForCategorySlot, effectiveCategoryList, type ItemType } from "@/taxonomy/categories";
+import { TYPE_ACCENT, colorForCategorySlot, type ItemType } from "@/taxonomy/categories";
 import { lookupFoodCategory } from "@/taxonomy/classify";
 import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
 import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue } from "@/taxonomy/inputKinds";
 import { DurationStepper } from "@/components/ui/DurationStepper";
 import { StoolTab } from "@/components/log/StoolTab";
-import { LastStoolCard, bristolHeadline, lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
+import { LastStoolCard, lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
 import { WorkoutTab, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
 import { WorkoutPlanView } from "@/components/log/WorkoutPlanView";
@@ -116,7 +129,6 @@ import { DemoNotice } from "@/components/ui/DemoNotice";
 import { ErrorState } from "@/components/ui/EmptyState";
 import { MobileMenuButton } from "@/components/MobileMenuButton";
 import { usePreferences } from "@/lib/usePreferences";
-import { currentCycleStatus, groupIntoPeriodRuns } from "@/lib/aggregations/cycle";
 import { useOverflowFade } from "@/lib/useOverflowFade";
 import { settingsHref } from "@/components/manage/ManageSection";
 import { useAppleHealthLogId } from "@/lib/appleHealth";
@@ -130,7 +142,6 @@ import {
   type RawStoolLog,
   type RawWorkoutLog,
   type RawPeriodLog,
-  type WorkoutExercise,
   type WorkoutUnit,
 } from "@/lib/types";
 import { PageTitle } from "@/components/ui/PageHeading";
@@ -140,8 +151,6 @@ import { MenuSelect } from "@/components/ui/RowMenu";
 const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
 /** The Food category strip's first tab — what's logged most at this meal. */
 const USUAL_TAB = "__usual__";
-/** How far back "Usual" looks first when ranking a meal's foods. */
-const USUAL_RECENT_DAYS = 60;
 
 function categoryStorageKey(itemType: ItemType, category: string): string {
   return `${itemType}:${category}`;
@@ -484,129 +493,56 @@ export default function LogPage() {
   // For duration-kind items (currently just Sleep duration): the actual
   // logged value for the day, keyed by item identity — a plain tap count
   // doesn't mean anything for these, only the value does.
-  const durationValueForDate = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const l of effective.logs) {
-      if (l.date !== date || l.value == null) continue;
-      map.set(l.itemIdentity, l.value);
-    }
-    return map;
-  }, [effective, date]);
+  const durationValueForDate = useMemo(() => valuesForDate(effective.logs, date), [effective, date]);
 
   const tabCandidates = useMemo(() => candidates.filter((c) => c.itemType === tab), [candidates, tab]);
 
   // The foods logged most at the selected meal, topped up with the overall
   // favourites — the Food strip's first tab, so the common case is one tap,
   // not a scroll. Hidden until there's a real pattern to show.
-  const frequentFoods = useMemo(() => {
-    if (tab !== "food") return [];
-    // What's eaten at this meal lately ranks first, so a change of habit
-    // shows up within weeks; all-time counts break ties.
-    const recentFrom = addDaysToDate(date, -USUAL_RECENT_DAYS);
-    const recent = new Map<string, number>();
-    const atMeal = new Map<string, number>();
-    for (const l of effective.logs) {
-      if (l.mealTag !== meal) continue;
-      atMeal.set(l.itemIdentity, (atMeal.get(l.itemIdentity) ?? 0) + 1);
-      if (l.date >= recentFrom && l.date <= date) recent.set(l.itemIdentity, (recent.get(l.itemIdentity) ?? 0) + 1);
-    }
-    return candidates
-      .filter((c) => c.itemType === "food" && c.count > 0)
-      .sort(
-        (a, b) =>
-          (recent.get(b.itemIdentity) ?? 0) - (recent.get(a.itemIdentity) ?? 0) ||
-          (atMeal.get(b.itemIdentity) ?? 0) - (atMeal.get(a.itemIdentity) ?? 0) ||
-          b.count - a.count ||
-          a.item.localeCompare(b.item),
-      )
-      .slice(0, 8);
-  }, [candidates, effective.logs, meal, tab, date]);
+  const frequentFoods = useMemo(
+    () => (tab === "food" ? usualFoodsAtMeal(candidates, effective.logs, meal, date) : []),
+    [candidates, effective.logs, meal, tab, date],
+  );
 
   const productNameById = useMemo(() => new Map(foodProducts.data.map((p) => [p.id, p.name])), [foodProducts.data]);
 
-  const stoolEntriesForDate = useMemo(
-    () =>
-      effective.stoolLogs
-        .filter((s) => s.date === date)
-        .sort((a, b) => b.loggedAt.localeCompare(a.loggedAt)),
-    [effective, date],
-  );
+  const stoolEntriesForDate = useMemo(() => stoolEntriesOn(effective.stoolLogs, date), [effective, date]);
 
   const lastStool = useMemo(() => lastStoolOnOrBefore(effective.stoolLogs, date), [effective, date]);
 
-  const workoutEntriesForDate = useMemo(
-    () => effective.workoutLogs.filter((g) => g.date === date).sort((a, b) => b.updatedAt - a.updatedAt),
-    [effective, date],
+  const workoutEntriesForDate = useMemo(() => workoutEntriesOn(effective.workoutLogs, date), [effective, date]);
+
+  const sectionFigure = useMemo(
+    () =>
+      sectionFigures({
+        logs: effective.logs,
+        date,
+        stoolCount: stoolEntriesForDate.length,
+        workoutCount: workoutEntriesForDate.length,
+        coffeeLogs: coffee.logs.data,
+        periodLogs: effective.periodLogs,
+      }),
+    [effective, date, stoolEntriesForDate, workoutEntriesForDate, coffee.logs.data],
   );
 
-  // The one figure each row of the phone's section list shows for the day:
-  // how many things were logged, or the period day for Cycle.
-  const sectionFigure = useMemo(() => {
-    const figures = new Map<LogTab, string>();
-    const perType = new Map<string, number>();
-    for (const l of effective.logs) {
-      if (l.date !== date || (l.value ?? 0) <= 0) continue;
-      perType.set(l.itemType, (perType.get(l.itemType) ?? 0) + 1);
-    }
-    for (const [type, n] of perType) figures.set(type as LogTab, String(n));
-    if (stoolEntriesForDate.length > 0) figures.set("stool", String(stoolEntriesForDate.length));
-    if (workoutEntriesForDate.length > 0) figures.set("workout", String(workoutEntriesForDate.length));
-    const cups = coffee.logs.data.filter((l) => l.date === date).length;
-    if (cups > 0) figures.set("coffee", String(cups));
-    const cycle = currentCycleStatus(groupIntoPeriodRuns(effective.periodLogs), date);
-    if (cycle.onPeriod) figures.set("cycle", `Day ${cycle.periodDay}`);
-    return figures;
-  }, [effective, date, stoolEntriesForDate, workoutEntriesForDate, coffee.logs.data]);
-
-  // Most recent weight per exercise across all history (not just this day)
-  // — WorkoutTab's prefill convenience, same idea as the old Workout-page
-  // form's own prefill.
-  const workoutLastWeights = useMemo(() => {
-    const map: Partial<Record<WorkoutExercise, number>> = {};
-    const seenAt: Partial<Record<WorkoutExercise, string>> = {};
-    for (const g of effective.workoutLogs) {
-      if (!seenAt[g.exercise] || g.date > seenAt[g.exercise]!) {
-        seenAt[g.exercise] = g.date;
-        map[g.exercise] = g.weightKg;
-      }
-    }
-    return map;
-  }, [effective]);
+  const workoutLastWeights = useMemo(() => lastWeightByExercise(effective.workoutLogs), [effective]);
 
   const trimmedNewItemText = newItemText.trim();
 
-  // Grouped in the taxonomy's fixed category order (not by frequency), so a
-  // category always sits in the same place and the alphabetical list inside
-  // it never reshuffles — the whole point is finding a specific item by eye
-  // without typing. For Food specifically, also folds in the Poland catalog
-  // (src/taxonomy/polandFoodCatalog.ts) so browsing isn't limited to what's
-  // already been tracked — a catalog-only entry gets itemIdentity "" as a
-  // sentinel: nothing exists in the db for it yet, so tapping it creates the
-  // item first (see handleChipTap / handleQuickLogCatalog) rather than
-  // incrementing a real log row.
-  // The real, user-editable category list for this tab — from the
-  // `categories` table, falling back to the built-in defaults only as a
-  // bootstrap seed (see `effectiveCategoryList`'s own doc comment). Never
-  // re-merges those defaults once real rows exist.
   // The order the user arranged this tab's categories in Settings.
   const compareCategory = useMemo(
     () => (tabConfig ? categoryComparator(effective.categories, tabConfig.type) : (a: string, b: string) => a.localeCompare(b)),
     [effective.categories, tabConfig],
   );
-  const categoryNamesForTab = useMemo(() => {
-    if (!tabConfig) return [];
-    const custom = effective.categories.filter((c) => c.itemType === tabConfig.type).map((c) => c.name);
-    // In the order the user arranged them, so a new item defaults to the first one shown.
-    return [...effectiveCategoryList(tabConfig.type, custom)].sort(compareCategory);
-  }, [effective.categories, tabConfig, compareCategory]);
+  // In the order the user arranged them, so a new item defaults to the first one shown.
+  const categoryNamesForTab = useMemo(
+    () => (tabConfig ? categoryNamesFor(effective.categories, tabConfig.type) : []),
+    [effective.categories, tabConfig],
+  );
 
-  // Same as categoryNamesForTab, but always food's list regardless of the
-  // active tab — the seasonal-picks and Poland-catalog quick-log flows are
-  // food-only surfaces that stay visible even when a different tab is open.
-  const foodCategoryNames = useMemo(() => {
-    const custom = effective.categories.filter((c) => c.itemType === "food").map((c) => c.name);
-    return [...effectiveCategoryList("food", custom)].sort(categoryComparator(effective.categories, "food"));
-  }, [effective.categories]);
+  // Food's list whatever the tab: seasonal picks and catalog quick-logs are food-only.
+  const foodCategoryNames = useMemo(() => categoryNamesFor(effective.categories, "food"), [effective.categories]);
 
   // Food can often guess its own category from the name; every other type
   // has no classifier to guess from, so it always asks.
@@ -616,59 +552,20 @@ export default function LogPage() {
     return true;
   }, [trimmedNewItemText, tabConfig, categoryNamesForTab]);
 
-  const groupedByCategory = useMemo(() => {
-    if (!tabConfig) return [];
-    const byCategory = new Map<string, LogCandidate[]>();
-    for (const c of tabCandidates) {
-      const list = byCategory.get(c.category) ?? [];
-      list.push(c);
-      byCategory.set(c.category, list);
-    }
-    if (tab === "food") {
-      // Every food item, active or archived — an archived item (including
-      // one archived straight from a catalog suggestion, never tapped
-      // before) must not have its name resurrected as a catalog chip.
-      const known = new Set(effective.items.filter((i) => i.itemType === "food").map((i) => normalizeName(i.rawName)));
-      for (const [category, names] of Object.entries(POLAND_FOOD_CATALOG)) {
-        for (const name of names) {
-          const norm = normalizeName(name);
-          if (known.has(norm)) continue;
-          known.add(norm);
-          const list = byCategory.get(category) ?? [];
-          list.push({ key: `catalog|${category}|${name}`, item: name, itemType: "food", category, itemIdentity: "", count: 0 });
-          byCategory.set(category, list);
-        }
-      }
-    }
-    // Case-insensitive (`sensitivity: "base"` ignores case) with a strict
-    // secondary compare so differently-cased near-duplicates still land in
-    // one deterministic order instead of whatever order they happened to
-    // come in.
-    for (const list of byCategory.values()) {
-      list.sort((a, b) => a.item.localeCompare(b.item, undefined, { sensitivity: "base" }) || a.item.localeCompare(b.item));
-    }
-    // Search narrows what's shown but never what's tracked — a category
-    // whose every item gets filtered out just drops out of the grid below
-    // (via the empty-group filter a few lines down) rather than showing an
-    // empty card.
-    const query = search.trim().toLowerCase();
-    if (query) {
-      for (const [category, list] of byCategory) {
-        byCategory.set(
-          category,
-          list.filter((c) => c.item.toLowerCase().includes(query)),
-        );
-      }
-    }
-    // The real category list, unioned with whatever category names actually
-    // showed up on a candidate/catalog entry — never drops a real item's
-    // category just because it isn't in the "official" list.
-    const allCategoryNames = new Set([...categoryNamesForTab, ...byCategory.keys()]);
-    return Array.from(allCategoryNames)
-      .map((category) => ({ category, items: byCategory.get(category) ?? [] }))
-      .filter((group) => group.items.length > 0)
-      .sort((a, b) => compareCategory(a.category, b.category));
-  }, [tabCandidates, tab, tabConfig, categoryNamesForTab, effective.items, search, compareCategory]);
+  const groupedByCategory = useMemo(
+    () =>
+      tabConfig
+        ? groupByCategory({
+            candidates: tabCandidates,
+            items: effective.items,
+            withCatalog: tab === "food",
+            search,
+            categoryNames: categoryNamesForTab,
+            compareCategory,
+          })
+        : [],
+    [tabCandidates, tab, tabConfig, categoryNamesForTab, effective.items, search, compareCategory],
+  );
 
   const dayTimeline = useMemo(
     () => dayTimelineEntries(effective.items, effective.logs, effective.diary, date),
@@ -701,79 +598,24 @@ export default function LogPage() {
   );
   const workoutItemById = useMemo(() => new Map(workoutItems.map((i) => [i.identity, i])), [workoutItems]);
 
-  // Active exercises grouped by category for the Workout tab's row-per-
-  // exercise picker — same case-insensitive, deterministic A-Z sort as the
-  // Food category grid above, and the real category rows (falling back to
-  // the built-in defaults only as a bootstrap seed), same rule as every
-  // other type's categoryNamesForTab.
-  const workoutGroupedByCategory = useMemo(() => {
-    const activeWorkoutItems = workoutItems.filter((i) => !i.isArchived);
-    const customCategories = effective.categories.filter((c) => c.itemType === "workout").map((c) => c.name);
-    const categoryNames = effectiveCategoryList("workout", customCategories);
-    const byCategory = new Map<string, RawItem[]>();
-    for (const item of activeWorkoutItems) {
-      const list = byCategory.get(item.category) ?? [];
-      list.push(item);
-      byCategory.set(item.category, list);
-    }
-    for (const list of byCategory.values()) {
-      list.sort((a, b) => a.rawName.localeCompare(b.rawName, undefined, { sensitivity: "base" }) || a.rawName.localeCompare(b.rawName));
-    }
-    const compareWorkoutCategory = categoryComparator(effective.categories, "workout");
-    const allCategoryNames = new Set([...categoryNames, ...byCategory.keys()]);
-    return Array.from(allCategoryNames)
-      .map((category) => ({ category, items: byCategory.get(category) ?? [], chrome: categoryChrome("workout", category) }))
-      .filter((group) => group.items.length > 0)
-      .sort((a, b) => compareWorkoutCategory(a.category, b.category));
-  }, [workoutItems, effective.categories, categoryChrome]);
+  const workoutGroupedByCategory = useMemo(
+    () => groupWorkoutItems(workoutItems, effective.categories, (category) => categoryChrome("workout", category)),
+    [workoutItems, effective.categories, categoryChrome],
+  );
 
-  // Stool and Workout have no item/category of their own the way
-  // food/supplements/habits/symptoms do (Workout's `workout_logs` links to
-  // an exercise by name, not identity — see RawWorkoutLog's own comment), but
-  // both still belong in the same day timeline — mapped into the same
-  // shape and merged in, sorted back together by the instant each one
-  // actually happened rather than kept as separate lists.
-  const combinedTimeline = useMemo(() => {
-    const stoolAsTimeline: TimelineEntry[] = stoolEntriesForDate.map((s) => ({
-      key: s.id,
-      item: bristolHeadline(s.bristolScores),
-      itemType: "stool",
-      itemIdentity: s.id,
-      time: new Date(s.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-      updatedAt: s.loggedAt,
-      mealTag: null,
-      productId: null,
-      value: null,
-      note: s.note,
-      category: null,
-      unit: null,
-    }));
-    const workoutNotesByItemIdentity = new Map(
-      effective.diary.filter((d) => d.itemType === "workout" && d.date === date && d.content).map((d) => [d.itemIdentity, d.content as string]),
-    );
-    const workoutAsTimeline: TimelineEntry[] = workoutEntriesForDate.map((g) => {
-      const itemIdentity = workoutItemIdByName.get(normalizeName(g.exercise)) ?? "";
-      const workoutItem = itemIdentity ? workoutItemById.get(itemIdentity) : undefined;
-      return {
-        key: g.id,
-        item: g.exercise,
-        itemType: "workout",
-        itemIdentity,
-        time: new Date(g.updatedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-        updatedAt: new Date(g.updatedAt).toISOString(),
-        mealTag: null,
-        productId: null,
-        value: g.weightKg,
-        note: itemIdentity ? (workoutNotesByItemIdentity.get(itemIdentity) ?? null) : null,
-        category: workoutItem?.category ?? null,
-        unit: workoutItem?.unit ?? "kg",
-      };
-    });
-    return [...dayTimeline, ...stoolAsTimeline, ...workoutAsTimeline].sort((a, b) => {
-      const byTime = b.updatedAt.localeCompare(a.updatedAt);
-      return byTime !== 0 ? byTime : b.key.localeCompare(a.key);
-    });
-  }, [dayTimeline, stoolEntriesForDate, workoutEntriesForDate, workoutItemIdByName, workoutItemById, effective.diary, date]);
+  const combinedTimeline = useMemo(
+    () =>
+      mergeDayTimeline({
+        dayTimeline,
+        stoolEntries: stoolEntriesForDate,
+        workoutEntries: workoutEntriesForDate,
+        diary: effective.diary,
+        date,
+        workoutItemIdByName,
+        workoutItemById,
+      }),
+    [dayTimeline, stoolEntriesForDate, workoutEntriesForDate, workoutItemIdByName, workoutItemById, effective.diary, date],
+  );
 
   // The Summary tab's timeline opens an entry's editable detail in a sheet
   // rather than expanding its row — see `detailKey`'s own comment.
@@ -784,40 +626,10 @@ export default function LogPage() {
   // that meal's latest entry; the row opens a sheet listing the foods.
   // Coffee cups join it by time and open the Coffee section.
   const coffeeShown = logTabs.some((t) => t.id === "coffee");
-  const timelineRows = useMemo(() => {
-    type Row =
-      | { kind: "entry"; entry: TimelineEntry }
-      | { kind: "meal"; mealTag: string; entries: TimelineEntry[] }
-      | { kind: "coffee"; key: string; at: string; time: string; name: string };
-    const rows: Row[] = [];
-    const mealRows = new Map<string, TimelineEntry[]>();
-    for (const entry of combinedTimeline) {
-      if (entry.itemType !== "food" || !entry.mealTag) {
-        rows.push({ kind: "entry", entry });
-        continue;
-      }
-      const existing = mealRows.get(entry.mealTag);
-      if (existing) existing.push(entry);
-      else {
-        const entries = [entry];
-        mealRows.set(entry.mealTag, entries);
-        rows.push({ kind: "meal", mealTag: entry.mealTag, entries });
-      }
-    }
-    if (!coffeeShown) return rows;
-    const coffeeNames = new Map(coffee.items.data.map((c) => [c.id, c.name]));
-    const at = (r: Row) => (r.kind === "entry" ? r.entry.updatedAt : r.kind === "meal" ? r.entries[0].updatedAt : r.at);
-    const cups: Row[] = coffee.logs.data
-      .filter((c) => c.date === date)
-      .map((c) => ({
-        kind: "coffee",
-        key: c.id,
-        at: new Date(c.loggedAt).toISOString(),
-        time: new Date(c.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-        name: coffeeNames.get(c.itemId) ?? "Coffee",
-      }));
-    return [...rows, ...cups].sort((a, b) => at(b).localeCompare(at(a)));
-  }, [combinedTimeline, coffeeShown, coffee.items.data, coffee.logs.data, date]);
+  const timelineRows = useMemo(
+    () => timelineRowsFor(combinedTimeline, coffeeShown ? { items: coffee.items.data, logs: coffee.logs.data, date } : null),
+    [combinedTimeline, coffeeShown, coffee.items.data, coffee.logs.data, date],
+  );
   const mealSheetEntries = mealSheetTag ? (timelineRows.find((r) => r.kind === "meal" && r.mealTag === mealSheetTag) as { entries: TimelineEntry[] } | undefined)?.entries ?? null : null;
   // Logged all at once, a meal's foods share one time — shown once then.
   /** Opens a new recipe filled in from a logged meal's foods, rating and note. */
