@@ -66,7 +66,7 @@ describe("useLogNavigation: switching sections", () => {
     act(() => result.current.openSection("habit"));
     expect(result.current.tab).toBe("habit");
     expect(location()).toBe("/log/?tab=habit");
-    expect(window.history.state).toEqual({ logSection: true });
+    expect(window.history.state).toEqual({ logSection: true, depth: 1 });
     act(() => result.current.selectTab("stool"));
     expect(location()).toBe("/log/?tab=stool");
     expect(added()).toBe(2);
@@ -138,6 +138,88 @@ describe("useLogNavigation: ‹ Log", () => {
     expect(result.current.tab).toBe("summary");
     expect(location()).toBe("/log/");
     expect(added()).toBe(0);
+  });
+});
+
+describe("useLogNavigation: straight back to Summary", () => {
+  it("re-tapping Log after several section switches returns to Summary, not the previous section", async () => {
+    const { result } = setup();
+    act(() => result.current.selectTab("habit"));
+    act(() => result.current.selectTab("workout"));
+    act(() => result.current.selectTab("stool"));
+    expect(window.history.state).toEqual({ logSection: true, depth: 3 });
+    reselect("/log");
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    expect(location()).toBe("/log/");
+    expect(window.history.state).toBeNull();
+  });
+
+  it("keeps Back and Forward sensible afterwards: Forward walks the sections again", async () => {
+    const { result } = setup();
+    act(() => result.current.selectTab("habit"));
+    act(() => result.current.selectTab("workout"));
+    reselect("/log");
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    act(() => window.history.forward());
+    await waitFor(() => expect(result.current.tab).toBe("habit"));
+    act(() => window.history.forward());
+    await waitFor(() => expect(result.current.tab).toBe("workout"));
+    act(() => window.history.back());
+    await waitFor(() => expect(result.current.tab).toBe("habit"));
+  });
+
+  it("‹ Log after several switches also returns straight to Summary", async () => {
+    const { result } = setup();
+    act(() => result.current.openSection("habit"));
+    act(() => result.current.selectTab("cycle"));
+    act(() => result.current.backToList());
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    expect(location()).toBe("/log/");
+  });
+
+  it("from a linked section with switches on top, returns to Summary in the linked entry's place", async () => {
+    const { result, added } = setup("/log/?tab=habit");
+    act(() => result.current.selectTab("workout"));
+    act(() => result.current.selectTab("stool"));
+    reselect("/log");
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    expect(location()).toBe("/log/");
+    expect(added()).toBe(2);
+    // Forward still reopens what was opened after the link.
+    act(() => window.history.forward());
+    await waitFor(() => expect(result.current.tab).toBe("workout"));
+  });
+
+  it("counts from a Summary opened as a tab, returning to the nearest one", async () => {
+    const { result } = setup();
+    act(() => result.current.selectTab("habit"));
+    act(() => result.current.selectTab("summary"));
+    expect(window.history.state).toEqual({ logSection: true, depth: 0 });
+    act(() => result.current.selectTab("workout"));
+    reselect("/log");
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    act(() => window.history.back());
+    await waitFor(() => expect(result.current.tab).toBe("habit"));
+  });
+
+  it("treats a section entry without a depth as one step above Summary", async () => {
+    const { result } = setup();
+    act(() => result.current.openSection("habit"));
+    window.history.replaceState({ logSection: true }, "", "/log/?tab=habit");
+    reselect("/log");
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    expect(location()).toBe("/log/");
+  });
+
+  it("a plain Back after returning still behaves like Back", async () => {
+    const { result } = setup();
+    act(() => result.current.selectTab("habit"));
+    reselect("/log");
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    act(() => result.current.selectTab("stool"));
+    act(() => window.history.back());
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    expect(location()).toBe("/log/");
   });
 });
 
