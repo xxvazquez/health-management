@@ -2,6 +2,7 @@ import type { RawItem, RawLog, RawWorkoutLog, RawStoolLog, RawPeriodLog, PeriodI
 import { COLLECTION_METHODS } from "@/lib/types";
 import type { ItemType } from "@/taxonomy/categories";
 import { mondayOf, plannedSetsForWeek, type WorkoutPlan } from "@/lib/workoutPlans";
+import { todayLocalISODate } from "@/lib/aggregations/common";
 
 /** Every demo item/log identity starts with this — purely in-memory,
  * never written to IndexedDB or Supabase, so it can never mix with real
@@ -69,7 +70,7 @@ const MEALS = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
  * daily foods above — without this, exact-set repeats across independently
  * random days are vanishingly rare, so "Favorite combinations by meal"
  * would have nothing to show in the demo. Purely additive to the existing
- * generator (same deterministic PRNG stream), not a second algorithm —
+ * generator (drawn from the food stream), not a second algorithm —
  * favoriteCombosByMeal itself is untouched and just finds these like it
  * would find any real recurring meal. */
 const SIGNATURE_MEALS: { meal: (typeof MEALS)[number]; items: [string, string][]; chance: number }[] = [
@@ -78,6 +79,10 @@ const SIGNATURE_MEALS: { meal: (typeof MEALS)[number]; items: [string, string][]
   { meal: "Dinner", items: [["Salmon", "Fish"], ["Potatoes", "Veggies"], ["Spinach", "Veggies"]], chance: 0.35 },
   { meal: "Snack", items: [["Peanut butter", "Nuts & Seeds"], ["Apple", "Fruit"]], chance: 0.3 },
 ];
+
+/** Today's lunch is fixed rather than rolled, so the demo always opens on
+ * the same recognisable meal; the e2e smoke tests look for it. */
+export const DEMO_TODAY_LUNCH = SIGNATURE_MEALS.find((s) => s.meal === "Lunch")!;
 
 const DEMO_SEED = 20260101;
 // ~8 months so the year-scale views (Trends → Habits "Year", etc.) have a
@@ -109,6 +114,17 @@ function mulberry32(seed: number): () => number {
   };
 }
 
+/** One independent random stream per demo section, so adding or removing a
+ * draw in one section never reshuffles the others. */
+function demoStream(section: number) {
+  const rand = mulberry32((DEMO_SEED + Math.imul(section, 0x9e3779b9)) | 0);
+  return {
+    rand,
+    pick: <T,>(arr: readonly T[]): T => arr[Math.floor(rand() * arr.length)],
+    chance: (p: number): boolean => rand() < p,
+  };
+}
+
 function isoDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -121,7 +137,7 @@ function demoItemIdentity(rawName: string): string {
  * level: Monday at base for both lifts, Wednesday heavy squat, Friday a
  * little over base for both. */
 export function buildDemoWorkoutPlans(): WorkoutPlan[] {
-  const start = mondayOf(isoDate(new Date()));
+  const start = mondayOf(todayLocalISODate());
   const squat = demoItemIdentity("Squat");
   const bench = demoItemIdentity("Bench Press");
   return [
@@ -164,12 +180,19 @@ interface DemoDataset {
  * data yet, so the app never looks empty to a first-time visitor.
  */
 export function buildDemoDataset(): DemoDataset {
-  const rand = mulberry32(DEMO_SEED);
-  const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rand() * arr.length)];
-  const chance = (p: number): boolean => rand() < p;
+  const days = demoStream(0);
+  const food = demoStream(1);
+  const supplements = demoStream(2);
+  const habits = demoStream(3);
+  const symptoms = demoStream(4);
+  const stool = demoStream(5);
+  const workout = demoStream(6);
+  const steps = demoStream(7);
+  const cycle = demoStream(8);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  // The app's day starts at 3 AM, so the demo's newest day is the same day
+  // the Log opens on.
+  const today = new Date(`${todayLocalISODate()}T00:00:00`);
   const createdDate = isoDate(new Date(today.getTime() - DEMO_WINDOW_DAYS * 86_400_000));
 
   const itemsByName = new Map<string, RawItem>();
@@ -219,64 +242,67 @@ export function buildDemoDataset(): DemoDataset {
     d.setDate(d.getDate() - dayOffset);
     const date = isoDate(d);
 
+    const isToday = dayOffset === 0;
     // Skip some days entirely — real tracking has gaps too.
-    if (chance(0.08)) continue;
+    if (days.chance(0.08) && !isToday) continue;
 
-    const foodCount = 2 + Math.floor(rand() * 3);
+    const foodCount = 2 + Math.floor(food.rand() * 3);
+    const mealPool = isToday ? MEALS.filter((m) => m !== DEMO_TODAY_LUNCH.meal) : MEALS;
     for (let i = 0; i < foodCount; i++) {
-      const [name, category] = pick(FOODS);
-      writeLog(ensureItem("food", name, category), "food", date, pick(MEALS));
+      const [name, category] = food.pick(FOODS);
+      writeLog(ensureItem("food", name, category), "food", date, food.pick(mealPool));
     }
 
     for (const signature of SIGNATURE_MEALS) {
-      if (!chance(signature.chance)) continue;
+      const rolled = food.chance(signature.chance);
+      if (isToday ? signature !== DEMO_TODAY_LUNCH : !rolled) continue;
       for (const [name, category] of signature.items) {
         writeLog(ensureItem("food", name, category), "food", date, signature.meal);
       }
     }
 
     for (const [name, category] of DAILY_SUPPLEMENTS) {
-      if (chance(0.85)) writeLog(ensureItem("supplement", name, category), "supplement", date, null);
+      if (supplements.chance(0.85)) writeLog(ensureItem("supplement", name, category), "supplement", date, null);
     }
-    if (chance(0.3)) {
-      const [name, category] = pick(OCCASIONAL_SUPPLEMENTS);
+    if (supplements.chance(0.3)) {
+      const [name, category] = supplements.pick(OCCASIONAL_SUPPLEMENTS);
       writeLog(ensureItem("supplement", name, category), "supplement", date, null);
     }
 
     // Sleep is a duration in minutes — mostly 6–8½h, in 15-minute steps.
-    if (chance(0.85)) {
-      const sleepMinutes = (chance(0.15) ? 315 : 375) + Math.floor(rand() * 9) * 15;
+    if (habits.chance(0.85)) {
+      const sleepMinutes = (habits.chance(0.15) ? 315 : 375) + Math.floor(habits.rand() * 9) * 15;
       writeLog(ensureItem("habit", DAILY_HABIT[0], DAILY_HABIT[1]), "habit", date, null, sleepMinutes);
     }
     for (const [name, category, freq] of OCCASIONAL_HABITS) {
-      if (chance(freq)) writeLog(ensureItem("habit", name, category), "habit", date, null);
+      if (habits.chance(freq)) writeLog(ensureItem("habit", name, category), "habit", date, null);
     }
 
-    if (chance(0.15)) {
-      const [name, category] = pick(SYMPTOMS);
+    if (symptoms.chance(0.15)) {
+      const [name, category] = symptoms.pick(SYMPTOMS);
       writeLog(ensureItem("outcome", name, category), "outcome", date, null);
     }
 
-    if (chance(0.7)) {
+    if (stool.chance(0.7)) {
       stoolCounter++;
-      const bristolScores = chance(0.12) ? [pick(BRISTOL_POOL), pick(BRISTOL_POOL)] : [pick(BRISTOL_POOL)];
+      const bristolScores = stool.chance(0.12) ? [stool.pick(BRISTOL_POOL), stool.pick(BRISTOL_POOL)] : [stool.pick(BRISTOL_POOL)];
       stoolLogs.push({
         id: `${DEMO_ID_PREFIX}stool:${stoolCounter}`,
         date,
         loggedAt: new Date(`${date}T09:00:00`).toISOString(),
         bristolScores,
         color: "Brown",
-        floatation: chance(0.1) ? (chance(0.5) ? "Floats" : "Partially Floats") : null,
-        amount: bristolScores.includes(1) ? "3–6 pellets" : chance(0.7) ? "1–2 pieces" : "2–3 pieces",
-        size: chance(0.6) ? "Medium" : chance(0.5) ? "Small" : "Large",
+        floatation: stool.chance(0.1) ? (stool.chance(0.5) ? "Floats" : "Partially Floats") : null,
+        amount: bristolScores.includes(1) ? "3–6 pellets" : stool.chance(0.7) ? "1–2 pieces" : "2–3 pieces",
+        size: stool.chance(0.6) ? "Medium" : stool.chance(0.5) ? "Small" : "Large",
         characteristics: [
-          ...(chance(0.1) ? ["Sticky"] : []),
-          ...(chance(0.08) ? ["Smelly"] : []),
-          ...(chance(0.05) ? ["Straining"] : []),
+          ...(stool.chance(0.1) ? ["Sticky"] : []),
+          ...(stool.chance(0.08) ? ["Smelly"] : []),
+          ...(stool.chance(0.05) ? ["Straining"] : []),
         ],
-        hygiene: chance(0.6) ? ["Clean"] : ["Slightly Dirty"],
-        symptoms: chance(0.08) ? ["Urgency"] : chance(0.06) ? ["Incomplete evacuation"] : [],
-        timeOnToiletMinutes: 3 + Math.floor(rand() * 8),
+        hygiene: stool.chance(0.6) ? ["Clean"] : ["Slightly Dirty"],
+        symptoms: stool.chance(0.08) ? ["Urgency"] : stool.chance(0.06) ? ["Incomplete evacuation"] : [],
+        timeOnToiletMinutes: 3 + Math.floor(stool.rand() * 8),
         note: null,
         updatedAt: new Date(`${date}T09:00:00`).toISOString(),
       });
@@ -293,8 +319,8 @@ export function buildDemoDataset(): DemoDataset {
     let weightKg = prog.startKg;
     for (let dayOffset = DEMO_WINDOW_DAYS; dayOffset >= 0; dayOffset--) {
       if (dayOffset % prog.cadenceDays !== prog.phase) continue;
-      if (chance(0.1)) continue; // skipped session — training has gaps too
-      if (chance(0.55)) weightKg += prog.incrementKg;
+      if (workout.chance(0.1)) continue; // skipped session — training has gaps too
+      if (workout.chance(0.55)) weightKg += prog.incrementKg;
 
       const d = new Date(today);
       d.setDate(d.getDate() - dayOffset);
@@ -339,7 +365,7 @@ export function buildDemoDataset(): DemoDataset {
       id: `${DEMO_ID_PREFIX}workout:${stepsIdentity}:${date}`,
       date,
       exercise: "Steps",
-      weightKg: 4000 + Math.floor(rand() * 8000),
+      weightKg: 4000 + Math.floor(steps.rand() * 8000),
       // Imported late in the evening; today's is still coming in, so never later than now.
       updatedAt: Math.min(Date.now(), new Date(`${date}T23:00:00`).getTime()),
     });
@@ -356,8 +382,8 @@ export function buildDemoDataset(): DemoDataset {
   let cycleStart = new Date(today);
   cycleStart.setDate(cycleStart.getDate() - 165);
   while (cycleStart <= today) {
-    const periodLength = 4 + Math.floor(rand() * 3); // 4–6 days
-    const methods = chance(0.5) ? [pick(COLLECTION_METHODS)] : [pick(COLLECTION_METHODS), pick(COLLECTION_METHODS)];
+    const periodLength = 4 + Math.floor(cycle.rand() * 3); // 4–6 days
+    const methods = cycle.chance(0.5) ? [cycle.pick(COLLECTION_METHODS)] : [cycle.pick(COLLECTION_METHODS), cycle.pick(COLLECTION_METHODS)];
     for (let day = 0; day < periodLength; day++) {
       const d = new Date(cycleStart);
       d.setDate(d.getDate() + day);
@@ -373,7 +399,7 @@ export function buildDemoDataset(): DemoDataset {
       });
     }
     const next = new Date(cycleStart);
-    next.setDate(next.getDate() + pick(CYCLE_LENGTH_POOL));
+    next.setDate(next.getDate() + cycle.pick(CYCLE_LENGTH_POOL));
     cycleStart = next;
   }
 

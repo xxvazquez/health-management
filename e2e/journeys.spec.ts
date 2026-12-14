@@ -2,11 +2,12 @@ import { expect, isPhone, open, test } from "./fixtures";
 
 test("a Log timeline entry opens its detail sheet", async ({ page }) => {
   await open(page, "/log/", "Log");
-  await page.getByRole("button", { name: /Lunch\s*2 foods/ }).click();
+  // Today's lunch is a fixed demo meal (DEMO_TODAY_LUNCH in src/lib/demoData.ts).
+  await page.getByRole("button", { name: /Lunch\s*3 foods/ }).click();
 
   const sheet = page.getByRole("dialog");
-  await expect(sheet).toContainText("Milk");
-  await expect(sheet).toContainText("Potatoes");
+  await expect(sheet).toContainText("Lunch");
+  for (const food of ["Chicken", "Rice", "Broccoli"]) await expect(sheet).toContainText(food);
 
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();

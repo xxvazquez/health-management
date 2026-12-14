@@ -3,7 +3,8 @@ import { expect, open, test } from "./fixtures";
 // Each page with a line only the demo data renders, so a pass means the
 // data loaded and the page drew it, not just that the shell came up.
 const PAGES: { path: string; title: string; shows: string | RegExp }[] = [
-  { path: "/log/", title: "Log", shows: /Lunch\s*2 foods/ },
+  // Today's lunch is a fixed demo meal (DEMO_TODAY_LUNCH in src/lib/demoData.ts).
+  { path: "/log/", title: "Log", shows: /Lunch\s*3 foods/ },
   { path: "/agenda/", title: "Agenda", shows: "Book the CT scan" },
   { path: "/analytics/", title: "Trends", shows: "Last 30 days" },
   { path: "/medical/", title: "Health", shows: "Sharp pain, upper-left molar" },

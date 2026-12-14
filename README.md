@@ -254,6 +254,7 @@ Edge Functions are type-checked with Deno (CI does the same): `deno check --no-l
 - On a CI failure, each failed test's screenshot and trace are uploaded as the `smoke-test-results` artifact (kept 7 days). Open a trace with `npx playwright show-trace <trace.zip>`.
 - Covered: every page renders its demo content without horizontal scroll, legacy redirects, the 404 page, primary navigation, Log's phone drill-down and desktop tabs, a timeline sheet, the sign-in sheet a signed-out tap opens, a Messages conversation, a visit summary, and a new reminder's validation and discard prompt.
 - Demo data is read-only, so writes, sync and persistence stay with the Vitest suite.
+- Demo data (`src/lib/demoData.ts`) draws each section from its own seeded stream, so changing one section never reshuffles another; today's lunch is a fixed meal (`DEMO_TODAY_LUNCH`) for tests to assert on.
 
 ---
 
