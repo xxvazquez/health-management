@@ -69,7 +69,7 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 
 ## Page width
 
-`ContentContainer` caps each page's width by type (Messages 2xl, Agenda 720px, Help 3xl, Log and Trends 6xl, everything else 4xl) but never centres it: every page starts at the same left edge beside the sidebar, so the title doesn't shift when switching pages.
+`ContentContainer` caps each page's width by type (Messages 2xl, Agenda 720px, Help 3xl, Log and Trends 6xl, everything else 4xl) but never centres it: every page starts at the same left edge beside the sidebar, so the title doesn't shift when switching pages. It is the only place a page's outer width is set; a page never wraps itself in its own `max-w-*`. Narrower columns inside a page are content measures, not page widths: Settings, its nutrition evidence page and the visit summary keep a 2xl reading column, Trends dashboards cap individual charts, and single forms (partner link, password reset) stay form-width.
 
 ## Components
 

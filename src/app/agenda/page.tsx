@@ -8,7 +8,6 @@ import { useDoctors } from "@/lib/useDoctors";
 import { usePartnerLinked } from "@/lib/usePartnerLinked";
 import { useIsClient } from "@/lib/useIsClient";
 import { buildAgenda, type AgendaEntry } from "@/lib/aggregations/agenda";
-import { PageShell } from "@/components/ui/PageShell";
 import { AgendaBoard } from "@/components/agenda/AgendaBoard";
 import type { TaskFormValues } from "@/components/reminders/TaskForm";
 
@@ -70,26 +69,24 @@ export default function AgendaPage() {
   const boardError = personal.tasks.error || household.tasks.error || personal.items.error || household.items.error;
 
   return (
-    <PageShell width="narrow">
-      <AgendaBoard
-        entries={entries}
-        subtitle={
-          isClient ? new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : undefined
-        }
-        lists={personal.lists.data}
-        partnerLinked={partnerLinked}
-        loading={loading || !isClient}
-        error={boardError}
-        assignable={household.myUserId ? { myUserId: household.myUserId, partnerId: household.partnerId } : undefined}
-        onCompleteReminder={onCompleteReminder}
-        onUncompleteReminder={onUncompleteReminder}
-        onEditReminder={onEditReminder}
-        onDeleteReminder={onDeleteReminder}
-        onCreateReminder={onCreateReminder}
-        onEditExpiry={onEditExpiry}
-        onDeleteExpiry={onDeleteExpiry}
-        onCreateExpiry={onCreateExpiry}
-      />
-    </PageShell>
+    <AgendaBoard
+      entries={entries}
+      subtitle={
+        isClient ? new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : undefined
+      }
+      lists={personal.lists.data}
+      partnerLinked={partnerLinked}
+      loading={loading || !isClient}
+      error={boardError}
+      assignable={household.myUserId ? { myUserId: household.myUserId, partnerId: household.partnerId } : undefined}
+      onCompleteReminder={onCompleteReminder}
+      onUncompleteReminder={onUncompleteReminder}
+      onEditReminder={onEditReminder}
+      onDeleteReminder={onDeleteReminder}
+      onCreateReminder={onCreateReminder}
+      onEditExpiry={onEditExpiry}
+      onDeleteExpiry={onDeleteExpiry}
+      onCreateExpiry={onCreateExpiry}
+    />
   );
 }

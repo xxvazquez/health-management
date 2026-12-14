@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
-/** Content width by page type, not a wide/narrow allow-list. Every page
+/** The one place a page's content width is set, by route. Every page
  * starts at the same left edge beside the sidebar, whatever its width, so
- * the title never shifts sideways when switching pages.
+ * the title never shifts sideways when switching pages; the page itself
+ * never sets its own outer width.
  *
  * - **max-w-2xl** — a single reading column: partner messages.
  * - **720px** — Agenda's list.
