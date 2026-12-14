@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { niceScale } from "@/components/charts/LabMarkerChart";
 
 /** Axis labels for a run of months: short names up to about seven, initials
@@ -111,14 +111,22 @@ export interface GridRow {
 }
 
 const CELL = 22;
+const MIN_CELL = 12;
 
 /** Each task down the side, each month across: a cell shaded by how much of
- * it got done, an outline only where nothing was counted. */
+ * it got done, an outline only where nothing was counted. Cells shrink to
+ * fit the card; only when even small cells don't fit does the grid scroll,
+ * opening on the latest months with the task names pinned. */
 export function TaskMonthGrid({ months, rows, color, selected }: { months: string[]; rows: GridRow[]; color: string; selected?: string | null }) {
-  const track = `minmax(6.5rem, 1fr) repeat(${months.length}, ${CELL}px)`;
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [months.length]);
+  const track = `minmax(6.5rem, 1fr) repeat(${months.length}, minmax(${MIN_CELL}px, ${CELL}px))`;
   return (
-    <div className="overflow-x-auto">
-      <div className="grid items-center gap-x-1 gap-y-1.5" style={{ gridTemplateColumns: track, minWidth: "fit-content" }} role="table">
+    <div ref={scroller} className="overflow-x-auto">
+      <div className={`grid items-center gap-y-1.5 ${months.length > 14 ? "gap-x-0.5" : "gap-x-1"}`} style={{ gridTemplateColumns: track, minWidth: `calc(6.5rem + ${months.length} * ${MIN_CELL + (months.length > 14 ? 2 : 4)}px)` }} role="table">
         <div role="row" className="contents">
           <span role="columnheader" className="sticky left-0 z-10 self-stretch" style={{ background: "var(--surface-1)" }} />
           {months.map((m, i) => (
@@ -140,10 +148,8 @@ export function TaskMonthGrid({ months, rows, color, selected }: { months: strin
                   role="cell"
                   title={cell?.text ?? "Not counted"}
                   aria-label={cell?.text ?? "Not counted"}
-                  className="rounded-[5px]"
+                  className="aspect-square w-full rounded-[5px]"
                   style={{
-                    width: CELL,
-                    height: CELL,
                     background: cell ? `color-mix(in oklab, ${row.color ?? color} ${Math.round(12 + cell.level * 88)}%, transparent)` : undefined,
                     boxShadow: cell ? undefined : "inset 0 0 0 1px var(--gridline)",
                   }}
