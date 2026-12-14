@@ -59,7 +59,7 @@ function sectionDepth(): number {
  *   Summary however many sections were opened (Forward still reopens them),
  *   or scroll Summary to the top;
  * - a section hidden from under you (once data has loaded) falls back to the
- *   first visible one;
+ *   first visible one, and the URL follows without a new history entry;
  * - left open overnight, the page moves on to the new day unless another
  *   day was picked.
  */
@@ -141,8 +141,11 @@ export function useLogNavigation({ today, status, isVisible, domainOrder, onSele
   useEffect(() => {
     if (status === "loading" || tab === "summary" || isVisible(tab)) return;
     const fallback = domainOrder.find((t) => isVisible(t));
+    if (!fallback) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (fallback) setTab(fallback);
+    setTab(fallback);
+    // The URL names the section shown, in the same history entry.
+    if (tabFromUrl() === tab) window.history.replaceState(window.history.state, "", logUrl(fallback));
   }, [tab, isVisible, status, domainOrder]);
 
   return { tab, tabRef, date, setDate, selectTab, backToList, openSection };

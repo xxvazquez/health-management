@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { NAV_RESELECT_EVENT } from "@/lib/useDrillDown";
 import type { TrackedDomain } from "@/lib/visibleDomains";
 import { useLogNavigation, type LogNavigationInput } from "./useLogNavigation";
@@ -34,7 +34,10 @@ const reselect = (detail: string) => {
 beforeEach(() => {
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("useLogNavigation: opening Log", () => {
   it("opens on Summary for today with no ?tab=, adding no history", () => {
@@ -248,11 +251,45 @@ describe("useLogNavigation: re-tapping Log", () => {
 });
 
 describe("useLogNavigation: hidden sections", () => {
-  it("moves off a hidden section to the first visible one, without touching history", () => {
-    const { result, onSelect } = setup("/log/?tab=stool", { isVisible: (d) => d !== "stool" && d !== "outcome" });
+  it("moves a link to a hidden section to the first visible one, and the URL follows in the same entry", () => {
+    const { result, onSelect, added } = setup("/log/?tab=stool", { isVisible: (d) => d !== "stool" && d !== "outcome" });
     expect(result.current.tab).toBe("supplement");
-    expect(location()).toBe("/log/?tab=stool");
+    expect(location()).toBe("/log/?tab=supplement");
+    expect(added()).toBe(0);
     expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("a hidden Food link shows Symptoms with a Symptoms URL", () => {
+    const { result } = setup("/log/?tab=food", { isVisible: (d) => d !== "food", domainOrder: ["food", "outcome", "supplement"] });
+    expect(result.current.tab).toBe("outcome");
+    expect(location()).toBe("/log/?tab=outcome");
+  });
+
+  it("keeps the history entry's state when it rewrites the URL, so ‹ Log still returns to Summary", async () => {
+    const { result, rerender, props } = setup();
+    act(() => result.current.openSection("habit"));
+    rerender({ ...props, isVisible: (d) => d !== "habit" });
+    expect(result.current.tab).toBe("outcome");
+    expect(location()).toBe("/log/?tab=outcome");
+    expect(window.history.state).toEqual({ logSection: true, depth: 1 });
+    act(() => result.current.backToList());
+    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    expect(location()).toBe("/log/");
+  });
+
+  it("Back and Forward around a rewritten link land on real sections", async () => {
+    const { result } = setup("/log/?tab=food", { isVisible: (d) => d !== "food", domainOrder: ["food", "outcome", "supplement"] });
+    act(() => result.current.selectTab("supplement"));
+    act(() => window.history.back());
+    await waitFor(() => expect(result.current.tab).toBe("outcome"));
+    expect(location()).toBe("/log/?tab=outcome");
+    act(() => window.history.forward());
+    await waitFor(() => expect(result.current.tab).toBe("supplement"));
+  });
+
+  it("leaves the URL alone while waiting for the first load", () => {
+    setup("/log/?tab=stool", { status: "loading", isVisible: (d) => d !== "stool" });
+    expect(location()).toBe("/log/?tab=stool");
   });
 
   it("waits for the first load before deciding a section is hidden", () => {
@@ -260,12 +297,14 @@ describe("useLogNavigation: hidden sections", () => {
     expect(result.current.tab).toBe("stool");
     rerender({ ...props, status: "ready" });
     expect(result.current.tab).toBe("outcome");
+    expect(location()).toBe("/log/?tab=outcome");
   });
 
   it("moves off a section hidden later from Settings", () => {
     const { result, rerender, props } = setup("/log/?tab=habit");
     rerender({ ...props, isVisible: (d) => d !== "habit" });
     expect(result.current.tab).toBe("outcome");
+    expect(location()).toBe("/log/?tab=outcome");
   });
 
   it("follows the account's section order for the fallback", () => {
