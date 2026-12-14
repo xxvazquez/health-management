@@ -47,6 +47,12 @@ export function parseBackup(text: string, userId: string): RestorePlan {
       .map((r) => r.id),
   );
 
+  const ownedHomeTaskIds = new Set(
+    (Array.isArray(source.home_tasks) ? source.home_tasks : [])
+      .filter((r): r is Row => isRow(r) && r.owner_id === userId)
+      .map((r) => r.id),
+  );
+
   const tables: RestorePlan["tables"] = [];
   let totalRows = 0;
   for (const table of RESTORE_ORDER) {
@@ -55,6 +61,7 @@ export function parseBackup(text: string, userId: string): RestorePlan {
     const rows = raw.filter(isRow).filter((row) => {
       if (table === "notes") return row.sender_id === userId;
       if (table === "household_task_subitems") return ownedTaskIds.has(row.task_id);
+      if (table === "home_task_entries") return ownedHomeTaskIds.has(row.task_id);
       return row[OWNER_COLUMN[table]] === userId;
     });
     if (rows.length === 0) continue;
