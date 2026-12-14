@@ -7,6 +7,7 @@ import { TapRow } from "@/components/log/TapRow";
 import { CategoryBrowser, ItemList } from "@/components/log/CategoryBrowser";
 import { DayTimeline } from "@/components/log/DayTimeline";
 import { LogSectionList } from "@/components/log/LogSectionList";
+import { LogHeader } from "@/components/log/LogHeader";
 import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
 import {
   COFFEE_ACCENT,
@@ -22,11 +23,11 @@ import {
   formatDateLabel,
   type LogTab,
 } from "@/components/log/logSections";
-import { CHIP_CLS, CHIP_SM_CLS, CONTROL_CLS, CONTROL_STYLE, chipStyle } from "@/components/ui/Chip";
+import { CHIP_CLS, CHIP_SM_CLS, chipStyle } from "@/components/ui/Chip";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
+import { type MoreMenuItem } from "@/components/ui/MoreMenu";
 import { haptic } from "@/lib/haptic";
 import { useToday } from "@/lib/useToday";
 import { useTapCycle } from "@/lib/useTapCycle";
@@ -97,12 +98,12 @@ import { planCoversDate } from "@/lib/workoutPlans";
 import { Segmented } from "@/components/ui/Segmented";
 import { CycleTab } from "@/components/log/CycleTab";
 import { CoffeeTab, type CoffeeLogSubmission } from "@/components/log/CoffeeTab";
-import { HomeMonthStepper, HomeTab } from "@/components/log/HomeTab";
+import { HomeTab } from "@/components/log/HomeTab";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
 import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
-import { SearchField, keepFieldFocus } from "@/components/ui/SearchField";
+import { keepFieldFocus } from "@/components/ui/SearchField";
 import { Button } from "@/components/ui/Button";
 import { FormShell } from "@/components/ui/FormShell";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -116,15 +117,12 @@ import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
 import { ChevronIcon, CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { CustomIcon, customColorValue, defaultCategoryIcon } from "@/components/ui/customIcons";
-import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useMeals } from "@/lib/useMeals";
 import { useFoodProducts } from "@/lib/useFoodProducts";
 import type { FoodProduct } from "@/lib/supabase/foodProducts";
 import { ProductForm, type NewProductDraft } from "@/components/log/ProductForm";
 import { TimeField } from "@/components/ui/TimeField";
-import { DemoNotice } from "@/components/ui/DemoNotice";
 import { ErrorState } from "@/components/ui/EmptyState";
-import { MobileMenuButton } from "@/components/MobileMenuButton";
 import { usePreferences } from "@/lib/usePreferences";
 import { useOverflowFade } from "@/lib/useOverflowFade";
 import { settingsHref } from "@/components/manage/ManageSection";
@@ -137,9 +135,7 @@ import {
   type RawWorkoutLog,
   type WorkoutUnit,
 } from "@/lib/types";
-import { PageTitle } from "@/components/ui/PageHeading";
 import { SectionHeader } from "@/components/ui/ListSection";
-import { MenuSelect } from "@/components/ui/RowMenu";
 
 const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
 /** The Food category strip's first tab — what's logged most at this meal. */
@@ -1569,120 +1565,36 @@ export default function LogPage() {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Phones: title + date, then the tab's controls; a section's actions
-       * sit beside "‹ Log" so a long title keeps its row.
-       * Desktop: the controls move up into the title row so the tabs get a
-       * full row of their own. */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-        {/* Phones drill down: a section opens from the list with "‹ Log"
-         * above its own title, like an iOS navigation stack. */}
-        {tab !== "summary" && (
-          <div className="-mb-1 flex w-full items-center gap-2 lg:hidden">
-            <button
-              type="button"
-              onClick={backToList}
-              className="-ml-1 mr-auto flex min-h-9 items-center gap-0.5 text-sm font-medium"
-              style={{ color: "var(--ui-accent)" }}
-            >
-              <ChevronIcon dir="left" size={16} />
-              Log
-            </button>
-            {sectionMenu.length > 0 && <MoreMenu label="Section actions" items={sectionMenu} />}
-            <MobileMenuButton />
-          </div>
-        )}
-        <PageTitle className="flex-1 lg:mr-2 lg:flex-none">
-          <span className="lg:hidden">{tab === "summary" ? "Log" : allLogTabs.find((t) => t.id === tab)?.label}</span>
-          <span className="hidden lg:inline">Log</span>
-        </PageTitle>
-        {tab === "home" ? (
-          <HomeMonthStepper month={homeMonth} onChange={setHomeMonth} thisMonth={today.slice(0, 7)} today={today} />
-        ) : (
-          <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">
-            <button
-              type="button"
-              onClick={() => setDate((d) => addDaysToDate(d, -1))}
-              className="hit-slop flex h-9 w-10 items-center justify-center rounded-control"
-              style={{ color: "var(--ui-accent)" }}
-              aria-label="Previous day"
-            >
-              <ChevronIcon dir="left" size={15} />
-            </button>
-            <DatePicker
-              value={date}
-              onChange={(v) => v && setDate(v)}
-              max={today}
-              title="Go to date"
-              renderTrigger={(open) => (
-                <button type="button" onClick={open} aria-label="Pick a date" className="flex h-9 min-w-20 shrink-0 items-center justify-center rounded-lg px-1.5">
-                  <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
-                    {formatDateLabel(date, today)}
-                  </span>
-                </button>
-              )}
-            />
-            <button
-              type="button"
-              onClick={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
-              disabled={date >= today}
-              className="hit-slop flex h-9 w-10 items-center justify-center rounded-control disabled:opacity-30"
-              style={{ color: "var(--ui-accent)" }}
-              aria-label="Next day"
-            >
-              <ChevronIcon dir="right" size={15} />
-            </button>
-          </div>
-        )}
-        {sectionMenu.length > 0 && (
-          <div className={`lg:order-4 ${tab !== "summary" ? "max-lg:hidden" : ""}`}>
-            <MoreMenu label="Section actions" items={sectionMenu} />
-          </div>
-        )}
-        {tab === "summary" && <MobileMenuButton />}
-
-        {isDemoData && <DemoNotice className="order-4 -mt-2 w-full" />}
-
-        {/* The whole-page view switcher — a segmented control (with the
-         * domains past the edge folded into "More"). */}
-        <SegmentedTabs
-          ariaLabel="Tracking domain"
-          items={logTabs.map((t) => ({ id: t.id, label: t.label, accent: t.accent }))}
-          activeId={tab}
-          onSelect={(t) => selectTab(t)}
-          className="order-5 hidden w-full min-w-0 lg:block"
-        />
-        {tabConfig && (
-          <div className="order-6 flex w-full items-center gap-2 lg:order-2 lg:w-auto lg:flex-1">
-            <SearchField
-              value={search}
-              onChange={setSearch}
-              placeholder="Search"
-              className="min-w-0 flex-1"
-            />
-            {/* The meal tag stays visible — the auto-pick is by time of day
-             * and is often wrong (breakfast logged at 11pm), so changing it
-             * can't cost a tap. The time, right ~all the time, collapses to
-             * a "now" pill. */}
-            {tabConfig.countable && (
-              <MenuSelect
-                value={meal}
-                options={MEAL_OPTIONS.map((m) => ({ value: m, label: m }))}
-                onChange={setMeal}
-                ariaLabel="Meal"
-                className={CONTROL_CLS}
-                style={{ ...CONTROL_STYLE, color: "var(--ui-accent)" }}
-              >
-                {meal}
-              </MenuSelect>
-            )}
-            <TimeField
-              value={logTime}
-              onChange={setLogTime}
-              explicit={timeIsExplicit}
-            />
-          </div>
-        )}
-      </div>
+      <LogHeader
+        tab={tab}
+        sectionLabel={allLogTabs.find((t) => t.id === tab)?.label}
+        tabs={logTabs}
+        onSelectTab={(t) => selectTab(t)}
+        onBack={backToList}
+        sectionMenu={sectionMenu}
+        isDemoData={isDemoData}
+        date={date}
+        today={today}
+        onPreviousDay={() => setDate((d) => addDaysToDate(d, -1))}
+        onNextDay={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
+        onPickDate={setDate}
+        homeMonth={homeMonth}
+        onHomeMonthChange={setHomeMonth}
+        toolbar={
+          tabConfig
+            ? {
+                search,
+                onSearchChange: setSearch,
+                showMeal: !!tabConfig.countable,
+                meal,
+                onMealChange: setMeal,
+                logTime,
+                onLogTimeChange: setLogTime,
+                timeIsExplicit,
+              }
+            : null
+        }
+      />
 
       {tab === "home" ? (
         home.error ? (
