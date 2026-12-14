@@ -12,13 +12,14 @@ function daysInMonth(ym: string): number {
   return new Date(y, m, 0).getDate();
 }
 
-/** The days of `month` that have happened by `today`: all of a past month,
- * today's date in the current one, none in a future one. */
+/** The days of `month` that are over by `today`: all of a past month, the
+ * days before today in the current one, none in a future one. Today isn't
+ * counted until it ends, so it never reads as a miss. */
 export function daysSoFar(month: string, today: string): number {
   const current = today.slice(0, 7);
   if (month < current) return daysInMonth(month);
   if (month > current) return 0;
-  return Number(today.slice(8, 10));
+  return Number(today.slice(8, 10)) - 1;
 }
 
 function weekdaysSoFar(month: string, days: number): number {
@@ -41,19 +42,19 @@ function rarePeriodOf(month: string, length: number): string {
   return `${y}-${Math.floor((m - 1) / length)}`;
 }
 
-/** How many times a task could have been done in `month` up to `today`. A
- * task done less than monthly counts its whole period's times in any month
- * it falls due. */
+/** How many times a task could have been done in `month` before `today`. A
+ * task done monthly or less often counts its whole period's times in any
+ * month that has started. */
 export function possibleInMonth(task: Pick<HomeTask, "repeat" | "perPeriod">, month: string, today: string): number {
+  if (month > today.slice(0, 7)) return 0;
   const days = daysSoFar(month, today);
-  if (days === 0) return 0;
   switch (task.repeat) {
     case "daily":
       return days * task.perPeriod;
     case "weekdays":
       return weekdaysSoFar(month, days) * task.perPeriod;
     case "weekly":
-      return Math.max(1, Math.round(days / 7)) * task.perPeriod;
+      return days === 0 ? 0 : Math.max(1, Math.round(days / 7)) * task.perPeriod;
     default:
       return task.perPeriod;
   }
@@ -91,7 +92,7 @@ const inRange = (month: string, range: MonthRange) => month >= range.start && mo
 export function possibleInMonths(task: Pick<HomeTask, "repeat" | "perPeriod">, months: string[], today: string): number {
   const length = RARE_PERIOD_MONTHS[task.repeat];
   if (length) {
-    const periods = new Set(months.filter((m) => daysSoFar(m, today) > 0).map((m) => rarePeriodOf(m, length)));
+    const periods = new Set(months.filter((m) => m <= today.slice(0, 7)).map((m) => rarePeriodOf(m, length)));
     return periods.size * task.perPeriod;
   }
   return months.reduce((sum, m) => sum + possibleInMonth(task, m, today), 0);
