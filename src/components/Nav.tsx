@@ -14,7 +14,7 @@ import { AccountPanel } from "@/components/auth/AccountPanel";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { BugReportButton } from "@/components/BugReportButton";
 import { BugReportDialog } from "@/components/BugReportDialog";
-import { NAV_LABEL } from "@/components/navLabels";
+import { AREA_ACCENT, NAV_LABEL } from "@/components/navLabels";
 import { useMobileMenu } from "@/components/MobileMenuProvider";
 import { ThemeToggleRow } from "@/components/ThemeToggleRow";
 import { SyncDetailsSheet, syncStatusColor, useSyncStatus } from "@/components/SyncStatus";
@@ -245,13 +245,13 @@ function NavLinkList({
               (collapsed ? (
                 <span
                   className="absolute top-1.5 right-3.5 h-2 w-2 rounded-full"
-                  style={{ background: "var(--series-magenta)" }}
+                  style={{ background: AREA_ACCENT.messages }}
                   aria-hidden="true"
                 />
               ) : (
                 <span
                   className="ml-auto flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-xs font-semibold text-[color:var(--on-accent)] tabular-nums"
-                  style={{ background: "var(--series-magenta)" }}
+                  style={{ background: AREA_ACCENT.messages }}
                 >
                   {badge > 99 ? "99+" : badge}
                 </span>

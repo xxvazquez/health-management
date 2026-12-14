@@ -181,7 +181,7 @@ export function Sheet({
           })
         }
         data-closing={closing ? "" : undefined}
-        className="sheet-panel relative flex max-h-[min(92dvh,100%)] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-[20px] p-4 pb-6 shadow-xl"
+        className="sheet-panel relative flex max-h-[min(92dvh,100%)] w-full max-w-md flex-col gap-4 overflow-y-auto overscroll-contain rounded-sheet p-4 pb-6 shadow-xl"
         style={{ background: "var(--page-plane)" }}
       >
         <div

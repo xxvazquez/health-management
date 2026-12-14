@@ -28,7 +28,7 @@ export function DuplicateItemDialog({
   return (
     <div ref={containerRef} className="fixed inset-0 z-50 flex items-center justify-center p-6" role="alertdialog" aria-modal="true" aria-labelledby="duplicate-item-title">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="menu-surface relative flex w-full max-w-xs flex-col gap-4 rounded-[20px] p-5">
+      <div className="menu-surface relative flex w-full max-w-xs flex-col gap-4 rounded-sheet p-5">
         <div className="flex flex-col gap-1 text-center">
           <h2 id="duplicate-item-title" className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
             &quot;{name}&quot; already exists
@@ -43,7 +43,7 @@ export function DuplicateItemDialog({
           <button
             type="button"
             onClick={onClose}
-            className={`min-h-11 flex-1 rounded-[10px] text-base active:opacity-70 ${isArchived ? "control-surface font-medium" : "font-semibold"}`}
+            className={`min-h-11 flex-1 rounded-control text-base active:opacity-70 ${isArchived ? "control-surface font-medium" : "font-semibold"}`}
             style={isArchived ? { color: "var(--text-primary)" } : { background: "var(--ui-accent)", color: "var(--on-accent)" }}
           >
             {isArchived ? "Cancel" : "OK"}
@@ -53,7 +53,7 @@ export function DuplicateItemDialog({
               type="button"
               onClick={onUnarchive}
               disabled={busy}
-              className="min-h-11 flex-1 rounded-[10px] text-base font-semibold active:opacity-70 disabled:opacity-50"
+              className="min-h-11 flex-1 rounded-control text-base font-semibold active:opacity-70 disabled:opacity-50"
               style={{ background: "var(--ui-accent)", color: "var(--on-accent)" }}
             >
               Unarchive

@@ -391,7 +391,7 @@ export function CodeBoard({
           onClick={() => setSort((s) => (s === "shop" ? "expiry" : "shop"))}
           aria-label={sort === "shop" ? "Sorted by shop — tap to sort by expiry" : "Sorted by expiry — tap to sort by shop"}
           title={sort === "shop" ? "Sorted by shop A–Z" : "Sorted by expiring soon"}
-          className="control-surface flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+          className="control-surface flex h-9 w-9 shrink-0 items-center justify-center rounded-control"
           style={{ color: "var(--text-secondary)" }}
         >
           {sort === "shop" ? (

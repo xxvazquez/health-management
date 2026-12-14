@@ -279,7 +279,7 @@ export function FloatingSyncStatus() {
             type="button"
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
-            className="hit-slop flex min-h-8 max-w-full items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium shadow-md"
+            className="hit-slop flex min-h-8 max-w-full items-center gap-1.5 rounded-control border px-3 text-xs font-medium shadow-md"
             style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-secondary)" }}
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: syncStatusColor(status) }} aria-hidden="true" />

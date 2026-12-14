@@ -1423,7 +1423,7 @@ export default function LogPage() {
         <span className="text-sm" style={{ color: "var(--text-primary)" }}>
           {c.item}
         </span>
-        <div className="flex rounded-[10px] p-0.5" style={{ background: "var(--segment-track)", boxShadow: "inset 0 0 0 0.5px var(--border-hairline)" }}>
+        <div className="flex rounded-control p-0.5" style={{ background: "var(--segment-track)", boxShadow: "inset 0 0 0 0.5px var(--border-hairline)" }}>
           {bands.map((o) => {
             const isActive = active === o.value;
             return (
@@ -1934,11 +1934,11 @@ export default function LogPage() {
         {tab === "home" ? (
           <HomeMonthStepper month={homeMonth} onChange={setHomeMonth} thisMonth={today.slice(0, 7)} today={today} />
         ) : (
-          <div className="control-surface flex h-9 shrink-0 items-center rounded-[10px] lg:order-3 lg:ml-auto">
+          <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">
             <button
               type="button"
               onClick={() => setDate((d) => addDaysToDate(d, -1))}
-              className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px]"
+              className="hit-slop flex h-9 w-10 items-center justify-center rounded-control"
               style={{ color: "var(--ui-accent)" }}
               aria-label="Previous day"
             >
@@ -1961,7 +1961,7 @@ export default function LogPage() {
               type="button"
               onClick={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
               disabled={date >= today}
-              className="hit-slop flex h-9 w-10 items-center justify-center rounded-[10px] disabled:opacity-30"
+              className="hit-slop flex h-9 w-10 items-center justify-center rounded-control disabled:opacity-30"
               style={{ color: "var(--ui-accent)" }}
               aria-label="Next day"
             >

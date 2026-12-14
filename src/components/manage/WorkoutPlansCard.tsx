@@ -34,8 +34,9 @@ import {
   type WorkoutPlan,
 } from "@/lib/workoutPlans";
 import { addDaysToDate } from "@/lib/aggregations/common";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--ui-accent)";
+const ACCENT = AREA_ACCENT.settings;
 
 interface DraftSession {
   key: string;

@@ -186,7 +186,7 @@ export function WorkoutValueStepper({
   const unitLabel = workoutUnitLabel(unit);
   const nudge = (delta: number) => onChange(Math.round(Math.min(preset.max, Math.max(0, value + delta)) * 100) / 100);
   return (
-    <div className="control-surface inline-flex h-8 shrink-0 items-center rounded-[10px]">
+    <div className="control-surface inline-flex h-8 shrink-0 items-center rounded-control">
       <button
         type="button"
         onClick={() => nudge(-preset.bigStep)}

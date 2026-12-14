@@ -53,7 +53,7 @@ export function SearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="control-surface h-9 w-full rounded-[10px] pr-8 pl-8 text-sm outline-none"
+        className="control-surface h-9 w-full rounded-control pr-8 pl-8 text-sm outline-none"
         style={{ color: "var(--text-primary)" }}
       />
       {value && (

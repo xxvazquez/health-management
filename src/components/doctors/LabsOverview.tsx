@@ -32,8 +32,9 @@ import { DateRangeFilter, type DateRangePreset } from "@/components/ui/DateRange
 import { TabRail } from "@/components/ui/TabRail";
 import { DetailPlaceholder, MedicalSplit, useIsDesktop } from "./MedicalSplit";
 import { DrillDownHeader, useReportDrillDown } from "@/components/ui/DrillDownHeader";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--ui-accent)";
+const ACCENT = AREA_ACCENT.health;
 
 type Mode = "average" | "last";
 type SortKey = "panel" | "name";

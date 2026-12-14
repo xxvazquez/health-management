@@ -36,8 +36,9 @@ import { PrimaryAction } from "@/components/ui/PrimaryAction";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 import { MoreMenu } from "@/components/ui/MoreMenu";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--series-magenta)";
+const ACCENT = AREA_ACCENT.messages;
 // Never the partner's email — that's private data the app shouldn't surface
 // as casual UI copy, so every real-account label reads generically instead.
 const PARTNER_LABEL = "your partner";

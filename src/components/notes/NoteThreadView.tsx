@@ -12,8 +12,9 @@ import { useSoftKeyboardOpen } from "@/lib/useSoftKeyboard";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { TrashIcon } from "@/components/ui/Notebook";
 import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--series-magenta)";
+const ACCENT = AREA_ACCENT.messages;
 
 /** One open thread — every message (root + replies) plus a reply box and
  * the per-thread actions behind the ⋯ menu (remind, favourite, mark unread,
@@ -413,7 +414,7 @@ export function NoteThreadView({
       >
         <form
           onSubmit={handleReply}
-          className="flex flex-col rounded-[20px] border p-1"
+          className="flex flex-col rounded-sheet border p-1"
           style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
         >
           {replyTo && (

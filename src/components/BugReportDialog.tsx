@@ -10,8 +10,9 @@ import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import { NAV_LABEL } from "@/components/navLabels";
+import { AREA_ACCENT } from "@/components/navLabels";
 
-const ACCENT = "var(--ui-accent)";
+const ACCENT = AREA_ACCENT.app;
 
 /** The one global feedback surface — a bug report or an idea, opened from
  * the nav's BugReportButton (desktop rail and mobile drawer both trigger

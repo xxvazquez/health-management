@@ -23,7 +23,7 @@ export function Segmented<T extends string>({
   const ids = options.map(([v]) => v);
   const { registerRef, handleKeyDown, tabIndex } = useRovingTabs(ids, value, onChange);
   return (
-    <div className={`${fill ? "flex w-full" : "inline-flex w-fit"} rounded-[10px] p-0.5`} style={{ background: "var(--segment-track)", boxShadow: "inset 0 0 0 0.5px var(--border-hairline)" }}>
+    <div className={`${fill ? "flex w-full" : "inline-flex w-fit"} rounded-control p-0.5`} style={{ background: "var(--segment-track)", boxShadow: "inset 0 0 0 0.5px var(--border-hairline)" }}>
       {options.map(([v, label]) => (
         <button
           key={v}

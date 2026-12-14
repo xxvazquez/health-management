@@ -193,7 +193,7 @@ function Cells<T extends string>({
             aria-label={v}
             aria-pressed={on}
             onClick={() => onTap(v)}
-            className="hit-slop flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-[10px] border px-1 text-sm tabular-nums transition-colors active:opacity-70"
+            className="hit-slop flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-control border px-1 text-sm tabular-nums transition-colors active:opacity-70"
             style={chipStyle(on, accent)}
           >
             {icon?.(v)}
@@ -230,7 +230,7 @@ function BristolRow({ selected, accent, onPick }: { selected: number[]; accent: 
             aria-label={`Type ${score}: ${BRISTOL_DESCRIPTION[score]}`}
             aria-pressed={active}
             onClick={() => onPick(score)}
-            className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-[10px] border text-sm tabular-nums transition-colors active:opacity-70"
+            className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-control border text-sm tabular-nums transition-colors active:opacity-70"
             style={chipStyle(active, accent)}
           >
             <span style={{ color: accent }}>
