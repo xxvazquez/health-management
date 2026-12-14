@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { RawItem, RawLog } from "@/lib/types";
 
 const store = vi.hoisted(() => ({
@@ -59,7 +59,10 @@ beforeEach(() => {
   store.locked = 0;
   store.ensureDefaults.mockClear();
 });
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 describe("useLogSnapshot: loading", () => {
   it("reads the whole cache under the data lock on mount", async () => {
