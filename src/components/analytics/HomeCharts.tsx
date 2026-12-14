@@ -119,15 +119,17 @@ export function TaskMonthGrid({ months, rows, color, selected }: { months: strin
   return (
     <div className="overflow-x-auto">
       <div className="grid items-center gap-x-1 gap-y-1.5" style={{ gridTemplateColumns: track, minWidth: "fit-content" }} role="table">
-        <span role="columnheader" />
-        {months.map((m, i) => (
-          <span key={m} role="columnheader" className="text-center text-xs whitespace-nowrap" style={{ color: m === selected ? "var(--text-primary)" : "var(--text-muted)" }}>
-            {monthTick(m, i, months.length)}
-          </span>
-        ))}
+        <div role="row" className="contents">
+          <span role="columnheader" className="sticky left-0 z-10 self-stretch" style={{ background: "var(--surface-1)" }} />
+          {months.map((m, i) => (
+            <span key={m} role="columnheader" className="text-center text-xs whitespace-nowrap" style={{ color: m === selected ? "var(--text-primary)" : "var(--text-muted)" }}>
+              {monthTick(m, i, months.length)}
+            </span>
+          ))}
+        </div>
         {rows.map((row) => (
           <div key={row.key} role="row" className="contents">
-            <span role="rowheader" className="pr-2 text-sm" style={{ color: "var(--text-primary)" }}>
+            <span role="rowheader" className="sticky left-0 z-10 flex items-center self-stretch pr-2 text-sm" style={{ color: "var(--text-primary)", background: "var(--surface-1)" }}>
               {row.label}
             </span>
             {months.map((m) => {

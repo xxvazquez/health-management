@@ -319,8 +319,10 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
 
   const routineIndex = stats.byRoutine.findIndex((g) => g.category === openRoutine);
   const routine = routineIndex >= 0 ? stats.byRoutine[routineIndex] : null;
-  const colorOf = (category: string) => routineColor(Math.max(0, stats.byRoutine.findIndex((g) => g.category === (category || "Other"))));
   const personalTasks = tasks.filter((t) => !t.shared);
+  // Each routine keeps one colour on every month and chart, by its first task's place.
+  const routineOrder = [...new Set([...personalTasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => t.category || "Other"))];
+  const colorOf = (category: string) => routineColor(Math.max(0, routineOrder.indexOf(category || "Other")));
   const repeated = repeatedNames(personalTasks);
   const nameOf = (r: PersonalRow, withRoutine: boolean) => (
     <>
@@ -342,6 +344,7 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
     ]),
   );
   const shown = history.find((h) => h.month === selected);
+  const chartRoutines = routineOrder.filter((c) => history.some((h) => h.stats.byRoutine.some((g) => g.category === c && g.total)));
 
   const rowsByMonth = new Map(history.map((h) => [h.month, new Map(h.stats.rows.map((r) => [r.task.id, r.count]))]));
   const grid = taskRows(personalTasks, months, today, (task, m) => rowsByMonth.get(m)?.get(task.id), repeated).map((row) => {
@@ -367,7 +370,7 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
         {overall && (
           <Panel className="max-lg:order-1" caption="Consistency">
             <div className="flex items-center gap-4">
-              <Ring parts={stats.byRoutine.map((g, i) => ({ value: g.total ? g.total.done / overall.possible : 0, color: routineColor(i).fill }))} />
+              <Ring parts={stats.byRoutine.map((g) => ({ value: g.total ? g.total.done / overall.possible : 0, color: colorOf(g.category).fill }))} />
               <div className="flex min-w-0 flex-col">
                 <span className="text-2xl leading-tight font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
                   {pct(overall.rate)}
@@ -408,7 +411,7 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
                 return h ? `${monthLabel(m, today)}: ${pct(h.rate)}` : `${monthLabel(m, today)}: not counted`;
               }}
             />
-            {stats.byRoutine.length > 1 && <Legend items={stats.byRoutine.map((g, i) => ({ name: g.category, color: routineColor(i).fill }))} />}
+            {chartRoutines.length > 1 && <Legend items={chartRoutines.map((c) => ({ name: c, color: colorOf(c).fill }))} />}
           </Panel>
         )}
         {grid.length > 0 && months.length > 1 && (
@@ -422,16 +425,16 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
         <section className="flex flex-col gap-1.5 max-lg:order-2">
           <TrendCaption>By routine</TrendCaption>
           <div className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
-            {stats.byRoutine.map((g, i) => (
+            {stats.byRoutine.map((g) => (
               <button key={g.category} type="button" onClick={() => setOpenRoutine(g.category)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-left">
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="flex items-baseline justify-between gap-3 text-sm">
                     <span style={{ color: "var(--text-primary)" }}>{g.category}</span>
-                    <span className="shrink-0 tabular-nums" style={{ color: g.total ? routineColor(i).ink : "var(--text-muted)" }}>
+                    <span className="shrink-0 tabular-nums" style={{ color: g.total ? colorOf(g.category).ink : "var(--text-muted)" }}>
                       {g.total ? pct(g.total.rate) : `${g.rows.length} counted`}
                     </span>
                   </span>
-                  {g.total && <RateBar rate={g.total.rate} color={routineColor(i).fill} />}
+                  {g.total && <RateBar rate={g.total.rate} color={colorOf(g.category).fill} />}
                 </span>
                 <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
                   <ChevronIcon dir="right" size={14} />
