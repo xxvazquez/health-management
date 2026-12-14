@@ -10,11 +10,8 @@ import type { TimelineEntry } from "@/lib/logCandidates";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
 import { SectionHeader } from "@/components/ui/ListSection";
+import type { TimelineRow } from "@/components/log/logDerived";
 
-type TimelineRow =
-  | { kind: "entry"; entry: TimelineEntry }
-  | { kind: "meal"; mealTag: string; entries: TimelineEntry[] }
-  | { kind: "coffee"; key: string; at: string; time: string; name: string };
 
 /** Log → Summary's day timeline: one fixed-height row per entry (a meal's
  * foods folded into one row), each opening its detail sheet. */
