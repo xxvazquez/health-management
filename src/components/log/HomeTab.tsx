@@ -214,8 +214,13 @@ export function HomeTab({
                 const counted = values.some((v) => v.value !== undefined);
                 return (
                   <button key={task.id} type="button" onClick={() => setOpenId(task.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
-                    <span className="min-w-0 flex-1 text-sm" style={{ color: counted ? "var(--text-primary)" : "var(--text-secondary)" }}>
-                      {task.name}
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-sm" style={{ color: counted ? "var(--text-primary)" : "var(--text-secondary)" }}>
+                        {task.name}
+                      </span>
+                      <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                        {repeatLabel(task)}
+                      </span>
                     </span>
                     {counted ? (
                       <span className="flex shrink-0 items-center gap-1.5">
