@@ -312,3 +312,12 @@ export function timelineRowsFor(
     }));
   return [...rows, ...cups].sort((a, b) => at(b).localeCompare(at(a)));
 }
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** The month seasonal picks are for: the calendar month of `today` (1–12)
+ * and its short name. */
+export function seasonalMonth(today: string): { month: number; short: string } {
+  const month = Number(today.slice(5, 7));
+  return { month, short: MONTH_SHORT[month - 1] };
+}
