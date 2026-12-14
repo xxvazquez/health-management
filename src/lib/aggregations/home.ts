@@ -138,6 +138,64 @@ export function personalCounts(tasks: HomeTask[], counts: HomeCount[], month: st
   return out.sort((a, b) => b.count - a.count || a.task.sortOrder - b.task.sortOrder);
 }
 
+export interface PersonalRow {
+  task: HomeTask;
+  count: number;
+  /** Times it could have been done so far; null for tasks rarer than monthly. */
+  possible: number | null;
+  /** count ÷ possible, capped at 1; null without a possible. */
+  rate: number | null;
+}
+
+export interface RateTotal {
+  done: number;
+  possible: number;
+  rate: number;
+}
+
+function rateTotal(rows: PersonalRow[]): RateTotal | null {
+  let done = 0;
+  let possible = 0;
+  for (const r of rows) {
+    if (!r.possible) continue;
+    done += Math.min(r.count, r.possible);
+    possible += r.possible;
+  }
+  return possible > 0 ? { done, possible, rate: done / possible } : null;
+}
+
+/** Your personal tasks for `month` as rates against what was possible so
+ * far, the overall rate, and the rate per routine (category) in task order.
+ * Only tasks counted that month take part: not counted is not a miss. */
+export function personalStats(tasks: HomeTask[], counts: HomeCount[], month: string, today: string, meId: string) {
+  const rows: PersonalRow[] = personalCounts(tasks, counts, month, today, meId).map((r) => ({
+    ...r,
+    rate: r.possible ? Math.min(1, r.count / r.possible) : null,
+  }));
+  const routines = new Map<string, PersonalRow[]>();
+  for (const r of [...rows].sort((a, b) => a.task.sortOrder - b.task.sortOrder)) {
+    const key = r.task.category || "Other";
+    routines.set(key, [...(routines.get(key) ?? []), r]);
+  }
+  const byRoutine = [...routines].map(([category, list]) => ({
+    category,
+    rows: [...list].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1) || a.task.sortOrder - b.task.sortOrder),
+    total: rateTotal(list),
+  }));
+  return { rows, overall: rateTotal(rows), byRoutine };
+}
+
+/** The overall personal rate for each month up to `month` that has any
+ * personal count, oldest first. */
+export function personalHistory(tasks: HomeTask[], counts: HomeCount[], month: string, today: string, meId: string): ({ month: string } & RateTotal)[] {
+  const personal = new Set(tasks.filter((t) => !t.shared).map((t) => t.id));
+  const months = [...new Set(counts.filter((c) => personal.has(c.taskId) && c.personId === meId && c.month <= month).map((c) => c.month))].sort();
+  return months.flatMap((m) => {
+    const total = personalStats(tasks, counts, m, today, meId).overall;
+    return total ? [{ month: m, ...total }] : [];
+  });
+}
+
 /** "65%" for a share of a total; empty when there's nothing to share. */
 export function sharePct(part: number, total: number): string {
   return total > 0 ? `${Math.round((part / total) * 100)}%` : "";
