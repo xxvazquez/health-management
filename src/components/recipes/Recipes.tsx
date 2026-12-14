@@ -174,7 +174,7 @@ export function RecipesSheet({
       }
       onClose={onClose}
     >
-      <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="inset-rows grouped-card">
         {recipes.data.map((r) => (
           <div key={r.id} className="flex items-center" style={{ opacity: pendingId === r.id ? 0.5 : 1 }}>
             <button

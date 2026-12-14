@@ -41,7 +41,7 @@ export function DayTimeline({
       <h2 className="px-0.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
         {title}
       </h2>
-      <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="inset-rows grouped-card">
         {rows.map((row) => {
           if (row.kind === "meal") {
             const latest = row.entries[0];

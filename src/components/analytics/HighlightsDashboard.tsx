@@ -80,15 +80,14 @@ function HighlightCard({ highlight }: { highlight: Highlight }) {
       </div>
     </>
   );
-  const cls = "block w-full rounded-xl border px-3.5 py-3 text-left";
-  const style = { borderColor: "var(--border-hairline)", background: "var(--surface-1)" };
+  const cls = "grouped-card block w-full px-3.5 py-3 text-left";
   return highlight.tab ? (
     // A real link, so Back returns here; the dashboard opens at its top.
-    <a href={`#${highlight.tab}`} onClick={() => window.scrollTo(0, 0)} className={cls} style={style}>
+    <a href={`#${highlight.tab}`} onClick={() => window.scrollTo(0, 0)} className={cls}>
       {body}
     </a>
   ) : (
-    <div className={cls} style={style}>
+    <div className={cls}>
       {body}
     </div>
   );

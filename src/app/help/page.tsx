@@ -194,7 +194,7 @@ function Chevron() {
 
 function GroupCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="inset-rows overflow-hidden rounded-xl border [--row-inset:1rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+    <div className="inset-rows overflow-hidden grouped-card [--row-inset:1rem]">
       {children}
     </div>
   );

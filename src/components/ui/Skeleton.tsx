@@ -8,7 +8,7 @@ function Skeleton({ className = "" }: { className?: string }) {
 
 function CardSkeleton({ lines = 3 }: { lines?: number }) {
   return (
-    <div className="rounded-xl border p-5" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+    <div className="grouped-card p-5">
       <Skeleton className="h-4 w-32" />
       <div className="mt-4 flex flex-col gap-2.5">
         {Array.from({ length: lines }).map((_, i) => (

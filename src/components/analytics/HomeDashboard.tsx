@@ -58,7 +58,7 @@ function Panel({ caption, className, children }: { caption: ReactNode; className
   return (
     <section className={`flex flex-col gap-1.5 ${className ?? ""}`}>
       <TrendCaption>{caption}</TrendCaption>
-      <div className="rounded-xl border px-3.5 py-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="grouped-card px-3.5 py-3">
         {children}
       </div>
     </section>
@@ -421,7 +421,7 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
       <div className="flex flex-col gap-5 max-lg:contents">
         <section className="flex flex-col gap-1.5 max-lg:order-2">
           <TrendCaption>By routine</TrendCaption>
-          <div className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <div className="inset-rows grouped-card [--row-inset:0.875rem]">
             {stats.byRoutine.map((g) => (
               <button key={g.category} type="button" onClick={() => setOpenRoutine(g.category)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-left">
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">

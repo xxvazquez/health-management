@@ -421,7 +421,7 @@ export function CodeBoard({
           }
         />
       ) : (
-        <ul className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+        <ul className="inset-rows flex flex-col grouped-card">
           {shown.map((code) => (
             <CodeItem key={code.id} code={code} accent={accent} onOpen={() => setEditingId(code.id)} onDelete={() => void onDelete(code.id)} />
           ))}

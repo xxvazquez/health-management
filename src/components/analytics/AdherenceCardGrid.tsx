@@ -374,8 +374,7 @@ export function AdherenceCardGrid({
                 return (
                   <div
                     key={it.itemIdentity}
-                    className="flex flex-col gap-2 rounded-xl border p-2.5"
-                    style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
+                    className="flex flex-col gap-2 grouped-card p-2.5"
                   >
                     {/* The name wraps instead of being cut off; mt-auto on the
                         chart keeps the calendars level across a row. */}

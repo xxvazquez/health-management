@@ -208,7 +208,7 @@ export function HomeTab({
             <h2 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
               {category}
             </h2>
-            <div className="inset-rows rounded-xl border [--row-inset:0.875rem]" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+            <div className="inset-rows grouped-card [--row-inset:0.875rem]">
               {list.map((task) => {
                 const values = people(task).map((p) => ({ person: p, value: countFor(task.id, p.id) }));
                 const counted = values.some((v) => v.value !== undefined);
@@ -244,7 +244,7 @@ export function HomeTab({
         ))}
       </div>
 
-      <div className="inset-rows rounded-xl border [--row-inset:0.875rem] lg:max-w-sm" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="inset-rows grouped-card [--row-inset:0.875rem] lg:max-w-sm">
         <button type="button" onClick={() => setHistoryOpen(true)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
           <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
             History

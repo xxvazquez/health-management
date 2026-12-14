@@ -94,8 +94,7 @@ function FolderCard({ folder, onOpen }: { folder: DriveFile; onOpen: () => void 
     <button
       type="button"
       onClick={onOpen}
-      className="flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left transition-colors hover:bg-[var(--page-plane)]"
-      style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
+      className="flex items-center gap-2.5 grouped-card px-3.5 py-3 text-left transition-colors hover:bg-[var(--page-plane)]"
     >
       <span className="shrink-0" style={{ color: "var(--ui-accent)" }}>
         {DriveFolderIcon}

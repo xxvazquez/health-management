@@ -12,7 +12,6 @@ import { InfoButton } from "@/components/ui/InfoButton";
 /** The previous period in a comparison — a quiet grey next to the coloured "now". */
 export const BEFORE_COLOR = "color-mix(in oklab, var(--text-muted) 60%, var(--surface-1))";
 
-const GROUP_STYLE = { borderColor: "var(--border-hairline)", background: "var(--surface-1)" } as const;
 
 export function TrendCaption({ children, color }: { children: ReactNode; color?: string }) {
   return (
@@ -55,7 +54,7 @@ export function TrendGroup({
           {info}
         </p>
       )}
-      <div className="inset-rows overflow-hidden rounded-xl border" style={GROUP_STYLE}>
+      <div className="inset-rows grouped-card overflow-hidden">
         {children}
       </div>
       {note && (
@@ -153,7 +152,7 @@ interface SplitStatItem {
  * number and one quiet line. */
 export function SplitStatCard({ items }: { items: SplitStatItem[] }) {
   return (
-    <div className="grid overflow-hidden rounded-xl border" style={{ ...GROUP_STYLE, gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+    <div className="grouped-card grid overflow-hidden" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       {items.map((it, i) => (
         <div key={it.caption} className="min-w-0 px-3.5 py-3" style={i > 0 ? { borderLeft: "1px solid var(--border-hairline)" } : undefined}>
           <p className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>

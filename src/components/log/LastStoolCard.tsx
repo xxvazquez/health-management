@@ -57,8 +57,7 @@ export function LastStoolCard({
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left"
-      style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
+      className="flex w-full items-center gap-3 grouped-card px-3.5 py-3 text-left"
     >
       <span
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"

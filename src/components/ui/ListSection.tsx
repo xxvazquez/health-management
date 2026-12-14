@@ -66,7 +66,7 @@ export function ListSection({
         <div className="flex min-h-8 items-center gap-1.5 px-3.5">{head}</div>
       )}
       {shown && (
-        <div className="rounded-xl border px-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+        <div className="grouped-card px-3">
           {children}
         </div>
       )}

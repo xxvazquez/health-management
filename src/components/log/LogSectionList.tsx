@@ -16,7 +16,7 @@ export function LogSectionList({
   onOpen: (id: LogTab) => void;
 }) {
   return (
-    <div className="inset-rows rounded-xl border [--row-inset:3.375rem] lg:hidden" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+    <div className="inset-rows grouped-card [--row-inset:3.375rem] lg:hidden">
       {sections
         .filter((t) => t.id !== "summary")
         .map((t) => {

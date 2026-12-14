@@ -40,8 +40,7 @@ export function CategoryBrowser({
       />
       <nav
         aria-label={ariaLabel}
-        className="hidden flex-col gap-0.5 rounded-xl border p-1.5 lg:sticky lg:top-4 lg:flex lg:min-w-52 lg:max-w-72"
-        style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
+        className="hidden flex-col gap-0.5 grouped-card p-1.5 lg:sticky lg:top-4 lg:flex lg:min-w-52 lg:max-w-72"
       >
         {tabs.map((t) => {
           const active = t.id === activeId;
@@ -94,8 +93,8 @@ export function ItemList({ items, renderItem, ranked = false }: { items: LogCand
   const sorted = ranked ? items : [...items].sort((a, b) => a.item.localeCompare(b.item));
   return (
     <div
-      className="inset-rows rounded-xl border text-sm [--row-inset:3.375rem] lg:columns-(--col-w) lg:gap-x-3 lg:p-1.5 lg:[&>*]:break-inside-avoid lg:[&>*]:rounded-lg lg:[&>*::before]:hidden"
-      style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", "--col-w": fitColumnWidth(sorted.map((c) => c.item)) } as CSSProperties}
+      className="inset-rows grouped-card text-sm [--row-inset:3.375rem] lg:columns-(--col-w) lg:gap-x-3 lg:p-1.5 lg:[&>*]:break-inside-avoid lg:[&>*]:rounded-lg lg:[&>*::before]:hidden"
+      style={{ "--col-w": fitColumnWidth(sorted.map((c) => c.item)) } as CSSProperties}
     >
       {sorted.map((c) => renderItem(c))}
     </div>

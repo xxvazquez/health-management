@@ -6,7 +6,7 @@ import { PageHeading } from "@/components/ui/PageHeading";
 import { Sheet } from "@/components/ui/Sheet";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ChevronIcon } from "@/components/ui/icons";
-import { GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { EVIDENCE_RECORDS, type EvidenceRecord, type EvidenceStrength, type EvidenceType } from "@/lib/nutritionEvidenceRecords";
 
 const STRENGTH_COLOR: Record<EvidenceStrength, string> = {
@@ -116,7 +116,7 @@ export default function NutritionEvidencePage() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <ul className={GROUP_CLS} style={GROUP_STYLE}>
+        <ul className={GROUP_CLS}>
           {records.map((record) => (
             <li key={record.id}>
               <button type="button" onClick={() => setOpenId(record.id)} aria-haspopup="dialog" className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">

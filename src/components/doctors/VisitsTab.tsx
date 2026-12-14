@@ -164,7 +164,7 @@ export function VisitsTab({
       {upcoming.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <Caption>Upcoming</Caption>
-          <ul className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+          <ul className="inset-rows flex flex-col grouped-card">
             {upcoming.map((s) => (
               <li key={s.id} className="[&>div]:block">
                 <DatePicker
@@ -218,7 +218,7 @@ export function VisitsTab({
               return (
                 <div key={kind} className="flex flex-col gap-1.5">
                   <Caption>{CARE_KIND_LABEL[kind]}s</Caption>
-                  <ul className="inset-rows flex flex-col rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+                  <ul className="inset-rows flex flex-col grouped-card">
                     {group.map((entry) => (
                       <CareEntryRow
                         key={entry.id}

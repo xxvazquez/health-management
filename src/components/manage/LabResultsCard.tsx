@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ManageRow } from "@/components/ui/ManageRow";
 import { ReorderGrip, useManageOrder } from "@/components/manage/Reorder";
 import { customColorValue } from "@/components/ui/customIcons";
-import { AddRow, CollapsibleManageCard, SheetAddRow, GROUP_CLS, GROUP_STYLE, GroupNote } from "@/components/manage/ManageSection";
+import { AddRow, CollapsibleManageCard, SheetAddRow, GROUP_CLS, GroupNote } from "@/components/manage/ManageSection";
 import { useLabs } from "@/lib/useLabs";
 import { MarkerForm } from "@/components/doctors/labForms";
 import { FormGroup } from "@/components/ui/FormGroup";
@@ -71,7 +71,7 @@ export function LabResultsCard({ searchQuery }: { searchQuery: string }) {
               Panels
             </h3>
             {(shownPanels.length > 0 || !isSearching) && (
-              <ul className={GROUP_CLS} style={GROUP_STYLE}>
+              <ul className={GROUP_CLS}>
                 {shownPanels.map((p) => (
                   <ManageRow
                     key={p.id}
@@ -104,7 +104,7 @@ export function LabResultsCard({ searchQuery }: { searchQuery: string }) {
 
             {groups.length === 0 ? (
               !isSearching && (
-                <ul className={GROUP_CLS} style={GROUP_STYLE}>
+                <ul className={GROUP_CLS}>
                   <SheetAddRow label="New marker" onClick={() => setAddingMarker(true)} />
                 </ul>
               )
@@ -115,7 +115,7 @@ export function LabResultsCard({ searchQuery }: { searchQuery: string }) {
                     <p className="px-4 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
                       {g.name}
                     </p>
-                    <ul className={GROUP_CLS} style={GROUP_STYLE}>
+                    <ul className={GROUP_CLS}>
                       {g.markers.map((m) => {
                         const isEditing = editingMarkerId === m.id;
                         return (

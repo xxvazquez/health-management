@@ -94,8 +94,7 @@ function ExerciseCard({ summary, today, onOpen }: { summary: WorkoutExerciseSumm
     <button
       type="button"
       onClick={onOpen}
-      className="flex min-w-0 flex-col gap-2 rounded-xl border px-3.5 py-3 text-left"
-      style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}
+      className="flex min-w-0 flex-col gap-2 grouped-card px-3.5 py-3 text-left"
     >
       <span className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-semibold" style={{ color: ACCENT }}>
@@ -132,7 +131,7 @@ function HealthCard({ caption, children }: { caption: ReactNode; children: React
   return (
     <section className="flex flex-col gap-1.5">
       <TrendCaption>{caption}</TrendCaption>
-      <div className="rounded-xl border px-3.5 py-3" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+      <div className="grouped-card px-3.5 py-3">
         {children}
       </div>
     </section>

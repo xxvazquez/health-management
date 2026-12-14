@@ -73,7 +73,7 @@ export function MealTimelineSheet({
             <TimelineNote note={note} busy={false} hidden={false} onSave={onSaveNote} />
           </div>
         </FormGroup>
-        <div className="inset-rows rounded-xl border" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+        <div className="inset-rows grouped-card">
         {[...entries].reverse().map((entry) => (
           <button
             key={entry.key}

@@ -51,7 +51,7 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 | Element | Radius | Surface |
 |---|---|---|
 | Toolbar controls, buttons, chips | 10px (`rounded-control`) | `.control-surface`: white, defined edge (`--control-edge`, 16% of the text colour), faint shadow |
-| Cards, grouped lists | 16px (`rounded-xl`) | White with a hairline border |
+| Cards, grouped lists | 16px (`rounded-xl`) | `.grouped-card`: white with a hairline border, no shadow (`Card` is the lifted dashboard variant) |
 | Popover menus | 12px (`rounded-menu`) | `.menu-surface`: white, the same defined edge, deeper shadow |
 | Sheets | 20px (`rounded-sheet`) | Grey plane; floats 8px in from the edges on phones |
 | Alerts | 20px (`rounded-sheet`) | `.menu-surface` |

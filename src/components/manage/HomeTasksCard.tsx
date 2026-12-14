@@ -3,7 +3,7 @@
 import { useContext, useMemo, useState, type FormEvent } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { CollapsibleManageCard, GROUP_CLS, GROUP_STYLE, ManageNavContext, SheetAddRow } from "@/components/manage/ManageSection";
+import { CollapsibleManageCard, GROUP_CLS, ManageNavContext, SheetAddRow } from "@/components/manage/ManageSection";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { FormShell } from "@/components/ui/FormShell";
 import { Field } from "@/components/ui/Field";
@@ -116,14 +116,14 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           <h4 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
             {category}
           </h4>
-          <ul className={GROUP_CLS} style={GROUP_STYLE}>
+          <ul className={GROUP_CLS}>
             {list.map(row)}
             {!isSearching && i === groupList.length - 1 && <SheetAddRow label="New task" onClick={() => setAdding(true)} />}
           </ul>
         </section>
       ))}
       {!isSearching && groupList.length === 0 && (
-        <ul className={GROUP_CLS} style={GROUP_STYLE}>
+        <ul className={GROUP_CLS}>
           <SheetAddRow label="New task" onClick={() => setAdding(true)} />
         </ul>
       )}
@@ -133,7 +133,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           <h4 className="px-3.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
             Hidden
           </h4>
-          <ul className={GROUP_CLS} style={GROUP_STYLE}>
+          <ul className={GROUP_CLS}>
             {hidden.map(row)}
           </ul>
         </section>
