@@ -72,6 +72,12 @@ export function HomeDashboard() {
   const partner = home.partner;
   const splits = useMemo(() => (me ? sharedSplitByTask(home.tasks, home.counts, month, me.id) : []), [home.tasks, home.counts, month, me]);
   const personal = useMemo(() => (me ? personalCounts(home.tasks, home.counts, month, today, me.id) : []), [home.tasks, home.counts, month, today, me]);
+  const repeatedNames = useMemo(() => {
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const { task } of personal) (seen.has(task.name) ? repeated : seen).add(task.name);
+    return repeated;
+  }, [personal]);
   const history = useMemo(() => (me ? sharedHistory(home.tasks, home.counts, month, me.id).slice(-6) : []), [home.tasks, home.counts, month, me]);
 
   const hasShared = home.tasks.some((t) => t.shared);
@@ -132,7 +138,10 @@ export function HomeDashboard() {
             {personal.map(({ task, count, possible }) => (
               <li key={task.id} className="flex flex-col gap-1">
                 <span className="flex items-baseline justify-between gap-3 text-sm">
-                  <span style={{ color: "var(--text-primary)" }}>{task.name}</span>
+                  <span style={{ color: "var(--text-primary)" }}>
+                    {task.name}
+                    {repeatedNames.has(task.name) && task.category && <span style={{ color: "var(--text-muted)" }}> · {task.category}</span>}
+                  </span>
                   <span className="shrink-0 tabular-nums" style={{ color: "var(--text-secondary)" }}>
                     {formatCount(count)}
                     {possible ? ` of ${possible}` : ""}
@@ -140,7 +149,7 @@ export function HomeDashboard() {
                 </span>
                 {possible ? (
                   <span className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--gridline)" }} aria-hidden="true">
-                    <span style={{ width: `${Math.min(100, (count / possible) * 100)}%`, background: HOME_ACCENT }} />
+                    <span style={{ width: `${Math.min(100, (count / possible) * 100)}%`, background: me?.color ?? "var(--home-me)" }} />
                   </span>
                 ) : null}
               </li>
