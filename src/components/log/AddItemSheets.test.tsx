@@ -169,6 +169,14 @@ describe("AddItemSheets — already exists", () => {
     expect(f.dismissConflict).toHaveBeenCalled();
   });
 
+  it("shows above the new item sheet it's raised from", () => {
+    render(<AddItemSheets flow={flow({ addingItem: true, name: "Kiwi", conflict: archived })} tab={FOOD} meal="Lunch" isPending={idle} />);
+    const sheet = screen.getByRole("dialog", { name: "New food" }).closest("body > *");
+    const alert = screen.getByRole("alertdialog");
+    expect(alert.parentElement).toBe(document.body);
+    expect(sheet!.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("disables Unarchive while it saves", () => {
     const busy = (key: string) => key === ADD_ITEM_KEYS.unarchive;
     render(<AddItemSheets flow={flow({ conflict: archived })} tab={FOOD} meal="Lunch" isPending={busy} />);
