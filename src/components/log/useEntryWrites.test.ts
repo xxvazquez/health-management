@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TimelineEntry } from "@/lib/logCandidates";
 import type { RawPeriodLog, RawStoolLog, RawWorkoutLog } from "@/lib/types";
 import * as sync from "@/lib/supabase/sync";
 import { combineDateAndTime } from "@/lib/logCandidates";
 import { useEntryWrites } from "./useEntryWrites";
 import { usePendingWrites } from "@/lib/usePendingWrites";
+
+afterEach(cleanup);
 
 vi.mock("@/lib/haptic", () => ({ haptic: () => {} }));
 vi.mock("@/lib/supabase/sync", () => {
