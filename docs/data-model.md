@@ -284,6 +284,46 @@ coffee is first logged (Log → Coffee's search-with-no-match flow, same
 convention as Food's inline "can't find it, add it") — Manage only
 edits/archives coffees that already exist.
 
+## Home tasks
+
+Monthly counts behind Log → Home and Trends → Home. Direct-to-Supabase
+with a snapshot cache ([`src/lib/useHomeTasks.ts`](../src/lib/useHomeTasks.ts)),
+like Coffee. A shared task follows the household pair rule
+(`is_household_member`); a personal one stays with its owner.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {
+  "primaryColor": "#f6eef7", "primaryBorderColor": "#9d43a3",
+  "primaryTextColor": "#24313a", "lineColor": "#b07cb4",
+  "fontFamily": "Inter, -apple-system, sans-serif", "fontSize": "14px"
+}}}%%
+erDiagram
+    HOME_TASKS ||--o{ HOME_TASK_COUNTS : "per person, per month"
+
+    HOME_TASKS {
+        uuid     id PK
+        uuid     owner_id FK
+        text     name
+        text     category "free text, groups the rows"
+        boolean  is_shared "false = personal, owner only"
+        text     repeat "daily / weekdays / weekly / monthly / quarterly / twice-yearly"
+        smallint per_period "times per repeat (1-9)"
+        int      sort_order
+        boolean  is_archived "hidden from Log, kept in the stats"
+    }
+    HOME_TASK_COUNTS {
+        uuid    task_id PK, FK
+        uuid    person_id PK, FK "you or your partner"
+        date    month PK "first day of the month"
+        numeric count "0 or more, in half steps"
+    }
+```
+
+- No count row means the month wasn't counted; Trends leaves it out rather than treating it as 0.
+- A count's natural key is its primary key, so its upsert and its delete share one outbox key and cancel offline.
+- A counted task can only be hidden; deleting one with counts is refused in the app (the foreign key would cascade).
+- RLS: tasks `auth.uid() = owner_id or (is_shared and is_household_member(owner_id))`, inserts as yourself. Counts join back to their task, and a write must be for yourself or your partner on a shared task, or for the owner on a personal one.
+
 ## Connect → Notes
 
 Private messages between two linked accounts. This is the only part of the
@@ -740,6 +780,7 @@ phone"). Regenerating is a delete + insert, so there's no UPDATE policy.
 | `partner_links` | SELECT/DELETE only: `auth.uid() in (user_a_id, user_b_id)` — no INSERT/UPDATE (created via `redeem_partner_invite()`) |
 | `notes` | SELECT/UPDATE: `auth.uid() in (sender_id, recipient_id)`. INSERT: must be yourself, to your actual linked partner, into a thread you're part of. No DELETE. |
 | `household_notes` / `household_tasks` / `household_items` / `household_codes` / `household_task_completions` / `wishlist_categories` / `wishlist_items` | `auth.uid() = owner_id or is_household_member(owner_id)` — visible and editable by the creator and their one linked partner. INSERT must be as `owner_id = auth.uid()`; `wishlist_items` also checks the target category is one you can see. |
+| `home_tasks` / `home_task_counts` | Shared tasks follow the pair rule above, personal ones `auth.uid() = owner_id`; counts join back to their task and may only be for you or your partner (see Home tasks). |
 | `wishlist_share_tokens` | SELECT/INSERT/DELETE only, `auth.uid() = owner_id` — personal, never pair-visible. |
 | `health_import_tokens` | Same as `wishlist_share_tokens`. |
 
@@ -778,6 +819,7 @@ account-wide settings every device shares
 | `slotTimes` | Settings → Usual times: "HH:MM" per meal (`Breakfast`, `Lunch`, `Snack`, `Dinner`). An entry logged for another meal or a past day starts at that time. Only changed slots are stored; the rest use `DEFAULT_SLOT_TIMES` in `src/lib/logCandidates.ts`. |
 | `hiddenPatternLinks` | Trends → Patterns links marked "Not related", as `{ symptom, trigger }` pairs; never tested or shown again until unhidden in Settings → Hidden links. |
 | `hiddenSeasonalPicks` | Log → In season picks marked hidden, as normalized food names. |
+| `homeNames` | Settings → Home: `me` and `partner`, the names Log and Trends → Home show; absent = "You" / "Partner". |
 | `labNameLanguage` | Health → Results: `pl` or `en` — panel and marker names shown in Polish or English through the fixed dictionary in `src/lib/labNames.ts` (display only; stored names never change). Absent = `pl`. |
 
 Categories keep their order in `categories.sort_order` instead (above).

@@ -1265,6 +1265,37 @@ create table public.household_codes (
   updated_at timestamptz not null default now()
 );
 
+-- Log -> Home: the home and self-care tasks counted each month (one sticker
+-- per time done), for Trends -> Home's who-does-what stats. A shared task is
+-- visible and countable by both partners; a personal one only by its owner.
+-- `repeat` and `per_period` say how often it's done (twice a day is
+-- daily / 2), which sets the "done of possible" figures.
+create table public.home_tasks (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references auth.users(id),
+  name text not null check (char_length(trim(name)) > 0),
+  category text not null default '',
+  is_shared boolean not null default true,
+  repeat text not null default 'daily' check (repeat in ('daily', 'weekdays', 'weekly', 'monthly', 'quarterly', 'twice-yearly')),
+  per_period smallint not null default 1 check (per_period between 1 and 9),
+  sort_order int not null default 0,
+  is_archived boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- How many times one person did one task in one month (`month` is its
+-- first day). Half steps allowed. No row means the month wasn't counted,
+-- which the stats keep apart from a real 0.
+create table public.home_task_counts (
+  task_id uuid not null references public.home_tasks(id) on delete cascade,
+  person_id uuid not null references auth.users(id),
+  month date not null check (extract(day from month) = 1),
+  count numeric(5, 1) not null check (count >= 0 and count * 2 = floor(count * 2)),
+  updated_at timestamptz not null default now(),
+  primary key (task_id, person_id, month)
+);
+
 -- Home -> Wishlist: shared lists of saved links both partners can add to,
 -- grouped into user-named categories. An item is one URL plus a title
 -- (fetched from the page by the fetch-link-metadata Edge Function, or
@@ -1306,6 +1337,8 @@ create index household_task_completions_task_idx on public.household_task_comple
 create index household_task_subitems_task_idx on public.household_task_subitems (task_id, sort_order);
 create index household_items_owner_expires_idx on public.household_items (owner_id, expires_on);
 create index household_codes_owner_created_idx on public.household_codes (owner_id, created_at desc);
+create index home_tasks_owner_idx on public.home_tasks (owner_id, sort_order);
+create index home_task_counts_month_idx on public.home_task_counts (month);
 -- Home -> Wishlist: a personal capture token so a phone Share Sheet
 -- shortcut can POST a link to the wishlist-share Edge Function without a
 -- Supabase session. One token per person (the app shows it in the Wishlist
@@ -1420,6 +1453,8 @@ alter table public.household_task_completions enable row level security;
 alter table public.household_task_subitems enable row level security;
 alter table public.household_items enable row level security;
 alter table public.household_codes enable row level security;
+alter table public.home_tasks enable row level security;
+alter table public.home_task_counts enable row level security;
 alter table public.wishlist_categories enable row level security;
 alter table public.wishlist_items enable row level security;
 alter table public.wishlist_share_tokens enable row level security;
@@ -1578,6 +1613,38 @@ create policy "household_codes_select_pair" on public.household_codes for select
 create policy "household_codes_insert_own" on public.household_codes for insert with check (auth.uid() = owner_id);
 create policy "household_codes_update_pair" on public.household_codes for update using (auth.uid() = owner_id or public.is_household_member(owner_id)) with check (auth.uid() = owner_id or public.is_household_member(owner_id));
 create policy "household_codes_delete_pair" on public.household_codes for delete using (auth.uid() = owner_id or public.is_household_member(owner_id));
+
+-- home_tasks: a shared task follows the household pair rule; a personal one
+-- stays with its owner.
+create policy "home_tasks_select" on public.home_tasks for select using (auth.uid() = owner_id or (is_shared and public.is_household_member(owner_id)));
+create policy "home_tasks_insert_own" on public.home_tasks for insert with check (auth.uid() = owner_id);
+create policy "home_tasks_update" on public.home_tasks for update using (auth.uid() = owner_id or (is_shared and public.is_household_member(owner_id))) with check (auth.uid() = owner_id or (is_shared and public.is_household_member(owner_id)));
+create policy "home_tasks_delete" on public.home_tasks for delete using (auth.uid() = owner_id or (is_shared and public.is_household_member(owner_id)));
+
+-- home_task_counts joins back to its task. A count can only be for you or
+-- your partner on a shared task, and only for the owner on a personal one.
+create policy "home_task_counts_select" on public.home_task_counts for select using (
+  exists (select 1 from public.home_tasks t where t.id = task_id and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id))))
+);
+create policy "home_task_counts_insert" on public.home_task_counts for insert with check (
+  exists (
+    select 1 from public.home_tasks t where t.id = task_id
+      and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id)))
+      and (case when t.is_shared then person_id = auth.uid() or public.is_household_member(person_id) else person_id = t.owner_id end)
+  )
+);
+create policy "home_task_counts_update" on public.home_task_counts for update using (
+  exists (select 1 from public.home_tasks t where t.id = task_id and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id))))
+) with check (
+  exists (
+    select 1 from public.home_tasks t where t.id = task_id
+      and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id)))
+      and (case when t.is_shared then person_id = auth.uid() or public.is_household_member(person_id) else person_id = t.owner_id end)
+  )
+);
+create policy "home_task_counts_delete" on public.home_task_counts for delete using (
+  exists (select 1 from public.home_tasks t where t.id = task_id and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id))))
+);
 
 -- wishlist_categories / wishlist_items: same pair shape as household_* above.
 -- An item's INSERT additionally checks that its category is one the caller

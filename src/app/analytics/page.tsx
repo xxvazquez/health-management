@@ -12,6 +12,8 @@ import { WorkoutDashboard } from "@/components/analytics/WorkoutDashboard";
 import { CycleDashboard } from "@/components/analytics/CycleDashboard";
 import { PatternsDashboard } from "@/components/analytics/PatternsDashboard";
 import { HighlightsDashboard } from "@/components/analytics/HighlightsDashboard";
+import { HomeDashboard } from "@/components/analytics/HomeDashboard";
+import { HOME_ACCENT } from "@/components/log/logSections";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { TrendsActionsSlot } from "@/components/analytics/TrendsActions";
@@ -37,6 +39,7 @@ const TABS: { id: string; label: string; domain?: TrackedDomain; accent: string;
   { id: "workout", label: "Workout", domain: "workout", accent: TYPE_ACCENT.workout, Component: WorkoutDashboard },
   { id: "cycle", label: "Cycle", domain: "cycle", accent: "var(--series-4)", Component: CycleDashboard },
   { id: "patterns", label: "Patterns", domain: "outcome", accent: "var(--series-berry)", Component: PatternsDashboard },
+  { id: "home", label: "Home", domain: "home", accent: HOME_ACCENT, Component: HomeDashboard },
 ];
 
 export default function AnalyticsPage() {

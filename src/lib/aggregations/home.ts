@@ -1,0 +1,162 @@
+import type { HomeCount, HomeTask } from "@/lib/supabase/homeTasks";
+
+/** `YYYY-MM` shifted by whole months. */
+export function addMonths(ym: string, delta: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function daysInMonth(ym: string): number {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(y, m, 0).getDate();
+}
+
+/** The days of `month` that have happened by `today`: all of a past month,
+ * today's date in the current one, none in a future one. */
+export function daysSoFar(month: string, today: string): number {
+  const current = today.slice(0, 7);
+  if (month < current) return daysInMonth(month);
+  if (month > current) return 0;
+  return Number(today.slice(8, 10));
+}
+
+function weekdaysSoFar(month: string, days: number): number {
+  const [y, m] = month.split("-").map(Number);
+  let n = 0;
+  for (let d = 1; d <= days; d++) {
+    const dow = new Date(y, m - 1, d).getDay();
+    if (dow !== 0 && dow !== 6) n++;
+  }
+  return n;
+}
+
+/** How many times a task could have been done in `month` up to `today`, or
+ * null for tasks done less than monthly, where a month says nothing. */
+export function possibleInMonth(task: Pick<HomeTask, "repeat" | "perPeriod">, month: string, today: string): number | null {
+  const days = daysSoFar(month, today);
+  switch (task.repeat) {
+    case "daily":
+      return days * task.perPeriod;
+    case "weekdays":
+      return weekdaysSoFar(month, days) * task.perPeriod;
+    case "weekly":
+      return Math.max(1, Math.round(days / 7)) * task.perPeriod;
+    case "monthly":
+      return task.perPeriod;
+    default:
+      return null;
+  }
+}
+
+export interface PersonSplit {
+  mine: number;
+  theirs: number;
+}
+
+export interface TaskSplit extends PersonSplit {
+  task: HomeTask;
+}
+
+function countsFor(counts: HomeCount[], month: string) {
+  const byTask = new Map<string, HomeCount[]>();
+  for (const c of counts) {
+    if (c.month !== month) continue;
+    byTask.set(c.taskId, [...(byTask.get(c.taskId) ?? []), c]);
+  }
+  return byTask;
+}
+
+/** Each shared task counted in `month`, with what each of you did. A task
+ * nobody counted is left out — that's "not counted", not zero. */
+export function sharedSplitByTask(tasks: HomeTask[], counts: HomeCount[], month: string, meId: string): TaskSplit[] {
+  const byTask = countsFor(counts, month);
+  const out: TaskSplit[] = [];
+  for (const task of tasks) {
+    if (!task.shared) continue;
+    const rows = byTask.get(task.id);
+    if (!rows) continue;
+    let mine = 0;
+    let theirs = 0;
+    for (const r of rows) {
+      if (r.personId === meId) mine += r.count;
+      else theirs += r.count;
+    }
+    out.push({ task, mine, theirs });
+  }
+  return out;
+}
+
+export function totalSplit(splits: PersonSplit[]): PersonSplit {
+  return splits.reduce((acc, s) => ({ mine: acc.mine + s.mine, theirs: acc.theirs + s.theirs }), { mine: 0, theirs: 0 });
+}
+
+/** The month's shared counts summed per category, in first-seen order. */
+export function splitByCategory(splits: TaskSplit[]): { category: string; mine: number; theirs: number }[] {
+  const map = new Map<string, PersonSplit>();
+  for (const s of splits) {
+    const key = s.task.category || "Other";
+    const acc = map.get(key) ?? { mine: 0, theirs: 0 };
+    map.set(key, { mine: acc.mine + s.mine, theirs: acc.theirs + s.theirs });
+  }
+  return [...map].map(([category, v]) => ({ category, ...v }));
+}
+
+/** Every month with any shared count, oldest first, up to `month`. */
+export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], month: string, meId: string): ({ month: string } & PersonSplit)[] {
+  const shared = new Set(tasks.filter((t) => t.shared).map((t) => t.id));
+  const map = new Map<string, PersonSplit>();
+  for (const c of counts) {
+    if (!shared.has(c.taskId) || c.month > month) continue;
+    const acc = map.get(c.month) ?? { mine: 0, theirs: 0 };
+    if (c.personId === meId) acc.mine += c.count;
+    else acc.theirs += c.count;
+    map.set(c.month, acc);
+  }
+  return [...map].sort(([a], [b]) => a.localeCompare(b)).map(([m, v]) => ({ month: m, ...v }));
+}
+
+/** Your personal tasks counted in `month`, most done first, with how many
+ * times each could have been done so far. */
+export function personalCounts(tasks: HomeTask[], counts: HomeCount[], month: string, today: string, meId: string) {
+  const byTask = countsFor(counts, month);
+  const out: { task: HomeTask; count: number; possible: number | null }[] = [];
+  for (const task of tasks) {
+    if (task.shared) continue;
+    const row = byTask.get(task.id)?.find((c) => c.personId === meId);
+    if (!row) continue;
+    out.push({ task, count: row.count, possible: possibleInMonth(task, month, today) });
+  }
+  return out.sort((a, b) => b.count - a.count || a.task.sortOrder - b.task.sortOrder);
+}
+
+/** "65%" for a share of a total; empty when there's nothing to share. */
+export function sharePct(part: number, total: number): string {
+  return total > 0 ? `${Math.round((part / total) * 100)}%` : "";
+}
+
+/** A count as typed: whole numbers plain, halves with one decimal. */
+export function formatCount(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+/** "December 2026", or "December" with `short` in the current year. */
+export function monthLabel(ym: string, today?: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  const sameYear = today !== undefined && today.startsWith(`${y}-`);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, sameYear ? { month: "long" } : { month: "long", year: "numeric" });
+}
+
+const REPEAT_LABEL: Record<HomeTask["repeat"], [once: string, many: (n: number) => string]> = {
+  daily: ["Every day", (n) => (n === 2 ? "Twice a day" : `${n}× a day`)],
+  weekdays: ["Weekdays", (n) => (n === 2 ? "Twice each weekday" : `${n}× each weekday`)],
+  weekly: ["Every week", (n) => (n === 2 ? "Twice a week" : `${n}× a week`)],
+  monthly: ["Every month", (n) => (n === 2 ? "Twice a month" : `${n}× a month`)],
+  quarterly: ["Every three months", (n) => `${n}× a quarter`],
+  "twice-yearly": ["Twice a year", (n) => `${n * 2}× a year`],
+};
+
+export function repeatLabel(task: Pick<HomeTask, "repeat" | "perPeriod">): string {
+  const [once, many] = REPEAT_LABEL[task.repeat];
+  return task.perPeriod > 1 ? many(task.perPeriod) : once;
+}

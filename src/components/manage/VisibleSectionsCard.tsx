@@ -11,9 +11,9 @@ import { useDragReorder } from "@/lib/useDragReorder";
 import { fetchHabitReminderTimes, setHabitReminderTime, type HabitReminderTimes } from "@/lib/supabase/habitReminders";
 
 // Log tab order — Food, Symptoms, Supplements, Habits, Stool, Workout,
-// Cycle — so the toggle list reads left-to-right the same way the tabs
+// Cycle, Coffee, Home — so the toggle list reads left-to-right the same way the tabs
 // it controls do.
-const DOMAIN_TOGGLE_ORDER: TrackedDomain[] = ["food", "outcome", "supplement", "habit", "stool", "workout", "cycle", "coffee"];
+const DOMAIN_TOGGLE_ORDER: TrackedDomain[] = ["food", "outcome", "supplement", "habit", "stool", "workout", "cycle", "coffee", "home"];
 
 /** Turns a tracked type on/off everywhere it appears — its Log tab and,
  * for Food/Workout/Cycle, its Analytics dashboard link — without deleting
@@ -76,7 +76,8 @@ export function VisibleSectionsCard({ isDemoData }: { isDemoData: boolean }) {
               <span className="flex-1 truncate text-sm" style={{ color: "var(--text-primary)" }}>
                 {DOMAIN_LABELS[domain]}
               </span>
-              {showReminders && on && (
+              {/* Home is counted monthly, so it has no daily reminder. */}
+              {showReminders && on && domain !== "home" && (
                 <TimePicker
                   value={reminderTime ?? ""}
                   onChange={(t) => void handleSetReminder(domain, t || null)}
