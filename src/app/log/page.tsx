@@ -4,6 +4,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { TapRow } from "@/components/log/TapRow";
 import { CategoryBrowser, ItemList } from "@/components/log/CategoryBrowser";
+import { TrackerList } from "@/components/log/TrackerList";
 import { LogHeader } from "@/components/log/LogHeader";
 import { LogSummary, LogTimelineSheets } from "@/components/log/LogSummary";
 import {
@@ -83,8 +84,6 @@ import { normalizeName, titleCaseFallback } from "@/taxonomy/normalizeName";
 import { TYPE_ACCENT, colorForCategorySlot, type ItemType } from "@/taxonomy/categories";
 import { lookupFoodCategory } from "@/taxonomy/classify";
 import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
-import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue } from "@/taxonomy/inputKinds";
-import { DurationStepper } from "@/components/ui/DurationStepper";
 import { StoolTab } from "@/components/log/StoolTab";
 import { lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
@@ -995,11 +994,6 @@ export default function LogPage() {
     return <TapRow key={c.key} name={c.item} accent={TYPE_ACCENT.food} mark={logged && "✓"} onTap={() => handleChipTap(c)} busy={isPending(c.key)} />;
   }
 
-  // --- Habits / Supplements / Symptoms: full-width rows grouped into the
-  //     same white category cards Food uses, with Food's own logged look
-  //     (accent tick + tint + left bar). Sleep gets range buckets on its
-  //     row, supplements a dose count, a present symptom a 1/2/3 selector.
-
   /** The intensity to show for a symptom right now — the settling tap's
    * value, otherwise whatever's actually logged. */
   function symptomDisplayValue(identity: string): number | null {
@@ -1069,100 +1063,6 @@ export default function LogPage() {
         taps.settle(id, settled);
       }
     });
-  }
-
-  /** A "roughly how much" measure (Sleep) — lives in its own Measures
-   * section rather than mixed into the tap-to-log category cards. Name on
-   * top, its bands as one full-width segmented control under it. One tap
-   * sets it; tapping the active band clears it. */
-  function renderMeasureRow(c: LogCandidate, accent: string) {
-    if (INPUT_KIND[c.item] === "duration") return renderDurationRow(c, accent);
-    const current = durationValueForDate.get(c.itemIdentity);
-    const bands = BAND_OPTIONS[c.item] ?? [];
-    const active = activeBandValue(c.item, current);
-    const busy = isPending(c.key);
-    return (
-      <li key={c.key} className="flex flex-col gap-2 px-3.5 py-2.5" style={{ opacity: busy ? 0.6 : 1 }}>
-        <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-          {c.item}
-        </span>
-        <div className="flex rounded-control p-0.5" style={{ background: "var(--segment-track)", boxShadow: "inset 0 0 0 0.5px var(--border-hairline)" }}>
-          {bands.map((o) => {
-            const isActive = active === o.value;
-            return (
-              <button
-                key={o.label}
-                type="button"
-                disabled={busy}
-                onClick={() => void handleSetBand(c, o.value, isActive)}
-                aria-pressed={isActive}
-                className={`min-h-9 flex-1 rounded-lg px-1 text-center text-sm whitespace-nowrap tabular-nums transition-colors disabled:opacity-50 ${isActive ? "control-surface font-medium" : ""}`}
-                style={{ color: isActive ? accent : "var(--text-secondary)" }}
-              >
-                {o.label}
-              </button>
-            );
-          })}
-        </div>
-      </li>
-    );
-  }
-
-  /** A measured habit — the name plus an exact hours+minutes stepper,
-   * defaulting to a sensible anchor until it's set. Kept for a future
-   * genuinely-quantitative item; nothing uses "duration" right now. */
-  function renderDurationRow(c: LogCandidate, accent: string) {
-    const current = durationValueForDate.get(c.itemIdentity);
-    const busy = isPending(c.key);
-    return (
-      <li key={c.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5" style={{ opacity: busy ? 0.6 : 1 }}>
-        <span className="flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-          {c.item}
-        </span>
-        <DurationStepper totalMinutes={current ?? DURATION_DEFAULT_MINUTES[c.item] ?? 0} onChange={(m) => void handleSetDuration(c, m)} accent={accent} />
-      </li>
-    );
-  }
-
-  /** A plain tracked item — Habits are a toggle; a supplement counts doses
-   * (1 → 2 → 3 → clear), the count showing in the circle from 2. */
-  function renderHabitRow(c: LogCandidate, accent: string) {
-    // Measures (Sleep's bands, a duration stepper) normally render in their
-    // own section — this fallthrough only matters if one is ever shown
-    // inside a category card directly.
-    if (INPUT_KIND[c.item]) return renderMeasureRow(c, accent);
-    if (c.itemType === "supplement" && c.itemIdentity !== "") {
-      const doses = doseDisplayValue(c.itemIdentity);
-      return (
-        <TapRow
-          key={c.key}
-          name={c.item}
-          accent={accent}
-          mark={doses != null && (doses > 1 ? doses : "✓")}
-          onTap={() => cycleDose(c)}
-          label={doses != null ? `${c.item}, taken ${doses === 1 ? "once" : `${doses} times`} — tap to change` : `Log ${c.item}`}
-        />
-      );
-    }
-    const logged = (mealCounts.get(c.key) ?? 0) > 0;
-    return <TapRow key={c.key} name={c.item} accent={accent} mark={logged && "✓"} onTap={() => handleChipTap(c)} busy={isPending(c.key)} />;
-  }
-
-  /** Symptoms: one tap marks it at intensity 1; each further tap raises it
-   * (2, 3); a tap past 3 clears it. The level shows as a small digit in the
-   * shared left-hand marker slot, so names stay aligned. */
-  function renderSymptomRow(c: LogCandidate, accent: string) {
-    const current = symptomDisplayValue(c.itemIdentity);
-    return (
-      <TapRow
-        key={c.key}
-        name={c.item}
-        accent={accent}
-        mark={current != null && current}
-        onTap={() => cycleSymptom(c)}
-        label={current != null ? `${c.item}, intensity ${current} of 3 — tap to change` : `Mark ${c.item}`}
-      />
-    );
   }
 
   /** Every category always shows its full, alphabetically-sorted item list —
@@ -1307,25 +1207,6 @@ export default function LogPage() {
     );
   }
 
-  /** Same browser as Food, for Symptoms/Supplements/Habits once they have
-   * more than one category — the grouped cards below stay for a
-   * single-category tab or a search. */
-  function renderTrackerByCategory(groups: { category: string; items: LogCandidate[] }[], renderItem: (c: LogCandidate) => ReactNode) {
-    if (!tabConfig || groups.length === 0) return null;
-    const type = tabConfig.type;
-    const active = groups.find((g) => g.category === trackerCategory[type]) ?? groups[0];
-    return (
-      <CategoryBrowser
-        ariaLabel={`${tabConfig.label} category`}
-        accent={TYPE_ACCENT[type]}
-        tabs={groups.map((g) => ({ id: g.category, label: g.category, icon: railIcon(type, g.category), logged: loggedIn(g.items) }))}
-        activeId={active.category}
-        onSelect={(id) => setTrackerCategory((prev) => ({ ...prev, [type]: id }))}
-        body={<ItemList items={active.items} renderItem={renderItem} />}
-      />
-    );
-  }
-
   /** The grouped category list every Log tab shares: one rounded card, an
    * icon + name + count header per category (collapsible on mobile), and
    * tappable rows underneath (a grid of them from `lg` up). */
@@ -1385,34 +1266,6 @@ export default function LogPage() {
             </div>
           );
         })}
-      </div>
-    );
-  }
-
-  function renderTrackerList() {
-    if (!tabConfig) return null;
-    const accent = TYPE_ACCENT[tabConfig.type];
-    const isMeasure = (c: LogCandidate) => Boolean(INPUT_KIND[c.item]);
-    const measureItems = groupedByCategory.flatMap((g) => g.items.filter(isMeasure));
-    const plainGroups = groupedByCategory
-      .map((g) => ({ category: g.category, items: g.items.filter((c) => !isMeasure(c)) }))
-      .filter((g) => g.items.length > 0);
-    const box = "inset-rows grouped-card";
-    return (
-      <div className="flex flex-col gap-3">
-        {!searchQuery && plainGroups.length > 1
-          ? renderTrackerByCategory(plainGroups, (c) => (tab === "outcome" ? renderSymptomRow(c, accent) : renderHabitRow(c, accent)))
-          : renderCategoryCards(plainGroups, (c) => (tab === "outcome" ? renderSymptomRow(c, accent) : renderHabitRow(c, accent)))}
-        {measureItems.length > 0 && (
-          <section className="flex flex-col gap-1.5">
-            <SectionHeader className="px-3.5">
-              Measures
-            </SectionHeader>
-            <ul className={box}>
-              {measureItems.map((c) => renderMeasureRow(c, accent))}
-            </ul>
-          </section>
-        )}
       </div>
     );
   }
@@ -1822,7 +1675,29 @@ export default function LogPage() {
                 ? searchQuery
                   ? renderCategoryCards(groupedByCategory, (c) => renderChip(c))
                   : renderFoodByCategory(groupedByCategory)
-                : renderTrackerList()}
+                : tabConfig && (
+                    <TrackerList
+                      type={tabConfig.type}
+                      label={tabConfig.label}
+                      accent={TYPE_ACCENT[tabConfig.type]}
+                      groups={groupedByCategory}
+                      searching={Boolean(searchQuery)}
+                      activeCategory={trackerCategory[tabConfig.type]}
+                      onSelectCategory={(id) => setTrackerCategory((prev) => ({ ...prev, [tabConfig.type]: id }))}
+                      categoryIcon={(category) => railIcon(tabConfig.type, category)}
+                      renderCards={renderCategoryCards}
+                      loggedCount={(c) => mealCounts.get(c.key) ?? 0}
+                      symptomLevel={symptomDisplayValue}
+                      doseCount={doseDisplayValue}
+                      measureValue={(id) => durationValueForDate.get(id)}
+                      isPending={isPending}
+                      onToggle={handleChipTap}
+                      onCycleSymptom={cycleSymptom}
+                      onCycleDose={cycleDose}
+                      onSetBand={(c, value, isActive) => void handleSetBand(c, value, isActive)}
+                      onSetDuration={(c, m) => void handleSetDuration(c, m)}
+                    />
+                  )}
 
 
               {tab === "outcome" && isolatedObservations.length > 0 && (
