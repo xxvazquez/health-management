@@ -22,6 +22,10 @@ export interface HomeTask {
   archived: boolean;
 }
 
+/** The person id for something you both did together: stored as a null
+ * `person_id`, counted once for each of you. */
+export const BOTH = "both";
+
 /** How many times one person did one task in one month (`YYYY-MM`): the
  * sum of that month's entries. */
 export interface HomeCount {
@@ -81,14 +85,14 @@ function toEntry(r: Record<string, unknown>): HomeEntry | null {
   if (
     typeof r.id !== "string" ||
     typeof r.task_id !== "string" ||
-    typeof r.person_id !== "string" ||
+    (typeof r.person_id !== "string" && r.person_id !== null) ||
     typeof r.month !== "string" ||
     typeof r.added_by !== "string" ||
     typeof r.created_at !== "string" ||
     !Number.isFinite(amount)
   )
     return null;
-  return { id: r.id, taskId: r.task_id, personId: r.person_id, month: r.month.slice(0, 7), amount, addedBy: r.added_by, createdAt: r.created_at };
+  return { id: r.id, taskId: r.task_id, personId: typeof r.person_id === "string" ? r.person_id : BOTH, month: r.month.slice(0, 7), amount, addedBy: r.added_by, createdAt: r.created_at };
 }
 
 function taskRow(task: HomeTask): Record<string, unknown> {
@@ -162,7 +166,7 @@ export async function addHomeEntry(entry: HomeEntry): Promise<void> {
   await insertDirect(myUserId, ENTRIES, { id: entry.id }, {
     id: entry.id,
     task_id: entry.taskId,
-    person_id: entry.personId,
+    person_id: entry.personId === BOTH ? null : entry.personId,
     month: `${entry.month}-01`,
     amount: entry.amount,
     added_by: entry.addedBy,

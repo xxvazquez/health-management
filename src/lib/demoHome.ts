@@ -1,6 +1,6 @@
 import { todayLocalISODate } from "@/lib/aggregations/common";
 import { addMonths } from "@/lib/aggregations/home";
-import type { HomeCount, HomeEntry, HomeRepeat, HomeTask } from "@/lib/supabase/homeTasks";
+import { BOTH, type HomeCount, type HomeEntry, type HomeRepeat, type HomeTask } from "@/lib/supabase/homeTasks";
 
 export const DEMO_ME = "demo-me";
 export const DEMO_PARTNER = "demo-partner";
@@ -64,6 +64,8 @@ function buildDemoHomeCounts(): HomeCount[] {
         const mine = Math.round(done * (MY_SHARE[i] ?? 0.5) * step) / step;
         counts.push({ taskId: `demo-home-${i}`, personId: DEMO_ME, month, count: mine });
         counts.push({ taskId: `demo-home-${i}`, personId: DEMO_PARTNER, month, count: done - mine });
+        // Opening up the flat on a weekend: done together a couple of times.
+        if (i === 5) counts.push({ taskId: `demo-home-${i}`, personId: BOTH, month, count: 2 });
       } else {
         counts.push({ taskId: `demo-home-${i}`, personId: DEMO_ME, month, count: i === TASKS.length - 1 ? Math.round(done / 4) : done });
       }

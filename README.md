@@ -117,6 +117,7 @@ Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cyc
 - Monthly counts of home and self-care tasks (one per time done), stepped by month instead of by day.
 - Shared and Personal tabs; tasks grouped by category, each row showing that month's count for you and your partner.
 - A row opens a sheet to add what was done this time (− / + per person, halves typed as 3.5); the month's total adds it up. A month with nothing logged shows "Not counted", which the stats keep apart from 0.
+- Shared tasks also take **Both**, for something you did together: it counts once for each of you, and once toward done of possible.
 - Every entry is kept with who did it, who added it and when: the task's sheet lists its entries, and **History** (last row) the whole month's. Tap an entry to delete a mistake.
 - Tasks, their category, how often they can be done, and the two names shown live in Settings → Home.
 

@@ -128,7 +128,7 @@ export function HomeDashboard() {
             description={partner ? "Add counts on Log → Home." : "Link a partner in Settings to compare shared tasks."}
           />
         ) : (
-          <SharedView splits={splits} history={history} me={me} partner={partner} month={month} today={today} />
+          <SharedView splits={splits} history={history} me={me} partner={partner} both={home.both} month={month} today={today} />
         )
       ) : personal.length === 0 ? (
         <InlineEmpty title={`Nothing counted in ${label}`} description="Add counts on Log → Home." />
@@ -166,6 +166,7 @@ function SharedView({
   history,
   me,
   partner,
+  both,
   month,
   today,
 }: {
@@ -173,6 +174,7 @@ function SharedView({
   history: ReturnType<typeof sharedHistory>;
   me: HomePerson;
   partner: HomePerson;
+  both: HomePerson | null;
   month: string;
   today: string;
 }) {
@@ -180,7 +182,10 @@ function SharedView({
   const sum = total.mine + total.theirs;
   const categories = splitByCategory(splits);
   const maxSide = Math.max(1, ...splits.flatMap((s) => [s.mine, s.theirs]));
-  const withPossible = splits.map((s) => ({ ...s, possible: possibleInMonth(s.task, month, today) })).filter((s) => s.possible);
+  const withPossible = splits
+    .map((s) => ({ ...s, possible: possibleInMonth(s.task, month, today) }))
+    .filter((s): s is typeof s & { possible: number } => s.possible !== null && s.possible > 0);
+  const anyTogether = withPossible.some((s) => s.both > 0);
   const people = [
     { person: me, value: total.mine },
     { person: partner, value: total.theirs },
@@ -275,21 +280,40 @@ function SharedView({
         {withPossible.length > 0 && (
           <Panel className="max-lg:order-4" caption="Done of possible">
             <ul className="flex flex-col gap-3">
-              {withPossible.map(({ task, mine, theirs, possible }) => (
-                <li key={task.id} className="flex flex-col gap-1">
-                  <span className="flex items-baseline justify-between gap-3 text-sm">
-                    <span style={{ color: "var(--text-primary)" }}>{task.name}</span>
-                    <span className="shrink-0 tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                      {formatCount(mine + theirs)} of {possible}
+              {withPossible.map(({ task, mine, theirs, both: together, possible }) => {
+                const parts = [
+                  { value: mine - together, color: me.color },
+                  { value: together, color: both?.color ?? me.color },
+                  { value: theirs - together, color: partner.color },
+                ];
+                let left = 100;
+                return (
+                  <li key={task.id} className="flex flex-col gap-1">
+                    <span className="flex items-baseline justify-between gap-3 text-sm">
+                      <span style={{ color: "var(--text-primary)" }}>{task.name}</span>
+                      <span className="shrink-0 tabular-nums" style={{ color: "var(--text-secondary)" }}>
+                        {formatCount(mine + theirs - together)} of {possible}
+                      </span>
                     </span>
-                  </span>
-                  <span className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--gridline)" }} aria-hidden="true">
-                    <span style={{ width: `${Math.min(100, (mine / possible!) * 100)}%`, background: me.color }} />
-                    <span style={{ width: `${Math.min(100 - Math.min(100, (mine / possible!) * 100), (theirs / possible!) * 100)}%`, background: partner.color }} />
-                  </span>
-                </li>
-              ))}
+                    <span className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--gridline)" }} aria-hidden="true">
+                      {parts.map((p, n) => {
+                        const width = Math.min(left, (p.value / possible) * 100);
+                        left -= width;
+                        return width > 0 ? <span key={n} style={{ width: `${width}%`, background: p.color }} /> : null;
+                      })}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
+            <div className="mt-3 flex justify-end gap-3 text-xs" style={{ color: "var(--text-muted)" }}>
+              {[me, ...(anyTogether && both ? [both] : []), partner].map((p) => (
+                <span key={p.id} className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ background: p.color }} aria-hidden="true" />
+                  {p.name}
+                </span>
+              ))}
+            </div>
           </Panel>
         )}
       </div>

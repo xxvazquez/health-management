@@ -1,4 +1,4 @@
-import type { HomeCount, HomeEntry, HomeTask } from "@/lib/supabase/homeTasks";
+import { BOTH, type HomeCount, type HomeEntry, type HomeTask } from "@/lib/supabase/homeTasks";
 
 /** `YYYY-MM` shifted by whole months. */
 export function addMonths(ym: string, delta: number): string {
@@ -56,6 +56,9 @@ export interface PersonSplit {
 
 export interface TaskSplit extends PersonSplit {
   task: HomeTask;
+  /** Times you did it together; already counted in both `mine` and
+   * `theirs`, so the times it was done at all is mine + theirs − both. */
+  both: number;
 }
 
 function countsFor(counts: HomeCount[], month: string) {
@@ -78,11 +81,13 @@ export function sharedSplitByTask(tasks: HomeTask[], counts: HomeCount[], month:
     if (!rows) continue;
     let mine = 0;
     let theirs = 0;
+    let both = 0;
     for (const r of rows) {
-      if (r.personId === meId) mine += r.count;
+      if (r.personId === BOTH) both += r.count;
+      else if (r.personId === meId) mine += r.count;
       else theirs += r.count;
     }
-    out.push({ task, mine, theirs });
+    out.push({ task, mine: mine + both, theirs: theirs + both, both });
   }
   return out;
 }
@@ -109,7 +114,10 @@ export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], month: str
   for (const c of counts) {
     if (!shared.has(c.taskId) || c.month > month) continue;
     const acc = map.get(c.month) ?? { mine: 0, theirs: 0 };
-    if (c.personId === meId) acc.mine += c.count;
+    if (c.personId === BOTH) {
+      acc.mine += c.count;
+      acc.theirs += c.count;
+    } else if (c.personId === meId) acc.mine += c.count;
     else acc.theirs += c.count;
     map.set(c.month, acc);
   }
