@@ -7,10 +7,11 @@ import { MonthPicker } from "@/components/ui/DatePicker";
 import { Segmented } from "@/components/ui/Segmented";
 import { FormShell } from "@/components/ui/FormShell";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { Sheet } from "@/components/ui/Sheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { settingsHref } from "@/components/manage/ManageSection";
 import { addMonths, formatCount, monthLabel, repeatLabel } from "@/lib/aggregations/home";
-import type { HomeCount, HomeTask } from "@/lib/supabase/homeTasks";
+import type { HomeCount, HomeEntry, HomeTask } from "@/lib/supabase/homeTasks";
 import type { HomePerson } from "@/lib/useHomeTasks";
 
 /** The month the Home section shows, in the Log title row where the other
@@ -77,26 +78,48 @@ function CountTile({ value, color, ink }: { value: number | undefined; color: st
   );
 }
 
+const DAY_FMT = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const TIME_FMT = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+function localDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function dayHeading(iso: string, today: string): string {
+  const day = localDate(iso);
+  if (day === today) return "Today";
+  const y = new Date(`${today}T12:00:00`);
+  y.setDate(y.getDate() - 1);
+  if (day === localDate(y.toISOString())) return "Yesterday";
+  return DAY_FMT.format(new Date(iso));
+}
+
 /** Log → Home: each task's count for the month, per person, grouped by
- * category. A row opens a sheet to change the numbers. */
+ * category. A row opens a sheet to log more and see what was logged; the
+ * last row opens the month's history. */
 export function HomeTab({
   tasks,
+  entries,
   counts,
   me,
   partner,
   month,
   today,
   accent,
-  onSetCount,
+  onAdd,
+  onRemoveEntry,
 }: {
   tasks: HomeTask[];
+  entries: HomeEntry[];
   counts: HomeCount[];
   me: HomePerson;
   partner: HomePerson | null;
   month: string;
   today: string;
   accent: string;
-  onSetCount: (taskId: string, personId: string, month: string, value: number | null) => Promise<void>;
+  onAdd: (taskId: string, month: string, amounts: { personId: string; amount: number }[]) => Promise<void>;
+  onRemoveEntry: (entry: HomeEntry) => Promise<void>;
 }) {
   const active = useMemo(() => tasks.filter((t) => !t.archived), [tasks]);
   const hasShared = active.some((t) => t.shared);
@@ -104,6 +127,9 @@ export function HomeTab({
   const [scopeChoice, setScope] = useState<Scope>("shared");
   const scope: Scope = !hasShared ? "personal" : !hasPersonal ? "shared" : scopeChoice;
   const [openId, setOpenId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const monthEntries = useMemo(() => entries.filter((e) => e.month === month).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [entries, month]);
+  const personById = useMemo(() => new Map([me, ...(partner ? [partner] : [])].map((p) => [p.id, p])), [me, partner]);
 
   const monthCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -202,22 +228,47 @@ export function HomeTab({
         ))}
       </div>
 
+      <div className="inset-rows rounded-xl border [--row-inset:0.875rem] lg:max-w-sm" style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)" }}>
+        <button type="button" onClick={() => setHistoryOpen(true)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
+          <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+            History
+          </span>
+          <span className="shrink-0 text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>
+            {monthEntries.length === 0 ? "Nothing yet" : `${monthEntries.length} ${monthEntries.length === 1 ? "entry" : "entries"}`}
+          </span>
+          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+            <ChevronIcon dir="right" size={14} />
+          </span>
+        </button>
+      </div>
+
       {open && (
         <CountSheet
           key={open.id}
           task={open}
           people={people(open)}
-          values={people(open).map((p) => monthCounts.get(`${open.id}:${p.id}`) ?? null)}
+          totals={people(open).map((p) => monthCounts.get(`${open.id}:${p.id}`) ?? null)}
+          entries={monthEntries.filter((e) => e.taskId === open.id)}
+          personById={personById}
           month={month}
           today={today}
           accent={accent}
           noPartner={open.shared && !partner}
-          onSave={async (next) => {
-            const ps = people(open);
-            await Promise.all(ps.map((p, i) => onSetCount(open.id, p.id, month, next[i])));
-          }}
+          onAdd={(amounts) => onAdd(open.id, month, amounts)}
+          onRemoveEntry={onRemoveEntry}
           onClose={() => setOpenId(null)}
         />
+      )}
+      {historyOpen && (
+        <Sheet title={`${monthLabel(month, today)} history`} titleId="home-history-title" onClose={() => setHistoryOpen(false)}>
+          {monthEntries.length === 0 ? (
+            <p className="py-8 text-center text-sm" style={{ color: "var(--text-secondary)" }}>
+              Nothing logged for {monthLabel(month, today)} yet.
+            </p>
+          ) : (
+            <EntryList entries={monthEntries} taskById={new Map(tasks.map((t) => [t.id, t]))} personById={personById} today={today} onRemove={onRemoveEntry} />
+          )}
+        </Sheet>
       )}
     </div>
   );
@@ -231,48 +282,136 @@ function parseCount(text: string): number | null | "invalid" {
   return n;
 }
 
+/** Entries grouped by the day they were logged, newest first: who did it
+ * and how many times, the task (in the month history), who added it and
+ * when. Tapping one asks to delete it. */
+function EntryList({
+  entries,
+  taskById,
+  personById,
+  today,
+  onRemove,
+}: {
+  entries: HomeEntry[];
+  taskById?: Map<string, HomeTask>;
+  personById: Map<string, HomePerson>;
+  today: string;
+  onRemove: (entry: HomeEntry) => Promise<void>;
+}) {
+  const [confirm, setConfirm] = useState<HomeEntry | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const days = useMemo(() => {
+    const map = new Map<string, HomeEntry[]>();
+    for (const e of entries) {
+      const key = dayHeading(e.createdAt, today);
+      map.set(key, [...(map.get(key) ?? []), e]);
+    }
+    return [...map];
+  }, [entries, today]);
+  const nameOf = (id: string) => personById.get(id)?.name ?? "Someone else";
+  const describe = (e: HomeEntry) =>
+    `${taskById ? `${taskById.get(e.taskId)?.name ?? "Deleted task"}: ` : ""}${formatCount(e.amount)} for ${nameOf(e.personId)}, added by ${nameOf(e.addedBy)} on ${DAY_FMT.format(new Date(e.createdAt))} at ${TIME_FMT.format(new Date(e.createdAt))}.`;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {error && (
+        <p className="px-3.5 text-sm" style={{ color: "var(--status-critical)" }}>
+          {error}
+        </p>
+      )}
+      {days.map(([day, list]) => (
+        <FormGroup key={day} title={day}>
+          {list.map((e) => {
+            const person = personById.get(e.personId);
+            return (
+              <button key={e.id} type="button" onClick={() => setConfirm(e)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
+                <span
+                  className="flex h-7 w-12 shrink-0 items-center justify-center rounded-md text-sm font-medium tabular-nums"
+                  style={{
+                    color: person?.ink ?? "var(--text-secondary)",
+                    background: `color-mix(in oklab, ${person?.color ?? "var(--text-muted)"} var(--tint-pct), transparent)`,
+                  }}
+                >
+                  {e.amount > 0 ? "+" : ""}
+                  {formatCount(e.amount)}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm" style={{ color: "var(--text-primary)" }}>
+                    {taskById ? (taskById.get(e.taskId)?.name ?? "Deleted task") : nameOf(e.personId)}
+                  </span>
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                    {taskById && personById.size > 1 ? `${nameOf(e.personId)} · ` : ""}
+                    Added by {nameOf(e.addedBy)}
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
+                  {TIME_FMT.format(new Date(e.createdAt))}
+                </span>
+              </button>
+            );
+          })}
+        </FormGroup>
+      ))}
+      {confirm && (
+        <ConfirmDialog
+          title="Delete this entry?"
+          message={describe(confirm)}
+          confirmLabel="Delete"
+          destructive
+          onConfirm={() => {
+            const entry = confirm;
+            setConfirm(null);
+            setError(null);
+            onRemove(entry).catch((err) => {
+              console.error("home entry delete failed", err);
+              setError("Couldn't delete that — try again in a moment.");
+            });
+          }}
+          onClose={() => setConfirm(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** A task's sheet: what to add this time per person (blank = nothing for
+ * them), then the month's total and every entry logged for it. */
 function CountSheet({
   task,
   people,
-  values,
+  totals,
+  entries,
+  personById,
   month,
   today,
   accent,
   noPartner,
-  onSave,
+  onAdd,
+  onRemoveEntry,
   onClose,
 }: {
   task: HomeTask;
   people: HomePerson[];
-  values: (number | null)[];
+  totals: (number | null)[];
+  entries: HomeEntry[];
+  personById: Map<string, HomePerson>;
   month: string;
   today: string;
   accent: string;
   noPartner: boolean;
-  onSave: (next: (number | null)[]) => Promise<void>;
+  onAdd: (amounts: { personId: string; amount: number }[]) => Promise<void>;
+  onRemoveEntry: (entry: HomeEntry) => Promise<void>;
   onClose: () => void;
 }) {
-  const [texts, setTexts] = useState(() => values.map((v) => (v === null ? "" : formatCount(v))));
+  const [texts, setTexts] = useState(() => people.map(() => ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const parsed = texts.map(parseCount);
   const invalid = parsed.some((p) => p === "invalid");
-  const counted = values.some((v) => v !== null);
+  const amounts = people.flatMap((p, i) => (typeof parsed[i] === "number" ? [{ personId: p.id, amount: parsed[i] as number }] : []));
   const label = monthLabel(month, today);
-
-  async function run(next: (number | null)[]) {
-    setBusy(true);
-    setError(null);
-    try {
-      await onSave(next);
-      onClose();
-    } catch (err) {
-      console.error("home count save failed", err);
-      setError("Couldn't save that — try again in a moment.");
-      setBusy(false);
-    }
-  }
+  const typed = texts.some((t) => t.trim() !== "");
 
   function step(i: number, delta: number) {
     const current = parsed[i];
@@ -281,14 +420,31 @@ function CountSheet({
     setTexts((prev) => prev.map((t, j) => (j === i ? formatCount(next) : t)));
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy || invalid) return;
-    void run(parsed as (number | null)[]);
+    if (busy || invalid || amounts.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onAdd(amounts);
+      onClose();
+    } catch (err) {
+      console.error("home entry save failed", err);
+      setError("Couldn't save that — try again in a moment.");
+      setBusy(false);
+    }
   }
 
   return (
-    <FormShell title={label} onSubmit={handleSubmit} onCancel={onClose} submitLabel="Done" submitDisabled={busy || invalid} busy={busy} accent={accent}>
+    <FormShell
+      title={label}
+      onSubmit={handleSubmit}
+      onCancel={() => (typed && !busy ? setConfirmDiscard(true) : onClose())}
+      submitLabel="Add"
+      submitDisabled={busy || invalid || amounts.length === 0}
+      busy={busy}
+      accent={accent}
+    >
       <div className="flex flex-col gap-4">
         <div className="px-3.5">
           <p className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
@@ -299,6 +455,7 @@ function CountSheet({
           </p>
         </div>
         <FormGroup
+          title="Add"
           footer={invalid ? "Use whole or half numbers, like 3 or 3.5." : noPartner ? "Link a partner in Settings to count theirs too." : undefined}
         >
           {people.map((person, i) => (
@@ -344,31 +501,36 @@ function CountSheet({
             {error}
           </p>
         )}
-        {counted && (
-          <FormGroup>
-            <button
-              type="button"
-              onClick={() => setConfirmClear(true)}
-              disabled={busy}
-              className="flex min-h-11 w-full items-center justify-center text-sm disabled:opacity-40"
-              style={{ color: "var(--status-critical)" }}
-            >
-              Clear {label}&rsquo;s count
-            </button>
-          </FormGroup>
+        {entries.length > 0 && (
+          <>
+            <FormGroup title={`${label} so far`}>
+              {people.map((person, i) => (
+                <div key={person.id} className="flex min-h-11 items-center gap-3 px-3.5 py-1.5">
+                  {people.length > 1 && <Dot color={person.color} />}
+                  <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+                    {people.length > 1 ? person.name : "Times done"}
+                  </span>
+                  <span className="text-sm font-medium tabular-nums" style={{ color: totals[i] === null ? "var(--text-muted)" : person.ink }}>
+                    {totals[i] === null ? "–" : formatCount(totals[i] as number)}
+                  </span>
+                </div>
+              ))}
+            </FormGroup>
+            <EntryList entries={entries} personById={personById} today={today} onRemove={onRemoveEntry} />
+          </>
         )}
       </div>
-      {confirmClear && (
+      {confirmDiscard && (
         <ConfirmDialog
-          title={`Clear ${label}’s count?`}
-          message={`${task.name} will show as not counted.`}
-          confirmLabel="Clear"
+          title="Discard changes?"
+          message="What you typed won't be added."
+          confirmLabel="Discard"
           destructive
           onConfirm={() => {
-            setConfirmClear(false);
-            void run(people.map(() => null));
+            setConfirmDiscard(false);
+            onClose();
           }}
-          onClose={() => setConfirmClear(false)}
+          onClose={() => setConfirmDiscard(false)}
         />
       )}
     </FormShell>

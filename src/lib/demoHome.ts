@@ -1,6 +1,6 @@
 import { todayLocalISODate } from "@/lib/aggregations/common";
 import { addMonths } from "@/lib/aggregations/home";
-import type { HomeCount, HomeRepeat, HomeTask } from "@/lib/supabase/homeTasks";
+import type { HomeCount, HomeEntry, HomeRepeat, HomeTask } from "@/lib/supabase/homeTasks";
 
 export const DEMO_ME = "demo-me";
 export const DEMO_PARTNER = "demo-partner";
@@ -47,7 +47,7 @@ export function buildDemoHomeTasks(): HomeTask[] {
 }
 
 /** The last three months of counts, the current one in progress. */
-export function buildDemoHomeCounts(): HomeCount[] {
+function buildDemoHomeCounts(): HomeCount[] {
   const today = todayLocalISODate();
   const thisMonth = today.slice(0, 7);
   const dayOfMonth = Number(today.slice(8, 10));
@@ -70,4 +70,32 @@ export function buildDemoHomeCounts(): HomeCount[] {
     }
   });
   return counts;
+}
+
+/** The demo counts split into weekly batches, the way they'd be logged from
+ * a sticker sheet: a few entries a month, some added by the partner. */
+export function buildDemoHomeEntries(): HomeEntry[] {
+  const today = todayLocalISODate();
+  const entries: HomeEntry[] = [];
+  buildDemoHomeCounts().forEach((c, n) => {
+    const lastDay = c.month === today.slice(0, 7) ? Math.max(1, Number(today.slice(8, 10)) - 1) : 28;
+    const batches = Math.max(1, Math.min(Math.ceil(c.count / 3), Math.ceil(lastDay / 7)));
+    let left = c.count;
+    for (let b = 0; b < batches; b++) {
+      const amount = b === batches - 1 ? left : Math.floor(c.count / batches);
+      left -= amount;
+      const day = Math.min(lastDay, Math.round(((b + 1) * lastDay) / batches));
+      const addedBy = c.personId === DEMO_PARTNER && (n + b) % 2 === 0 ? DEMO_PARTNER : DEMO_ME;
+      entries.push({
+        id: `demo-home-entry-${n}-${b}`,
+        taskId: c.taskId,
+        personId: c.personId,
+        month: c.month,
+        amount,
+        addedBy,
+        createdAt: `${c.month}-${String(day).padStart(2, "0")}T${String(19 + (n % 4)).padStart(2, "0")}:${String((n * 7) % 60).padStart(2, "0")}:00`,
+      });
+    }
+  });
+  return entries;
 }

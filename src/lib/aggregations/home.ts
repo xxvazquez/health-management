@@ -1,4 +1,4 @@
-import type { HomeCount, HomeTask } from "@/lib/supabase/homeTasks";
+import type { HomeCount, HomeEntry, HomeTask } from "@/lib/supabase/homeTasks";
 
 /** `YYYY-MM` shifted by whole months. */
 export function addMonths(ym: string, delta: number): string {
@@ -159,4 +159,17 @@ const REPEAT_LABEL: Record<HomeTask["repeat"], [once: string, many: (n: number) 
 export function repeatLabel(task: Pick<HomeTask, "repeat" | "perPeriod">): string {
   const [once, many] = REPEAT_LABEL[task.repeat];
   return task.perPeriod > 1 ? many(task.perPeriod) : once;
+}
+
+/** Each person's monthly count per task: the sum of their entries. A month
+ * with no entries has no count at all, so it reads as not counted. */
+export function countsFromEntries(entries: HomeEntry[]): HomeCount[] {
+  const byKey = new Map<string, HomeCount>();
+  for (const e of entries) {
+    const key = `${e.taskId}|${e.personId}|${e.month}`;
+    const hit = byKey.get(key);
+    if (hit) hit.count += e.amount;
+    else byKey.set(key, { taskId: e.taskId, personId: e.personId, month: e.month, count: e.amount });
+  }
+  return [...byKey.values()];
 }

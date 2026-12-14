@@ -3,28 +3,30 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
-  clearHomeCount,
+  addHomeEntry,
   createHomeTask,
+  deleteHomeEntry,
   deleteHomeTask,
   fetchHomeData,
-  saveHomeCount,
+  newHomeEntry,
   updateHomeTask,
-  type HomeCount,
+  type HomeEntry,
   type HomeTask,
   type HomeTaskPatch,
   type NewHomeTask,
 } from "@/lib/supabase/homeTasks";
-import { buildDemoHomeCounts, buildDemoHomeTasks, DEMO_ME, DEMO_PARTNER } from "@/lib/demoHome";
+import { buildDemoHomeEntries, buildDemoHomeTasks, DEMO_ME, DEMO_PARTNER } from "@/lib/demoHome";
+import { countsFromEntries } from "@/lib/aggregations/home";
 import { usePreferences } from "@/lib/usePreferences";
 import { useSnapshotCache } from "@/lib/useSnapshotCache";
 
-type HomeData = { tasks: HomeTask[]; counts: HomeCount[]; partnerId: string | null };
+type HomeData = { tasks: HomeTask[]; entries: HomeEntry[]; partnerId: string | null };
 
 /** Module-level cache so Log, Trends and Settings share one state across
  * client-side navigation — same pattern as useCoffee. */
 let cache: ({ userId: string } & HomeData) | null = null;
 
-const HOME_TABLES = ["home_tasks", "home_task_counts"] as const;
+const HOME_TABLES = ["home_tasks", "home_task_entries"] as const;
 
 export interface HomePerson {
   id: string;
@@ -43,9 +45,8 @@ function demoId(): string {
   return `demo-home-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-const sameSlot = (c: HomeCount, taskId: string, personId: string, month: string) => c.taskId === taskId && c.personId === personId && c.month === month;
-
-/** The monthly home and self-care task counts behind Log → Home and
+/** The home and self-care task entries (and the monthly counts they add
+ * up to) behind Log → Home and
  * Trends → Home. */
 export function useHomeTasks() {
   const { session, loading: authLoading } = useAuth();
@@ -55,7 +56,7 @@ export function useHomeTasks() {
   const { prefs } = usePreferences();
 
   const [tasks, setTasks] = useState<HomeTask[]>(() => seed?.tasks ?? buildDemoHomeTasks());
-  const [counts, setCounts] = useState<HomeCount[]>(() => seed?.counts ?? buildDemoHomeCounts());
+  const [entries, setEntries] = useState<HomeEntry[]>(() => seed?.entries ?? buildDemoHomeEntries());
   const [partnerId, setPartnerId] = useState<string | null>(() => (seed ? seed.partnerId : DEMO_PARTNER));
   const [loading, setLoading] = useState(seed === null);
   const [error, setError] = useState(false);
@@ -69,7 +70,7 @@ export function useHomeTasks() {
     fetcher: fetchHomeData,
     apply: (data) => {
       setTasks(data.tasks);
-      setCounts(data.counts);
+      setEntries(data.entries);
       setPartnerId(data.partnerId);
       setError(false);
     },
@@ -83,10 +84,12 @@ export function useHomeTasks() {
       return;
     }
     if (!loading) {
-      cache = { userId, tasks, counts, partnerId };
-      persist({ tasks, counts, partnerId });
+      cache = { userId, tasks, entries, partnerId };
+      persist({ tasks, entries, partnerId });
     }
-  }, [userId, isDemo, loading, tasks, counts, partnerId, persist]);
+  }, [userId, isDemo, loading, tasks, entries, partnerId, persist]);
+
+  const counts = useMemo(() => countsFromEntries(entries), [entries]);
 
   const myId = isDemo ? DEMO_ME : userId;
   const me: HomePerson | null = useMemo(
@@ -134,7 +137,7 @@ export function useHomeTasks() {
    * instead, so its history stays in the stats. */
   const removeTask = useCallback(
     async (task: HomeTask) => {
-      if (counts.some((c) => c.taskId === task.id)) return;
+      if (entries.some((e) => e.taskId === task.id)) return;
       setTasks((prev) => prev.filter((t) => t.id !== task.id));
       if (isDemo) return;
       try {
@@ -144,30 +147,42 @@ export function useHomeTasks() {
         throw err;
       }
     },
-    [isDemo, counts],
+    [isDemo, entries],
   );
 
-  /** Sets one person's count for a task and month; null clears it back to
-   * "not counted". */
-  const setCount = useCallback(
-    async (taskId: string, personId: string, month: string, value: number | null) => {
-      const previous = counts.find((c) => sameSlot(c, taskId, personId, month)) ?? null;
-      if ((previous?.count ?? null) === value) return;
-      setCounts((prev) => {
-        const rest = prev.filter((c) => !sameSlot(c, taskId, personId, month));
-        return value === null ? rest : [...rest, { taskId, personId, month, count: value }];
-      });
+  /** Logs this session's amounts for a task and month, one entry per
+   * person with an amount (0 counts as "done 0 times"). */
+  const addEntries = useCallback(
+    async (taskId: string, month: string, amounts: { personId: string; amount: number }[]) => {
+      if (!myId) return;
+      const created = amounts.map(({ personId, amount }) => newHomeEntry(myId, taskId, personId, month, amount));
+      if (created.length === 0) return;
+      setEntries((prev) => [...prev, ...created]);
       if (isDemo) return;
       try {
-        if (value === null) await clearHomeCount(taskId, personId, month);
-        else await saveHomeCount({ taskId, personId, month, count: value });
+        for (const entry of created) await addHomeEntry(entry);
       } catch (err) {
-        setCounts((prev) => [...prev.filter((c) => !sameSlot(c, taskId, personId, month)), ...(previous ? [previous] : [])]);
+        const ids = new Set(created.map((e) => e.id));
+        setEntries((prev) => prev.filter((e) => !ids.has(e.id)));
         throw err;
       }
     },
-    [isDemo, counts],
+    [isDemo, myId],
   );
 
-  return { tasks: sorted, counts, me, partner, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, setCount };
+  const removeEntry = useCallback(
+    async (entry: HomeEntry) => {
+      setEntries((prev) => prev.filter((e) => e.id !== entry.id));
+      if (isDemo) return;
+      try {
+        await deleteHomeEntry(entry.id);
+      } catch (err) {
+        setEntries((prev) => [...prev, entry]);
+        throw err;
+      }
+    },
+    [isDemo],
+  );
+
+  return { tasks: sorted, entries, counts, me, partner, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry };
 }

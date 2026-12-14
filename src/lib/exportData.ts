@@ -74,7 +74,7 @@ const TABLES: { table: string; owner: string }[] = [
   { table: "household_items", owner: "owner_id" },
   { table: "household_codes", owner: "owner_id" },
   { table: "home_tasks", owner: "owner_id" },
-  { table: "home_task_counts", owner: "person_id" },
+  { table: "home_task_entries", owner: "person_id" },
 ];
 
 /** Tables scoped some other way: messages you sent or received, and the
@@ -117,7 +117,7 @@ export const EXPORT_SECTIONS: { label: string; tables: string[] }[] = [
   { label: "Vitals", tables: ["blood_pressure", "weight_logs", "weight_target"] },
   { label: "Messages", tables: ["notes"] },
   { label: "Wishlist", tables: ["wishlist_categories", "wishlist_items"] },
-  { label: "Home tasks", tables: ["home_tasks", "home_task_counts"] },
+  { label: "Home tasks", tables: ["home_tasks", "home_task_entries"] },
   {
     label: "Household",
     tables: ["household_notes", "household_tasks", "household_task_completions", "household_task_subitems", "household_items", "household_codes"],
@@ -139,7 +139,6 @@ const KEY_COLUMNS: Record<string, string[]> = {
   care_entry_files: ["entry_id", "drive_file_id"],
   weight_target: ["user_id"],
   food_nutrition_groups: ["item"],
-  home_task_counts: ["task_id", "person_id", "month"],
 };
 
 async function fetchAll(table: string, column: string, values: string | string[]): Promise<unknown[]> {

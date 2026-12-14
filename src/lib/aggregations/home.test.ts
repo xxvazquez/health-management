@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, daysSoFar, personalCounts, possibleInMonth, sharedHistory, sharedSplitByTask, splitByCategory, totalSplit } from "./home";
-import type { HomeCount, HomeTask } from "@/lib/supabase/homeTasks";
+import { addMonths, countsFromEntries, daysSoFar, personalCounts, possibleInMonth, sharedHistory, sharedSplitByTask, splitByCategory, totalSplit } from "./home";
+import type { HomeCount, HomeEntry, HomeTask } from "@/lib/supabase/homeTasks";
 
 const task = (id: string, over: Partial<HomeTask> = {}): HomeTask => ({
   id,
@@ -70,5 +70,26 @@ describe("addMonths", () => {
   it("crosses year boundaries", () => {
     expect(addMonths("2026-12", 1)).toBe("2027-01");
     expect(addMonths("2026-01", -1)).toBe("2025-12");
+  });
+});
+
+describe("countsFromEntries", () => {
+  const entry = (id: string, personId: string, month: string, amount: number): HomeEntry => ({
+    id,
+    taskId: "t",
+    personId,
+    month,
+    amount,
+    addedBy: "me",
+    createdAt: `${month}-10T20:00:00Z`,
+  });
+
+  it("adds a month's entries per person and keeps a logged 0", () => {
+    const counts = countsFromEntries([entry("a", "me", "2026-12", 3), entry("b", "me", "2026-12", 2.5), entry("c", "partner", "2026-12", 0), entry("d", "me", "2026-11", 1)]);
+    expect(counts).toEqual([
+      { taskId: "t", personId: "me", month: "2026-12", count: 5.5 },
+      { taskId: "t", personId: "partner", month: "2026-12", count: 0 },
+      { taskId: "t", personId: "me", month: "2026-11", count: 1 },
+    ]);
   });
 });
