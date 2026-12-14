@@ -1,0 +1,156 @@
+// @vitest-environment jsdom
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { DatePicker, DateTimePicker, MonthPicker } from "./DatePicker";
+import { todayISO } from "./pickers/dateUtils";
+
+vi.mock("@/lib/usePreferences", () => ({ usePreferences: () => ({ prefs: { defaultTime: "09:00" } }) }));
+
+// `phone` picks which shell the pickers use: a bottom sheet below 640px, an
+// anchored popover above. Reduced motion so a sheet closes on the next tick.
+let phone = false;
+beforeAll(() => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("reduced-motion") || (query.includes("min-width: 640px") && !phone),
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
+afterEach(() => {
+  cleanup();
+  phone = false;
+});
+
+function day(iso: string) {
+  const el = document.querySelector<HTMLButtonElement>(`[data-date="${iso}"]`);
+  if (!el) throw new Error(`no day ${iso}`);
+  return el;
+}
+
+/** A picker wired to real state, like a form would use it. */
+function Controlled({ initial, onChange, ...props }: { initial: string; onChange?: (v: string) => void; optional?: boolean; min?: string; max?: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <DatePicker
+      ariaLabel="Due"
+      value={value}
+      onChange={(v) => {
+        setValue(v);
+        onChange?.(v);
+      }}
+      {...props}
+    />
+  );
+}
+
+describe("DatePicker", () => {
+  it("shows the date on its trigger and opens on the chosen day", async () => {
+    render(<Controlled initial="2026-03-10" />);
+    const trigger = screen.getByRole("button", { name: /^Due:/ });
+    expect(trigger.textContent).toMatch(/2026/);
+    await userEvent.click(trigger);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(day("2026-03-10").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("returns the picked day as YYYY-MM-DD and closes", async () => {
+    const onChange = vi.fn();
+    render(<Controlled initial="2026-03-10" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    await userEvent.click(day("2026-03-15"));
+    expect(onChange).toHaveBeenCalledWith("2026-03-15");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("pages to the next month", async () => {
+    const onChange = vi.fn();
+    render(<Controlled initial="2026-03-10" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Next month" }));
+    await userEvent.click(day("2026-04-02"));
+    expect(onChange).toHaveBeenCalledWith("2026-04-02");
+  });
+
+  it("won't pick a day outside min/max", async () => {
+    const onChange = vi.fn();
+    render(<Controlled initial="2026-03-10" min="2026-03-05" max="2026-03-20" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    expect(day("2026-03-04")).toBeDisabled();
+    expect(day("2026-03-21")).toBeDisabled();
+    await userEvent.click(day("2026-03-21"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("offers Today only when today is allowed", async () => {
+    const onChange = vi.fn();
+    render(<Controlled initial="2026-03-10" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(onChange).toHaveBeenCalledWith(todayISO());
+    cleanup();
+    render(<Controlled initial="2026-03-10" max="2000-01-01" />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
+  });
+
+  it("clears an optional date to an empty string and shows the placeholder", async () => {
+    const onChange = vi.fn();
+    render(<Controlled initial="2026-03-10" optional onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onChange).toHaveBeenCalledWith("");
+    expect(screen.getByRole("button", { name: "Due: None" })).toBeTruthy();
+  });
+
+  it("opens as a bottom sheet on a phone", async () => {
+    phone = true;
+    const onChange = vi.fn();
+    render(<Controlled initial="2026-03-10" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Due:/ }));
+    expect(screen.getByRole("dialog", { name: "Date" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+    await userEvent.click(day("2026-03-12"));
+    expect(onChange).toHaveBeenCalledWith("2026-03-12");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("DateTimePicker", () => {
+  it("keeps the time when the day changes", async () => {
+    const onChange = vi.fn();
+    render(<DateTimePicker ariaLabel="Remind" value="2026-03-10T14:30" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Remind:/ }));
+    await userEvent.click(day("2026-03-15"));
+    expect(onChange).toHaveBeenCalledWith("2026-03-15T14:30");
+  });
+
+  it("starts an unset time at the account's default time", async () => {
+    const onChange = vi.fn();
+    render(<DateTimePicker ariaLabel="Remind" value="" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remind: None" }));
+    const today = todayISO();
+    await userEvent.click(day(today));
+    expect(onChange).toHaveBeenCalledWith(`${today}T09:00`);
+  });
+});
+
+describe("MonthPicker", () => {
+  it("returns YYYY-MM and blocks months after max", async () => {
+    const onChange = vi.fn();
+    render(<MonthPicker ariaLabel="Month" value="2026-03" max="2026-05" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Month:/ }));
+    const months = screen.getAllByRole("button").filter((b) => /^[A-Z][a-z]{2}/.test(b.textContent ?? "") && !b.getAttribute("aria-label"));
+    expect(months).toHaveLength(12);
+    expect(months[5]).toBeDisabled();
+    await userEvent.click(months[3]);
+    expect(onChange).toHaveBeenCalledWith("2026-04");
+  });
+});
