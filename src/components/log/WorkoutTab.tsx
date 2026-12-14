@@ -264,8 +264,13 @@ export function ExerciseRow({
   async function handleLog() {
     if (saving) return;
     setSaving(true);
-    await onLog(value);
-    setSaving(false);
+    try {
+      await onLog(value);
+    } catch (err) {
+      console.error("workout log failed", err);
+    } finally {
+      setSaving(false);
+    }
   }
 
   const unitLabel = workoutUnitLabel(unit);

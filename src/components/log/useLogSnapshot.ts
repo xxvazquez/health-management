@@ -41,6 +41,9 @@ const EMPTY: LogSnapshot = { items: [], logs: [], diary: [], categories: [], sto
  * - `ready`: false until there's something worth painting — an empty cache
  *   waits for DataContext to decide on demo data, so a signed-out first
  *   paint doesn't flash a blank day.
+ * - `error`: the cache couldn't be read and there's nothing to show yet. The
+ *   next DataContext refresh reads it again; a failed re-read keeps the last
+ *   good snapshot on screen.
  * - `refreshAfterWrite`: re-reads the cache at once, then refreshes
  *   DataContext in the background without reading the cache a second time.
  */
@@ -52,20 +55,27 @@ export function useLogSnapshot({
 }: Pick<DataState, "isDemoData" | "status" | "events" | "refresh">): {
   data: LogSnapshot;
   ready: boolean;
+  error: boolean;
   refreshAfterWrite: () => Promise<void>;
 } {
   const [snapshot, setSnapshot] = useState<LogSnapshot | null>(null);
+  const [readFailed, setReadFailed] = useState(false);
   // Events from a refresh this page started right after re-reading the
   // cache itself, so the reload effect skips them.
   const ownRefreshEvents = useRef(new WeakSet<object>());
 
   const loadSnapshot = useCallback(async () => {
     // One read under withDataLock, so it never lands mid-pull and sees a
-    // half-repopulated cache.
-    const [items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs] = await withDataLock(() =>
-      Promise.all([getAllItems(), getAllLogs(), getAllDiary(), getAllCategories(), getAllStoolLogs(), getAllWorkoutLogs(), getAllPeriodLogs()]),
-    );
-    setSnapshot({ items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs });
+    // half-repopulated cache. A failure is already reported by the lock.
+    try {
+      const [items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs] = await withDataLock(() =>
+        Promise.all([getAllItems(), getAllLogs(), getAllDiary(), getAllCategories(), getAllStoolLogs(), getAllWorkoutLogs(), getAllPeriodLogs()]),
+      );
+      setSnapshot({ items, logs, diary, categories, stoolLogs, workoutLogs, periodLogs });
+      setReadFailed(false);
+    } catch {
+      setReadFailed(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -89,6 +99,7 @@ export function useLogSnapshot({
   }, [isDemoData, snapshot, loadSnapshot]);
 
   const demo = useMemo(() => (isDemoData ? buildDemoDataset() : null), [isDemoData]);
+  const error = demo === null && snapshot === null && readFailed;
   const ready = demo !== null || (snapshot !== null && (snapshot.logs.length > 0 || status !== "loading"));
   const data = useMemo<LogSnapshot>(
     () =>
@@ -105,5 +116,5 @@ export function useLogSnapshot({
     });
   }, [loadSnapshot, refresh]);
 
-  return { data, ready, refreshAfterWrite };
+  return { data, ready, error, refreshAfterWrite };
 }

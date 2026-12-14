@@ -44,6 +44,8 @@ How Lauva stores, syncs and sends data. For the schema itself see [data-model.md
 | IndexedDB rejects a save (out of space, blocked) | `StorageErrorBanner` warns that the last change may not be kept |
 | The browser drops the IndexedDB connection (WebKit in the background, storage reset) | Any read or write that hits the dead connection discards it, so the next call reopens it instead of failing until a reload |
 | Local storage can't be read at all | Pages still show what Supabase returned; the offline snapshot is skipped (`readSnapshot`/`writeSnapshot` are best-effort), never an error screen |
+| Log can't read its day from the local cache (`useLogSnapshot`) | The last day read stays on screen; with none yet, Log's lists and Summary timeline show "Couldn't load this day's log" instead of an empty day, and the next refresh reads again |
+| A Cycle or Workout save throws | The control is released for another try; the error goes to the console (and `StorageErrorBanner` when it's a storage failure) |
 
 ### Checks on read
 

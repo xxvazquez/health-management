@@ -9,6 +9,7 @@ import type { TimelineRow } from "@/components/log/logDerived";
 import { STOOL_ACCENT, formatDateLabel, type LogTab } from "@/components/log/logSections";
 import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ErrorState } from "@/components/ui/EmptyState";
 import type { MoreMenuItem } from "@/components/ui/MoreMenu";
 import type { TimelineEntry } from "@/lib/logCandidates";
 import type { RawStoolLog } from "@/lib/types";
@@ -18,6 +19,8 @@ export type LogSummaryProps = {
   today: string;
   /** Holds back everything but the check-in until the day's data is read. */
   loading: boolean;
+  /** The day's data couldn't be read: an error stands in for the timeline. */
+  error?: boolean;
   /** The latest movement on or before the day; null when there's none or the card is turned off. */
   lastStool: RawStoolLog | null;
   sections: LogHeaderTab[];
@@ -37,6 +40,7 @@ export function LogSummary({
   date,
   today,
   loading,
+  error = false,
   lastStool,
   sections,
   figures,
@@ -56,8 +60,9 @@ export function LogSummary({
           <LastStoolCard entry={lastStool} dateLabel={formatDateLabel(lastStool.date, today)} accent={STOOL_ACCENT} onOpen={() => onOpenSection("stool")} />
         )}
         {!loading && <LogSectionList sections={sections} figures={figures} onOpen={onOpenSection} />}
+        {!loading && error && <ErrorState what="this day's log" />}
       </div>
-      {!loading && timelineRows.length > 0 && (
+      {!loading && !error && timelineRows.length > 0 && (
         <DayTimeline
           title={`Timeline — ${formatDateLabel(date, today).toLowerCase()}`}
           rows={timelineRows}
