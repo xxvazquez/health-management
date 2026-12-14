@@ -128,7 +128,7 @@ describe("LogHeader", () => {
   });
 
   it("drops the meal menu when the section isn't counted per meal, and the row with no toolbar", () => {
-    setup({ tab: "symptom", sectionLabel: "Symptoms", toolbar: toolbar({ showMeal: false }) });
+    setup({ tab: "outcome", sectionLabel: "Symptoms", toolbar: toolbar({ showMeal: false }) });
     expect(screen.getByPlaceholderText("Search")).toBeTruthy();
     expect(screen.queryByLabelText("Meal")).toBeNull();
     cleanup();
