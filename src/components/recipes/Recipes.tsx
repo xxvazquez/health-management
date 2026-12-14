@@ -15,11 +15,12 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ShareRow } from "@/components/ui/ShareRow";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import { PickerList } from "@/components/ui/PickerList";
-import { InfoIcon, MinusIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { InfoIcon, MinusIcon } from "@/components/ui/icons";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { TrendGroup, ShowAllRow } from "@/components/analytics/TrendList";
 import { ROW_INLINE_CLS, ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { parseNum } from "@/lib/aggregations/labs";
+import { MenuSelect } from "@/components/ui/RowMenu";
 
 const MEALS = ["Breakfast", "Lunch", "Dinner", "Snack"];
 const SHORT_LIST = 5;
@@ -379,22 +380,17 @@ function RecipeSheet({
                 className={`${ROW_INLINE_CLS} w-14`}
                 style={ROW_STYLE}
               />
-              <label className="relative flex w-12 shrink-0 items-center justify-end gap-0.5 text-sm" style={{ color: ing.amount != null ? accent : "var(--text-muted)" }}>
+              <MenuSelect
+                value={ing.unit ?? "g"}
+                options={RECIPE_UNITS.map((u) => ({ value: u, label: u }))}
+                onChange={(value) => setIngredient(i, { unit: value as RecipeUnit })}
+                ariaLabel="Unit"
+                chevronSize={10}
+                className="flex w-12 shrink-0 items-center justify-end gap-0.5 text-sm"
+                style={{ color: ing.amount != null ? accent : "var(--text-muted)" }}
+              >
                 {ing.unit ?? "g"}
-                <UpDownChevronIcon size={10} />
-                <select
-                  value={ing.unit ?? "g"}
-                  onChange={(e) => setIngredient(i, { unit: e.target.value as RecipeUnit })}
-                  aria-label="Unit"
-                  className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-                >
-                  {RECIPE_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              </MenuSelect>
             </div>
           ))}
           <button type="button" onClick={() => setPickingFoods(true)} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>

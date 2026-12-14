@@ -1,3 +1,5 @@
+import type { CSSProperties, ReactNode } from "react";
+import clsx from "clsx";
 import { UpDownChevronIcon } from "@/components/ui/icons";
 
 interface RowMenuOption {
@@ -36,5 +38,55 @@ export function RowMenu({
         ))}
       </select>
     </span>
+  );
+}
+
+/** A pick-one menu outside a form row — a toolbar control, a unit beside a
+ * field, an "Add …" row: whatever `children` show, then an up-down chevron,
+ * with the native picker laid invisibly over the whole thing. The wrapper
+ * isolates its stacking so the picker sits above a `.hit-slop` overlay
+ * without rising over anything outside it. With `placeholder` the picker
+ * starts on an empty choice and only reports real ones (an "Add" menu). */
+export function MenuSelect({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  placeholder,
+  className,
+  style,
+  chevronSize = 11,
+  children,
+}: {
+  value: string;
+  options: RowMenuOption[];
+  onChange: (value: string) => void;
+  ariaLabel: string;
+  placeholder?: string;
+  className?: string;
+  style?: CSSProperties;
+  chevronSize?: number;
+  children: ReactNode;
+}) {
+  return (
+    <label className={clsx("relative isolate", className)} style={style}>
+      {children}
+      <UpDownChevronIcon size={chevronSize} />
+      <select
+        value={value}
+        onChange={(e) => {
+          if (placeholder === undefined || e.target.value) onChange(e.target.value);
+        }}
+        aria-label={ariaLabel}
+        className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+      >
+        {placeholder !== undefined && <option value="">{placeholder}</option>}
+        {options.map((o) => (
+          <option key={o.value} value={o.value} disabled={o.disabled}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

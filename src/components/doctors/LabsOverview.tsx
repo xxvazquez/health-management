@@ -1,7 +1,6 @@
 "use client";
 
 import { CHIP_CLS, CONTROL_CLS, CONTROL_STYLE, chipStyle } from "@/components/ui/Chip";
-import { UpDownChevronIcon } from "@/components/ui/icons";
 import { useState, type ReactNode } from "react";
 import { useDrillDown } from "@/lib/useDrillDown";
 import { navTransition } from "@/lib/navTransition";
@@ -34,6 +33,7 @@ import { DetailPlaceholder, MedicalSplit, useIsDesktop } from "./MedicalSplit";
 import { DrillDownHeader, useReportDrillDown } from "@/components/ui/DrillDownHeader";
 import { AREA_ACCENT } from "@/components/navLabels";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { MenuSelect } from "@/components/ui/RowMenu";
 
 const ACCENT = AREA_ACCENT.health;
 
@@ -254,27 +254,21 @@ export function LabsOverview({
           accent={ACCENT}
           lead={{ label: "Latest", active: latestOnly, onSelect: () => setLatestOnly(true) }}
         />
-        <label className={`${CONTROL_CLS} relative`} style={{ ...CONTROL_STYLE, color: ACCENT }}>
+        <MenuSelect
+          value={latestOnly ? sort : `${mode}:${sort}`}
+          options={Object.entries(latestOnly ? SORT_LABEL : VIEW_LABEL).map(([value, text]) => ({ value, label: text }))}
+          onChange={(value) => {
+            if (latestOnly) return setSort(value as SortKey);
+            const [m, k] = value.split(":") as [Mode, SortKey];
+            setMode(m);
+            setSort(k);
+          }}
+          ariaLabel="Sort"
+          className={CONTROL_CLS}
+          style={{ ...CONTROL_STYLE, color: ACCENT }}
+        >
           {latestOnly ? SORT_LABEL[sort] : VIEW_LABEL[`${mode}:${sort}`]}
-          <UpDownChevronIcon size={11} />
-          {/* z-10: CONTROL_CLS's .hit-slop overlay would otherwise sit above the select. */}
-          <select
-            value={latestOnly ? sort : `${mode}:${sort}`}
-            onChange={(e) => {
-              if (latestOnly) return setSort(e.target.value as SortKey);
-              const [m, k] = e.target.value.split(":") as [Mode, SortKey];
-              setMode(m);
-              setSort(k);
-            }}
-            className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-          >
-            {Object.entries(latestOnly ? SORT_LABEL : VIEW_LABEL).map(([value, text]) => (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            ))}
-          </select>
-        </label>
+        </MenuSelect>
         {onNameLanguageChange && (
           <button
             type="button"
