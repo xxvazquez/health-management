@@ -4,7 +4,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { useToday } from "@/lib/useToday";
-import { ChevronIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { ChevronIcon } from "@/components/ui/icons";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { Field } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Segmented";
@@ -35,6 +35,7 @@ import {
 } from "@/lib/workoutPlans";
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { AREA_ACCENT } from "@/components/navLabels";
+import { MenuSelect } from "@/components/ui/RowMenu";
 
 const ACCENT = AREA_ACCENT.settings;
 
@@ -437,18 +438,17 @@ function PlanEditor({
           <NavRow key={lift.itemId} title={nameOf(lift.itemId)} detail={`+${lift.gain} kg each week`} value={`${lift.base} kg`} onClick={() => setLiftSheet(lift.itemId)} />
         ))}
         {liftable.length > 0 ? (
-          <label className="relative flex min-h-11 items-center gap-1 px-3.5 text-sm" style={{ color: ACCENT }}>
+          <MenuSelect
+            value=""
+            placeholder="Choose…"
+            options={liftable.map((i) => ({ value: i.identity, label: i.rawName }))}
+            onChange={addLift}
+            ariaLabel="Add exercise"
+            className="flex min-h-11 items-center gap-1 px-3.5 text-sm"
+            style={{ color: ACCENT }}
+          >
             Add exercise
-            <UpDownChevronIcon size={11} />
-            <select value="" onChange={(e) => e.target.value && addLift(e.target.value)} aria-label="Add exercise" className="absolute inset-0 w-full cursor-pointer opacity-0">
-              <option value="">Choose…</option>
-              {liftable.map((i) => (
-                <option key={i.identity} value={i.identity}>
-                  {i.rawName}
-                </option>
-              ))}
-            </select>
-          </label>
+          </MenuSelect>
         ) : (
           d.lifts.length === 0 && (
             <p className="flex min-h-11 items-center px-3.5 text-sm" style={{ color: "var(--text-muted)" }}>

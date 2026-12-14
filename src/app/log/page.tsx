@@ -104,7 +104,7 @@ import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { useRecipes } from "@/lib/useRecipes";
 import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
-import { ChevronIcon, CloseIcon, PlusIcon, UpDownChevronIcon } from "@/components/ui/icons";
+import { ChevronIcon, CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { CustomIcon, customColorValue, defaultCategoryIcon } from "@/components/ui/customIcons";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useMeals } from "@/lib/useMeals";
@@ -135,6 +135,7 @@ import {
 } from "@/lib/types";
 import { PageTitle } from "@/components/ui/PageHeading";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { MenuSelect } from "@/components/ui/RowMenu";
 
 const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
 /** The Food category strip's first tab — what's logged most at this meal. */
@@ -1996,28 +1997,16 @@ export default function LogPage() {
              * can't cost a tap. The time, right ~all the time, collapses to
              * a "now" pill. */}
             {tabConfig.countable && (
-              <label
-                className={`${CONTROL_CLS} relative`}
+              <MenuSelect
+                value={meal}
+                options={MEAL_OPTIONS.map((m) => ({ value: m, label: m }))}
+                onChange={setMeal}
+                ariaLabel="Meal"
+                className={CONTROL_CLS}
                 style={{ ...CONTROL_STYLE, color: "var(--ui-accent)" }}
               >
                 {meal}
-                <UpDownChevronIcon size={11} />
-                {/* z-10: CONTROL_CLS's own .hit-slop::after tap-target overlay
-                 * otherwise paints above this select and swallows the click
-                 * before it ever reaches the real control. */}
-                <select
-                  value={meal}
-                  onChange={(e) => setMeal(e.target.value)}
-                  aria-label="Meal"
-                  className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
-                >
-                  {MEAL_OPTIONS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              </MenuSelect>
             )}
             <TimeField
               value={logTime}
