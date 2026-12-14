@@ -2,13 +2,10 @@
 
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { RowMenu } from "@/components/ui/RowMenu";
-import { CheckInCard } from "@/components/log/CheckInCard";
 import { TapRow } from "@/components/log/TapRow";
 import { CategoryBrowser, ItemList } from "@/components/log/CategoryBrowser";
-import { DayTimeline } from "@/components/log/DayTimeline";
-import { LogSectionList } from "@/components/log/LogSectionList";
 import { LogHeader } from "@/components/log/LogHeader";
-import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
+import { LogSummary, LogTimelineSheets } from "@/components/log/LogSummary";
 import {
   COFFEE_ACCENT,
   HOME_ACCENT,
@@ -89,7 +86,7 @@ import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
 import { BAND_OPTIONS, DURATION_DEFAULT_MINUTES, INPUT_KIND, activeBandValue } from "@/taxonomy/inputKinds";
 import { DurationStepper } from "@/components/ui/DurationStepper";
 import { StoolTab } from "@/components/log/StoolTab";
-import { LastStoolCard, lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
+import { lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
 import { useStoolOptions } from "@/lib/useStoolOptions";
 import { WorkoutTab, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
 import { WorkoutPlanView } from "@/components/log/WorkoutPlanView";
@@ -1701,27 +1698,21 @@ export default function LogPage() {
           />
         )
       ) : tab === "summary" ? (
-        <div className="flex flex-col gap-3 lg:max-w-xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:items-start xl:gap-5">
-          <div className="flex flex-col gap-3">
-            <CheckInCard date={date} />
-            {status !== "loading" && lastStool && prefs.showLastStool && isVisible("stool") && (
-              <LastStoolCard entry={lastStool} dateLabel={formatDateLabel(lastStool.date, today)} accent={STOOL_ACCENT} onOpen={() => openSection("stool")} />
-            )}
-            {status !== "loading" && <LogSectionList sections={logTabs} figures={sectionFigure} onOpen={openSection} />}
-          </div>
-          {status !== "loading" && timelineRows.length > 0 && (
-            <DayTimeline
-              title={`Timeline — ${formatDateLabel(date, today).toLowerCase()}`}
-              rows={timelineRows}
-              ratingFor={(mealTag) => meals.ratingFor(date, mealTag)}
-              isPending={isPending}
-              menuItemsFor={timelineMenuItems}
-              onOpenMeal={setMealSheetTag}
-              onOpenCoffee={() => openSection("coffee")}
-              onOpenEntry={setDetailKey}
-            />
-          )}
-        </div>
+        <LogSummary
+          date={date}
+          today={today}
+          loading={status === "loading"}
+          lastStool={lastStool && prefs.showLastStool && isVisible("stool") ? lastStool : null}
+          sections={logTabs}
+          figures={sectionFigure}
+          onOpenSection={openSection}
+          timelineRows={timelineRows}
+          mealRating={(mealTag) => meals.ratingFor(date, mealTag)}
+          isPending={isPending}
+          timelineMenuItems={timelineMenuItems}
+          onOpenMeal={setMealSheetTag}
+          onOpenEntry={setDetailKey}
+        />
       ) : (
         <>
           {!dataReady || !tabConfig ? (
@@ -1894,19 +1885,6 @@ export default function LogPage() {
           )}
         </>
       )}
-      {menuDeleteEntry && (
-        <ConfirmDialog
-          title={`Delete ${menuDeleteEntry.item}?`}
-          message={`The ${menuDeleteEntry.time} entry will be removed.`}
-          confirmLabel="Delete"
-          destructive
-          onConfirm={() => {
-            void handleDeleteEntry(menuDeleteEntry);
-            setMenuDeleteEntry(null);
-          }}
-          onClose={() => setMenuDeleteEntry(null)}
-        />
-      )}
       {recipesOpen && (
         <RecipesSheet
           recipes={recipes}
@@ -1943,44 +1921,39 @@ export default function LogPage() {
             />
           );
         })()}
-      {mealSheetTag && mealSheetEntries && !detailEntry && (
-        <MealTimelineSheet
-          key={`${date}|${mealSheetTag}`}
-          mealTag={mealSheetTag}
-          entries={mealSheetEntries}
-          sharedTime={mealSheetSharedTime}
-          rating={meals.ratingFor(date, mealSheetTag)}
-          onRate={(r) => void meals.setRating(date, mealSheetTag, r)}
-          note={meals.noteFor(date, mealSheetTag)}
-          onSaveNote={(note) => void meals.setNote(date, mealSheetTag, note)}
-          productName={(id) => productNameById.get(id) ?? "product"}
-          isPending={isPending}
-          onOpenEntry={setDetailKey}
-          onSaveAsRecipe={(itemIds) => saveMealAsRecipe(mealSheetTag, itemIds)}
-          onClose={() => setMealSheetTag(null)}
-        />
-      )}
-      {detailEntry && (
-        <TimelineEntrySheet
-          entry={detailEntry}
-          busy={isPending(detailEntry.key)}
-          noteBusy={isPending(`note:${detailEntry.itemIdentity}`)}
-          readOnly={isDemoData}
-          valueReadOnly={isDemoData || detailEntry.key === detailHealthId}
-          stoolLog={detailEntry.itemType === "stool" ? effective.stoolLogs.find((l) => l.id === detailEntry.itemIdentity) : undefined}
-          confirmingDelete={confirmingDeleteKeys.has(detailEntry.key)}
-          onChangeTime={(t) => void entryWrites.changeEntryTime(detailEntry, t)}
-          onChangeMeal={(v) => void entryWrites.changeEntryMeal(detailEntry, v)}
-          onChangeValue={(v) => void entryWrites.changeEntryValue(detailEntry, v)}
-          onSaveNote={(content) => void entryWrites.saveNote(detailEntry, content)}
-          onToggleDelete={() => toggleConfirmDelete(detailEntry.key)}
-          onConfirmDelete={() => {
-            void handleDeleteEntry(detailEntry);
-            setDetailKey(null);
-          }}
-          onClose={() => setDetailKey(null)}
-        />
-      )}
+      <LogTimelineSheets
+        date={date}
+        readOnly={isDemoData}
+        isPending={isPending}
+        onDeleteEntry={(entry) => void handleDeleteEntry(entry)}
+        menuDeleteEntry={menuDeleteEntry}
+        onCloseMenuDelete={() => setMenuDeleteEntry(null)}
+        mealSheet={mealSheetTag && mealSheetEntries ? { tag: mealSheetTag, entries: mealSheetEntries, sharedTime: mealSheetSharedTime } : null}
+        mealRating={(mealTag) => meals.ratingFor(date, mealTag)}
+        mealNote={(mealTag) => meals.noteFor(date, mealTag)}
+        onRateMeal={(mealTag, r) => void meals.setRating(date, mealTag, r)}
+        onSaveMealNote={(mealTag, note) => void meals.setNote(date, mealTag, note)}
+        productName={(id) => productNameById.get(id) ?? "product"}
+        onSaveMealAsRecipe={saveMealAsRecipe}
+        onCloseMeal={() => setMealSheetTag(null)}
+        detail={
+          detailEntry
+            ? {
+                entry: detailEntry,
+                valueReadOnly: isDemoData || detailEntry.key === detailHealthId,
+                stoolLog: detailEntry.itemType === "stool" ? effective.stoolLogs.find((l) => l.id === detailEntry.itemIdentity) : undefined,
+                confirmingDelete: confirmingDeleteKeys.has(detailEntry.key),
+              }
+            : null
+        }
+        onOpenEntry={setDetailKey}
+        onChangeTime={(entry, t) => void entryWrites.changeEntryTime(entry, t)}
+        onChangeMeal={(entry, v) => void entryWrites.changeEntryMeal(entry, v)}
+        onChangeValue={(entry, v) => void entryWrites.changeEntryValue(entry, v)}
+        onSaveNote={(entry, content) => void entryWrites.saveNote(entry, content)}
+        onToggleDelete={toggleConfirmDelete}
+        onCloseEntry={() => setDetailKey(null)}
+      />
       {copyTarget && (
         <Sheet title={`Copy ${meal.toLowerCase()}`} titleId="copy-meal-title" onClose={() => setCopyTarget(null)}>
           <div className="flex flex-col gap-3">
