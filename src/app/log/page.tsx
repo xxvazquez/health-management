@@ -133,6 +133,7 @@ import {
   type WorkoutExercise,
   type WorkoutUnit,
 } from "@/lib/types";
+import { PageTitle } from "@/components/ui/PageHeading";
 
 const EXPANDED_CATEGORIES_STORAGE_KEY = "lauva.log.expandedCategories";
 /** The Food category strip's first tab — what's logged most at this meal. */
@@ -1923,13 +1924,10 @@ export default function LogPage() {
             <MobileMenuButton />
           </div>
         )}
-        <h1
-          className="min-w-0 flex-1 text-2xl leading-tight font-semibold tracking-tight lg:mr-2 lg:flex-none"
-          style={{ color: "var(--text-primary)" }}
-        >
+        <PageTitle className="flex-1 lg:mr-2 lg:flex-none">
           <span className="lg:hidden">{tab === "summary" ? "Log" : allLogTabs.find((t) => t.id === tab)?.label}</span>
           <span className="hidden lg:inline">Log</span>
-        </h1>
+        </PageTitle>
         {tab === "home" ? (
           <HomeMonthStepper month={homeMonth} onChange={setHomeMonth} thisMonth={today.slice(0, 7)} today={today} />
         ) : (

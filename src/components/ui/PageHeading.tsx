@@ -1,12 +1,17 @@
 import type { ReactNode } from "react";
+import clsx from "clsx";
 import { MobileMenuButton } from "@/components/MobileMenuButton";
+
+/** The 24px semibold page title. Every page's large title renders through
+ * this, inside `PageHeading`, `DrillDownHeader` or a page's own header row. */
+export function PageTitle({ children, as: Heading = "h1", className }: { children: ReactNode; as?: "h1" | "h2"; className?: string }) {
+  return <Heading className={clsx("min-w-0 text-2xl leading-tight font-semibold tracking-tight text-balance text-ink", className)}>{children}</Heading>;
+}
 
 /**
  * The heading block at the top of a page: an `<h1>` (plus an optional
  * subtitle and a trailing actions slot) — a large title flush with the
  * page content, like an iOS large-title navigation bar.
- *
- * `BoardPage` (Notes) renders this same block — keep the two in step.
  */
 export function PageHeading({
   children,
@@ -30,12 +35,7 @@ export function PageHeading({
   return (
     <div className={className}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <Heading
-          className="min-w-0 text-2xl leading-tight font-semibold tracking-tight text-balance"
-          style={{ color: "var(--text-primary)" }}
-        >
-          {children}
-        </Heading>
+        <PageTitle as={Heading}>{children}</PageTitle>
         <div className="flex shrink-0 items-center gap-2">
           {!actionsBelow && actions}
           <MobileMenuButton />

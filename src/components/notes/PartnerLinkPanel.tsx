@@ -6,6 +6,7 @@ import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { createPartnerInvite, redeemPartnerInvite, type PartnerInvite } from "@/lib/supabase/partner";
 import { AREA_ACCENT } from "@/components/navLabels";
+import { PageTitle } from "@/components/ui/PageHeading";
 
 const ACCENT = AREA_ACCENT.messages;
 
@@ -53,9 +54,7 @@ export function PartnerLinkPanel({ onLinked }: { onLinked: () => void }) {
   return (
     <div className="flex max-w-md flex-col gap-5">
       <div>
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
-          Connect with your partner
-        </h1>
+        <PageTitle>Connect with your partner</PageTitle>
         <p className="mt-1 text-sm" style={{ color: "var(--text-secondary)" }}>
           Link accounts once, then send each other private messages and share reminders. Only one of you needs to do this.
         </p>

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { MobileMenuButton } from "@/components/MobileMenuButton";
 import { ChevronIcon } from "./icons";
+import { PageTitle } from "./PageHeading";
 
 /** The header of a phone detail screen that replaces its list: "‹ <back>"
  * with the screen's actions and the menu button on one row, then the
@@ -29,9 +30,7 @@ export function DrillDownHeader({
         {actions}
         <MobileMenuButton />
       </div>
-      <h1 className="min-w-0 text-2xl leading-tight font-semibold tracking-tight text-balance" style={{ color: "var(--text-primary)" }}>
-        {title}
-      </h1>
+      <PageTitle>{title}</PageTitle>
     </div>
   );
 }
