@@ -88,7 +88,7 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 - **`CONTROL_CLS` / `CONTROL_STYLE`** (`ui/Chip.tsx`): search, menus, date stepper, Filter. 36px tall
 - **Menus** show their value in the tint with an up/down chevron (`UpDownChevronIcon`)
 - **`Chip`**: every selectable option. 32px, white at rest, tinted when on
-- **`Button`**: `primary`, `tinted`, `outline`, `quiet`. Inline actions are plain tinted text, never a dotted underline
+- **`Button`**: `primary`, `tinted`, `outline`, `quiet`; sizes `xs` (inline action), `sm` (toolbar), `md` (dialog submit), `lg` (standalone call to action). Inline actions are plain tinted text, never a dotted underline
 
 ### Forms
 
