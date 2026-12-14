@@ -31,10 +31,22 @@ export interface LogNavigation {
   setDate: Dispatch<SetStateAction<string>>;
   /** Shows a section; `push` (default) adds a history entry, `replace` rewrites the current one. */
   selectTab: (tab: LogTab, history?: LogHistoryMode) => void;
-  /** "‹ Log" on a phone: back to Summary, through history when it's the page underneath. */
+  /** "‹ Log" and re-tapping Log: straight back to Summary, through history when it's underneath. */
   backToList: () => void;
   /** Opens a section from Summary with the iOS push slide on a phone. */
   openSection: (tab: LogTab) => void;
+}
+
+function logUrl(t: LogTab): string {
+  return t === "summary" ? window.location.pathname : `${window.location.pathname}?tab=${t}`;
+}
+
+/** How many section entries this page pushed above the nearest Summary (or
+ * the linked section Log was opened on). Entries from before `depth` was
+ * recorded count as one. */
+function sectionDepth(): number {
+  const state = window.history.state as { logSection?: boolean; depth?: number } | null;
+  return state?.logSection ? (state.depth ?? 1) : 0;
 }
 
 /**
@@ -43,8 +55,9 @@ export interface LogNavigation {
  * - a `?tab=` link opens that section before the first paint;
  * - opening a section pushes one history entry, so Back, forward and the
  *   phone's edge swipe move between Summary and sections;
- * - re-tapping Log in the tab bar or sidebar returns to Summary, or
- *   scrolls Summary to the top;
+ * - "‹ Log" and re-tapping Log in the tab bar or sidebar go straight back to
+ *   Summary however many sections were opened (Forward still reopens them),
+ *   or scroll Summary to the top;
  * - a section hidden from under you (once data has loaded) falls back to the
  *   first visible one;
  * - left open overnight, the page moves on to the new day unless another
@@ -71,16 +84,20 @@ export function useLogNavigation({ today, status, isVisible, domainOrder, onSele
   const selectTab = useCallback((t: LogTab, history: LogHistoryMode = "push") => {
     setTab(t);
     onSelectRef.current(t);
-    if (history !== "none") {
-      const url = t === "summary" ? window.location.pathname : `${window.location.pathname}?tab=${t}`;
-      if (history === "push") window.history.pushState({ logSection: true }, "", url);
-      else window.history.replaceState(null, "", url);
-    }
+    if (history === "push") window.history.pushState({ logSection: true, depth: t === "summary" ? 0 : sectionDepth() + 1 }, "", logUrl(t));
+    else if (history === "replace") window.history.replaceState(null, "", logUrl(t));
   }, []);
 
+  // Set while going back to the entry under the open sections, so the
+  // Back it causes lands on Summary even when that entry is a linked section.
+  const returningToSummary = useRef(false);
+
   const backToList = useCallback(() => {
-    if (window.history.state?.logSection) window.history.back();
-    else navTransition("back", () => selectTab("summary", "replace"));
+    const depth = sectionDepth();
+    if (depth > 0) {
+      returningToSummary.current = true;
+      window.history.go(-depth);
+    } else navTransition("back", () => selectTab("summary", "replace"));
   }, [selectTab]);
 
   const openSection = useCallback((t: LogTab) => navTransition("forward", () => selectTab(t)), [selectTab]);
@@ -96,6 +113,11 @@ export function useLogNavigation({ today, status, isVisible, domainOrder, onSele
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const next = tabFromUrl() ?? "summary";
+      if (returningToSummary.current) {
+        returningToSummary.current = false;
+        navTransition("back", () => selectTab("summary", next === "summary" ? "none" : "replace"), e);
+        return;
+      }
       if (next === tabRef.current) selectTab(next, "none");
       else navTransition(next === "summary" ? "back" : "forward", () => selectTab(next, "none"), e);
     };
