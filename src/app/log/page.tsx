@@ -20,22 +20,20 @@ import {
   WORKOUT_ACCENT,
   defaultMealForTime,
   formatDateLabel,
-  tabFromUrl,
   type LogTab,
 } from "@/components/log/logSections";
 import { CHIP_CLS, CHIP_SM_CLS, CONTROL_CLS, CONTROL_STYLE, chipStyle } from "@/components/ui/Chip";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MoreMenu, type MoreMenuItem } from "@/components/ui/MoreMenu";
-import { NAV_RESELECT_EVENT } from "@/lib/useDrillDown";
-import { navTransition } from "@/lib/navTransition";
 import { haptic } from "@/lib/haptic";
 import { useToday } from "@/lib/useToday";
 import { useTapCycle } from "@/lib/useTapCycle";
 import { usePendingWrites } from "@/lib/usePendingWrites";
 import { useEntryWrites } from "@/components/log/useEntryWrites";
 import { useLogSnapshot } from "@/components/log/useLogSnapshot";
+import { useLogNavigation } from "@/components/log/useLogNavigation";
 import {
   categoryNamesFor,
   groupByCategory,
@@ -165,14 +163,10 @@ export default function LogPage() {
   const meals = useMeals();
   const foodProducts = useFoodProducts();
   const today = useToday();
-  const [date, setDate] = useState(today);
   const home = useHomeTasks();
   // Home counts by month; it follows the calendar until one is picked.
   const [homeMonthChoice, setHomeMonth] = useState<string | null>(null);
   const homeMonth = homeMonthChoice ?? today.slice(0, 7);
-  const [tab, setTab] = useState<LogTab>("summary");
-  const tabRef = useRef(tab);
-  tabRef.current = tab;
   const [addingNew, setAddingNew] = useState(false);
   const [addingProduct, setAddingProduct] = useState(false);
   const [newItemCategory, setNewItemCategory] = useState("");
@@ -186,6 +180,17 @@ export default function LogPage() {
   // selectTab whenever you switch between them, since a value from one set
   // ("Lunch") isn't meaningful in the other.
   const [meal, setMeal] = useState<string>(defaultMealForTime);
+  const { tab, tabRef, date, setDate, selectTab, backToList, openSection } = useLogNavigation({
+    today,
+    status,
+    isVisible,
+    domainOrder,
+    // A section's search starts empty; Food re-picks the meal for the time of day.
+    onSelect: (t) => {
+      setSearch("");
+      if (t === "food") setMeal(defaultMealForTime());
+    },
+  });
   // A time picked by hand for taps — lets you log at 9pm something you
   // actually did at 10am. Kept (not reset after each tap) while the day,
   // section and meal stay the same; otherwise `logTime` below falls back
@@ -200,15 +205,7 @@ export default function LogPage() {
   // Workout's Log / Plan switch — null until the user picks one, which
   // opens on Plan whenever an active plan covers the day being viewed.
   const [workoutModeChoice, setWorkoutModeChoice] = useState<"log" | "plan" | null>(null);
-  // An installed app can stay open overnight: a new day moves the page on
-  // to it (unless another day was picked), and after a long break the meal
-  // and workout time are re-picked for the time of day.
-  const shownToday = useRef(today);
-  useEffect(() => {
-    if (shownToday.current === today) return;
-    if (date === shownToday.current) setDate(today);
-    shownToday.current = today;
-  }, [today, date]);
+  // After a long break the meal and workout time are re-picked for the time of day.
   const [, setResumedAt] = useState(0);
   useEffect(() => {
     let hiddenAt: number | null = null;
@@ -227,7 +224,7 @@ export default function LogPage() {
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+  }, [tabRef]);
   const workoutPlans = useWorkoutPlans();
   const [newItemText, setNewItemText] = useState("");
   const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites();
@@ -260,48 +257,6 @@ export default function LogPage() {
       // Corrupt or inaccessible storage — fall back to everything collapsed.
     }
   }, []);
-  // `/log/?tab=workout` (the links back from Settings) opens on that tab;
-  // the hidden-tab fallback below still applies. With no `?tab=`, Log opens
-  // on Summary. Before paint, so the first frame is already the right screen.
-  useLayoutEffect(() => {
-    const requested = tabFromUrl();
-    if (requested) selectTab(requested, "none");
-  }, []);
-  // Back / forward (or the phone's edge swipe) moves between the list and a
-  // section, or between sections.
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      const next = tabFromUrl() ?? "summary";
-      if (next === tabRef.current) selectTab(next, "none");
-      else navTransition(next === "summary" ? "back" : "forward", () => selectTab(next, "none"), e);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-  // Tapping Log in the tab bar or sidebar while inside a section returns to Summary.
-  useEffect(() => {
-    const onReselect = (e: Event) => {
-      if ((e as CustomEvent<string>).detail !== "/log") return;
-      e.preventDefault();
-      if (tabRef.current !== "summary") backToList();
-      else window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    window.addEventListener(NAV_RESELECT_EVENT, onReselect);
-    return () => window.removeEventListener(NAV_RESELECT_EVENT, onReselect);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- backToList only reads history and sets state
-  }, []);
-  // If the tab you're sitting on gets hidden from under you (toggled off
-  // in Manage, in another tab, or restored from a stale saved choice),
-  // jump to the first tab that's still visible rather than rendering a
-  // tab nobody can reach via the nav bar anymore.
-  // Waits for the first load: until then visibility is worked out from
-  // partial data and would bounce you off a tab that's about to appear.
-  useEffect(() => {
-    if (status === "loading" || tab === "summary" || isVisible(tab)) return;
-    const fallback = domainOrder.find((t) => isVisible(t));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (fallback) setTab(fallback);
-  }, [tab, isVisible, status, domainOrder]);
   const [confirmingDeleteKeys, setConfirmingDeleteKeys] = useState<Set<string>>(new Set());
   // A timeline entry deleted from its long-press / right-click menu.
   const [menuDeleteEntry, setMenuDeleteEntry] = useState<TimelineEntry | null>(null);
@@ -330,29 +285,6 @@ export default function LogPage() {
 
   /** Opens a section. `history` says whether the URL gets a new entry (a
    * tap), replaces the current one, or is left alone (it already says so). */
-  function selectTab(t: LogTab, history: "push" | "replace" | "none" = "push") {
-    setTab(t);
-    setSearch("");
-    if (t === "food") setMeal(defaultMealForTime());
-    if (history !== "none") {
-      const url = t === "summary" ? window.location.pathname : `${window.location.pathname}?tab=${t}`;
-      if (history === "push") window.history.pushState({ logSection: true }, "", url);
-      else window.history.replaceState(null, "", url);
-    }
-  }
-
-  /** "‹ Log" on a phone: back to the list, through history when the list is
-   * the page underneath. */
-  function backToList() {
-    if (window.history.state?.logSection) window.history.back();
-    else navTransition("back", () => selectTab("summary", "replace"));
-  }
-
-  /** Opens a section from Summary with the iOS push slide on a phone. */
-  function openSection(t: LogTab) {
-    navTransition("forward", () => selectTab(t));
-  }
-
   const candidates = useMemo(() => buildLogCandidates(effective.items, effective.logs), [effective]);
 
   const counts = useMemo(() => loggedCountsForDate(effective.logs, date), [effective, date]);
