@@ -71,6 +71,24 @@ test("Health opens on the overview and drills into Results and back", async ({ p
   await expect(page.locator("h1").filter({ visible: true })).toHaveText("Health", { useInnerText: true });
 });
 
+test("Health counts appointment days by the calendar after midnight", async ({ page }) => {
+  // At 01:00 the log day is still yesterday; an appointment is 9 calendar days
+  // out (demoDoctors.ts) and yesterday can't be booked.
+  const now = new Date();
+  await page.clock.install({ time: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 1, 0) });
+  await open(page, "/medical/", "Health");
+  const main = page.locator("main");
+  await expect(main.getByRole("button", { name: /Dentist in 9 days/ })).toBeVisible();
+  await main.getByRole("button", { name: "Add", exact: true }).first().click();
+  await page.getByText("Upcoming appointment", { exact: true }).first().click();
+  await page.getByRole("button", { name: "Date", exact: true }).click();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const iso = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+  const day = page.locator(`[data-date="${iso}"]`);
+  if (await day.count()) await expect(day).toBeDisabled();
+});
+
 test("Health overview rows open what they show", async ({ page }) => {
   await open(page, "/medical/", "Health");
   const main = page.locator("main");

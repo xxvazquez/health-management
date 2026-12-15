@@ -7,7 +7,7 @@ import { resolveSpecialtyNames } from "@/lib/doctors";
 import { AppointmentCard } from "./AppointmentCard";
 import { AppointmentForm } from "./AppointmentForm";
 import { Sheet } from "@/components/ui/Sheet";
-import { todayLocalISODate } from "@/lib/aggregations/common";
+import { todayISO } from "@/components/ui/pickers/dateUtils";
 import { DoctorName, formatDate, formatShortDate } from "./shared";
 import { useUndoableTick } from "@/lib/useUndoableTick";
 
@@ -170,7 +170,7 @@ export function AppointmentList({
                       {task.description}
                     </span>
                     {task.dueDate && (
-                      <span className="shrink-0 text-xs tabular-nums" style={{ color: task.dueDate < todayLocalISODate() ? "var(--status-critical)" : "var(--text-muted)" }}>
+                      <span className="shrink-0 text-xs tabular-nums" style={{ color: task.dueDate < todayISO() ? "var(--status-critical)" : "var(--text-muted)" }}>
                         Due {formatShortDate(task.dueDate)}
                       </span>
                     )}
