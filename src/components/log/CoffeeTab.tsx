@@ -216,7 +216,7 @@ export function CoffeeTab({
                 value={newBrand}
                 onChange={(e) => setNewBrand(e.target.value)}
                 placeholder="Optional"
-                className="min-w-0 flex-1 bg-transparent py-2 text-right text-sm outline-none"
+                className="row-control min-w-0 flex-1 bg-transparent py-2 text-right text-sm outline-none"
                 style={{ color: "var(--text-secondary)" }}
               />
             </label>
@@ -228,7 +228,7 @@ export function CoffeeTab({
                 value={newNotes}
                 onChange={(e) => setNewNotes(e.target.value)}
                 placeholder="Floral, bright, citrus"
-                className="min-w-0 flex-1 bg-transparent py-2 text-right text-sm outline-none"
+                className="row-control min-w-0 flex-1 bg-transparent py-2 text-right text-sm outline-none"
                 style={{ color: "var(--text-secondary)" }}
               />
             </label>

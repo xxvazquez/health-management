@@ -149,7 +149,7 @@ export function ManageRow({
                     onBlur={commitName}
                     maxLength={maxLength}
                     aria-label={`Rename ${name}`}
-                    className="min-w-0 flex-1 bg-transparent py-2 text-right text-sm outline-none"
+                    className="row-control min-w-0 flex-1 bg-transparent py-2 text-right text-sm outline-none"
                     style={{ color: "var(--text-secondary)" }}
                   />
                 ) : (
