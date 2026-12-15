@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, mergeOverlappingCauses, patternLinkKey, plausibleLags } from "./patterns";
+import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, MIN_MERGE_OVERLAP, mergeOverlappingCauses, patternLinkKey, plausibleLags } from "./patterns";
 import { makeEvent, makePeriodLog, makeStoolLog } from "@/lib/testFixtures";
 import { addDaysToDate } from "./common";
 
@@ -417,6 +417,16 @@ describe("month stratification", () => {
       expect(has(["Folate + Vitamin D"])).toBe(false);
       expect(has(["Folate", "Vitamin D"])).toBe(false);
       expect(has(["Folate"])).toBe(true);
+    });
+
+    it("merges at exactly the threshold and not just below it", () => {
+      const days = (from: number, to: number) => new Set(Array.from({ length: to - from }, (_, i) => addDaysToDate("2026-03-01", from + i)));
+      const cause = (label: string, dates: Set<string>) => ({ label, dates, tracked: days(0, 200) });
+      expect(MIN_MERGE_OVERLAP).toBe(0.85);
+      // 85 shared of 100 either way: 85%.
+      expect(mergeOverlappingCauses([cause("A", days(0, 100)), cause("B", days(0, 85))]).map((c) => c.label)).toEqual(["A + B"]);
+      // 84 shared of 100: 84%.
+      expect(mergeOverlappingCauses([cause("A", days(0, 100)), cause("B", days(0, 84))]).map((c) => c.label)).toEqual(["A", "B"]);
     });
 
     it("merges only when every pair in the group overlaps enough", () => {

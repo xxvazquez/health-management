@@ -441,9 +441,16 @@ export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkou
   return [...foods, ...categories, ...supplements, ...habits, ...workoutCause(events, workoutLogs), ...phases];
 }
 
-/** Two triggers whose logged days overlap at least this much (shared days
+/**
+ * Two triggers whose logged days overlap at least this much (shared days
  * over all days either was logged) are compared as one: their days can't
- * tell them apart, so they'd only show as near-identical separate links. */
+ * tell them apart, so they'd only show as near-identical separate links,
+ * each counted as its own test in the false-discovery correction. At 85%
+ * no more than 15% of the days either was taken are left out as "only
+ * one of them", and supplements taken as a routine together (logged the
+ * same days apart from a few weeks of drift) still merge, while ones that
+ * only share part of a course stay apart. Every pair in a group must reach it.
+ */
 export const MIN_MERGE_OVERLAP = 0.85;
 
 function overlap(a: Set<string>, b: Set<string>): number {
