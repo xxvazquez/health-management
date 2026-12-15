@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { LabMarker } from "@/lib/supabase/labs";
 import {
   clipMarkers,
+  comparableReadings,
   lastDraw,
+  olderThanAYear,
   effectiveRange,
   labsSpan,
   latestResults,
@@ -239,5 +241,79 @@ describe("lastDraw", () => {
     expect([draw.high, draw.low, draw.inRange]).toEqual([1, 1, 1]);
     expect(draw.out.map((i) => i.marker.id).sort()).toEqual(["fe", "wbc"]);
     expect(draw.out.find((i) => i.marker.id === "wbc")?.previous?.value).toBe(5);
+  });
+});
+
+describe("comparableReadings", () => {
+  it("compares readings from the same lab or with no lab recorded", () => {
+    expect(comparableReadings({ lab: null }, { lab: null })).toBe(true);
+    expect(comparableReadings({ lab: "Synevo" }, { lab: null })).toBe(true);
+    expect(comparableReadings({ lab: " synevo" }, { lab: "Synevo " })).toBe(true);
+  });
+  it("doesn't compare readings from two different labs", () => {
+    expect(comparableReadings({ lab: "Synevo" }, { lab: "Diagnostyka" })).toBe(false);
+  });
+});
+
+describe("olderThanAYear", () => {
+  it("marks a reading over 365 days before today", () => {
+    expect(olderThanAYear("2025-12-14", "2026-12-15")).toBe(true);
+    expect(olderThanAYear("2025-12-15", "2026-12-15")).toBe(false);
+    expect(olderThanAYear("2026-12-15", "2026-12-15")).toBe(false);
+  });
+});
+
+describe("previous-test comparison", () => {
+  const r = (measuredOn: string, value: number, lab: string | null = null) => ({ id: `${measuredOn}-${value}`, markerId: "m", measuredOn, value, lab, note: null });
+
+  it("keeps the previous reading and its date when it's comparable", () => {
+    const s = summariseWindow([r("2025-01-01", 2, "Synevo"), r("2025-06-01", 4, "Synevo")])!;
+    expect([s.previous, s.previousOn]).toEqual([2, "2025-01-01"]);
+  });
+
+  it("drops the change when the previous reading came from another lab", () => {
+    const s = summariseWindow([r("2025-01-01", 2, "Synevo"), r("2025-06-01", 4, "Diagnostyka")])!;
+    expect([s.previous, s.previousOn]).toEqual([null, null]);
+    expect(s.count).toBe(2);
+  });
+
+  it("doesn't call a reading back in range or moved against another lab's", () => {
+    const markers = [
+      marker({ id: "back", name: "Back", refLow: 0, refHigh: 10, results: [r("2026-01-01", 12, "A"), r("2026-05-10", 9, "B")] }),
+      marker({ id: "moved", name: "Moved", refLow: 0, refHigh: 10, results: [r("2026-01-01", 1, "A"), r("2026-05-10", 9, "B")] }),
+      marker({ id: "high", name: "High", refLow: 0, refHigh: 10, results: [r("2026-01-01", 9, "A"), r("2026-05-10", 11, "B")] }),
+    ];
+    const { items } = markerHighlights(markers, "2026-05-10", "2026-05-10");
+    expect(items.map((i) => [i.marker.id, i.kind, i.previous])).toEqual([["high", "out", null]]);
+  });
+});
+
+describe("lastDraw rows", () => {
+  const r = (measuredOn: string, value: number, lab: string | null = null) => ({ id: `${measuredOn}-${value}`, markerId: "m", measuredOn, value, lab, note: null });
+
+  it("lists every marker from the test, out of range first, then the rest A–Z", () => {
+    const markers = [
+      marker({ id: "zinc", name: "Zinc", refLow: 10, refHigh: 20, results: [r("2026-05-11", 15)] }),
+      marker({ id: "fe", name: "Ferritin", refLow: 15, refHigh: 150, results: [r("2026-05-11", 200)] }),
+      marker({ id: "alb", name: "Albumin", results: [r("2026-05-11", 4)] }),
+      marker({ id: "wbc", name: "Leukocytes", refLow: 4, refHigh: 10, results: [r("2026-05-11", 2.9)] }),
+      marker({ id: "old", name: "Old", refLow: 1, refHigh: 2, results: [r("2024-01-01", 9)] }),
+    ];
+    const draw = lastDraw(markers)!;
+    const outIds = draw.rows.slice(0, 2).map((x) => x.marker.id).sort();
+    expect(outIds).toEqual(["fe", "wbc"]);
+    expect(draw.rows.slice(2).map((x) => x.marker.id)).toEqual(["alb", "zinc"]);
+    expect(draw.rows).toHaveLength(draw.measured);
+  });
+
+  it("keeps the previous reading only when it's comparable, and never drops history", () => {
+    const sameLab = marker({ id: "a", name: "A", refLow: 0, refHigh: 10, results: [r("2026-01-01", 4, "X"), r("2026-05-11", 5, "X")] });
+    const otherLab = marker({ id: "b", name: "B", refLow: 0, refHigh: 10, results: [r("2026-01-01", 4, "X"), r("2026-05-11", 5, "Y")] });
+    const draw = lastDraw([sameLab, otherLab])!;
+    expect(draw.rows.map((x) => [x.marker.id, x.previous])).toEqual([
+      ["a", { value: 4, measuredOn: "2026-01-01" }],
+      ["b", null],
+    ]);
+    expect(draw.rows.map((x) => x.marker.results.length)).toEqual([2, 2]);
   });
 });

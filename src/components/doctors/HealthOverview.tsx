@@ -7,7 +7,7 @@ import type { DoctorFollowUpTask, DoctorSpecialty } from "@/lib/supabase/doctors
 import type { CareEntry } from "@/lib/supabase/careLog";
 import type { LabMarker, LabPanel } from "@/lib/supabase/labs";
 import { resolveSpecialtyNames } from "@/lib/doctors";
-import { lastDraw, type DrawSummary, type LastTestItem } from "@/lib/aggregations/labs";
+import { lastDraw, type DrawRow, type DrawSummary } from "@/lib/aggregations/labs";
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { useToday } from "@/lib/useToday";
 import { SectionHeader } from "@/components/ui/ListSection";
@@ -25,6 +25,7 @@ import { CARE_KIND_LABEL, CareEntryForm } from "./careEntries";
 import { MARKER_GRID_CLS, MarkerRow, fmtNum } from "./LabsOverview";
 import { optimalStatusColor } from "./labStatus";
 import { formatShortDate } from "./shared";
+import { ShowMore } from "@/components/ui/ShowMore";
 
 type DoctorsApi = ReturnType<typeof useDoctors>;
 export type HealthSection = "visits" | "results" | "vitals" | "doctors";
@@ -44,8 +45,6 @@ interface VitalsData {
 const key = (name: string) => name.trim().toLowerCase();
 /** Items shown per visit before the rest fold into a "more" row. */
 const VISIT_ITEMS = 3;
-/** Out-of-range results listed under the blood test; the rest are a tap away. */
-const OUT_ROWS = 4;
 
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
@@ -294,7 +293,7 @@ function UpcomingSheet({ api, accent, onClose }: { api: DoctorsApi; accent: stri
 
 /** "was 2.9 in Mar": the reading before, with its year only when it isn't
  * this one. High/low is the row's H/L flag. */
-function previousNote(item: LastTestItem): string | undefined {
+function previousNote(item: DrawRow): string | undefined {
   const prev = item.previous;
   if (!prev) return undefined;
   const d = new Date(`${prev.measuredOn}T00:00:00`);
@@ -302,19 +301,24 @@ function previousNote(item: LastTestItem): string | undefined {
   return `was ${fmtNum(prev.value)} in ${when}`;
 }
 
+/** The last test's headline, its out-of-range results, then the rest of
+ * that test behind "Show N more". */
 function BloodTestCard({
   labs,
   draw,
+  today,
   onOpen,
   onOpenMarker,
   onAdd,
 }: {
   labs: LabsData;
   draw: DrawSummary | null;
+  today: string;
   onOpen: () => void;
   onOpenMarker: (markerId: string) => void;
   onAdd: () => void;
 }) {
+  const [showAll, setShowAll] = useState(false);
   const markerCount = labs.markers.data.filter((m) => m.results.length > 0).length;
 
   if (labs.error) {
@@ -336,6 +340,8 @@ function BloodTestCard({
     );
   }
   const outCount = draw.high + draw.low;
+  const shownRows = showAll ? draw.rows : draw.rows.slice(0, draw.out.length);
+  const hidden = draw.rows.length - draw.out.length;
   const ranged = draw.inRange + outCount;
   const headline =
     ranged === 0 ? `${draw.measured} ${draw.measured === 1 ? "result" : "results"}, none with a range` : outCount === 0 ? `All ${ranged} in range` : `${outCount} outside the range`;
@@ -358,19 +364,28 @@ function BloodTestCard({
           )}
         </div>
       </div>
-      {draw.out.length > 0 && (
+      {shownRows.length > 0 && (
         <div className={`${MARKER_GRID_CLS} border-t`} style={{ borderColor: "var(--border-hairline)" }}>
-          {draw.out.slice(0, OUT_ROWS).map((item, i) => (
-            <MarkerRow key={item.marker.id} marker={item.marker} mode="last" first={i === 0} note={previousNote(item)} onOpen={() => onOpenMarker(item.marker.id)} />
+          {shownRows.map((row, i) => (
+            <MarkerRow
+              key={row.marker.id}
+              marker={row.marker}
+              mode="last"
+              first={i === 0}
+              note={previousNote(row)}
+              today={today}
+              onOpen={() => onOpenMarker(row.marker.id)}
+            />
           ))}
         </div>
       )}
+      {hidden > 0 && (
+        <div className="flex border-t px-3.5 py-2.5" style={{ borderColor: "var(--border-hairline)" }}>
+          <ShowMore hiddenCount={hidden} expanded={showAll} onClick={() => setShowAll((v) => !v)} className="hit-slop" />
+        </div>
+      )}
       <ul className="flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
-        <LinkRow
-          label="All results"
-          value={draw.out.length > OUT_ROWS ? `${draw.out.length - OUT_ROWS} more outside` : `${markerCount} ${markerCount === 1 ? "marker" : "markers"}`}
-          onClick={onOpen}
-        />
+        <LinkRow label="All results" value={`${markerCount} ${markerCount === 1 ? "marker" : "markers"}`} onClick={onOpen} />
       </ul>
     </div>
   );
@@ -589,7 +604,7 @@ export function HealthOverview({
       <Caption meta={draw && !labs.loading && !labs.error ? `${formatShortDate(draw.date)} · ${draw.measured} ${draw.measured === 1 ? "result" : "results"}` : null}>
         Last blood test
       </Caption>
-      <BloodTestCard labs={labs} draw={draw} onOpen={() => onOpen("results")} onOpenMarker={onOpenMarker} onAdd={onAddResults} />
+      <BloodTestCard labs={labs} draw={draw} today={today} onOpen={() => onOpen("results")} onOpenMarker={onOpenMarker} onAdd={onAddResults} />
     </section>
   );
   const visitsSection = (

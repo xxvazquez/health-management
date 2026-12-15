@@ -1,4 +1,19 @@
 import type { LabMarker } from "@/lib/supabase/labs";
+import { addDaysToDate } from "./common";
+
+/** Two readings of one marker can be compared unless both name the lab
+ * that measured them and the labs differ — different methods give values
+ * that don't make a trend. A marker has one unit, so units always match. */
+export function comparableReadings(a: { lab?: string | null }, b: { lab?: string | null }): boolean {
+  const la = a.lab?.trim().toLowerCase();
+  const lb = b.lab?.trim().toLowerCase();
+  return !la || !lb || la === lb;
+}
+
+/** A reading measured more than a year before `today`. */
+export function olderThanAYear(measuredOn: string, today: string): boolean {
+  return measuredOn < addDaysToDate(today, -365);
+}
 
 /** Where a value sits against its marker's reference range. Pure — the
  * colour that reads it lives in `@/components/doctors/labStatus`. */
@@ -125,9 +140,10 @@ interface WindowSummary {
   /** Most recent reading in the window — the value Last mode reads. */
   latest: number;
   latestOn: string;
-  /** The reading before the latest, for the change read-out (null when
-   * there's only one in the window). */
+  /** The reading before the latest, for the change read-out — null when
+   * there's only one in the window or it isn't comparable with the latest. */
   previous: number | null;
+  previousOn: string | null;
 }
 
 /** Collapse a marker's window-clipped readings into the figures the
@@ -135,12 +151,14 @@ interface WindowSummary {
  * value and the one before it for Last mode and the change read-out. Null
  * when the window holds nothing. */
 export function summariseWindow(
-  results: readonly { value: number; measuredOn: string }[],
+  results: readonly { value: number; measuredOn: string; lab?: string | null }[],
 ): WindowSummary | null {
   if (results.length === 0) return null;
   const sorted = [...results].sort((a, b) => a.measuredOn.localeCompare(b.measuredOn));
   const values = sorted.map((r) => r.value);
   const latest = sorted[sorted.length - 1];
+  const before = sorted.length >= 2 ? sorted[sorted.length - 2] : null;
+  const previous = before && comparableReadings(before, latest) ? before : null;
   return {
     count: values.length,
     mean: values.reduce((sum, v) => sum + v, 0) / values.length,
@@ -148,7 +166,8 @@ export function summariseWindow(
     max: Math.max(...values),
     latest: latest.value,
     latestOn: latest.measuredOn,
-    previous: sorted.length >= 2 ? sorted[sorted.length - 2].value : null,
+    previous: previous?.value ?? null,
+    previousOn: previous?.measuredOn ?? null,
   };
 }
 
@@ -161,6 +180,7 @@ export interface LastTestItem {
   marker: LabMarker;
   value: number;
   status: RangeStatus;
+  /** The reading before, only when it's comparable with this one. */
   previous: { value: number; measuredOn: string } | null;
   /** Out of range now, back in range since the previous result, or a notable move within range. */
   kind: "out" | "back" | "moved";
@@ -171,12 +191,12 @@ export interface LastTestItem {
  * or nothing worth a mention. */
 function classifyReading(
   marker: LabMarker,
-  latest: { value: number },
-  before: { value: number; measuredOn: string } | null,
+  latest: { value: number; lab?: string | null },
+  before: { value: number; measuredOn: string; lab?: string | null } | null,
 ): { item: LastTestItem; size: number } | null {
   const { low, high } = effectiveRange(marker);
   const status = rangeStatus(latest.value, low, high);
-  const previous = before ? { value: before.value, measuredOn: before.measuredOn } : null;
+  const previous = before && comparableReadings(before, latest) ? { value: before.value, measuredOn: before.measuredOn } : null;
   const base = { marker, value: latest.value, status, previous };
   if (status === "low" || status === "high") return { item: { ...base, kind: "out" }, size: 0 };
   if (!previous) return null;
@@ -219,6 +239,14 @@ export function latestResults(markers: LabMarker[]): LabMarker[] {
   return out;
 }
 
+export interface DrawRow {
+  marker: LabMarker;
+  value: number;
+  status: RangeStatus;
+  /** The comparable reading before this test, if any. */
+  previous: { value: number; measuredOn: string } | null;
+}
+
 export interface DrawSummary {
   date: string;
   measured: number;
@@ -226,6 +254,8 @@ export interface DrawSummary {
   low: number;
   inRange: number;
   out: LastTestItem[];
+  /** Every marker measured that day: out of range first, then the rest A–Z. */
+  rows: DrawRow[];
 }
 
 /** The most recent day with any result: how many markers were measured,
@@ -237,13 +267,22 @@ export function lastDraw(markers: LabMarker[]): DrawSummary | null {
   if (!date) return null;
   const { measured, items } = markerHighlights(markers, date, date);
   const out = items.filter((i) => i.kind === "out");
+  const outIds = new Set(out.map((i) => i.marker.id));
+  const rest: DrawRow[] = [];
   let inRange = 0;
   for (const m of markers) {
-    const r = m.results.find((x) => x.measuredOn === date);
+    if (outIds.has(m.id)) continue;
+    const sorted = [...m.results].sort((a, b) => a.measuredOn.localeCompare(b.measuredOn));
+    const r = sorted.filter((x) => x.measuredOn === date).pop();
     if (!r) continue;
     const { low, high } = effectiveRange(m);
-    if (rangeStatus(r.value, low, high) === "in") inRange++;
+    const status = rangeStatus(r.value, low, high);
+    if (status === "in") inRange++;
+    const before = sorted.filter((x) => x.measuredOn < date).pop() ?? null;
+    const previous = before && comparableReadings(before, r) ? { value: before.value, measuredOn: before.measuredOn } : null;
+    rest.push({ marker: m, value: r.value, status, previous });
   }
+  rest.sort((a, b) => a.marker.name.localeCompare(b.marker.name));
   return {
     date,
     measured,
@@ -251,5 +290,6 @@ export function lastDraw(markers: LabMarker[]): DrawSummary | null {
     low: out.filter((i) => i.status === "low").length,
     inRange,
     out,
+    rows: [...out.map(({ marker, value, status, previous }) => ({ marker, value, status, previous })), ...rest],
   };
 }
