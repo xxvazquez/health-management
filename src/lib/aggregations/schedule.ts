@@ -88,3 +88,24 @@ export const AS_NEEDED_MAX_PCT = 50;
 export function isAsNeeded(schedule: ItemSchedule | undefined, pct: number | null): boolean {
   return !schedule && pct != null && pct < AS_NEEDED_MAX_PCT;
 }
+
+/** Fewer scheduled days than this and an item is too new to score. */
+export const MIN_SCORED_DAYS = 7;
+
+export type AdherenceStanding = "new" | "as-needed" | "scored";
+
+/** Whether an item's consistency can be scored, over its whole course:
+ * `dates` are the days its section was logged, from its first log on.
+ * Under 7 scheduled days it's new. An unscheduled item is as needed only
+ * when no month with 7 such days reached half of them, so an item taken
+ * daily and since stopped is still scored. */
+export function adherenceStanding(dates: string[], done: Set<string>, schedule: ItemSchedule | undefined, today: string): AdherenceStanding {
+  const counted = (list: string[]) => list.filter((d) => isScheduledDay(schedule, d) && (d !== today || done.has(d))).length;
+  if (counted(dates) < MIN_SCORED_DAYS) return "new";
+  if (schedule) return "scored";
+  const months = new Map<string, string[]>();
+  for (const d of dates) months.set(d.slice(0, 7), [...(months.get(d.slice(0, 7)) ?? []), d]);
+  const windows = [...months.values()].filter((m) => counted(m) >= MIN_SCORED_DAYS);
+  const best = Math.max(...(windows.length ? windows : [dates]).map((w) => scheduledAdherence(w, done, schedule, today).pct ?? 0));
+  return isAsNeeded(schedule, best) ? "as-needed" : "scored";
+}
