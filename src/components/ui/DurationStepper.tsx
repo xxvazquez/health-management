@@ -24,6 +24,7 @@ function StepButtons({
     >
       <button
         type="button"
+        data-edits=""
         onClick={() => onChange(Math.max(min, value - step))}
         disabled={value <= min}
         aria-label={`Decrease by ${step}${unit}`}
@@ -38,6 +39,7 @@ function StepButtons({
       </span>
       <button
         type="button"
+        data-edits=""
         onClick={() => onChange(Math.min(max, value + step))}
         disabled={value >= max}
         aria-label={`Increase by ${step}${unit}`}

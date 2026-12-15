@@ -110,6 +110,29 @@ test("a picker opened inside a form sheet shows in full, with Done reachable", a
   }
 });
 
+test("a form sheet asks before discarding a flipped switch, and not when untouched", async ({ page }) => {
+  await open(page, "/medical/", "Health");
+  const main = page.locator("main");
+  await main.getByRole("button", { name: /^All visits/ }).click();
+  await main.getByRole("button", { name: /Sharp pain, upper-left molar/ }).first().click();
+  const edit = page.getByRole("button", { name: "Edit", exact: true }).first();
+  const sheet = page.locator("form.sheet-panel");
+  await edit.click();
+  await sheet.getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByText("Discard changes?")).toHaveCount(0);
+  await edit.click();
+  await sheet.getByRole("switch", { name: "Discussed" }).click();
+  await sheet.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Discard changes?")).toBeVisible();
+  await page.getByRole("button", { name: "Keep Editing" }).click();
+  await expect(sheet.getByRole("switch", { name: "Discussed" })).toHaveAttribute("aria-checked", "true");
+  await sheet.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(main).not.toContainText("discussed");
+});
+
 test("a To raise note can be ticked as discussed, undone, and stays in the care log", async ({ page }) => {
   await open(page, "/medical/", "Health");
   const main = page.locator("main");
