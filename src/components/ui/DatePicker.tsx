@@ -435,7 +435,17 @@ export function DateTimePicker({
         ) : (
           <ActionButton onClick={() => pick(joinDateTime(todayISO(), nowTime))}>Now</ActionButton>
         )}
-        <ActionButton onClick={() => setOpen(false)} strong>
+        <ActionButton
+          onClick={() => {
+            // An empty field shows today at the default time; Done keeps that,
+            // unless today is outside the allowed range.
+            const today = todayISO();
+            const allowed = (!min || today >= min.slice(0, 10)) && (!max || today <= max.slice(0, 10));
+            if (!date && allowed) pick(joinDateTime(today, nowTime));
+            setOpen(false);
+          }}
+          strong
+        >
           Done
         </ActionButton>
       </PickerActions>
