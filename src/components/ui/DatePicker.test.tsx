@@ -259,3 +259,18 @@ describe("popoverPosition", () => {
     expect(tall.top + 700).toBeLessThanOrEqual(800 - 8 + 0.5);
   });
 });
+
+describe("time wheels", () => {
+  it("don't report a scroll still settling when the picker closes", async () => {
+    const onChange = vi.fn();
+    render(<TimePicker ariaLabel="Time" value="" onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Time/ }));
+    const hours = screen.getByRole("listbox", { name: "Hours" });
+    hours.dispatchEvent(new Event("scroll"));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    // A browser reads a removed element's scroll position as 0.
+    hours.scrollTop = 0;
+    await new Promise((r) => setTimeout(r, 150));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

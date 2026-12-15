@@ -35,6 +35,15 @@ export function Wheel({
     if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
   }, [value]);
 
+  // A scroll still settling when the picker closes would read the removed
+  // wheel's position (0) and report it.
+  useEffect(
+    () => () => {
+      if (scrolling.current) clearTimeout(scrolling.current);
+    },
+    [],
+  );
+
   function handleScroll() {
     const el = ref.current;
     if (!el) return;
