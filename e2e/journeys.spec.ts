@@ -36,13 +36,28 @@ test("a Messages conversation opens with its reply bar", async ({ page }) => {
 });
 
 test("a doctor's visit summary opens from Health", async ({ page }) => {
-  await open(page, "/medical/#doctors", "Health");
+  await open(page, "/medical/#doctors", "Doctors");
   if (isPhone()) await page.getByRole("button", { name: /^Dr Kowalska/ }).click();
   await page.getByRole("link", { name: /Visit summary/ }).click();
 
   await expect(page).toHaveURL(/\/medical\/summary\/\?doctor=/);
   await expect(page.locator("main")).toContainText("Dr Kowalska");
   await expect(page.locator("main")).toContainText("Molar pain");
+});
+
+test("Health opens on the overview and drills into Results and back", async ({ page }) => {
+  await open(page, "/medical/", "Health");
+  // The demo books a Dentist visit 9 days out (demoDoctors.ts), so it leads Coming up.
+  const main = page.locator("main");
+  await expect(main.getByText("Coming up", { exact: true })).toBeVisible();
+  await expect(main.getByText("Dentist", { exact: true }).first()).toBeVisible();
+  await expect(main.getByRole("link", { name: "Prepare for this visit" })).toBeVisible();
+  await expect(main.getByText("Last blood test", { exact: true })).toBeVisible();
+
+  await main.getByRole("button", { name: /^All results/ }).click();
+  await expect(page.locator("h1").filter({ visible: true })).toHaveText("Results", { useInnerText: true });
+  await page.getByRole("button", { name: "Health", exact: true }).click();
+  await expect(page.locator("h1").filter({ visible: true })).toHaveText("Health", { useInnerText: true });
 });
 
 test("a new reminder sheet guards its required field and unsaved text", async ({ page }) => {

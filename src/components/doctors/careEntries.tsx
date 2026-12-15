@@ -74,6 +74,7 @@ export function CareEntryForm({
   api,
   accent,
   initial,
+  defaultSpecialtyIds,
   supplements,
   onSave,
   onCancel,
@@ -81,6 +82,8 @@ export function CareEntryForm({
   api: DoctorsApi;
   accent: string;
   initial?: CareEntry;
+  /** Specialties a new entry starts tagged with. */
+  defaultSpecialtyIds?: string[];
   supplements: SupplementOption[];
   onSave: (input: NewCareEntryInput) => Promise<void>;
   onCancel: () => void;
@@ -91,7 +94,7 @@ export function CareEntryForm({
   const [body, setBody] = useState(initial?.body ?? "");
   const [remindOn, setRemindOn] = useState(initial?.remindOn ?? "");
   const [supplementItemId, setSupplementItemId] = useState(initial?.supplementItemId ?? "");
-  const [specialtyIds, setSpecialtyIds] = useState<string[]>(initial?.specialtyIds ?? []);
+  const [specialtyIds, setSpecialtyIds] = useState<string[]>(initial?.specialtyIds ?? defaultSpecialtyIds ?? []);
   const [attachments, setAttachments] = useState<DriveAttachment[]>(initial?.attachments ?? []);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);

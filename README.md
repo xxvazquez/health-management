@@ -34,7 +34,7 @@ Five main areas, in the phone tab bar and the desktop sidebar. Messages appears 
 | **Log** | `/log` | Tap-to-log for every tracking domain, plus a Summary of the day |
 | **Agenda** | `/agenda` | One urgency-sorted list: reminders, expiring products, doctor follow-ups (tap one to open its visit), appointments; a switcher narrows it to Mine, Shared, Expiry (grouped Today → This week → … → Next year) or Medical; a ticked reminder stays for a moment so a second tap can undo it; a product is cleared as used up or thrown away from its sheet |
 | **Trends** | `/analytics` | A dashboard per Log domain, plus Patterns |
-| **Health** | `/medical` | Visits, lab Results, Vitals, Doctors |
+| **Health** | `/medical` | An overview (coming visits, last blood test, the year's visits) that opens Visits, lab Results, Vitals and Doctors |
 | **Notes** | `/personal` | Journal (an unsaved entry is kept on the device until saved or discarded; can be locked behind Face ID), Wishlist (search finds items across lists), shared discount Codes (one list; tap Copy, the row to edit, or swipe left for Delete). A recipe, wishlist item or code can be shared from its sheet |
 | **Messages** | `/notes` | Private messages with a linked partner: All and Favourites, newest first, each row is the type's icon in a tinted circle, the latest message and its time, with a star before the time for favourites; unread rows fill the circle and show the text in bold and the time in the accent, read rows are greyed; swipe, hover or long-press a row to favourite, mark read/unread or delete; a new message is a type and the text; Return sends on desktop (Shift-Return for a new line); long-press or right-click a message for a tapback (❤️ 👍 👎 😂 😢 😘 🥰) or Reply, which quotes it in your bubble (↩ on hover replies too); a conversation's ⋯ menu reminds your partner about a message they haven't read, or deletes it for both after a confirmation |
 
@@ -138,8 +138,11 @@ Highlights first, then one dashboard per Log section, plus Patterns. The time ra
 
 ### Health
 
-| Tab | Contents |
+Health opens on an overview. Each list below is a screen of its own behind it ("‹ Health" goes back); `/medical/#results`-style links open one directly.
+
+| Screen | Contents |
 |---|---|
+| Overview | **Coming up:** each booked visit by date, with its open follow-ups and the notes tagged to that doctor type since the last visit there, plus "Prepare for this visit" (the Visit summary). Follow-ups not tied to a booked visit sit under **Other to-dos**; overdue ones show how many days late. **Last blood test:** the newest draw's count outside range (high/low/in range), each out-of-range result with a small range bar, its value and the reading before. **Visits:** a 12-month timeline, the three latest visits, then the way into Doctors and Vitals. The + adds an upcoming appointment, a past visit, something to raise, blood test results or a vitals reading |
 | Visits | Grouped lists: upcoming dates, decisions/notes/observations, past visits with open follow-ups — one specialty filter over both; each visit opens in a sheet (Edit, follow-ups that open to edit, Delete visit) |
 | Results | Every lab marker on a range bar (same band position on every row), value and unit in aligned columns, H/L flags. The window menu opens on Latest (each marker's newest result, however old), then 6 months, 1/2/5 years and All time. Tap one for an Apple Health-style trend (6M–All, drag to read a point, swipe through time) and its readings. A PL/EN switch shows panel and marker names in Polish or English |
 | Vitals | Blood pressure (low readings marked, ACC/AHA categories) and weight, in the same trend card as Results; optional weight-goal band. Readings can come in from Apple Health |
