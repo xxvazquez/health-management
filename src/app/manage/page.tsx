@@ -37,6 +37,7 @@ import { buildDemoDataset } from "@/lib/demoData";
 import { defaultWorkoutUnitForCategory, type RawItem, type RawCategory, type WorkoutUnit } from "@/lib/types";
 import { AppearanceCard } from "@/components/manage/AppearanceCard";
 import { VisibleSectionsCard } from "@/components/manage/VisibleSectionsCard";
+import { LogRemindersCard } from "@/components/manage/LogRemindersCard";
 import { WishlistListsCard } from "@/components/manage/WishlistListsCard";
 import { WeightGoalCard } from "@/components/manage/WeightGoalCard";
 import { LabResultsCard } from "@/components/manage/LabResultsCard";
@@ -619,7 +620,8 @@ export default function ManagePage() {
   const sectionByLabel = new Map(manageSections.map((sec) => [sec.label, sec.el]));
   const appSections: { label: string; el: ReactNode }[] = [
     { label: "Appearance", el: <AppearanceCard key="appearance" /> },
-    { label: "Visible sections", el: <VisibleSectionsCard key="visible-sections" isDemoData={isDemoData} /> },
+    { label: "Visible sections", el: <VisibleSectionsCard key="visible-sections" /> },
+    { label: "Log reminders", el: <LogRemindersCard key="log-reminders" isDemoData={isDemoData} searchQuery={searchQuery} /> },
     { label: "Usual times", el: <UsualTimesCard key="usual-times" searchQuery={searchQuery} /> },
     { label: "Journal lock", el: <JournalLockCard key="journal-lock" searchQuery={searchQuery} /> },
     { label: "Your data", el: <DataExportCard key="your-data" isDemoData={isDemoData} /> },
@@ -647,7 +649,7 @@ export default function ManagePage() {
     { title: "Tracking", labels: ["Food", "Food targets", "Symptoms", "Supplements", "Habits", "Workout", "Coffee", "Home", "Stool options", "Hidden links"] },
     { title: "Health", labels: ["Doctors", "Doctor types", "Lab results", "Weight goal"] },
     { title: "Lists", labels: ["Reminder lists", "Wishlist lists"] },
-    { title: "App", labels: ["Appearance", "Visible sections", "Usual times", "Journal lock", "Your data"] },
+    { title: "App", labels: ["Appearance", "Visible sections", "Log reminders", "Usual times", "Journal lock", "Your data"] },
   ];
   const isSearching = searchQuery.trim().length > 0;
   const groupBox = "inset-rows grouped-card";
