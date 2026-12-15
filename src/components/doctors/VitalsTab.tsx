@@ -330,9 +330,20 @@ function WeightGoalLink({ target, accent }: { target: WeightTarget | null; accen
 /** Vitals: a blood pressure / weight switch, the trend card (period
  * picker, latest reading as a headline, the chart), then the readings. Its "+ Add" sits in the Health page's title
  * row; `composing` / `setComposing` open the new-reading form from there. */
-export function VitalsTab({ accent, composing, setComposing }: { accent: string; composing: boolean; setComposing: (open: boolean) => void }) {
+export function VitalsTab({
+  accent,
+  initialView = "bp",
+  composing,
+  setComposing,
+}: {
+  accent: string;
+  /** The view to open on, e.g. Weight from a Highlights row. */
+  initialView?: Kind;
+  composing: boolean;
+  setComposing: (open: boolean) => void;
+}) {
   const vitals = useVitals();
-  const [kind, setKind] = useState<Kind>("bp");
+  const [kind, setKind] = useState<Kind>(initialView);
   const [period, setPeriod] = useState<ChartPeriod>("1Y");
   const [offset, setOffset] = useState(0);
   const [bpScrub, setBpScrub] = useState<BloodPressurePoint | null>(null);
