@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDoctors } from "@/lib/useDoctors";
 import { VisitsAddMenu, VisitsTab, type VisitsAddMode } from "@/components/doctors/VisitsTab";
 import { DoctorsTab } from "@/components/doctors/DoctorsTab";
@@ -8,10 +8,18 @@ import { ResultsAddMenu, ResultsTab, type ResultsView } from "@/components/docto
 import { VitalsTab } from "@/components/doctors/VitalsTab";
 import { ErrorState } from "@/components/ui/EmptyState";
 import { ListSkeleton } from "@/components/ui/Skeleton";
-import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { PrimaryAction } from "@/components/ui/PrimaryAction";
 import { DemoNotice } from "@/components/ui/DemoNotice";
+import { AddMenu } from "@/components/ui/AddMenu";
+import { DrillDownHeader } from "@/components/ui/DrillDownHeader";
+import { HealthOverview, type HealthSection, type OverviewAddMode } from "@/components/doctors/HealthOverview";
+import { useLabs } from "@/lib/useLabs";
+import { useVitals } from "@/lib/useVitals";
+import { usePreferences } from "@/lib/usePreferences";
+import { localizeLabs } from "@/lib/labNames";
+import { useDrillDown } from "@/lib/useDrillDown";
+import { navTransition } from "@/lib/navTransition";
 
 // One hue for the whole Health section — the h1 rule, the tab bar, and
 // every tab's own charts / forms / add button. The tabs here aren't
@@ -19,17 +27,13 @@ import { DemoNotice } from "@/components/ui/DemoNotice";
 // page chrome per tab just made it feel like four separate pages.
 const HEALTH_ACCENT = "var(--ui-accent)";
 
-type MedicalTabId = "visits" | "results" | "vitals" | "doctors";
-const TABS: { id: MedicalTabId; label: string }[] = [
-  { id: "visits", label: "Visits" },
-  { id: "results", label: "Results" },
-  { id: "vitals", label: "Vitals" },
-  { id: "doctors", label: "Doctors" },
-];
-
-// Historical key — the page was "Doctors" before it became "Medical"; kept
-// so the rename doesn't reset everyone's last-open tab.
-const TAB_STORAGE_KEY = "lauva-doctors-tab";
+type MedicalTabId = HealthSection;
+const SECTION_LABEL: Record<MedicalTabId, string> = {
+  visits: "Visits",
+  results: "Results",
+  vitals: "Blood pressure and weight",
+  doctors: "Doctors",
+};
 
 // Old tab ids (Appointments / Care log / Follow-ups / Specialties) all
 // land on Visits now — the two-section spine that absorbed them.
@@ -41,16 +45,22 @@ const LEGACY_TAB: Record<string, MedicalTabId> = {
 };
 
 function resolveTab(v: string): MedicalTabId | null {
-  if (TABS.some((t) => t.id === v)) return v as MedicalTabId;
+  if (v in SECTION_LABEL) return v as MedicalTabId;
   return LEGACY_TAB[v] ?? null;
 }
 
-/** The Health page — everything about doctor visits and results: Visits
- * (upcoming prep + past appointments), blood/lab Results, self-measured
- * Vitals, and the reusable Doctors behind it all. Direct-to-Supabase. */
+/** The Health page — opens on the overview (coming visits, the last blood
+ * test, the year's visits); each full list — Visits, Results, Vitals,
+ * Doctors — is a drill-down screen from it, or straight from a `#section`
+ * link. Direct-to-Supabase. */
 export default function MedicalPage() {
   const api = useDoctors();
-  const [tab, setTab] = useState<MedicalTabId>("visits");
+  const rawLabs = useLabs();
+  const vitals = useVitals();
+  const { prefs } = usePreferences();
+  const labs = useMemo(() => localizeLabs(rawLabs, prefs.labNameLanguage === "en" ? "en" : "pl"), [rawLabs, prefs.labNameLanguage]);
+  const [tab, setTab] = useState<MedicalTabId | null>(null);
+  const [overviewAdd, setOverviewAdd] = useState<OverviewAddMode>(null);
   const [visitsAdd, setVisitsAdd] = useState<VisitsAddMode>(null);
   const [vitalsComposing, setVitalsComposing] = useState(false);
   const [resultsView, setResultsView] = useState<ResultsView>({ mode: "list" });
@@ -58,67 +68,68 @@ export default function MedicalPage() {
   const [drilled, setDrilled] = useState(false);
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    const fromHash = resolveTab(window.location.hash.replace("#", ""));
-    if (fromHash) {
-      setTab(fromHash);
-      return;
-    }
-    try {
-      const saved = localStorage.getItem(TAB_STORAGE_KEY);
-      const fromSaved = saved ? resolveTab(saved) : null;
-      if (fromSaved) setTab(fromSaved);
-    } catch {
-      // Storage blocked — stay on the default.
-    }
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
-
-  useEffect(() => {
     const fromHash = () => {
       const id = resolveTab(window.location.hash.replace("#", ""));
       if (id) setTab(id);
     };
+    fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
 
-  function selectTab(id: MedicalTabId) {
-    setTab(id);
-    window.history.replaceState(null, "", `#${id}`);
-    try {
-      localStorage.setItem(TAB_STORAGE_KEY, id);
-    } catch {
-      // Storage blocked — the tab still switches for this session.
-    }
+  function close() {
+    setTab(null);
+    setResultsView({ mode: "list" });
+    setVitalsComposing(false);
+    if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
   }
+  useDrillDown(tab !== null, close, "/medical");
+
+  function open(id: MedicalTabId) {
+    navTransition("forward", () => setTab(id));
+  }
+
+  const addMenu =
+    tab === null ? (
+      <AddMenu
+        accent={HEALTH_ACCENT}
+        round
+        options={[
+          { label: "Upcoming appointment", onClick: () => setOverviewAdd("upcoming") },
+          { label: "Past visit", onClick: () => setOverviewAdd("appointment") },
+          { label: "Something to raise", onClick: () => setOverviewAdd("note") },
+          {
+            label: "Blood test results",
+            onClick: () => {
+              setResultsView({ mode: "batch" });
+              open("results");
+            },
+          },
+          {
+            label: "Blood pressure or weight",
+            onClick: () => {
+              setVitalsComposing(true);
+              open("vitals");
+            },
+          },
+        ]}
+      />
+    ) : tab === "visits" ? (
+      <VisitsAddMenu accent={HEALTH_ACCENT} onAdd={setVisitsAdd} />
+    ) : tab === "results" ? (
+      <ResultsAddMenu accent={HEALTH_ACCENT} onAdd={setResultsView} />
+    ) : tab === "vitals" ? (
+      <PrimaryAction label="Add vitals" round accent={HEALTH_ACCENT} onClick={() => setVitalsComposing(true)} />
+    ) : undefined;
 
   return (
     <div className="flex flex-col gap-5">
-      {!drilled && (
-        <>
-          <PageHeading
-            actions={
-              tab === "visits" && !api.loading && !api.error ? (
-                <VisitsAddMenu accent={HEALTH_ACCENT} onAdd={setVisitsAdd} />
-              ) : tab === "results" ? (
-                <ResultsAddMenu accent={HEALTH_ACCENT} onAdd={setResultsView} />
-              ) : tab === "vitals" ? (
-                <PrimaryAction label="Add vitals" round accent={HEALTH_ACCENT} onClick={() => setVitalsComposing(true)} />
-              ) : undefined
-            }
-          >
-            Health
-          </PageHeading>
-
-          <SegmentedTabs
-            ariaLabel="Health sections"
-            items={TABS.map((t) => ({ id: t.id, label: t.label, accent: HEALTH_ACCENT }))}
-            activeId={tab}
-            onSelect={selectTab}
-          />
-        </>
-      )}
+      {!drilled &&
+        (tab === null ? (
+          <PageHeading actions={!api.loading && !api.error ? addMenu : undefined}>Health</PageHeading>
+        ) : (
+          <DrillDownHeader back="Health" onBack={() => navTransition("back", close)} title={SECTION_LABEL[tab]} actions={addMenu} accent={HEALTH_ACCENT} />
+        ))}
 
       {api.isDemo && <DemoNotice />}
 
@@ -128,6 +139,21 @@ export default function MedicalPage() {
         <ListSkeleton />
       ) : (
         <>
+          {tab === null && (
+            <HealthOverview
+              api={api}
+              labs={labs}
+              vitals={vitals}
+              accent={HEALTH_ACCENT}
+              add={overviewAdd}
+              setAdd={setOverviewAdd}
+              onOpen={open}
+              onAddResults={() => {
+                setResultsView({ mode: "batch" });
+                open("results");
+              }}
+            />
+          )}
           {tab === "visits" && <VisitsTab api={api} accent={HEALTH_ACCENT} add={visitsAdd} setAdd={setVisitsAdd} onDrillDown={setDrilled} />}
           {tab === "results" && <ResultsTab accent={HEALTH_ACCENT} view={resultsView} setView={setResultsView} onDrillDown={setDrilled} />}
           {tab === "vitals" && <VitalsTab accent={HEALTH_ACCENT} composing={vitalsComposing} setComposing={setVitalsComposing} />}

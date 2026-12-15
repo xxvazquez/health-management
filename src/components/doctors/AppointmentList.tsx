@@ -187,7 +187,7 @@ export function AppointmentList({
 
 /** A follow-up's done circle: fills in and waits a moment (tap again to
  * undo) before the task leaves the list. */
-function FollowUpTick({ label, onComplete }: { label: string; onComplete: () => void }) {
+export function FollowUpTick({ label, onComplete }: { label: string; onComplete: () => void }) {
   const { ticked, toggle } = useUndoableTick(onComplete);
   return (
     <button

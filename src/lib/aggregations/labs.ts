@@ -218,3 +218,38 @@ export function latestResults(markers: LabMarker[]): LabMarker[] {
   }
   return out;
 }
+
+export interface DrawSummary {
+  date: string;
+  measured: number;
+  high: number;
+  low: number;
+  inRange: number;
+  out: LastTestItem[];
+}
+
+/** The most recent day with any result: how many markers were measured,
+ * how many landed in, above and below their range, and which fell outside
+ * it (with the reading before, for context). */
+export function lastDraw(markers: LabMarker[]): DrawSummary | null {
+  let date = "";
+  for (const m of markers) for (const r of m.results) if (r.measuredOn > date) date = r.measuredOn;
+  if (!date) return null;
+  const { measured, items } = markerHighlights(markers, date, date);
+  const out = items.filter((i) => i.kind === "out");
+  let inRange = 0;
+  for (const m of markers) {
+    const r = m.results.find((x) => x.measuredOn === date);
+    if (!r) continue;
+    const { low, high } = effectiveRange(m);
+    if (rangeStatus(r.value, low, high) === "in") inRange++;
+  }
+  return {
+    date,
+    measured,
+    high: out.filter((i) => i.status === "high").length,
+    low: out.filter((i) => i.status === "low").length,
+    inRange,
+    out,
+  };
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LabMarker } from "@/lib/supabase/labs";
 import {
   clipMarkers,
+  lastDraw,
   effectiveRange,
   labsSpan,
   latestResults,
@@ -213,5 +214,30 @@ describe("markerHighlights", () => {
       marker({ id: "b", name: "B", results: [r("2026-01-01", 100), r("2026-05-10", 110)] }),
     ];
     expect(markerHighlights(markers, "2026-05-04", "2026-05-10").items.map((i) => i.marker.id)).toEqual(["a"]);
+  });
+});
+
+describe("lastDraw", () => {
+  it("is null with no results", () => {
+    expect(lastDraw([marker({ id: "a", name: "A" })])).toBeNull();
+  });
+
+  it("reads only the newest day and counts results without a range apart", () => {
+    const markers = [
+      marker({ id: "fe", name: "Ferritin", refLow: 15, refHigh: 150, results: [{ id: "1", markerId: "fe", measuredOn: "2026-05-11", value: 200, lab: null, note: null }] }),
+      marker({ id: "wbc", name: "Leukocytes", refLow: 4, refHigh: 10, results: [
+        { id: "2", markerId: "wbc", measuredOn: "2026-03-01", value: 5, lab: null, note: null },
+        { id: "3", markerId: "wbc", measuredOn: "2026-05-11", value: 2.9, lab: null, note: null },
+      ] }),
+      marker({ id: "hb", name: "Hemoglobin", refLow: 12, refHigh: 16, results: [{ id: "4", markerId: "hb", measuredOn: "2026-05-11", value: 13, lab: null, note: null }] }),
+      marker({ id: "x", name: "No range", results: [{ id: "5", markerId: "x", measuredOn: "2026-05-11", value: 1, lab: null, note: null }] }),
+      marker({ id: "old", name: "Old", refLow: 1, refHigh: 2, results: [{ id: "6", markerId: "old", measuredOn: "2026-01-01", value: 9, lab: null, note: null }] }),
+    ];
+    const draw = lastDraw(markers)!;
+    expect(draw.date).toBe("2026-05-11");
+    expect(draw.measured).toBe(4);
+    expect([draw.high, draw.low, draw.inRange]).toEqual([1, 1, 1]);
+    expect(draw.out.map((i) => i.marker.id).sort()).toEqual(["fe", "wbc"]);
+    expect(draw.out.find((i) => i.marker.id === "wbc")?.previous?.value).toBe(5);
   });
 });
