@@ -271,6 +271,50 @@ describe("time wheels", () => {
     // A browser reads a removed element's scroll position as 0.
     hours.scrollTop = 0;
     await new Promise((r) => setTimeout(r, 150));
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange.mock.calls).toEqual([["12:00"]]);
+  });
+});
+
+describe("TimePicker Done", () => {
+  function Form({ initial = "", onClose = () => {} }: { initial?: string; onClose?: () => void }) {
+    const [time, setTime] = useState(initial);
+    return (
+      <Sheet title="Upcoming appointment" titleId="d" onClose={onClose} form={{ onSubmit: (e) => e.preventDefault(), submitLabel: "Add" }}>
+        <TimePicker ariaLabel="Time" value={time} onChange={setTime} optional placeholder="Optional" />
+      </Sheet>
+    );
+  }
+  const trigger = () => screen.getByRole("button", { name: /^Time/ });
+
+  it("keeps the 12:00 an empty field shows, and counts it as a change", async () => {
+    const onClose = vi.fn();
+    render(<Form onClose={onClose} />);
+    await userEvent.click(trigger());
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(trigger()).toHaveTextContent("12:00");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Discard changes?")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps a time moved to on the wheels", async () => {
+    render(<Form />);
+    await userEvent.click(trigger());
+    screen.getByRole("listbox", { name: "Hours" }).focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(trigger()).toHaveTextContent("14:00");
+  });
+
+  it("leaves an existing time as it was, with nothing to discard", async () => {
+    const onClose = vi.fn();
+    render(<Form initial="10:30:00" onClose={onClose} />);
+    await userEvent.click(trigger());
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(trigger()).toHaveTextContent("10:30");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText("Discard changes?")).toBeNull();
   });
 });

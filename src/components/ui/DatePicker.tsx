@@ -323,6 +323,8 @@ export function TimePicker({
   const id = useId();
   const [contentRef, pick] = usePicked(onChange);
   const display = /^\d{1,2}:\d{2}/.test(value) ? value.slice(0, 5) : "";
+  // An empty field opens on this time, and Done keeps it.
+  const shown = display || "12:00";
   return (
     <PickerShell
       title={title}
@@ -339,7 +341,7 @@ export function TimePicker({
       }
     >
       <div className="grouped-card py-2">
-        <TimeWheels value={display || "12:00"} onChange={pick} />
+        <TimeWheels value={shown} onChange={pick} />
       </div>
       <PickerActions>
         {optional && display ? (
@@ -361,7 +363,13 @@ export function TimePicker({
             Now
           </ActionButton>
         )}
-        <ActionButton onClick={() => setOpen(false)} strong>
+        <ActionButton
+          onClick={() => {
+            if (!display) pick(shown);
+            setOpen(false);
+          }}
+          strong
+        >
           Done
         </ActionButton>
       </PickerActions>

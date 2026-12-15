@@ -108,6 +108,8 @@ test("a picker opened inside a form sheet shows in full, with Done reachable", a
     if (name === "Date") await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Next month" })).toHaveCount(0);
   }
+  // Done on an empty time keeps the 12:00 its wheels show.
+  await expect(page.getByRole("button", { name: "Time", exact: true })).toContainText("12:00");
 });
 
 test("a form sheet asks before discarding a flipped switch, and not when untouched", async ({ page }) => {
