@@ -9,20 +9,12 @@ import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
 import {
-  BristolBandChart,
-  BristolBandKey,
-  BristolMixChart,
-  BristolPhaseChart,
+  BristolShareBar,
   BristolTypeChart,
   BristolTypeChartKey,
-  BristolTypeKey,
-  MIN_MOVEMENTS,
   bandTrendSize,
   bristolBuckets,
   commonestType,
-  heroBand,
-  BRISTOL_BANDS,
-  type BristolBandKey as BristolBandKeyName,
   type BristolBucket,
   type BristolTypeLayer,
 } from "@/components/charts/BristolMixChart";
@@ -98,10 +90,6 @@ function toggled<K>(set: ReadonlySet<K>, key: K): ReadonlySet<K> {
   return next;
 }
 
-function bandWord(type: number): string {
-  return type <= 2 ? "Hard" : type <= 4 ? "Normal" : "Loose";
-}
-
 /** "Week of 3 Nov", "November 2026 · so far" for the one still under way. */
 function bucketLabel(b: BristolBucket, today: string): string {
   const base =
@@ -161,16 +149,10 @@ export function DigestionDashboard() {
     () => (range && firstStool && firstStool <= previousRange(range).start ? filterByDateRange(stoolLogs, previousRange(range)) : null),
     [stoolLogs, range, firstStool],
   );
-  const mix = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end) : []), [stoolLogs, range]);
   const rangeTotal = useMemo(() => typeShares(rangeStools), [rangeStools]);
   const bandTrend = useMemo(() => (range ? bristolBuckets(stoolLogs, range.start, range.end, bandTrendSize(range.start, range.end)) : []), [stoolLogs, range]);
   const [scrub, setScrub] = useState<BristolBucket | null>(null);
-  const [bandScrub, setBandScrub] = useState<BristolBucket | null>(null);
-  const [typeScrub, setTypeScrub] = useState<BristolBucket | null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<ReadonlySet<BristolTypeLayer>>(new Set());
-  const [hiddenTypes, setHiddenTypes] = useState<ReadonlySet<number>>(new Set());
-  const [hiddenBands, setHiddenBands] = useState<ReadonlySet<BristolBandKeyName>>(new Set());
-  const hero = heroBand(hiddenBands);
   const movements = useMemo(() => (range ? movementSummary(stoolLogs, range) : null), [stoolLogs, range]);
   const movementsBefore = useMemo(() => (range && beforeStools ? movementSummary(stoolLogs, previousRange(range)) : null), [stoolLogs, range, beforeStools]);
   const regularity = useMemo(() => (range ? stoolRegularity(stoolLogs, range, today) : null), [stoolLogs, range, today]);
@@ -181,7 +163,6 @@ export function DigestionDashboard() {
     () => byPhase.map((p) => ({ phase: p.phase, ...typeShares(rangeStools.filter((s) => phaseByDate.get(s.date) === p.phase)) })),
     [byPhase, rangeStools, phaseByDate],
   );
-  const [hiddenPhaseTypes, setHiddenPhaseTypes] = useState<ReadonlySet<number>>(new Set());
   const symptomDays = useMemo(() => (range ? digestiveSymptomDays(events, range) : null), [events, range]);
   const symptoms = useMemo(() => digestiveSymptomStats(filtered).filter((s) => s.daysCompleted > 0).sort((a, b) => b.daysCompleted - a.daysCompleted || a.item.localeCompare(b.item)), [filtered]);
   const withMovement = useMemo(() => withMovementStats(rangeStools), [rangeStools]);
@@ -284,12 +265,6 @@ export function DigestionDashboard() {
     toiletMinutes !== null && { label: "Time on the toilet", value: `${Math.round(toiletMinutes)} min average` },
   ].filter((d): d is { label: string; value: string } => !!d);
 
-  const bandShown = bandScrub ?? rangeTotal;
-  const bandNow = bandSplit(bandShown.shares);
-  const bandOthers = BRISTOL_BANDS.filter((b) => b.key !== hero.key && !hiddenBands.has(b.key))
-    .map((b) => `${b.label} ${bandNow[b.key]}%`)
-    .join(" · ");
-  const bandThin = bandTrend.some((b) => b.thin);
   const phaseExtremes = normalPhaseExtremes(byPhase);
   // The whole range's usual type: the median movement, as per period.
   const usualType = (() => {
@@ -300,9 +275,11 @@ export function DigestionDashboard() {
     const half = (types.length - 1) / 2;
     return types.length ? movementType([types[Math.floor(half)], types[Math.ceil(half)]]) : null;
   })();
-  const typeShown = scrub ?? rangeTotal;
-  const common = commonestType(typeShown.shares, hiddenTypes);
-  const typeThin = mix.some((b) => b.thin);
+  // The headline follows the period under the finger, else the whole range.
+  const shown = scrub ?? rangeTotal;
+  const split = bandSplit(shown.shares);
+  const shownUsual = scrub ? scrub.usual : usualType;
+  const common = commonestType(shown.shares, new Set());
   const count = (n: number) => `${n} ${n === 1 ? "movement" : "movements"}`;
   const perDayBefore = movementsBefore?.perDay ?? null;
 
@@ -310,34 +287,33 @@ export function DigestionDashboard() {
     <div className="flex flex-col gap-4">
       {filter}
 
-      <HealthCard caption={`Consistency · ${when}`}>
+      <HealthCard caption={`Bristol type · ${when}`}>
         {rangeTotal.movements > 0 ? (
           <>
             <TrendHeadline
-              caption={bandScrub ? bucketLabel(bandScrub, today) : `${count(rangeTotal.movements)}`}
-              value={`${bandNow[hero.key]}%`}
-              unit={hero.label.toLowerCase() + (bandScrub ? ` · ${count(bandScrub.movements)}` : "")}
-              detail={bandScrub?.thin ? THIN_NOTE : bandOthers || undefined}
+              caption={scrub ? `${bucketLabel(scrub, today)} · ${count(scrub.movements)}` : count(rangeTotal.movements)}
+              value={`${split.normal}%`}
+              unit="normal"
+              detail={`Hard ${split.hard}% · Loose ${split.loose}%`}
             />
-            {bandTrend.length >= 2 && (
-              <div className="mt-3">
-                <BristolBandChart
-                  buckets={bandTrend}
-                  start={range.start}
-                  end={range.end}
-                  hidden={hiddenBands}
-                  periodLabel={(b) => bucketLabel(b, today)}
-                  onScrub={setBandScrub}
-                />
-              </div>
+            <div className="mt-2">
+              <BristolShareBar shares={shown.shares} />
+            </div>
+            <p className="mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>
+              {shownUsual !== null && `Usually type ${shownUsual}`}
+              {shownUsual !== null && common && " · "}
+              {common && `Most often type ${common.type} (${Math.round(common.pct)}%)`}
+            </p>
+            {scrub?.thin && (
+              <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                {THIN_NOTE}
+              </p>
             )}
-            <div className="mt-1 flex flex-col gap-1">
-              <BristolBandKey hidden={hiddenBands} onToggle={(b) => setHiddenBands((h) => toggled(h, b))} />
-              {bandThin && (
-                <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Gaps: fewer than {MIN_MOVEMENTS[bandTrend[0].kind]} movements that {bandTrend[0].kind}.
-                </p>
-              )}
+            <div className="mt-3">
+              <BristolTypeChart stoolLogs={rangeStools} buckets={bandTrend} hidden={hiddenLayers} start={range.start} end={range.end} periodLabel={(b) => bucketLabel(b, today)} onScrub={setScrub} />
+            </div>
+            <div className="mt-1">
+              <BristolTypeChartKey hidden={hiddenLayers} onToggle={(l) => setHiddenLayers((h) => toggled(h, l))} />
             </div>
           </>
         ) : (
@@ -346,45 +322,6 @@ export function DigestionDashboard() {
           </p>
         )}
       </HealthCard>
-
-      {usualType !== null && bandTrend.length >= 2 && (
-        <HealthCard caption={`Bristol type · ${when}`}>
-          <TrendHeadline
-            caption={typeScrub ? bucketLabel(typeScrub, today) : "Usually"}
-            value={`Type ${typeScrub ? typeScrub.usual : usualType}`}
-            unit={`${bandWord(typeScrub ? typeScrub.usual : usualType)} · ${count(typeScrub ? typeScrub.movements : rangeTotal.movements)}`}
-            detail={typeScrub?.thin ? THIN_NOTE : undefined}
-          />
-          <div className="mt-3">
-            <BristolTypeChart stoolLogs={rangeStools} buckets={bandTrend} hidden={hiddenLayers} start={range.start} end={range.end} periodLabel={(b) => bucketLabel(b, today)} onScrub={setTypeScrub} />
-          </div>
-          <div className="mt-1">
-            <BristolTypeChartKey hidden={hiddenLayers} onToggle={(l) => setHiddenLayers((h) => toggled(h, l))} />
-          </div>
-        </HealthCard>
-      )}
-
-      {rangeTotal.movements > 0 && (
-        <HealthCard caption={`Bristol types · by ${mix[0]?.kind ?? "day"}`}>
-          <TrendHeadline
-            caption={scrub ? bucketLabel(scrub, today) : "Most often"}
-            value={common ? `Type ${common.type}` : "—"}
-            unit={common ? `${bandWord(common.type)} · ${Math.round(common.pct)}% of ${count(typeShown.movements)}` : undefined}
-            detail={scrub?.thin ? THIN_NOTE : undefined}
-          />
-          <div className="mt-3">
-            <BristolMixChart buckets={mix} start={range.start} end={range.end} hidden={hiddenTypes} periodLabel={(b) => bucketLabel(b, today)} onScrub={setScrub} />
-          </div>
-          <div className="mt-1 flex flex-col gap-1">
-            <BristolTypeKey hidden={hiddenTypes} onToggle={(t) => setHiddenTypes((h) => toggled(h, t))} />
-            {typeThin && (
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                Faded: fewer than {MIN_MOVEMENTS[mix[0].kind]} movements that {mix[0].kind}.
-              </p>
-            )}
-          </div>
-        </HealthCard>
-      )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
@@ -408,22 +345,20 @@ export function DigestionDashboard() {
           )}
 
           {byPhase.length >= 2 && (
-            <HealthCard caption={`By cycle phase · ${when}`}>
-              {phaseExtremes && (
-                <TrendHeadline
-                  caption="Most normal"
-                  value={phaseExtremes.most.phase}
-                  unit={`${phaseExtremes.most.normal}% normal`}
-                  detail={`Least: ${phaseExtremes.least.phase} · ${phaseExtremes.least.normal}%`}
+            <TrendGroup
+              caption={`By cycle phase · ${when}`}
+              note={phaseExtremes ? `Most normal in the ${phaseExtremes.most.phase.toLowerCase()} phase, least in the ${phaseExtremes.least.phase.toLowerCase()} phase.` : undefined}
+            >
+              {phaseMix.map((p, i) => (
+                <TrendRow
+                  key={p.phase}
+                  label={p.phase}
+                  sublabel={count(p.movements)}
+                  value={`${byPhase[i].normal}% normal`}
+                  meter={<BristolShareBar shares={p.shares} />}
                 />
-              )}
-              <div className={phaseExtremes ? "mt-3" : undefined}>
-                <BristolPhaseChart phases={phaseMix} hidden={hiddenPhaseTypes} />
-              </div>
-              <div className="mt-2">
-                <BristolTypeKey hidden={hiddenPhaseTypes} onToggle={(t) => setHiddenPhaseTypes((h) => toggled(h, t))} />
-              </div>
-            </HealthCard>
+              ))}
+            </TrendGroup>
           )}
         </div>
 

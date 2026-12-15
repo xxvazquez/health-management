@@ -83,12 +83,15 @@ export function TrendRow({
   sublabel,
   value,
   bar,
+  meter,
   onClick,
 }: {
   label: ReactNode;
   sublabel?: ReactNode;
   value?: ReactNode;
   bar?: { pct: number; color: string };
+  /** Any other thin bar for the same place under the row. */
+  meter?: ReactNode;
   onClick?: () => void;
 }) {
   const body = (
@@ -120,6 +123,7 @@ export function TrendRow({
           <TrendBar pct={bar.pct} color={bar.color} />
         </span>
       )}
+      {meter && <span className="mt-1.5 block">{meter}</span>}
     </>
   );
   const cls = "flex min-h-11 w-full flex-col justify-center px-3.5 py-2.5 text-left";

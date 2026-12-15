@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { RawStoolLog } from "@/lib/types";
-import { bandSplit, movementType, typeShares, type BandSplit } from "@/lib/aggregations/digestion";
+import { bandSplit, movementType, typeShares } from "@/lib/aggregations/digestion";
 import { DAY, toMs } from "./timeAxis";
 import { axisLabelStyle, bucketing, type AxisLabel, iso, monthLabels, windowLabels, type DailyBucket } from "./DailyBarChart";
 
@@ -95,44 +95,18 @@ const curve = (pts: { x: number; y: number }[]) => `M${pts[0].x},${pts[0].y}${cu
 /** Type 1 → 7 (`--bristol-*` in globals.css). */
 export const BRISTOL_TYPE_COLORS = [1, 2, 3, 4, 5, 6, 7].map((t) => `var(--bristol-${t})`);
 
-/** Normal 3–4 is the hero, on the baseline; loose 5–7 and hard 1–2 stack above it. */
-export const BRISTOL_BANDS = [
-  { key: "normal", label: "Normal", range: "3–4", color: "var(--bristol-4)" },
-  { key: "loose", label: "Loose", range: "5–7", color: "var(--bristol-5)" },
-  { key: "hard", label: "Hard", range: "1–2", color: "var(--bristol-2)" },
-] as const;
-
-export type BristolBandKey = keyof BandSplit;
-
-/** The band a headline leads with: normal, else hard, else loose — the first one shown. */
-export function heroBand(hidden: ReadonlySet<BristolBandKey>): (typeof BRISTOL_BANDS)[number] {
-  const order: BristolBandKey[] = ["normal", "hard", "loose"];
-  const key = order.find((k) => !hidden.has(k)) ?? "normal";
-  return BRISTOL_BANDS.find((b) => b.key === key)!;
-}
+/** A type's share as shown: "<1%" rather than a misleading "0%". */
+const sharePct = (v: number) => (v > 0 && v < 0.5 ? "<1%" : `${Math.round(v)}%`);
 
 const Y_WIDTH = 40;
-const PCT_TICKS = [0, 50, 100].map((v) => ({ at: v, label: `${v}%` }));
-
-/** Runs of back-to-back items, so a gap stays a gap. */
-function runs<T extends { startMs: number; endMs: number }>(items: T[]): T[][] {
-  const out: T[][] = [];
-  for (const it of items) {
-    const last = out[out.length - 1];
-    if (last && last[last.length - 1].endMs === it.startMs) last.push(it);
-    else out.push([it]);
-  }
-  return out;
-}
-
 interface PlotItem {
   key: string;
   startMs: number;
   endMs: number;
 }
 
-/** The shared frame of the Bristol charts: a 0–100% plot with the scale on
- * the right and labels underneath. Dragging, hovering or the arrow keys pick
+/** The frame of the Bristol type chart: the scale on the right and labels
+ * underneath. Dragging, hovering or the arrow keys pick
  * the nearest item and report it; a hidden table carries the numbers for
  * screen readers. */
 function ScrubPlot({
@@ -145,7 +119,7 @@ function ScrubPlot({
   picked,
   onPick,
   height,
-  yTicks = PCT_TICKS,
+  yTicks,
   children,
 }: {
   minMs: number;
@@ -158,7 +132,7 @@ function ScrubPlot({
   onPick: (key: string | null) => void;
   height: number;
   /** Scale marks, `at` 0–100 up the plot. */
-  yTicks?: { at: number; label: string }[];
+  yTicks: { at: number; label: string }[];
   children: (pct: (ms: number) => number) => ReactNode;
 }) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -243,103 +217,6 @@ function usePicked<T extends { start: string }>(buckets: T[], onScrub: (b: T | n
       onScrub(buckets.find((b) => b.start === key) ?? null);
     },
   };
-}
-
-/** The normal / loose / hard share per week or month as one smooth stacked
- * area, normal on the baseline so its height reads straight off the scale.
- * Periods with too few movements are left out as gaps. */
-export function BristolBandChart({
-  buckets,
-  start,
-  end,
-  hidden,
-  periodLabel,
-  onScrub,
-  height = 160,
-}: {
-  buckets: BristolBucket[];
-  start: string;
-  end: string;
-  hidden: ReadonlySet<BristolBandKey>;
-  periodLabel: (b: BristolBucket) => string;
-  onScrub: (bucket: BristolBucket | null) => void;
-  height?: number;
-}) {
-  const { picked, onPick } = usePicked(buckets, onScrub);
-  const minMs = toMs(start);
-  const maxMs = toMs(end) + DAY;
-  const shown = BRISTOL_BANDS.filter((band) => !hidden.has(band.key));
-  const x = (ms: number) => ((ms - minMs) / (maxMs - minMs)) * 1000;
-
-  const areas = runs(buckets.filter((b) => !b.thin)).map((run) => {
-    const pts = run.map((b) => {
-      const split = bandSplit(b.shares);
-      let top = 0;
-      return { x: x((b.startMs + b.endMs) / 2), tops: shown.map((band) => (top += split[band.key])) };
-    });
-    // Held flat to the run's outer edges, so a lone period still shows as a block.
-    const line = [{ ...pts[0], x: x(run[0].startMs) }, ...pts, { ...pts[pts.length - 1], x: x(run[run.length - 1].endMs) }];
-    const edge = (i: number) => line.map((p) => ({ x: p.x, y: 100 - (i < 0 ? 0 : p.tops[i]) }));
-    return {
-      key: run[0].start,
-      bands: shown.map((band, i) => {
-        const lower = edge(i - 1).reverse();
-        return { key: band.key, color: band.color, d: `${curve(edge(i))}L${lower[0].x},${lower[0].y}${curveThrough(lower)}Z` };
-      }),
-    };
-  });
-
-  return (
-    <ScrubPlot
-      minMs={minMs}
-      maxMs={maxMs}
-      items={buckets.map((b) => ({ key: b.start, startMs: b.startMs, endMs: b.endMs }))}
-      labels={monthLabels(buckets, minMs, maxMs) ?? windowLabels(minMs, maxMs)}
-      label="Normal, loose and hard share of bowel movements over time"
-      picked={picked}
-      onPick={onPick}
-      height={height}
-      table={
-        <>
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th>Movements</th>
-              <th>Normal</th>
-              <th>Loose</th>
-              <th>Hard</th>
-            </tr>
-          </thead>
-          <tbody>
-            {buckets.map((b) => {
-              const s = bandSplit(b.shares);
-              return (
-                <tr key={b.start}>
-                  <td>{periodLabel(b)}</td>
-                  <td>{b.movements}</td>
-                  <td>{s.normal}%</td>
-                  <td>{s.loose}%</td>
-                  <td>{s.hard}%</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </>
-      }
-    >
-      {() => (
-        <svg className="absolute inset-0 size-full" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-          {areas.map((a) => (
-            <g key={a.key}>
-              {a.bands.map((band) => (
-                <path key={band.key} d={band.d} fill={band.color} />
-              ))}
-            </g>
-          ))}
-        </svg>
-      )}
-    </ScrubPlot>
-  );
 }
 
 /** Digestion's accent: the trend is the chart's one strong mark. */
@@ -436,16 +313,33 @@ export function BristolTypeChart({
               <th>Period</th>
               <th>Movements</th>
               <th>Usual type</th>
+              <th>Most often</th>
+              <th>Normal</th>
+              <th>Loose</th>
+              <th>Hard</th>
+              {BRISTOL_TYPE_COLORS.map((_, i) => (
+                <th key={i}>Type {i + 1}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {buckets.map((b) => (
-              <tr key={b.start}>
-                <td>{periodLabel(b)}</td>
-                <td>{b.movements}</td>
-                <td>{b.usual}</td>
-              </tr>
-            ))}
+            {buckets.map((b) => {
+              const split = bandSplit(b.shares);
+              return (
+                <tr key={b.start}>
+                  <td>{periodLabel(b)}</td>
+                  <td>{b.movements}</td>
+                  <td>{b.usual}</td>
+                  <td>{commonestType(b.shares, new Set())?.type}</td>
+                  <td>{split.normal}%</td>
+                  <td>{split.loose}%</td>
+                  <td>{split.hard}%</td>
+                  {b.shares.map((v, i) => (
+                    <td key={i}>{sharePct(v)}</td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </>
       }
@@ -491,149 +385,32 @@ export function BristolTypeChartKey({ hidden, onToggle }: { hidden: ReadonlySet<
   );
 }
 
-/** How the Bristol types split in each cycle phase: one column per phase,
- * type 1 at the bottom up to type 7, each type at its share of that phase's
- * movements, the normal share above it and the movement count below.
- * Hidden types drop out without the rest being stretched. */
-export function BristolPhaseChart({
-  phases,
-  hidden,
-  height = 160,
-}: {
-  phases: { phase: string; movements: number; shares: number[] }[];
-  hidden: ReadonlySet<number>;
-  height?: number;
-}) {
+/** The share of each Bristol type as one thin bar, type 1 on the left to 7
+ * on the right in the type colours, so hard, normal and loose read as its
+ * blue, green and rose stretches. */
+export function BristolShareBar({ shares }: { shares: number[] }) {
+  const parts = shares.map((v, i) => ({ type: i + 1, v })).filter((p) => p.v > 0);
   return (
-    <div>
-      <div className="flex gap-3">
-        {phases.map((p) => {
-          const normal = bandSplit(p.shares).normal;
-          return (
-            <div key={p.phase} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-              <span className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                {normal}% normal
-              </span>
-              <span className="flex w-full max-w-16 flex-col-reverse overflow-hidden rounded-t-[4px]" style={{ height }} role="img" aria-label={`${p.phase}: ${p.shares.map((v, i) => `type ${i + 1} ${Math.round(v)}%`).join(", ")}`}>
-                {p.shares.map((v, i) => (v > 0 && !hidden.has(i + 1) ? <span key={i} className="shrink-0" style={{ height: `${v}%`, background: BRISTOL_TYPE_COLORS[i] }} /> : null))}
-              </span>
-              <span className="w-full border-t" style={{ borderColor: "var(--baseline)" }} aria-hidden="true" />
-              <span className="text-xs" style={{ color: "var(--text-primary)" }}>
-                {p.phase}
-              </span>
-              <span className="-mt-1 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                {p.movements} times
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/** How the mix of Bristol types changed: one column per day, week or month,
- * type 1 at the bottom up to type 7, each type at its share of movements.
- * Hidden types drop out without the rest being stretched; columns resting
- * on too few movements are faded. */
-export function BristolMixChart({
-  buckets,
-  start,
-  end,
-  hidden,
-  periodLabel,
-  onScrub,
-  height = 160,
-}: {
-  buckets: BristolBucket[];
-  start: string;
-  end: string;
-  hidden: ReadonlySet<number>;
-  periodLabel: (b: BristolBucket) => string;
-  onScrub: (bucket: BristolBucket | null) => void;
-  height?: number;
-}) {
-  const { picked, onPick } = usePicked(buckets, onScrub);
-  const minMs = toMs(start);
-  const maxMs = toMs(end) + DAY;
-  return (
-    <ScrubPlot
-      minMs={minMs}
-      maxMs={maxMs}
-      items={buckets.map((b) => ({ key: b.start, startMs: b.startMs, endMs: b.endMs }))}
-      labels={monthLabels(buckets, minMs, maxMs) ?? windowLabels(minMs, maxMs)}
-      label="Share of each Bristol type over time"
-      picked={picked}
-      onPick={onPick}
-      height={height}
-      table={
-        <>
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th>Movements</th>
-              {BRISTOL_TYPE_COLORS.map((_, i) => (
-                <th key={i}>Type {i + 1}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {buckets.map((b) => (
-              <tr key={b.start}>
-                <td>{periodLabel(b)}</td>
-                <td>{b.movements}</td>
-                {b.shares.map((s, i) => (
-                  <td key={i}>{Math.round(s)}%</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </>
-      }
+    <span
+      className="flex h-[5px] w-full overflow-hidden rounded-full"
+      style={{ background: "var(--gridline)" }}
+      role="img"
+      aria-label={parts.map((p) => `Type ${p.type} ${sharePct(p.v)}`).join(", ")}
     >
-      {(pct) =>
-        buckets.map((b) => {
-          const width = pct(b.endMs) - pct(b.startMs);
-          const visible = b.shares.reduce((n, s, i) => (hidden.has(i + 1) ? n : n + s), 0);
-          const segments = b.shares.map((s, i) => ({ s, i })).filter(({ s, i }) => s > 0 && !hidden.has(i + 1));
-          return (
-            <span
-              key={b.start}
-              className="absolute bottom-0 flex flex-col-reverse overflow-hidden rounded-t-[3px]"
-              style={{
-                left: `calc(${pct(b.startMs)}% + ${width * 0.12}%)`,
-                width: `max(2px, ${width * 0.76}%)`,
-                height: `${visible}%`,
-                opacity: (picked && picked !== b.start ? 0.35 : 1) * (b.thin ? 0.4 : 1),
-              }}
-            >
-              {segments.map(({ s, i }) => (
-                <span
-                  key={i}
-                  className="shrink-0"
-                  style={{
-                    flexBasis: `${(s / visible) * 100}%`,
-                    background: BRISTOL_TYPE_COLORS[i],
-                  }}
-                />
-              ))}
-            </span>
-          );
-        })
-      }
-    </ScrubPlot>
+      {parts.map((p) => (
+        <span key={p.type} className="h-full shrink-0" style={{ width: `${p.v}%`, background: BRISTOL_TYPE_COLORS[p.type - 1] }} title={`Type ${p.type} · ${sharePct(p.v)}`} />
+      ))}
+    </span>
   );
 }
 
 /** A colour key whose entries show or hide their series; the last one
  * showing can't be hidden. */
 function ToggleKey<K extends string | number>({
-  lead,
   items,
   hidden,
   onToggle,
 }: {
-  lead?: string;
   /** `color` fills the swatch (any CSS background); `edge` outlines it when that isn't a plain colour. */
   items: { key: K; label: string; color: string; edge?: string }[];
   hidden: ReadonlySet<K>;
@@ -642,7 +419,6 @@ function ToggleKey<K extends string | number>({
   const shownCount = items.filter((i) => !hidden.has(i.key)).length;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-      {lead && <span>{lead}</span>}
       {items.map((item) => {
         const off = hidden.has(item.key);
         return (
@@ -662,16 +438,4 @@ function ToggleKey<K extends string | number>({
       })}
     </div>
   );
-}
-
-/** The 1–7 key under the type chart; tapping a type hides or shows it. */
-export function BristolTypeKey({ hidden, onToggle }: { hidden: ReadonlySet<number>; onToggle: (type: number) => void }) {
-  const items = BRISTOL_TYPE_COLORS.map((color, i) => ({ key: i + 1, label: String(i + 1), color }));
-  return <ToggleKey lead="Type" items={items} hidden={hidden} onToggle={onToggle} />;
-}
-
-/** The normal / loose / hard key; tapping a band hides or shows it. */
-export function BristolBandKey({ hidden, onToggle }: { hidden: ReadonlySet<BristolBandKey>; onToggle: (band: BristolBandKey) => void }) {
-  const items = BRISTOL_BANDS.map((b) => ({ key: b.key, label: `${b.label} ${b.range}`, color: b.color }));
-  return <ToggleKey items={items} hidden={hidden} onToggle={onToggle} />;
 }
