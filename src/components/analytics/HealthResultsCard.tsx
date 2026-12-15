@@ -12,6 +12,7 @@ import { daysBetween } from "@/lib/aggregations/common";
 import { fmtNum } from "@/components/doctors/LabsOverview";
 import { optimalStatusColor } from "@/components/doctors/labStatus";
 import { formatShortDate, toLocalDateInput } from "@/components/doctors/shared";
+import { markerHref, vitalsHref } from "@/lib/healthLinks";
 import { ChevronIcon } from "@/components/ui/icons";
 import { TrendCaption } from "@/components/analytics/TrendList";
 
@@ -116,7 +117,7 @@ export function HealthResultsCard({ flags, today }: { flags: HealthFlags; today:
       rows.push(
         <Row
           key={lab.marker.id}
-          href={`/medical?marker=${encodeURIComponent(lab.marker.id)}#results`}
+          href={markerHref(lab.marker.id)}
           name={lab.marker.name}
           detail={
             <>
@@ -137,7 +138,7 @@ export function HealthResultsCard({ flags, today }: { flags: HealthFlags; today:
     rows.push(
       <Row
         key="bp"
-        href="/medical#vitals"
+        href={vitalsHref("bp")}
         name="Blood pressure"
         detail={`Average of ${bp.count} readings · ${span}`}
         value={`${bp.systolic}/${bp.diastolic}`}
@@ -151,7 +152,7 @@ export function HealthResultsCard({ flags, today }: { flags: HealthFlags; today:
     rows.push(
       <Row
         key="weight"
-        href="/medical#vitals"
+        href={vitalsHref("weight")}
         name="Weight"
         detail={`Your goal ${weight.goal.lowKg}–${weight.goal.highKg} kg · ${formatShortDate(weight.date)}`}
         value={fmtNum(weight.kg)}

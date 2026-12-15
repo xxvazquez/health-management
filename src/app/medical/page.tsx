@@ -6,6 +6,7 @@ import { VisitsAddMenu, VisitsTab, type VisitsAddMode } from "@/components/docto
 import { DoctorsTab } from "@/components/doctors/DoctorsTab";
 import { ResultsAddMenu, ResultsTab, type ResultsView } from "@/components/doctors/ResultsTab";
 import { VitalsTab } from "@/components/doctors/VitalsTab";
+import { readHealthLink, type VitalsView } from "@/lib/healthLinks";
 import { ErrorState } from "@/components/ui/EmptyState";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { PageHeading } from "@/components/ui/PageHeading";
@@ -63,6 +64,7 @@ export default function MedicalPage() {
   const [overviewAdd, setOverviewAdd] = useState<OverviewAddMode>(null);
   const [visitsAdd, setVisitsAdd] = useState<VisitsAddMode>(null);
   const [vitalsComposing, setVitalsComposing] = useState(false);
+  const [vitalsView, setVitalsView] = useState<VitalsView>("bp");
   const [resultsView, setResultsView] = useState<ResultsView>({ mode: "list" });
   // A marker tapped on the overview opens straight into its trend.
   const [resultsMarker, setResultsMarker] = useState<string | null>(null);
@@ -72,15 +74,13 @@ export default function MedicalPage() {
   useEffect(() => {
     const fromHash = () => {
       const id = resolveTab(window.location.hash.replace("#", ""));
-      // `?marker=<id>#results` (a Highlights row) opens straight into that
-      // marker; the parameter is dropped so a reload doesn't reopen it.
-      const params = new URLSearchParams(window.location.search);
-      const marker = params.get("marker");
-      if (marker && id === "results") {
-        setResultsMarker(marker);
-        params.delete("marker");
-        const query = params.toString();
-        window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+      // A deep link (`markerHref`, `vitalsHref`) opens straight into a
+      // marker or the weight view, then drops its parameter.
+      const link = readHealthLink(window.location.search, id);
+      if (link.marker) setResultsMarker(link.marker);
+      if (link.vitals) setVitalsView(link.vitals);
+      if (link.search !== window.location.search) {
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${link.search}${window.location.hash}`);
       }
       if (id) setTab(id);
     };
@@ -93,6 +93,7 @@ export default function MedicalPage() {
     setTab(null);
     setResultsView({ mode: "list" });
     setResultsMarker(null);
+    setVitalsView("bp");
     setVitalsComposing(false);
     if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
   }
@@ -185,7 +186,7 @@ export default function MedicalPage() {
           )}
           {tab === "visits" && <VisitsTab api={api} accent={HEALTH_ACCENT} add={visitsAdd} setAdd={setVisitsAdd} onDrillDown={setDrilled} />}
           {tab === "results" && <ResultsTab accent={HEALTH_ACCENT} view={resultsView} setView={setResultsView} onDrillDown={setDrilled} openMarkerId={resultsMarker} />}
-          {tab === "vitals" && <VitalsTab accent={HEALTH_ACCENT} composing={vitalsComposing} setComposing={setVitalsComposing} />}
+          {tab === "vitals" && <VitalsTab accent={HEALTH_ACCENT} initialView={vitalsView} composing={vitalsComposing} setComposing={setVitalsComposing} />}
           {tab === "doctors" && <DoctorsTab api={api} accent={HEALTH_ACCENT} onDrillDown={setDrilled} />}
         </>
       )}
