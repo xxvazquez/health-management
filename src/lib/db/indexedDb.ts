@@ -461,7 +461,9 @@ export async function incrementDailyLogInternal(
  * Sets (or overwrites) a duration-kind item's value for a day — a plain
  * magnitude, not an occurrence count, so this upserts one log per item per
  * day (reusing whatever row already exists for that item+date, if any)
- * rather than adding a new row each time.
+ * rather than adding a new row each time. Changing the value of an existing
+ * row keeps its `updatedAt`, so the entry keeps the time it was logged;
+ * `created` says whether a new row was written.
  *
  * Raw, unlocked write — see `putItemInternal`.
  */
@@ -470,7 +472,7 @@ export async function setDailyDurationInternal(
   itemType: ItemType,
   date: string,
   totalMinutes: number,
-): Promise<RawLog> {
+): Promise<{ log: RawLog; created: boolean }> {
   const db = await getDb();
   const tx = db.transaction("logs", "readwrite");
   const existing = (await tx.store.index("itemIdentity").getAll(itemIdentity)).find((l) => l.date === date);
@@ -480,19 +482,20 @@ export async function setDailyDurationInternal(
     itemType,
     date,
     value: totalMinutes,
-    updatedAt: new Date().toISOString(),
+    updatedAt: existing?.updatedAt ?? new Date().toISOString(),
     mealTag: null,
     productId: null,
   };
   await tx.store.put(log);
   await tx.done;
-  return log;
+  return { log, created: !existing };
 }
 
 /**
- * Removes one occurrence of an item on a day. Returns the removed row (so
- * the caller can delete the same id remotely), or null if there was
- * nothing left to remove.
+ * Removes one occurrence of an item on a day — the latest-timed one, so the
+ * occurrences left keep their own times and the day's first time stays put.
+ * Returns the removed row (so the caller can delete the same id remotely),
+ * or null if there was nothing left to remove.
  *
  * Raw, unlocked write — see `putItemInternal`.
  */
@@ -504,10 +507,17 @@ export async function decrementDailyLogInternal(itemIdentity: string, date: stri
     await tx.done;
     return null;
   }
-  const target = sameDay[0];
+  const target = sameDay.reduce((latest, l) => (logTimeKey(l) >= logTimeKey(latest) ? l : latest));
   await tx.store.delete(target.identity);
   await tx.done;
   return target;
+}
+
+/** Sort key for "which occurrence came last": its logged time, then its
+ * time-ordered id for ties or a missing time. */
+function logTimeKey(log: RawLog): string {
+  const t = log.updatedAt ? Date.parse(log.updatedAt) : NaN;
+  return `${String(Number.isNaN(t) ? 0 : t).padStart(15, "0")}|${log.identity}`;
 }
 
 /**

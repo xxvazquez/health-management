@@ -315,12 +315,17 @@ export function toggleDailyLogAndSync(
   });
 }
 
-export function setDailyDurationAndSync(itemIdentity: string, itemType: ItemType, date: string, totalMinutes: number): Promise<RawLog> {
+export function setDailyDurationAndSync(
+  itemIdentity: string,
+  itemType: ItemType,
+  date: string,
+  totalMinutes: number,
+): Promise<{ log: RawLog; created: boolean }> {
   return withDataLock(async () => {
-    const log = await setDailyDurationInternal(itemIdentity, itemType, date, totalMinutes);
+    const result = await setDailyDurationInternal(itemIdentity, itemType, date, totalMinutes);
     const userId = await currentUserId();
-    if (userId) await enqueueOutboxInternal(logEnqueue(log, userId, "upsert"));
-    return log;
+    if (userId) await enqueueOutboxInternal(logEnqueue(result.log, userId, "upsert"));
+    return result;
   });
 }
 

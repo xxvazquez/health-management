@@ -14,12 +14,16 @@ import {
   getAllWorkoutLogs,
   renameWorkoutLogsExerciseInternal,
   decrementDailyLogForMealInternal,
+  decrementDailyLogInternal,
+  setDailyDurationInternal,
+  getAllLogs,
   readSnapshot,
   writeSnapshot,
   clearSnapshots,
   replaceAllDataInternal,
 } from "./indexedDb";
 import type { RawItem, RawLog, RawWorkoutLog } from "@/lib/types";
+import { computeAssociationFromDateSets } from "@/lib/aggregations/patterns";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -254,6 +258,64 @@ describe("decrementDailyLogForMealInternal", () => {
   it("returns null when there's nothing for that item/date at all", async () => {
     const removed = await decrementDailyLogForMealInternal("supp-nonexistent", "2026-01-01", "Morning");
     expect(removed).toBeNull();
+  });
+});
+
+describe("setDailyDurationInternal keeps an edited entry's time", () => {
+  const day = "2026-03-01";
+  const symptomAt = `${day}T07:00:00.000Z`;
+
+  it("changing a symptom's level keeps its identity and logged time", async () => {
+    await putLogInternal(makeLog("sym-level", { itemIdentity: "sym-c9", itemType: "outcome", date: day, value: 1, updatedAt: symptomAt }));
+    const { log, created } = await setDailyDurationInternal("sym-c9", "outcome", day, 3);
+    expect(created).toBe(false);
+    expect(log).toMatchObject({ identity: "sym-level", value: 3, updatedAt: symptomAt });
+    const stored = (await getAllLogs()).filter((l) => l.itemIdentity === "sym-c9");
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ value: 3, updatedAt: symptomAt });
+  });
+
+  it("a level change doesn't move the symptom past a cause logged after it", async () => {
+    const causeAt = Date.parse(`${day}T08:00:00.000Z`);
+    const association = (outcomeAt: number) =>
+      computeAssociationFromDateSets(new Set([day]), new Set([day]), new Set([day]), 0, "Cause", "Symptom", {
+        causeTimes: new Map([[day, causeAt]]),
+        outcomeTimes: new Map([[day, outcomeAt]]),
+      });
+    const before = association(Date.parse(symptomAt));
+    const { log } = await setDailyDurationInternal("sym-c9", "outcome", day, 2);
+    const after = association(Date.parse(log.updatedAt!));
+    // The symptom came first, so the day can't count as the cause preceding it — before or after the edit.
+    expect(before.withTotal).toBe(0);
+    expect(after).toEqual(before);
+  });
+
+  it("a new entry is reported as created", async () => {
+    const { log, created } = await setDailyDurationInternal("sym-c9-new", "outcome", day, 2);
+    expect(created).toBe(true);
+    expect(log.updatedAt).not.toBeNull();
+  });
+});
+
+describe("decrementDailyLogInternal", () => {
+  it("removes the latest-timed dose so the day's first time stays", async () => {
+    const day = "2026-03-02";
+    // Created in this order, but the second row was back-dated to earlier in the day.
+    await putLogInternal(makeLog("dose-a", { itemIdentity: "supp-c9", date: day, updatedAt: `${day}T12:00:00.000Z` }));
+    await putLogInternal(makeLog("dose-b", { itemIdentity: "supp-c9", date: day, updatedAt: `${day}T08:00:00.000Z` }));
+    await putLogInternal(makeLog("dose-c", { itemIdentity: "supp-c9", date: day, updatedAt: `${day}T20:00:00.000Z` }));
+    expect((await decrementDailyLogInternal("supp-c9", day))?.identity).toBe("dose-c");
+    expect((await decrementDailyLogInternal("supp-c9", day))?.identity).toBe("dose-a");
+    const left = (await getAllLogs()).filter((l) => l.itemIdentity === "supp-c9");
+    expect(left.map((l) => l.updatedAt)).toEqual([`${day}T08:00:00.000Z`]);
+  });
+
+  it("breaks a time tie by the later id", async () => {
+    const day = "2026-03-03";
+    const at = `${day}T09:00:00.000Z`;
+    await putLogInternal(makeLog("tie-1", { itemIdentity: "supp-tie", date: day, updatedAt: at }));
+    await putLogInternal(makeLog("tie-2", { itemIdentity: "supp-tie", date: day, updatedAt: at }));
+    expect((await decrementDailyLogInternal("supp-tie", day))?.identity).toBe("tie-2");
   });
 });
 
