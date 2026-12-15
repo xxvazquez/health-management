@@ -18,6 +18,9 @@ export const NAV_RESELECT_EVENT = "lauva:nav-reselect";
 export function useDrillDown(open: boolean, close: () => void, tabHref: string | null = null) {
   const closeRef = useRef(close);
   const pushed = useRef(false);
+  // Tags the entry this screen pushed, so with one drill-down open inside
+  // another, Back closes only the screen whose entry was popped.
+  const token = useRef<string | null>(null);
 
   useEffect(() => {
     closeRef.current = close;
@@ -25,7 +28,10 @@ export function useDrillDown(open: boolean, close: () => void, tabHref: string |
 
   useEffect(() => {
     if (open && !pushed.current) {
-      window.history.pushState({ ...window.history.state, drillDown: true }, "");
+      token.current ??= Math.random().toString(36).slice(2);
+      const state = window.history.state ?? {};
+      const stack: string[] = Array.isArray(state.drillDowns) ? state.drillDowns : [];
+      window.history.pushState({ ...state, drillDowns: [...stack, token.current] }, "");
       pushed.current = true;
     } else if (!open && pushed.current) {
       pushed.current = false;
@@ -37,6 +43,8 @@ export function useDrillDown(open: boolean, close: () => void, tabHref: string |
     if (!open) return;
     const onPop = (e: PopStateEvent) => {
       if (!pushed.current) return;
+      const stack = (e.state as { drillDowns?: unknown } | null)?.drillDowns;
+      if (Array.isArray(stack) && stack.includes(token.current)) return;
       pushed.current = false;
       navTransition("back", () => closeRef.current(), e);
     };
