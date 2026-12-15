@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, patternLinkKey, plausibleLags } from "./patterns";
+import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, mergeOverlappingCauses, patternLinkKey, plausibleLags } from "./patterns";
 import { makeEvent, makePeriodLog, makeStoolLog } from "@/lib/testFixtures";
 import { addDaysToDate } from "./common";
 
@@ -245,6 +245,14 @@ describe("cycle-phase stratification", () => {
     expect(adjusted.some((l) => l.causeLabel === "Chocolate")).toBe(false);
   });
 
+  it("adjusts merged triggers for the cycle phase too", () => {
+    // Cocoa on exactly Chocolate's days: one crude link for both, none within phases.
+    const events = build((n) => (luteal(n) ? n % 4 !== 0 : n % 9 === 0)).flatMap((e) => (e.item === "Chocolate" ? [e, { ...e, id: `${e.id}-c`, item: "Cocoa" }] : [e]));
+    expect(generateTopPatterns(events).map((l) => l.causeLabel)).toContain("Chocolate + Cocoa");
+    const adjusted = generateTopPatterns(events, new Set(), periodLogs);
+    expect(adjusted.some((l) => l.causeLabel.includes("Chocolate"))).toBe(false);
+  });
+
   it("returns 1 for strata that carry no information", () => {
     expect(mantelHaenszelP([[3, 0, 0, 0], [0, 0, 2, 2]]).p).toBe(1);
   });
@@ -349,7 +357,75 @@ describe("month stratification", () => {
 
   it("reports no link for overlapping supplements that only drift together", () => {
     const links = generateTopPatterns(drifting(["Vitamin D", "Folate"]));
-    expect(links.some((l) => l.causeLabel === "Vitamin D" || l.causeLabel === "Folate")).toBe(false);
+    expect(links.some((l) => l.causeLabel.includes("Vitamin D") || l.causeLabel.includes("Folate"))).toBe(false);
+  });
+
+  describe("overlapping triggers", () => {
+    // Within every month the symptom follows the trigger: 4 of 5 rows with it, 1 without.
+    const onCols = [2, 2, 3, 3, 4, 4];
+    const genuine = (on: boolean, row: number) => row < (on ? 4 : 1);
+    const linked = (triggers: string[]) => build(onCols, (_, row, on) => genuine(on, row), triggers);
+    const ofTiredness = (events: ReturnType<typeof build>) => generateTopPatterns(events).filter((l) => l.outcomeLabel === "Tiredness");
+
+    it("shows triggers taken on the same days as one link, not two", () => {
+      const single = ofTiredness(linked(["Vitamin D"])).find((l) => l.causeLabel === "Vitamin D")!;
+      const links = ofTiredness(linked(["Vitamin D", "Folate"]));
+      expect(links.map((l) => l.causeLabel)).toEqual(["Folate + Vitamin D"]);
+      expect(links[0]).toMatchObject({ causeMembers: ["Folate", "Vitamin D"], withTotal: single.withTotal, withoutTotal: single.withoutTotal, diffPct: single.diffPct });
+    });
+
+    it("gives the merged link's sheet the same days as the list", () => {
+      const events = linked(["Vitamin D", "Folate"]);
+      const [link] = ofTiredness(events);
+      const [sameDay] = linkByDelay(events, link.causeLabel, "Tiredness");
+      expect(sameDay).toMatchObject({ withTotal: link.withTotal, withCount: link.withCount, withoutTotal: link.withoutTotal, withoutCount: link.withoutCount });
+    });
+
+    it("merges triggers that share at least 85% of their days, leaving out days only one was taken", () => {
+      // Folate skipped on one Vitamin D day a month: 6 of 90 days differ (93% overlap).
+      const events = linked(["Vitamin D"]).flatMap((e) => (e.item === "Vitamin D" && !e.date.endsWith("-01") ? [e, { ...e, id: `${e.id}-f`, item: "Folate" }] : [e]));
+      const single = ofTiredness(linked(["Vitamin D"])).find((l) => l.causeLabel === "Vitamin D")!;
+      const links = ofTiredness(events);
+      expect(links.map((l) => l.causeLabel)).toEqual(["Folate + Vitamin D"]);
+      expect(links[0].withTotal + links[0].withoutTotal).toBe(single.withTotal + single.withoutTotal - 6);
+    });
+
+    it("keeps triggers apart below 85% overlap", () => {
+      // Folate on Vitamin D's days only in the second row onward: 72 of 90 days (80%).
+      const events = linked(["Vitamin D"]).flatMap((e) => (e.item === "Vitamin D" && Number(e.date.slice(8)) > 6 ? [e, { ...e, id: `${e.id}-f`, item: "Folate" }] : [e]));
+      const labels = ofTiredness(events).map((l) => l.causeLabel);
+      expect(labels).not.toContain("Folate + Vitamin D");
+      expect(labels).toContain("Vitamin D");
+    });
+
+    it("keeps distinct triggers separate", () => {
+      // Zinc on the days Vitamin D isn't taken.
+      const events = linked(["Vitamin D"]).flatMap((e) => (e.item === "Bread" && !linked(["Vitamin D"]).some((v) => v.item === "Vitamin D" && v.date === e.date) ? [e, supplement("Zinc", e.date)] : [e]));
+      const labels = ofTiredness(events).map((l) => l.causeLabel);
+      expect(labels.some((l) => l.includes(" + "))).toBe(false);
+      expect(labels).toContain("Vitamin D");
+    });
+
+    it("finds nothing for merged triggers without enough days", () => {
+      const events = linked(["Vitamin D", "Folate"]).filter((e) => e.date < "2026-04-01");
+      expect(ofTiredness(events)).toEqual([]);
+    });
+
+    it("hides a merged link when it, or every one of its triggers, was marked not related", () => {
+      const events = linked(["Vitamin D", "Folate"]);
+      const has = (hidden: string[]) => generateTopPatterns(events, new Set(hidden.map((t) => patternLinkKey("Tiredness", t)))).some((l) => l.causeLabel === "Folate + Vitamin D");
+      expect(has(["Folate + Vitamin D"])).toBe(false);
+      expect(has(["Folate", "Vitamin D"])).toBe(false);
+      expect(has(["Folate"])).toBe(true);
+    });
+
+    it("merges only when every pair in the group overlaps enough", () => {
+      const days = (from: number, to: number) => new Set(Array.from({ length: to - from }, (_, i) => addDaysToDate("2026-03-01", from + i)));
+      const cause = (label: string, dates: Set<string>) => ({ label, dates, tracked: days(0, 200) });
+      // A and B share 90 of 100 days, B and C 90 of 100, A and C only 85 of 105.
+      const merged = mergeOverlappingCauses([cause("A", days(0, 95)), cause("B", days(5, 100)), cause("C", days(10, 105))]);
+      expect(merged.map((c) => c.label).sort()).toEqual(["A + B", "C"]);
+    });
   });
 
   it("compares cycle phases within months too", () => {
