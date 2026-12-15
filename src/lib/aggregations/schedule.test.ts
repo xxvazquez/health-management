@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listDatesBetween } from "./common";
-import { isScheduledDay, scheduleLabel, scheduledAdherence, scheduledStreak } from "./schedule";
+import { isAsNeeded, isScheduledDay, scheduleLabel, scheduledAdherence, scheduledStreak } from "./schedule";
 
 // 2026-09-07 is a Monday.
 const weeks = (n: number) => listDatesBetween("2026-09-07", `2026-09-${String(6 + n * 7).padStart(2, "0")}`);
@@ -55,5 +55,19 @@ describe("scheduledStreak", () => {
     const done = new Set(["2026-09-21", "2026-09-24", "2026-09-28"]);
     expect(scheduledStreak(dates, done, schedule, "current", TODAY)).toBe(3);
     expect(scheduledStreak(dates, done, { kind: "weekly", times: 2 }, "current", TODAY)).toBeNull();
+  });
+});
+
+describe("isAsNeeded", () => {
+  it("treats an unscheduled item taken on under half the days as needed", () => {
+    expect(isAsNeeded(undefined, 14)).toBe(true);
+    expect(isAsNeeded(undefined, 0)).toBe(true);
+    expect(isAsNeeded(undefined, 50)).toBe(false);
+    expect(isAsNeeded(undefined, null)).toBe(false);
+  });
+
+  it("always scores an item with a schedule", () => {
+    expect(isAsNeeded({ kind: "weekly", times: 2 }, 10)).toBe(false);
+    expect(isAsNeeded({ kind: "days", days: [0] }, 0)).toBe(false);
   });
 });
