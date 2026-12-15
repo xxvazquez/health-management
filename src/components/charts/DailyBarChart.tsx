@@ -89,7 +89,7 @@ export function windowLabels(minMs: number, maxMs: number): AxisLabel[] {
     for (let d = 0; d < days; d += step) {
       const t = minMs + d * DAY;
       // "14 Nov" is wider than a bar, so the first and a last one near the end sit flush with the plot.
-      const align = d === 0 ? "start" : d >= days - 3 ? "end" : undefined;
+      const align = d === 0 ? "start" : d + step >= days && d >= days - 3 ? "end" : undefined;
       out.push({ t: t + DAY / 2, text: new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), align });
     }
     return out;
