@@ -31,7 +31,7 @@ import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
 import { usePreferences } from "@/lib/usePreferences";
 import { useCheckIns } from "@/lib/useCheckIns";
-import { addDaysToDate, daysBetween, filterByDateRange, todayLocalISODate, type DateRange } from "@/lib/aggregations/common";
+import { daysBetween, filterByDateRange, todayLocalISODate, type DateRange } from "@/lib/aggregations/common";
 import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "@/lib/aggregations/cycle";
 import { generateTopPatterns, patternLinkKey, type AssociationResult } from "@/lib/aggregations/patterns";
 import {
@@ -55,6 +55,7 @@ import {
   type SymptomDaysCount,
 } from "@/lib/aggregations/digestion";
 import { STOOL_ACCENT } from "@/components/log/logSections";
+import { dayLabel, weekOfLabel } from "@/components/analytics/dateLabels";
 
 const ACCENT = STOOL_ACCENT;
 const SYMPTOM_COLOR = ACCENT;
@@ -79,12 +80,6 @@ function changeDetail(now: SymptomDaysCount, before: SymptomDaysCount): { detail
     detail: `was ${before.days} of ${before.trackedDays}`,
     detailColor: diff <= -1 ? "var(--status-good)" : diff >= 1 ? "var(--status-critical)" : undefined,
   };
-}
-
-function dayLabel(date: string, today: string): string {
-  if (date === today) return "Today";
-  if (date === addDaysToDate(today, -1)) return "Yesterday";
-  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric" });
 }
 
 /** "Brown", or "Mostly brown" when it isn't every time. */
@@ -113,7 +108,7 @@ function bucketLabel(b: BristolBucket, today: string): string {
     b.kind === "day"
       ? dayLabel(b.start, today)
       : b.kind === "week"
-        ? `Week of ${dayLabel(b.start, today)}`
+        ? weekOfLabel(b.start, today)
         : new Date(`${b.start}T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
   if (b.complete) return base;
   return b.startMs <= toMs(today) && toMs(today) < b.endMs ? `${base} · so far` : `${base} · partial`;
