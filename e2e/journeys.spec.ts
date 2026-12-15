@@ -91,6 +91,25 @@ test("Health counts appointment days by the calendar after midnight", async ({ p
   if (await day.count()) await expect(day).toBeDisabled();
 });
 
+test("a picker opened inside a form sheet shows in full, with Done reachable", async ({ page }) => {
+  await open(page, "/medical/", "Health");
+  await page.locator("main").getByRole("button", { name: "Add", exact: true }).first().click();
+  await page.getByText("Upcoming appointment", { exact: true }).first().click();
+  for (const name of ["Date", "Time"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const picker = page.getByRole("dialog").last();
+    const box = (await picker.boundingBox())!;
+    const view = page.viewportSize()!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+    // Picks a day or a time and closes; a clipped picker would fail this click.
+    if (name === "Date") await picker.getByRole("button", { name: "Next month" }).click();
+    else await picker.getByRole("button", { name: "Done" }).click();
+    if (name === "Date") await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Next month" })).toHaveCount(0);
+  }
+});
+
 test("a To raise note can be ticked as discussed, undone, and stays in the care log", async ({ page }) => {
   await open(page, "/medical/", "Health");
   const main = page.locator("main");
