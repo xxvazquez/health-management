@@ -7,14 +7,14 @@ import { useCheckIns } from "@/lib/useCheckIns";
 import { usePreferences } from "@/lib/usePreferences";
 import { useWorkoutUnits } from "@/lib/useWorkoutUnits";
 import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
-import { computeHighlights, type Highlight, type HighlightFormat } from "@/lib/aggregations/highlights";
+import { computeAttention, computeHighlights, type AttentionMeasure, type Highlight, type HighlightFormat } from "@/lib/aggregations/highlights";
 import { formatMinutes } from "@/lib/aggregations/common";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { EmptyState, InlineEmpty } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { Methodology } from "@/components/ui/Methodology";
 import { ChevronIcon } from "@/components/ui/icons";
-import { BEFORE_COLOR, TrendBar } from "@/components/analytics/TrendList";
+import { BEFORE_COLOR, TrendBar, TrendCaption } from "@/components/analytics/TrendList";
 import { STOOL_ACCENT } from "@/components/log/logSections";
 
 /** Cards shown before "Show all". */
@@ -93,6 +93,55 @@ function HighlightCard({ highlight }: { highlight: Highlight }) {
   );
 }
 
+/** Latest period first, as the Changed cards read. */
+const PERIOD_LABELS = ["Last 30 days", "30–60 days ago", "60–90 days ago"];
+const ATTENTION_RULE = "On most tracked days in each of the last three 30-day periods";
+
+/** A persistent outcome: what it is, the rule it met, and each period's
+ * share of tracked days. Opens the Trends tab that covers it. */
+function AttentionCard({ measure }: { measure: AttentionMeasure }) {
+  const periods = [...measure.periods].reverse();
+  return (
+    <a href={`#${measure.tab}`} onClick={() => window.scrollTo(0, 0)} className="grouped-card block w-full px-3.5 py-3 text-left">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-secondary)" }}>
+          {measure.section}
+        </span>
+        <span className="ml-auto" style={{ color: "var(--text-muted)" }}>
+          <ChevronIcon dir="right" size={14} />
+        </span>
+      </div>
+      <p className="mt-0.5 text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+        {measure.title}
+      </p>
+      <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+        {ATTENTION_RULE}
+      </p>
+      <div className="mt-3 flex flex-col gap-2.5">
+        {periods.map((p, i) => (
+          <div key={p.start} className="flex flex-col gap-1">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-sm font-semibold tabular-nums" style={{ color: i === 0 ? "var(--text-primary)" : "var(--text-secondary)" }}>
+                {Math.round((p.count / p.tracked) * 100)}%
+              </span>
+              <span className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
+                {p.count} of {p.tracked} days
+              </span>
+              <span className="ml-auto shrink-0 text-xs" style={{ color: "var(--text-muted)" }}>
+                {PERIOD_LABELS[i]}
+              </span>
+            </div>
+            <TrendBar pct={(p.count / p.tracked) * 100} color={i === 0 ? "var(--series-slate)" : BEFORE_COLOR} />
+          </div>
+        ))}
+      </div>
+      <p className="mt-2.5 text-xs" style={{ color: "var(--text-muted)" }}>
+        Tracked days: {measure.unit}
+      </p>
+    </a>
+  );
+}
+
 /** Trends' overview: what changed most in the last 30 days, across every
  * visible section. */
 export function HighlightsDashboard() {
@@ -106,13 +155,19 @@ export function HighlightsDashboard() {
   const today = useToday();
   const [showAll, setShowAll] = useState(false);
 
-  const highlights = useMemo(
-    () =>
-      computeHighlights({ events, workoutLogs, stoolLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today }).filter(
-        (h) => !h.domain || isVisible(h.domain),
-      ),
-    [events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible],
+  // Measures with enough data in every period; the persistent ones are Needs attention.
+  const measures = useMemo(
+    () => computeAttention({ events, stoolLogs, checkIns, today }).filter((m) => !m.domain || isVisible(m.domain)),
+    [events, stoolLogs, checkIns, today, isVisible],
   );
+  const attention = useMemo(() => measures.filter((m) => m.persistent), [measures]);
+  const highlights = useMemo(() => {
+    // A persistent finding already shows each period, so its change isn't repeated.
+    const replaced = new Set(attention.map((m) => m.replaces));
+    return computeHighlights({ events, workoutLogs, stoolLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today }).filter(
+      (h) => (!h.domain || isVisible(h.domain)) && !replaced.has(h.id),
+    );
+  }, [attention, events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible]);
 
   if (status === "loading") return <PageSkeleton />;
   if (status === "empty") return <EmptyState />;
@@ -121,6 +176,28 @@ export function HighlightsDashboard() {
 
   return (
     <div className="flex max-w-4xl flex-col gap-4">
+      {measures.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <TrendCaption>Needs attention</TrendCaption>
+          {attention.length === 0 ? (
+            <div className="grouped-card px-3.5 py-3">
+              <p className="text-sm" style={{ color: "var(--text-primary)" }}>
+                No tracked measure met this rule
+              </p>
+              <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                {ATTENTION_RULE}
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-3 lg:grid-cols-2">
+              {attention.map((m) => (
+                <AttentionCard key={m.id} measure={m} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+      {measures.length > 0 && <TrendCaption>Changed</TrendCaption>}
       {highlights.length === 0 ? (
         <InlineEmpty title="Nothing stands out" description="Highlights appear when something changes compared with the month before." />
       ) : (
@@ -140,7 +217,10 @@ export function HighlightsDashboard() {
         Each highlight compares the last 30 days, up to yesterday, with the 30 days before. Averages (steps, sleep,
         mood, energy) use only the days with a value. Counts (training days, symptom days, different foods) only
         compare months when both were logged on a similar number of days. Supplements and habits are measured
-        against their schedules. Small changes are left out, and the biggest come first.
+        against their schedules. Small changes are left out, and the biggest come first. Needs attention lists hard
+        or loose stools, a symptom, or low mood or energy (a check-in of 2 or less) when it came up on more than half
+        the days it was tracked in each of the last three 30-day periods, each with enough days logged; days nothing
+        was logged are left out, never counted as days without it.
       </Methodology>
     </div>
   );

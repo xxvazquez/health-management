@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeHighlights, highlightWindows, type HighlightInput } from "./highlights";
+import { attentionPeriods, computeAttention, computeHighlights, highlightWindows, type HighlightInput } from "./highlights";
 import { addDaysToDate, listDatesBetween } from "./common";
 import { makeEvent, makeStoolLog } from "@/lib/testFixtures";
 import type { RawWorkoutLog, WorkoutUnit } from "@/lib/types";
@@ -149,5 +149,86 @@ describe("computeHighlights", () => {
     const ew = highlightWindows(early);
     const checkIns = listDatesBetween(addDaysToDate(ew.before.start, 0), ew.now.end).map((date, i) => ({ date, mood: i < 30 ? 1 : 5, energy: null, note: "" }));
     expect(computeHighlights(input({ checkIns, today: early }))).toEqual([]);
+  });
+});
+
+describe("computeAttention", () => {
+  const periods = attentionPeriods(TODAY);
+  const days = periods.map((r) => listDatesBetween(r.start, r.end));
+  /** `hard` of the first 20 days of each period hard (Bristol 1), the rest normal. */
+  const stools = (hard: number[], logged = [20, 20, 20]) =>
+    days.flatMap((d, p) => d.slice(0, logged[p]).map((date, i) => makeStoolLog({ date, bristolScores: [i < hard[p] ? 1 : 4] })));
+  const find = (list: ReturnType<typeof computeAttention>, id: string) => list.find((m) => m.id === id);
+
+  it("reads three 30-day periods ending yesterday", () => {
+    expect(periods).toEqual([
+      { start: "2026-07-18", end: "2026-08-16" },
+      { start: "2026-08-17", end: "2026-09-15" },
+      { start: "2026-09-16", end: "2026-10-15" },
+    ]);
+  });
+
+  it("flags an outcome on most tracked days of every period, with each period's figures", () => {
+    const hard = find(computeAttention(input({ stoolLogs: stools([19, 18, 20]) })), "attention:stool-hard");
+    expect(hard).toMatchObject({ persistent: true, title: "Hard stools", unit: "days with a movement logged", replaces: "stool-hard", tab: "digestion" });
+    expect(hard!.periods.map((p) => [p.count, p.tracked])).toEqual([[19, 20], [18, 20], [20, 20]]);
+  });
+
+  it("needs more than half, not exactly half", () => {
+    expect(find(computeAttention(input({ stoolLogs: stools([10, 15, 15]) })), "attention:stool-hard")?.persistent).toBe(false);
+    expect(find(computeAttention(input({ stoolLogs: stools([11, 11, 11]) })), "attention:stool-hard")?.persistent).toBe(true);
+  });
+
+  it("does not flag a one-period fluctuation", () => {
+    expect(find(computeAttention(input({ stoolLogs: stools([2, 1, 20]) })), "attention:stool-hard")?.persistent).toBe(false);
+  });
+
+  it("drops a finding once the latest period no longer qualifies", () => {
+    expect(find(computeAttention(input({ stoolLogs: stools([20, 20, 5]) })), "attention:stool-hard")?.persistent).toBe(false);
+  });
+
+  it("leaves a measure out when any period has too little data", () => {
+    expect(find(computeAttention(input({ stoolLogs: stools([9, 9, 9], [20, 9, 20]) })), "attention:stool-hard")).toBeUndefined();
+  });
+
+  it("does not count a single entry as ongoing", () => {
+    const stoolLogs = [makeStoolLog({ date: days[2][0], bristolScores: [1] })];
+    expect(computeAttention(input({ stoolLogs }))).toEqual([]);
+  });
+
+  it("never counts a day without any logging as symptom-free", () => {
+    // Bloating on 21 days of each period and nothing else logged: the
+    // other days say nothing, so it shows on every tracked day.
+    const events = days.flatMap((d) => d.slice(0, 21).map((date) => makeEvent({ date, item: "Bloating", itemType: "outcome" })));
+    const bloating = find(computeAttention(input({ events })), "attention:symptom:Bloating");
+    expect(bloating).toMatchObject({ persistent: true, section: "Symptoms", replaces: "symptom:Bloating", tab: "patterns" });
+    expect(bloating!.periods.map((p) => [p.count, p.tracked])).toEqual([[21, 21], [21, 21], [21, 21]]);
+  });
+
+  it("leaves a symptom out when logging stopped for a period", () => {
+    const events = [...days[0], ...days[2]].map((date) => makeEvent({ date, item: "Bloating", itemType: "outcome" }));
+    expect(find(computeAttention(input({ events })), "attention:symptom:Bloating")).toBeUndefined();
+  });
+
+  it("counts a symptom against days symptom logging was active", () => {
+    // App used daily; Headache on 10 of 30 days of each period.
+    const events = [
+      ...days.flat().map((date) => makeEvent({ date, item: "Rice", itemType: "food" })),
+      ...days.flatMap((d) => d.filter((_, i) => i % 3 === 0).map((date) => makeEvent({ date, item: "Headache", itemType: "outcome" }))),
+    ];
+    const headache = find(computeAttention(input({ events })), "attention:symptom:Headache");
+    expect(headache?.persistent).toBe(false);
+    expect(headache!.periods.every((p) => p.count === 10)).toBe(true);
+  });
+
+  it("reads low mood and energy from check-ins, over rated days only", () => {
+    const checkIns = days.flatMap((d) => d.slice(0, 8).map((date, i) => ({ date, mood: i < 6 ? 2 : 4, energy: null, note: "" })));
+    const list = computeAttention(input({ checkIns }));
+    expect(find(list, "attention:low-mood")).toMatchObject({ persistent: true, unit: "days it was rated", replaces: "mood" });
+    expect(find(list, "attention:low-energy")).toBeUndefined();
+  });
+
+  it("reads nothing before the analytics start date", () => {
+    expect(computeAttention(input({ stoolLogs: stools([20, 20, 20]), today: "2026-02-15" }))).toEqual([]);
   });
 });

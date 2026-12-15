@@ -212,7 +212,7 @@ function associationFromTable([a, b, c, d]: Table, lagDays: number, causeLabel: 
 
 /** Something Patterns looks for links to: a logged symptom, or low mood /
  * low energy from the daily check-in. */
-interface OutcomeOption {
+export interface OutcomeOption {
   label: string;
   /** Symptom category — decides which delays are plausible. */
   category: string;

@@ -7,6 +7,7 @@ import { addDaysToDate, listDatesBetween, similarCoverage, symptomTrackedDates, 
 import { computeItemStatsForFilter } from "./itemStats";
 import { isUnscheduled, scheduledAdherence, type ItemSchedule } from "./schedule";
 import { bristolAssessedDates, bristolTypeDates } from "./digestion";
+import { checkInOutcomes, patternOutcomes, stoolOutcomes, type OutcomeOption } from "./patterns";
 
 /** Each highlight compares this many days, ending yesterday, with the same
  * stretch just before. */
@@ -273,4 +274,104 @@ export function computeHighlights(input: HighlightInput): Highlight[] {
 
 function rank(list: Highlight[]): Highlight[] {
   return list.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
+}
+
+/** Needs attention looks at this many consecutive 30-day periods, the
+ * latest ending yesterday. */
+const ATTENTION_PERIODS = 3;
+
+export interface AttentionPeriod extends DateRange {
+  /** Tracked days in the period the outcome was logged on. */
+  count: number;
+  /** Days in the period it was being tracked. */
+  tracked: number;
+}
+
+export interface AttentionMeasure {
+  id: string;
+  section: string;
+  title: string;
+  /** What a tracked day is here ("days with a movement logged"). */
+  unit: string;
+  /** Oldest period first. */
+  periods: AttentionPeriod[];
+  /** True when the outcome came up on more than half the tracked days of
+   * every period. */
+  persistent: boolean;
+  /** The Changed highlight this one stands in for. */
+  replaces: string;
+  domain: TrackedDomain | null;
+  tab: string;
+}
+
+/** The three 30-day periods Needs attention reads, oldest first. */
+export function attentionPeriods(today: string): DateRange[] {
+  const { now } = highlightWindows(today);
+  return Array.from({ length: ATTENTION_PERIODS }, (_, i) => {
+    const back = (ATTENTION_PERIODS - 1 - i) * HIGHLIGHT_WINDOW_DAYS;
+    return { start: addDaysToDate(now.start, -back), end: addDaysToDate(now.end, -back) };
+  });
+}
+
+/**
+ * Unwanted outcomes measured at their current level rather than their
+ * change: hard and loose stools, each symptom, and low mood or energy, as
+ * Patterns defines them. Each is counted only over the days it was being
+ * tracked, so an unlogged day is never a day without it. A measure is only
+ * returned when every period has enough tracked days, and it is persistent
+ * when it came up on more than half of them in every period, the latest
+ * included.
+ */
+export function computeAttention(input: Pick<HighlightInput, "events" | "stoolLogs" | "checkIns" | "today">): AttentionMeasure[] {
+  const periods = attentionPeriods(input.today);
+  if (periods[0].start < ANALYTICS_START_DATE) return [];
+  const out: AttentionMeasure[] = [];
+  const measure = (o: OutcomeOption, minTracked: number, m: Omit<AttentionMeasure, "periods" | "persistent">) => {
+    const counted = periods.map((r) => {
+      const tracked = [...o.tracked].filter((d) => inRange(d, r));
+      return { ...r, tracked: tracked.length, count: tracked.filter((d) => o.dates.has(d)).length };
+    });
+    if (counted.some((p) => p.tracked < minTracked)) return;
+    out.push({ ...m, periods: counted, persistent: counted.every((p) => p.count * 2 > p.tracked) });
+  };
+
+  for (const o of stoolOutcomes(input.stoolLogs)) {
+    const hard = o.label === "Hard stool";
+    measure(o, MIN_VALUE_DAYS, {
+      id: hard ? "attention:stool-hard" : "attention:stool-loose",
+      section: "Digestion",
+      title: hard ? "Hard stools" : "Loose stools",
+      unit: "days with a movement logged",
+      replaces: hard ? "stool-hard" : "stool-loose",
+      domain: "stool",
+      tab: "digestion",
+    });
+  }
+  // Symptoms only: patternOutcomes without check-ins or stools.
+  for (const o of patternOutcomes(input.events)) {
+    measure(o, MIN_SYMPTOM_TRACKED_DAYS, {
+      id: `attention:symptom:${o.label}`,
+      section: "Symptoms",
+      title: o.label,
+      unit: "days symptom logging was active",
+      replaces: `symptom:${o.label}`,
+      domain: "outcome",
+      tab: "patterns",
+    });
+  }
+  for (const o of checkInOutcomes(input.checkIns)) {
+    const mood = o.label === "Low mood";
+    measure(o, MIN_CHECKIN_DAYS, {
+      id: mood ? "attention:low-mood" : "attention:low-energy",
+      section: mood ? "Mood" : "Energy",
+      title: o.label,
+      unit: "days it was rated",
+      replaces: mood ? "mood" : "energy",
+      domain: null,
+      tab: "patterns",
+    });
+  }
+
+  const share = (m: AttentionMeasure) => m.periods.reduce((n, p) => n + p.count, 0) / m.periods.reduce((n, p) => n + p.tracked, 0);
+  return out.sort((a, b) => share(b) - share(a) || a.title.localeCompare(b.title));
 }
