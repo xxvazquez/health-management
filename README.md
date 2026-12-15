@@ -192,6 +192,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 - **Sweets:** syrups, honey and milk chocolate count toward the Sweets & sugar limit; dark chocolate doesn't.
 - **A day with no food logged is skipped, never counted as zero.** Food targets and staples divide by the days with food logged in the range, not the calendar, and Patterns test a food only on days some food was logged. A "vs previous period" figure only shows when both periods were logged on a similar number of days.
 - **Patterns only compare days both sides were tracked.** A section counts as tracked from its first entry, on days you used the app, until it goes quiet for two weeks (a month for symptoms; food counts only days it was logged).
+- **Patterns count a same-day trigger only if it was logged before the symptom.** Changing a symptom's level keeps its logged time, and lowering a dose count removes the latest dose, so edits never reorder the day.
 - **Patterns check foods and supplements within each cycle phase** once cycles are logged, so a food eaten mostly before a period doesn't take the blame for that phase's symptoms.
 - **Patterns test triggers logged on almost the same days as one.** Foods or supplements sharing at least 85% of their days (Vitamin D and Folate, say) show as one link, "Folate + Vitamin D", comparing days all were taken with days none was; days only some were taken are left out.
 - **Cycle** stores only period days. Cycle length and predictions are always derived, never stored.

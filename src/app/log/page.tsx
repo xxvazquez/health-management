@@ -616,8 +616,8 @@ export default function LogPage() {
   async function handleSetDuration(candidate: LogCandidate, totalMinutes: number) {
     if (isDemoData) return;
     await runPending(candidate.key, async () => {
-      const log = await setDailyDurationAndSync(candidate.itemIdentity, candidate.itemType, date, totalMinutes);
-      await applyLogTime(log);
+      const { log, created } = await setDailyDurationAndSync(candidate.itemIdentity, candidate.itemType, date, totalMinutes);
+      if (created) await applyLogTime(log);
       await refreshAfterWrite();
     });
   }
@@ -632,8 +632,8 @@ export default function LogPage() {
       if (isActive) {
         await toggleDailyLogAndSync(candidate.itemIdentity, candidate.itemType, date);
       } else {
-        const log = await setDailyDurationAndSync(candidate.itemIdentity, candidate.itemType, date, value);
-        await applyLogTime(log);
+        const { log, created } = await setDailyDurationAndSync(candidate.itemIdentity, candidate.itemType, date, value);
+        if (created) await applyLogTime(log);
       }
       await refreshAfterWrite();
     });
@@ -891,8 +891,9 @@ export default function LogPage() {
           // create one when nothing is there.
           if (wasLogged) await toggleDailyLogAndSync(c.itemIdentity, c.itemType, date);
         } else {
-          const log = await setDailyDurationAndSync(c.itemIdentity, c.itemType, date, target);
-          await applyLogTime(log);
+          // A level change keeps the entry's logged time; only a new entry takes the picked time.
+          const { log, created } = await setDailyDurationAndSync(c.itemIdentity, c.itemType, date, target);
+          if (created) await applyLogTime(log);
         }
         await refreshAfterWrite();
       } finally {
