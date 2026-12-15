@@ -170,6 +170,19 @@ export function bandSharesByPhase<P extends string>(stoolLogs: RawStoolLog[], ph
     .filter((p) => p.movements >= MIN_PHASE_MOVEMENTS);
 }
 
+/** Fewer points than this between phases is too small to name a most normal one. */
+const MIN_PHASE_GAP_PCT = 15;
+
+/** The most and least normal phases, or null when there are fewer than two
+ * or the gap between them is too small to mean anything. */
+export function normalPhaseExtremes<P extends string>(byPhase: ({ phase: P } & BandShares)[]): { most: { phase: P } & BandShares; least: { phase: P } & BandShares } | null {
+  if (byPhase.length < 2) return null;
+  const sorted = [...byPhase].sort((a, b) => b.normal - a.normal);
+  const most = sorted[0];
+  const least = sorted[sorted.length - 1];
+  return most.normal - least.normal >= MIN_PHASE_GAP_PCT ? { most, least } : null;
+}
+
 /** Distribution of logged hygiene grades/methods. One entry can record more
  * than one, so shares are out of entries-with-any-hygiene and can sum past
  * 100%. Entries with none set are excluded. */
