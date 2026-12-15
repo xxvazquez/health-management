@@ -174,7 +174,7 @@ function JournalEntryForm({
           placeholder="Title"
           maxLength={150}
           aria-label="Title"
-          className="min-h-11 w-full bg-transparent px-3.5 text-sm font-semibold outline-none placeholder:font-normal placeholder:text-[color:var(--text-muted)]"
+          className="row-control min-h-11 w-full bg-transparent px-3.5 text-sm font-semibold outline-none placeholder:font-normal placeholder:text-[color:var(--text-muted)]"
           style={{ color: "var(--text-primary)" }}
         />
         <MarkdownField value={body} onChange={setBody} placeholder="Write whatever's on your mind…" autoFocus={!editing} />
