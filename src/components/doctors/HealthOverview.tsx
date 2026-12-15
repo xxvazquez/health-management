@@ -11,7 +11,7 @@ import { lastDraw, type DrawRow, type DrawSummary } from "@/lib/aggregations/lab
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { useToday } from "@/lib/useToday";
 import { SectionHeader } from "@/components/ui/ListSection";
-import { DatePicker } from "@/components/ui/DatePicker";
+import { DatePicker, TimePicker } from "@/components/ui/DatePicker";
 import { ChevronIcon } from "@/components/ui/icons";
 import { FormShell } from "@/components/ui/FormShell";
 import { FormGroup } from "@/components/ui/FormGroup";
@@ -24,7 +24,7 @@ import { FollowUpTaskSheet } from "./FollowUpTaskRow";
 import { CARE_KIND_LABEL, CareEntryForm } from "./careEntries";
 import { MARKER_GRID_CLS, MarkerRow, fmtNum } from "./LabsOverview";
 import { optimalStatusColor } from "./labStatus";
-import { formatShortDate } from "./shared";
+import { formatAppointment, formatShortDate } from "./shared";
 import { ShowMore } from "@/components/ui/ShowMore";
 
 type DoctorsApi = ReturnType<typeof useDoctors>;
@@ -150,6 +150,7 @@ function RaiseRow({ entry, onOpen }: { entry: CareEntry; onOpen: () => void }) {
 interface VisitPlan {
   specialty: DoctorSpecialty;
   date: string;
+  time: string | null;
   tasks: DoctorFollowUpTask[];
   raise: CareEntry[];
   prepareDoctorId: string | null;
@@ -194,7 +195,7 @@ function VisitCard({
               {primary ? (
                 <>
                   <span className="text-2xl leading-tight font-semibold tracking-tight tabular-nums" style={{ color: "var(--text-primary)" }}>
-                    {formatShortDate(plan.date, { weekday: true })}
+                    {formatAppointment(plan.date, plan.time)}
                   </span>
                   <span className="text-sm" style={{ color: "var(--text-secondary)" }}>
                     {plan.specialty.name}
@@ -202,8 +203,8 @@ function VisitCard({
                 </>
               ) : (
                 <span className="flex items-baseline gap-2">
-                  <span className="text-base font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
-                    {formatShortDate(plan.date, { weekday: true })}
+                  <span className="shrink-0 text-base font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
+                    {formatAppointment(plan.date, plan.time)}
                   </span>
                   <span className="truncate text-sm" style={{ color: "var(--text-secondary)" }}>
                     {plan.specialty.name}
@@ -260,15 +261,16 @@ function UpcomingSheet({ api, accent, onClose }: { api: DoctorsApi; accent: stri
   const options = api.specialties.data.filter((s) => !s.isArchived).sort((a, b) => a.name.localeCompare(b.name));
   const [name, setName] = useState(options.find((s) => !s.nextAppointmentDate)?.name ?? options[0]?.name ?? "");
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [busy, setBusy] = useState(false);
-  const current = options.find((s) => s.name === name)?.nextAppointmentDate ?? null;
+  const current = options.find((s) => s.name === name) ?? null;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!name || !date || busy) return;
     setBusy(true);
     try {
-      await api.specialties.setNextAppointment(name, date);
+      await api.specialties.setNextAppointment(name, date, time || null);
       onClose();
     } finally {
       setBusy(false);
@@ -278,11 +280,18 @@ function UpcomingSheet({ api, accent, onClose }: { api: DoctorsApi; accent: stri
   return (
     <FormShell title="Upcoming appointment" onSubmit={submit} onCancel={onClose} submitLabel="Add" submitDisabled={!name || !date} busy={busy} accent={accent}>
       <FormGroup>
-        <Field label="Doctor type" inline hint={current ? `Replaces ${formatShortDate(current, { weekday: true })}` : undefined}>
+        <Field
+          label="Doctor type"
+          inline
+          hint={current?.nextAppointmentDate ? `Replaces ${formatAppointment(current.nextAppointmentDate, current.nextAppointmentTime)}` : undefined}
+        >
           <RowMenu value={name} options={options.map((s) => ({ value: s.name, label: s.name }))} onChange={setName} ariaLabel="Doctor type" accent={accent} />
         </Field>
         <Field label="Date" inline plain>
           <DatePicker value={date} onChange={setDate} min={today} title="Appointment date" />
+        </Field>
+        <Field label="Time" inline plain>
+          <TimePicker value={time} onChange={setTime} optional placeholder="Optional" title="Appointment time" />
         </Field>
       </FormGroup>
     </FormShell>
@@ -505,7 +514,7 @@ export function HealthOverview({
         .filter((e) => e.specialtyIds.includes(s.id) && (!lastVisit || e.happenedOn > lastVisit))
         .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn));
       const prepareDoctorId = visits[0]?.doctorId ?? api.doctors.data.find((d) => key(d.specialty) === key(s.name))?.id ?? null;
-      return { specialty: s, date: s.nextAppointmentDate as string, tasks, raise, prepareDoctorId };
+      return { specialty: s, date: s.nextAppointmentDate as string, time: s.nextAppointmentTime ?? null, tasks, raise, prepareDoctorId };
     });
     return {
       plans,
@@ -571,7 +580,7 @@ export function HealthOverview({
                         {s.name}
                       </span>
                       <span className="text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                        Was booked for {formatShortDate(s.nextAppointmentDate as string, { weekday: true })} · set the next date
+                        Was booked for {formatAppointment(s.nextAppointmentDate as string, s.nextAppointmentTime)} · set the next date
                       </span>
                     </span>
                     <span className="shrink-0" style={{ color: "var(--text-muted)" }}>

@@ -52,6 +52,8 @@ test("Health opens on the overview and drills into Results and back", async ({ p
   await expect(main.getByText("Coming up", { exact: true })).toBeVisible();
   await expect(main.getByText("Dentist", { exact: true }).first()).toBeVisible();
   await expect(main.getByRole("link", { name: "Prepare for this visit" })).toBeVisible();
+  // A booked time shows beside the date (the demo Dentist visit is at 10:30).
+  await expect(main.getByRole("button", { name: /Dentist in/ })).toContainText("10:30");
   await expect(main.getByText("Last blood test", { exact: true })).toBeVisible();
   // The last test lists its out-of-range results first, then the rest behind "Show N more".
   const blood = main.locator("section").filter({ has: page.getByText("Last blood test", { exact: true }) });

@@ -23,7 +23,8 @@ type DoctorsApi = ReturnType<typeof useDoctors>;
 function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; doctor: Doctor; accent: string; onBack?: () => void }) {
   const { appointments, specialties } = api;
   const theirAppointments = appointments.data.filter((a) => a.doctorId === doctor.id);
-  const nextAppt = specialties.data.find((s) => s.name.toLowerCase() === doctor.specialty.toLowerCase())?.nextAppointmentDate ?? null;
+  const booked = specialties.data.find((s) => s.name.toLowerCase() === doctor.specialty.toLowerCase());
+  const nextAppt = booked?.nextAppointmentDate ?? null;
 
   const editLink = (
     <Link href={settingsHref("Doctors", doctor.id)} className="hit-slop text-sm font-medium" style={{ color: accent }}>
@@ -50,6 +51,7 @@ function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; docto
         {nextAppt && (
           <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
             Next visit {formatDate(nextAppt)}
+            {booked?.nextAppointmentTime && ` · ${booked.nextAppointmentTime}`}
           </p>
         )}
       </div>

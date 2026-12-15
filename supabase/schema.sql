@@ -938,6 +938,9 @@ create table public.doctor_specialties (
   name text not null check (char_length(trim(name)) > 0),
   name_key text generated always as (lower(trim(name))) stored,
   next_appointment_date date,
+  -- Optional time of that appointment; null = date only. A new date
+  -- without a new time clears it.
+  next_appointment_time time,
   -- Reversible "don't offer this in the picker" — a historical appointment
   -- keeps its own frozen specialty string, so hiding one never loses
   -- history. Toggled from the Manage page, same idea as an archived item.

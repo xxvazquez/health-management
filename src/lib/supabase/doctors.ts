@@ -7,6 +7,8 @@ export interface DoctorSpecialty {
   id: string;
   name: string;
   nextAppointmentDate: string | null;
+  /** Optional time of that appointment, `HH:mm`; null = date only. */
+  nextAppointmentTime: string | null;
   isArchived: boolean;
   /** Custom appearance from ui/customIcons — both null falls back to the
    * page's existing hardcoded look. */
@@ -51,6 +53,7 @@ interface SpecialtyRow {
   id: string;
   name: string;
   next_appointment_date: string | null;
+  next_appointment_time: string | null;
   is_archived: boolean;
   icon: string | null;
   color: string | null;
@@ -83,13 +86,22 @@ interface TaskRow {
   completed_at: string | null;
 }
 
-const SPECIALTY_COLUMNS = "id, name, next_appointment_date, is_archived, icon, color";
+const SPECIALTY_COLUMNS = "id, name, next_appointment_date, next_appointment_time, is_archived, icon, color";
 const DOCTOR_COLUMNS = "id, name, specialty, rating, language, notes, created_at";
 const APPOINTMENT_COLUMNS = "id, doctor_id, specialty, appointment_at, reason, follow_up_notes, notes, created_at";
 const TASK_COLUMNS = "id, appointment_id, description, due_date, reminder_at, completed_at";
 
 function toSpecialty(row: SpecialtyRow): DoctorSpecialty {
-  return { id: row.id, name: row.name, nextAppointmentDate: row.next_appointment_date, isArchived: row.is_archived, icon: row.icon, color: row.color };
+  return {
+    id: row.id,
+    name: row.name,
+    nextAppointmentDate: row.next_appointment_date,
+    // Postgres sends "10:30:00".
+    nextAppointmentTime: row.next_appointment_time?.slice(0, 5) ?? null,
+    isArchived: row.is_archived,
+    icon: row.icon,
+    color: row.color,
+  };
 }
 function toDoctor(row: DoctorRow): Doctor {
   return { id: row.id, name: row.name, specialty: row.specialty, rating: row.rating, language: (row.language as DoctorLanguage | null) ?? null, notes: row.notes, createdAt: row.created_at };
@@ -137,6 +149,7 @@ function specialtyPayload(s: DoctorSpecialty, userId: string): Record<string, un
     user_id: userId,
     name: s.name.trim(),
     next_appointment_date: s.nextAppointmentDate,
+    next_appointment_time: s.nextAppointmentDate ? (s.nextAppointmentTime ?? null) : null,
     is_archived: s.isArchived,
     icon: s.icon,
     color: s.color,
@@ -147,7 +160,7 @@ function specialtyPayload(s: DoctorSpecialty, userId: string): Record<string, un
 export async function createDoctorSpecialty(name: string): Promise<DoctorSpecialty> {
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
-  const s: DoctorSpecialty = { id: createTimeOrderedId(), name: name.trim(), nextAppointmentDate: null, isArchived: false, icon: null, color: null };
+  const s: DoctorSpecialty = { id: createTimeOrderedId(), name: name.trim(), nextAppointmentDate: null, nextAppointmentTime: null, isArchived: false, icon: null, color: null };
   await upsertDirect(myUserId, "doctor_specialties", s.id, specialtyPayload(s, myUserId));
   return s;
 }
@@ -182,14 +195,29 @@ export async function setDoctorSpecialtyArchived(specialty: DoctorSpecialty, arc
   return next;
 }
 
-/** Sets (or clears) a specialty's one next-appointment date. A name with
- * no row yet (a still-default specialty) gets one created with the date. */
-export async function setDoctorSpecialtyNextAppointment(specialty: DoctorSpecialty | null, name: string, date: string | null): Promise<DoctorSpecialty> {
+/** The time to keep with a booked date: the one given, else the current
+ * time while the date stays the same; a new or cleared date drops it. */
+export function nextAppointmentTimeFor(current: DoctorSpecialty | null, date: string | null, time: string | null): string | null {
+  if (!date) return null;
+  if (time) return time;
+  return current && current.nextAppointmentDate === date ? (current.nextAppointmentTime ?? null) : null;
+}
+
+/** Sets (or clears) a specialty's one next appointment and its optional
+ * time (see `nextAppointmentTimeFor`). A name with no row yet (a
+ * still-default specialty) gets one created with the date. */
+export async function setDoctorSpecialtyNextAppointment(
+  specialty: DoctorSpecialty | null,
+  name: string,
+  date: string | null,
+  time: string | null = null,
+): Promise<DoctorSpecialty> {
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
+  const when = { nextAppointmentDate: date, nextAppointmentTime: nextAppointmentTimeFor(specialty, date, time) };
   const next: DoctorSpecialty = specialty
-    ? { ...specialty, nextAppointmentDate: date }
-    : { id: createTimeOrderedId(), name: name.trim(), nextAppointmentDate: date, isArchived: false, icon: null, color: null };
+    ? { ...specialty, ...when }
+    : { id: createTimeOrderedId(), name: name.trim(), ...when, isArchived: false, icon: null, color: null };
   await upsertDirect(myUserId, "doctor_specialties", next.id, specialtyPayload(next, myUserId));
   return next;
 }

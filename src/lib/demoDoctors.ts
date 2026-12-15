@@ -27,6 +27,7 @@ export function buildDemoDoctorSpecialties(): DoctorSpecialty[] {
     id: `demo-spec-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
     name,
     nextAppointmentDate: nextDates[name] ?? null,
+    nextAppointmentTime: name === "Dentist" ? "10:30" : null,
     isArchived: false,
     icon: null,
     color: null,
