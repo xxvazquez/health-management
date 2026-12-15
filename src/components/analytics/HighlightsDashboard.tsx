@@ -18,6 +18,7 @@ import { Methodology } from "@/components/ui/Methodology";
 import { ChevronIcon } from "@/components/ui/icons";
 import { BEFORE_COLOR, TrendBar, TrendCaption } from "@/components/analytics/TrendList";
 import { STOOL_ACCENT } from "@/components/log/logSections";
+import { HealthResultsCard, useHealthFlags } from "@/components/analytics/HealthResultsCard";
 
 /** Cards shown before "Show all". */
 const VISIBLE_COUNT = 4;
@@ -191,6 +192,8 @@ export function HighlightsDashboard() {
   const { isVisible } = useVisibleDomains();
   const unitByExercise = useWorkoutUnits();
   const today = useToday();
+  const calendarToday = useToday({ calendar: true });
+  const healthFlags = useHealthFlags(calendarToday);
   const [showAll, setShowAll] = useState(false);
 
   // Measures with enough data in every period; the persistent ones are Needs attention.
@@ -244,7 +247,8 @@ export function HighlightsDashboard() {
           )}
         </section>
       )}
-      {measures.length > 0 && <TrendCaption>Changed</TrendCaption>}
+      {healthFlags && <HealthResultsCard flags={healthFlags} today={calendarToday} />}
+      {(measures.length > 0 || healthFlags) && <TrendCaption>Changed</TrendCaption>}
       {highlights.length === 0 ? (
         <InlineEmpty title="Nothing stands out" description="Highlights appear when something changes compared with the month before." />
       ) : (
@@ -285,6 +289,9 @@ export function HighlightsDashboard() {
         and symptom days as a share of the days each was tracked, averages over the days with a value, and supplements
         and habits as the average consistency of every active item with a schedule (archived, No schedule and As needed
         left out). Each line point covers 10 days and needs a few days logged; an area logged too little shows no figure.
+        Health shows the last blood test&rsquo;s results furthest outside their range (optimal range where set) when
+        that test is under a year old, a blood-pressure average of Low or Stage 1 and above from at least three
+        readings in the last 30 days, or else the latest weight in those 30 days when it&rsquo;s outside your own goal.
       </Methodology>
     </div>
   );

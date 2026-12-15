@@ -293,3 +293,39 @@ export function lastDraw(markers: LabMarker[]): DrawSummary | null {
     rows: [...out.map(({ marker, value, status, previous }) => ({ marker, value, status, previous })), ...rest],
   };
 }
+
+/** How far a value sits outside its band, for ranking: in band-widths past
+ * the nearer limit when both limits are set and apart; otherwise as a share
+ * of the one limit it crossed, or the raw distance when that limit is 0.
+ * 0 for a value inside the band or with no band at all. */
+export function outsideDistance(value: number, low: number | null, high: number | null): number {
+  const limit = low != null && value < low ? low : high != null && value > high ? high : null;
+  if (limit == null) return 0;
+  const past = Math.abs(value - limit);
+  if (low != null && high != null && high > low) return past / (high - low);
+  return limit !== 0 ? past / Math.abs(limit) : past;
+}
+
+export interface OutOfRangeLab {
+  marker: LabMarker;
+  value: number;
+  status: "low" | "high";
+  low: number | null;
+  high: number | null;
+  basis: "optimal" | "reference" | null;
+}
+
+/** The last blood test's results outside their band, furthest out first
+ * (ties by name, then id) — the same set the Health overview lists. Null
+ * when there's no test, it's over a year old, or nothing was out of range. */
+export function outOfRangeLabs(markers: LabMarker[], today: string): { date: string; items: OutOfRangeLab[] } | null {
+  const draw = lastDraw(markers);
+  if (!draw || olderThanAYear(draw.date, today)) return null;
+  const items = draw.out
+    .filter((i): i is LastTestItem & { status: "low" | "high" } => i.status === "low" || i.status === "high")
+    .map((i) => ({ ...effectiveRange(i.marker), marker: i.marker, value: i.value, status: i.status }))
+    .map((i) => ({ item: i, distance: outsideDistance(i.value, i.low, i.high) }))
+    .sort((a, b) => b.distance - a.distance || a.item.marker.name.localeCompare(b.item.marker.name) || a.item.marker.id.localeCompare(b.item.marker.id))
+    .map(({ item }) => item);
+  return items.length > 0 ? { date: draw.date, items } : null;
+}
