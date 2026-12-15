@@ -23,6 +23,7 @@ import {
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { useWorkoutUnits } from "@/lib/useWorkoutUnits";
 import { navTransition } from "@/lib/navTransition";
+import { calendarDate, dayLabel, weekOfLabel } from "@/components/analytics/dateLabels";
 import { workoutUnitLabel, workoutValueLabel, type WorkoutUnit } from "@/lib/types";
 
 const ACCENT = TYPE_ACCENT.workout;
@@ -31,12 +32,6 @@ const ACCENT = TYPE_ACCENT.workout;
 function rangeText(span: DateRange, range: DateRange): string {
   const label = describeDateRange(DEFAULT_PRESETS, span, range);
   return /^\d/.test(label) ? `Last ${label}` : label;
-}
-
-function shortDate(date: string, today: string): string {
-  if (date === today) return "Today";
-  if (date === addDaysToDate(today, -1)) return "Yesterday";
-  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric" });
 }
 
 function amount(value: number, unit: WorkoutUnit): string {
@@ -61,7 +56,7 @@ function progress(s: WorkoutExerciseSummary, today: string): ReactNode {
   return (
     <span style={{ color: change > 0 ? "var(--status-good)" : "var(--status-serious)" }}>
       {change > 0 ? "+" : "−"}
-      {amount(Math.abs(change), s.unit)} since {shortDate(first.date, today)}
+      {amount(Math.abs(change), s.unit)} since {dayLabel(first.date, today)}
     </span>
   );
 }
@@ -101,7 +96,7 @@ function ExerciseCard({ summary, today, onOpen }: { summary: WorkoutExerciseSumm
           {exercise}
         </span>
         <span className="shrink-0 text-xs" style={{ color: "var(--text-muted)" }}>
-          {shortDate(last.date, today)}
+          {dayLabel(last.date, today)}
         </span>
         <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
           <ChevronIcon dir="right" size={14} />
@@ -147,7 +142,7 @@ function WeeklyBars({ weeks, today }: { weeks: { weekStart: string; sessions: nu
         <div className="relative flex h-24 min-w-0 flex-1 items-end gap-1 border-b" style={{ borderColor: "var(--gridline)" }}>
           <span className="absolute inset-x-0 top-0 border-t border-dashed" style={{ borderColor: "var(--gridline)" }} aria-hidden="true" />
           {weeks.map((w) => (
-            <span key={w.weekStart} className="flex h-full min-w-0 flex-1 items-end justify-center" title={`${w.sessions} in the week of ${shortDate(w.weekStart, today)}`}>
+            <span key={w.weekStart} className="flex h-full min-w-0 flex-1 items-end justify-center" title={`${w.sessions} in the week of ${calendarDate(w.weekStart, today)}`}>
               <span
                 className="block w-full max-w-8 rounded-t-[3px]"
                 style={w.sessions > 0 ? { height: `${(w.sessions / max) * 100}%`, background: ACCENT } : { height: 3, background: "var(--gridline)" }}
@@ -161,8 +156,8 @@ function WeeklyBars({ weeks, today }: { weeks: { weekStart: string; sessions: nu
         </div>
       </div>
       <div className="mt-1 flex justify-between pr-6 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-        <span>{shortDate(weeks[0].weekStart, today)}</span>
-        {weeks.length > 1 && <span>{shortDate(weeks[weeks.length - 1].weekStart, today)}</span>}
+        <span>{calendarDate(weeks[0].weekStart, today)}</span>
+        {weeks.length > 1 && <span>{calendarDate(weeks[weeks.length - 1].weekStart, today)}</span>}
       </div>
     </div>
   );
@@ -170,14 +165,14 @@ function WeeklyBars({ weeks, today }: { weeks: { weekStart: string; sessions: nu
 
 /** A day in the window, with its year whenever the window crosses one. */
 function dayIn(date: string, range: DateRange, today: string): string {
-  if (range.start.slice(0, 4) === range.end.slice(0, 4)) return shortDate(date, today);
+  if (range.start.slice(0, 4) === range.end.slice(0, 4)) return dayLabel(date, today);
   if (date === today) return "Today";
   return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
 function bucketLabel(b: DailyBucket, range: DateRange, today: string): string {
   if (b.kind === "day") return dayIn(b.start, range, today);
-  if (b.kind === "week") return `Week of ${dayIn(b.start, range, today)}`;
+  if (b.kind === "week") return weekOfLabel(b.start, today, range.start.slice(0, 4) !== range.end.slice(0, 4));
   return new Date(`${b.start}T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 
@@ -267,13 +262,13 @@ function ExerciseDetail({ summary, when, range, today }: { summary: WorkoutExerc
   const shown = scrub ?? { date: last.date, value: last.value };
   const lastDay = new Date(`${last.date}T00:00:00`);
 
-  const detail = scrub ? null : (progress(summary, today) ?? shortDate(last.date, today));
+  const detail = scrub ? null : (progress(summary, today) ?? dayLabel(last.date, today));
 
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <DetailHeader name={summary.exercise} />
       <HealthCard caption={`${perSessionCaption(summary)} · ${when}`}>
-        <TrendHeadline caption={scrub ? shortDate(scrub.date, today) : "Latest"} value={String(shown.value)} unit={workoutUnitLabel(unit)} detail={detail} />
+        <TrendHeadline caption={scrub ? dayLabel(scrub.date, today) : "Latest"} value={String(shown.value)} unit={workoutUnitLabel(unit)} detail={detail} />
         <div className="mt-3">
           <LabMarkerChart
             data={sessions}
@@ -292,12 +287,12 @@ function ExerciseDetail({ summary, when, range, today }: { summary: WorkoutExerc
         items={
           timed
             ? [
-                { caption: "Longest", value: String(best.value), unit: workoutUnitLabel(unit), detail: shortDate(best.date, today) },
+                { caption: "Longest", value: String(best.value), unit: workoutUnitLabel(unit), detail: dayLabel(best.date, today) },
                 { caption: "Average", value: String(Math.round(summary.average)), unit: workoutUnitLabel(unit) },
                 { caption: "Sessions", value: String(sessions.length), detail: "in range" },
               ]
             : [
-                { caption: "Best", value: String(best.value), unit: workoutUnitLabel(unit), detail: shortDate(best.date, today) },
+                { caption: "Best", value: String(best.value), unit: workoutUnitLabel(unit), detail: dayLabel(best.date, today) },
                 { caption: "Sessions", value: String(sessions.length), detail: "in range" },
                 {
                   caption: "Last",
