@@ -180,6 +180,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 - **One-off symptoms** logged as observations in Health → Visits show under Symptoms as an **Isolated symptoms** row that opens them in a sheet.
 - **A logged item** gets a filled circle with a tick (Reminders-style); a symptom's circle shows its level.
 - **The day rolls over at 3 AM.** Anything logged before 3 AM counts toward the previous day.
+- **Health's dates use the calendar day.** Appointment countdowns, booking, late to-dos and "Revisit on" switch at midnight, not 3 AM.
 - **The meal is auto-picked by time:** Breakfast before noon, Lunch before 6pm, Dinner after that.
 - **Time is editable** per entry, and the date stepper opens a calendar.
 - **Logging later uses the usual time.** Another meal, or a past day, starts at that meal's time from Settings → Usual times (Breakfast 08:00 … Dinner 19:00), never later than now. A symptom's sheet asks when it started.

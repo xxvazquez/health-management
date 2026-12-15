@@ -177,7 +177,7 @@ export function CareEntryForm({
           <DatePicker value={happenedOn} onChange={setHappenedOn} max={todayISO()} />
         </Field>
         <Field label="Revisit on" inline>
-          <DatePicker value={remindOn} onChange={setRemindOn} min={todayLocalISODate()} optional title="Revisit on" />
+          <DatePicker value={remindOn} onChange={setRemindOn} min={todayISO()} optional title="Revisit on" />
         </Field>
       </FormGroup>
 

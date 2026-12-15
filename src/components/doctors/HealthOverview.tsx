@@ -256,7 +256,7 @@ function VisitCard({
 /** Book the next appointment for a doctor type: the date lives on the
  * specialty, as the Visits list has always kept it. */
 function UpcomingSheet({ api, accent, onClose }: { api: DoctorsApi; accent: string; onClose: () => void }) {
-  const today = useToday();
+  const today = useToday({ calendar: true });
   const options = api.specialties.data.filter((s) => !s.isArchived).sort((a, b) => a.name.localeCompare(b.name));
   const [name, setName] = useState(options.find((s) => !s.nextAppointmentDate)?.name ?? options[0]?.name ?? "");
   const [date, setDate] = useState("");
@@ -481,7 +481,7 @@ export function HealthOverview({
   onOpenVisit: (visitId: string) => void;
   onAddResults: () => void;
 }) {
-  const today = useToday();
+  const today = useToday({ calendar: true });
   const desktop = useIsDesktop();
   const [taskSheet, setTaskSheet] = useState<DoctorFollowUpTask | null>(null);
   const [editingEntry, setEditingEntry] = useState<CareEntry | null>(null);
