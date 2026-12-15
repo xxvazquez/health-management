@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, MIN_MERGE_OVERLAP, mergeOverlappingCauses, patternLinkKey, plausibleLags } from "./patterns";
+import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, MIN_MERGE_OVERLAP, mergeOverlappingCauses, patternLinkKey, patternsStartDate, plausibleLags, stoolLinks } from "./patterns";
 import { makeEvent, makePeriodLog, makeStoolLog } from "@/lib/testFixtures";
 import { addDaysToDate } from "./common";
 
@@ -449,5 +449,42 @@ describe("month stratification", () => {
     const link = generateTopPatterns(events, new Set(), periodLogs).find((l) => l.causeLabel === "Luteal phase");
     expect(link?.diffPct).toBeGreaterThan(0);
     expect(link?.phaseAdjusted).toBeUndefined();
+  });
+});
+
+describe("Digestion's links", () => {
+  // Six 30-day months; within each, Vitamin D and Folate on the first
+  // `onCols` columns of a 5×6 grid and a hard stool on 4 of 5 rows with
+  // them, 1 without. Every day has a bowel movement logged that evening.
+  const months = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08"];
+  const onCols = [2, 2, 3, 3, 4, 4];
+  const days = months.flatMap((m, mi) => Array.from({ length: 30 }, (_, i) => ({ d: `${m}-${String(i + 1).padStart(2, "0")}`, on: i % 6 < onCols[mi], row: Math.floor(i / 6) })));
+  const events = days.flatMap(({ d, on }) => [
+    makeEvent({ itemType: "food", item: "Bread", category: "Grains", date: d }),
+    ...(on ? ["Vitamin D", "Folate"].map((item) => makeEvent({ itemType: "supplement", item, category: "Vitamins", date: d })) : []),
+  ]);
+  const stoolLogs = days.map(({ d, on, row }) => makeStoolLog({ date: d, loggedAt: `${d}T20:00:00.000Z`, bristolScores: [row < (on ? 4 : 1) ? 1 : 4] }));
+  const links = generateTopPatterns(events, new Set(), [], [], stoolLogs);
+
+  it("are exactly Patterns' hard and loose stool links, merged triggers included", () => {
+    const hard = links.find((l) => l.outcomeLabel === "Hard stool");
+    expect(hard).toMatchObject({ causeLabel: "Folate + Vitamin D", causeMembers: ["Folate", "Vitamin D"] });
+    expect(stoolLinks(links)).toEqual(links.filter((l) => l.outcomeLabel === "Hard stool" || l.outcomeLabel === "Loose stool"));
+    expect(stoolLinks(links)).toContain(hard);
+  });
+
+  it("open a sheet comparing the same days as the row", () => {
+    for (const link of stoolLinks(links)) {
+      const atLag = linkByDelay(events, link.causeLabel, link.outcomeLabel, [], [], stoolLogs)[link.lagDays];
+      expect(atLag).toMatchObject({ withCount: link.withCount, withTotal: link.withTotal, withoutCount: link.withoutCount, withoutTotal: link.withoutTotal });
+    }
+  });
+
+  it("use the whole history, from the first logged day", () => {
+    expect(patternsStartDate(events)).toBe("2026-03-01");
+    expect(patternsStartDate([])).toBeNull();
+    // The default 30-day range alone is too short to test, so a screen's range never produces a link.
+    const recent = (d: string) => d >= "2026-08-01";
+    expect(generateTopPatterns(events.filter((e) => recent(e.date)), new Set(), [], [], stoolLogs.filter((s) => recent(s.date)))).toEqual([]);
   });
 });

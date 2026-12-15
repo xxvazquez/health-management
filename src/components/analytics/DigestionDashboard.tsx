@@ -29,11 +29,10 @@ import {
 import { toMs } from "@/components/charts/timeAxis";
 import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
-import { usePreferences } from "@/lib/usePreferences";
-import { useCheckIns } from "@/lib/useCheckIns";
 import { daysBetween, filterByDateRange, todayLocalISODate, type DateRange } from "@/lib/aggregations/common";
 import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "@/lib/aggregations/cycle";
-import { generateTopPatterns, patternLinkKey, type AssociationResult } from "@/lib/aggregations/patterns";
+import { patternLinkKey, stoolLinks, type AssociationResult } from "@/lib/aggregations/patterns";
+import { LinkSheet, PATTERN_FOOTNOTE, linkSentence, patternsCaption, usePatternLinks } from "@/components/analytics/PatternsDashboard";
 import {
   averageTimeOnToiletMinutes,
   movementType,
@@ -117,15 +116,6 @@ function bucketLabel(b: BristolBucket, today: string): string {
 
 const THIN_NOTE = "Too few movements to read much into";
 
-/** "More often loose the day after Coffee" / "Less often hard in the luteal phase". */
-function stoolLinkText(link: AssociationResult): string {
-  const more = link.diffPct > 0 ? "More" : "Less";
-  const kind = link.outcomeLabel === "Hard stool" ? "hard" : "loose";
-  if (link.causeLabel.endsWith(" phase")) return `${more} often ${kind} in the ${link.causeLabel.toLowerCase()}`;
-  const when = link.lagDays === 0 ? "the same day as" : link.lagDays === 1 ? "the day after" : `${link.lagDays} days after`;
-  return `${more} often ${kind} ${when} ${link.causeLabel}`;
-}
-
 function HealthCard({ caption, children }: { caption: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-1.5">
@@ -143,10 +133,9 @@ export function DigestionDashboard() {
   const dated = useMemo(() => [...events, ...stoolLogs], [events, stoolLogs]);
   const { span, range, setRange } = useDateRangeFilter(dated, DEFAULT_RANGE_DAYS);
   const filtered = useMemo(() => filterByDateRange(events, range ?? undefined), [events, range]);
-  const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError } = useCheckIns();
-  const checkIns = useMemo(() => (checkInsLoading || checkInsError ? [] : allCheckIns), [allCheckIns, checkInsLoading, checkInsError]);
-  const { prefs } = usePreferences();
-  const hiddenLinks = prefs.hiddenPatternLinks;
+  const { links: allLinks, checkIns, hideLink } = usePatternLinks();
+  const links = useMemo(() => stoolLinks(allLinks), [allLinks]);
+  const [openLink, setOpenLink] = useState<AssociationResult | null>(null);
   const [openSymptom, setOpenSymptom] = useState<string | null>(null);
   const [showAllSymptoms, setShowAllSymptoms] = useState(false);
   const [showAllMovement, setShowAllMovement] = useState(false);
@@ -193,12 +182,6 @@ export function DigestionDashboard() {
     [byPhase, rangeStools, phaseByDate],
   );
   const [hiddenPhaseTypes, setHiddenPhaseTypes] = useState<ReadonlySet<number>>(new Set());
-  const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);
-  // Links need the whole history, as on Patterns, so they ignore the range.
-  const links = useMemo(
-    () => generateTopPatterns(events, hidden, periodLogs, checkIns, stoolLogs).filter((l) => l.outcomeLabel === "Hard stool" || l.outcomeLabel === "Loose stool"),
-    [events, hidden, periodLogs, checkIns, stoolLogs],
-  );
   const symptomDays = useMemo(() => (range ? digestiveSymptomDays(events, range) : null), [events, range]);
   const symptoms = useMemo(() => digestiveSymptomStats(filtered).filter((s) => s.daysCompleted > 0).sort((a, b) => b.daysCompleted - a.daysCompleted || a.item.localeCompare(b.item)), [filtered]);
   const withMovement = useMemo(() => withMovementStats(rangeStools), [rangeStools]);
@@ -425,7 +408,7 @@ export function DigestionDashboard() {
           )}
 
           {byPhase.length >= 2 && (
-            <HealthCard caption="By cycle phase">
+            <HealthCard caption={`By cycle phase · ${when}`}>
               {phaseExtremes && (
                 <TrendHeadline
                   caption="Most normal"
@@ -445,17 +428,19 @@ export function DigestionDashboard() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <TrendGroup caption="Linked to hard or loose stools" note={links.length > 0 ? "From all your history, tested for chance." : undefined}>
+          <TrendGroup caption={patternsCaption(events)} note={links.length > 0 ? PATTERN_FOOTNOTE : undefined}>
             {links.length > 0 ? (
               links.map((l) => (
                 <TrendRow
                   key={patternLinkKey(l.outcomeLabel, l.causeLabel)}
-                  label={stoolLinkText(l)}
+                  label={l.outcomeLabel}
+                  sublabel={linkSentence(l)}
                   value={`${Math.round(l.withPct)}% vs ${Math.round(l.withoutPct)}%`}
+                  onClick={() => setOpenLink(l)}
                 />
               ))
             ) : (
-              <TrendRow label="Nothing stands out yet" />
+              <TrendRow label="No clear links yet" />
             )}
           </TrendGroup>
 
@@ -502,6 +487,21 @@ export function DigestionDashboard() {
           )}
         </div>
       </div>
+
+      {openLink && (
+        <LinkSheet
+          link={openLink}
+          events={events}
+          periodLogs={periodLogs}
+          checkIns={checkIns}
+          stoolLogs={stoolLogs}
+          onHide={() => {
+            hideLink(openLink);
+            setOpenLink(null);
+          }}
+          onClose={() => setOpenLink(null)}
+        />
+      )}
     </div>
   );
 }
