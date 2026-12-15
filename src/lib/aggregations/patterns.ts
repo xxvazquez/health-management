@@ -92,6 +92,8 @@ export interface AssociationResult {
   sampleTier: SampleTier;
   /** Tested within each cycle phase, so the phase can't explain it. */
   phaseAdjusted?: boolean;
+  /** For triggers taken on almost the same days and compared as one: their names. */
+  causeMembers?: string[];
 }
 
 type SampleTier = "insufficient" | "exploratory" | "moderate" | "strong";
@@ -392,6 +394,8 @@ interface CauseOption {
   tracked: Set<string>;
   /** Earliest logged time per date, for same-day ordering. */
   times?: Map<string, number>;
+  /** Set when this is several triggers merged by `mergeOverlappingCauses`. */
+  members?: string[];
 }
 
 /** Builds cause options for one item type: each is tracked on its
@@ -437,18 +441,61 @@ export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkou
   return [...foods, ...categories, ...supplements, ...habits, ...workoutCause(events, workoutLogs), ...phases];
 }
 
-/** Top-tracked foods and non-reactive supplements, by their plain names. */
+/** Two triggers whose logged days overlap at least this much (shared days
+ * over all days either was logged) are compared as one: their days can't
+ * tell them apart, so they'd only show as near-identical separate links. */
+export const MIN_MERGE_OVERLAP = 0.85;
+
+function overlap(a: Set<string>, b: Set<string>): number {
+  let shared = 0;
+  for (const d of a) if (b.has(d)) shared++;
+  const union = a.size + b.size - shared;
+  return union === 0 ? 0 : shared / union;
+}
+
+/** One trigger standing for several taken on almost the same days: "with"
+ * is a day all of them were logged, "without" a day none was, and the few
+ * days only some were logged are left out of the comparison. */
+function mergedCause(members: CauseOption[]): CauseOption {
+  if (members.length === 1) return members[0];
+  const sorted = [...members].sort((x, y) => x.label.localeCompare(y.label));
+  const [first, ...rest] = sorted;
+  const dates = new Set(Array.from(first.dates).filter((d) => rest.every((m) => m.dates.has(d))));
+  const any = new Set(sorted.flatMap((m) => Array.from(m.dates)));
+  const tracked = new Set(Array.from(first.tracked).filter((d) => rest.every((m) => m.tracked.has(d)) && (dates.has(d) || !any.has(d))));
+  const times = new Map<string, number>();
+  for (const d of dates) {
+    const each = sorted.map((m) => m.times?.get(d));
+    if (each.every((t) => t !== undefined)) times.set(d, Math.max(...(each as number[])));
+  }
+  return { label: sorted.map((m) => m.label).join(" + "), dates, tracked, times, members: sorted.map((m) => m.label) };
+}
+
+/** Groups triggers taken on almost the same days (each pair in a group at
+ * `MIN_MERGE_OVERLAP` or more), so they're tested once, not as separate links. */
+export function mergeOverlappingCauses(causes: CauseOption[]): CauseOption[] {
+  const groups: CauseOption[][] = [];
+  for (const cause of [...causes].sort((x, y) => y.dates.size - x.dates.size)) {
+    const group = cause.dates.size > 0 ? groups.find((g) => g.every((m) => overlap(m.dates, cause.dates) >= MIN_MERGE_OVERLAP)) : undefined;
+    if (group) group.push(cause);
+    else groups.push([cause]);
+  }
+  return groups.map(mergedCause);
+}
+
+/** Top-tracked foods and non-reactive supplements, by their plain names,
+ * with those taken on almost the same days merged. */
 function foodAndSupplementCauses(events: CanonicalEvent[]): CauseOption[] {
   const food = causesForType(events, "food");
   const supplement = causesForType(events, "supplement");
-  return [
+  return mergeOverlappingCauses([
     ...rankedFoods(events)
       .slice(0, TOP_CANDIDATE_FOODS)
       .map((f) => food(f.item, matchItem(f.item))),
     ...supplementStats(events)
       .filter((s) => !EXCLUDED_CAUSE_SUPPLEMENT_CATEGORIES.has(s.category))
       .map((s) => supplement(s.item, matchItem(s.item))),
-  ];
+  ]);
 }
 
 /** The Patterns tab's trigger pool: foods, supplements and cycle phases. */
@@ -604,6 +651,13 @@ export function patternLinkKey(outcomeLabel: string, causeLabel: string): string
   return `${outcomeLabel}\u0000${causeLabel}`;
 }
 
+/** A pair the user marked not related — for merged triggers, either the
+ * merged pair or every one of its triggers on its own. */
+function isHidden(hidden: ReadonlySet<string>, outcomeLabel: string, cause: CauseOption): boolean {
+  if (hidden.has(patternLinkKey(outcomeLabel, cause.label))) return true;
+  return !!cause.members && cause.members.every((m) => hidden.has(patternLinkKey(outcomeLabel, m)));
+}
+
 /**
  * The Patterns tab's links: for every symptom × food/supplement/cycle
  * phase × plausible lag, the days are compared only within the same
@@ -619,8 +673,10 @@ export function patternLinkKey(outcomeLabel: string, causeLabel: string): string
  * then corrected together (Benjamini–Hochberg), and only links that
  * survive — at most one lag per pair, strongest first, capped at five —
  * are returned. Habits and routines aren't tested as triggers, nor
- * medicines taken in response to symptoms. Pairs in `hidden` (the user
- * marked them not related) are skipped.
+ * medicines taken in response to symptoms. Foods and supplements logged on
+ * almost the same days are tested once, as one merged trigger
+ * (`mergeOverlappingCauses`). Pairs in `hidden` (the user marked them not
+ * related) are skipped.
  */
 export function generateTopPatterns(
   events: CanonicalEvent[],
@@ -638,7 +694,7 @@ export function generateTopPatterns(
   const tests: { assoc: AssociationResult; p: number }[] = [];
   for (const outcome of outcomes) {
     for (const cause of causes) {
-      if (cause.label === outcome.label || hidden.has(patternLinkKey(outcome.label, cause.label))) continue;
+      if (cause.label === outcome.label || isHidden(hidden, outcome.label, cause)) continue;
       for (const lag of plausibleLags(outcome.category, cause.label)) {
         const { assoc, tables, phaseAdjusted } = groupedComparison(cause, outcome, lag, phases);
         if (assoc.withTotal < MIN_CONTRAST_DAYS || assoc.withoutTotal < MIN_CONTRAST_DAYS) continue;
@@ -653,7 +709,7 @@ export function generateTopPatterns(
         if (Math.sign(mh.excess) !== Math.sign(assoc.diffPct) || Math.sign(adjustedDiff) !== Math.sign(assoc.diffPct)) continue;
         if (Math.abs(adjustedDiff) < MIN_INTERESTING_DIFF_PCT) continue;
         const p = informative.length === 1 ? fisherExactP(...informative[0]) : mh.p;
-        tests.push({ assoc: phaseAdjusted ? { ...assoc, phaseAdjusted } : assoc, p });
+        tests.push({ assoc: { ...assoc, ...(phaseAdjusted && { phaseAdjusted }), ...(cause.members && { causeMembers: cause.members }) }, p });
       }
     }
   }
