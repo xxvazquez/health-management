@@ -12,7 +12,7 @@ import { HabitGridWeekdays, HabitMonthGrid, HabitYearBars } from "@/components/c
 import { buildStateByDate } from "@/lib/aggregations/adherence";
 import { formatMinutes, getDatasetSpan, listDatesBetween, monthStart, todayLocalISODate } from "@/lib/aggregations/common";
 import type { ItemStats } from "@/lib/aggregations/itemStats";
-import { isScheduledDay, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
+import { isAsNeeded, isScheduledDay, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
 import type { CanonicalEvent } from "@/lib/types";
 import { BAND_OPTIONS, INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
 
@@ -368,6 +368,7 @@ export function AdherenceCardGrid({
                 const color = colorByItem.get(it.item) ?? accent;
                 const schedule = schedules[it.itemIdentity];
                 const period = periodStats(view, anchor, done, it.firstTrackedDate, today, schedule);
+                const asNeeded = isAsNeeded(schedule, scheduledAdherence(listDatesBetween(it.firstTrackedDate, today), done, schedule, today).pct);
                 const values = valuesByItem.get(it.item);
                 const bounds = periodBounds(view, anchor);
                 const typical = values ? typicalValue(it.item, values, bounds.start, bounds.end) : null;
@@ -415,13 +416,20 @@ export function AdherenceCardGrid({
                         className="flex items-center gap-2.5 overflow-hidden border-t pt-2 whitespace-nowrap"
                         style={{ borderColor: "var(--gridline)" }}
                       >
-                        <Stat icon={<DonutIcon />} label="Consistency">
-                          {period.pct == null ? "—" : `${Math.round(period.pct)}%`}
-                        </Stat>
+                        {!asNeeded && (
+                          <Stat icon={<DonutIcon />} label="Consistency">
+                            {period.pct == null ? "—" : `${Math.round(period.pct)}%`}
+                          </Stat>
+                        )}
                         <Stat icon={<CheckIcon />} label="Days completed">
                           {period.days}
                         </Stat>
-                        {period.streak != null && period.streak >= 2 && (
+                        {asNeeded && (
+                          <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                            as needed
+                          </span>
+                        )}
+                        {!asNeeded && period.streak != null && period.streak >= 2 && (
                           <Stat icon={period.streakKind === "current" ? <FlameIcon /> : <TrophyIcon />} label={period.streakKind === "current" ? "Current streak" : "Longest streak"}>
                             {period.streak}
                           </Stat>
@@ -442,7 +450,9 @@ export function AdherenceCardGrid({
             <ul className="mt-3 flex flex-col gap-2">
               {archived.map((it) => {
                 const end = it.stoppedDate ?? it.lastTrackedDate;
-                const course = scheduledAdherence(listDatesBetween(it.firstTrackedDate, end), doneByItem.get(it.item) ?? new Set(), schedules[it.itemIdentity], today);
+                const schedule = schedules[it.itemIdentity];
+                const course = scheduledAdherence(listDatesBetween(it.firstTrackedDate, end), doneByItem.get(it.item) ?? new Set(), schedule, today);
+                const scored = course.pct != null && !isAsNeeded(schedule, course.pct);
                 return (
                   <li
                     key={it.itemIdentity}
@@ -452,7 +462,7 @@ export function AdherenceCardGrid({
                     <span className="min-w-0">{it.item}</span>
                     <span className="shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
                       {courseLabel(it.firstTrackedDate, end, today)}
-                      {course.pct != null && ` · ${Math.round(course.pct)}%`}
+                      {scored && ` · ${Math.round(course.pct!)}%`}
                     </span>
                   </li>
                 );

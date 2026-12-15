@@ -32,7 +32,8 @@ export function SupplementsDashboard() {
         A day counts once the supplement has been logged at least once, through to today — or, for an archived
         supplement, to its last log. Consistency is measured against its schedule (Settings → the supplement →
         Schedule): every day by default, a set number of times a week, or specific weekdays, where days off the
-        schedule never count as misses. Archiving hides it from new logging; its history stays here.
+        schedule never count as misses. With no schedule and taken on under half the days, it counts as taken
+        as needed and shows only the days, never a consistency score. Archiving hides it from new logging; its history stays here.
       </Methodology>
     </div>
   );

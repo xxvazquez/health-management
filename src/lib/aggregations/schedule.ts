@@ -79,3 +79,12 @@ export function scheduledStreak(
   const expected = dates.filter((d) => isScheduledDay(schedule, d) && (kind === "longest" || d !== today || done.has(d)));
   return kind === "current" ? computeCurrentStreak(expected, done) : computeLongestStreak(expected, done);
 }
+
+/** Below this share of days, an item with no schedule is taken as needed. */
+export const AS_NEEDED_MAX_PCT = 50;
+
+/** An unscheduled item taken on under half the days it could have been:
+ * used as needed, so its share of days is never scored as consistency. */
+export function isAsNeeded(schedule: ItemSchedule | undefined, pct: number | null): boolean {
+  return !schedule && pct != null && pct < AS_NEEDED_MAX_PCT;
+}
