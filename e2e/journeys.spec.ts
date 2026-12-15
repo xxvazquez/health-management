@@ -91,6 +91,24 @@ test("Health counts appointment days by the calendar after midnight", async ({ p
   if (await day.count()) await expect(day).toBeDisabled();
 });
 
+test("a To raise note can be ticked as discussed, undone, and stays in the care log", async ({ page }) => {
+  await open(page, "/medical/", "Health");
+  const main = page.locator("main");
+  const tick = main.getByRole("button", { name: 'Mark "Sharp pain, upper-left molar" discussed' });
+  // A second tap inside the undo window keeps it.
+  await tick.click();
+  await main.getByRole("button", { name: 'Mark "Sharp pain, upper-left molar" not discussed' }).click();
+  await page.waitForTimeout(1800);
+  await expect(main.getByText("Sharp pain, upper-left molar")).toBeVisible();
+  // Left ticked, it leaves the visit.
+  await tick.click();
+  await expect(main.getByText("Sharp pain, upper-left molar")).toBeHidden({ timeout: 4000 });
+  // Reopened from Visits, it's still there and says it was discussed.
+  await main.getByRole("button", { name: /^All visits/ }).click();
+  const row = page.locator("main").getByRole("button", { name: /Sharp pain, upper-left molar/ }).first();
+  await expect(row).toContainText("discussed");
+});
+
 test("Health overview rows open what they show", async ({ page }) => {
   await open(page, "/medical/", "Health");
   const main = page.locator("main");

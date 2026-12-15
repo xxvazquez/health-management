@@ -19,6 +19,7 @@ import { DriveFilePicker } from "@/components/googleDrive/DriveFilePicker";
 import { driveFileIcon } from "@/components/icons/DriveFileIcons";
 import { IconAction, PencilIcon, TrashIcon, formatDate, formatShortDate } from "./shared";
 import { FormGroup } from "@/components/ui/FormGroup";
+import { SwitchRow } from "@/components/ui/Switch";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { MoreMenu } from "@/components/ui/MoreMenu";
@@ -96,6 +97,7 @@ export function CareEntryForm({
   const [supplementItemId, setSupplementItemId] = useState(initial?.supplementItemId ?? "");
   const [specialtyIds, setSpecialtyIds] = useState<string[]>(initial?.specialtyIds ?? defaultSpecialtyIds ?? []);
   const [attachments, setAttachments] = useState<DriveAttachment[]>(initial?.attachments ?? []);
+  const [discussedOn, setDiscussedOn] = useState<string | null>(initial?.discussedOn ?? null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,6 +119,7 @@ export function CareEntryForm({
         supplementItemId: kind === "decision" ? supplementItemId || null : null,
         specialtyIds,
         attachments,
+        ...(initial ? { discussedOn } : {}),
       });
     } catch (err) {
       console.error("care entry save failed", err);
@@ -180,6 +183,12 @@ export function CareEntryForm({
           <DatePicker value={remindOn} onChange={setRemindOn} min={todayISO()} optional title="Revisit on" />
         </Field>
       </FormGroup>
+
+      {initial && (
+        <FormGroup footer={discussedOn ? `Discussed ${formatDate(discussedOn)}` : "Still to raise at the next visit"}>
+          <SwitchRow label="Discussed" on={!!discussedOn} onChange={(on) => setDiscussedOn(on ? (initial.discussedOn ?? todayISO()) : null)} />
+        </FormGroup>
+      )}
 
       <FormGroup title="Relevant to">
         <div className="px-3.5 py-3">
@@ -248,6 +257,7 @@ function CareEntryMeta({ entry, accent }: { entry: CareEntry; accent: string }) 
           · revisit {formatDate(entry.remindOn)}
         </span>
       )}
+      {entry.discussedOn && <span className="tabular-nums">· discussed {formatDate(entry.discussedOn)}</span>}
     </span>
   );
 }
@@ -424,6 +434,11 @@ export function CareEntryRow({
             {entry.remindOn && (
               <span className="tabular-nums" style={{ color: accent }}>
                 {specialtyNames.length > 0 || supplementName ? "· " : ""}revisit {formatShortDate(entry.remindOn)}
+              </span>
+            )}
+            {entry.discussedOn && (
+              <span className="tabular-nums">
+                {specialtyNames.length > 0 || supplementName || entry.remindOn ? "· " : ""}discussed {formatShortDate(entry.discussedOn)}
               </span>
             )}
           </span>

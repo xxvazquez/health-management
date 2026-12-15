@@ -26,6 +26,7 @@ export function buildDemoCareEntries(): CareEntry[] {
       supplementItemId: null,
       attachments: [],
       specialtyIds: [demoSpecialtyId("Dentist"), demoSpecialtyId("Endodontist")],
+      discussedOn: null,
       createdAt: iso(-3 * DAY),
     },
     {
@@ -38,6 +39,7 @@ export function buildDemoCareEntries(): CareEntry[] {
       supplementItemId: null,
       attachments: [],
       specialtyIds: [demoSpecialtyId("Gastroenterologist"), demoSpecialtyId("Internist (GP)")],
+      discussedOn: null,
       createdAt: iso(-12 * DAY),
     },
     {
@@ -50,6 +52,7 @@ export function buildDemoCareEntries(): CareEntry[] {
       supplementItemId: demoMagnesiumId,
       attachments: [],
       specialtyIds: [demoSpecialtyId("Internist (GP)")],
+      discussedOn: null,
       createdAt: iso(-15 * DAY),
     },
     {
@@ -62,6 +65,7 @@ export function buildDemoCareEntries(): CareEntry[] {
       supplementItemId: demoMagnesiumId,
       attachments: [],
       specialtyIds: [demoSpecialtyId("Internist (GP)")],
+      discussedOn: null,
       createdAt: iso(-90 * DAY),
     },
     {
@@ -74,6 +78,7 @@ export function buildDemoCareEntries(): CareEntry[] {
       supplementItemId: null,
       attachments: [],
       specialtyIds: [demoSpecialtyId("Internist (GP)")],
+      discussedOn: null,
       createdAt: iso(-20 * DAY),
     },
   ];

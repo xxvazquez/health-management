@@ -112,6 +112,7 @@ export function useCareLog() {
               remindOn: input.remindOn,
               supplementItemId: input.kind === "decision" ? input.supplementItemId : null,
               specialtyIds: input.specialtyIds,
+              discussedOn: null,
               attachments: input.attachments,
               createdAt: new Date().toISOString(),
             },
@@ -142,6 +143,7 @@ export function useCareLog() {
                   remindOn: patch.remindOn !== undefined ? patch.remindOn : e.remindOn,
                   supplementItemId: patch.supplementItemId !== undefined ? patch.supplementItemId : e.supplementItemId,
                   specialtyIds: patch.specialtyIds ?? e.specialtyIds,
+                  discussedOn: patch.discussedOn !== undefined ? patch.discussedOn : (e.discussedOn ?? null),
                   attachments: patch.attachments ?? e.attachments,
                 }
               : e,

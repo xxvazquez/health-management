@@ -92,14 +92,6 @@ function LinkRow({ label, value, onClick }: { label: string; value?: ReactNode; 
   );
 }
 
-function SpeechIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 5h16v11H9l-5 4z" />
-    </svg>
-  );
-}
-
 function TaskRow({ task, today, from, onComplete, onOpen }: { task: DoctorFollowUpTask; today: string; from: string | null; onComplete: () => void; onOpen: () => void }) {
   const late = task.dueDate && task.dueDate < today ? daysBetween(task.dueDate, today) : 0;
   const sub = ["To do", from && `from ${from}`, !late && task.dueDate && `due ${formatShortDate(task.dueDate)}`].filter(Boolean).join(" · ");
@@ -125,13 +117,13 @@ function TaskRow({ task, today, from, onComplete, onOpen }: { task: DoctorFollow
   );
 }
 
-function RaiseRow({ entry, onOpen }: { entry: CareEntry; onOpen: () => void }) {
+/** Something to raise at the visit: tick it once it's been discussed (it
+ * stays in the care log), or tap it to open the note. */
+function RaiseRow({ entry, onOpen, onDiscussed }: { entry: CareEntry; onOpen: () => void; onDiscussed: () => void }) {
   return (
-    <li>
-      <button type="button" onClick={onOpen} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-left">
-        <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center" style={{ color: "var(--text-muted)" }}>
-          <SpeechIcon />
-        </span>
+    <li className="flex min-h-11 items-center gap-3 px-3.5">
+      <FollowUpTick label={entry.title} onComplete={onDiscussed} state="discussed" />
+      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm" style={{ color: "var(--text-primary)" }}>
             {entry.title}
@@ -165,6 +157,7 @@ function VisitCard({
   onCompleteTask,
   onOpenTask,
   onOpenEntry,
+  onDiscussed,
   onAddToVisit,
   onMore,
 }: {
@@ -176,6 +169,7 @@ function VisitCard({
   onCompleteTask: (id: string) => void;
   onOpenTask: (task: DoctorFollowUpTask) => void;
   onOpenEntry: (entry: CareEntry) => void;
+  onDiscussed: (entry: CareEntry) => void;
   onAddToVisit: () => void;
   onMore: () => void;
 }) {
@@ -224,7 +218,7 @@ function VisitCard({
             <TaskRow key={t.id} task={t} today={today} from={null} onComplete={() => onCompleteTask(t.id)} onOpen={() => onOpenTask(t)} />
           ))}
           {shownRaise.map((e) => (
-            <RaiseRow key={e.id} entry={e} onOpen={() => onOpenEntry(e)} />
+            <RaiseRow key={e.id} entry={e} onOpen={() => onOpenEntry(e)} onDiscussed={() => onDiscussed(e)} />
           ))}
           {hidden > 0 && <LinkRow label={`${hidden} more for this visit`} onClick={onMore} />}
           {primary && (
@@ -507,11 +501,11 @@ export function HealthOverview({
     const claimed = new Set<string>();
     const plans: VisitPlan[] = upcoming.map((s) => {
       const visits = appointments.filter((a) => key(a.specialty) === key(s.name)).sort((a, b) => b.appointmentAt.localeCompare(a.appointmentAt));
-      const lastVisit = visits.find((a) => a.appointmentAt.slice(0, 10) < today)?.appointmentAt.slice(0, 10) ?? null;
+      const lastVisit = visits.find((a) => a.appointmentAt.slice(0, 10) <= today)?.appointmentAt.slice(0, 10) ?? null;
       const tasks = open.filter((t) => !claimed.has(t.id) && key(apptById.get(t.appointmentId)?.specialty ?? "") === key(s.name)).sort(byDue);
       tasks.forEach((t) => claimed.add(t.id));
       const raise = api.careLog.data
-        .filter((e) => e.specialtyIds.includes(s.id) && (!lastVisit || e.happenedOn > lastVisit))
+        .filter((e) => e.specialtyIds.includes(s.id) && !e.discussedOn && (!lastVisit || e.happenedOn > lastVisit))
         .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn));
       const prepareDoctorId = visits[0]?.doctorId ?? api.doctors.data.find((d) => key(d.specialty) === key(s.name))?.id ?? null;
       return { specialty: s, date: s.nextAppointmentDate as string, time: s.nextAppointmentTime ?? null, tasks, raise, prepareDoctorId };
@@ -550,6 +544,7 @@ export function HealthOverview({
           onCompleteTask={(id) => void api.tasks.setComplete(id, true)}
           onOpenTask={setTaskSheet}
           onOpenEntry={setEditingEntry}
+          onDiscussed={(e) => void api.careLog.edit(e.id, { discussedOn: today })}
           onAddToVisit={() => setRaiseFor([plan.specialty.id])}
           onMore={() => onOpen("visits")}
         />
