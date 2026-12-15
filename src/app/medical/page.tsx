@@ -64,6 +64,8 @@ export default function MedicalPage() {
   const [visitsAdd, setVisitsAdd] = useState<VisitsAddMode>(null);
   const [vitalsComposing, setVitalsComposing] = useState(false);
   const [resultsView, setResultsView] = useState<ResultsView>({ mode: "list" });
+  // A marker tapped on the overview opens straight into its trend.
+  const [resultsMarker, setResultsMarker] = useState<string | null>(null);
   // A phone detail screen (a marker, doctor or note) brings its own header.
   const [drilled, setDrilled] = useState(false);
 
@@ -80,6 +82,7 @@ export default function MedicalPage() {
   function close() {
     setTab(null);
     setResultsView({ mode: "list" });
+    setResultsMarker(null);
     setVitalsComposing(false);
     if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
   }
@@ -87,6 +90,20 @@ export default function MedicalPage() {
 
   function open(id: MedicalTabId) {
     navTransition("forward", () => setTab(id));
+  }
+
+  function openMarker(markerId: string) {
+    setResultsMarker(markerId);
+    open("results");
+  }
+
+  // Visits opens a visit's sheet from `?visit=` (the same link a follow-up
+  // push uses), so a visit tapped on the overview goes through it too.
+  function openVisit(visitId: string) {
+    const params = new URLSearchParams(window.location.search);
+    params.set("visit", visitId);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params}`);
+    open("visits");
   }
 
   const addMenu =
@@ -148,6 +165,8 @@ export default function MedicalPage() {
               add={overviewAdd}
               setAdd={setOverviewAdd}
               onOpen={open}
+              onOpenMarker={openMarker}
+              onOpenVisit={openVisit}
               onAddResults={() => {
                 setResultsView({ mode: "batch" });
                 open("results");
@@ -155,7 +174,7 @@ export default function MedicalPage() {
             />
           )}
           {tab === "visits" && <VisitsTab api={api} accent={HEALTH_ACCENT} add={visitsAdd} setAdd={setVisitsAdd} onDrillDown={setDrilled} />}
-          {tab === "results" && <ResultsTab accent={HEALTH_ACCENT} view={resultsView} setView={setResultsView} onDrillDown={setDrilled} />}
+          {tab === "results" && <ResultsTab accent={HEALTH_ACCENT} view={resultsView} setView={setResultsView} onDrillDown={setDrilled} openMarkerId={resultsMarker} />}
           {tab === "vitals" && <VitalsTab accent={HEALTH_ACCENT} composing={vitalsComposing} setComposing={setVitalsComposing} />}
           {tab === "doctors" && <DoctorsTab api={api} accent={HEALTH_ACCENT} onDrillDown={setDrilled} />}
         </>
