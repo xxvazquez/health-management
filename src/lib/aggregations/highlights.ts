@@ -236,24 +236,29 @@ export function computeHighlights(input: HighlightInput): Highlight[] {
     );
   }
 
-  // Hard (Bristol 1–2) or loose (5–7) stools, as a share of days with a
-  // bowel movement logged.
+  // Hard (Bristol 1–2) and loose (5–7) stools, each its own share of days
+  // with a bowel movement logged, so a shift from one to the other shows.
   const assessed = bristolAssessedDates(stoolLogs);
-  const offDays = bristolTypeDates(stoolLogs, [1, 2, 5, 6, 7]);
-  const stoolShare = (r: DateRange) => {
-    const days = [...assessed].filter((d) => inRange(d, r));
-    return { days: days.length, pct: days.length ? Math.round((days.filter((d) => offDays.has(d)).length / days.length) * 100) : 0 };
-  };
-  const stoolNow = stoolShare(w.now);
-  const stoolBefore = stoolShare(w.before);
-  if (stoolNow.days >= MIN_VALUE_DAYS && stoolBefore.days >= MIN_VALUE_DAYS) {
+  const stoolBands = [
+    { id: "stool-hard", word: "hard", types: [1, 2] },
+    { id: "stool-loose", word: "loose", types: [5, 6, 7] },
+  ];
+  for (const band of stoolBands) {
+    const bandDays = bristolTypeDates(stoolLogs, band.types);
+    const share = (r: DateRange) => {
+      const days = [...assessed].filter((d) => inRange(d, r));
+      return { days: days.length, pct: days.length ? Math.round((days.filter((d) => bandDays.has(d)).length / days.length) * 100) : 0 };
+    };
+    const now = share(w.now);
+    const before = share(w.before);
+    if (now.days < MIN_VALUE_DAYS || before.days < MIN_VALUE_DAYS) continue;
     add(
       {
-        id: "stool",
+        id: band.id,
         section: "Digestion",
-        title: stoolNow.pct > stoolBefore.pct ? "More hard or loose stools" : "Fewer hard or loose stools",
-        now: stoolNow.pct,
-        before: stoolBefore.pct,
+        title: `${now.pct > before.pct ? "More" : "Fewer"} ${band.word} stools`,
+        now: now.pct,
+        before: before.pct,
         format: "percent",
         unit: "of days",
         scaleMax: 100,

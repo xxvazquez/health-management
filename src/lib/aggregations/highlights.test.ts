@@ -95,13 +95,24 @@ describe("computeHighlights", () => {
     expect(result[0]).toMatchObject({ id: "mood", title: "Better mood", now: 4, before: 2, scaleMax: 5 });
   });
 
-  it("compares hard or loose stools as a share of days with a movement", () => {
+  it("compares hard and loose stools separately, as a share of days with a movement", () => {
     const stoolLogs = [
       ...beforeDays.slice(0, 10).map((date, i) => makeStoolLog({ date, bristolScores: [i < 5 ? 6 : 4] })),
       ...nowDays.slice(0, 10).map((date, i) => makeStoolLog({ date, bristolScores: [i < 1 ? 1 : 4] })),
     ];
-    const [stool] = computeHighlights(input({ stoolLogs }));
-    expect(stool).toMatchObject({ id: "stool", title: "Fewer hard or loose stools", now: 10, before: 50 });
+    const list = computeHighlights(input({ stoolLogs }));
+    expect(list.find((h) => h.id === "stool-loose")).toMatchObject({ title: "Fewer loose stools", now: 0, before: 50 });
+    expect(list.find((h) => h.id === "stool-hard")).toBeUndefined();
+  });
+
+  it("shows a shift from loose to hard instead of no change", () => {
+    const stoolLogs = [
+      ...beforeDays.slice(0, 10).map((date) => makeStoolLog({ date, bristolScores: [6] })),
+      ...nowDays.slice(0, 10).map((date) => makeStoolLog({ date, bristolScores: [1] })),
+    ];
+    const list = computeHighlights(input({ stoolLogs }));
+    expect(list.find((h) => h.id === "stool-hard")).toMatchObject({ title: "More hard stools", now: 100, before: 0 });
+    expect(list.find((h) => h.id === "stool-loose")).toMatchObject({ title: "Fewer loose stools", now: 0, before: 100 });
   });
 
   it("puts the biggest change first", () => {
