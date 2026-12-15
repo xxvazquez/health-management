@@ -12,6 +12,7 @@ import {
   effectiveRange,
   latestResults,
   labsSpan,
+  olderThanAYear,
   rangeBar,
   rangeStatus,
   summariseWindow,
@@ -221,6 +222,7 @@ export function LabsOverview({
           mode={latestOnly ? "last" : mode}
           first={i === 0}
           note={resultDateNote(m.results, latestOnly ? "last" : mode)}
+          today={today}
           active={desktop && m.id === activeId}
           onOpen={() => openRow(m.id)}
         />
@@ -396,18 +398,23 @@ function MarkerGrid({ children }: { children: ReactNode }) {
 /** One marker: its name, then the range bar (normal band in the same place
  * on every row, the band's limits under its ends, a spread whisker in
  * Average mode), the value right-aligned, the unit, and an H or L flag when
- * out of range. Tap to open the marker. */
+ * out of range. With `today`, a row whose newest reading is over a year old
+ * softens its name and bar; the value, flag, limits and date stay as they are.
+ * Tap to open the marker. */
 export function MarkerRow({
   marker,
   mode,
   first,
   active = false,
   note,
+  today,
   onOpen,
 }: {
   marker: LabMarker;
   mode: Mode;
   first: boolean;
+  /** Today's date, to soften a row whose newest reading is over a year old. */
+  today?: string;
   /** A short muted line after the name, e.g. the reading before. */
   note?: string;
   /** The row whose detail is showing in the desktop right pane. */
@@ -423,12 +430,15 @@ export function MarkerRow({
   const showWhisker = mode === "average" && !!bar && !!summary && summary.count >= 2 && summary.max > summary.min;
   const flag = status === "high" ? "H" : status === "low" ? "L" : "";
   const limitColor = "color-mix(in oklab, var(--status-good) 70%, var(--text-muted))";
+  const old = !!today && !!summary && olderThanAYear(summary.latestOn, today);
+  const fade = old ? 0.55 : undefined;
 
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-current={active ? "true" : undefined}
+      data-older={old ? "true" : undefined}
       className={`relative col-span-full grid grid-cols-subgrid px-3.5 pt-2.5 pb-2 text-left ${first ? "" : "before:absolute before:top-0 before:right-0 before:left-3.5 before:border-t before:border-[var(--border-hairline)]"}`}
       style={{
         // The whole cell tints, edge to edge, with its separators kept — a selected iOS row.
@@ -436,7 +446,7 @@ export function MarkerRow({
       }}
     >
       <span className="col-span-full flex items-baseline gap-2 pb-2 text-sm leading-tight">
-        <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+        <span className="font-medium" style={{ color: old ? "var(--text-secondary)" : "var(--text-primary)" }}>
           {marker.name}
         </span>
         {note && (
@@ -448,13 +458,14 @@ export function MarkerRow({
 
       {bar && reading != null ? (
         <span className="relative mr-2 ml-1.5 block h-8" aria-hidden="true">
-          <span className="absolute inset-x-0 top-[5px] block h-[5px] rounded-full" style={{ background: "color-mix(in oklab, var(--gridline) 65%, var(--surface-1))" }} />
+          <span className="absolute inset-x-0 top-[5px] block h-[5px] rounded-full" style={{ background: "color-mix(in oklab, var(--gridline) 65%, var(--surface-1))", opacity: fade }} />
           <span
             className="absolute top-[5px] block h-[5px] rounded-full"
             style={{
               left: `${bar.bandLeftPct}%`,
               width: `${bar.bandRightPct - bar.bandLeftPct}%`,
               background: "color-mix(in oklab, var(--status-good) 22%, var(--gridline))",
+              opacity: fade,
             }}
           />
           {showWhisker && (
@@ -464,12 +475,13 @@ export function MarkerRow({
                 left: `${bar.pct(summary!.min)}%`,
                 width: `${Math.max(bar.pct(summary!.max) - bar.pct(summary!.min), 1)}%`,
                 background: "color-mix(in oklab, var(--text-secondary) 60%, transparent)",
+                opacity: fade,
               }}
             />
           )}
           <span
             className="absolute top-[1.5px] block h-[11px] w-[11px] rounded-full"
-            style={{ left: `calc(${bar.pct(reading)}% - 5.5px)`, background: tone, boxShadow: "0 0 0 2.5px var(--surface-1)" }}
+            style={{ left: `calc(${bar.pct(reading)}% - 5.5px)`, background: tone, boxShadow: "0 0 0 2.5px var(--surface-1)", opacity: fade }}
           />
           {low != null && (
             <span className="absolute top-[15px] -translate-x-1/2 text-xs tabular-nums" style={{ left: `${bar.bandLeftPct}%`, color: limitColor }}>
@@ -702,7 +714,7 @@ function MarkerDetailView({
         <Card tier="raw" padded={false} className="inset-rows px-3.5">
           {change != null && (
             <SummaryRow
-              label="Change since previous"
+              label={`Change since ${formatShortDate(summary.previousOn!)}`}
               value={`${signed(change, fmtNum(Math.abs(change)))}${changePct != null ? ` (${signed(changePct, `${Math.abs(Math.round(changePct))}%`)})` : ""}`}
             />
           )}

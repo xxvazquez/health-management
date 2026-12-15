@@ -53,6 +53,13 @@ test("Health opens on the overview and drills into Results and back", async ({ p
   await expect(main.getByText("Dentist", { exact: true }).first()).toBeVisible();
   await expect(main.getByRole("link", { name: "Prepare for this visit" })).toBeVisible();
   await expect(main.getByText("Last blood test", { exact: true })).toBeVisible();
+  // The last test lists its out-of-range results first, then the rest behind "Show N more".
+  const blood = main.locator("section").filter({ has: page.getByText("Last blood test", { exact: true }) });
+  const showMore = blood.getByRole("button", { name: /^Show \d+ more$/ });
+  if (await showMore.count()) await showMore.click();
+  const flags = (await blood.locator("button.grid-cols-subgrid > span:last-child").allInnerTexts()).map((f) => f.trim() !== "");
+  expect(flags.length).toBeGreaterThan(0);
+  expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)));
 
   await main.getByRole("button", { name: /^All results/ }).click();
   await expect(page.locator("h1").filter({ visible: true })).toHaveText("Results", { useInnerText: true });
