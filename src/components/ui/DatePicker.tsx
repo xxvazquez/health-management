@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { Sheet } from "@/components/ui/Sheet";
 import { usePreferences } from "@/lib/usePreferences";
 import { useDialogA11y } from "@/components/ui/useDialogA11y";
@@ -77,7 +78,24 @@ function usePicked(onChange: (value: string) => void) {
 }
 
 const POPOVER_BREAKPOINT = "(min-width: 640px)";
-const POPOVER_MIN_WIDTH = 280;
+/** Gap between the trigger and the popover, and the popover and the window edge. */
+const POPOVER_GAP = 6;
+const POPOVER_EDGE = 8;
+
+/** Where the popover goes: under the trigger with their right edges lined up,
+ * above it when there's no room below, and always inside the window. */
+export function popoverPosition(
+  anchor: { top: number; bottom: number; right: number },
+  panel: { width: number; height: number },
+  view: { width: number; height: number },
+): { left: number; top: number } {
+  const left = Math.max(POPOVER_EDGE, Math.min(anchor.right - panel.width, view.width - panel.width - POPOVER_EDGE));
+  const below = anchor.bottom + POPOVER_GAP;
+  const above = anchor.top - POPOVER_GAP - panel.height;
+  const fitsBelow = below + panel.height + POPOVER_EDGE <= view.height;
+  const top = fitsBelow || above < POPOVER_EDGE ? Math.max(POPOVER_EDGE, Math.min(below, view.height - panel.height - POPOVER_EDGE)) : above;
+  return { left, top };
+}
 
 /** Below `sm`, a picker is `Sheet`'s iOS bottom sheet, same as every other
  * modal. From `sm` up it's a small popover anchored to the trigger instead
@@ -85,7 +103,9 @@ const POPOVER_MIN_WIDTH = 280;
  * centred backdrop) on a pointer-driven layout, and this matches every
  * other anchored popover in the app (`DateRangeFilter`, the "More" tabs
  * menu). Wraps whatever trigger is passed in, so it works for both the
- * default capsule and a caller's own `renderTrigger`. */
+ * default capsule and a caller's own `renderTrigger`. The popover is
+ * portalled to `<body>` and placed with fixed coordinates, like
+ * `ContextMenu`, so a form sheet's scroll area can't clip it. */
 function PickerShell({
   trigger,
   open,
@@ -105,7 +125,7 @@ function PickerShell({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [isPopover, setIsPopover] = useState(false);
-  const [alignLeft, setAlignLeft] = useState(false);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const panelRef = useDialogA11y(open && isPopover, onClose);
 
   useEffect(() => {
@@ -116,21 +136,40 @@ function PickerShell({
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // Placed once it can be measured, and again whenever the page or a sheet
+  // scrolls, the window resizes, or the popover changes size (a month with
+  // six weeks).
   useLayoutEffect(() => {
-    if (!open || !isPopover || !rootRef.current) return;
-    const rect = rootRef.current.getBoundingClientRect();
-    setAlignLeft(rect.right < POPOVER_MIN_WIDTH + 8);
-  }, [open, isPopover]);
+    if (!open || !isPopover) return;
+    const place = () => {
+      const anchor = rootRef.current?.getBoundingClientRect();
+      const panel = panelRef.current;
+      if (!anchor || !panel) return;
+      setPos(popoverPosition(anchor, { width: panel.offsetWidth, height: panel.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }));
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    if (panelRef.current) observer?.observe(panelRef.current);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      observer?.disconnect();
+      setPos(null);
+    };
+  }, [open, isPopover, panelRef]);
 
   useEffect(() => {
     if (!open || !isPopover) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (rootRef.current?.contains(e.target as Node)) return;
+      const target = e.target as Node;
+      if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) return;
       onClose();
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open, isPopover, onClose]);
+  }, [open, isPopover, onClose, panelRef]);
 
   if (open && !isPopover) {
     return (
@@ -148,19 +187,22 @@ function PickerShell({
   return (
     <div ref={rootRef} className="relative inline-block">
       {trigger}
-      {open && (
-        <div
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          className={`menu-surface absolute z-30 mt-1.5 flex max-h-[80vh] w-max flex-col gap-4 overflow-y-auto p-3 ${alignLeft ? "left-0" : "right-0"}`}
-        >
-          <div ref={contentRef} className="contents">
-            {children}
-          </div>
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className="menu-surface fixed z-[60] flex max-h-[80vh] w-max flex-col gap-4 overflow-y-auto p-3"
+            style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? undefined : "hidden" }}
+          >
+            <div ref={contentRef} className="contents">
+              {children}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

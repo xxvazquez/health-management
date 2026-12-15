@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { DatePicker, DateTimePicker, MonthPicker, TimePicker } from "./DatePicker";
+import { DatePicker, DateTimePicker, MonthPicker, TimePicker, popoverPosition } from "./DatePicker";
 import { Sheet } from "./Sheet";
 import { todayISO } from "./pickers/dateUtils";
 
@@ -199,5 +199,63 @@ describe("pickers inside a form sheet", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(screen.queryByText("Discard changes?")).toBeNull();
+  });
+});
+
+describe("desktop popover inside a form sheet", () => {
+  function Form() {
+    const [date, setDate] = useState("");
+    const [time, setTime] = useState("");
+    return (
+      <Sheet title="Upcoming appointment" titleId="p" onClose={() => {}} form={{ onSubmit: (e) => e.preventDefault(), submitLabel: "Add" }}>
+        <DatePicker ariaLabel="Date" value={date} onChange={setDate} />
+        <TimePicker ariaLabel="Time" value={time} onChange={setTime} />
+      </Sheet>
+    );
+  }
+
+  it.each(["Date", "Time"])("opens the %s picker outside the sheet's scroll area, so nothing clips it", async (name) => {
+    render(<Form />);
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}:`) }));
+    const popover = screen.getAllByRole("dialog").at(-1)!;
+    expect(popover.closest("form")).toBeNull();
+    expect(popover.parentElement).toBe(document.body);
+    expect(popover.className).toContain("fixed");
+  });
+
+  it("stays open while used inside, and closes from outside", async () => {
+    render(<Form />);
+    await userEvent.click(screen.getByRole("button", { name: /^Date:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByRole("button", { name: "Next month" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("dialog", { name: "Upcoming appointment" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Next month" })).toBeNull());
+  });
+
+  it("Done stays reachable: the time popover keeps its actions inside", async () => {
+    render(<Form />);
+    await userEvent.click(screen.getByRole("button", { name: /^Time:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Done" })).toBeNull());
+  });
+});
+
+describe("popoverPosition", () => {
+  const view = { width: 1280, height: 800 };
+  const panel = { width: 300, height: 360 };
+
+  it("sits under the trigger, right edges lined up", () => {
+    expect(popoverPosition({ top: 100, bottom: 132, right: 900 }, panel, view)).toEqual({ left: 600, top: 138 });
+  });
+
+  it("flips above the trigger when there's no room below", () => {
+    expect(popoverPosition({ top: 600, bottom: 632, right: 900 }, panel, view)).toEqual({ left: 600, top: 234 });
+  });
+
+  it("stays inside the window at the edges", () => {
+    expect(popoverPosition({ top: 100, bottom: 132, right: 120 }, panel, view).left).toBe(8);
+    const tall = popoverPosition({ top: 300, bottom: 332, right: 900 }, { width: 300, height: 700 }, view);
+    expect(tall.top).toBeGreaterThanOrEqual(8);
+    expect(tall.top + 700).toBeLessThanOrEqual(800 - 8 + 0.5);
   });
 });

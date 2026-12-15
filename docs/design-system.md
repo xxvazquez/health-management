@@ -109,6 +109,7 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 - **Formatted notes in a form** use `MarkdownField` with a `label`: a normal row in the card, with the formatting bar appearing under it only while you're writing
 - **No boxed inputs**, never grey-filled
 - **Dates and times:** `DatePicker`, `TimePicker`, `DateTimePicker`, `MonthPicker`. Never a native date input
+- **Picker presentation:** a bottom `Sheet` on phones; from `sm` up a popover portalled to `<body>` and placed beside its trigger (`popoverPosition`), so a form sheet's scroll area never clips it
 
 ### Dialogs
 
