@@ -229,20 +229,26 @@ export function LabSparkline({
   height = 24,
   color = "var(--series-indigo)",
 }: {
-  values: number[];
+  /** A null leaves a gap in the line. */
+  values: (number | null)[];
   refLow: number | null;
   refHigh: number | null;
   width?: number;
   height?: number;
   color?: string;
 }) {
-  if (values.length < 2) return null;
-  const lo = Math.min(...values, refLow ?? Infinity);
-  const hi = Math.max(...values, refHigh ?? -Infinity);
+  const present = values.filter((v): v is number => v != null);
+  if (present.length < 2) return null;
+  const lo = Math.min(...present, refLow ?? Infinity);
+  const hi = Math.max(...present, refHigh ?? -Infinity);
   const span = hi - lo || 1;
   const x = (i: number) => (i / (values.length - 1)) * (width - 2) + 1;
   const y = (v: number) => height - 1 - ((v - lo) / span) * (height - 2);
-  const path = values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const path = values
+    .map((v, i) => (v == null ? "" : `${i === 0 || values[i - 1] == null ? "M" : "L"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`))
+    .filter(Boolean)
+    .join(" ");
+  const lastIndex = values.findLastIndex((v) => v != null);
   const bandY1 = refHigh != null ? y(Math.min(refHigh, hi)) : null;
   const bandY2 = refLow != null ? y(Math.max(refLow, lo)) : null;
 
@@ -252,7 +258,7 @@ export function LabSparkline({
         <rect x={0} y={bandY1} width={width} height={Math.max(0, bandY2 - bandY1)} fill="var(--status-good)" fillOpacity={0.14} />
       )}
       <path d={path} fill="none" stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={x(values.length - 1)} cy={y(values[values.length - 1])} r={1.8} fill={color} />
+      <circle cx={x(lastIndex)} cy={y(present[present.length - 1])} r={1.8} fill={color} />
     </svg>
   );
 }
