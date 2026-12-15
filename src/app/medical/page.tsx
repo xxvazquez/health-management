@@ -72,6 +72,16 @@ export default function MedicalPage() {
   useEffect(() => {
     const fromHash = () => {
       const id = resolveTab(window.location.hash.replace("#", ""));
+      // `?marker=<id>#results` (a Highlights row) opens straight into that
+      // marker; the parameter is dropped so a reload doesn't reopen it.
+      const params = new URLSearchParams(window.location.search);
+      const marker = params.get("marker");
+      if (marker && id === "results") {
+        setResultsMarker(marker);
+        params.delete("marker");
+        const query = params.toString();
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+      }
       if (id) setTab(id);
     };
     fromHash();

@@ -1,5 +1,7 @@
 /** Blood-pressure classification and small vitals helpers — pure, shared
- * by the Health → Vitals tab and the Results tab's overview. */
+ * by the Health → Vitals tab, the Results tab's overview and Highlights. */
+
+import { addDaysToDate } from "./common";
 
 type BpCategory = "low" | "normal" | "elevated" | "stage1" | "stage2" | "crisis";
 
@@ -34,4 +36,48 @@ export function bpCategory(systolic: number, diastolic: number): BpCategoryInfo 
   if (systolic < BP_LOW_SYSTOLIC || diastolic < BP_LOW_DIASTOLIC) return CATEGORY_INFO.low;
   if (systolic >= 120) return CATEGORY_INFO.elevated;
   return CATEGORY_INFO.normal;
+}
+
+/** How far back the Highlights vitals look, and the fewest blood-pressure
+ * readings an average needs there. */
+export const VITALS_RECENT_DAYS = 30;
+export const MIN_BP_READINGS = 3;
+
+const FLAGGED_BP: ReadonlySet<BpCategory> = new Set(["low", "stage1", "stage2", "crisis"]);
+
+const recentStart = (today: string) => addDaysToDate(today, -(VITALS_RECENT_DAYS - 1));
+
+/** The last 30 days' average blood pressure when it reads Low or Stage 1
+ * or worse by `bpCategory`, from at least three readings. `date` is each
+ * reading's local day. */
+export function recentBpFlag(
+  readings: { date: string; systolic: number; diastolic: number }[],
+  today: string,
+): { systolic: number; diastolic: number; count: number; first: string; last: string; category: BpCategoryInfo } | null {
+  const start = recentStart(today);
+  const recent = readings.filter((r) => r.date >= start && r.date <= today);
+  if (recent.length < MIN_BP_READINGS) return null;
+  const systolic = Math.round(recent.reduce((n, r) => n + r.systolic, 0) / recent.length);
+  const diastolic = Math.round(recent.reduce((n, r) => n + r.diastolic, 0) / recent.length);
+  const category = bpCategory(systolic, diastolic);
+  if (!FLAGGED_BP.has(category.id)) return null;
+  const dates = recent.map((r) => r.date).sort();
+  return { systolic, diastolic, count: recent.length, first: dates[0], last: dates[dates.length - 1], category };
+}
+
+/** The latest weight in the last 30 days when it's outside the user's own
+ * goal — a personal target, not a clinical range. Readings on the same day
+ * keep their given order, newest first as `useVitals` returns them. */
+export function weightGoalFlag(
+  readings: { date: string; kg: number }[],
+  goal: { lowKg: number; highKg: number } | null,
+  today: string,
+): { kg: number; date: string; direction: "below" | "above"; goal: { lowKg: number; highKg: number } } | null {
+  if (!goal) return null;
+  const start = recentStart(today);
+  const latest = readings.filter((r) => r.date >= start && r.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest) return null;
+  if (latest.kg < goal.lowKg) return { kg: latest.kg, date: latest.date, direction: "below", goal };
+  if (latest.kg > goal.highKg) return { kg: latest.kg, date: latest.date, direction: "above", goal };
+  return null;
 }

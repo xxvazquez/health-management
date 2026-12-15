@@ -5,6 +5,8 @@ import {
   comparableReadings,
   lastDraw,
   olderThanAYear,
+  outOfRangeLabs,
+  outsideDistance,
   effectiveRange,
   labsSpan,
   latestResults,
@@ -315,5 +317,70 @@ describe("lastDraw rows", () => {
       ["b", null],
     ]);
     expect(draw.rows.map((x) => x.marker.results.length)).toEqual([2, 2]);
+  });
+});
+
+describe("outsideDistance", () => {
+  it("measures band-widths past the nearer limit for a two-sided range", () => {
+    expect(outsideDistance(12, 0, 10)).toBeCloseTo(0.2);
+    expect(outsideDistance(-5, 0, 10)).toBeCloseTo(0.5);
+  });
+
+  it("is 0 inside the band or with no band", () => {
+    expect(outsideDistance(5, 0, 10)).toBe(0);
+    expect(outsideDistance(5, null, null)).toBe(0);
+  });
+
+  it("falls back to a share of the one limit for one-sided or zero-width ranges", () => {
+    expect(outsideDistance(6, null, 5)).toBeCloseTo(0.2);
+    expect(outsideDistance(30, 40, null)).toBeCloseTo(0.25);
+    expect(outsideDistance(6, 5, 5)).toBeCloseTo(0.2);
+    expect(outsideDistance(0.5, null, 0)).toBeCloseTo(0.5);
+  });
+});
+
+describe("outOfRangeLabs", () => {
+  const today = "2026-12-15";
+
+  it("lists the last test's out-of-range markers, furthest out first", () => {
+    const markers = [
+      marker({ id: "a", name: "A", refLow: 0, refHigh: 10, unit: "g/L", results: [result("2026-05-11", 11)] }),
+      marker({ id: "b", name: "B", refLow: 4, refHigh: 12, results: [result("2026-05-11", 2)] }),
+      marker({ id: "c", name: "C", refHigh: 5, results: [result("2026-05-11", 7.5)] }),
+      marker({ id: "d", name: "D", refLow: 1, refHigh: 2, results: [result("2026-05-11", 1.5)] }),
+      marker({ id: "e", name: "E", results: [result("2026-05-11", 99)] }),
+    ];
+    const out = outOfRangeLabs(markers, today)!;
+    expect(out.date).toBe("2026-05-11");
+    expect(out.items.map((i) => i.marker.id)).toEqual(["c", "b", "a"]);
+    expect(out.items[0]).toMatchObject({ value: 7.5, status: "high", low: null, high: 5, basis: "reference" });
+  });
+
+  it("only reads the latest test day", () => {
+    const markers = [
+      marker({ id: "a", name: "A", refLow: 0, refHigh: 10, results: [result("2026-03-01", 20)] }),
+      marker({ id: "b", name: "B", refLow: 0, refHigh: 10, results: [result("2026-05-11", 11)] }),
+    ];
+    expect(outOfRangeLabs(markers, today)!.items.map((i) => i.marker.id)).toEqual(["b"]);
+  });
+
+  it("judges against the optimal range when one is set", () => {
+    const markers = [marker({ id: "a", name: "A", refLow: 0, refHigh: 100, optimalLow: 40, optimalHigh: 60, results: [result("2026-05-11", 70)] })];
+    expect(outOfRangeLabs(markers, today)!.items[0]).toMatchObject({ status: "high", low: 40, high: 60, basis: "optimal" });
+  });
+
+  it("breaks ties by name", () => {
+    const markers = [
+      marker({ id: "z", name: "Zinc", refLow: 0, refHigh: 10, results: [result("2026-05-11", 12)] }),
+      marker({ id: "i", name: "Iron", refLow: 0, refHigh: 10, results: [result("2026-05-11", 12)] }),
+    ];
+    expect(outOfRangeLabs(markers, today)!.items.map((i) => i.marker.name)).toEqual(["Iron", "Zinc"]);
+  });
+
+  it("returns null for a test over a year old, all in range, no range, or no data", () => {
+    expect(outOfRangeLabs([marker({ id: "a", name: "A", refLow: 0, refHigh: 10, results: [result("2025-12-01", 20)] })], today)).toBeNull();
+    expect(outOfRangeLabs([marker({ id: "a", name: "A", refLow: 0, refHigh: 10, results: [result("2026-05-11", 5)] })], today)).toBeNull();
+    expect(outOfRangeLabs([marker({ id: "a", name: "A", results: [result("2026-05-11", 5)] })], today)).toBeNull();
+    expect(outOfRangeLabs([], today)).toBeNull();
   });
 });
