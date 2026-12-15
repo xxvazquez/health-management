@@ -45,6 +45,7 @@ import {
   digestiveSymptomStats,
   hygieneDistribution,
   movementSummary,
+  normalPhaseExtremes,
   previousRange,
   stoolAmountDistribution,
   stoolColorDistribution,
@@ -306,9 +307,7 @@ export function DigestionDashboard() {
     .map((b) => `${b.label} ${bandNow[b.key]}%`)
     .join(" · ");
   const bandThin = bandTrend.some((b) => b.thin);
-  const byNormal = [...byPhase].sort((a, b) => b.normal - a.normal);
-  const mostNormalPhase = byNormal[0];
-  const leastNormalPhase = byNormal[byNormal.length - 1];
+  const phaseExtremes = normalPhaseExtremes(byPhase);
   // The whole range's usual type: the median movement, as per period.
   const usualType = (() => {
     const types = rangeStools
@@ -427,13 +426,15 @@ export function DigestionDashboard() {
 
           {byPhase.length >= 2 && (
             <HealthCard caption="By cycle phase">
-              <TrendHeadline
-                caption="Most normal"
-                value={mostNormalPhase.phase}
-                unit={`${mostNormalPhase.normal}% normal`}
-                detail={`Least: ${leastNormalPhase.phase} · ${leastNormalPhase.normal}%`}
-              />
-              <div className="mt-3">
+              {phaseExtremes && (
+                <TrendHeadline
+                  caption="Most normal"
+                  value={phaseExtremes.most.phase}
+                  unit={`${phaseExtremes.most.normal}% normal`}
+                  detail={`Least: ${phaseExtremes.least.phase} · ${phaseExtremes.least.normal}%`}
+                />
+              )}
+              <div className={phaseExtremes ? "mt-3" : undefined}>
                 <BristolPhaseChart phases={phaseMix} hidden={hiddenPhaseTypes} />
               </div>
               <div className="mt-2">

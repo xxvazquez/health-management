@@ -10,6 +10,7 @@ import {
   stoolColorDistribution,
   movementSummary,
   bandSharesByPhase,
+  normalPhaseExtremes,
   bandSplit,
   typeShares,
   stoolRegularity,
@@ -134,6 +135,22 @@ describe("stoolRegularity", () => {
     const logs = ["2026-01-02", "2026-01-03", "2026-01-07"].map((date) => makeStoolLog({ date }));
     const r = stoolRegularity(logs, { start: "2026-01-01", end: "2026-01-09" }, "2026-01-09");
     expect(r).toEqual({ days: 7, daysWithout: 4, longestGap: { days: 3, start: "2026-01-04", end: "2026-01-06" } });
+  });
+});
+
+describe("normalPhaseExtremes", () => {
+  const phase = (p: string, normal: number) => ({ phase: p, movements: 13, hard: 100 - normal, normal, loose: 0 });
+
+  it("names the most and least normal phase when they differ enough", () => {
+    expect(normalPhaseExtremes([phase("Menstrual", 40), phase("Luteal", 10), phase("Follicular", 25)])).toMatchObject({
+      most: { phase: "Menstrual" },
+      least: { phase: "Luteal" },
+    });
+  });
+
+  it("names none for a gap of a movement or two, or a single phase", () => {
+    expect(normalPhaseExtremes([phase("Menstrual", 8), phase("Luteal", 0)])).toBeNull();
+    expect(normalPhaseExtremes([phase("Menstrual", 60)])).toBeNull();
   });
 });
 
