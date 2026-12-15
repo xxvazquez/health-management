@@ -9,6 +9,8 @@ import { useWorkoutUnits } from "@/lib/useWorkoutUnits";
 import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
 import { computeAttention, computeHighlights, type AttentionMeasure, type Highlight, type HighlightFormat } from "@/lib/aggregations/highlights";
 import { formatMinutes } from "@/lib/aggregations/common";
+import { computeAreas, type AreaSummary } from "@/lib/aggregations/areas";
+import { LabSparkline } from "@/components/charts/LabMarkerChart";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { EmptyState, InlineEmpty } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
@@ -142,10 +144,46 @@ function AttentionCard({ measure }: { measure: AttentionMeasure }) {
   );
 }
 
+/** One area: its name and last-30-days figure, the last 60 days as a line,
+ * and a chevron into its tab. A figure already shown under Changed reads
+ * "Shown above" instead. */
+function AreaRow({ area, shownAbove }: { area: AreaSummary; shownAbove: boolean }) {
+  const line = (width: number) =>
+    area.trend && <LabSparkline values={area.trend} refLow={null} refHigh={null} width={width} height={24} color="var(--series-slate)" />;
+  return (
+    <a href={`#${area.tab}`} onClick={() => window.scrollTo(0, 0)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-left">
+      <span className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-baseline lg:gap-3">
+        <span className="text-sm lg:w-28 lg:shrink-0" style={{ color: "var(--text-primary)" }}>
+          {area.label}
+        </span>
+        <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
+          {shownAbove ? (
+            "Shown above"
+          ) : area.figure == null ? (
+            <span style={{ color: "var(--text-muted)" }}>{area.missing}</span>
+          ) : (
+            <>
+              <span className="font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
+                {area.figure}
+              </span>{" "}
+              {area.detail}
+            </>
+          )}
+        </span>
+      </span>
+      <span className="lg:hidden">{line(72)}</span>
+      <span className="max-lg:hidden">{line(120)}</span>
+      <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+        <ChevronIcon dir="right" size={14} />
+      </span>
+    </a>
+  );
+}
+
 /** Trends' overview: what changed most in the last 30 days, across every
  * visible section. */
 export function HighlightsDashboard() {
-  const { status, events, workoutLogs, stoolLogs } = useData();
+  const { status, events, workoutLogs, stoolLogs, periodLogs } = useData();
   const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError, isDemo } = useCheckIns();
   // Mood and energy join in once check-ins have loaded.
   const checkIns = useMemo(() => (isDemo || (!checkInsLoading && !checkInsError) ? allCheckIns : []), [allCheckIns, checkInsLoading, checkInsError, isDemo]);
@@ -168,6 +206,15 @@ export function HighlightsDashboard() {
       (h) => (!h.domain || isVisible(h.domain)) && !replaced.has(h.id),
     );
   }, [attention, events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible]);
+
+  const areas = useMemo(
+    () =>
+      computeAreas({ events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today }).filter(
+        (a) => !a.domain || isVisible(a.domain),
+      ),
+    [events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible],
+  );
+  const shownIds = useMemo(() => new Set(highlights.map((h) => h.id)), [highlights]);
 
   if (status === "loading") return <PageSkeleton />;
   if (status === "empty") return <EmptyState />;
@@ -213,6 +260,20 @@ export function HighlightsDashboard() {
         </button>
       )}
 
+      {areas.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <TrendCaption>Areas</TrendCaption>
+          <div className="inset-rows grouped-card [--row-inset:0.875rem]">
+            {areas.map((a) => (
+              <AreaRow key={a.id} area={a} shownAbove={a.replaces != null && shownIds.has(a.replaces)} />
+            ))}
+          </div>
+          <p className="px-3.5 text-xs" style={{ color: "var(--text-muted)" }}>
+            Figures cover the last 30 days, lines the last 60.
+          </p>
+        </section>
+      )}
+
       <Methodology>
         Each highlight compares the last 30 days, up to yesterday, with the 30 days before. Averages (steps, sleep,
         mood, energy) use only the days with a value. Counts (training days, symptom days, different foods) only
@@ -220,7 +281,10 @@ export function HighlightsDashboard() {
         against their schedules. Small changes are left out, and the biggest come first. Needs attention lists hard
         or loose stools, a symptom, or low mood or energy (a check-in of 2 or less) when it came up on more than half
         the days it was tracked in each of the last three 30-day periods, each with enough days logged; days nothing
-        was logged are left out, never counted as days without it.
+        was logged are left out, never counted as days without it. Areas cover the last 30 days of each section: normal stools
+        and symptom days as a share of the days each was tracked, averages over the days with a value, and supplements
+        and habits as the average consistency of every active item with a schedule (archived, No schedule and As needed
+        left out). Each line point covers 10 days and needs a few days logged; an area logged too little shows no figure.
       </Methodology>
     </div>
   );

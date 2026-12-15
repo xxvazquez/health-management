@@ -48,10 +48,10 @@ export interface HighlightInput {
 }
 
 /** Fewest days with a value in each window before averages are compared. */
-const MIN_VALUE_DAYS = 10;
-const MIN_CHECKIN_DAYS = 7;
+export const MIN_VALUE_DAYS = 10;
+export const MIN_CHECKIN_DAYS = 7;
 /** Fewest days symptom logging was active in each window. */
-const MIN_SYMPTOM_TRACKED_DAYS = 20;
+export const MIN_SYMPTOM_TRACKED_DAYS = 20;
 
 export function highlightWindows(today: string): { now: DateRange; before: DateRange } {
   const end = addDaysToDate(today, -1);
