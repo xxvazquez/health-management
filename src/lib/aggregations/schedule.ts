@@ -1,8 +1,19 @@
 import { computeCurrentStreak, computeLongestStreak, isoWeekStart, round1 } from "./common";
 
-/** How often a supplement or habit is meant to happen. No schedule means
- * every day. `days` are Monday-based weekday indexes (0 = Mon … 6 = Sun). */
-export type ItemSchedule = { kind: "weekly"; times: number } | { kind: "days"; days: number[] };
+/** How often a supplement or habit is meant to happen. No entry means
+ * every day. `days` are Monday-based weekday indexes (0 = Mon … 6 = Sun).
+ * "none" (a habit with no schedule) and "as-needed" (a supplement taken
+ * when needed) are chosen in Settings and never scored or reminded daily. */
+export type ItemSchedule =
+  | { kind: "weekly"; times: number }
+  | { kind: "days"; days: number[] }
+  | { kind: "none" }
+  | { kind: "as-needed" };
+
+/** True for a schedule that sets no target: No schedule or As needed. */
+export function isUnscheduled(schedule: ItemSchedule | undefined): schedule is { kind: "none" } | { kind: "as-needed" } {
+  return schedule?.kind === "none" || schedule?.kind === "as-needed";
+}
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -11,16 +22,20 @@ function weekdayIndex(date: string): number {
   return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
 
-/** "Every day" / "3× a week" / "Mon, Thu". */
+/** "Every day" / "3× a week" / "Mon, Thu" / "No schedule" / "As needed". */
 export function scheduleLabel(schedule: ItemSchedule | undefined): string {
   if (!schedule) return "Every day";
+  if (schedule.kind === "none") return "No schedule";
+  if (schedule.kind === "as-needed") return "As needed";
   if (schedule.kind === "weekly") return `${schedule.times}× a week`;
   if (schedule.days.length === 7) return "Every day";
   return [...schedule.days].sort().map((d) => WEEKDAY_SHORT[d]).join(", ");
 }
 
-/** True on a day the schedule expects the item (always, for a weekly count). */
+/** True on a day the schedule expects the item (always, for a weekly count;
+ * never without a schedule). */
 export function isScheduledDay(schedule: ItemSchedule | undefined, date: string): boolean {
+  if (isUnscheduled(schedule)) return false;
   return schedule?.kind !== "days" || schedule.days.includes(weekdayIndex(date));
 }
 
@@ -41,6 +56,7 @@ interface ScheduledAdherence {
  */
 export function scheduledAdherence(dates: string[], done: Set<string>, schedule: ItemSchedule | undefined, today: string): ScheduledAdherence {
   const doneCount = dates.filter((d) => done.has(d)).length;
+  if (isUnscheduled(schedule)) return { pct: null, done: doneCount };
   if (!schedule || schedule.kind === "days") {
     const expectedDays = dates.filter((d) => isScheduledDay(schedule, d) && (d !== today || done.has(d)));
     const hit = expectedDays.filter((d) => done.has(d)).length;
@@ -66,7 +82,7 @@ export function scheduledAdherence(dates: string[], done: Set<string>, schedule:
 }
 
 /** A streak over the days the schedule expects — null for a weekly count,
- * where a run of days means nothing. A current streak isn't broken by
+ * where a run of days means nothing, and with no schedule. A current streak isn't broken by
  * `today` before it's been logged. */
 export function scheduledStreak(
   dates: string[],
@@ -75,37 +91,23 @@ export function scheduledStreak(
   kind: "current" | "longest",
   today: string,
 ): number | null {
-  if (schedule?.kind === "weekly") return null;
+  if (schedule?.kind === "weekly" || isUnscheduled(schedule)) return null;
   const expected = dates.filter((d) => isScheduledDay(schedule, d) && (kind === "longest" || d !== today || done.has(d)));
   return kind === "current" ? computeCurrentStreak(expected, done) : computeLongestStreak(expected, done);
-}
-
-/** Below this share of days, an item with no schedule is taken as needed. */
-export const AS_NEEDED_MAX_PCT = 50;
-
-/** An unscheduled item taken on under half the days it could have been:
- * used as needed, so its share of days is never scored as consistency. */
-export function isAsNeeded(schedule: ItemSchedule | undefined, pct: number | null): boolean {
-  return !schedule && pct != null && pct < AS_NEEDED_MAX_PCT;
 }
 
 /** Fewer scheduled days than this and an item is too new to score. */
 export const MIN_SCORED_DAYS = 7;
 
-export type AdherenceStanding = "new" | "as-needed" | "scored";
+export type AdherenceStanding = "scored" | "new" | "no-schedule" | "as-needed";
 
-/** Whether an item's consistency can be scored, over its whole course:
- * `dates` are the days its section was logged, from its first log on.
- * Under 7 scheduled days it's new. An unscheduled item is as needed only
- * when no month with 7 such days reached half of them, so an item taken
- * daily and since stopped is still scored. */
+/** How an item's consistency reads, from its schedule as set in Settings:
+ * No schedule and As needed are never scored; otherwise it's new until
+ * `dates` (the days its section was logged, from its first log on) hold 7
+ * scheduled days. */
 export function adherenceStanding(dates: string[], done: Set<string>, schedule: ItemSchedule | undefined, today: string): AdherenceStanding {
-  const counted = (list: string[]) => list.filter((d) => isScheduledDay(schedule, d) && (d !== today || done.has(d))).length;
-  if (counted(dates) < MIN_SCORED_DAYS) return "new";
-  if (schedule) return "scored";
-  const months = new Map<string, string[]>();
-  for (const d of dates) months.set(d.slice(0, 7), [...(months.get(d.slice(0, 7)) ?? []), d]);
-  const windows = [...months.values()].filter((m) => counted(m) >= MIN_SCORED_DAYS);
-  const best = Math.max(...(windows.length ? windows : [dates]).map((w) => scheduledAdherence(w, done, schedule, today).pct ?? 0));
-  return isAsNeeded(schedule, best) ? "as-needed" : "scored";
+  if (schedule?.kind === "none") return "no-schedule";
+  if (schedule?.kind === "as-needed") return "as-needed";
+  const scheduledDays = dates.filter((d) => isScheduledDay(schedule, d) && (d !== today || done.has(d))).length;
+  return scheduledDays < MIN_SCORED_DAYS ? "new" : "scored";
 }

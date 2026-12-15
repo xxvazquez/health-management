@@ -94,16 +94,20 @@ const MONTH_LETTERS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D
 const YEAR_BAR_AREA = 44;
 
 /** Twelve bars, one per calendar month, height proportional to that
- * month's consistency, with the number of days completed that month sitting
+ * month's consistency (or, without `showPct`, to its days against the
+ * busiest month), with the number of days completed that month sitting
  * above the bar. A month with no tracked days has no bar at all (just its
  * letter), so "nothing logged" and "logged, but rarely" never look alike. */
 export function HabitYearBars({
   monthly,
   color,
+  showPct = true,
 }: {
   /** Exactly 12 entries, Jan→Dec; `pct` null for a month with no tracked days. */
   monthly: { pct: number | null; done: number }[];
   color: string;
+  /** False when `pct` is only a bar height, never a consistency score. */
+  showPct?: boolean;
 }) {
   return (
     <div className="grid items-end" style={{ gridTemplateColumns: "repeat(12, 1fr)", gap: 3 }}>
@@ -112,7 +116,7 @@ export function HabitYearBars({
           <div
             className="flex w-full flex-col items-center justify-end"
             style={{ height: YEAR_BAR_AREA + 16 }}
-            title={mo.pct != null ? `${MONTH_LETTERS[i]}: ${mo.done} days, ${Math.round(mo.pct)}%` : undefined}
+            title={mo.pct != null ? `${MONTH_LETTERS[i]}: ${mo.done} days${showPct ? `, ${Math.round(mo.pct)}%` : ""}` : undefined}
           >
             {mo.pct != null && mo.done > 0 && (
               <span className="text-xs leading-none tabular-nums" style={{ color: "var(--text-muted)" }}>

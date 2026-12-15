@@ -12,7 +12,7 @@ import { HabitGridWeekdays, HabitMonthGrid, HabitYearBars } from "@/components/c
 import { buildStateByDate } from "@/lib/aggregations/adherence";
 import { formatMinutes, getDatasetSpan, listDatesBetween, monthStart, todayLocalISODate, trackedDatesForType } from "@/lib/aggregations/common";
 import type { ItemStats } from "@/lib/aggregations/itemStats";
-import { adherenceStanding, isScheduledDay, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
+import { adherenceStanding, isScheduledDay, isUnscheduled, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
 import type { CanonicalEvent } from "@/lib/types";
 import { BAND_OPTIONS, INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
 
@@ -124,7 +124,8 @@ function loggedBetween(logged: Set<string>, start: string, end: string): string[
 
 /** Per calendar month of `year`: adherence against the schedule over the
  * days the section was logged, and how many days the item was completed.
- * `pct` is null for a month with nothing expected. */
+ * `pct` is null for a month with nothing expected. With No schedule or As
+ * needed, `pct` is only the bar height: days done against the busiest month. */
 function monthlyConsistency(
   year: number,
   doneDates: Set<string>,
@@ -133,15 +134,21 @@ function monthlyConsistency(
   schedule: ItemSchedule | undefined,
   logged: Set<string>,
 ): { pct: number | null; done: number }[] {
-  return Array.from({ length: 12 }, (_, m) => {
+  const months = Array.from({ length: 12 }, (_, m) => {
     const prefix = `${year}-${String(m + 1).padStart(2, "0")}`;
     const first = `${prefix}-01`;
     const last = `${prefix}-${String(new Date(year, m + 1, 0).getDate()).padStart(2, "0")}`;
     const start = first < firstTracked ? firstTracked : first;
     const end = last > today ? today : last;
-    if (start > end) return { pct: null, done: 0 };
-    return scheduledAdherence(loggedBetween(logged, start, end), doneDates, schedule, today);
+    if (start > end) return null;
+    return { dates: loggedBetween(logged, start, end) };
   });
+  if (isUnscheduled(schedule)) {
+    const done = months.map((m) => (m ? m.dates.filter((d) => doneDates.has(d)).length : 0));
+    const busiest = Math.max(1, ...done);
+    return months.map((m, i) => (m && m.dates.length > 0 ? { pct: (done[i] / busiest) * 100, done: done[i] } : { pct: null, done: 0 }));
+  }
+  return months.map((m) => (m ? scheduledAdherence(m.dates, doneDates, schedule, today) : { pct: null, done: 0 }));
 }
 
 /** The footer figures for the period the card is showing — the month or
@@ -407,7 +414,7 @@ export function AdherenceCardGrid({
                         />
                       </div>
                     ) : (
-                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, logged)} color={color} />
+                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, logged)} color={color} showPct={!isUnscheduled(schedule)} />
                     )}
 
                     {values ? (
@@ -432,13 +439,13 @@ export function AdherenceCardGrid({
                           </Stat>
                         ) : (
                           <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
-                            {standing === "new" ? "New" : "As needed"}
+                            {standing === "new" ? "New" : standing === "as-needed" ? "As needed" : "No schedule"}
                           </span>
                         )}
                         <Stat icon={<CheckIcon />} label="Days completed">
                           {period.days}
                         </Stat>
-                        {standing !== "as-needed" && period.streak != null && period.streak >= 2 && (
+                        {period.streak != null && period.streak >= 2 && (
                           <Stat icon={period.streakKind === "current" ? <FlameIcon /> : <TrophyIcon />} label={period.streakKind === "current" ? "Current streak" : "Longest streak"}>
                             {period.streak}
                           </Stat>

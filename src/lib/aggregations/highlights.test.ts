@@ -76,13 +76,24 @@ describe("computeHighlights", () => {
     expect(weekly.some((h) => h.id === "supplement:Vitamin D")).toBe(false);
   });
 
-  it("leaves out an unscheduled item taken only now and then", () => {
-    const asNeeded = [
+  it("scores an item with no schedule entry as daily, however rarely it's taken", () => {
+    const rare = [
       makeEvent({ date: beforeDays[0], item: "Antacid", itemType: "supplement", itemIdentity: "ac" }),
-      ...nowDays.filter((_, i) => i % 5 === 0).map((date) => makeEvent({ date, item: "Antacid", itemType: "supplement", itemIdentity: "ac" })),
+      ...beforeDays.filter((_, i) => i % 3 === 0).map((date) => makeEvent({ date, item: "Antacid", itemType: "supplement", itemIdentity: "ac" })),
+      makeEvent({ date: nowDays[0], item: "Antacid", itemType: "supplement", itemIdentity: "ac" }),
     ];
-    const result = computeHighlights(input({ events: [...dailyUse, ...asNeeded] }));
-    expect(result.some((h) => h.id === "supplement:Antacid")).toBe(false);
+    const result = computeHighlights(input({ events: [...dailyUse, ...rare] }));
+    expect(result.find((h) => h.id === "supplement:Antacid")).toMatchObject({ title: "Antacid · less often" });
+  });
+
+  it("never scores an item set to As needed or No schedule", () => {
+    const rare = [
+      ...beforeDays.filter((_, i) => i % 3 === 0).map((date) => makeEvent({ date, item: "Antacid", itemType: "supplement", itemIdentity: "ac" })),
+      makeEvent({ date: nowDays[0], item: "Antacid", itemType: "supplement", itemIdentity: "ac" }),
+      ...beforeDays.map((date) => makeEvent({ date, item: "Cinema", itemType: "habit", itemIdentity: "cin" })),
+    ];
+    const result = computeHighlights(input({ events: [...dailyUse, ...rare], schedules: { ac: { kind: "as-needed" }, cin: { kind: "none" } } }));
+    expect(result.some((h) => h.id === "supplement:Antacid" || h.id === "habit:Cinema")).toBe(false);
   });
 
   it("averages mood over rated days", () => {

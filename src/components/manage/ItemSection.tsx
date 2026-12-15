@@ -21,7 +21,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { usePreferences } from "@/lib/usePreferences";
-import { scheduleLabel, type ItemSchedule } from "@/lib/aggregations/schedule";
+import { isUnscheduled, scheduleLabel, type ItemSchedule } from "@/lib/aggregations/schedule";
 import { SectionHeader } from "@/components/ui/ListSection";
 
 export const TYPE_SECTIONS: { type: ItemType; label: string; placeholder: string }[] = [
@@ -428,11 +428,12 @@ function ItemEditorSheet({
           {canRemind && (
             <EditorField label="Schedule">
               <RowMenu
-                value={!schedule ? "daily" : schedule.kind === "weekly" ? `weekly:${schedule.times}` : "days"}
+                value={!schedule ? "daily" : schedule.kind === "weekly" ? `weekly:${schedule.times}` : schedule.kind}
                 disabled={busy}
                 onChange={(v) => {
                   if (v === "daily") setSchedule(undefined);
                   else if (v === "days") setSchedule({ kind: "days", days: [0, 2, 4] });
+                  else if (v === "none" || v === "as-needed") setSchedule({ kind: v });
                   else setSchedule({ kind: "weekly", times: Number(v.split(":")[1]) });
                 }}
                 ariaLabel={`Schedule for ${item.item}`}
@@ -440,6 +441,7 @@ function ItemEditorSheet({
                   { value: "daily", label: "Every day" },
                   ...[1, 2, 3, 4, 5, 6].map((n) => ({ value: `weekly:${n}`, label: `${n}× a week` })),
                   { value: "days", label: "Specific days" },
+                  itemType === "habit" ? { value: "none", label: "No schedule" } : { value: "as-needed", label: "As needed" },
                 ]}
               />
             </EditorField>
@@ -464,7 +466,7 @@ function ItemEditorSheet({
               })}
             </div>
           )}
-          {canRemind && (
+          {canRemind && !isUnscheduled(schedule) && (
             <EditorField label="Reminder">
               <TimePicker
                 value={item.reminderTime ?? ""}
@@ -710,7 +712,7 @@ export function ItemSection({
     const override = nutritionGroupOverrides?.[normalizeName(item.item)];
     const schedule = prefs.itemSchedules?.[item.itemIdentity];
     const scheduleSummary = (itemType === "supplement" || itemType === "habit") && onSetReminderTime && (schedule || item.reminderTime)
-      ? [schedule && scheduleLabel(schedule), item.reminderTime].filter(Boolean).join(" · ")
+      ? [schedule && scheduleLabel(schedule), !isUnscheduled(schedule) && item.reminderTime].filter(Boolean).join(" · ")
       : "";
     const summary =
       scheduleSummary ||

@@ -40,6 +40,7 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { secretKey } from "../_shared/keys.ts";
+import { type ItemSchedule, wantsReminderToday, weekdayIndex } from "./schedule.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 
@@ -128,27 +129,9 @@ export function isItemRowDue(expiresOn: string, remindDaysBefore: number, remind
   return expiresOn <= addDaysToDateString(today, remindDaysBefore);
 }
 
-/** Mirrors ItemSchedule in src/lib/aggregations/schedule.ts (same
- * duplication reasoning as above): no schedule means every day; `days` are
- * Monday-based weekday indexes. */
-type ItemSchedule = { kind: "weekly"; times: number } | { kind: "days"; days: number[] };
-
-function weekdayIndex(date: string): number {
-  return (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
-}
-
 /** Monday of the week holding `date`. */
 export function weekStart(date: string): string {
   return addDaysToDateString(date, -weekdayIndex(date));
-}
-
-/** Whether a scheduled item still wants a reminder today: never on a day
- * off a "specific days" schedule, and not once an "N× a week" item has
- * been logged N days this week. */
-export function wantsReminderToday(schedule: ItemSchedule | undefined, today: string, daysLoggedThisWeek: number): boolean {
-  if (!schedule) return true;
-  if (schedule.kind === "days") return schedule.days.includes(weekdayIndex(today));
-  return daysLoggedThisWeek < schedule.times;
 }
 
 /** Hour of the user's local day when date-only reminders (an expiry, a

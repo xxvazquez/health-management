@@ -5,7 +5,7 @@ import { ANALYTICS_START_DATE } from "@/lib/config";
 import { INPUT_KIND } from "@/taxonomy/inputKinds";
 import { addDaysToDate, listDatesBetween, similarCoverage, symptomTrackedDates, trackedCalendarDates, type DateRange } from "./common";
 import { computeItemStatsForFilter } from "./itemStats";
-import { AS_NEEDED_MAX_PCT, scheduledAdherence, type ItemSchedule } from "./schedule";
+import { isUnscheduled, scheduledAdherence, type ItemSchedule } from "./schedule";
 import { bristolAssessedDates, bristolTypeDates } from "./digestion";
 
 /** Each highlight compares this many days, ending yesterday, with the same
@@ -204,11 +204,11 @@ export function computeHighlights(input: HighlightInput): Highlight[] {
       if (!sameUse || s.isArchived || s.firstTrackedDate > w.before.start) continue;
       const done = new Set(events.filter((e) => e.item === s.item && e.completed).map((e) => e.date));
       const schedule = schedules[s.itemIdentity];
+      // No schedule or As needed, as set in Settings: never scored.
+      if (isUnscheduled(schedule)) continue;
       const now = scheduledAdherence(nowDates, done, schedule, today).pct;
       const before = scheduledAdherence(beforeDates, done, schedule, today).pct;
       if (now == null || before == null) continue;
-      // Taken as needed in both windows: never scored.
-      if (!schedule && Math.max(now, before) < AS_NEEDED_MAX_PCT) continue;
       add(
         { id: `${type}:${s.item}`, section, title: `${s.item} · ${now > before ? "more" : "less"} often`, now: Math.round(now), before: Math.round(before), format: "percent", unit: "of planned days", scaleMax: 100, domain, tab },
         15,

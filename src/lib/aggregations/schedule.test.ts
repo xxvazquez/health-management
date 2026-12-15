@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listDatesBetween } from "./common";
-import { adherenceStanding, isAsNeeded, isScheduledDay, scheduleLabel, scheduledAdherence, scheduledStreak, type ItemSchedule } from "./schedule";
+import { adherenceStanding, isScheduledDay, isUnscheduled, scheduleLabel, scheduledAdherence, scheduledStreak, type ItemSchedule } from "./schedule";
 
 // 2026-09-07 is a Monday.
 const weeks = (n: number) => listDatesBetween("2026-09-07", `2026-09-${String(6 + n * 7).padStart(2, "0")}`);
@@ -58,17 +58,25 @@ describe("scheduledStreak", () => {
   });
 });
 
-describe("isAsNeeded", () => {
-  it("treats an unscheduled item taken on under half the days as needed", () => {
-    expect(isAsNeeded(undefined, 14)).toBe(true);
-    expect(isAsNeeded(undefined, 0)).toBe(true);
-    expect(isAsNeeded(undefined, 50)).toBe(false);
-    expect(isAsNeeded(undefined, null)).toBe(false);
+describe("No schedule and As needed", () => {
+  const dates = weeks(2);
+  const done = new Set(dates.slice(0, 3));
+
+  it("are labelled and never scored, streaked or expected", () => {
+    for (const schedule of [{ kind: "none" }, { kind: "as-needed" }] as ItemSchedule[]) {
+      expect(isUnscheduled(schedule)).toBe(true);
+      expect(scheduledAdherence(dates, done, schedule, TODAY)).toEqual({ pct: null, done: 3 });
+      expect(scheduledStreak(dates, done, schedule, "longest", TODAY)).toBeNull();
+      expect(isScheduledDay(schedule, dates[0])).toBe(false);
+    }
+    expect(scheduleLabel({ kind: "none" })).toBe("No schedule");
+    expect(scheduleLabel({ kind: "as-needed" })).toBe("As needed");
   });
 
-  it("always scores an item with a schedule", () => {
-    expect(isAsNeeded({ kind: "weekly", times: 2 }, 10)).toBe(false);
-    expect(isAsNeeded({ kind: "days", days: [0] }, 0)).toBe(false);
+  it("leave no entry and set schedules scored", () => {
+    expect(isUnscheduled(undefined)).toBe(false);
+    expect(isUnscheduled({ kind: "weekly", times: 2 })).toBe(false);
+    expect(isUnscheduled({ kind: "days", days: [0] })).toBe(false);
   });
 });
 
@@ -91,23 +99,16 @@ describe("adherenceStanding", () => {
     expect(adherenceStanding(dates, new Set(dates.slice(0, 6)), undefined, TODAY)).toBe("new");
   });
 
-  it("flags an unscheduled item taken on under half its days as needed", () => {
+  it("follows only the schedule set in Settings, never how often it was taken", () => {
     const dates = weeks(2);
-    expect(adherenceStanding(dates, new Set(dates.slice(0, 2)), undefined, TODAY)).toBe("as-needed");
-  });
-
-  it("still scores an item taken daily for a month and then stopped", () => {
-    const dates = listDatesBetween("2026-06-01", "2026-09-30");
-    const june = new Set(listDatesBetween("2026-06-01", "2026-06-30"));
-    expect(scheduledAdherence(dates, june, undefined, TODAY).pct).toBeLessThan(50);
-    expect(adherenceStanding(dates, june, undefined, TODAY)).toBe("scored");
-  });
-
-  it("ignores a month with too few logged days when judging as needed", () => {
-    // Taken on 3 of 3 logged days in October, rarely before.
-    const dates = [...listDatesBetween("2026-09-01", "2026-09-30"), "2026-10-02", "2026-10-03", "2026-10-04"];
-    const done = new Set(["2026-09-10", "2026-10-02", "2026-10-03", "2026-10-04"]);
-    expect(adherenceStanding(dates, done, undefined, "2026-10-05")).toBe("as-needed");
+    const rarely = new Set(dates.slice(0, 1));
+    // No entry is every day: scored, however rarely taken.
+    expect(adherenceStanding(dates, rarely, undefined, TODAY)).toBe("scored");
+    expect(adherenceStanding(dates, rarely, { kind: "weekly", times: 3 }, TODAY)).toBe("scored");
+    expect(adherenceStanding(dates, new Set(dates), { kind: "as-needed" }, TODAY)).toBe("as-needed");
+    expect(adherenceStanding(dates, new Set(dates), { kind: "none" }, TODAY)).toBe("no-schedule");
+    // Even on its first day, an explicit choice wins over New.
+    expect(adherenceStanding([TODAY], new Set([TODAY]), { kind: "as-needed" }, TODAY)).toBe("as-needed");
   });
 
   it("scores over the logged days only, so unlogged days are not misses", () => {
