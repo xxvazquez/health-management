@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { usePreferences } from "@/lib/usePreferences";
 import { useDialogA11y } from "@/components/ui/useDialogA11y";
@@ -64,6 +64,18 @@ function ActionButton({ onClick, children, strong }: { onClick: () => void; chil
   );
 }
 
+/** A picked value reaches an enclosing form `Sheet` as the same `input`
+ * event a typed field sends, so its Cancel asks before discarding it. React
+ * bubbles it through the portal of a phone picker sheet too. */
+function usePicked(onChange: (value: string) => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const change = (value: string) => {
+    onChange(value);
+    ref.current?.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  return [ref, change] as const;
+}
+
 const POPOVER_BREAKPOINT = "(min-width: 640px)";
 const POPOVER_MIN_WIDTH = 280;
 
@@ -74,7 +86,23 @@ const POPOVER_MIN_WIDTH = 280;
  * other anchored popover in the app (`DateRangeFilter`, the "More" tabs
  * menu). Wraps whatever trigger is passed in, so it works for both the
  * default capsule and a caller's own `renderTrigger`. */
-function PickerShell({ trigger, open, onClose, title, titleId, children }: { trigger: ReactNode; open: boolean; onClose: () => void; title: string; titleId: string; children: ReactNode }) {
+function PickerShell({
+  trigger,
+  open,
+  onClose,
+  title,
+  titleId,
+  contentRef,
+  children,
+}: {
+  trigger: ReactNode;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  titleId: string;
+  contentRef: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [isPopover, setIsPopover] = useState(false);
   const [alignLeft, setAlignLeft] = useState(false);
@@ -109,7 +137,9 @@ function PickerShell({ trigger, open, onClose, title, titleId, children }: { tri
       <>
         {trigger}
         <Sheet title={title} titleId={titleId} onClose={onClose}>
-          {children}
+          <div ref={contentRef} className="contents">
+            {children}
+          </div>
         </Sheet>
       </>
     );
@@ -126,7 +156,9 @@ function PickerShell({ trigger, open, onClose, title, titleId, children }: { tri
           aria-labelledby={titleId}
           className={`menu-surface absolute z-30 mt-1.5 flex max-h-[80vh] w-max flex-col gap-4 overflow-y-auto p-3 ${alignLeft ? "left-0" : "right-0"}`}
         >
-          {children}
+          <div ref={contentRef} className="contents">
+            {children}
+          </div>
         </div>
       )}
     </div>
@@ -168,6 +200,7 @@ export function DatePicker({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const [contentRef, pick] = usePicked(onChange);
   const display = formatDateValue(value);
   const today = todayISO();
   const todayOk = (min == null || today >= min) && (max == null || today <= max);
@@ -175,6 +208,7 @@ export function DatePicker({
     <PickerShell
       title={title}
       titleId={id}
+      contentRef={contentRef}
       open={open}
       onClose={() => setOpen(false)}
       trigger={
@@ -191,7 +225,7 @@ export function DatePicker({
           min={min}
           max={max}
           onPick={(iso) => {
-            onChange(iso);
+            pick(iso);
             setOpen(false);
           }}
         />
@@ -200,7 +234,7 @@ export function DatePicker({
         {optional && value ? (
           <ActionButton
             onClick={() => {
-              onChange("");
+              pick("");
               setOpen(false);
             }}
           >
@@ -212,7 +246,7 @@ export function DatePicker({
         {todayOk && (
           <ActionButton
             onClick={() => {
-              onChange(today);
+              pick(today);
               setOpen(false);
             }}
           >
@@ -245,11 +279,13 @@ export function TimePicker({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const [contentRef, pick] = usePicked(onChange);
   const display = /^\d{1,2}:\d{2}/.test(value) ? value.slice(0, 5) : "";
   return (
     <PickerShell
       title={title}
       titleId={id}
+      contentRef={contentRef}
       open={open}
       onClose={() => setOpen(false)}
       trigger={
@@ -261,13 +297,13 @@ export function TimePicker({
       }
     >
       <div className="grouped-card py-2">
-        <TimeWheels value={display || "12:00"} onChange={onChange} />
+        <TimeWheels value={display || "12:00"} onChange={pick} />
       </div>
       <PickerActions>
         {optional && display ? (
           <ActionButton
             onClick={() => {
-              onChange("");
+              pick("");
               setOpen(false);
             }}
           >
@@ -277,7 +313,7 @@ export function TimePicker({
           <ActionButton
             onClick={() => {
               const now = new Date();
-              onChange(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`);
+              pick(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`);
             }}
           >
             Now
@@ -314,6 +350,7 @@ export function DateTimePicker({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const [contentRef, pick] = usePicked(onChange);
   const { date, time } = splitDateTime(value);
   const display = date ? `${formatDateValue(date)}, ${time || "00:00"}` : "";
   // An unset time starts at the account's default time (Settings →
@@ -324,28 +361,29 @@ export function DateTimePicker({
     <PickerShell
       title={title}
       titleId={id}
+      contentRef={contentRef}
       open={open}
       onClose={() => setOpen(false)}
       trigger={<Trigger display={display} placeholder={placeholder} empty={!display} onOpen={() => setOpen(true)} ariaLabel={ariaLabel} disabled={disabled} className={className} />}
     >
       <div className="flex flex-col gap-3 grouped-card p-3">
-        <Calendar value={date} min={min?.slice(0, 10)} max={max?.slice(0, 10)} onPick={(iso) => onChange(joinDateTime(iso, time || nowTime))} />
+        <Calendar value={date} min={min?.slice(0, 10)} max={max?.slice(0, 10)} onPick={(iso) => pick(joinDateTime(iso, time || nowTime))} />
         <div className="border-t pt-2" style={{ borderColor: "var(--gridline)" }}>
-          <TimeWheels value={time || nowTime} onChange={(t) => onChange(joinDateTime(date || todayISO(), t))} />
+          <TimeWheels value={time || nowTime} onChange={(t) => pick(joinDateTime(date || todayISO(), t))} />
         </div>
       </div>
       <PickerActions>
         {optional && value ? (
           <ActionButton
             onClick={() => {
-              onChange("");
+              pick("");
               setOpen(false);
             }}
           >
             Clear
           </ActionButton>
         ) : (
-          <ActionButton onClick={() => onChange(joinDateTime(todayISO(), nowTime))}>Now</ActionButton>
+          <ActionButton onClick={() => pick(joinDateTime(todayISO(), nowTime))}>Now</ActionButton>
         )}
         <ActionButton onClick={() => setOpen(false)} strong>
           Done
@@ -376,6 +414,7 @@ export function MonthPicker({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const [contentRef, pick] = usePicked(onChange);
   const parsed = parseISODate(`${value}-01`);
   const [year, setYear] = useState(parsed?.y ?? new Date().getFullYear());
   const display = formatMonthValue(value);
@@ -383,6 +422,7 @@ export function MonthPicker({
     <PickerShell
       title={title}
       titleId={id}
+      contentRef={contentRef}
       open={open}
       onClose={() => setOpen(false)}
       trigger={
@@ -400,7 +440,7 @@ export function MonthPicker({
           maxYM={max}
           onYear={setYear}
           onPick={(y, m) => {
-            onChange(`${y}-${pad2(m + 1)}`);
+            pick(`${y}-${pad2(m + 1)}`);
             setOpen(false);
           }}
         />

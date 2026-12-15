@@ -3,7 +3,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { DatePicker, DateTimePicker, MonthPicker } from "./DatePicker";
+import { DatePicker, DateTimePicker, MonthPicker, TimePicker } from "./DatePicker";
+import { Sheet } from "./Sheet";
 import { todayISO } from "./pickers/dateUtils";
 
 vi.mock("@/lib/usePreferences", () => ({ usePreferences: () => ({ prefs: { defaultTime: "09:00" } }) }));
@@ -152,5 +153,51 @@ describe("MonthPicker", () => {
     expect(months[5]).toBeDisabled();
     await userEvent.click(months[3]);
     expect(onChange).toHaveBeenCalledWith("2026-04");
+  });
+});
+
+describe("pickers inside a form sheet", () => {
+  function FormWith({ picker, onClose }: { picker: "date" | "time"; onClose: () => void }) {
+    const [value, setValue] = useState("");
+    return (
+      <Sheet title="Upcoming appointment" titleId="f" onClose={onClose} form={{ onSubmit: (e) => e.preventDefault(), submitLabel: "Add" }}>
+        {picker === "date" ? (
+          <DatePicker ariaLabel="Date" value={value} onChange={setValue} />
+        ) : (
+          <TimePicker ariaLabel="Time" value={value} onChange={setValue} />
+        )}
+      </Sheet>
+    );
+  }
+
+  it.each([false, true])("asks before discarding a picked date (phone: %s)", async (isPhone) => {
+    phone = isPhone;
+    const onClose = vi.fn();
+    render(<FormWith picker="date" onClose={onClose} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Date:/ }));
+    await userEvent.click(day(todayISO()));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Discard changes?")).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("asks before discarding a time set with Now", async () => {
+    const onClose = vi.fn();
+    render(<FormWith picker="time" onClose={onClose} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Time:/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Now" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Discard changes?")).toBeTruthy();
+  });
+
+  it("still cancels straight away when a picker was only opened and closed", async () => {
+    const onClose = vi.fn();
+    render(<FormWith picker="date" onClose={onClose} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Date:/ }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText("Discard changes?")).toBeNull();
   });
 });
