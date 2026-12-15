@@ -20,6 +20,8 @@ export interface CareEntry {
   supplementItemId: string | null;
   /** IDs into doctor_specialties — the specialties this entry concerns. */
   specialtyIds: string[];
+  /** When it was discussed at a visit, YYYY-MM-DD; null = still to raise. */
+  discussedOn: string | null;
   /** Google Drive files linked to this entry (pointers, not copies). */
   attachments: DriveAttachment[];
   createdAt: string;
@@ -33,13 +35,14 @@ interface CareEntryRow {
   body: string | null;
   remind_on: string | null;
   supplement_item_id: string | null;
+  discussed_on: string | null;
   created_at: string;
   care_entry_specialties: { specialty_id: string }[] | null;
   care_entry_files: { drive_file_id: string; name: string; mime_type: string | null; web_view_link: string | null; icon_link: string | null }[] | null;
 }
 
 const ENTRY_COLUMNS =
-  "id, happened_on, kind, title, body, remind_on, supplement_item_id, created_at, care_entry_specialties(specialty_id), care_entry_files(drive_file_id, name, mime_type, web_view_link, icon_link)";
+  "id, happened_on, kind, title, body, remind_on, supplement_item_id, discussed_on, created_at, care_entry_specialties(specialty_id), care_entry_files(drive_file_id, name, mime_type, web_view_link, icon_link)";
 
 function toEntry(row: CareEntryRow): CareEntry {
   return {
@@ -51,6 +54,7 @@ function toEntry(row: CareEntryRow): CareEntry {
     remindOn: row.remind_on,
     supplementItemId: row.supplement_item_id,
     specialtyIds: (row.care_entry_specialties ?? []).map((s) => s.specialty_id),
+    discussedOn: row.discussed_on ?? null,
     attachments: (row.care_entry_files ?? []).map((f) => ({
       driveFileId: f.drive_file_id,
       name: f.name,
@@ -93,6 +97,8 @@ export interface NewCareEntryInput {
   supplementItemId: string | null;
   specialtyIds: string[];
   attachments: DriveAttachment[];
+  /** Only when editing: set or clear the discussed date. */
+  discussedOn?: string | null;
 }
 
 const ENTRIES_TABLE = "care_entries";
@@ -109,6 +115,7 @@ function entryPayload(e: CareEntry, userId: string, extra?: Record<string, unkno
     body: e.body,
     remind_on: e.remindOn,
     supplement_item_id: e.kind === "decision" ? e.supplementItemId : null,
+    discussed_on: e.discussedOn ?? null,
     created_at: e.createdAt,
     updated_at: new Date().toISOString(),
     ...extra,
@@ -162,6 +169,7 @@ export async function createCareEntry(input: NewCareEntryInput): Promise<CareEnt
     remindOn: input.remindOn,
     supplementItemId: input.kind === "decision" ? input.supplementItemId : null,
     specialtyIds: input.specialtyIds,
+    discussedOn: null,
     attachments: input.attachments,
     createdAt: new Date().toISOString(),
   };
@@ -179,6 +187,7 @@ export interface CareEntryPatch {
   remindOn?: string | null;
   supplementItemId?: string | null;
   specialtyIds?: string[];
+  discussedOn?: string | null;
   attachments?: DriveAttachment[];
 }
 
@@ -196,6 +205,7 @@ export async function updateCareEntry(entry: CareEntry, patch: CareEntryPatch): 
     remindOn: patch.remindOn !== undefined ? patch.remindOn : entry.remindOn,
     supplementItemId: patch.supplementItemId !== undefined ? patch.supplementItemId : entry.supplementItemId,
     specialtyIds: patch.specialtyIds ?? entry.specialtyIds,
+    discussedOn: patch.discussedOn !== undefined ? patch.discussedOn : (entry.discussedOn ?? null),
     attachments: patch.attachments ?? entry.attachments,
   };
   // A changed reminder date re-arms the cron (clears the once-only guard).

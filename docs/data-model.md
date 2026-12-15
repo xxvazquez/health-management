@@ -498,6 +498,7 @@ erDiagram
         text kind "observation | note | decision"
         text title
         text body "nullable"
+        date discussed_on "nullable; set = no longer to raise, kept in history"
     }
     CARE_ENTRY_SPECIALTIES {
         uuid entry_id FK

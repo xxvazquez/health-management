@@ -186,14 +186,15 @@ export function AppointmentList({
 }
 
 /** A follow-up's done circle: fills in and waits a moment (tap again to
- * undo) before the task leaves the list. */
-export function FollowUpTick({ label, onComplete }: { label: string; onComplete: () => void }) {
+ * undo) before the item leaves the list. `state` names what the tick means
+ * ("done", "discussed"). */
+export function FollowUpTick({ label, onComplete, state = "done" }: { label: string; onComplete: () => void; state?: string }) {
   const { ticked, toggle } = useUndoableTick(onComplete);
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={ticked ? `Mark "${label}" not done` : `Mark "${label}" done`}
+      aria-label={ticked ? `Mark "${label}" not ${state}` : `Mark "${label}" ${state}`}
       aria-pressed={ticked}
       className="tap-target flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors hover:border-[var(--status-good)]"
       style={{ borderColor: ticked ? "var(--status-good)" : "var(--text-secondary)", background: ticked ? "var(--status-good)" : "transparent" }}

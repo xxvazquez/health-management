@@ -1030,6 +1030,8 @@ create table public.care_entries (
   title text not null check (char_length(trim(title)) > 0),
   body text,
   remind_on date,
+  -- When it was discussed at a visit; null = still to raise there.
+  discussed_on date,
   reminder_sent_at timestamptz,
   supplement_item_id uuid,
   created_at timestamptz not null default now(),
