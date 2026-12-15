@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkIntensity, mantelHaenszelP, matchCategory, matchItem, patternLinkKey, plausibleLags } from "./patterns";
+import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, patternLinkKey, plausibleLags } from "./patterns";
 import { makeEvent, makePeriodLog, makeStoolLog } from "@/lib/testFixtures";
 import { addDaysToDate } from "./common";
 
@@ -291,5 +291,77 @@ describe("allCauseOptions", () => {
     ];
     const oats = allCauseOptions(events).find((c) => c.label === "Food: Oats");
     expect(oats?.tracked).toEqual(new Set(["2026-01-01", "2026-01-03"]));
+  });
+});
+
+describe("month stratification", () => {
+  // Six 30-day stretches (March–August; the 31st is left unlogged). Each
+  // month's days form a 5×6 grid, day = 6 × row + column: the trigger is
+  // on the first `onCols` columns and the symptom on the first `symptomRows`
+  // rows, so within a month the two are exactly independent.
+  const months = ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08"];
+  const date = (m: number, i: number) => `${months[m]}-${String(i + 1).padStart(2, "0")}`;
+  const supplement = (item: string, d: string) => makeEvent({ itemType: "supplement", item, category: "Vitamins", date: d });
+  const symptom = (d: string) => makeEvent({ itemType: "outcome", item: "Tiredness", category: "Other Symptom", date: d });
+  const food = (d: string) => makeEvent({ itemType: "food", item: "Bread", category: "Grains", date: d });
+  const build = (onCols: number[], symptomOn: (m: number, row: number, on: boolean) => boolean, triggers = ["Vitamin D"]) =>
+    months.flatMap((_, m) =>
+      Array.from({ length: 30 }, (_, i) => {
+        const on = i % 6 < onCols[m];
+        const d = date(m, i);
+        return [food(d), ...(on ? triggers.map((t) => supplement(t, d)) : []), ...(symptomOn(m, Math.floor(i / 6), on) ? [symptom(d)] : [])];
+      }).flat(),
+    );
+  // Taken more each month while the symptom fades: 1→5 of 6 days, symptom 4→1 of 5 rows.
+  const rising = [1, 2, 3, 4, 5, 5];
+  const fading = [4, 4, 3, 2, 1, 1];
+  const drifting = (triggers?: string[]) => build(rising, (m, row) => row < fading[m], triggers);
+
+  it("reports no link when trigger and symptom only drift over the months", () => {
+    const events = drifting();
+    // Pooled over every day, the two look strongly linked…
+    const pooled = allCauseOptions(events).find((c) => c.label === "Supplement: Vitamin D")!;
+    const tiredness = events.filter((e) => e.item === "Tiredness").map((e) => e.date);
+    const all = new Set(events.map((e) => e.date));
+    const crude = computeAssociationFromDateSets(pooled.dates, new Set(tiredness), all, 0, "Vitamin D", "Tiredness");
+    expect(crude.diffPct).toBeLessThan(-20);
+    expect(fisherExactP(crude.withCount, crude.withTotal - crude.withCount, crude.withoutCount, crude.withoutTotal - crude.withoutCount)).toBeLessThan(0.01);
+    // …but within each month there's no difference at all.
+    expect(generateTopPatterns(events).some((l) => l.causeLabel === "Vitamin D")).toBe(false);
+  });
+
+  it("still finds a genuine link that holds within months, despite the drift", () => {
+    // Same drift, but within every month the symptom follows the trigger: 4 of 5 rows with it, 1 without.
+    const events = build([2, 2, 3, 3, 4, 4], (m, row, on) => row < (on ? 4 : 1) && (m < 3 || row < 3));
+    const link = generateTopPatterns(events).find((l) => l.causeLabel === "Vitamin D");
+    expect(link).toMatchObject({ outcomeLabel: "Tiredness", lagDays: 0 });
+    expect(link!.diffPct).toBeGreaterThan(30);
+    // The link's sheet compares the same days.
+    const [sameDay] = linkByDelay(events, "Vitamin D", "Tiredness");
+    expect(sameDay).toMatchObject({ withTotal: link!.withTotal, withoutTotal: link!.withoutTotal });
+  });
+
+  it("finds nothing when the trigger was only ever taken in some months and not others", () => {
+    // Every day for three months, then never: plenty of days on each side, none in the same month.
+    const events = build([6, 6, 6, 0, 0, 0], (m, row) => row < (m < 3 ? 1 : 4));
+    expect(generateTopPatterns(events).some((l) => l.causeLabel === "Vitamin D")).toBe(false);
+  });
+
+  it("reports no link for overlapping supplements that only drift together", () => {
+    const links = generateTopPatterns(drifting(["Vitamin D", "Folate"]));
+    expect(links.some((l) => l.causeLabel === "Vitamin D" || l.causeLabel === "Folate")).toBe(false);
+  });
+
+  it("compares cycle phases within months too", () => {
+    // A phase link from the cycle-phase tests above still shows when every month holds every phase.
+    const day = (n: number) => addDaysToDate("2026-03-01", n);
+    const periodLogs = Array.from({ length: 7 }, (_, c) => c).flatMap((c) => Array.from({ length: 5 }, (_, i) => makePeriodLog({ date: day(c * 28 + i) })));
+    const events = Array.from({ length: 168 }, (_, n) => n).flatMap((n) => [
+      food(day(n)),
+      ...(n % 28 >= 15 || n % 7 === 3 ? [makeEvent({ itemType: "outcome", item: "Headache", category: "Pain", date: day(n) })] : []),
+    ]);
+    const link = generateTopPatterns(events, new Set(), periodLogs).find((l) => l.causeLabel === "Luteal phase");
+    expect(link?.diffPct).toBeGreaterThan(0);
+    expect(link?.phaseAdjusted).toBeUndefined();
   });
 });
