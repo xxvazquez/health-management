@@ -18,7 +18,7 @@ import {
   type LastTestItem,
 } from "@/lib/aggregations/labs";
 import { optimalStatusColor } from "./labStatus";
-import { formatDate } from "./shared";
+import { formatDate, formatShortDate } from "./shared";
 import type { LabMarker, LabResult } from "@/lib/supabase/labs";
 import { InlineEmpty, ErrorState } from "@/components/ui/EmptyState";
 import { ListSkeleton } from "@/components/ui/Skeleton";
@@ -215,7 +215,15 @@ export function LabsOverview({
   const rows = (markers: LabMarker[]) => (
     <MarkerGrid>
       {markers.map((m, i) => (
-        <MarkerRow key={m.id} marker={m} mode={latestOnly ? "last" : mode} first={i === 0} active={desktop && m.id === activeId} onOpen={() => openRow(m.id)} />
+        <MarkerRow
+          key={m.id}
+          marker={m}
+          mode={latestOnly ? "last" : mode}
+          first={i === 0}
+          note={resultDateNote(m.results, latestOnly ? "last" : mode)}
+          active={desktop && m.id === activeId}
+          onOpen={() => openRow(m.id)}
+        />
       ))}
     </MarkerGrid>
   );
@@ -328,6 +336,25 @@ export function LabsOverview({
       </Methodology>
     </div>
   );
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** When the row's value was measured: the reading's date ("13 Sept", with
+ * the year when it isn't this one), or for an average the months it spans
+ * ("Mar 2025 – Nov 2026"). Undefined when no reading has a usable date. */
+export function resultDateNote(results: readonly { measuredOn: string }[], mode: Mode): string | undefined {
+  const dates = results
+    .map((r) => r.measuredOn)
+    .filter((d) => ISO_DATE.test(d ?? "") && !Number.isNaN(new Date(`${d}T00:00:00`).getTime()))
+    .sort();
+  if (dates.length === 0) return undefined;
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  if (mode === "last" || first === last) return formatShortDate(last);
+  const monthYear = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+  const [from, to] = [monthYear(first), monthYear(last)];
+  return from === to ? to : `${from} – ${to}`;
 }
 
 /** "High · was 1.8 in Mar 2025", "Back in range · was 52", "Up from 30 · Mar 2025". */

@@ -56,6 +56,10 @@ test("Health opens on the overview and drills into Results and back", async ({ p
 
   await main.getByRole("button", { name: /^All results/ }).click();
   await expect(page.locator("h1").filter({ visible: true })).toHaveText("Results", { useInnerText: true });
+  // Every marker row says when its value was measured.
+  const markerRows = main.locator("button.grid-cols-subgrid").filter({ has: page.locator("span.font-medium") });
+  expect(await markerRows.count()).toBeGreaterThan(0);
+  for (const text of await markerRows.allInnerTexts()) expect(text).toMatch(/\d{1,2} [A-Z][a-z]{2}|[A-Z][a-z]{2} \d{1,2}/);
   await page.getByRole("button", { name: "Health", exact: true }).click();
   await expect(page.locator("h1").filter({ visible: true })).toHaveText("Health", { useInnerText: true });
 });
