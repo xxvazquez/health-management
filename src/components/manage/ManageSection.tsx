@@ -68,6 +68,7 @@ const SECTION_ICON: Record<string, { icon: string; color: string }> = {
   "Wishlist lists": { icon: "gift", color: "var(--series-magenta)" },
   Appearance: { icon: "sun", color: "var(--ui-accent)" },
   "Visible sections": { icon: "eye", color: "var(--ui-accent)" },
+  "Log reminders": { icon: "bell", color: "var(--ui-accent)" },
   "Usual times": { icon: "lucide:clock", color: "var(--ui-accent)" },
   "Journal lock": { icon: "lucide:lock", color: "var(--ui-accent)" },
   "Nutrition evidence": { icon: "lucide:book-open", color: "var(--ui-accent)" },

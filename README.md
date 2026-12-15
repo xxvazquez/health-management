@@ -157,7 +157,7 @@ A grouped list where each row opens its own screen. Everything editable in the a
 | Tracking | Add, rename, archive or delete items and categories. Edit products, coffees and the Stool and Coffee option chips (Stool options also turns on the Summary's last bowel movement). Set food targets. Build workout plans. Home tasks (shared or personal, how often) and the names shown for you and your partner |
 | Health | Doctors, doctor types, lab markers and panels, the weight goal |
 | Lists | Reminder lists and wishlist lists |
-| App | Appearance, visible sections, usual meal times, Journal lock, data export and restore |
+| App | Appearance, visible sections, daily log reminders, usual meal times, Journal lock, data export and restore |
 
 - **Order:** drag ≡ to reorder categories, sections, lists, doctor types, lab panels and option chips. Orders sync to every device.
 - **Icons and colours:** ~1,900 searchable icons (Lauva's own plus [Lucide](https://lucide.dev)) and any colour via +. A picked colour is saved to **Your colours** and offered in every picker. Built-in categories start with their own icon; a new one gets its section's icon.
@@ -165,7 +165,8 @@ A grouped list where each row opens its own screen. Everything editable in the a
 - **Links in:** every Edit / Manage / Goal link elsewhere goes straight to its section, and to the doctor or list it came from (`settingsHref` → `/manage/?section=<title>&item=<id>`).
 - **Food products** and **Workout plans** open from a row at the bottom of the Food and Workout screens.
 - **Workout plans:** lifts with a starting weight and weekly gain, and which days get +kg or a % of that week's base.
-- **Visible sections:** show or hide each Log section (also hides it on Trends and its rows in Settings), each with an optional daily "remind me to log" time (not Home, which is counted monthly).
+- **Visible sections:** show or hide each Log section (also hides it on Trends and its rows in Settings).
+- **Log reminders:** an optional daily "remind me to log" time per shown section, skipped once that day is logged (not Home, which is counted monthly).
 - **Notifications** are on by default once you sign in: the app asks for permission on your first tap and quietly re-subscribes the device if the subscription lapses. Only the bell at the top of Settings turns them off, per device, and they stay off until switched back on.
 - **Your data:** export the whole account (messages included) as JSON, or one section or everything as CSV.
 - **Restore:** load a JSON export back in; it only adds rows that are missing and never changes or deletes anything.
