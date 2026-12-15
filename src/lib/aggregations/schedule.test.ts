@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listDatesBetween } from "./common";
-import { isAsNeeded, isScheduledDay, scheduleLabel, scheduledAdherence, scheduledStreak } from "./schedule";
+import { adherenceStanding, isAsNeeded, isScheduledDay, scheduleLabel, scheduledAdherence, scheduledStreak, type ItemSchedule } from "./schedule";
 
 // 2026-09-07 is a Monday.
 const weeks = (n: number) => listDatesBetween("2026-09-07", `2026-09-${String(6 + n * 7).padStart(2, "0")}`);
@@ -69,5 +69,52 @@ describe("isAsNeeded", () => {
   it("always scores an item with a schedule", () => {
     expect(isAsNeeded({ kind: "weekly", times: 2 }, 10)).toBe(false);
     expect(isAsNeeded({ kind: "days", days: [0] }, 0)).toBe(false);
+  });
+});
+
+describe("adherenceStanding", () => {
+  it("calls an item with under 7 scheduled days New", () => {
+    const dates = listDatesBetween("2026-09-24", "2026-09-29");
+    expect(adherenceStanding(dates, new Set(dates), undefined, TODAY)).toBe("new");
+    expect(adherenceStanding([...dates, "2026-09-30"], new Set(dates), undefined, "2026-10-05")).toBe("scored");
+  });
+
+  it("counts only scheduled days toward the 7", () => {
+    const dates = weeks(2);
+    const mondays: ItemSchedule = { kind: "days", days: [0] };
+    expect(adherenceStanding(dates, new Set(dates), mondays, TODAY)).toBe("new");
+  });
+
+  it("doesn't count today before it's logged", () => {
+    const dates = listDatesBetween("2026-09-25", TODAY);
+    expect(dates).toHaveLength(7);
+    expect(adherenceStanding(dates, new Set(dates.slice(0, 6)), undefined, TODAY)).toBe("new");
+  });
+
+  it("flags an unscheduled item taken on under half its days as needed", () => {
+    const dates = weeks(2);
+    expect(adherenceStanding(dates, new Set(dates.slice(0, 2)), undefined, TODAY)).toBe("as-needed");
+  });
+
+  it("still scores an item taken daily for a month and then stopped", () => {
+    const dates = listDatesBetween("2026-06-01", "2026-09-30");
+    const june = new Set(listDatesBetween("2026-06-01", "2026-06-30"));
+    expect(scheduledAdherence(dates, june, undefined, TODAY).pct).toBeLessThan(50);
+    expect(adherenceStanding(dates, june, undefined, TODAY)).toBe("scored");
+  });
+
+  it("ignores a month with too few logged days when judging as needed", () => {
+    // Taken on 3 of 3 logged days in October, rarely before.
+    const dates = [...listDatesBetween("2026-09-01", "2026-09-30"), "2026-10-02", "2026-10-03", "2026-10-04"];
+    const done = new Set(["2026-09-10", "2026-10-02", "2026-10-03", "2026-10-04"]);
+    expect(adherenceStanding(dates, done, undefined, "2026-10-05")).toBe("as-needed");
+  });
+
+  it("scores over the logged days only, so unlogged days are not misses", () => {
+    // Logged on 8 of 30 days and taken on every one of them.
+    const logged = listDatesBetween("2026-09-01", "2026-09-30").filter((_, i) => i % 4 === 0);
+    expect(logged).toHaveLength(8);
+    expect(adherenceStanding(logged, new Set(logged), undefined, TODAY)).toBe("scored");
+    expect(scheduledAdherence(logged, new Set(logged), undefined, TODAY).pct).toBe(100);
   });
 });

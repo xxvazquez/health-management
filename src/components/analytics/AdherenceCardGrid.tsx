@@ -10,9 +10,9 @@ import { Disclosure } from "@/components/ui/Disclosure";
 import { ChevronIcon } from "@/components/ui/icons";
 import { HabitGridWeekdays, HabitMonthGrid, HabitYearBars } from "@/components/charts/HabitMonthGrid";
 import { buildStateByDate } from "@/lib/aggregations/adherence";
-import { formatMinutes, getDatasetSpan, listDatesBetween, monthStart, todayLocalISODate } from "@/lib/aggregations/common";
+import { formatMinutes, getDatasetSpan, listDatesBetween, monthStart, todayLocalISODate, trackedDatesForType } from "@/lib/aggregations/common";
 import type { ItemStats } from "@/lib/aggregations/itemStats";
-import { isAsNeeded, isScheduledDay, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
+import { adherenceStanding, isScheduledDay, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
 import type { CanonicalEvent } from "@/lib/types";
 import { BAND_OPTIONS, INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
 
@@ -117,15 +117,21 @@ function PeriodNav({
   );
 }
 
-/** Per calendar month of `year`: adherence against the schedule, and how
- * many days the item was completed. `pct` is null for a month with nothing
- * expected. */
+/** Days between `start` and `end` that the section was logged. */
+function loggedBetween(logged: Set<string>, start: string, end: string): string[] {
+  return listDatesBetween(start, end).filter((d) => logged.has(d));
+}
+
+/** Per calendar month of `year`: adherence against the schedule over the
+ * days the section was logged, and how many days the item was completed.
+ * `pct` is null for a month with nothing expected. */
 function monthlyConsistency(
   year: number,
   doneDates: Set<string>,
   firstTracked: string,
   today: string,
   schedule: ItemSchedule | undefined,
+  logged: Set<string>,
 ): { pct: number | null; done: number }[] {
   return Array.from({ length: 12 }, (_, m) => {
     const prefix = `${year}-${String(m + 1).padStart(2, "0")}`;
@@ -134,13 +140,14 @@ function monthlyConsistency(
     const start = first < firstTracked ? firstTracked : first;
     const end = last > today ? today : last;
     if (start > end) return { pct: null, done: 0 };
-    return scheduledAdherence(listDatesBetween(start, end), doneDates, schedule, today);
+    return scheduledAdherence(loggedBetween(logged, start, end), doneDates, schedule, today);
   });
 }
 
 /** The footer figures for the period the card is showing — the month or
  * year on the calendar, from the item's first tracked day up to today —
- * so the numbers always describe the squares above them. */
+ * so the numbers always describe the squares above them. Consistency counts
+ * only the days the section was logged. */
 function periodStats(
   view: View,
   anchor: string,
@@ -148,6 +155,7 @@ function periodStats(
   firstTracked: string,
   today: string,
   schedule: ItemSchedule | undefined,
+  logged: Set<string>,
 ): { pct: number | null; days: number; streak: number | null; streakKind: "current" | "longest" } | null {
   const year = anchor.slice(0, 4);
   const periodStart = view === "month" ? anchor : `${year}-01-01`;
@@ -157,7 +165,7 @@ function periodStats(
   const end = periodEnd > today ? today : periodEnd;
   if (start > end) return null;
   const dates = listDatesBetween(start, end);
-  const { pct, done: days } = scheduledAdherence(dates, done, schedule, today);
+  const { pct, done: days } = scheduledAdherence(dates.filter((d) => logged.has(d)), done, schedule, today);
   // In a month that includes today, the streak that matters is the one still
   // running; any other period shows its longest run instead.
   const streakKind = view === "month" && periodEnd >= today ? "current" : "longest";
@@ -286,8 +294,8 @@ export function AdherenceCardGrid({
   events: CanonicalEvent[];
   /** Domain accent — toggle/chips colour and the fallback card hue. */
   accent: string;
-  /** "habit" / "supplement" — used in the empty-category line. */
-  noun: string;
+  /** The section, for its logged days and the empty-category line. */
+  noun: "habit" | "supplement";
 }) {
   const today = useToday();
   const [view, setView] = useState<View>("month");
@@ -318,6 +326,8 @@ export function AdherenceCardGrid({
     for (const s of stats) if (INPUT_KIND[s.item]) m.set(s.item, valuesByDate(events, s.item));
     return m;
   }, [events, stats]);
+
+  const logged = useMemo(() => trackedDatesForType(events, noun), [events, noun]);
 
   const doneByItem = useMemo(() => {
     const m = new Map<string, Set<string>>();
@@ -367,8 +377,8 @@ export function AdherenceCardGrid({
                 const done = doneByItem.get(it.item) ?? new Set<string>();
                 const color = colorByItem.get(it.item) ?? accent;
                 const schedule = schedules[it.itemIdentity];
-                const period = periodStats(view, anchor, done, it.firstTrackedDate, today, schedule);
-                const asNeeded = isAsNeeded(schedule, scheduledAdherence(listDatesBetween(it.firstTrackedDate, today), done, schedule, today).pct);
+                const period = periodStats(view, anchor, done, it.firstTrackedDate, today, schedule, logged);
+                const standing = adherenceStanding(loggedBetween(logged, it.firstTrackedDate, today), done, schedule, today);
                 const values = valuesByItem.get(it.item);
                 const bounds = periodBounds(view, anchor);
                 const typical = values ? typicalValue(it.item, values, bounds.start, bounds.end) : null;
@@ -397,7 +407,7 @@ export function AdherenceCardGrid({
                         />
                       </div>
                     ) : (
-                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule)} color={color} />
+                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, logged)} color={color} />
                     )}
 
                     {values ? (
@@ -416,20 +426,19 @@ export function AdherenceCardGrid({
                         className="flex items-center gap-2.5 overflow-hidden border-t pt-2 whitespace-nowrap"
                         style={{ borderColor: "var(--gridline)" }}
                       >
-                        {!asNeeded && (
+                        {standing === "scored" ? (
                           <Stat icon={<DonutIcon />} label="Consistency">
                             {period.pct == null ? "—" : `${Math.round(period.pct)}%`}
                           </Stat>
+                        ) : (
+                          <span className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+                            {standing === "new" ? "New" : "As needed"}
+                          </span>
                         )}
                         <Stat icon={<CheckIcon />} label="Days completed">
                           {period.days}
                         </Stat>
-                        {asNeeded && (
-                          <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                            as needed
-                          </span>
-                        )}
-                        {!asNeeded && period.streak != null && period.streak >= 2 && (
+                        {standing !== "as-needed" && period.streak != null && period.streak >= 2 && (
                           <Stat icon={period.streakKind === "current" ? <FlameIcon /> : <TrophyIcon />} label={period.streakKind === "current" ? "Current streak" : "Longest streak"}>
                             {period.streak}
                           </Stat>
@@ -451,8 +460,10 @@ export function AdherenceCardGrid({
               {archived.map((it) => {
                 const end = it.stoppedDate ?? it.lastTrackedDate;
                 const schedule = schedules[it.itemIdentity];
-                const course = scheduledAdherence(listDatesBetween(it.firstTrackedDate, end), doneByItem.get(it.item) ?? new Set(), schedule, today);
-                const scored = course.pct != null && !isAsNeeded(schedule, course.pct);
+                const done = doneByItem.get(it.item) ?? new Set<string>();
+                const dates = loggedBetween(logged, it.firstTrackedDate, end);
+                const course = scheduledAdherence(dates, done, schedule, today);
+                const scored = course.pct != null && adherenceStanding(dates, done, schedule, today) === "scored";
                 return (
                   <li
                     key={it.itemIdentity}
