@@ -90,7 +90,9 @@ export function windowLabels(minMs: number, maxMs: number): AxisLabel[] {
       const t = minMs + d * DAY;
       // "14 Nov" is wider than a bar, so the first and a last one near the end sit flush with the plot.
       const align = d === 0 ? "start" : d + step >= days && d >= days - 3 ? "end" : undefined;
-      out.push({ t: t + DAY / 2, text: new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), align });
+      // Daily labels name the month only where it starts, so they fit a phone's width.
+      const short = step === 1 && d > 0 && new Date(t).getUTCDate() !== 1;
+      out.push({ t: t + DAY / 2, text: new Date(t).toLocaleDateString("en-GB", short ? { day: "numeric", timeZone: "UTC" } : { day: "numeric", month: "short", timeZone: "UTC" }), align });
     }
     return out;
   }
