@@ -123,7 +123,8 @@ export function CycleDashboard() {
   const chart = useMemo(() => cycleChartEntries(history), [history]);
   const { checkIns, loading: checkInsLoading, error: checkInsError } = useCheckIns();
   const byPhase = useMemo(() => (checkInsLoading || checkInsError ? [] : checkInsByPhase(runs, checkIns)), [runs, checkIns, checkInsLoading, checkInsError]);
-  const showByPhase = byPhase.some((p) => p.mood != null || p.energy != null);
+  // A comparison needs at least two phases with enough check-ins.
+  const showByPhase = byPhase.length >= 2;
 
   if (status === "loading") return <PageSkeleton />;
   if (status === "empty") return <EmptyState />;

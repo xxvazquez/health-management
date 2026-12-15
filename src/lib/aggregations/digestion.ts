@@ -160,7 +160,8 @@ export function bandShares(stoolLogs: RawStoolLog[]): BandShares {
   return { movements, ...bandSplit(shares) };
 }
 
-const MIN_PHASE_MOVEMENTS = 5;
+/** As many movements as a month needs before its shares mean anything. */
+const MIN_PHASE_MOVEMENTS = 8;
 
 /** Bristol bands in each cycle phase, for phases with enough movements. */
 export function bandSharesByPhase<P extends string>(stoolLogs: RawStoolLog[], phases: Map<string, P>, order: readonly P[]): ({ phase: P } & BandShares)[] {

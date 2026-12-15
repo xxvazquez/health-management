@@ -144,9 +144,10 @@ describe("usualStoolTime / bandSharesByPhase", () => {
   });
 
   it("splits bands by phase, leaving out phases with too few movements", () => {
-    const logs = [1, 2, 3, 4, 5].map((d) => makeStoolLog({ date: `2026-01-0${d}`, bristolScores: [d === 5 ? 6 : 4] }));
-    const phases = new Map(logs.map((l) => [l.date, "Luteal" as const]));
-    expect(bandSharesByPhase(logs, phases, ["Menstrual", "Luteal"] as const)).toEqual([{ phase: "Luteal", movements: 5, hard: 0, normal: 80, loose: 20 }]);
+    const luteal = [1, 2, 3, 4, 5, 6, 7, 8].map((d) => makeStoolLog({ date: `2026-01-0${d}`, bristolScores: [d === 8 ? 6 : 4] }));
+    const menstrual = [1, 2, 3, 4, 5, 6, 7].map((d) => makeStoolLog({ date: `2026-02-0${d}`, bristolScores: [1] }));
+    const phases = new Map([...luteal.map((l) => [l.date, "Luteal" as const] as const), ...menstrual.map((l) => [l.date, "Menstrual" as const] as const)]);
+    expect(bandSharesByPhase([...luteal, ...menstrual], phases, ["Menstrual", "Luteal"] as const)).toEqual([{ phase: "Luteal", movements: 8, hard: 0, normal: 88, loose: 12 }]);
   });
 });
 
