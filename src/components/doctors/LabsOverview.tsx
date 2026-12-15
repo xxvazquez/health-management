@@ -356,9 +356,11 @@ function GlobeIcon() {
 /** One card of marker rows. The rows share its columns (bar, value, unit,
  * flag) through CSS subgrid, so each column is as wide as its widest entry
  * in the card and every value, unit and flag lines up down the list. */
+export const MARKER_GRID_CLS = "grid grid-cols-[minmax(0,1fr)_auto_auto_auto]";
+
 function MarkerGrid({ children }: { children: ReactNode }) {
   return (
-    <Card tier="raw" padded={false} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] overflow-hidden">
+    <Card tier="raw" padded={false} className={`${MARKER_GRID_CLS} overflow-hidden`}>
       {children}
     </Card>
   );
@@ -368,16 +370,19 @@ function MarkerGrid({ children }: { children: ReactNode }) {
  * on every row, the band's limits under its ends, a spread whisker in
  * Average mode), the value right-aligned, the unit, and an H or L flag when
  * out of range. Tap to open the marker. */
-function MarkerRow({
+export function MarkerRow({
   marker,
   mode,
   first,
   active = false,
+  note,
   onOpen,
 }: {
   marker: LabMarker;
   mode: Mode;
   first: boolean;
+  /** A short muted line after the name, e.g. the reading before. */
+  note?: string;
   /** The row whose detail is showing in the desktop right pane. */
   active?: boolean;
   onOpen: () => void;
@@ -403,8 +408,15 @@ function MarkerRow({
         background: active ? `color-mix(in oklab, ${ACCENT} var(--tint-pct), transparent)` : undefined,
       }}
     >
-      <span className="col-span-full pb-2 text-sm leading-tight font-medium" style={{ color: "var(--text-primary)" }}>
-        {marker.name}
+      <span className="col-span-full flex items-baseline gap-2 pb-2 text-sm leading-tight">
+        <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+          {marker.name}
+        </span>
+        {note && (
+          <span className="ml-auto shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
+            {note}
+          </span>
+        )}
       </span>
 
       {bar && reading != null ? (

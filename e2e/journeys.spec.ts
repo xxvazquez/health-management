@@ -77,6 +77,17 @@ test("Health overview rows open what they show", async ({ page }) => {
   );
   if (isPhone()) expect(tops).toEqual([...tops].sort((a, b) => a - b));
 
+  // Out-of-range results share one column grid: every range bar starts and ends at the same x.
+  const blood = main.locator("section").filter({ has: page.getByRole("heading", { name: "Last blood test" }) });
+  const bars = await blood.locator("button > span[aria-hidden='true']").evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return `${Math.round(r.left)}-${Math.round(r.width)}`;
+    }),
+  );
+  expect(bars.length).toBeGreaterThan(1);
+  expect(new Set(bars).size).toBe(1);
+
   // An out-of-range result opens that marker's own screen.
   await main.getByRole("button", { name: /^CRP/ }).click();
   await expect(main.getByText("Readings", { exact: true })).toBeVisible();

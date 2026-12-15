@@ -6,9 +6,8 @@ import type { useDoctors } from "@/lib/useDoctors";
 import type { DoctorFollowUpTask, DoctorSpecialty } from "@/lib/supabase/doctors";
 import type { CareEntry } from "@/lib/supabase/careLog";
 import type { LabMarker, LabPanel } from "@/lib/supabase/labs";
-import { displayUnit } from "@/lib/supabase/labs";
 import { resolveSpecialtyNames } from "@/lib/doctors";
-import { effectiveRange, lastDraw, rangeBar, type DrawSummary, type LastTestItem } from "@/lib/aggregations/labs";
+import { lastDraw, type DrawSummary, type LastTestItem } from "@/lib/aggregations/labs";
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { useToday } from "@/lib/useToday";
 import { SectionHeader } from "@/components/ui/ListSection";
@@ -23,7 +22,7 @@ import { useIsDesktop } from "./MedicalSplit";
 import { AppointmentForm } from "./AppointmentForm";
 import { FollowUpTaskSheet } from "./FollowUpTaskRow";
 import { CARE_KIND_LABEL, CareEntryForm } from "./careEntries";
-import { fmtNum } from "./LabsOverview";
+import { MARKER_GRID_CLS, MarkerRow, fmtNum } from "./LabsOverview";
 import { optimalStatusColor } from "./labStatus";
 import { formatShortDate } from "./shared";
 
@@ -293,30 +292,14 @@ function UpcomingSheet({ api, accent, onClose }: { api: DoctorsApi; accent: stri
 
 // --- Blood test ---------------------------------------------------------
 
-/** "High · was 2.9 in Mar" — the status in words (the colour alone isn't
- * enough) and the reading before, with its year only when it isn't this one. */
-function previousNote(item: LastTestItem): string {
-  const label = item.status === "high" ? "High" : "Low";
+/** "was 2.9 in Mar": the reading before, with its year only when it isn't
+ * this one. High/low is the row's H/L flag. */
+function previousNote(item: LastTestItem): string | undefined {
   const prev = item.previous;
-  if (!prev) return label;
+  if (!prev) return undefined;
   const d = new Date(`${prev.measuredOn}T00:00:00`);
   const when = d.toLocaleDateString(undefined, { month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
-  return `${label} · was ${fmtNum(prev.value)} in ${when}`;
-}
-
-/** A result against its normal band: the band sits in the middle of the
- * track and the dot shows how far outside it the value landed. */
-function RangeTrack({ item }: { item: LastTestItem }) {
-  const { low, high } = effectiveRange(item.marker);
-  const bar = rangeBar(low, high);
-  if (!bar) return null;
-  return (
-    <span className="relative h-2.5 w-16 shrink-0" aria-hidden="true">
-      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2" style={{ background: "var(--border-hairline)" }} />
-      <span className="absolute inset-y-0 rounded-[3px]" style={{ left: `${bar.bandLeftPct}%`, right: `${100 - bar.bandRightPct}%`, background: "var(--band-good-strong)" }} />
-      <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${bar.pct(item.value)}%`, background: optimalStatusColor(item.status), boxShadow: "0 0 0 1.5px var(--surface-1)" }} />
-    </span>
-  );
+  return `was ${fmtNum(prev.value)} in ${when}`;
 }
 
 function BloodTestCard({
@@ -375,37 +358,14 @@ function BloodTestCard({
           )}
         </div>
       </div>
-      <ul className="inset-rows flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
-        {draw.out.slice(0, OUT_ROWS).map((item) => {
-          const unit = displayUnit(item.marker.unit);
-          const color = optimalStatusColor(item.status);
-          return (
-            <li key={item.marker.id}>
-              <button type="button" onClick={() => onOpenMarker(item.marker.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-sm" style={{ color: "var(--text-primary)" }}>
-                    {item.marker.name}
-                  </span>
-                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    {previousNote(item)}
-                  </span>
-                </span>
-                <RangeTrack item={item} />
-                <span className="shrink-0 text-right text-sm whitespace-nowrap tabular-nums">
-                  <span className="font-semibold" style={{ color }}>
-                    {fmtNum(item.value)}
-                  </span>
-                  {unit && (
-                    <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                      {" "}
-                      {unit}
-                    </span>
-                  )}
-                </span>
-              </button>
-            </li>
-          );
-        })}
+      {draw.out.length > 0 && (
+        <div className={`${MARKER_GRID_CLS} border-t`} style={{ borderColor: "var(--border-hairline)" }}>
+          {draw.out.slice(0, OUT_ROWS).map((item, i) => (
+            <MarkerRow key={item.marker.id} marker={item.marker} mode="last" first={i === 0} note={previousNote(item)} onOpen={() => onOpenMarker(item.marker.id)} />
+          ))}
+        </div>
+      )}
+      <ul className="flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
         <LinkRow
           label="All results"
           value={draw.out.length > OUT_ROWS ? `${draw.out.length - OUT_ROWS} more outside` : `${markerCount} ${markerCount === 1 ? "marker" : "markers"}`}
