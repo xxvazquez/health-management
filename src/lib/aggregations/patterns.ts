@@ -299,7 +299,8 @@ function findLink(
   return cause && outcome ? { cause, outcome } : null;
 }
 
-/** One link's comparison at every delay from the same day to 3 days after. */
+/** One link's comparison at every delay from the same day to 3 days after,
+ * over the same within-month (and within-phase) days as the link itself. */
 export function linkByDelay(
   events: CanonicalEvent[],
   causeLabel: string,
@@ -309,7 +310,9 @@ export function linkByDelay(
   stoolLogs: RawStoolLog[] = [],
 ): AssociationResult[] {
   const link = findLink(events, causeLabel, outcomeLabel, periodLogs, checkIns, stoolLogs);
-  return link ? computeLaggedAssociations(link.cause, link.outcome) : [];
+  if (!link) return [];
+  const phases = cyclePhaseByDate(groupIntoPeriodRuns(periodLogs));
+  return [0, 1, 2, 3].map((lag) => groupedComparison(link.cause, link.outcome, lag, phases).assoc);
 }
 
 interface IntensityComparison {
@@ -537,6 +540,65 @@ export function mantelHaenszelP(tables: Table[]): { p: number; excess: number; s
   return { p: erfc(Math.sqrt(chi2 / 2)), excess, strata };
 }
 
+/** True for a 2×2 table where both the trigger and the outcome vary, the
+ * only kind that tells the two apart (as `mantelHaenszelP` counts strata). */
+function isInformative([a, b, c, d]: Table): boolean {
+  const n = a + b + c + d;
+  const row1 = a + b;
+  const col1 = a + c;
+  return n >= 2 && row1 > 0 && row1 < n && col1 > 0 && col1 < n;
+}
+
+/** Mantel–Haenszel risk difference, in percentage points: the with-minus-
+ * without gap averaged over strata, each weighted by how balanced it is. */
+function mantelHaenszelRiskDifference(tables: Table[]): number {
+  let num = 0;
+  let den = 0;
+  for (const [a, b, c, d] of tables) {
+    const n1 = a + b;
+    const n0 = c + d;
+    const n = n1 + n0;
+    if (n1 === 0 || n0 === 0) continue;
+    num += (a * n0 - c * n1) / n;
+    den += (n1 * n0) / n;
+  }
+  return den === 0 ? 0 : (num / den) * 100;
+}
+
+/**
+ * A trigger × outcome comparison made only within calendar months — and,
+ * once cycle phases are known, within each phase of each month (days
+ * outside a completed cycle form their own group). A month where the
+ * trigger was taken every day, or on none, has nothing to compare and is
+ * left out, so a trigger that was started or stopped while the outcome
+ * drifted can't borrow that drift. `assoc` counts only the days that were
+ * compared; `tables` holds one 2×2 table per group.
+ */
+function groupedComparison(
+  cause: CauseOption,
+  outcome: OutcomeOption,
+  lag: number,
+  phases: Map<string, CyclePhase>,
+): { assoc: AssociationResult; tables: Table[]; phaseAdjusted: boolean } {
+  const days = compareDays(cause.dates, outcome.dates, outcome.tracked, lag, {
+    causeTrackedDates: cause.tracked,
+    causeTimes: cause.times,
+    outcomeTimes: outcome.times,
+  });
+  const phaseAdjusted = phases.size > 0 && !cause.label.endsWith(" phase");
+  const groups = new Map<string, ComparedDay[]>();
+  for (const d of days) {
+    const key = phaseAdjusted ? `${d.outcomeDate.slice(0, 7)}|${phases.get(d.outcomeDate) ?? ""}` : d.outcomeDate.slice(0, 7);
+    groups.set(key, [...(groups.get(key) ?? []), d]);
+  }
+  const contrasted = [...groups.values()].filter((g) => g.some((d) => d.hadCause) && g.some((d) => !d.hadCause));
+  return {
+    assoc: associationFromTable(tally(contrasted.flat()), lag, cause.label, outcome.label),
+    tables: contrasted.map(tally),
+    phaseAdjusted,
+  };
+}
+
 /** Key for a symptom × trigger pair, for matching one against the hidden ones. */
 export function patternLinkKey(outcomeLabel: string, causeLabel: string): string {
   return `${outcomeLabel}\u0000${causeLabel}`;
@@ -544,16 +606,21 @@ export function patternLinkKey(outcomeLabel: string, causeLabel: string): string
 
 /**
  * The Patterns tab's links: for every symptom × food/supplement/cycle
- * phase × plausible lag with enough days on both sides, a Fisher's exact
- * test — or, once cycle phases are known, a Mantel–Haenszel test within
- * each phase for foods and supplements. Only days both the symptom's and
- * the trigger's sections were really tracked are compared, and a link with
- * either side near 0% is dropped as a coverage artefact. The p-values of
- * every test run are then corrected together (Benjamini–Hochberg), and
- * only links that survive — at most one lag per pair, strongest first,
- * capped at five — are returned. Habits and routines aren't tested as
- * triggers, nor medicines taken in response to symptoms. Pairs in
- * `hidden` (the user marked them not related) are skipped.
+ * phase × plausible lag, the days are compared only within the same
+ * calendar month (and, for foods and supplements once cycle phases are
+ * known, the same phase), so two things that both changed over the months
+ * never pass for a link. Each comparison needs enough of those days on
+ * both sides, and is tested across its groups with a Mantel–Haenszel test
+ * (a Fisher's exact test when only one group carries information); the
+ * month-adjusted gap must also be large and point the same way as the
+ * days shown. Only days both the symptom's and the trigger's sections
+ * were really tracked are compared, and a link with either side near 0%
+ * is dropped as a coverage artefact. The p-values of every test run are
+ * then corrected together (Benjamini–Hochberg), and only links that
+ * survive — at most one lag per pair, strongest first, capped at five —
+ * are returned. Habits and routines aren't tested as triggers, nor
+ * medicines taken in response to symptoms. Pairs in `hidden` (the user
+ * marked them not related) are skipped.
  */
 export function generateTopPatterns(
   events: CanonicalEvent[],
@@ -572,37 +639,21 @@ export function generateTopPatterns(
   for (const outcome of outcomes) {
     for (const cause of causes) {
       if (cause.label === outcome.label || hidden.has(patternLinkKey(outcome.label, cause.label))) continue;
-      const stratify = phases.size > 0 && !cause.label.endsWith(" phase");
       for (const lag of plausibleLags(outcome.category, cause.label)) {
-        const days = compareDays(cause.dates, outcome.dates, outcome.tracked, lag, {
-          causeTrackedDates: cause.tracked,
-          causeTimes: cause.times,
-          outcomeTimes: outcome.times,
-        });
-        const table = tally(days);
-        const assoc = associationFromTable(table, lag, cause.label, outcome.label);
+        const { assoc, tables, phaseAdjusted } = groupedComparison(cause, outcome, lag, phases);
         if (assoc.withTotal < MIN_CONTRAST_DAYS || assoc.withoutTotal < MIN_CONTRAST_DAYS) continue;
         if (!bothSidesObserved(assoc)) continue;
         const exposedShare = assoc.withTotal / (assoc.withTotal + assoc.withoutTotal);
         if (exposedShare < MIN_EXPOSED_SHARE || exposedShare > MAX_EXPOSED_SHARE) continue;
-        if (stratify) {
-          // Compare within each cycle phase (days outside a completed cycle
-          // form their own group) so a food eaten more in one phase can't
-          // borrow that phase's symptoms.
-          const byPhase = new Map<string, ComparedDay[]>();
-          for (const d of days) {
-            const key = phases.get(d.outcomeDate) ?? "";
-            byPhase.set(key, [...(byPhase.get(key) ?? []), d]);
-          }
-          const mh = mantelHaenszelP(Array.from(byPhase.values(), tally));
-          if (mh.strata >= 2) {
-            // Within phases the link must point the same way as overall.
-            if (Math.sign(mh.excess) !== Math.sign(assoc.diffPct)) continue;
-            tests.push({ assoc: { ...assoc, phaseAdjusted: true }, p: mh.p });
-            continue;
-          }
-        }
-        tests.push({ assoc, p: fisherExactP(...table) });
+        const informative = tables.filter(isInformative);
+        if (informative.length === 0) continue;
+        const mh = mantelHaenszelP(informative);
+        // Within groups the gap must point the same way as the days shown, and be large.
+        const adjustedDiff = mantelHaenszelRiskDifference(tables);
+        if (Math.sign(mh.excess) !== Math.sign(assoc.diffPct) || Math.sign(adjustedDiff) !== Math.sign(assoc.diffPct)) continue;
+        if (Math.abs(adjustedDiff) < MIN_INTERESTING_DIFF_PCT) continue;
+        const p = informative.length === 1 ? fisherExactP(...informative[0]) : mh.p;
+        tests.push({ assoc: phaseAdjusted ? { ...assoc, phaseAdjusted } : assoc, p });
       }
     }
   }

@@ -152,7 +152,7 @@ export function PatternsDashboard() {
               No clear links yet
             </p>
             <p className="mt-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
-              Links appear once a food or supplement has two weeks with and without it, and the difference holds up.
+              Links appear once a food or supplement has two weeks with and without it in the same months, and the difference holds up.
             </p>
           </div>
         </TrendGroup>
@@ -213,7 +213,7 @@ function LinkSheet({
   return (
     <Sheet title={link.outcomeLabel} subtitle={linkSentence(link)} titleId="pattern-link-title" onClose={onClose}>
       <div className="flex flex-col gap-5">
-        <FormGroup title={delayLabel(link.lagDays)} footer={link.phaseAdjusted ? "Holds within each phase of your cycle." : undefined}>
+        <FormGroup title={delayLabel(link.lagDays)} footer={link.phaseAdjusted ? "Compared within the same month and cycle phase." : "Compared within the same month."}>
           {[
             { label: withLabel(link.causeLabel), count: link.withCount, total: link.withTotal, pct: link.withPct, color: withColor(link) },
             { label: withoutLabel, count: link.withoutCount, total: link.withoutTotal, pct: link.withoutPct, color: "var(--text-primary)" },
