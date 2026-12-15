@@ -44,6 +44,7 @@ export function NumberStepper({
     return (
       <button
         type="button"
+        data-edits=""
         onClick={() => set(value + delta)}
         disabled={disabled}
         aria-label={`${delta < 0 ? "Decrease" : "Increase"} by ${Math.abs(delta)}${unit}`}

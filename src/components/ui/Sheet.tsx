@@ -41,6 +41,11 @@ interface SheetForm {
   headerActions?: ReactNode;
 }
 
+/** Buttons that change a form's value rather than type into it: switches,
+ * chips, segments, swatches and stars carry their state in `aria-pressed` or
+ * `aria-checked`; steppers mark themselves with `data-edits`. */
+const EDITING_CONTROL = "[aria-pressed], [aria-checked], [data-edits]";
+
 export function Sheet({
   title,
   subtitle,
@@ -69,7 +74,8 @@ export function Sheet({
   const [closing, setClosing] = useState(false);
   // Every way out (backdrop, Close, Escape, swipe) plays the exit first.
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // A form that's been typed in asks before its changes are thrown away.
+  // A form that's been typed in, or had a choice tapped, asks before its
+  // changes are thrown away.
   const edited = useRef(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   function requestClose() {
@@ -170,6 +176,12 @@ export function Sheet({
           form &&
           ((e) => {
             if (!(e.target as HTMLElement).closest("[data-search-field]")) edited.current = true;
+          })
+        }
+        onClick={
+          form &&
+          ((e) => {
+            if ((e.target as HTMLElement).closest(EDITING_CONTROL)) edited.current = true;
           })
         }
         onSubmit={
