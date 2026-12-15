@@ -653,6 +653,18 @@ function groupedComparison(
   };
 }
 
+/** The first day Patterns can draw on: links always use the whole history from here. */
+export function patternsStartDate(events: CanonicalEvent[]): string | null {
+  let first: string | null = null;
+  for (const e of events) if (!first || e.date < first) first = e.date;
+  return first;
+}
+
+/** The links about hard or loose stools — what Digestion shows of Patterns. */
+export function stoolLinks(links: AssociationResult[]): AssociationResult[] {
+  return links.filter((l) => l.outcomeLabel === "Hard stool" || l.outcomeLabel === "Loose stool");
+}
+
 /** Key for a symptom × trigger pair, for matching one against the hidden ones. */
 export function patternLinkKey(outcomeLabel: string, causeLabel: string): string {
   return `${outcomeLabel}\u0000${causeLabel}`;

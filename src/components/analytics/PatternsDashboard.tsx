@@ -18,6 +18,7 @@ import {
   linkIntensity,
   patternOutcomes,
   patternLinkKey,
+  patternsStartDate,
   type AssociationResult,
 } from "@/lib/aggregations/patterns";
 import type { CanonicalEvent, RawPeriodLog, RawStoolLog } from "@/lib/types";
@@ -26,7 +27,8 @@ import { useCheckIns } from "@/lib/useCheckIns";
 
 const WITHOUT_COLOR = "color-mix(in oklab, var(--text-muted) 60%, var(--surface-1))";
 
-const FOOTNOTE = "Share of days the symptom appeared. Links, not proof of cause.";
+export const PATTERN_FOOTNOTE = "Share of days it happened. Links, not proof of cause.";
+const FOOTNOTE = PATTERN_FOOTNOTE;
 
 /** "the same day as X" / "the day after X" / "2 days after X" */
 function lagPhrase(lagDays: number): string {
@@ -51,7 +53,7 @@ function withLabel(causeLabel: string): string {
 }
 
 /** "More often the day after Milk" / "More often in the luteal phase" */
-function linkSentence(link: AssociationResult): string {
+export function linkSentence(link: AssociationResult): string {
   const more = link.diffPct > 0 ? "More" : "Less";
   if (isPhase(link.causeLabel)) return `${more} often in the ${link.causeLabel.toLowerCase()}`;
   return `${more} often ${lagPhrase(link.lagDays)} ${link.causeLabel}`;
@@ -61,14 +63,13 @@ function withColor(link: AssociationResult): string {
   return link.diffPct > 0 ? "var(--status-serious)" : "var(--status-good)";
 }
 
-/** "Since January", with the year once it isn't this year's January. */
-function sinceLabel(events: CanonicalEvent[]): string {
-  let first: string | null = null;
-  for (const e of events) if (!first || e.date < first) first = e.date;
-  if (!first) return "";
+/** "Possible links · Since January", with the year once it isn't this year's January. */
+export function patternsCaption(events: CanonicalEvent[]): string {
+  const first = patternsStartDate(events);
+  if (!first) return "Possible links";
   const d = new Date(`${first}T00:00:00`);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  return `Since ${d.toLocaleDateString(undefined, { month: "long", year: sameYear ? undefined : "numeric" })}`;
+  return `Possible links · Since ${d.toLocaleDateString(undefined, { month: "long", year: sameYear ? undefined : "numeric" })}`;
 }
 
 /** With / Without as two thin bars, each filled to its share of days. */
@@ -94,16 +95,26 @@ function PairedBars({ link, withLabel = "With", withoutLabel = "Without" }: { li
   );
 }
 
-export function PatternsDashboard() {
-  const { status, events, workoutLogs, periodLogs, stoolLogs } = useData();
+/**
+ * The tested links Patterns lists, and Digestion shows for hard and loose
+ * stools: always the whole history — a month holds too few days on each
+ * side of a comparison — never a screen's range.
+ */
+export function usePatternLinks() {
+  const { events, periodLogs, stoolLogs } = useData();
   const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError } = useCheckIns();
   const checkIns = useMemo(() => (checkInsLoading || checkInsError ? [] : allCheckIns), [allCheckIns, checkInsLoading, checkInsError]);
   const { prefs, update } = usePreferences();
   const hiddenLinks = prefs.hiddenPatternLinks;
   const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);
-  // Links need the whole history — a month holds too few days on each side
-  // of a comparison — so this tab has no range filter.
   const links = useMemo(() => generateTopPatterns(events, hidden, periodLogs, checkIns, stoolLogs), [events, hidden, periodLogs, checkIns, stoolLogs]);
+  const hideLink = (link: AssociationResult) => update({ hiddenPatternLinks: [...(hiddenLinks ?? []), { symptom: link.outcomeLabel, trigger: link.causeLabel }] });
+  return { links, checkIns, hideLink };
+}
+
+export function PatternsDashboard() {
+  const { status, events, workoutLogs, periodLogs, stoolLogs } = useData();
+  const { links, checkIns, hideLink: hide } = usePatternLinks();
   const [openLink, setOpenLink] = useState<AssociationResult | null>(null);
   const [exploring, setExploring] = useState(false);
 
@@ -111,14 +122,14 @@ export function PatternsDashboard() {
   if (status === "empty") return <EmptyState />;
 
   function hideLink(link: AssociationResult) {
-    update({ hiddenPatternLinks: [...(hiddenLinks ?? []), { symptom: link.outcomeLabel, trigger: link.causeLabel }] });
+    hide(link);
     setOpenLink(null);
   }
 
   return (
     <div className="flex flex-col gap-6">
       {links.length > 0 ? (
-        <TrendGroup caption={`Possible links · ${sinceLabel(events)}`} note={FOOTNOTE}>
+        <TrendGroup caption={patternsCaption(events)} note={FOOTNOTE}>
           {links.map((link) => (
             <button
               key={patternLinkKey(link.outcomeLabel, link.causeLabel)}
@@ -146,7 +157,7 @@ export function PatternsDashboard() {
           ))}
         </TrendGroup>
       ) : (
-        <TrendGroup caption={`Possible links · ${sinceLabel(events)}`}>
+        <TrendGroup caption={patternsCaption(events)}>
           <div className="px-3.5 py-3">
             <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
               No clear links yet
@@ -190,7 +201,7 @@ function DelayRows({ results, causeLabel }: { results: AssociationResult[]; caus
   );
 }
 
-function LinkSheet({
+export function LinkSheet({
   link,
   events,
   periodLogs,
