@@ -231,11 +231,9 @@ describe("cyclePhaseByDate", () => {
 });
 
 describe("checkInsByPhase", () => {
-  it("averages each phase and holds back a phase with too few ratings", () => {
+  it("averages each phase and leaves out a phase with too few ratings", () => {
     const runs = groupIntoPeriodRuns(["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-29"].map((d) => makeLog(d)));
     const checkIns = ["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-20"].map((date, i) => ({ date, mood: i < 3 ? 2 : 5, energy: null, note: "" }));
-    const [menstrual, , , luteal] = checkInsByPhase(runs, checkIns);
-    expect(menstrual).toMatchObject({ phase: "Menstrual", days: 3, mood: 2, energy: null });
-    expect(luteal).toMatchObject({ phase: "Luteal", days: 1, mood: null });
+    expect(checkInsByPhase(runs, checkIns)).toEqual([{ phase: "Menstrual", days: 3, mood: 2, energy: null }]);
   });
 });
