@@ -132,7 +132,7 @@ function AddItemForm({
           onChange={(e) => setName(e.target.value)}
           placeholder={placeholder}
           aria-label={`New ${itemType} name`}
-          className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
+          className="row-control min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
           style={{ color: "var(--text-primary)" }}
         />
         <button

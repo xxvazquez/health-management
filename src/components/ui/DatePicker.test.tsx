@@ -318,3 +318,87 @@ describe("TimePicker Done", () => {
     expect(screen.queryByText("Discard changes?")).toBeNull();
   });
 });
+
+describe("DateTimePicker Done", () => {
+  // The mocked account default time is 09:00.
+  function Form({ initial = "", onClose = () => {}, max }: { initial?: string; onClose?: () => void; max?: string }) {
+    const [when, setWhen] = useState(initial);
+    return (
+      <Sheet title="Reading" titleId="w" onClose={onClose} form={{ onSubmit: (e) => e.preventDefault(), submitLabel: "Add" }}>
+        <DateTimePicker ariaLabel="When" value={when} onChange={setWhen} max={max} optional />
+        <output aria-label="Saved">{when}</output>
+      </Sheet>
+    );
+  }
+  const open = () => userEvent.click(screen.getByRole("button", { name: /^When/ }));
+  const done = () => userEvent.click(screen.getByRole("button", { name: "Done" }));
+  const saved = () => screen.getByLabelText("Saved").textContent;
+  const otherDay = () => {
+    const d = new Date();
+    d.setDate(d.getDate() === 1 ? 2 : 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  it("keeps today at the shown time when nothing was touched", async () => {
+    render(<Form />);
+    await open();
+    await done();
+    expect(saved()).toBe(`${todayISO()}T09:00`);
+  });
+
+  it("keeps a picked date with the shown time", async () => {
+    render(<Form />);
+    await open();
+    await userEvent.click(day(otherDay()));
+    await done();
+    expect(saved()).toBe(`${otherDay()}T09:00`);
+  });
+
+  it("keeps a picked time on the shown date", async () => {
+    render(<Form />);
+    await open();
+    screen.getByRole("listbox", { name: "Hours" }).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await done();
+    expect(saved()).toBe(`${todayISO()}T10:00`);
+  });
+
+  it("leaves an existing value as it was, with nothing to discard", async () => {
+    const onClose = vi.fn();
+    render(<Form initial="2026-03-04T07:15" onClose={onClose} />);
+    await open();
+    await done();
+    expect(saved()).toBe("2026-03-04T07:15");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText("Discard changes?")).toBeNull();
+  });
+
+  it("saves nothing when the picker is closed without Done", async () => {
+    render(<Form />);
+    await open();
+    await userEvent.keyboard("{Escape}");
+    expect(saved()).toBe("");
+  });
+
+  it("doesn't fill in today when it's outside the allowed dates", async () => {
+    render(<Form max="2020-01-01" />);
+    await open();
+    await done();
+    expect(saved()).toBe("");
+  });
+
+  it("asks before discarding after Done filled it in, and Discard closes", async () => {
+    const onClose = vi.fn();
+    render(<Form onClose={onClose} />);
+    await open();
+    await done();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Discard changes?")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Keep Editing" }));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+});
