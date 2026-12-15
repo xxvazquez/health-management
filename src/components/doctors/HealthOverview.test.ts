@@ -16,3 +16,11 @@ describe("stackDots", () => {
     expect(stackDots([50, 51, 53]).map((p) => p.dy)).toEqual([0, -9, 0]);
   });
 });
+
+describe("formatAppointment", () => {
+  it("adds the time only when one is set", async () => {
+    const { formatAppointment, formatShortDate } = await import("./shared");
+    expect(formatAppointment("2026-12-24", null)).toBe(formatShortDate("2026-12-24", { weekday: true }));
+    expect(formatAppointment("2026-12-24", "10:30")).toBe(`${formatShortDate("2026-12-24", { weekday: true })} · 10:30`);
+  });
+});

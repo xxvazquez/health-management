@@ -11,7 +11,7 @@ import { resolveSpecialtyNames } from "@/lib/doctors";
 import { CARE_KIND_LABEL, CareEntryDetail, CareEntryForm, CareEntryRow, useSpecialtyNames } from "./careEntries";
 import { AppointmentList } from "./AppointmentList";
 import { AppointmentForm } from "./AppointmentForm";
-import { formatShortDate } from "./shared";
+import { formatAppointment } from "./shared";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ChevronIcon } from "@/components/ui/icons";
 import { AddMenu } from "@/components/ui/AddMenu";
@@ -179,7 +179,7 @@ export function VisitsTab({
                         {s.name}
                       </span>
                       <span className="shrink-0 tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                        {formatShortDate(s.nextAppointmentDate as string, { weekday: true })}
+                        {formatAppointment(s.nextAppointmentDate as string, s.nextAppointmentTime)}
                       </span>
                       <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
                         <ChevronIcon size={14} />

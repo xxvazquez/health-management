@@ -30,6 +30,11 @@ export function formatShortDate(value: string, { weekday = false } = {}): string
   });
 }
 
+/** A booked appointment: "Thu 24 Dec", or "Thu 24 Dec · 10:30" with a time. */
+export function formatAppointment(date: string, time: string | null | undefined): string {
+  return time ? `${formatShortDate(date, { weekday: true })} · ${time}` : formatShortDate(date, { weekday: true });
+}
+
 /** ISO timestamp -> the `YYYY-MM-DDTHH:mm` a `datetime-local` input wants,
  * in the viewer's own timezone. */
 export function toLocalInput(iso: string): string {

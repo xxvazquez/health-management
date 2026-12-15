@@ -91,7 +91,7 @@ export function DoctorSpecialtiesCard({ isDemoData, searchQuery }: { isDemoData:
       setRows((prev) => {
         const existing = findRow(prev, name);
         if (existing) return prev.map((r) => (r.id === existing.id ? { ...r, isArchived: false } : r));
-        return [...prev, { id: `demo-spec-${Date.now()}`, name, nextAppointmentDate: null, isArchived: false, icon: null, color: null }];
+        return [...prev, { id: `demo-spec-${Date.now()}`, name, nextAppointmentDate: null, nextAppointmentTime: null, isArchived: false, icon: null, color: null }];
       });
       return;
     }

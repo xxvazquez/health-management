@@ -489,6 +489,7 @@ erDiagram
         text name
         text name_key "generated, unique per user"
         date next_appointment_date "one per specialty, nullable"
+        time next_appointment_time "optional; cleared when the date changes without a new time"
         boolean is_archived "hidden from the picker, reversible"
     }
     CARE_ENTRIES {

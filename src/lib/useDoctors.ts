@@ -20,6 +20,7 @@ import {
   setDoctorFollowUpTaskComplete,
   setDoctorSpecialtyArchived,
   setDoctorSpecialtyNextAppointment,
+  nextAppointmentTimeFor,
   updateDoctor,
   updateDoctorAppointment,
   updateDoctorFollowUpTask,
@@ -139,7 +140,7 @@ export function useDoctors() {
   const createSpecialty = useCallback(
     async (name: string) => {
       if (isDemo) {
-        setSpecialties((prev) => [...prev, { id: demoId("spec"), name: name.trim(), nextAppointmentDate: null, isArchived: false, icon: null, color: null }].sort((a, b) => a.name.localeCompare(b.name)));
+        setSpecialties((prev) => [...prev, { id: demoId("spec"), name: name.trim(), nextAppointmentDate: null, nextAppointmentTime: null, isArchived: false, icon: null, color: null }].sort((a, b) => a.name.localeCompare(b.name)));
         return;
       }
       const created = await createDoctorSpecialty(name);
@@ -175,21 +176,20 @@ export function useDoctors() {
   );
 
   const setNextAppointment = useCallback(
-    async (specialtyName: string, date: string | null) => {
-      if (isDemo) {
-        setSpecialties((prev) => {
-          const key = specialtyName.trim().toLowerCase();
-          if (prev.some((s) => s.name.toLowerCase() === key)) {
-            return prev.map((s) => (s.name.toLowerCase() === key ? { ...s, nextAppointmentDate: date } : s));
-          }
-          return [...prev, { id: demoId("spec"), name: specialtyName.trim(), nextAppointmentDate: date, isArchived: false, icon: null, color: null }].sort((a, b) => a.name.localeCompare(b.name));
-        });
-        return;
-      }
+    async (specialtyName: string, date: string | null, time: string | null = null) => {
       const key = specialtyName.trim().toLowerCase();
       const current = specialties.find((s) => s.name.toLowerCase() === key) ?? null;
-      if (current) setSpecialties((prev) => prev.map((s) => (s.id === current.id ? { ...s, nextAppointmentDate: date } : s)));
-      const saved = await setDoctorSpecialtyNextAppointment(current, specialtyName, date);
+      const when = { nextAppointmentDate: date, nextAppointmentTime: nextAppointmentTimeFor(current, date, time) };
+      if (isDemo) {
+        setSpecialties((prev) =>
+          current
+            ? prev.map((s) => (s.id === current.id ? { ...s, ...when } : s))
+            : [...prev, { id: demoId("spec"), name: specialtyName.trim(), ...when, isArchived: false, icon: null, color: null }].sort((a, b) => a.name.localeCompare(b.name)),
+        );
+        return;
+      }
+      if (current) setSpecialties((prev) => prev.map((s) => (s.id === current.id ? { ...s, ...when } : s)));
+      const saved = await setDoctorSpecialtyNextAppointment(current, specialtyName, date, time);
       if (!current) setSpecialties((prev) => [...prev, saved].sort((a, b) => a.name.localeCompare(b.name)));
     },
     [isDemo, specialties],
