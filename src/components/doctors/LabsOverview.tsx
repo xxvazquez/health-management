@@ -89,8 +89,11 @@ export function LabsOverview({
   nameLanguage = "pl",
   onNameLanguageChange,
   onDrillDown,
+  initialOpenId = null,
 }: {
   labs: ReturnType<typeof useLabs>;
+  /** A marker to open straight away, e.g. one tapped on the Health overview. */
+  initialOpenId?: string | null;
   /** Which language the panel and marker names are shown in (see labNames.ts). */
   nameLanguage?: LabNameLanguage;
   onNameLanguageChange?: (lang: LabNameLanguage) => void;
@@ -106,7 +109,7 @@ export function LabsOverview({
   const [mode, setMode] = useState<Mode>("last");
   const [sort, setSort] = useState<SortKey>("panel");
   const [panelFilter, setPanelFilter] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpenId);
   const [listScroll, setListScroll] = useState(0);
   const desktop = useIsDesktop();
   const backToList = () => {

@@ -19,6 +19,7 @@ import { FormGroup } from "@/components/ui/FormGroup";
 import { Field } from "@/components/ui/Field";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { FollowUpTick } from "./AppointmentList";
+import { useIsDesktop } from "./MedicalSplit";
 import { AppointmentForm } from "./AppointmentForm";
 import { FollowUpTaskSheet } from "./FollowUpTaskRow";
 import { CARE_KIND_LABEL, CareEntryForm } from "./careEntries";
@@ -183,7 +184,7 @@ function VisitCard({
   const shownRaise = plan.raise.slice(0, Math.max(0, VISIT_ITEMS - shownTasks.length));
   const hidden = plan.tasks.length + plan.raise.length - shownTasks.length - shownRaise.length;
   return (
-    <div className="grouped-card overflow-hidden">
+    <div className="grouped-card overflow-hidden [&>div:first-child]:block">
       <DatePicker
         value={plan.date}
         onChange={(v) => onSetDate(v || null)}
@@ -318,7 +319,19 @@ function RangeTrack({ item }: { item: LastTestItem }) {
   );
 }
 
-function BloodTestCard({ labs, draw, onOpen, onAdd }: { labs: LabsData; draw: DrawSummary | null; onOpen: () => void; onAdd: () => void }) {
+function BloodTestCard({
+  labs,
+  draw,
+  onOpen,
+  onOpenMarker,
+  onAdd,
+}: {
+  labs: LabsData;
+  draw: DrawSummary | null;
+  onOpen: () => void;
+  onOpenMarker: (markerId: string) => void;
+  onAdd: () => void;
+}) {
   const markerCount = labs.markers.data.filter((m) => m.results.length > 0).length;
 
   if (labs.error) {
@@ -368,7 +381,7 @@ function BloodTestCard({ labs, draw, onOpen, onAdd }: { labs: LabsData; draw: Dr
           const color = optimalStatusColor(item.status);
           return (
             <li key={item.marker.id}>
-              <button type="button" onClick={onOpen} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
+              <button type="button" onClick={() => onOpenMarker(item.marker.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-sm" style={{ color: "var(--text-primary)" }}>
                     {item.marker.name}
@@ -407,6 +420,20 @@ function BloodTestCard({ labs, draw, onOpen, onAdd }: { labs: LabsData; draw: Dr
 
 const MONTH_INITIAL = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
+/** Vertical offsets (px) a dot can take when it would overlap a neighbour. */
+const DOT_TIERS = [0, -9, 9, -18, 18];
+
+/** Places dots on a line (x in %), moving each one that would touch an
+ * earlier dot to the first free tier above or below it. */
+export function stackDots(xs: number[], gap = 1.6): { x: number; dy: number }[] {
+  const placed: { x: number; dy: number }[] = [];
+  for (const x of xs) {
+    const taken = new Set(placed.filter((p) => Math.abs(p.x - x) < gap).map((p) => p.dy));
+    placed.push({ x, dy: DOT_TIERS.find((t) => !taken.has(t)) ?? DOT_TIERS[DOT_TIERS.length - 1] });
+  }
+  return placed;
+}
+
 function VisitTimeline({ today, past, upcoming }: { today: string; past: string[]; upcoming: string[] }) {
   const start = addDaysToDate(today, -365);
   const end = addDaysToDate(today, 61);
@@ -421,18 +448,12 @@ function VisitTimeline({ today, past, upcoming }: { today: string; past: string[
     const mid = `${y}-${String(m + 1).padStart(2, "0")}-15`;
     if (first > start && mid < end) months.push({ label: MONTH_INITIAL[m], pct: pct(mid) });
   }
-  // Visits a few days apart stack instead of overlapping.
-  const placed: { x: number; dy: number; date: string }[] = [];
-  for (const d of [...past].sort()) {
-    const x = pct(d);
-    const near = placed.filter((p) => Math.abs(p.x - x) < 1.6).length;
-    placed.push({ x, dy: near === 0 ? 0 : near % 2 === 1 ? -9 : 9 * Math.ceil(near / 2), date: d });
-  }
+  const placed = stackDots([...past].sort().map(pct));
   return (
-    <div className="relative h-[52px]" role="img" aria-label={`${past.length} visits in the last 12 months`}>
+    <div className="relative h-[58px]" role="img" aria-label={`${past.length} visits in the last 12 months`}>
       <span className="absolute inset-x-0 top-[15px] h-0.5 rounded-full" style={{ background: "var(--border-hairline)" }} />
       {months.map((m, i) => (
-        <span key={i} className="absolute top-[34px] -translate-x-1/2 text-xs" style={{ left: `${m.pct}%`, color: "var(--text-muted)" }} aria-hidden="true">
+        <span key={i} className="absolute top-[42px] -translate-x-1/2 text-xs" style={{ left: `${m.pct}%`, color: "var(--text-muted)" }} aria-hidden="true">
           {m.label}
         </span>
       ))}
@@ -470,6 +491,8 @@ export function HealthOverview({
   add,
   setAdd,
   onOpen,
+  onOpenMarker,
+  onOpenVisit,
   onAddResults,
 }: {
   api: DoctorsApi;
@@ -479,9 +502,12 @@ export function HealthOverview({
   add: OverviewAddMode;
   setAdd: (mode: OverviewAddMode) => void;
   onOpen: (section: HealthSection) => void;
+  onOpenMarker: (markerId: string) => void;
+  onOpenVisit: (visitId: string) => void;
   onAddResults: () => void;
 }) {
   const today = useToday();
+  const desktop = useIsDesktop();
   const [taskSheet, setTaskSheet] = useState<DoctorFollowUpTask | null>(null);
   const [editingEntry, setEditingEntry] = useState<CareEntry | null>(null);
   const [raiseFor, setRaiseFor] = useState<string[] | null>(null);
@@ -525,6 +551,140 @@ export function HealthOverview({
   );
 
   const taskOwner = (t: DoctorFollowUpTask) => apptById.get(t.appointmentId)?.specialty ?? null;
+
+  const comingUp = (
+    <section className="flex flex-col gap-2.5">
+      <Caption>Coming up</Caption>
+      {plans.map((plan, i) => (
+        <VisitCard
+          key={plan.specialty.id}
+          plan={plan}
+          primary={i === 0}
+          today={today}
+          accent={accent}
+          onSetDate={(d) => void api.specialties.setNextAppointment(plan.specialty.name, d)}
+          onCompleteTask={(id) => void api.tasks.setComplete(id, true)}
+          onOpenTask={setTaskSheet}
+          onOpenEntry={setEditingEntry}
+          onAddToVisit={() => setRaiseFor([plan.specialty.id])}
+          onMore={() => onOpen("visits")}
+        />
+      ))}
+      {plans.length === 0 && (
+        <div className="grouped-card flex min-h-11 items-center gap-3 px-3.5 text-sm">
+          <span className="min-w-0 flex-1" style={{ color: "var(--text-secondary)" }}>
+            No appointment booked
+          </span>
+          <button type="button" onClick={() => setAdd("upcoming")} className="-mr-3.5 flex min-h-11 min-w-11 items-center justify-center px-3.5 font-medium" style={{ color: accent }}>
+            Add
+          </button>
+        </div>
+      )}
+      {passed.length > 0 && (
+        <ul className="inset-rows flex flex-col grouped-card">
+          {passed.map((s) => (
+            <li key={s.id} className="[&>div]:block">
+              <DatePicker
+                value={s.nextAppointmentDate ?? ""}
+                onChange={(v) => void api.specialties.setNextAppointment(s.name, v || null)}
+                optional
+                title={`Next ${s.name} appointment`}
+                renderTrigger={(open) => (
+                  <button type="button" onClick={open} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-sm" style={{ color: "var(--text-primary)" }}>
+                        {s.name}
+                      </span>
+                      <span className="text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
+                        Was booked for {formatShortDate(s.nextAppointmentDate as string, { weekday: true })} · set the next date
+                      </span>
+                    </span>
+                    <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                      <ChevronIcon size={14} />
+                    </span>
+                  </button>
+                )}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {otherTasks.length > 0 && (
+        <>
+          <div className="mt-2">
+            <Caption>Other to-dos</Caption>
+          </div>
+          <ul className="inset-rows flex flex-col grouped-card">
+            {otherTasks.slice(0, VISIT_ITEMS).map((t) => (
+              <TaskRow key={t.id} task={t} today={today} from={taskOwner(t)} onComplete={() => void api.tasks.setComplete(t.id, true)} onOpen={() => setTaskSheet(t)} />
+            ))}
+            {otherTasks.length > VISIT_ITEMS && <LinkRow label={`${otherTasks.length - VISIT_ITEMS} more`} onClick={() => onOpen("visits")} />}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+  const bloodTest = (
+    <section className="flex flex-col gap-2.5">
+      <Caption meta={draw && !labs.loading && !labs.error ? `${formatShortDate(draw.date)} · ${draw.measured} ${draw.measured === 1 ? "result" : "results"}` : null}>
+        Last blood test
+      </Caption>
+      <BloodTestCard labs={labs} draw={draw} onOpen={() => onOpen("results")} onOpenMarker={onOpenMarker} onAdd={onAddResults} />
+    </section>
+  );
+  const visitsSection = (
+    <section className="flex flex-col gap-2.5">
+      <Caption meta={appointments.length > 0 ? `${pastDates.length} in the last 12 months` : null}>Visits</Caption>
+      <div className="grouped-card overflow-hidden">
+        {appointments.length > 0 && (
+          <div className="px-3.5 pt-3.5 pb-1.5">
+            <VisitTimeline today={today} past={pastDates} upcoming={plans.map((p) => p.date)} />
+          </div>
+        )}
+        <ul className="inset-rows flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
+          {recent.length === 0 && (
+            <li className="px-3.5 py-3 text-sm " style={{ color: "var(--text-secondary)" }}>
+              No visits logged yet.
+            </li>
+          )}
+          {recent.map((a) => (
+            <li key={a.id} style={{ borderColor: "var(--border-hairline)" }}>
+              <button type="button" onClick={() => onOpenVisit(a.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-sm" style={{ color: "var(--text-primary)" }}>
+                    {a.specialty}
+                  </span>
+                  {a.reason && (
+                    <span className="truncate text-xs" style={{ color: "var(--text-muted)" }}>
+                      {a.reason}
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 text-sm tabular-nums" style={{ color: "var(--text-muted)" }}>
+                  {formatShortDate(a.appointmentAt)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <ul className="flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
+          {appointments.length > 0 ? (
+            <LinkRow label="All visits" value={appointments.length} onClick={() => onOpen("visits")} />
+          ) : (
+            <LinkRow label="Log a past visit" onClick={() => setAdd("appointment")} />
+          )}
+        </ul>
+      </div>
+    </section>
+  );
+  const moreLinks = (
+    <ul className="inset-rows flex flex-col grouped-card overflow-hidden">
+      <LinkRow label="Doctors" value={api.doctors.data.length} onClick={() => onOpen("doctors")} />
+      <LinkRow label="Blood pressure and weight" value={latestVital ? `Last ${formatShortDate(latestVital)}` : "None yet"} onClick={() => onOpen("vitals")} />
+    </ul>
+  );
+
+  // Desktop packs two independent columns; a phone reads top to bottom.
 
   return (
     <div className="flex flex-col gap-7">
@@ -573,135 +733,25 @@ export function HealthOverview({
         />
       )}
 
-      <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-        <div className="contents lg:flex lg:flex-col lg:gap-7">
-          <section className="order-1 flex flex-col gap-2.5">
-            <Caption>Coming up</Caption>
-            {plans.map((plan, i) => (
-              <VisitCard
-                key={plan.specialty.id}
-                plan={plan}
-                primary={i === 0}
-                today={today}
-                accent={accent}
-                onSetDate={(d) => void api.specialties.setNextAppointment(plan.specialty.name, d)}
-                onCompleteTask={(id) => void api.tasks.setComplete(id, true)}
-                onOpenTask={setTaskSheet}
-                onOpenEntry={setEditingEntry}
-                onAddToVisit={() => setRaiseFor([plan.specialty.id])}
-                onMore={() => onOpen("visits")}
-              />
-            ))}
-            {plans.length === 0 && (
-              <div className="grouped-card flex min-h-11 items-center gap-3 px-3.5 text-sm">
-                <span className="min-w-0 flex-1" style={{ color: "var(--text-secondary)" }}>
-                  No appointment booked
-                </span>
-                <button type="button" onClick={() => setAdd("upcoming")} className="-mr-1 flex min-h-11 items-center px-1 font-medium" style={{ color: accent }}>
-                  Add
-                </button>
-              </div>
-            )}
-            {passed.length > 0 && (
-              <ul className="inset-rows flex flex-col grouped-card">
-                {passed.map((s) => (
-                  <li key={s.id}>
-                    <DatePicker
-                      value={s.nextAppointmentDate ?? ""}
-                      onChange={(v) => void api.specialties.setNextAppointment(s.name, v || null)}
-                      optional
-                      title={`Next ${s.name} appointment`}
-                      renderTrigger={(open) => (
-                        <button type="button" onClick={open} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
-                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                              {s.name}
-                            </span>
-                            <span className="text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                              Was booked for {formatShortDate(s.nextAppointmentDate as string, { weekday: true })} · set the next date
-                            </span>
-                          </span>
-                          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-                            <ChevronIcon size={14} />
-                          </span>
-                        </button>
-                      )}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {otherTasks.length > 0 && (
-              <>
-                <div className="mt-2">
-                  <Caption>Other to-dos</Caption>
-                </div>
-                <ul className="inset-rows flex flex-col grouped-card">
-                  {otherTasks.slice(0, VISIT_ITEMS).map((t) => (
-                    <TaskRow key={t.id} task={t} today={today} from={taskOwner(t)} onComplete={() => void api.tasks.setComplete(t.id, true)} onOpen={() => setTaskSheet(t)} />
-                  ))}
-                  {otherTasks.length > VISIT_ITEMS && <LinkRow label={`${otherTasks.length - VISIT_ITEMS} more`} onClick={() => onOpen("visits")} />}
-                </ul>
-              </>
-            )}
-          </section>
-        <section className="order-3 flex flex-col gap-2.5">
-          <Caption meta={appointments.length > 0 ? `${pastDates.length} in the last 12 months` : null}>Visits</Caption>
-          <div className="grouped-card overflow-hidden">
-            {appointments.length > 0 && (
-              <div className="px-3.5 pt-3.5 pb-1.5">
-                <VisitTimeline today={today} past={pastDates} upcoming={plans.map((p) => p.date)} />
-              </div>
-            )}
-            <ul className="inset-rows flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
-              {recent.length === 0 && (
-                <li className="px-3.5 py-3 text-sm " style={{ color: "var(--text-secondary)" }}>
-                  No visits logged yet.
-                </li>
-              )}
-              {recent.map((a) => (
-                <li key={a.id} style={{ borderColor: "var(--border-hairline)" }}>
-                  <button type="button" onClick={() => onOpen("visits")} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-sm" style={{ color: "var(--text-primary)" }}>
-                        {a.specialty}
-                      </span>
-                      {a.reason && (
-                        <span className="truncate text-xs" style={{ color: "var(--text-muted)" }}>
-                          {a.reason}
-                        </span>
-                      )}
-                    </span>
-                    <span className="shrink-0 text-sm tabular-nums" style={{ color: "var(--text-muted)" }}>
-                      {formatShortDate(a.appointmentAt)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <ul className="flex flex-col border-t" style={{ borderColor: "var(--border-hairline)" }}>
-              {appointments.length > 0 ? (
-                <LinkRow label="All visits" value={appointments.length} onClick={() => onOpen("visits")} />
-              ) : (
-                <LinkRow label="Log a past visit" onClick={() => setAdd("appointment")} />
-              )}
-            </ul>
+      {desktop ? (
+        <div className="grid grid-cols-2 items-start gap-6">
+          <div className="flex flex-col gap-7">
+            {comingUp}
+            {visitsSection}
           </div>
-        </section>
+          <div className="flex flex-col gap-7">
+            {bloodTest}
+            {moreLinks}
+          </div>
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-7">
-          <section className="order-2 flex flex-col gap-2.5">
-            <Caption meta={draw && !labs.loading && !labs.error ? `${formatShortDate(draw.date)} · ${draw.measured} ${draw.measured === 1 ? "result" : "results"}` : null}>
-              Last blood test
-            </Caption>
-            <BloodTestCard labs={labs} draw={draw} onOpen={() => onOpen("results")} onAdd={onAddResults} />
-          </section>
-        <ul className="order-4 inset-rows flex flex-col grouped-card overflow-hidden">
-          <LinkRow label="Doctors" value={api.doctors.data.length} onClick={() => onOpen("doctors")} />
-          <LinkRow label="Blood pressure and weight" value={latestVital ? `Last ${formatShortDate(latestVital)}` : "None yet"} onClick={() => onOpen("vitals")} />
-        </ul>
+      ) : (
+        <div className="flex flex-col gap-7">
+          {comingUp}
+          {bloodTest}
+          {visitsSection}
+          {moreLinks}
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -60,6 +60,50 @@ test("Health opens on the overview and drills into Results and back", async ({ p
   await expect(page.locator("h1").filter({ visible: true })).toHaveText("Health", { useInnerText: true });
 });
 
+test("Health overview rows open what they show", async ({ page }) => {
+  await open(page, "/medical/", "Health");
+  const main = page.locator("main");
+  const comingUp = main.locator("section").filter({ has: page.getByRole("heading", { name: "Coming up" }) });
+
+  // The visit's date header spans its card, so "in N days" sits at the right edge.
+  const header = comingUp.locator(".grouped-card").first();
+  const trigger = header.getByRole("button").first();
+  const [card, button] = [await header.boundingBox(), await trigger.boundingBox()];
+  expect(button!.width).toBeGreaterThanOrEqual(card!.width - 2);
+
+  // Sections read in the order they're shown.
+  const tops = await main.locator("section, ul.grouped-card").evaluateAll((els) =>
+    els.filter((el) => !el.closest("section") || el.tagName === "SECTION").map((el) => el.getBoundingClientRect().top),
+  );
+  if (isPhone()) expect(tops).toEqual([...tops].sort((a, b) => a - b));
+
+  // An out-of-range result opens that marker's own screen.
+  await main.getByRole("button", { name: /^CRP/ }).click();
+  await expect(main.getByText("Readings", { exact: true })).toBeVisible();
+  await page.goto("/medical/");
+
+  // A recent visit opens its own sheet.
+  await main.getByRole("button", { name: /^Dentist\s*Molar pain/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Molar pain, upper left");
+});
+
+test("an upcoming appointment booked from Health shows under Coming up", async ({ page }) => {
+  await open(page, "/medical/", "Health");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Upcoming appointment" }).click();
+
+  const sheet = page.getByRole("dialog", { name: "Upcoming appointment" });
+  const add = sheet.getByRole("button", { name: "Add", exact: true });
+  await expect(add).toBeDisabled();
+  await sheet.getByText("None", { exact: true }).click();
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await add.click();
+  await expect(sheet).toBeHidden();
+
+  const comingUp = page.locator("main section").filter({ has: page.getByRole("heading", { name: "Coming up" }) });
+  await expect(comingUp).toContainText("Allergist");
+});
+
 test("a new reminder sheet guards its required field and unsaved text", async ({ page }) => {
   await open(page, "/agenda/", "Agenda");
   await page.getByRole("button", { name: "Add", exact: true }).click();

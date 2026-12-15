@@ -133,11 +133,13 @@ export function ResultsTab({
   view: requested,
   setView,
   onDrillDown,
+  openMarkerId,
 }: {
   accent: string;
   view: ResultsView;
   setView: (view: ResultsView) => void;
   onDrillDown?: (open: boolean) => void;
+  openMarkerId?: string | null;
 }) {
   const rawLabs = useLabs();
   const { prefs, update } = usePreferences();
@@ -216,6 +218,7 @@ export function ResultsTab({
         onAddValue={(markerId) => setView({ mode: "result-form", markerId })}
         onEditValue={(markerId, result) => setView({ mode: "result-form", markerId, resultId: result.id })}
         onDrillDown={onDrillDown}
+        initialOpenId={openMarkerId}
       />
     </div>
   );
