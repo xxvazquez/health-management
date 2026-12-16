@@ -8,7 +8,7 @@
 // Env:   DB_URL            Postgres connection string (the backup's Session pooler URL)
 //        EXPORT_EMAIL      the account's email address; also where it's sent
 //        RESEND_API_KEY    Resend key, as used by the reminder emails
-//        BACKUP_PASSPHRASE same passphrase as the nightly DB backup — the zip is
+//        BACKUP_PASSPHRASE same passphrase as the database backup — the zip is
 //                          encrypted with it before it's attached
 //        EXPORT_FROM       optional sender, e.g. "Lauva <export@your-domain>"
 
@@ -79,7 +79,7 @@ async function main() {
   execFileSync("zip", ["-q", "-9", zipName, jsonName], { cwd: dir });
 
   // Same gpg symmetric encryption as backup.yml, same passphrase — the
-  // export is just as sensitive as the nightly backup and now travels the
+  // export is just as sensitive as the database backup and now travels the
   // same way, encrypted before it's ever attached to the email.
   const gpgName = `${zipName}.gpg`;
   execFileSync(
@@ -96,7 +96,7 @@ async function main() {
       from: EXPORT_FROM || "Lauva <onboarding@resend.dev>",
       to: [EXPORT_EMAIL],
       subject: `Your Lauva data · ${date}`,
-      text: `Your weekly Lauva export is attached, encrypted with the same passphrase as the nightly backup — decrypt with "gpg -d ${gpgName} > ${zipName}", then unzip. ${totalRows} records as JSON, the same as Settings → Your data.`,
+      text: `Your weekly Lauva export is attached, encrypted with the same passphrase as the database backup — decrypt with "gpg -d ${gpgName} > ${zipName}", then unzip. ${totalRows} records as JSON, the same as Settings → Your data.`,
       attachments: [{ filename: gpgName, content: attachment.toString("base64") }],
     }),
   });
