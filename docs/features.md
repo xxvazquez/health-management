@@ -1,0 +1,329 @@
+# Features
+
+What each screen does, and the rules behind the numbers. For how it's built see [architecture.md](architecture.md).
+
+- [Everywhere](#everywhere)
+- [Log](#log)
+- [Agenda](#agenda)
+- [Trends](#trends)
+- [Health](#health)
+- [Notes](#notes)
+- [Messages](#messages)
+- [Settings](#settings)
+- [Rules](#rules): [days and times](#days-and-times) · [scoring](#scoring) · [food groups](#food-groups) · [patterns](#patterns-1) · [cycle](#cycle-1)
+
+---
+
+## Everywhere
+
+- **Detail screens** slide in from the right on a phone. Back, the edge swipe or tapping the tab again closes them.
+- **Row actions** open on long-press (phone) or right-click (desktop):
+
+| Row | Actions |
+|---|---|
+| Log timeline entry | Edit · Show trends · Delete |
+| Journal entry | Open · Edit · Delete |
+| Code | Copy · Share · Edit · Delete |
+| Wishlist item | Open · Share · Edit · Delete |
+
+---
+
+## Log
+
+Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cycle · Coffee · Home · Summary**
+
+### Getting around
+
+- **Phone:** Log opens on the check-in and a list of your sections, each with the day's count (or the period day for Cycle). "‹ Log" returns to it.
+- **Desktop:** sections are a tab row, with Summary last.
+- **Log always opens on Summary.** Clicking Log from a section goes straight back to it, however many sections you switched through.
+- **Toolbar:** search (or add), meal (Food only) and time.
+- **Search:** tapping a result logs it and clears the search, keeping the keyboard up for the next one.
+- **Categories:** a scrolling rail on a phone, a sidebar with logged counts on desktop. They follow your order from Settings; items inside are A–Z.
+- **⋯ menu:** Manage items (its Settings section) and Show trends (its dashboard).
+- **Deep links:** `/log/?tab=<section>`, e.g. `?tab=workout`.
+
+### Tapping
+
+| Section | A tap |
+|---|---|
+| Food, Habits | Logs the item; a filled circle with a tick shows it's logged |
+| Symptoms | Cycles intensity 1 → 2 → 3 → clear; the circle shows the level |
+| Supplements | Adds a dose: ✓ → 2 → 3 → clear |
+| Sleep | Picks a band, `<5h` to `9h+` |
+
+Symptoms noted as observations in Health → Visits also appear under Symptoms, in an **Isolated symptoms** row.
+
+### Food
+
+- **This meal:** its foods sit above the list as removable chips. "Save as recipe" starts a recipe from them; "Copy to…" logs them under another meal or day.
+- **Usual:** what you log most at that meal, the last 60 days first.
+- **In season:** this month's foods you haven't eaten lately. Tap to log, × to hide.
+- **Recipes:** tap one to log its foods, skipping any already in the meal. ⓘ edits its foods, amounts, steps and rating, or shares it as text.
+- **Products:** log a whole product's ingredients in one tap.
+
+### Stool
+
+- Tap a Bristol type (1–7) to open the entry sheet with that type and the current time filled in.
+- Every field is one tap: Bristol types (several allowed), amount (pellets, pieces or both), size, colour, floatation, time on toilet, symptoms and hygiene.
+- The day's entries are listed below; tap one to edit or delete it.
+- Values show in sentence case ("Partly floats"); the stored words never change.
+
+### Workout
+
+- **Log:** every exercise by category with a `− value +` stepper. Drag or tap the number for fine steps.
+- **Plan:** the day's targets from your active plans, and a week row of done, missed and short days. Logging a plan set writes a normal workout log.
+- Logging a timed or counted exercise again the same day asks first, then adds onto that entry. Sets in kg stay separate.
+- Tap a value in a row's "today" line to edit or delete it.
+
+#### Apple Health
+
+An iOS Shortcut sends the day's figures each evening (set up in Settings → Workout → Apple Health).
+
+| Figure | Goes to |
+|---|---|
+| Steps, walking minutes | Workout |
+| Weight, blood pressure | Health → Vitals |
+
+- Steps come from the iPhone and the Watch separately. The day keeps the higher count, so one walk isn't counted twice.
+- There's one imported entry per kind per day. A re-run overwrites it, and it replaces one typed in by hand.
+- Imported values are read-only and labelled "Apple Health".
+- A one-off backfill Shortcut sends past days, up to 400 per run.
+
+### Coffee
+
+- Grouped by brand. Tapping a coffee opens a form for the cup: café, price, brewing, water temperature and tasting notes.
+- The day's cups are listed below; tap one to edit or delete it.
+
+### Home
+
+Monthly counts of home and self-care tasks, stepped by month instead of by day.
+
+- **Shared** and **Personal** tabs, grouped by category. Each row shows how often the task is done and this month's count per person.
+- A row opens a sheet to add what was done this time (halves allowed); the month adds it up.
+- **Both** is for something you did together: one for each of you, and one toward done of possible.
+- The sheet lists the task's entries, and **History** the whole month's, with who did and added each. Tap one to delete a mistake.
+- A month with nothing logged reads "Not counted", never 0.
+
+### Summary
+
+- **Check-in:** mood, energy and overwhelm from 1 (low) to 5 (high), plus a note. Tap the current step again to clear it.
+- **Last bowel movement:** when it was, its type, and what was noted. Off until switched on in Settings → Stool options.
+- **Timeline:** everything logged that day. Tap a row to edit or delete it.
+- **Meals** are one row ("Dinner · 9 foods"). The sheet lists the foods and takes a 1–5 star rating and a note.
+
+---
+
+## Agenda
+
+One list sorted by urgency: reminders, expiring products, doctor follow-ups and appointments.
+
+- Filters: All, Mine, Shared, Expiry, Medical.
+- A ticked reminder stays for a moment so a second tap can undo it.
+- A product is cleared as used up or thrown away from its sheet.
+- A doctor follow-up opens its visit.
+
+---
+
+## Trends
+
+Highlights first, then a dashboard for each visible section that has one. Coffee has none, and symptoms are covered by Patterns.
+
+| Time range | Dashboards |
+|---|---|
+| Picked in the title row, opens on 30 days, carried between dashboards | Food, Digestion, Workout |
+| A month or a year at a time | Supplements, Habits |
+| Picked in months | Home |
+| Fixed: last 30 days against the 30 before | Highlights |
+| Whole history | Patterns, Cycle |
+
+Data starts on 1 Jan 2026, except Workout and Cycle, which keep everything.
+
+### Highlights
+
+| Card | Shows |
+|---|---|
+| Needs attention | Hard or loose stools, a symptom, low mood or energy, or high overwhelm on more than half the tracked days in each of the last three 30-day periods |
+| Health | The last blood test's two results furthest outside their range (tests over a year old are left out), plus blood pressure averaging Low or Stage 1+ over 30 days (3+ readings), or else a weight outside your goal. Each row opens its Health detail |
+| Changed | What changed most against the 30 days before, as paired bars. Small changes and unscheduled items are left out |
+| Areas | One row per area with its 30-day figure and a 60-day line |
+
+### Food
+
+Overview (meals a week against your targets), Variety, Meal patterns, Combinations (including your best-rated) and Ingredients.
+
+### Supplements and Habits
+
+- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule.
+- Sleep shades each day by hours slept and shows the typical band instead.
+- Archived items list their course dates and consistency.
+
+### Digestion
+
+- **Main chart:** each movement as a dot at its Bristol type, with a smoothed trend line over the normal 3–4 band. Tap the legend to toggle a layer.
+- **Above it:** normal, hard and loose shares, the mix of types, and the usual (median) and most frequent type. They follow the week or month under your finger.
+- **Regularity:** movements a day, days without one, longest gap, usual time.
+- **Cycle phases:** normal share and type mix per phase, for phases with at least 8 movements.
+- **Also:** possible links from Patterns, what came with bowel movements, symptom days, and usual colour, size, amount, hygiene and time.
+- A movement logged as several types counts once, as their average; a half rounds toward normal.
+
+### Workout
+
+- Each exercise with its latest value, change and a sparkline. It opens a per-session chart with best, average and last.
+- Training days: the weekly average and a bar per week. Step counts aren't sessions.
+- Steps show the daily average, best day, latest and the previous period's average.
+
+### Cycle
+
+- Current cycle day and the next period, or how late it is.
+- Typical length (the median predictions use), average period, variation and every past cycle.
+- A length chart from three cycles on.
+- Mood, energy and overwhelm per phase, for phases with at least 3 ratings.
+
+### Patterns
+
+- Symptoms, hard or loose stools, low mood or energy (1–2) and high overwhelm (4–5) that show up more or less often after a food or supplement, or in a cycle phase.
+- A link opens a sheet comparing how strong the symptom was with and without the trigger.
+- **Compare** picks any symptom and trigger yourself.
+- How links are tested: [Rules → Patterns](#patterns-1).
+
+### Home
+
+Compares the chosen months with the same stretch before them.
+
+| Tab | Shows |
+|---|---|
+| Shared | Each person's share and its change, done of possible, and the split by task, category and month |
+| Personal | A consistency ring, each routine's rate (tap for its tasks), what's going well, what needs attention, and the rate by month |
+
+- Possible counts each task by its repeat, over the days that are over. Today counts once it ends.
+- A three-monthly or twice-yearly task counts once per quarter or half-year it was counted in.
+- Months a task wasn't counted are left out, never zero.
+
+---
+
+## Health
+
+Opens on an overview; each list is its own screen behind it. Links like `/medical/#results` open one directly.
+
+### Overview
+
+- **Coming up:** each booked visit with its open follow-ups and the notes tagged to that doctor type since the last visit. Tick one once discussed. "Prepare for this visit" opens the Visit summary.
+- **Other to-dos:** follow-ups not tied to a booked visit.
+- **Last blood test:** out-of-range results first, the rest behind "Show more". Each names the previous reading when the two are comparable (not from different labs).
+- **Visits:** a 12-month timeline and the three latest.
+- **+** adds an appointment, a past visit, something to raise, blood test results or a vitals reading.
+
+### Its screens
+
+| Screen | Contents |
+|---|---|
+| Visits | Upcoming dates, decisions, notes and observations, and past visits with their follow-ups, under one specialty filter |
+| Results | Every lab marker on a range bar with value, unit, H/L flag and date. Tap one for its trend and readings. Opens on each marker's latest result; readings over a year old look softer. Names switch between Polish and English |
+| Vitals | Blood pressure (ACC/AHA categories) and weight, with an optional goal band |
+| Doctors | A read-only directory; editing is in Settings. Each doctor has a Visit summary |
+
+### Visit summary
+
+`/medical/summary/?doctor=<id>` gathers symptoms, blood results, vitals, supplements, that specialty's notes, open follow-ups and visits over 3, 6 or 12 months, ready to print or save as a PDF.
+
+---
+
+## Notes
+
+| Tab | Contents |
+|---|---|
+| Journal | Private entries. An unsaved one stays on the device until saved or discarded. Can be locked behind Face ID |
+| Wishlist | Lists of saved links; search finds items across all of them |
+| Codes | Shared discount codes. Tap Copy to copy, or the row to edit |
+
+Recipes, wishlist items and codes can be shared from their sheets.
+
+---
+
+## Messages
+
+Private messages with one linked partner; hidden until one is linked.
+
+- **List:** newest first, All or Favourites. Unread rows have a filled icon and bold text.
+- **Row actions:** favourite, mark read or unread, delete, by swipe, hover or long-press.
+- **Writing:** a new conversation is a type and the text. On desktop Return sends and Shift-Return adds a line.
+- **On a message:** long-press or right-click for a tapback or Reply, which quotes it.
+- **Conversation ⋯ menu:** remind your partner about an unread message, or delete the conversation for both.
+
+---
+
+## Settings
+
+A grouped list where each row opens its own screen. Everything editable lives here.
+
+| Group | What's in it |
+|---|---|
+| Tracking | Items and categories per section, food products, food targets, workout plans, Apple Health, coffees, home tasks and names, stool options, hidden pattern links |
+| Health | Doctors, doctor types, lab markers and panels, weight goal |
+| Lists | Reminder lists, wishlist lists |
+| App | Appearance, visible sections, log reminders, usual times, Journal lock, your data |
+
+The App group also links to **Nutrition evidence**, the studies behind the food guidance.
+
+### Arranging
+
+- **Order:** drag ≡ to reorder; it syncs to every device.
+- **Icons and colours:** Lauva's own icons plus the [Lucide](https://lucide.dev) set, and any colour via +. A picked colour is saved to **Your colours**.
+- **Visible sections:** hiding one removes it from Log, Trends and its Settings rows, on every device.
+- **Edit links** elsewhere in the app go straight to the right section and item (`settingsHref`).
+
+### Targets and plans
+
+- **Food targets:** start from a diet (Everything, Pescatarian, Vegetarian, Vegan), then set each food group to at least or at most so many meals a week, or Off.
+- **Workout plans:** lifts with a starting weight and weekly gain, and which days get +kg or a % of that week's base.
+
+### Reminders and privacy
+
+- **Log reminders:** an optional daily time per section, skipped once that day is logged. Home has none, as it's counted monthly.
+- **Notifications** are asked for on your first tap after signing in. The bell at the top of Settings turns them off, per device.
+- **Journal lock:** Face ID, Touch ID or the device passcode, locking again after a minute away. The setting syncs; each device makes its own key. It's a privacy screen, not encryption, and a device without biometrics just shows Journal.
+
+### Your data
+
+- **Export:** the whole account as JSON, or one section or everything as CSV.
+- **Restore:** loads a JSON export back in. It only adds missing rows; nothing is changed or deleted.
+
+---
+
+## Rules
+
+### Days and times
+
+- **The day rolls over at 3 AM.** Anything logged before then counts toward the previous day.
+- **Health uses calendar days.** Appointments and due dates switch at midnight.
+- **The meal is picked by time:** Breakfast before noon, Lunch before 6 PM, then Dinner. It's re-picked after 30 minutes away.
+- **Logging late uses the usual time.** Another meal or a past day starts at that meal's time from Settings → Usual times, never later than now.
+
+### Scoring
+
+**A day that wasn't logged is never counted as zero.**
+
+- **Supplements and habits** are measured against their schedule: every day (default), N× a week, or set weekdays.
+- **No schedule** (habits) and **As needed** (supplements) are never scored or reminded.
+- **Counting starts at an item's first log** and stops at an archived item's last one. Today isn't a miss until it's over. Under 7 scheduled days reads "New".
+- **Food targets** divide by the days with food logged, not the calendar.
+- **"Vs previous period"** only shows when both periods were logged on a similar number of days.
+
+### Food groups
+
+- **A garnish isn't a serving.** Lemon, garlic, ginger, juices, powders and breadcrumbs count toward variety, not targets. Settings can change this per food.
+- **Sweets:** syrups, honey and milk chocolate count toward the Sweets & sugar limit; dark chocolate doesn't.
+
+### Patterns
+
+- **Only days both sides were tracked are compared.** A section counts from its first entry until it goes quiet for two weeks (a month for symptoms). Food counts only on days it was logged.
+- **Like with like.** Days are compared within the same month and cycle phase, so a change over time or a food eaten mostly before a period isn't mistaken for a cause. Links are then tested for chance.
+- **Order matters.** A same-day trigger counts only if it was logged before the symptom. Changing a symptom's level or a dose count never reorders the day.
+- **Triggers that always come together are one link.** Foods or supplements sharing at least 85% of their days show as "Folate + Vitamin D".
+
+### Cycle
+
+- Only period days are stored; length and predictions are always derived.
+- One unlogged day inside a period is bridged.
+- A cycle under 15 days, or about twice the usual length, looks like a missed log and is left out of averages and predictions.

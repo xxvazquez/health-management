@@ -9,6 +9,7 @@ How Lauva stores, syncs and sends data. For the schema itself see [data-model.md
 - [Background jobs](#background-jobs)
 - [Email](#email)
 - [Google Drive](#google-drive)
+- [Testing](#testing)
 - [Deployment details](#deployment-details)
 
 ---
@@ -225,6 +226,33 @@ A static site can't run anything in the background, so Supabase's `pg_cron` / `p
 - Scopes: `drive.metadata.readonly` (browse) and `drive.file` (upload attachments into a "Lauva attachments" folder)
 - The token lives in memory only; signing out of Lauva disconnects Drive
 - Local setup: an OAuth **Web application** client with `http://localhost:3000` authorized, both scopes on the consent screen, and the Drive API enabled
+
+---
+
+## Testing
+
+| Layer | Covers |
+|---|---|
+| Vitest (`src/**/*.test.*`) | Calculations, sync, the outbox and components. IndexedDB is faked; component tests run in jsdom |
+| Playwright (`e2e/`) | The built site, signed out, on desktop Chrome and a 375px Android phone |
+| RLS (`supabase/tests/`) | One user can't reach another's rows, on a throwaway Postgres in CI |
+| Deno | `deno check --no-lock --node-modules-dir=none supabase/functions/*/index.ts` |
+
+### Smoke tests
+
+Build with a placeholder Supabase project, as CI does, then run them:
+
+```bash
+npx playwright install --only-shell chromium   # once
+NEXT_PUBLIC_SUPABASE_URL=https://smoke.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=smoke npm run build
+npm run test:smoke
+```
+
+- They cover every page's demo content at both sizes, redirects, the 404 page, navigation, Log's sections and the main sheets and discard prompts
+- Any console error, failed request or call to another origin fails the test (`e2e/fixtures.ts`)
+- When CI fails, the `smoke-test-results` artifact holds each screenshot and trace for 7 days. Open one with `npx playwright show-trace <trace.zip>`
+- Demo data is read-only, so writes and sync are left to Vitest
+- Each section of the demo data (`src/lib/demoData.ts`) has its own seeded stream, so changing one never reshuffles another. Today's lunch is fixed (`DEMO_TODAY_LUNCH`) for tests to assert on
 
 ---
 
