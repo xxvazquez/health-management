@@ -7,7 +7,7 @@ on:
 
 # Every Sunday morning, emails the account owner a zipped JSON export of
 # their data (the same bundle as Settings → Your data), gpg-encrypted the
-# same way as the nightly backup. Nothing is kept on GitHub: the repo is
+# same way as the database backup. Nothing is kept on GitHub: the repo is
 # public, so the export never becomes an artifact.
 #
 # Secrets:

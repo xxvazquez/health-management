@@ -66,7 +66,7 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 `weekly-export.yml` emails the same JSON every Sunday at 06:00 UTC (or on demand from the Actions tab):
 
-- `.github/scripts/weekly-export.mjs` reads the table list from `exportData.ts`, pulls your rows in one query over `SUPABASE_DB_URL`, zips the JSON, encrypts the zip with `gpg` (AES-256, the same `BACKUP_PASSPHRASE` as the nightly backup) and sends it through Resend
+- `.github/scripts/weekly-export.mjs` reads the table list from `exportData.ts`, pulls your rows in one query over `SUPABASE_DB_URL`, zips the JSON, encrypts the zip with `gpg` (AES-256, the same `BACKUP_PASSPHRASE` as the database backup) and sends it through Resend
 - Nothing lands on GitHub: no artifact, and the log shows only row counts
 - Secrets: `SUPABASE_DB_URL`, `RESEND_API_KEY` and `BACKUP_PASSPHRASE` (all already set), plus `EXPORT_EMAIL` (your account's address, where it's sent) and optionally `EXPORT_FROM`. Without `EXPORT_FROM`, Resend's test sender only delivers to the Resend account's own address
 - The email itself says how to open it: `gpg -d <file> > <file without .gpg>`, then unzip
@@ -239,7 +239,7 @@ A static site can't run anything in the background, so Supabase's `pg_cron` / `p
 
 ### Database backups
 
-The Supabase project is on the Free plan, which has no downloadable backups, so `backup.yml` makes one every night at 02:30 UTC (or on demand from the Actions tab):
+The Supabase project is on the Free plan, which has no downloadable backups, so `backup.yml` makes one every Sunday at 02:30 UTC (or on demand from the Actions tab):
 
 - `supabase db dump` writes `roles.sql`, `schema.sql` and `data.sql` (auth users included)
 - The three are tarred and encrypted with `gpg` (AES-256, `BACKUP_PASSPHRASE`) into `lauva-db-<date>.tar.gz.gpg`

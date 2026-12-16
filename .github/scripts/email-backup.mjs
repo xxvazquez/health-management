@@ -29,7 +29,7 @@ const res = await fetch("https://api.resend.com/emails", {
     from: EXPORT_FROM || "Lauva <onboarding@resend.dev>",
     to: [EXPORT_EMAIL],
     subject: `Lauva database backup · ${name.replace(/^lauva-db-|\.tar\.gz\.gpg$/g, "")}`,
-    text: `Last night's full database backup is attached, encrypted with your backup passphrase. To open it: "gpg -d ${name} | tar -xz". Restoring is described under Database backups in docs/architecture.md.`,
+    text: `This week's full database backup is attached, encrypted with your backup passphrase. To open it: "gpg -d ${name} | tar -xz". Restoring is described under Database backups in docs/architecture.md.`,
     attachments: [{ filename: name, content: file.toString("base64") }],
   }),
 });
