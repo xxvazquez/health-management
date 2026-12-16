@@ -98,8 +98,8 @@ describe("computeHighlights", () => {
 
   it("averages mood over rated days", () => {
     const checkIns = [
-      ...beforeDays.slice(0, 10).map((date) => ({ date, mood: 2, energy: null, note: "" })),
-      ...nowDays.slice(0, 10).map((date) => ({ date, mood: 4, energy: null, note: "" })),
+      ...beforeDays.slice(0, 10).map((date) => ({ date, mood: 2, energy: null, overwhelm: null, note: "" })),
+      ...nowDays.slice(0, 10).map((date) => ({ date, mood: 4, energy: null, overwhelm: null, note: "" })),
     ];
     const result = computeHighlights(input({ checkIns }));
     expect(result).toHaveLength(1);
@@ -130,8 +130,8 @@ describe("computeHighlights", () => {
     const units = new Map<string, WorkoutUnit>([["Steps", "steps"]]);
     const workoutLogs = [...beforeDays.map((d) => workout(d, "Steps", 6000)), ...nowDays.map((d) => workout(d, "Steps", 7000))];
     const checkIns = [
-      ...beforeDays.slice(0, 10).map((date) => ({ date, mood: 1, energy: null, note: "" })),
-      ...nowDays.slice(0, 10).map((date) => ({ date, mood: 4, energy: null, note: "" })),
+      ...beforeDays.slice(0, 10).map((date) => ({ date, mood: 1, energy: null, overwhelm: null, note: "" })),
+      ...nowDays.slice(0, 10).map((date) => ({ date, mood: 4, energy: null, overwhelm: null, note: "" })),
     ];
     expect(computeHighlights(input({ workoutLogs, unitByExercise: units, checkIns })).map((h) => h.id)).toEqual(["mood", "steps"]);
   });
@@ -147,7 +147,7 @@ describe("computeHighlights", () => {
   it("starts non-workout comparisons at the analytics start date", () => {
     const early = "2026-02-10";
     const ew = highlightWindows(early);
-    const checkIns = listDatesBetween(addDaysToDate(ew.before.start, 0), ew.now.end).map((date, i) => ({ date, mood: i < 30 ? 1 : 5, energy: null, note: "" }));
+    const checkIns = listDatesBetween(addDaysToDate(ew.before.start, 0), ew.now.end).map((date, i) => ({ date, mood: i < 30 ? 1 : 5, energy: null, overwhelm: null, note: "" }));
     expect(computeHighlights(input({ checkIns, today: early }))).toEqual([]);
   });
 });
@@ -222,10 +222,15 @@ describe("computeAttention", () => {
   });
 
   it("reads low mood and energy from check-ins, over rated days only", () => {
-    const checkIns = days.flatMap((d) => d.slice(0, 8).map((date, i) => ({ date, mood: i < 6 ? 2 : 4, energy: null, note: "" })));
+    const checkIns = days.flatMap((d) => d.slice(0, 8).map((date, i) => ({ date, mood: i < 6 ? 2 : 4, energy: null, overwhelm: null, note: "" })));
     const list = computeAttention(input({ checkIns }));
     expect(find(list, "attention:low-mood")).toMatchObject({ persistent: true, unit: "days it was rated", replaces: "mood" });
     expect(find(list, "attention:low-energy")).toBeUndefined();
+  });
+
+  it("reads high overwhelm from check-ins", () => {
+    const checkIns = days.flatMap((d) => d.slice(0, 8).map((date, i) => ({ date, mood: null, energy: null, overwhelm: i < 6 ? 5 : 1, note: "" })));
+    expect(find(computeAttention(input({ checkIns })), "attention:high-overwhelm")).toMatchObject({ persistent: true, section: "Overwhelm", replaces: "overwhelm" });
   });
 
   it("reads nothing before the analytics start date", () => {

@@ -104,7 +104,7 @@ export const EXPORT_SECTIONS: { label: string; tables: string[] }[] = [
   { label: "Coffee", tables: ["coffee_items", "coffee_logs", "coffee_options", "coffee_settings"] },
   { label: "Categories, colours and reminders", tables: ["categories", "color_palette", "user_preferences", "habit_reminders"] },
   { label: "Journal", tables: ["journal_entries"] },
-  { label: "Mood and energy", tables: ["checkins"] },
+  { label: "Daily check-in", tables: ["checkins"] },
   {
     label: "Personal notes & reminders",
     tables: ["personal_notes", "reminder_lists", "personal_tasks", "personal_task_completions", "personal_task_subitems", "personal_items"],

@@ -210,8 +210,8 @@ function associationFromTable([a, b, c, d]: Table, lagDays: number, causeLabel: 
   };
 }
 
-/** Something Patterns looks for links to: a logged symptom, or low mood /
- * low energy from the daily check-in. */
+/** Something Patterns looks for links to: a logged symptom, or low mood,
+ * low energy or high overwhelm from the daily check-in. */
 export interface OutcomeOption {
   label: string;
   /** Symptom category — decides which delays are plausible. */
@@ -226,19 +226,25 @@ export interface OutcomeOption {
 
 /** A check-in at or below this counts as low. */
 const LOW_CHECKIN_LEVEL = 2;
+/** An overwhelm check-in at or above this counts as high. */
+const HIGH_OVERWHELM_LEVEL = 4;
 
-/** "Low mood" and "Low energy", each known only on days that field was checked in. */
+/** "Low mood", "Low energy" and "High overwhelm", each known only on days that field was checked in. */
 export function checkInOutcomes(checkIns: CheckIn[]): OutcomeOption[] {
-  const outcome = (label: string, pick: (c: CheckIn) => number | null): OutcomeOption => {
+  const outcome = (label: string, pick: (c: CheckIn) => number | null, unwanted = (v: number) => v <= LOW_CHECKIN_LEVEL): OutcomeOption => {
     const rated = checkIns.filter((c) => pick(c) != null);
     return {
       label,
       category: "Mood",
-      dates: new Set(rated.filter((c) => pick(c)! <= LOW_CHECKIN_LEVEL).map((c) => c.date)),
+      dates: new Set(rated.filter((c) => unwanted(pick(c)!)).map((c) => c.date)),
       tracked: new Set(rated.map((c) => c.date)),
     };
   };
-  return [outcome("Low mood", (c) => c.mood), outcome("Low energy", (c) => c.energy)].filter((o) => o.tracked.size > 0);
+  return [
+    outcome("Low mood", (c) => c.mood),
+    outcome("Low energy", (c) => c.energy),
+    outcome("High overwhelm", (c) => c.overwhelm, (v) => v >= HIGH_OVERWHELM_LEVEL),
+  ].filter((o) => o.tracked.size > 0);
 }
 
 /** Hard (Bristol 1–2) and loose (5–7) stools — each movement at its

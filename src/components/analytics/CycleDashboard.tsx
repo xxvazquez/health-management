@@ -222,13 +222,18 @@ export function CycleDashboard() {
           )}
 
           {showByPhase && (
-            <TrendGroup caption="Mood and energy by phase" note="Average check-in, 1 low to 5 high, over completed cycles.">
+            <TrendGroup caption="Mood, energy and overwhelm by phase" note="Average check-in, 1 low to 5 high, over completed cycles.">
               {byPhase.map((p) => (
                 <TrendRow
                   key={p.phase}
                   label={p.phase}
                   sublabel={`${p.days} day${p.days === 1 ? "" : "s"}`}
-                  value={`Mood ${p.mood?.toFixed(1) ?? "—"} · Energy ${p.energy?.toFixed(1) ?? "—"}`}
+                  value={
+                    <>
+                      <span className="block">{`Mood ${p.mood?.toFixed(1) ?? "—"} · Energy ${p.energy?.toFixed(1) ?? "—"}`}</span>
+                      {p.overwhelm != null && <span className="block">Overwhelm {p.overwhelm.toFixed(1)}</span>}
+                    </>
+                  }
                 />
               ))}
             </TrendGroup>

@@ -10,6 +10,7 @@ import { useAutosaveText } from "@/lib/useAutosaveText";
 const STEPS = 5;
 const MOOD_WORDS = ["Very unpleasant", "Unpleasant", "Neutral", "Pleasant", "Very pleasant"];
 const ENERGY_WORDS = ["Very low", "Low", "Moderate", "High", "Very high"];
+const OVERWHELM_WORDS = ["Calm", "Slight", "Moderate", "High", "Very high"];
 
 /** Stepped 1–5 slider in the iOS style: a thin track with a dot per step,
  * filled up to a raised thumb; the dots past it mark the steps left. With no value it shows only the dots; the
@@ -110,7 +111,7 @@ function ScaleRow({
 }) {
   return (
     <div className="flex min-h-11 items-center gap-2 px-3.5">
-      <span className="w-14 shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
+      <span className="w-20 shrink-0 text-sm" style={{ color: "var(--text-primary)" }}>
         {label}
       </span>
       <StepSlider label={label} words={words} value={value} onChange={onChange} />
@@ -141,7 +142,7 @@ function NoteRow({ initial, onSave }: { initial: string; onSave: (note: string) 
   );
 }
 
-/** The day's mood and energy check-in on Log → Summary: a 1–5 slider for
+/** The day's mood, energy and overwhelm check-in on Log → Summary: a 1–5 slider for
  * each, named in words, and a note. */
 export function CheckInCard({ date }: { date: string }) {
   const { forDate, save, loading, error, isDemo } = useCheckIns();
@@ -151,6 +152,7 @@ export function CheckInCard({ date }: { date: string }) {
     <FormGroup title="Check-in">
       <ScaleRow label="Mood" words={MOOD_WORDS} value={today?.mood ?? null} onChange={(mood) => void save(date, { mood })} />
       <ScaleRow label="Energy" words={ENERGY_WORDS} value={today?.energy ?? null} onChange={(energy) => void save(date, { energy })} />
+      <ScaleRow label="Overwhelm" words={OVERWHELM_WORDS} value={today?.overwhelm ?? null} onChange={(overwhelm) => void save(date, { overwhelm })} />
       <NoteRow key={date} initial={today?.note ?? ""} onSave={(note) => void save(date, { note })} />
     </FormGroup>
   );
