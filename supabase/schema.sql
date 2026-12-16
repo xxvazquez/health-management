@@ -355,9 +355,11 @@ create table public.stool_logs (
   -- Null means neither observed — a normal sinking stool isn't itself
   -- trackable, only the two notable states are.
   floatation text,
-  -- How many pellets or pieces, and how big they were — one pick each,
-  -- null when not logged.
+  -- How many pellets and how many pieces (a movement can have both), and how
+  -- big they were — one pick each, null when not logged. A row without a
+  -- piece_amount may hold its piece count in amount.
   amount text check (amount in ('1 pellet', '2–3 pellets', '3–6 pellets', '6–10 pellets', 'More than 10 pellets', '1–2 pieces', '2–3 pieces', 'More than 3 pieces')),
+  piece_amount text check (piece_amount in ('1–2 pieces', '2–3 pieces', 'More than 3 pieces')),
   size text check (size in ('Small', 'Medium', 'Large')),
   -- Properties of the stool / the act itself, as opposed to symptoms below
   -- (Smelly / Sticky / Straining by default; editable via stool_options).

@@ -293,7 +293,8 @@ export function buildDemoDataset(): DemoDataset {
         bristolScores,
         color: "Brown",
         floatation: stool.chance(0.1) ? (stool.chance(0.5) ? "Floats" : "Partially Floats") : null,
-        amount: bristolScores.includes(1) ? "3–6 pellets" : stool.chance(0.7) ? "1–2 pieces" : "2–3 pieces",
+        amount: bristolScores.includes(1) ? "3–6 pellets" : null,
+        pieceAmount: bristolScores.every((s) => s === 1) ? null : stool.chance(0.7) ? "1–2 pieces" : "2–3 pieces",
         size: stool.chance(0.6) ? "Medium" : stool.chance(0.5) ? "Small" : "Large",
         characteristics: [
           ...(stool.chance(0.1) ? ["Sticky"] : []),

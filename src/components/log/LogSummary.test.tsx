@@ -44,6 +44,7 @@ const stool: RawStoolLog = {
   color: null,
   floatation: null,
   amount: null,
+  pieceAmount: null,
   size: null,
   characteristics: [],
   hygiene: [],

@@ -236,12 +236,12 @@ export function TimelineEntrySheet({
             if (!full) return null;
             const labels = characteristicLabels(full);
             const hasDetails =
-              full.color || full.floatation || full.amount || full.size || full.hygiene.length > 0 || full.symptoms.length > 0 || full.timeOnToiletMinutes != null || labels.length > 0;
+              full.color || full.floatation || full.amount || full.pieceAmount || full.size || full.hygiene.length > 0 || full.symptoms.length > 0 || full.timeOnToiletMinutes != null || labels.length > 0;
             if (!hasDetails) return null;
             return (
               <FormGroup title="Details">
                 <div className="flex flex-col gap-0.5 px-3.5 py-3 text-sm" style={{ color: "var(--text-secondary)" }}>
-                  {(full.amount || full.size) && <span>{[full.amount, full.size].filter((v): v is NonNullable<typeof v> => Boolean(v)).map(stoolLabel).join(", ")}</span>}
+                  {(full.amount || full.pieceAmount || full.size) && <span>{[full.amount, full.pieceAmount, full.size].filter((v): v is NonNullable<typeof v> => Boolean(v)).map(stoolLabel).join(", ")}</span>}
                   {full.color && <span>Colour: {stoolLabel(full.color)}</span>}
                   {full.floatation && <span>{stoolLabel(full.floatation)}</span>}
                   {labels.length > 0 && <span>{labels.map(stoolLabel).join(", ")}</span>}

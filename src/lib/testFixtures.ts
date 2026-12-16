@@ -81,6 +81,7 @@ export function makeStoolLog(overrides: Partial<RawStoolLog> = {}): RawStoolLog 
     color: "Brown",
     floatation: null,
     amount: null,
+    pieceAmount: null,
     size: null,
     characteristics: [],
     hygiene: ["Clean"],
