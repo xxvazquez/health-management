@@ -760,3 +760,11 @@ export function generateTopPatterns(
     .slice(0, MAX_LINKS)
     .map((t) => t.assoc);
 }
+
+/** Links gathered under the outcome they share, keeping their order: the
+ * outcome with the strongest link first, strongest link first within it. */
+export function groupLinksByOutcome(links: AssociationResult[]): { outcome: string; links: AssociationResult[] }[] {
+  const groups = new Map<string, AssociationResult[]>();
+  for (const link of links) groups.set(link.outcomeLabel, [...(groups.get(link.outcomeLabel) ?? []), link]);
+  return [...groups].map(([outcome, grouped]) => ({ outcome, links: grouped }));
+}

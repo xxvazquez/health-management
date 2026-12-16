@@ -14,6 +14,7 @@ import {
   allCauseOptions,
   computeLaggedAssociations,
   generateTopPatterns,
+  groupLinksByOutcome,
   linkByDelay,
   linkIntensity,
   patternOutcomes,
@@ -130,30 +131,28 @@ export function PatternsDashboard() {
     <div className="flex flex-col gap-6">
       {links.length > 0 ? (
         <TrendGroup caption={patternsCaption(events)} note={FOOTNOTE}>
-          {links.map((link) => (
-            <button
-              key={patternLinkKey(link.outcomeLabel, link.causeLabel)}
-              type="button"
-              onClick={() => setOpenLink(link)}
-              className="block min-h-11 w-full px-3.5 py-2.5 text-left"
-            >
-              <span className="flex items-center gap-3">
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                    {link.outcomeLabel}
+          {groupLinksByOutcome(links).map((group) => (
+            <div key={group.outcome} className="pb-1">
+              <h3 className="px-3.5 pt-2.5 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+                {group.outcome}
+              </h3>
+              {group.links.map((link) => (
+                <button key={link.causeLabel} type="button" onClick={() => setOpenLink(link)} className="block min-h-11 w-full px-3.5 pb-2 pt-0.5 text-left">
+                  <span className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+                      <span className="sr-only">{group.outcome}: </span>
+                      {linkSentence(link)}
+                    </span>
+                    <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                      <ChevronIcon dir="right" size={14} />
+                    </span>
                   </span>
-                  <span className="block text-xs" style={{ color: "var(--text-secondary)" }}>
-                    {linkSentence(link)}
+                  <span className="mt-1.5 block">
+                    {isPhase(link.causeLabel) ? <PairedBars link={link} withLabel="In phase" withoutLabel="Other days" /> : <PairedBars link={link} />}
                   </span>
-                </span>
-                <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-                  <ChevronIcon dir="right" size={14} />
-                </span>
-              </span>
-              <span className="mt-2 block">
-                {isPhase(link.causeLabel) ? <PairedBars link={link} withLabel="In phase" withoutLabel="Other days" /> : <PairedBars link={link} />}
-              </span>
-            </button>
+                </button>
+              ))}
+            </div>
           ))}
         </TrendGroup>
       ) : (
