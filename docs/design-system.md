@@ -1,6 +1,6 @@
 # Design system
 
-Lauva aims to look like a native **iOS 26** app while still working as a normal desktop website. Everything below lives in `src/app/globals.css` and `src/components/ui/`.
+Lauva aims to look like a native **iOS 27** app while still working as a normal desktop website. Everything below lives in `src/app/globals.css` and `src/components/ui/`.
 
 ![Lauva brand palette](palette.svg)
 
