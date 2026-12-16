@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, MIN_MERGE_OVERLAP, mergeOverlappingCauses, patternLinkKey, patternsStartDate, plausibleLags, stoolLinks } from "./patterns";
+import { allCauseOptions, checkInOutcomes, stoolOutcomes, computeAssociationFromDateSets, fisherExactP, generateTopPatterns, groupLinksByOutcome, linkByDelay, linkIntensity, mantelHaenszelP, matchCategory, matchItem, MIN_MERGE_OVERLAP, mergeOverlappingCauses, patternLinkKey, patternsStartDate, plausibleLags, stoolLinks, type AssociationResult } from "./patterns";
 import { makeEvent, makePeriodLog, makeStoolLog } from "@/lib/testFixtures";
 import { addDaysToDate } from "./common";
 
@@ -496,5 +496,16 @@ describe("Digestion's links", () => {
     // The default 30-day range alone is too short to test, so a screen's range never produces a link.
     const recent = (d: string) => d >= "2026-08-01";
     expect(generateTopPatterns(events.filter((e) => recent(e.date)), new Set(), [], [], stoolLogs.filter((s) => recent(s.date)))).toEqual([]);
+  });
+});
+
+describe("groupLinksByOutcome", () => {
+  it("lists each outcome once, keeping the order of its strongest link", () => {
+    const link = (outcomeLabel: string, causeLabel: string) => ({ outcomeLabel, causeLabel }) as AssociationResult;
+    const groups = groupLinksByOutcome([link("Bloating", "Milk"), link("Headache", "Coffee"), link("Bloating", "Onion")]);
+    expect(groups.map((g) => [g.outcome, g.links.map((l) => l.causeLabel)])).toEqual([
+      ["Bloating", ["Milk", "Onion"]],
+      ["Headache", ["Coffee"]],
+    ]);
   });
 });
