@@ -115,6 +115,7 @@ export function useEntryWrites({
       color: entry.color,
       floatation: entry.floatation,
       amount: entry.amount,
+      pieceAmount: entry.pieceAmount,
       size: entry.size,
       characteristics: entry.characteristics,
       hygiene: entry.hygiene,

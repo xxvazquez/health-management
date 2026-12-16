@@ -49,7 +49,7 @@ export function LastStoolCard({
   onOpen: () => void;
 }) {
   const time = new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  const details = [entry.amount, entry.size, entry.color, entry.floatation, ...entry.characteristics, ...entry.symptoms]
+  const details = [entry.amount, entry.pieceAmount, entry.size, entry.color, entry.floatation, ...entry.characteristics, ...entry.symptoms]
     .filter((v): v is string => Boolean(v))
     .map(stoolLabel)
     .join(" · ");

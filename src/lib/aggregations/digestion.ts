@@ -36,13 +36,13 @@ interface StoolDistributionEntry {
   sharePct: number;
 }
 
-/** Distribution of one single-choice field, entries with it unset excluded. */
-function fieldDistribution(stoolLogs: RawStoolLog[], field: (s: RawStoolLog) => string | null): StoolDistributionEntry[] {
-  const values = stoolLogs.map(field).filter((v): v is string => v != null);
-  const total = values.length;
+/** How often each value was logged, as a share of the entries with any set. */
+function fieldDistribution(stoolLogs: RawStoolLog[], field: (s: RawStoolLog) => (string | null)[]): StoolDistributionEntry[] {
+  const perEntry = stoolLogs.map((s) => field(s).filter((v): v is string => v != null)).filter((values) => values.length > 0);
+  const total = perEntry.length;
   if (total === 0) return [];
   const counts = new Map<string, number>();
-  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  for (const v of perEntry.flat()) counts.set(v, (counts.get(v) ?? 0) + 1);
   return Array.from(counts.entries())
     .map(([label, count]) => ({ label, count, sharePct: pct(count, total) }))
     .sort((a, b) => b.count - a.count);
@@ -50,15 +50,15 @@ function fieldDistribution(stoolLogs: RawStoolLog[], field: (s: RawStoolLog) => 
 
 /** Distribution of logged stool color, entries with no color set excluded. */
 export function stoolColorDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
-  return fieldDistribution(stoolLogs, (s) => s.color);
+  return fieldDistribution(stoolLogs, (s) => [s.color]);
 }
 
 export function stoolSizeDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
-  return fieldDistribution(stoolLogs, (s) => s.size);
+  return fieldDistribution(stoolLogs, (s) => [s.size]);
 }
 
 export function stoolAmountDistribution(stoolLogs: RawStoolLog[]): StoolDistributionEntry[] {
-  return fieldDistribution(stoolLogs, (s) => s.amount);
+  return fieldDistribution(stoolLogs, (s) => [s.amount, s.pieceAmount]);
 }
 
 interface Regularity {

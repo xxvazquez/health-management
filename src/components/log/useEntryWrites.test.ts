@@ -123,7 +123,7 @@ describe("useEntryWrites: failed saves", () => {
     vi.restoreAllMocks();
   });
 
-  const draft = { loggedAtTime: "08:00", bristolScores: [4], color: null, floatation: null, amount: null, size: null, characteristics: [], hygiene: [], symptoms: [], timeOnToiletMinutes: null, note: null } as never;
+  const draft = { loggedAtTime: "08:00", bristolScores: [4], color: null, floatation: null, amount: null, pieceAmount: null, size: null, characteristics: [], hygiene: [], symptoms: [], timeOnToiletMinutes: null, note: null } as never;
 
   it.each([
     ["a new Stool entry", "putStoolLogAndSync", (w: ReturnType<typeof useEntryWrites>) => w.saveStoolEntry(draft)],

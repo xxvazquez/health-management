@@ -12,7 +12,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { TimeField } from "@/components/ui/TimeField";
 import { defaultLogTimeValue, toTimeInputValue } from "@/lib/logCandidates";
 import type { ResolvedStoolOptions } from "@/lib/useStoolOptions";
-import { HYGIENE_OPTIONS, STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS, STOOL_SIZES, type RawStoolLog, type HygieneOption, type StoolAmount, type StoolSize } from "@/lib/types";
+import { HYGIENE_OPTIONS, STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS, STOOL_SIZES, type RawStoolLog, type HygieneOption, type StoolAmount, type StoolPieceAmount, type StoolSize } from "@/lib/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { bristolHeadline, stoolLabel } from "@/components/log/LastStoolCard";
 
@@ -115,6 +115,7 @@ export interface NewStoolEntry {
   color: string | null;
   floatation: string | null;
   amount: StoolAmount | null;
+  pieceAmount: StoolPieceAmount | null;
   size: StoolSize | null;
   characteristics: string[];
   hygiene: HygieneOption[];
@@ -132,6 +133,7 @@ function blankEntry(bristolScores: number[] = []): NewStoolEntry {
     color: null,
     floatation: null,
     amount: null,
+    pieceAmount: null,
     size: null,
     characteristics: [],
     hygiene: [],
@@ -143,11 +145,14 @@ function blankEntry(bristolScores: number[] = []): NewStoolEntry {
 }
 
 function entryToDraft(entry: RawStoolLog): NewStoolEntry {
+  // A piece count held in `amount` belongs to the Pieces row.
+  const piecesInAmount = STOOL_PIECE_AMOUNTS.find((a) => a === entry.amount) ?? null;
   return {
     bristolScores: entry.bristolScores,
     color: entry.color,
     floatation: entry.floatation,
-    amount: entry.amount,
+    amount: piecesInAmount ? null : entry.amount,
+    pieceAmount: entry.pieceAmount ?? piecesInAmount,
     size: entry.size,
     characteristics: entry.characteristics,
     hygiene: entry.hygiene,
@@ -252,7 +257,7 @@ export function characteristicLabels(entry: { characteristics: string[] }): stri
 function entrySummary(entry: RawStoolLog): string {
   return [
     new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-    ...[entry.amount, entry.size, entry.color, entry.floatation].filter((v): v is string => Boolean(v)).map(stoolLabel),
+    ...[entry.amount, entry.pieceAmount, entry.size, entry.color, entry.floatation].filter((v): v is string => Boolean(v)).map(stoolLabel),
   ]
     .join(" · ");
 }
@@ -399,7 +404,7 @@ function StoolSheet({
       hygiene: [...d.hygiene.filter((h) => !PAPER_GRADES.includes(h)), ...(d.hygiene.includes(grade) ? [] : [grade])],
     }));
   const lastScore = draft.bristolScores[draft.bristolScores.length - 1];
-  const pick = <K extends "amount" | "size" | "color" | "floatation" | "timeOnToiletMinutes">(key: K, value: NewStoolEntry[K]) =>
+  const pick = <K extends "amount" | "pieceAmount" | "size" | "color" | "floatation" | "timeOnToiletMinutes">(key: K, value: NewStoolEntry[K]) =>
     setDraft((d) => ({ ...d, [key]: d[key] === value ? null : value }));
 
   return (
@@ -439,7 +444,7 @@ function StoolSheet({
           <Cells cols={5} accent={accent} options={STOOL_PELLET_AMOUNTS} label={shortAmount} isOn={(a) => draft.amount === a} onTap={(a) => pick("amount", a)} />
         </LabelledCells>
         <LabelledCells label="Pieces">
-          <Cells cols={3} accent={accent} options={STOOL_PIECE_AMOUNTS} label={shortAmount} isOn={(a) => draft.amount === a} onTap={(a) => pick("amount", a)} />
+          <Cells cols={3} accent={accent} options={STOOL_PIECE_AMOUNTS} label={shortAmount} isOn={(a) => draft.pieceAmount === a} onTap={(a) => pick("pieceAmount", a)} />
         </LabelledCells>
       </FormGroup>
 

@@ -251,10 +251,12 @@ export const HYGIENE_OPTIONS = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"
 export type HygieneOption = (typeof HYGIENE_OPTIONS)[number];
 
 /** How much stool there was — counted in pellets for hard, separate lumps,
- * in pieces otherwise. One pick per movement; not user-editable. */
+ * in pieces otherwise. One pick of each per movement, since a movement can
+ * have both; not user-editable. */
 export const STOOL_PELLET_AMOUNTS = ["1 pellet", "2–3 pellets", "3–6 pellets", "6–10 pellets", "More than 10 pellets"] as const;
 export const STOOL_PIECE_AMOUNTS = ["1–2 pieces", "2–3 pieces", "More than 3 pieces"] as const;
-export type StoolAmount = (typeof STOOL_PELLET_AMOUNTS)[number] | (typeof STOOL_PIECE_AMOUNTS)[number];
+export type StoolPieceAmount = (typeof STOOL_PIECE_AMOUNTS)[number];
+export type StoolAmount = (typeof STOOL_PELLET_AMOUNTS)[number] | StoolPieceAmount;
 
 /** How big those pellets or pieces were. */
 export const STOOL_SIZES = ["Small", "Medium", "Large"] as const;
@@ -279,8 +281,11 @@ export interface RawStoolLog {
   /** Unset (null) means neither observed — a normal sinking stool isn't
    * itself trackable, only the two notable states are. */
   floatation: string | null;
-  /** How many pellets or pieces — null if not logged. */
+  /** How many pellets — null if not logged. Entries without a `pieceAmount`
+   * may hold a piece count here instead. */
   amount: StoolAmount | null;
+  /** How many pieces, alongside any pellets — null if not logged. */
+  pieceAmount: StoolPieceAmount | null;
   /** How big they were — null if not logged. */
   size: StoolSize | null;
   /** Properties of the stool / the act — "Smelly", "Sticky", "Straining"
