@@ -233,7 +233,7 @@ describe("cyclePhaseByDate", () => {
 describe("checkInsByPhase", () => {
   it("averages each phase and leaves out a phase with too few ratings", () => {
     const runs = groupIntoPeriodRuns(["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-29"].map((d) => makeLog(d)));
-    const checkIns = ["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-20"].map((date, i) => ({ date, mood: i < 3 ? 2 : 5, energy: null, note: "" }));
-    expect(checkInsByPhase(runs, checkIns)).toEqual([{ phase: "Menstrual", days: 3, mood: 2, energy: null }]);
+    const checkIns = ["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-20"].map((date, i) => ({ date, mood: i < 3 ? 2 : 5, energy: null, overwhelm: i < 3 ? 4 : 1, note: "" }));
+    expect(checkInsByPhase(runs, checkIns)).toEqual([{ phase: "Menstrual", days: 3, mood: 2, energy: null, overwhelm: 4 }]);
   });
 });

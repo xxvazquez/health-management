@@ -149,6 +149,7 @@ export function computeAreas(input: AreaInput): AreaSummary[] {
   for (const [field, label] of [
     ["mood", "Mood"],
     ["energy", "Energy"],
+    ["overwhelm", "Overwhelm"],
   ] as const) {
     const values = byDate(rated, (c) => c.date, (c) => c[field]);
     if (values.size === 0) continue;

@@ -180,8 +180,8 @@ describe("check-in outcomes", () => {
 
   it("treats 1–2 as low, and only knows days with that rating", () => {
     const [mood, energy] = checkInOutcomes([
-      { date: day(0), mood: 2, energy: null, note: "" },
-      { date: day(1), mood: 4, energy: 1, note: "" },
+      { date: day(0), mood: 2, energy: null, overwhelm: null, note: "" },
+      { date: day(1), mood: 4, energy: 1, overwhelm: null, note: "" },
     ]);
     expect(mood.label).toBe("Low mood");
     expect([...mood.dates]).toEqual([day(0)]);
@@ -190,13 +190,23 @@ describe("check-in outcomes", () => {
     expect(energy.tracked.size).toBe(1);
   });
 
+  it("treats overwhelm of 4–5 as high, and only knows days it was rated", () => {
+    const outcomes = checkInOutcomes([
+      ...[1, 3, 4, 5].map((overwhelm, n) => ({ date: day(n), mood: null, energy: null, overwhelm, note: "" })),
+      { date: day(4), mood: 3, energy: null, overwhelm: null, note: "" },
+    ]);
+    const high = outcomes.find((o) => o.label === "High overwhelm")!;
+    expect([...high.dates]).toEqual([day(2), day(3)]);
+    expect(high.tracked.size).toBe(4);
+  });
+
   it("links low energy to a trigger", () => {
     // Low energy on every Pasta day, and now and then otherwise.
     const events = Array.from({ length: 90 }, (_, n) => [
       makeEvent({ itemType: "food", item: "Bread", category: "Grains", date: day(n) }),
       ...(n % 3 === 0 ? [makeEvent({ itemType: "food", item: "Pasta", category: "Grains", date: day(n) })] : []),
     ]).flat();
-    const checkIns = Array.from({ length: 90 }, (_, n) => ({ date: day(n), mood: 3, energy: n % 3 === 0 || n % 10 === 1 ? 2 : 4, note: "" }));
+    const checkIns = Array.from({ length: 90 }, (_, n) => ({ date: day(n), mood: 3, energy: n % 3 === 0 || n % 10 === 1 ? 2 : 4, overwhelm: null, note: "" }));
     const links = generateTopPatterns(events, new Set(), [], checkIns);
     expect(links.some((l) => l.outcomeLabel === "Low energy" && l.causeLabel === "Pasta" && l.diffPct > 0)).toBe(true);
   });

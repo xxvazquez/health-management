@@ -153,10 +153,11 @@ export function computeHighlights(input: HighlightInput): Highlight[] {
     );
   }
 
-  // Check-in mood and energy, averaged over the days each was rated.
+  // Check-in mood, energy and overwhelm, averaged over the days each was rated.
   for (const [field, section, up, down] of [
     ["mood", "Mood", "Better mood", "Lower mood"],
     ["energy", "Energy", "More energy", "Lower energy"],
+    ["overwhelm", "Overwhelm", "More overwhelm", "Less overwhelm"],
   ] as const) {
     const now = dailyValues(checkIns, (c) => c.date, (c) => c[field], w.now);
     const before = dailyValues(checkIns, (c) => c.date, (c) => c[field], w.before);
@@ -313,10 +314,17 @@ export function attentionPeriods(today: string): DateRange[] {
   });
 }
 
+/** The check-in field behind each of `checkInOutcomes`' labels. */
+const CHECKIN_ATTENTION: Record<string, { field: string; section: string }> = {
+  "Low mood": { field: "mood", section: "Mood" },
+  "Low energy": { field: "energy", section: "Energy" },
+  "High overwhelm": { field: "overwhelm", section: "Overwhelm" },
+};
+
 /**
  * Unwanted outcomes measured at their current level rather than their
- * change: hard and loose stools, each symptom, and low mood or energy, as
- * Patterns defines them. Each is counted only over the days it was being
+ * change: hard and loose stools, each symptom, and low mood, low energy or
+ * high overwhelm, as Patterns defines them. Each is counted only over the days it was being
  * tracked, so an unlogged day is never a day without it. A measure is only
  * returned when every period has enough tracked days, and it is persistent
  * when it came up on more than half of them in every period, the latest
@@ -360,13 +368,13 @@ export function computeAttention(input: Pick<HighlightInput, "events" | "stoolLo
     });
   }
   for (const o of checkInOutcomes(input.checkIns)) {
-    const mood = o.label === "Low mood";
+    const { field, section } = CHECKIN_ATTENTION[o.label];
     measure(o, MIN_CHECKIN_DAYS, {
-      id: mood ? "attention:low-mood" : "attention:low-energy",
-      section: mood ? "Mood" : "Energy",
+      id: `attention:${o.label.toLowerCase().replace(" ", "-")}`,
+      section,
       title: o.label,
       unit: "days it was rated",
-      replaces: mood ? "mood" : "energy",
+      replaces: field,
       domain: null,
       tab: "patterns",
     });

@@ -186,7 +186,7 @@ function AreaRow({ area, shownAbove }: { area: AreaSummary; shownAbove: boolean 
 export function HighlightsDashboard() {
   const { status, events, workoutLogs, stoolLogs, periodLogs } = useData();
   const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError, isDemo } = useCheckIns();
-  // Mood and energy join in once check-ins have loaded.
+  // Check-ins join in once check-ins have loaded.
   const checkIns = useMemo(() => (isDemo || (!checkInsLoading && !checkInsError) ? allCheckIns : []), [allCheckIns, checkInsLoading, checkInsError, isDemo]);
   const { prefs } = usePreferences();
   const { isVisible } = useVisibleDomains();
@@ -280,10 +280,10 @@ export function HighlightsDashboard() {
 
       <Methodology>
         Each highlight compares the last 30 days, up to yesterday, with the 30 days before. Averages (steps, sleep,
-        mood, energy) use only the days with a value. Counts (training days, symptom days, different foods) only
+        mood, energy, overwhelm) use only the days with a value. Counts (training days, symptom days, different foods) only
         compare months when both were logged on a similar number of days. Supplements and habits are measured
         against their schedules. Small changes are left out, and the biggest come first. Needs attention lists hard
-        or loose stools, a symptom, or low mood or energy (a check-in of 2 or less) when it came up on more than half
+        or loose stools, a symptom, low mood or energy (a check-in of 2 or less), or high overwhelm (4 or more) when it came up on more than half
         the days it was tracked in each of the last three 30-day periods, each with enough days logged; days nothing
         was logged are left out, never counted as days without it. Areas cover the last 30 days of each section: normal stools
         and symptom days as a share of the days each was tracked, averages over the days with a value, and supplements

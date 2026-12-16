@@ -68,12 +68,13 @@ interface PhaseCheckIns {
   /** Average 1–5, or null with fewer than 3 ratings. */
   mood: number | null;
   energy: number | null;
+  overwhelm: number | null;
 }
 
 const MIN_PHASE_RATINGS = 3;
 
-/** Average mood and energy per cycle phase, over completed cycles. A phase
- * with too few ratings for either average is left out. */
+/** Average mood, energy and overwhelm per cycle phase, over completed cycles. A phase
+ * with too few ratings for every average is left out. */
 export function checkInsByPhase(runs: PeriodRun[], checkIns: CheckIn[]): PhaseCheckIns[] {
   const phases = cyclePhaseByDate(runs);
   const order: CyclePhase[] = ["Menstrual", "Follicular", "Ovulation", "Luteal"];
@@ -85,8 +86,9 @@ export function checkInsByPhase(runs: PeriodRun[], checkIns: CheckIn[]): PhaseCh
       days: inPhase.length,
       mood: avg(inPhase.flatMap((c) => (c.mood == null ? [] : [c.mood]))),
       energy: avg(inPhase.flatMap((c) => (c.energy == null ? [] : [c.energy]))),
+      overwhelm: avg(inPhase.flatMap((c) => (c.overwhelm == null ? [] : [c.overwhelm]))),
     };
-  }).filter((p) => p.mood != null || p.energy != null);
+  }).filter((p) => p.mood != null || p.energy != null || p.overwhelm != null);
 }
 
 /** Days between the start of each run and the start of the next — the

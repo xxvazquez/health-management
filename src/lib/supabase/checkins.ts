@@ -2,12 +2,13 @@ import { supabase } from "./client";
 import { fetchPaged } from "./paged";
 import { upsertDirect } from "./directWrite";
 
-/** One day's mood and energy check-in, each 1 (low) – 5 (high). One row
+/** One day's mood, energy and overwhelm check-in, each 1 (low) – 5 (high). One row
  * per user and date — `date` is the natural key. */
 export interface CheckIn {
   date: string;
   mood: number | null;
   energy: number | null;
+  overwhelm: number | null;
   note: string;
 }
 
@@ -31,12 +32,13 @@ export async function fetchCheckIns(): Promise<CheckIn[]> {
   if (!myUserId) return [];
   const client = supabase;
   const data = await fetchPaged<Record<string, unknown>>((from, to) =>
-    client.from(TABLE).select("date, mood, energy, note").eq("user_id", myUserId).order("date").range(from, to),
+    client.from(TABLE).select("date, mood, energy, overwhelm, note").eq("user_id", myUserId).order("date").range(from, to),
   );
   return data.map((r) => ({
     date: r.date as string,
     mood: scale(r.mood),
     energy: scale(r.energy),
+    overwhelm: scale(r.overwhelm),
     note: (r.note as string | null) ?? "",
   }));
 }
@@ -51,6 +53,7 @@ export async function saveCheckIn(checkIn: CheckIn): Promise<void> {
     date: checkIn.date,
     mood: checkIn.mood,
     energy: checkIn.energy,
+    overwhelm: checkIn.overwhelm,
     note: checkIn.note.trim() || null,
     updated_at: new Date().toISOString(),
   });

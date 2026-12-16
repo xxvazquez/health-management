@@ -12,7 +12,7 @@ let cache: { userId: string; checkIns: CheckIn[] } | null = null;
 
 const CHECKIN_TABLES = ["checkins"] as const;
 
-/** The daily mood and energy check-ins. */
+/** The daily mood, energy and overwhelm check-ins. */
 export function useCheckIns() {
   const { session, loading: authLoading } = useAuth();
   const userId = session?.user?.id ?? null;
@@ -54,7 +54,7 @@ export function useCheckIns() {
   const save = useCallback(
     async (date: string, patch: Partial<Omit<CheckIn, "date">>) => {
       const current = checkIns.find((c) => c.date === date);
-      const next: CheckIn = { date, mood: current?.mood ?? null, energy: current?.energy ?? null, note: current?.note ?? "", ...patch };
+      const next: CheckIn = { date, mood: current?.mood ?? null, energy: current?.energy ?? null, overwhelm: current?.overwhelm ?? null, note: current?.note ?? "", ...patch };
       setCheckIns((prev) => [...prev.filter((c) => c.date !== date), next]);
       if (!isDemo) await saveCheckIn(next);
     },

@@ -36,7 +36,7 @@ describe("computeAreas", () => {
       input({
         stoolLogs: [makeStoolLog({ date: nowDays[0] })],
         events: [makeEvent({ date: nowDays[0], item: "Bloating", itemType: "outcome" }), makeEvent({ date: nowDays[0], item: "Sleep", itemType: "habit", value: 420 })],
-        checkIns: [{ date: nowDays[0], mood: 3, energy: 3, note: "" }],
+        checkIns: [{ date: nowDays[0], mood: 3, energy: 3, overwhelm: null, note: "" }],
         periodLogs: [makePeriodLog({ date: nowDays[0] })],
         workoutLogs: [{ id: "s", date: nowDays[0], exercise: "Steps", weightKg: 5000, updatedAt: 0 }],
         unitByExercise: units,
@@ -87,7 +87,7 @@ describe("computeAreas", () => {
   });
 
   it("averages check-ins over rated days only", () => {
-    const checkIns = nowDays.slice(0, 8).map((date, i) => ({ date, mood: i < 4 ? 2 : 4, energy: null, note: "" }));
+    const checkIns = nowDays.slice(0, 8).map((date, i) => ({ date, mood: i < 4 ? 2 : 4, energy: null, overwhelm: null, note: "" }));
     const list = computeAreas(input({ checkIns }));
     expect(list.find((a) => a.id === "mood")).toMatchObject({ figure: "3.0", replaces: "mood" });
     expect(list.some((a) => a.id === "energy")).toBe(false);

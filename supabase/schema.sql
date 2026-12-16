@@ -237,6 +237,7 @@ create table public.checkins (
   date date not null,
   mood smallint check (mood between 1 and 5),
   energy smallint check (energy between 1 and 5),
+  overwhelm smallint check (overwhelm between 1 and 5),
   note text,
   updated_at timestamptz not null default now(),
   primary key (user_id, date)
