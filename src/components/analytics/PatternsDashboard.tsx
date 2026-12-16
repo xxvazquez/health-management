@@ -102,8 +102,8 @@ function PairedBars({ link, withLabel = "With", withoutLabel = "Without" }: { li
  */
 export function usePatternLinks() {
   const { events, periodLogs, stoolLogs } = useData();
-  const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError } = useCheckIns();
-  const checkIns = useMemo(() => (checkInsLoading || checkInsError ? [] : allCheckIns), [allCheckIns, checkInsLoading, checkInsError]);
+  const { checkIns: allCheckIns, loading: checkInsLoading, error: checkInsError, isDemo: checkInsDemo } = useCheckIns();
+  const checkIns = useMemo(() => (checkInsDemo || (!checkInsLoading && !checkInsError) ? allCheckIns : []), [allCheckIns, checkInsLoading, checkInsError, checkInsDemo]);
   const { prefs, update } = usePreferences();
   const hiddenLinks = prefs.hiddenPatternLinks;
   const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);

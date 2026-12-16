@@ -121,8 +121,8 @@ export function CycleDashboard() {
   const analysis = useMemo(() => cycleAnalysis(runs, today), [runs, today]);
   const history = useMemo(() => cycleHistory(runs, today), [runs, today]);
   const chart = useMemo(() => cycleChartEntries(history), [history]);
-  const { checkIns, loading: checkInsLoading, error: checkInsError } = useCheckIns();
-  const byPhase = useMemo(() => (checkInsLoading || checkInsError ? [] : checkInsByPhase(runs, checkIns)), [runs, checkIns, checkInsLoading, checkInsError]);
+  const { checkIns, loading: checkInsLoading, error: checkInsError, isDemo: checkInsDemo } = useCheckIns();
+  const byPhase = useMemo(() => (checkInsDemo || (!checkInsLoading && !checkInsError) ? checkInsByPhase(runs, checkIns) : []), [runs, checkIns, checkInsLoading, checkInsError, checkInsDemo]);
   // A comparison needs at least two phases with enough check-ins.
   const showByPhase = byPhase.length >= 2;
 
