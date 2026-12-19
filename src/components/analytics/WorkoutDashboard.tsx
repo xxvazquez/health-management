@@ -8,7 +8,7 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { SplitStatCard, TrendCaption } from "@/components/analytics/TrendList";
-import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
+import { DateRangeFilter, rangeCaption } from "@/components/ui/DateRangeFilter";
 import { LabMarkerChart, LabSparkline, type LabMarkerChartPoint } from "@/components/charts/LabMarkerChart";
 import { DailyBarChart, dailyBuckets, type DailyBucket } from "@/components/charts/DailyBarChart";
 import { TrendHeadline } from "@/components/charts/TrendCard";
@@ -27,12 +27,6 @@ import { calendarDate, dayLabel, weekOfLabel } from "@/components/analytics/date
 import { workoutUnitLabel, workoutValueLabel, type WorkoutUnit } from "@/lib/types";
 
 const ACCENT = TYPE_ACCENT.workout;
-
-/** "Last 30 days", "All time" or "3 Sept – 1 Oct" — the caption suffix. */
-function rangeText(span: DateRange, range: DateRange): string {
-  const label = describeDateRange(DEFAULT_PRESETS, span, range);
-  return /^\d/.test(label) ? `Last ${label}` : label;
-}
 
 function amount(value: number, unit: WorkoutUnit): string {
   return `${value} ${workoutUnitLabel(unit)}`;
@@ -342,7 +336,7 @@ export function WorkoutDashboard() {
   if (status === "empty") return <EmptyState />;
   if (!span || !range) return null;
 
-  const when = rangeText(span, range);
+  const when = rangeCaption(span, range);
   const filter = (
     <TrendsActions>
       <DateRangeFilter span={span} value={range} onChange={setRange} accent={ACCENT} />

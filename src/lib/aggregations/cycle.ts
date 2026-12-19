@@ -18,7 +18,7 @@ interface PeriodRun {
  * period far better than an average spanning years of drift, and keeps
  * both sections reading consistent numbers. Uses whatever's available
  * when there's less history than this. */
-const RECENT_CYCLES_WINDOW = 6;
+export const RECENT_CYCLES_WINDOW = 6;
 
 export function groupIntoPeriodRuns(logs: RawPeriodLog[]): PeriodRun[] {
   const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
