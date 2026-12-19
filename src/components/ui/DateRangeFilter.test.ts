@@ -14,6 +14,8 @@ describe("rangeCaption", () => {
   });
 
   it("gives the dates of a custom window", () => {
-    expect(rangeCaption(span, { start: "2026-09-03", end: "2026-10-01" })).toMatch(/Sep.* – .*Oct/);
+    const caption = rangeCaption(span, { start: "2026-09-03", end: "2026-10-01" });
+    expect(caption).toMatch(/Sep.* – .*Oct/);
+    expect(caption).not.toMatch(/^Last/);
   });
 });

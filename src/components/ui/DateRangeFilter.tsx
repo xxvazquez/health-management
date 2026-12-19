@@ -91,7 +91,7 @@ export function describeDateRange(presets: DateRangePreset[], span: DateRange, v
  * or "3 Sept – 1 Oct", in the control's own wording. */
 export function rangeCaption(span: DateRange, value: DateRange): string {
   const label = describeDateRange(DEFAULT_PRESETS, span, value);
-  return /^\d/.test(label) ? `Last ${label}` : label;
+  return DEFAULT_PRESETS.some((p) => p.days !== "all" && p.label === label) ? `Last ${label}` : label;
 }
 
 /**
