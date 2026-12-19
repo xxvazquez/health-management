@@ -76,14 +76,7 @@ export function LabMarkerChart({
   // Wide enough for the longest scale label (step counts run to five digits).
   const yWidth = Math.max(36, 14 + 7 * Math.max(...yTicks.map((t) => String(t).length)));
 
-  const dataMin = rows.length ? rows[0].t : 0;
-  const dataMax = rows.length ? rows[rows.length - 1].t : 0;
-  let minMs = windowStart ? toMs(windowStart) : dataMin;
-  let maxMs = windowEnd ? toMs(windowEnd) : dataMax;
-  if (maxMs - minMs < DAY * 30) {
-    minMs -= DAY * 15;
-    maxMs += DAY * 15;
-  }
+  const [minMs, maxMs] = axisDomain(rows.length ? rows[0].t : 0, rows.length ? rows[rows.length - 1].t : 0, windowStart, windowEnd);
   const axis = windowAxis(minMs, maxMs);
   const last = rows[rows.length - 1] ?? null;
   const lastColor = colorByRange && last ? optimalStatusColor(statusOf(last.value)) : color;
@@ -203,6 +196,22 @@ export function LabMarkerChart({
 /** A y-scale fitted to the readings at their own magnitude: 3–5 ticks on
  * a 1/2/2.5/5 × 10ⁿ step, a little headroom either side, never below 0
  * for non-negative data — so a marker around 0.07 gets 0–0.12, not 0–1. */
+/** The x-axis span. A pinned window is drawn as it is, so the axis never
+ * runs past its end (only a single-day window widens, to the week ending on
+ * that day); readings without one get 15 days either side when they cover
+ * less than a month, so a lone reading isn't pressed against an edge. */
+export function axisDomain(dataMin: number, dataMax: number, windowStart: string | null, windowEnd: string | null): [number, number] {
+  let minMs = windowStart ? toMs(windowStart) : dataMin;
+  let maxMs = windowEnd ? toMs(windowEnd) : dataMax;
+  if (windowStart && windowEnd) {
+    if (maxMs - minMs < DAY) minMs = maxMs - DAY * 6;
+  } else if (maxMs - minMs < DAY * 30) {
+    minMs -= DAY * 15;
+    maxMs += DAY * 15;
+  }
+  return [minMs, maxMs];
+}
+
 export function niceScale(lo: number, hi: number): { floor: number; ceil: number; ticks: number[] } {
   const span = hi - lo || Math.abs(hi) || 1;
   const padded = { lo: lo - span * 0.1, hi: hi + span * 0.1 };
