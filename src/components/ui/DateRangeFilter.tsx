@@ -87,6 +87,13 @@ export function describeDateRange(presets: DateRangePreset[], span: DateRange, v
   return unit === "month" ? fmtMonths(value) : `${fmtShort(value.start)} – ${fmtShort(value.end)}`;
 }
 
+/** The window a section covers, for its caption: "Last 30 days", "All time"
+ * or "3 Sept – 1 Oct", in the control's own wording. */
+export function rangeCaption(span: DateRange, value: DateRange): string {
+  const label = describeDateRange(DEFAULT_PRESETS, span, value);
+  return /^\d/.test(label) ? `Last ${label}` : label;
+}
+
 /**
  * One compact control: a button showing the current range that opens a
  * popover of presets plus a custom start/end. Replaces the old row of six

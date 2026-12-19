@@ -131,13 +131,17 @@ Highlights first, then a dashboard for each visible section that has one. Coffee
 
 | Time range | Dashboards |
 |---|---|
-| Picked in the title row, opens on 30 days, carried between dashboards | Food, Digestion, Workout |
+| Picked in the title row, opens on 30 days, carried between dashboards; every window ends on the log day (3 AM rollover), so the same choice gives the same dates on each | Food, Digestion, Workout |
 | A month or a year at a time | Supplements, Habits |
 | Picked in months | Home |
 | Fixed: last 30 days against the 30 before | Highlights |
 | Whole history | Patterns, Cycle |
 
 Data starts on 1 Jan 2026, except Workout and Cycle, which keep everything.
+
+- Every section caption names its period: the picked window ("Last 30 days", "All time" or the dates), or its own fixed one ("Since April", "Last 6 cycles").
+- A window longer than a section's history starts at its first entry; entries dated after today are left out.
+- Food's Plant foods figure always counts the 30 days up to the window's end: "last 30 days", or "30 days to 12 Dec" when the window ends earlier.
 
 ### Highlights
 
@@ -176,7 +180,7 @@ Overview (meals a week against your targets), Variety, Meal patterns, Combinatio
 ### Cycle
 
 - Current cycle day and the next period, or how late it is.
-- Typical length (the median predictions use), average period, variation and every past cycle.
+- Typical length (the median predictions use), average period and variation over the last 6 cycles, and every past cycle.
 - A length chart from three cycles on.
 - Mood, energy and overwhelm per phase, for phases with at least 3 ratings.
 

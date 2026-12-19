@@ -8,7 +8,7 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { ComparisonKey, ComparisonRow, ShowAllRow, SplitStatCard, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
-import { DateRangeFilter } from "@/components/ui/DateRangeFilter";
+import { DateRangeFilter, rangeCaption } from "@/components/ui/DateRangeFilter";
 import { Methodology } from "@/components/ui/Methodology";
 import { SectionNav, type SectionNavItem } from "@/components/ui/SectionNav";
 import { ShowMore } from "@/components/ui/ShowMore";
@@ -142,7 +142,7 @@ const MEAL_ORDER = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
 export function FoodDashboard() {
   const { status, events } = useData();
-  const { span, range, setRange, filtered } = useDateRangeFilter(events, DEFAULT_RANGE_DAYS);
+  const { span, range, setRange, filtered, today } = useDateRangeFilter(events, DEFAULT_RANGE_DAYS);
   const { overrides: nutritionGroupOverrides } = useFoodNutritionGroupOverrides();
   const { prefs } = usePreferences();
   const foodTargetsPref = prefs.foodTargets;
@@ -204,6 +204,10 @@ export function FoodDashboard() {
     plantsLast30 != null && priorities.variety.previousPlants30 != null && plantsLast30 !== priorities.variety.previousPlants30
       ? plantsLast30 - priorities.variety.previousPlants30
       : null;
+  // Plant foods always count the 30 days up to the range's end, whatever its length.
+  const plantWindowEnd = plantScrub?.date ?? range?.end;
+  const plantCaption = !plantWindowEnd || plantWindowEnd === today ? "Plant foods · last 30 days" : `Plant foods · 30 days to ${formatShortDate(plantWindowEnd)}`;
+  const when = span && range ? rangeCaption(span, range) : "";
   const plantGroups = [
     { label: "Vegetables", count: priorities.variety.uniqueVegetables, color: colorForCategorySlot("Veggies") },
     { label: "Fruit", count: priorities.variety.uniqueFruit, color: colorForCategorySlot("Fruit") },
@@ -255,7 +259,7 @@ export function FoodDashboard() {
 
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <TrendGroup
-              caption="Meals a week vs target"
+              caption={`Meals a week vs target · ${when}`}
               info={`Based on the ${priorities.daysWithFoodTracked} days with food logged — a day with nothing logged doesn't count as zero.`}
               note={
                 <>
@@ -314,7 +318,7 @@ export function FoodDashboard() {
           <div className="flex flex-col gap-4">
             <div className="grouped-card px-3.5 py-3">
               <TrendHeadline
-                caption={plantScrub ? `Plant foods · 30 days to ${formatShortDate(plantScrub.date)}` : "Plant foods · last 30 days"}
+                caption={plantCaption}
                 value={String(plantScrub?.value ?? plantsLast30 ?? priorities.variety.uniquePlantFoods)}
                 detail={
                   plantDelta != null && !plantScrub ? (
@@ -343,14 +347,14 @@ export function FoodDashboard() {
             </div>
 
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-              <TrendGroup caption="Different plant foods by group">
+              <TrendGroup caption={`Plant foods by group · ${when}`}>
                 {plantGroups.map((g) => (
                   <TrendRow key={g.label} label={g.label} value={g.count} bar={{ pct: (g.count / plantGroupsMax) * 100, color: g.color }} />
                 ))}
               </TrendGroup>
 
               {eatenLeast.length > 0 && (
-                <TrendGroup caption="Eaten least · days a week vs target">
+                <TrendGroup caption={`Eaten least · days a week · ${when}`}>
                   {(showAllEatenLeast ? eatenLeast : eatenLeast.slice(0, EATEN_LEAST_SHORT)).map((g) => (
                     <TrendRow
                       key={g.group}

@@ -7,7 +7,7 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { ChevronIcon } from "@/components/ui/icons";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { ShowAllRow, TrendCaption, TrendGroup, TrendRow } from "@/components/analytics/TrendList";
-import { DEFAULT_PRESETS, DateRangeFilter, describeDateRange } from "@/components/ui/DateRangeFilter";
+import { DateRangeFilter, rangeCaption } from "@/components/ui/DateRangeFilter";
 import {
   BristolShareBar,
   BristolTypeChart,
@@ -21,7 +21,7 @@ import {
 import { toMs } from "@/components/charts/timeAxis";
 import { TrendHeadline } from "@/components/charts/TrendCard";
 import { DEFAULT_RANGE_DAYS, useDateRangeFilter } from "@/lib/useDateRangeFilter";
-import { daysBetween, filterByDateRange, todayLocalISODate, type DateRange } from "@/lib/aggregations/common";
+import { daysBetween, filterByDateRange } from "@/lib/aggregations/common";
 import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "@/lib/aggregations/cycle";
 import { patternLinkKey, stoolLinks, type AssociationResult } from "@/lib/aggregations/patterns";
 import { LinkSheet, PATTERN_FOOTNOTE, linkSentence, patternsCaption, usePatternLinks } from "@/components/analytics/PatternsDashboard";
@@ -56,12 +56,6 @@ const MOVEMENT_ROWS_SHOWN = 3;
 
 
 const PHASES: readonly CyclePhase[] = ["Menstrual", "Follicular", "Ovulation", "Luteal"];
-
-/** "Last 30 days", "All time" or "3 Sept – 1 Oct" — the caption suffix. */
-function rangeText(span: DateRange, range: DateRange): string {
-  const label = describeDateRange(DEFAULT_PRESETS, span, range);
-  return /^\d/.test(label) ? `Last ${label}` : label;
-}
 
 /** "was 12 of 30", green when there were fewer symptom days than before, red when more. */
 function changeDetail(now: SymptomDaysCount, before: SymptomDaysCount): { detail?: string; detailColor?: string } {
@@ -119,7 +113,7 @@ export function DigestionDashboard() {
   const { status, events, stoolLogs, periodLogs } = useData();
   // The range covers stool history as well as tracked items, which start later.
   const dated = useMemo(() => [...events, ...stoolLogs], [events, stoolLogs]);
-  const { span, range, setRange } = useDateRangeFilter(dated, DEFAULT_RANGE_DAYS);
+  const { span, range, setRange, today } = useDateRangeFilter(dated, DEFAULT_RANGE_DAYS);
   const filtered = useMemo(() => filterByDateRange(events, range ?? undefined), [events, range]);
   const { links: allLinks, checkIns, hideLink } = usePatternLinks();
   const links = useMemo(() => stoolLinks(allLinks), [allLinks]);
@@ -141,7 +135,6 @@ export function DigestionDashboard() {
     window.scrollTo(0, 0);
   }
 
-  const today = todayLocalISODate();
   const rangeStools = useMemo(() => filterByDateRange(stoolLogs, range ?? undefined), [stoolLogs, range]);
   const firstStool = useMemo(() => stoolLogs.reduce<string | null>((min, s) => (min === null || s.date < min ? s.date : min), null), [stoolLogs]);
   // The period before is compared only when logging already covered all of it.
@@ -177,7 +170,8 @@ export function DigestionDashboard() {
   if (status === "empty") return <EmptyState />;
   if (!span || !range) return null;
 
-  const when = rangeText(span, range);
+  const when = rangeCaption(span, range);
+  const previousText = `in the previous ${daysBetween(range.start, range.end) + 1} days`;
   const filter = (
     <TrendsActions>
       <DateRangeFilter span={span} value={range} onChange={setRange} accent={ACCENT} />
@@ -326,10 +320,10 @@ export function DigestionDashboard() {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           {regularity && regularity.days > 0 && movements && (
-            <TrendGroup caption="Regularity">
+            <TrendGroup caption={`Regularity · ${when}`}>
               <TrendRow
                 label="Movements a day"
-                sublabel={perDayBefore !== null ? `was ${oneDecimal(perDayBefore)} before` : undefined}
+                sublabel={perDayBefore !== null ? `was ${oneDecimal(perDayBefore)} ${previousText}` : undefined}
                 value={movements.perDay !== null ? oneDecimal(movements.perDay) : "—"}
               />
               <TrendRow label="Days without one" value={`${regularity.daysWithout} of ${regularity.days}`} />
@@ -380,7 +374,7 @@ export function DigestionDashboard() {
           </TrendGroup>
 
           {withMovement.length > 0 && (
-            <TrendGroup caption="With bowel movements">
+            <TrendGroup caption={`With bowel movements · ${when}`}>
               {shownMovement.map((m) => (
                 <TrendRow
                   key={m.label}
@@ -397,7 +391,7 @@ export function DigestionDashboard() {
             <TrendGroup caption={`Digestive symptoms · ${when}`}>
               <TrendRow
                 label="Days with symptoms"
-                sublabel={symptomChange.detail && <span style={{ color: symptomChange.detailColor }}>{symptomChange.detail} before</span>}
+                sublabel={symptomChange.detail && <span style={{ color: symptomChange.detailColor }}>{symptomChange.detail} {previousText}</span>}
                 value={trackedDays > 0 ? `${symptomDays.now.days} of ${trackedDays}` : "—"}
               />
               {shownSymptoms.map((s) => (
@@ -414,7 +408,7 @@ export function DigestionDashboard() {
           )}
 
           {details.length > 0 && (
-            <TrendGroup caption="Usually">
+            <TrendGroup caption={`Usually · ${when}`}>
               {details.map((d) => (
                 <TrendRow key={d.label} label={d.label} value={d.value} />
               ))}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { addDaysToDate, daysBetween, filterByDateRange, getDatasetSpan, type DateRange } from "@/lib/aggregations/common";
+import { addDaysToDate, daysBetween, filterByDateRange, type DateRange } from "@/lib/aggregations/common";
+import { useToday } from "@/lib/useToday";
 
 const STORAGE_KEY = "lauva.analytics.range.v3";
 
@@ -10,11 +11,21 @@ const STORAGE_KEY = "lauva.analytics.range.v3";
 export const DEFAULT_RANGE_DAYS = 30;
 
 /** What was picked, not the dates it covered then: a rolling window keeps
- * ending at the newest entry, and each dashboard resolves it against its
- * own data. Only a custom span is kept as fixed dates. */
+ * ending on the log day, and each dashboard resolves it against its own
+ * span. Only a custom span is kept as fixed dates. */
 type RangeChoice = { days: number } | { all: true } | { start: string; end: string };
 
-/** The choice behind a picked range: one ending at the newest entry is a
+/** The dates a dashboard can show: from its first entry up to the log day
+ * (`today`), so every dashboard's rolling window ends on the same date.
+ * Entries dated after today neither start nor extend it; with none up to
+ * today there is nothing to show. */
+export function analyticsSpan<T extends { date: string }>(events: T[], today: string): DateRange | null {
+  let start: string | null = null;
+  for (const e of events) if (e.date <= today && (start === null || e.date < start)) start = e.date;
+  return start === null ? null : { start, end: today };
+}
+
+/** The choice behind a picked range: one ending on the log day is a
  * rolling window (the whole span is "all"), anything else a fixed span. */
 export function rangeChoiceFrom(next: DateRange, span: DateRange | null): RangeChoice {
   if (span && next.end === span.end) {
@@ -57,7 +68,8 @@ function readStoredChoice(): RangeChoice | null {
  * `defaultDays` days, or the whole span when that's omitted. The last pick
  * carries to the next dashboard. */
 export function useDateRangeFilter<T extends { date: string }>(events: T[], defaultDays?: number) {
-  const span = useMemo(() => getDatasetSpan(events), [events]);
+  const today = useToday();
+  const span = useMemo(() => analyticsSpan(events, today), [events, today]);
   const [choice, setChoice] = useState<RangeChoice | null>(null);
 
   useEffect(() => {
@@ -87,5 +99,5 @@ export function useDateRangeFilter<T extends { date: string }>(events: T[], defa
   }, [span, choice, defaultDays]);
   const filtered = useMemo(() => filterByDateRange(events, effectiveRange), [events, effectiveRange]);
 
-  return { span, range: effectiveRange, setRange, filtered };
+  return { span, range: effectiveRange, setRange, filtered, today };
 }

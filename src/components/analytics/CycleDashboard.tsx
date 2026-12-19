@@ -16,6 +16,7 @@ import {
   groupIntoPeriodRuns,
   periodDelayDays,
   predictUpcomingPeriods,
+  RECENT_CYCLES_WINDOW,
   type CycleHistoryEntry,
 } from "@/lib/aggregations/cycle";
 import { daysBetween } from "@/lib/aggregations/common";
@@ -37,6 +38,12 @@ function shortDate(date: string, today: string): string {
 
 function days(n: number): string {
   return `${n} ${n === 1 ? "day" : "days"}`;
+}
+
+/** The cycles the summary figures cover: the last six, or every one so far. */
+function recentCyclesCaption(analysed: number): string {
+  if (analysed >= RECENT_CYCLES_WINDOW) return `Last ${RECENT_CYCLES_WINDOW} cycles`;
+  return analysed === 1 ? "Last cycle" : `Last ${analysed} cycles`;
 }
 
 function Panel({ caption, children }: { caption: ReactNode; children: ReactNode }) {
@@ -171,17 +178,20 @@ export function CycleDashboard() {
       )}
 
       {analysis.cyclesAnalyzed > 0 && (
-        <SplitStatCard
-          items={[
-            { caption: "Cycle", value: String(analysis.typicalCycleLength), unit: "days", detail: "typical" },
-            analysis.averagePeriodLength !== null
-              ? { caption: "Period", value: String(Math.round(analysis.averagePeriodLength)), unit: "days", detail: "average" }
-              : { caption: "Period", value: "—" },
-            enoughForVariation
-              ? { caption: "Variation", value: `± ${Math.round(analysis.cycleLengthVariation ?? 0)}`, unit: "days", detail: "cycle to cycle" }
-              : { caption: "Variation", value: "—", detail: `after ${MIN_CYCLES_FOR_VARIATION} cycles` },
-          ]}
-        />
+        <section className="flex flex-col gap-1.5">
+          <TrendCaption>{recentCyclesCaption(analysis.cyclesAnalyzed)}</TrendCaption>
+          <SplitStatCard
+            items={[
+              { caption: "Cycle", value: String(analysis.typicalCycleLength), unit: "days", detail: "typical" },
+              analysis.averagePeriodLength !== null
+                ? { caption: "Period", value: String(Math.round(analysis.averagePeriodLength)), unit: "days", detail: "average" }
+                : { caption: "Period", value: "—" },
+              enoughForVariation
+                ? { caption: "Variation", value: `± ${Math.round(analysis.cycleLengthVariation ?? 0)}`, unit: "days", detail: "cycle to cycle" }
+                : { caption: "Variation", value: "—", detail: `after ${MIN_CYCLES_FOR_VARIATION} cycles` },
+            ]}
+          />
+        </section>
       )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
