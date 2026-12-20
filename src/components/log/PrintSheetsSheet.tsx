@@ -21,27 +21,29 @@ const GROUPS: { label: string; kinds: SheetKind[] }[] = [
   { label: "Monthly and seasonal", kinds: ["monthly", "seasonal"] },
 ];
 
-/** Hands the PDF to the share sheet on a phone, else downloads it. */
-async function deliver(bytes: Uint8Array, name: string) {
-  const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
-  const file = new File([blob], name, { type: "application/pdf" });
+/** Hands the PDF to the share sheet on a phone, else downloads it.
+ * "blocked" when the browser wants a fresh tap before sharing. */
+async function deliver(file: File): Promise<"done" | "blocked"> {
   const phone = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   if (phone && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: name });
-      return;
+      await navigator.share({ files: [file], title: file.name });
+      return "done";
     } catch (err) {
-      if ((err as { name?: string }).name === "AbortError") return;
+      const name = (err as { name?: string }).name;
+      if (name === "AbortError") return "done";
+      if (name === "NotAllowedError") return "blocked";
     }
   }
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
-  a.download = name;
+  a.download = file.name;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return "done";
 }
 
 /** Log → Home → Print sheets: the month's sticker sheets as one A4 PDF. */
@@ -49,14 +51,24 @@ export function PrintSheetsSheet({ tasks, month: initialMonth, accent, onClose }
   const { prefs } = usePreferences();
   const settings = prefs.homeSheets ?? {};
   const started = settings.started;
-  const [month, setMonth] = useState(initialMonth);
-  const [fromHalf, setFromHalf] = useState(false);
+  const [month, setMonthState] = useState(initialMonth);
+  const [fromHalf, setFromHalfState] = useState(false);
   const pages = useMemo(() => sheetPages(tasks, settings.pages), [tasks, settings.pages]);
   // Pages are ticked when a new sheet of their kind starts that month.
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const isPicked = (key: string, kind: SheetKind) => picked[key] ?? (kind === "daily" || (!!started && startsIn(kind, `${month}-01`, started)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A built PDF the share sheet refused (the tap was too long ago): the next tap shares it.
+  const [ready, setReady] = useState<File | null>(null);
+  const setMonth = (m: string) => {
+    setMonthState(m);
+    setReady(null);
+  };
+  const setFromHalf = (on: boolean) => {
+    setFromHalfState(on);
+    setReady(null);
+  };
 
   const withIcons = pages.some((p) => p.icon);
   const chosen = pages.filter((p) => (p.kind === "daily" || started) && isPicked(p.key, p.kind));
@@ -64,6 +76,10 @@ export function PrintSheetsSheet({ tasks, month: initialMonth, accent, onClose }
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!chosen.length || busy) return;
+    if (ready) {
+      if ((await deliver(ready)) === "done") onClose();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -72,8 +88,12 @@ export function PrintSheetsSheet({ tasks, month: initialMonth, accent, onClose }
       const holidays = await loadHolidays(settings.country ?? "", [Number(month.slice(0, 4))]);
       const { buildHomeSheetsPdf } = await import("@/lib/homeSheetsPdf");
       const bytes = await buildHomeSheetsPdf(papers, (iso) => holidays.has(iso));
-      await deliver(bytes, sheetFileName(`${month}-01`, fromHalf));
-      onClose();
+      const file = new File([bytes as BlobPart], sheetFileName(`${month}-01`, fromHalf), { type: "application/pdf" });
+      if ((await deliver(file)) === "done") onClose();
+      else {
+        setReady(file);
+        setBusy(false);
+      }
     } catch (err) {
       console.error("home sheets failed", err);
       setError("Couldn't make the PDF — try again in a moment.");
@@ -82,7 +102,7 @@ export function PrintSheetsSheet({ tasks, month: initialMonth, accent, onClose }
   }
 
   return (
-    <FormShell title="Print sheets" onSubmit={handleSubmit} onCancel={onClose} submitLabel="Save PDF" submitDisabled={!chosen.length || busy} busy={busy} accent={accent}>
+    <FormShell title="Print sheets" onSubmit={handleSubmit} onCancel={onClose} submitLabel={ready ? "Share PDF" : "Save PDF"} submitDisabled={!chosen.length || busy} busy={busy} accent={accent}>
       <div className="flex flex-col gap-4">
         <FormGroup footer="Print on A4, landscape, at 100%.">
           <Field label="Month" inline>
@@ -109,7 +129,10 @@ export function PrintSheetsSheet({ tasks, month: initialMonth, accent, onClose }
                       key={page.key}
                       type="button"
                       aria-pressed={on}
-                      onClick={() => setPicked((prev) => ({ ...prev, [page.key]: !on }))}
+                      onClick={() => {
+                        setPicked((prev) => ({ ...prev, [page.key]: !on }));
+                        setReady(null);
+                      }}
                       className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left"
                     >
                       {withIcons && (
