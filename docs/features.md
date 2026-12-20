@@ -105,7 +105,7 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 - The sheet lists the task's entries, and **History** the whole month's, with who did and added each. Tap one to delete a mistake.
 - A month with nothing logged reads "Not counted", never 0.
 - **⋯ → Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
-- **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way, **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task, and **Printed sheets** holds the start date, bank holidays and each page's picture and write-in rows.
+- **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way, **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task, and **Printed sheets** holds the start date, bank holidays and each page's title, picture and write-in rows.
 
 #### Printed sheets
 
