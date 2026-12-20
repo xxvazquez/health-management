@@ -13,7 +13,7 @@ import { buildStateByDate } from "@/lib/aggregations/adherence";
 import { formatMinutes, getDatasetSpan, listDatesBetween, monthStart, todayLocalISODate, trackedDatesForType } from "@/lib/aggregations/common";
 import type { ItemStats } from "@/lib/aggregations/itemStats";
 import { adherenceStanding, isScheduledDay, isUnscheduled, scheduledAdherence, scheduledStreak, type ItemSchedule } from "@/lib/aggregations/schedule";
-import { paperPct } from "@/lib/aggregations/supplementTotals";
+import { withPaperDays } from "@/lib/aggregations/paperLog";
 import type { CanonicalEvent } from "@/lib/types";
 import { BAND_OPTIONS, INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
 
@@ -134,7 +134,6 @@ function monthlyConsistency(
   today: string,
   schedule: ItemSchedule | undefined,
   logged: Set<string>,
-  paperMonths?: Map<string, number>,
 ): { pct: number | null; done: number }[] {
   const months = Array.from({ length: 12 }, (_, m) => {
     const prefix = `${year}-${String(m + 1).padStart(2, "0")}`;
@@ -150,13 +149,7 @@ function monthlyConsistency(
     const busiest = Math.max(1, ...done);
     return months.map((m, i) => (m && m.dates.length > 0 ? { pct: (done[i] / busiest) * 100, done: done[i] } : { pct: null, done: 0 }));
   }
-  return months.map((m, i) => {
-    const month = `${year}-${String(i + 1).padStart(2, "0")}`;
-    const paper = paperMonths?.get(month);
-    // A paper month with no daily entries reads its monthly total instead.
-    if (paper != null && (!m || m.dates.length === 0)) return { pct: paperPct(paper, schedule, month, today), done: paper };
-    return m ? scheduledAdherence(m.dates, doneDates, schedule, today) : { pct: null, done: 0 };
-  });
+  return months.map((m) => (m ? scheduledAdherence(m.dates, doneDates, schedule, today) : { pct: null, done: 0 }));
 }
 
 /** The footer figures for the period the card is showing — the month or
@@ -301,7 +294,7 @@ export function AdherenceCardGrid({
   accent,
   noun,
   schedules = {},
-  paper,
+  paperDays,
 }: {
   /** Every item, active and archived — split internally. */
   stats: ItemStats[];
@@ -312,9 +305,9 @@ export function AdherenceCardGrid({
   accent: string;
   /** The section, for its logged days and the empty-category line. */
   noun: "habit" | "supplement";
-  /** Supplements on Paper log: days left out of daily scoring, and each
-   * item's monthly totals (item id → `YYYY-MM` → doses). */
-  paper?: { onPaper: (date: string) => boolean; totals: Map<string, Map<string, number>> };
+  /** Supplements only: days confirmed from the paper sheet, tracked even
+   * when nothing was taken. */
+  paperDays?: Set<string>;
 }) {
   const today = useToday();
   const [view, setView] = useState<View>("month");
@@ -346,10 +339,7 @@ export function AdherenceCardGrid({
     return m;
   }, [events, stats]);
 
-  const logged = useMemo(() => {
-    const all = trackedDatesForType(events, noun);
-    return paper ? new Set([...all].filter((d) => !paper.onPaper(d))) : all;
-  }, [events, noun, paper]);
+  const logged = useMemo(() => withPaperDays(trackedDatesForType(events, noun), paperDays), [events, noun, paperDays]);
 
   const doneByItem = useMemo(() => {
     const m = new Map<string, Set<string>>();
@@ -404,9 +394,6 @@ export function AdherenceCardGrid({
                 const values = valuesByItem.get(it.item);
                 const bounds = periodBounds(view, anchor);
                 const typical = values ? typicalValue(it.item, values, bounds.start, bounds.end) : null;
-                const paperMonths = paper?.totals.get(it.itemIdentity);
-                const paperTotal = view === "month" ? paperMonths?.get(anchor.slice(0, 7)) : undefined;
-                const paperMonthPct = paperTotal != null ? paperPct(paperTotal, schedule, anchor.slice(0, 7), today) : null;
                 return (
                   <div
                     key={it.itemIdentity}
@@ -432,7 +419,7 @@ export function AdherenceCardGrid({
                         />
                       </div>
                     ) : (
-                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, logged, paperMonths)} color={color} showPct={!isUnscheduled(schedule)} />
+                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, logged)} color={color} showPct={!isUnscheduled(schedule)} />
                     )}
 
                     {values ? (
@@ -446,17 +433,6 @@ export function AdherenceCardGrid({
                           </span>
                         </div>
                       )
-                    ) : paperTotal != null && (!period || period.days === 0) ? (
-                      <div className="flex items-center gap-2.5 overflow-hidden border-t pt-2 whitespace-nowrap" style={{ borderColor: "var(--gridline)" }}>
-                        {paperMonthPct != null && (
-                          <Stat icon={<DonutIcon />} label="Consistency">
-                            {`${Math.round(paperMonthPct)}%`}
-                          </Stat>
-                        )}
-                        <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                          {paperTotal} on paper
-                        </span>
-                      </div>
                     ) : period && (
                       <div
                         className="flex items-center gap-2.5 overflow-hidden border-t pt-2 whitespace-nowrap"

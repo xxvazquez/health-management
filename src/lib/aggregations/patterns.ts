@@ -16,8 +16,8 @@ import { cyclePhaseByDate, groupIntoPeriodRuns, type CyclePhase } from "./cycle"
 import { bristolAssessedDates, bristolTypeDates, movementType } from "./digestion";
 import { foodCategoryDistribution, rankedFoods } from "./food";
 import { supplementStats } from "./supplements";
-import { paperDayTest, type SupplementPaper } from "./supplementTotals";
 import { habitStats } from "./habits";
+import { withPaperDays } from "./paperLog";
 import { workoutTrainedDates } from "./workout";
 
 interface ItemMatcher {
@@ -406,13 +406,11 @@ interface CauseOption {
 }
 
 /** Builds cause options for one item type: each is tracked on its
- * section's tracked days within its own first-to-last-entry window. */
-function causesForType(events: CanonicalEvent[], itemType: ItemType, paper?: SupplementPaper) {
-  let sectionTracked = trackedDatesForType(events, itemType, itemType === "food" ? FOOD_GAP_DAYS : SECTION_GAP_DAYS);
-  if (itemType === "supplement" && paper) {
-    const onPaper = paperDayTest(paper, events);
-    sectionTracked = new Set([...sectionTracked].filter((d) => !onPaper(d)));
-  }
+ * section's tracked days (plus, for supplements, the days confirmed from
+ * the paper sheet) within its own first-to-last-entry window. */
+function causesForType(events: CanonicalEvent[], itemType: ItemType, paperDays?: Set<string>) {
+  const tracked = trackedDatesForType(events, itemType, itemType === "food" ? FOOD_GAP_DAYS : SECTION_GAP_DAYS);
+  const sectionTracked = itemType === "supplement" ? withPaperDays(tracked, paperDays) : tracked;
   return (label: string, matcher: ItemMatcher): CauseOption => {
     const dates = dateSetForMatcher(events, matcher);
     return { label, dates, tracked: withinItemWindow(sectionTracked, dates, SECTION_GAP_DAYS), times: firstTimeByDate(events, matcher) };
@@ -438,9 +436,9 @@ function cyclePhaseCauses(periodLogs: RawPeriodLog[], phases = cyclePhaseByDate(
   return Array.from(byPhase, ([phase, dates]) => ({ label: `${phase} phase`, dates, tracked }));
 }
 
-export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkoutLog[] = [], periodLogs: RawPeriodLog[] = [], paper?: SupplementPaper): CauseOption[] {
+export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkoutLog[] = [], periodLogs: RawPeriodLog[] = [], paperDays?: Set<string>): CauseOption[] {
   const food = causesForType(events, "food");
-  const supplement = causesForType(events, "supplement", paper);
+  const supplement = causesForType(events, "supplement", paperDays);
   const habit = causesForType(events, "habit");
   const foods = rankedFoods(events).map((f) => food(`Food: ${f.item}`, matchItem(f.item)));
   const categories = foodCategoryDistribution(events)
@@ -503,9 +501,9 @@ export function mergeOverlappingCauses(causes: CauseOption[]): CauseOption[] {
 
 /** Top-tracked foods and non-reactive supplements, by their plain names,
  * with those taken on almost the same days merged. */
-function foodAndSupplementCauses(events: CanonicalEvent[], paper?: SupplementPaper): CauseOption[] {
+function foodAndSupplementCauses(events: CanonicalEvent[], paperDays?: Set<string>): CauseOption[] {
   const food = causesForType(events, "food");
-  const supplement = causesForType(events, "supplement", paper);
+  const supplement = causesForType(events, "supplement", paperDays);
   return mergeOverlappingCauses([
     ...rankedFoods(events)
       .slice(0, TOP_CANDIDATE_FOODS)
@@ -714,13 +712,13 @@ export function generateTopPatterns(
   periodLogs: RawPeriodLog[] = [],
   checkIns: CheckIn[] = [],
   stoolLogs: RawStoolLog[] = [],
-  paper?: SupplementPaper,
+  paperDays?: Set<string>,
 ): AssociationResult[] {
   const outcomes = patternOutcomes(events, checkIns, stoolLogs);
   if (outcomes.length === 0) return [];
 
   const phases = cyclePhaseByDate(groupIntoPeriodRuns(periodLogs));
-  const causes = [...foodAndSupplementCauses(events, paper), ...cyclePhaseCauses(periodLogs, phases)];
+  const causes = [...foodAndSupplementCauses(events, paperDays), ...cyclePhaseCauses(periodLogs, phases)];
 
   const tests: { assoc: AssociationResult; p: number }[] = [];
   for (const outcome of outcomes) {

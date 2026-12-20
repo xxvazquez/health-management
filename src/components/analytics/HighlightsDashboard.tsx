@@ -1,7 +1,7 @@
 "use client";
 
-import { useSupplementPaper } from "@/lib/useSupplementTotals";
 import { useMemo, useState } from "react";
+import { useSupplementPaperDays } from "@/lib/useSupplementPaper";
 import { useData } from "@/lib/DataContext";
 import { useToday } from "@/lib/useToday";
 import { useCheckIns } from "@/lib/useCheckIns";
@@ -203,21 +203,21 @@ export function HighlightsDashboard() {
     [events, stoolLogs, checkIns, today, isVisible],
   );
   const attention = useMemo(() => measures.filter((m) => m.persistent), [measures]);
-  const { paper } = useSupplementPaper();
   const highlights = useMemo(() => {
     // A persistent finding already shows each period, so its change isn't repeated.
     const replaced = new Set(attention.map((m) => m.replaces));
-    return computeHighlights({ events, workoutLogs, stoolLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today, supplementPaper: paper }).filter(
+    return computeHighlights({ events, workoutLogs, stoolLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today }).filter(
       (h) => (!h.domain || isVisible(h.domain)) && !replaced.has(h.id),
     );
-  }, [attention, events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible, paper]);
+  }, [attention, events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible]);
 
+  const { days: paperDays } = useSupplementPaperDays();
   const areas = useMemo(
     () =>
-      computeAreas({ events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today, supplementPaper: paper }).filter(
+      computeAreas({ events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today, supplementPaperDays: paperDays }).filter(
         (a) => !a.domain || isVisible(a.domain),
       ),
-    [events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible, paper],
+    [events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible, paperDays],
   );
   const shownIds = useMemo(() => new Set(highlights.map((h) => h.id)), [highlights]);
 

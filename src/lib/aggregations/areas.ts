@@ -1,9 +1,9 @@
-import { paperDayTest, type SupplementPaper } from "./supplementTotals";
 import type { CanonicalEvent, RawPeriodLog, RawStoolLog, RawWorkoutLog, WorkoutUnit } from "@/lib/types";
 import type { CheckIn } from "@/lib/supabase/checkins";
 import type { TrackedDomain } from "@/lib/visibleDomains";
 import { ANALYTICS_START_DATE } from "@/lib/config";
 import { INPUT_KIND } from "@/taxonomy/inputKinds";
+import { withPaperDays } from "./paperLog";
 import { addDaysToDate, daysBetween, formatMinutes, symptomTrackedDates, trackedDatesForType, type DateRange } from "./common";
 import { bristolAssessedDates, bristolTypeDates } from "./digestion";
 import { currentCycleStatus, groupIntoPeriodRuns, predictUpcomingPeriods } from "./cycle";
@@ -49,8 +49,8 @@ export interface AreaInput {
   unitByExercise: Map<string, WorkoutUnit>;
   schedules: Record<string, ItemSchedule>;
   today: string;
-  /** Supplements tracked on paper; those days are never read as missed. */
-  supplementPaper?: SupplementPaper;
+  /** Days confirmed from the paper sheet (Supplements on Paper log). */
+  supplementPaperDays?: Set<string>;
 }
 
 /** The six 10-day stretches the trend line reads, oldest first. */
@@ -219,8 +219,8 @@ export function computeAreas(input: AreaInput): AreaSummary[] {
     const stats = computeItemStatsForFilter(events, (e) => e.itemType === type && !measured.has(e.item) && !(type === "supplement" && e.category === "Fiber"));
     if (stats.length === 0) continue;
     // Days the section was logged: the only days an item can count as missed.
-    const onPaper = type === "supplement" ? paperDayTest(input.supplementPaper, events) : () => false;
-    const logged = new Set([...trackedDatesForType(events, type)].filter((d) => !onPaper(d)));
+    const tracked = trackedDatesForType(events, type);
+    const logged = type === "supplement" ? withPaperDays(tracked, input.supplementPaperDays) : tracked;
     // Archived items and No schedule / As needed are never scored; every
     // other item counts, as on its own tab, entries or not.
     const scored = stats

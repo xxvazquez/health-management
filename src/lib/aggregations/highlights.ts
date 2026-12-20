@@ -1,4 +1,3 @@
-import { paperDayTest, type SupplementPaper } from "./supplementTotals";
 import type { CanonicalEvent, RawStoolLog, RawWorkoutLog, WorkoutUnit } from "@/lib/types";
 import type { CheckIn } from "@/lib/supabase/checkins";
 import type { TrackedDomain } from "@/lib/visibleDomains";
@@ -46,10 +45,6 @@ export interface HighlightInput {
   unitByExercise: Map<string, WorkoutUnit>;
   schedules: Record<string, ItemSchedule>;
   today: string;
-  /** Supplements tracked on paper: `active` while the Paper log method is
-   * on (no daily record to compare), and the `YYYY-MM` months that hold a
-   * monthly total, which are never read as missed days. */
-  supplementPaper?: SupplementPaper;
 }
 
 /** Fewest days with a value in each window before averages are compared. */
@@ -206,10 +201,6 @@ export function computeHighlights(input: HighlightInput): Highlight[] {
     ["supplement", "Supplements", "supplement", "supplements"],
     ["habit", "Habits", "habit", "habits"],
   ] as const) {
-    if (type === "supplement" && input.supplementPaper?.active) continue;
-    const onPaper = type === "supplement" ? paperDayTest(input.supplementPaper, events) : () => false;
-    const scoredNow = nowDates.filter((d) => !onPaper(d));
-    const scoredBefore = beforeDates.filter((d) => !onPaper(d));
     const stats = computeItemStatsForFilter(events, (e) => e.itemType === type && !measured.has(e.item) && !(type === "supplement" && e.category === "Fiber"));
     for (const s of stats) {
       if (!sameUse || s.isArchived || s.firstTrackedDate > w.before.start) continue;
@@ -217,8 +208,8 @@ export function computeHighlights(input: HighlightInput): Highlight[] {
       const schedule = schedules[s.itemIdentity];
       // No schedule or As needed, as set in Settings: never scored.
       if (isUnscheduled(schedule)) continue;
-      const now = scheduledAdherence(scoredNow, done, schedule, today).pct;
-      const before = scheduledAdherence(scoredBefore, done, schedule, today).pct;
+      const now = scheduledAdherence(nowDates, done, schedule, today).pct;
+      const before = scheduledAdherence(beforeDates, done, schedule, today).pct;
       if (now == null || before == null) continue;
       add(
         { id: `${type}:${s.item}`, section, title: `${s.item} · ${now > before ? "more" : "less"} often`, now: Math.round(now), before: Math.round(before), format: "percent", unit: "of planned days", scaleMax: 100, domain, tab },

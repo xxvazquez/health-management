@@ -56,14 +56,23 @@ Symptoms noted as observations in Health → Visits also appear under Symptoms, 
 
 ### Supplements: App log or Paper log
 
-Settings → Supplements → **Tracking** picks how you track them; it's yours only and switching never removes a record.
+Settings → Supplements → **Tracking** picks how you track them; it's yours only. Both write the same daily records, so switching never changes one.
 
 | | App log (default) | Paper log |
 |---|---|---|
 | Daily tracking | Tapping doses in Log → Supplements | Stickers on the printed sheet |
-| Log → Supplements | Day stepper, daily doses | Month stepper, **Monthly totals**: each supplement's doses for the month, with any days logged daily shown beside it (never added to it) |
-| Reminders | Per supplement, as set | Paused |
-| Trends | Daily consistency | A month with a total shows it against the schedule; paper days are never read as missed in Patterns, Highlights or the overview |
+| Log → Supplements | Day stepper, daily doses | Week or month stepper, a calendar per supplement, entered afterwards |
+| Reminders | Per supplement, as set | Paused; back as set when you switch to App log |
+| Trends | Daily, as logged | The same daily records, in every dashboard and in Patterns |
+
+#### Entering a paper period
+
+- Pick **Week** or **Month**; each supplement shows that period as a calendar.
+- Scheduled days start as taken (every day, or its weekdays). Tap the days you missed; tap a day off the schedule to add it. N× a week and As needed start empty.
+- Days already logged are filled in solid and never changed here; future days and days before a supplement existed can't be marked.
+- **Save** asks first, then writes one daily record per dose and marks the period's days as entered from paper. Reopened, an entered day assumes nothing: only its saved doses show.
+- A paper dose has its date but no time, so it's stamped at the start of the day; Patterns reads it as taken before anything logged that day.
+- Analytics count an entered day as tracked even when nothing was taken, so a missed day is a real miss, never a gap.
 
 ### Food
 
@@ -183,7 +192,7 @@ Overview (meals a week against your targets), Variety, Meal patterns, Combinatio
 
 ### Supplements and Habits
 
-- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule. A supplement month kept on paper shows its monthly total and consistency instead.
+- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule. Days entered from Paper log count like any other.
 - Sleep shades each day by hours slept and shows the typical band instead.
 - Archived items list their course dates and consistency.
 
