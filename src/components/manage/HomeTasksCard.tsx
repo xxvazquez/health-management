@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CollapsibleManageCard, GROUP_CLS, ManageNavContext, SheetAddRow } from "@/components/manage/ManageSection";
@@ -414,6 +414,40 @@ function TaskSheet({
 const KIND_LABEL: Record<SheetPage["kind"], string> = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", seasonal: "Seasonal" };
 const WRITE_IN = [0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 0 ? "None" : String(n) }));
 
+/** A page's title, saved when the field is left, Return is pressed or the
+ * sheet closes with it still focused (a swipe down never blurs it). */
+function PageTitleInput({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const value = useRef(name);
+  const save = useRef(onRename);
+  useEffect(() => {
+    save.current = onRename;
+  });
+  useEffect(
+    () => () => {
+      if (value.current.trim() && value.current.trim() !== name) save.current(value.current);
+    },
+    [name],
+  );
+  return (
+    <input
+      defaultValue={name}
+      onChange={(e) => {
+        value.current = e.target.value;
+      }}
+      onBlur={(e) => {
+        const next = e.target.value.trim();
+        if (!next) e.target.value = name;
+        else if (next !== name) onRename(next);
+        value.current = name;
+      }}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      maxLength={60}
+      className={ROW_TEXT_CLS}
+      style={ROW_STYLE}
+    />
+  );
+}
+
 /** The one Settings row for the printed sticker sheets; opens their settings. */
 type RenamePage = (tasks: HomeTask[], name: string) => Promise<void>;
 
@@ -574,35 +608,34 @@ function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[
     update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [key]: { ...sheets.pages?.[key], ...next } } } });
 
   /** Renames a page on every task printed on it, and carries its picture and write-in rows over. */
+  const [renameError, setRenameError] = useState(false);
   const renamePage = async (from: SheetPage, name: string) => {
     const next = name.trim();
     if (!next || next === from.name) return;
+    setRenameError(false);
+    try {
+      await onRenamePage(
+        from.sections.flatMap((s) => s.rows),
+        next,
+      );
+    } catch {
+      setRenameError(true);
+      return;
+    }
     const key = `${from.kind}/${next}`;
     const rest = { ...sheets.pages };
     delete rest[from.key];
     update({ homeSheets: { ...sheets, pages: { ...rest, [key]: { ...sheets.pages?.[from.key] } } } });
     setOpenKey(key);
-    await onRenamePage(
-      from.sections.flatMap((s) => s.rows),
-      next,
-    );
   };
 
   if (page) {
     return (
       <Sheet title={page.name} titleHidden titleId="home-sheet-page-title" onClose={onClose} back={{ label: "Printed sheets", onClick: () => setOpenKey(null) }}>
         <div className="flex flex-col gap-4">
-          <FormGroup footer="The title printed at the top of the page.">
+          <FormGroup footer={renameError ? "Couldn't rename every task. Try again." : "The title printed at the top of the page."}>
             <Field label="Title">
-              <input
-                key={page.key}
-                defaultValue={page.name}
-                onBlur={(e) => void renamePage(page, e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                maxLength={60}
-                className={ROW_TEXT_CLS}
-                style={ROW_STYLE}
-              />
+              <PageTitleInput key={page.key} name={page.name} onRename={(name) => void renamePage(page, name)} />
             </Field>
           </FormGroup>
           <FormGroup footer="Rows at the end of the page to write a task in.">
