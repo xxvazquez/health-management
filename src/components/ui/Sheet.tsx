@@ -54,6 +54,7 @@ export function Sheet({
   onClose,
   form,
   back,
+  titleHidden = false,
   actions,
   children,
 }: {
@@ -67,6 +68,8 @@ export function Sheet({
   form?: SheetForm;
   /** A pushed screen inside the sheet: "‹ label" on the left of a centred title. */
   back?: { label: string; onClick: () => void };
+  /** With `back`: keep the title for screen readers only, when the content already names what's open. */
+  titleHidden?: boolean;
   /** Text actions beside the close button on a read-only sheet, e.g. Edit. */
   actions?: ReactNode;
   children: ReactNode;
@@ -238,9 +241,10 @@ export function Sheet({
                 <ChevronIcon dir="left" size={16} />
                 {back.label}
               </button>
-              <h2 id={titleId} className="truncate text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+              <h2 id={titleId} className={titleHidden ? "sr-only" : "truncate text-base font-semibold"} style={{ color: "var(--text-primary)" }}>
                 {title}
               </h2>
+              {titleHidden && <span />}
               <button
                 type="button"
                 onClick={requestClose}
