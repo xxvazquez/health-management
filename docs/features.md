@@ -49,10 +49,21 @@ Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cyc
 |---|---|
 | Food, Habits | Logs the item; a filled circle with a tick shows it's logged |
 | Symptoms | Cycles intensity 1 → 2 → 3 → clear; the circle shows the level |
-| Supplements | Adds a dose: ✓ → 2 → 3 → clear |
+| Supplements | Adds a dose: ✓ → 2 → 3 → clear (App log) |
 | Sleep | Picks a band, `<5h` to `9h+` |
 
 Symptoms noted as observations in Health → Visits also appear under Symptoms, in an **Isolated symptoms** row.
+
+### Supplements: App log or Paper log
+
+Settings → Supplements → **Tracking** picks how you track them; it's yours only and switching never removes a record.
+
+| | App log (default) | Paper log |
+|---|---|---|
+| Daily tracking | Tapping doses in Log → Supplements | Stickers on the printed sheet |
+| Log → Supplements | Day stepper, daily doses | Month stepper, **Monthly totals**: each supplement's doses for the month, with any days logged daily shown beside it (never added to it) |
+| Reminders | Per supplement, as set | Paused |
+| Trends | Daily consistency | A month with a total shows it against the schedule; paper days are never read as missed in Patterns, Highlights or the overview |
 
 ### Food
 
@@ -104,6 +115,7 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 - **Both** is for something you did together: one for each of you, and one toward done of possible.
 - The sheet lists the task's entries, and **History** the whole month's, with who did and added each. Tap one to delete a mistake.
 - A month with nothing logged reads "Not counted", never 0.
+- A task with **Count in Home** off (the supplements) prints on the sheet but isn't listed or counted here; its record lives in Log → Supplements.
 - **⋯ → Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
 - **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way, **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task, and **Printed sheets** holds the start date, bank holidays and each page's title, picture and write-in rows. A shared page's picture and write-in rows are the same for both of you; a personal page's are yours.
 
@@ -171,7 +183,7 @@ Overview (meals a week against your targets), Variety, Meal patterns, Combinatio
 
 ### Supplements and Habits
 
-- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule.
+- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule. A supplement month kept on paper shows its monthly total and consistency instead.
 - Sleep shades each day by hours slept and shows the typical band instead.
 - Archived items list their course dates and consistency.
 

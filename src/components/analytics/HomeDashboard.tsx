@@ -136,8 +136,8 @@ export function HomeDashboard() {
   const periodText = single ? `in ${monthLabel(range.start, today)}` : "in this period";
   const prevText = single ? shortMonth(prev.start, today) : `the ${monthsIn(range).length} months before`;
 
-  const hasShared = home.tasks.some((t) => t.shared);
-  const hasPersonal = home.tasks.some((t) => !t.shared);
+  const hasShared = home.counted.some((t) => t.shared);
+  const hasPersonal = home.counted.some((t) => !t.shared);
   const scope: Scope = !hasShared ? "personal" : !hasPersonal ? "shared" : scopeChoice;
 
   if (home.error) return <ErrorState what="your home counts" />;
@@ -171,7 +171,7 @@ export function HomeDashboard() {
           <InlineEmpty title="No partner linked" description="Link a partner in Settings to compare shared tasks." />
         ) : (
           <SharedView
-            tasks={home.tasks}
+            tasks={home.counted}
             counts={home.counts}
             range={range}
             prev={prev}
@@ -186,7 +186,7 @@ export function HomeDashboard() {
         )
       ) : (
         <PersonalView
-          tasks={home.tasks}
+          tasks={home.counted}
           counts={home.counts}
           range={range}
           prev={prev}

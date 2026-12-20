@@ -232,5 +232,8 @@ export function useHomeTasks() {
     [isDemo, pages, sharedPages, saveSharedPage],
   );
 
-  return { tasks: sorted, entries, counts, me, partner, both, sharedPages, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry, saveSharedPage, renameSharedPage };
+  // Print-only tasks (supplements kept in Log → Supplements) sit on the
+  // paper sheet but are never listed or counted in Home.
+  const counted = useMemo(() => sorted.filter((t) => !t.printOnly), [sorted]);
+  return { tasks: sorted, counted, entries, counts, me, partner, both, sharedPages, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry, saveSharedPage, renameSharedPage };
 }

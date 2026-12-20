@@ -72,7 +72,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           {task.name}
         </span>
         <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
-          {repeatLabel(task)}
+          {task.printOnly ? "Print only" : repeatLabel(task)}
         </span>
         <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
           <ChevronIcon dir="right" size={14} />
@@ -265,6 +265,7 @@ function TaskSheet({
   const [note, setNote] = useState(task?.note ?? "");
   const [days, setDays] = useState<number[]>(task?.days?.length ? task.days : ALL_DAYS);
   const [icon, setIcon] = useState<string | null>(task?.icon ?? null);
+  const [printOnly, setPrintOnly] = useState(task?.printOnly ?? false);
   const daily = repeat === "daily" || repeat === "weekdays";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -298,6 +299,7 @@ function TaskSheet({
         note: note.trim(),
         days: daily && days.length < 7 ? days : [],
         icon,
+        printOnly,
       }),
     );
   }
@@ -321,6 +323,9 @@ function TaskSheet({
             <ComboBox value={category} onChange={setCategory} options={categories} placeholder="Kitchen" accent={HOME_ACCENT} />
           </Field>
           <SwitchRow label="Shared with partner" on={shared} onChange={setShared} />
+        </FormGroup>
+        <FormGroup footer={printOnly ? "On the printed sheet only; not listed or counted in Home." : undefined}>
+          <SwitchRow label="Count in Home" on={!printOnly} onChange={(on) => setPrintOnly(!on)} />
         </FormGroup>
         <FormGroup title="How often">
           <Field label="Repeats" inline>

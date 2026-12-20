@@ -91,6 +91,8 @@ import { CoffeeTab, type CoffeeLogSubmission } from "@/components/log/CoffeeTab"
 import { HomeTab } from "@/components/log/HomeTab";
 import { PrintSheetsSheet } from "@/components/log/PrintSheetsSheet";
 import { IsolatedSymptoms } from "@/components/log/IsolatedSymptoms";
+import { useSupplementTotals, useSupplementTracking } from "@/lib/useSupplementTotals";
+import { SupplementMonthTotals } from "@/components/log/SupplementMonthTotals";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
@@ -146,6 +148,8 @@ export default function LogPage() {
   const foodProducts = useFoodProducts();
   const today = useToday();
   const home = useHomeTasks();
+  const supplementTracking = useSupplementTracking();
+  const supplementTotals = useSupplementTotals();
   // Home counts by month; it follows the calendar until one is picked.
   const [homeMonthChoice, setHomeMonth] = useState<string | null>(null);
   const homeMonth = homeMonthChoice ?? today.slice(0, 7);
@@ -168,6 +172,7 @@ export default function LogPage() {
       if (t === "food") setMeal(defaultMealForTime());
     },
   });
+  const paperSupplements = tab === "supplement" && supplementTracking.method === "paper";
   // A time picked by hand for taps — lets you log at 9pm something you
   // actually did at 10am. Kept (not reset after each tap) while the day,
   // section and meal stay the same; otherwise `logTime` below falls back
@@ -985,8 +990,9 @@ export default function LogPage() {
         onPickDate={setDate}
         homeMonth={homeMonth}
         onHomeMonthChange={setHomeMonth}
+        monthView={tab === "home" || paperSupplements}
         toolbar={
-          tabConfig
+          tabConfig && !paperSupplements
             ? {
                 search,
                 onSearchChange: setSearch,
@@ -1009,7 +1015,7 @@ export default function LogPage() {
           <ListSkeleton rows={4} />
         ) : (
           <HomeTab
-            tasks={home.tasks}
+            tasks={home.counted}
             entries={home.entries}
             counts={home.counts}
             me={home.me}
@@ -1171,6 +1177,17 @@ export default function LogPage() {
                     onHide: hideSeasonalPick,
                     onUnhide: unhideSeasonalPick,
                   }}
+                />
+              ) : paperSupplements ? (
+                <SupplementMonthTotals
+                  items={effective.items}
+                  logs={effective.logs}
+                  totals={supplementTotals.totals}
+                  month={homeMonth}
+                  today={today}
+                  accent={TYPE_ACCENT.supplement}
+                  readOnly={isDemoData}
+                  onSetTotal={supplementTotals.setTotal}
                 />
               ) : (
                 <>

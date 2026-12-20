@@ -92,6 +92,13 @@ table and a diary table but its logs live in `workout_logs` (next
 section), which stores a denormalised exercise name rather than only an
 `item_id`.
 
+`supplement_month_totals` (`user_id, item_id, month, doses`, unique per
+item and month, composite FK to `supplement_items`, own-rows RLS) is Paper
+log's monthly record: doses counted off the printed sheet, entered in Log →
+Supplements. Direct-to-Supabase, kept beside the daily `supplement_logs` and
+never split into days; daily analytics leave paper days out
+(`paperDayTest` in `aggregations/supplementTotals.ts`).
+
 `food_nutrition_groups` (`user_id, item, group_id`, primary key `(user_id,
 item)`) is a small, separate, direct-to-Supabase table — not part of the
 outbox-mirrored shape above. One row overrides `nutritionGroupsForFood`'s
@@ -317,6 +324,7 @@ erDiagram
         text     page "printed page; empty = its category"
         text     section "heading on that page"
         text     icon "picture on the sheet"
+        boolean  print_only "on the sheet only, never counted in Home"
     }
     HOME_TASK_ENTRIES {
         uuid        id PK
