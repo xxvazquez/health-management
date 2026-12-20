@@ -29,6 +29,8 @@ export interface SheetPage {
   kind: SheetKind;
   icon: string | null;
   others: number;
+  /** Has a shared task, so its settings are the household's, not yours. */
+  shared: boolean;
   sections: SheetSection[];
 }
 
@@ -80,7 +82,21 @@ export interface SheetPageSettings {
 /** The printed pages, daily first. A task goes on its page (its category
  * when it names none) under its section; tasks with the same section share
  * a band. Archived tasks are left off. */
-export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPageSettings> = {}): SheetPage[] {
+/** The household's settings per page key, from the shared rows: the newest
+ * row wins when both partners saved the same page. */
+export function sharedPageSettings(rows: { kind: string; name: string; icon: string | null; writeIn: number; updatedAt: string }[]): Record<string, SheetPageSettings & { updatedAt: string }> {
+  const out: Record<string, SheetPageSettings & { updatedAt: string }> = {};
+  for (const row of rows) {
+    const key = `${row.kind}/${row.name}`;
+    if (out[key] && out[key].updatedAt >= row.updatedAt) continue;
+    out[key] = { icon: row.icon ?? undefined, writeIn: row.writeIn || undefined, updatedAt: row.updatedAt };
+  }
+  return out;
+}
+
+/** The printed pages, each with its settings: a shared page takes the
+ * household's (`shared`), a personal one yours (`settings`). */
+export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPageSettings> = {}, shared: Record<string, SheetPageSettings> = {}): SheetPage[] {
   const pages = new Map<string, SheetPage>();
   for (const task of tasks) {
     if (task.archived) continue;
@@ -88,11 +104,17 @@ export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPage
     const kind = KIND_OF[task.repeat];
     const key = `${kind}/${name}`;
     let page = pages.get(key);
-    if (!page) pages.set(key, (page = { key, name, kind, icon: settings[key]?.icon || null, others: settings[key]?.writeIn ?? 0, sections: [] }));
+    if (!page) pages.set(key, (page = { key, name, kind, icon: null, others: 0, shared: false, sections: [] }));
+    if (task.shared) page.shared = true;
     const band = task.section?.trim() ?? "";
     let section = page.sections.find((s) => s.band === band);
     if (!section) page.sections.push((section = { band, rows: [] }));
     section.rows.push(task);
+  }
+  for (const page of pages.values()) {
+    const own = (page.shared ? shared : settings)[page.key];
+    page.icon = own?.icon || null;
+    page.others = own?.writeIn ?? 0;
   }
   return [...pages.values()].sort((a, b) => SHEET_KINDS.indexOf(a.kind) - SHEET_KINDS.indexOf(b.kind));
 }

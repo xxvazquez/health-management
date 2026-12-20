@@ -20,7 +20,7 @@ import { usePreferences } from "@/lib/usePreferences";
 import { CollapsibleHeader, SectionHeader } from "@/components/ui/ListSection";
 import { useCollapsedSections } from "@/lib/useCollapsedSections";
 import { IconColorPicker } from "@/components/ui/IconColorPicker";
-import { ALL_DAYS, DAY_LETTERS, sheetPages, type SheetPage } from "@/lib/homeSheets";
+import { ALL_DAYS, DAY_LETTERS, sheetPages, type SheetPage, type SheetPageSettings } from "@/lib/homeSheets";
 import { holidayCountries } from "@/lib/holidays";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { CustomIcon } from "@/components/ui/customIcons";
@@ -119,6 +119,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           <SettingsRow label="Sections" value={sectionCount === 1 ? "1 section" : `${sectionCount} sections`} onClick={() => setSectionsOpen(true)} />
           <PrintedSheetsRow
             tasks={home.tasks}
+            shared={{ pages: home.sharedPages, save: home.saveSharedPage, rename: home.renameSharedPage }}
             onRenamePage={async (rows, name) => {
               for (const task of rows) await home.editTask(task, { page: name });
             }}
@@ -451,14 +452,21 @@ function PageTitleInput({ name, onRename }: { name: string; onRename: (name: str
 /** The one Settings row for the printed sticker sheets; opens their settings. */
 type RenamePage = (tasks: HomeTask[], name: string) => Promise<void>;
 
-function PrintedSheetsRow({ tasks, onRenamePage }: { tasks: HomeTask[]; onRenamePage: RenamePage }) {
+/** The household's settings for shared pages, and how to change them. */
+interface SharedPages {
+  pages: Record<string, SheetPageSettings>;
+  save: (page: Pick<SheetPage, "kind" | "name">, next: SheetPageSettings) => Promise<void>;
+  rename: (page: Pick<SheetPage, "kind" | "name">, name: string) => Promise<void>;
+}
+
+function PrintedSheetsRow({ tasks, shared, onRenamePage }: { tasks: HomeTask[]; shared: SharedPages; onRenamePage: RenamePage }) {
   const { prefs } = usePreferences();
   const [open, setOpen] = useState(false);
   const count = sheetPages(tasks, prefs.homeSheets?.pages).length;
   return (
     <>
       <SettingsRow label="Printed sheets" value={count === 1 ? "1 page" : `${count} pages`} onClick={() => setOpen(true)} />
-      {open && <PrintedSheetsSheet tasks={tasks} onRenamePage={onRenamePage} onClose={() => setOpen(false)} />}
+      {open && <PrintedSheetsSheet tasks={tasks} shared={shared} onRenamePage={onRenamePage} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -579,10 +587,10 @@ function SectionsSheet({
 /** Settings for the printed sticker sheets: when they started, whose bank
  * holidays to cross out, and each page's picture and write-in rows. A page
  * opens in place, with Back to the list. Changes save as they're made. */
-function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[]; onRenamePage: RenamePage; onClose: () => void }) {
+function PrintedSheetsSheet({ tasks, shared, onRenamePage, onClose }: { tasks: HomeTask[]; shared: SharedPages; onRenamePage: RenamePage; onClose: () => void }) {
   const { prefs, update } = usePreferences();
   const sheets = prefs.homeSheets ?? {};
-  const pages = sheetPages(tasks, sheets.pages);
+  const pages = sheetPages(tasks, sheets.pages, shared.pages);
   const [countries, setCountries] = useState<{ code: string; name: string }[] | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const page = pages.find((p) => p.key === openKey) ?? null;
@@ -604,8 +612,16 @@ function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[
     ...(sheets.country && !countries?.some((c) => c.code === sheets.country) ? [{ value: sheets.country, label: sheets.country }] : []),
   ];
 
-  const savePage = (key: string, next: { icon?: string; writeIn?: number }) =>
-    update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [key]: { ...sheets.pages?.[key], ...next } } } });
+  /** A shared page saves for the household, a personal one to your own preferences. */
+  const [saveError, setSaveError] = useState(false);
+  const savePage = (page: SheetPage, next: SheetPageSettings) => {
+    if (!page.shared) {
+      update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [page.key]: { ...sheets.pages?.[page.key], ...next } } } });
+      return;
+    }
+    setSaveError(false);
+    shared.save(page, { icon: page.icon ?? undefined, writeIn: page.others || undefined, ...next }).catch(() => setSaveError(true));
+  };
 
   /** Renames a page on every task printed on it, and carries its picture and write-in rows over. */
   const [renameError, setRenameError] = useState(false);
@@ -623,9 +639,13 @@ function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[
       return;
     }
     const key = `${from.kind}/${next}`;
-    const rest = { ...sheets.pages };
-    delete rest[from.key];
-    update({ homeSheets: { ...sheets, pages: { ...rest, [key]: { ...sheets.pages?.[from.key] } } } });
+    if (from.shared) {
+      await shared.rename(from, next).catch(() => setSaveError(true));
+    } else {
+      const rest = { ...sheets.pages };
+      delete rest[from.key];
+      update({ homeSheets: { ...sheets, pages: { ...rest, [key]: { ...sheets.pages?.[from.key] } } } });
+    }
     setOpenKey(key);
   };
 
@@ -638,17 +658,17 @@ function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[
               <PageTitleInput key={page.key} name={page.name} onRename={(name) => void renamePage(page, name)} />
             </Field>
           </FormGroup>
-          <FormGroup footer="Rows at the end of the page to write a task in.">
+          <FormGroup footer={saveError ? "Couldn't save. Try again." : page.shared ? "Rows at the end of the page to write a task in. Shared with your partner." : "Rows at the end of the page to write a task in."}>
             <Field label="Write-in rows" inline>
-              <RowMenu value={String(page.others)} options={WRITE_IN} onChange={(v) => savePage(page.key, { writeIn: Number(v) || undefined })} ariaLabel="Write-in rows" accent={HOME_ACCENT} />
+              <RowMenu value={String(page.others)} options={WRITE_IN} onChange={(v) => savePage(page, { writeIn: Number(v) || undefined })} ariaLabel="Write-in rows" accent={HOME_ACCENT} />
             </Field>
           </FormGroup>
           <FormGroup title="Picture">
             <div className="px-3.5 py-3">
-              <IconColorPicker icon={page.icon} color={null} onIconChange={(icon) => savePage(page.key, { icon: icon ?? undefined })} onColorChange={() => {}} accent={HOME_ACCENT} defaultIcon="" colour={false} />
+              <IconColorPicker icon={page.icon} color={null} onIconChange={(icon) => savePage(page, { icon: icon ?? undefined })} onColorChange={() => {}} accent={HOME_ACCENT} defaultIcon="" colour={false} />
             </div>
             {page.icon && (
-              <button type="button" onClick={() => savePage(page.key, { icon: undefined })} className="flex min-h-11 w-full items-center px-3.5 text-sm" style={{ color: HOME_ACCENT }}>
+              <button type="button" onClick={() => savePage(page, { icon: undefined })} className="flex min-h-11 w-full items-center px-3.5 text-sm" style={{ color: HOME_ACCENT }}>
                 No picture
               </button>
             )}

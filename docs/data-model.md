@@ -327,12 +327,22 @@ erDiagram
         uuid        added_by FK "who logged it"
         timestamptz created_at
     }
+    HOME_SHEET_PAGES {
+        uuid        id PK
+        uuid        owner_id FK "whoever first saved it"
+        text        kind "daily / weekly / monthly / seasonal"
+        text        name "the page's title"
+        text        icon "tab picture"
+        smallint    write_in "write-in rows, 0-4"
+        timestamptz updated_at
+    }
 ```
 
 - A month's count is the sum of its entries; a month with none wasn't counted, and Trends leaves it out rather than treating it as 0.
 - A `null` `person_id` (shared tasks only) is something you did together: it adds to each person's count, and Trends counts it once toward done of possible.
 - Entries are write-once (no update policy): a mistake is deleted and logged again. Each is sent with `insertDirect` keyed by its id, so an offline add-then-delete cancels in the outbox.
 - `note`, `days`, `page`, `section` and `icon` only shape the printed sheets; the counts and stats ignore them.
+- `home_sheet_pages` holds a shared page's picture and write-in rows (a page is shared when any task on it is), so both partners print it alike; pair RLS on every row, newest row wins if both saved one. A personal page keeps them in `user_preferences.prefs.homeSheets.pages`.
 - A task with entries can only be hidden; deleting one is refused in the app (the foreign key would cascade).
 - RLS: tasks `auth.uid() = owner_id or (is_shared and is_household_member(owner_id))`, inserts as yourself. Entries join back to their task; an insert must have `added_by = auth.uid()` and be for yourself or your partner on a shared task, or for the owner on a personal one.
 
@@ -794,6 +804,7 @@ phone"). Regenerating is a delete + insert, so there's no UPDATE policy.
 | `partner_links` | SELECT/DELETE only: `auth.uid() in (user_a_id, user_b_id)` — no INSERT/UPDATE (created via `redeem_partner_invite()`) |
 | `notes` | SELECT/UPDATE: `auth.uid() in (sender_id, recipient_id)`. INSERT: must be yourself, to your actual linked partner, into a thread you're part of. No DELETE. |
 | `household_notes` / `household_tasks` / `household_items` / `household_codes` / `household_task_completions` / `wishlist_categories` / `wishlist_items` | `auth.uid() = owner_id or is_household_member(owner_id)` — visible and editable by the creator and their one linked partner. INSERT must be as `owner_id = auth.uid()`; `wishlist_items` also checks the target category is one you can see. |
+| `home_sheet_pages` | Pair rule on every row (only shared pages live here); inserts as yourself. |
 | `home_tasks` / `home_task_entries` | Shared tasks follow the pair rule above, personal ones `auth.uid() = owner_id`; entries join back to their task, are logged as yourself and may only be for you or your partner (see Home tasks). |
 | `wishlist_share_tokens` | SELECT/INSERT/DELETE only, `auth.uid() = owner_id` — personal, never pair-visible. |
 | `health_import_tokens` | Same as `wishlist_share_tokens`. |

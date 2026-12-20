@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sheetPages, splitPage, startsIn, weekBlocks, weekColumns, yearBlock } from "./homeSheets";
+import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sharedPageSettings, sheetPages, splitPage, startsIn, weekBlocks, weekColumns, yearBlock } from "./homeSheets";
 import { normalisePath } from "./homeSheetsPdf";
 import type { HomeTask } from "./supabase/homeTasks";
 
@@ -21,6 +21,7 @@ describe("sheetPages", () => {
         task({ category: "Bathroom", repeat: "weekly" }),
         task({ category: "Bathroom", archived: true }),
       ],
+      {},
       { "daily/Routines": { icon: "lucide:sun", writeIn: 2 } },
     );
     expect(pages.map((p) => p.key)).toEqual(["daily/Routines", "weekly/Bathroom"]);
@@ -32,9 +33,38 @@ describe("sheetPages", () => {
     expect(pages[0].others).toBe(2);
   });
 
+  it("takes a shared page's settings from the household and a personal page's from you", () => {
+    const pages = sheetPages(
+      [task({ page: "Kitchen" }), task({ page: "Kitchen", shared: false }), task({ page: "Pills", shared: false })],
+      { "daily/Kitchen": { icon: "mine" }, "daily/Pills": { icon: "lucide:pill", writeIn: 2 } },
+      { "daily/Kitchen": { icon: "ours", writeIn: 1 }, "daily/Pills": { icon: "ignored" } },
+    );
+    expect(pages.map((p) => [p.key, p.shared, p.icon, p.others])).toEqual([
+      ["daily/Kitchen", true, "ours", 1],
+      ["daily/Pills", false, "lucide:pill", 2],
+    ]);
+  });
+
+  it("prints a shared page with no household settings yet without your personal ones", () => {
+    const [page] = sheetPages([task({ page: "Kitchen" })], { "daily/Kitchen": { icon: "mine", writeIn: 2 } });
+    expect([page.icon, page.others]).toEqual([null, 0]);
+  });
+
   it("lists daily pages first, then weekly, monthly and seasonal", () => {
     const pages = sheetPages([task({ repeat: "quarterly", category: "S" }), task({ repeat: "monthly", category: "M" }), task({ repeat: "weekdays", category: "D" })]);
     expect(pages.map((p) => p.kind)).toEqual(["daily", "monthly", "seasonal"]);
+  });
+});
+
+describe("sharedPageSettings", () => {
+  it("keeps the newest row when both partners saved the same page", () => {
+    const settings = sharedPageSettings([
+      { kind: "weekly", name: "Kitchen", icon: "old", writeIn: 0, updatedAt: "2026-12-20T10:00:00Z" },
+      { kind: "weekly", name: "Kitchen", icon: "new", writeIn: 3, updatedAt: "2026-12-20T11:00:00Z" },
+      { kind: "daily", name: "Kitchen", icon: null, writeIn: 0, updatedAt: "2026-12-20T09:00:00Z" },
+    ]);
+    expect(settings["weekly/Kitchen"]).toMatchObject({ icon: "new", writeIn: 3 });
+    expect(settings["daily/Kitchen"]).toMatchObject({ icon: undefined, writeIn: undefined });
   });
 });
 
@@ -47,7 +77,7 @@ describe("splitPage", () => {
   });
 
   it("takes two tasks along with write-in rows that don't fit", () => {
-    const [page] = sheetPages(Array.from({ length: 13 }, () => task({ page: "Supplements" })), { "daily/Supplements": { writeIn: 2 } });
+    const [page] = sheetPages(Array.from({ length: 13 }, () => task({ page: "Supplements", shared: false })), { "daily/Supplements": { writeIn: 2 } });
     const parts = splitPage(page);
     expect(parts.map((p) => p[0].rows.length)).toEqual([11, 2]);
   });

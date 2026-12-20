@@ -74,6 +74,7 @@ const TABLES: { table: string; owner: string }[] = [
   { table: "household_items", owner: "owner_id" },
   { table: "household_codes", owner: "owner_id" },
   { table: "home_tasks", owner: "owner_id" },
+  { table: "home_sheet_pages", owner: "owner_id" },
 ];
 
 /** Tables scoped some other way: messages you sent or received, the
@@ -117,7 +118,7 @@ export const EXPORT_SECTIONS: { label: string; tables: string[] }[] = [
   { label: "Vitals", tables: ["blood_pressure", "weight_logs", "weight_target"] },
   { label: "Messages", tables: ["notes"] },
   { label: "Wishlist", tables: ["wishlist_categories", "wishlist_items"] },
-  { label: "Home tasks", tables: ["home_tasks", "home_task_entries"] },
+  { label: "Home tasks", tables: ["home_tasks", "home_task_entries", "home_sheet_pages"] },
   {
     label: "Household",
     tables: ["household_notes", "household_tasks", "household_task_completions", "household_task_subitems", "household_items", "household_codes"],

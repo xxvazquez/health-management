@@ -62,6 +62,18 @@ export type HomeTaskPatch = Partial<Omit<HomeTask, "id" | "ownerId">>;
 
 const TASKS = "home_tasks";
 const ENTRIES = "home_task_entries";
+const PAGES = "home_sheet_pages";
+
+/** A shared printed page's picture and write-in rows, kept for the household. */
+export interface HomeSheetPageRow {
+  id: string;
+  ownerId: string;
+  kind: string;
+  name: string;
+  icon: string | null;
+  writeIn: number;
+  updatedAt: string;
+}
 
 async function currentUserId(): Promise<string | null> {
   if (!supabase) return null;
@@ -92,6 +104,19 @@ function toTask(r: Record<string, unknown>): HomeTask | null {
     page: typeof r.page === "string" ? r.page : "",
     section: typeof r.section === "string" ? r.section : "",
     icon: typeof r.icon === "string" && r.icon ? r.icon : null,
+  };
+}
+
+function toPage(r: Record<string, unknown>): HomeSheetPageRow | null {
+  if (typeof r.id !== "string" || typeof r.owner_id !== "string" || typeof r.kind !== "string" || typeof r.name !== "string" || typeof r.updated_at !== "string") return null;
+  return {
+    id: r.id,
+    ownerId: r.owner_id,
+    kind: r.kind,
+    name: r.name,
+    icon: typeof r.icon === "string" && r.icon ? r.icon : null,
+    writeIn: typeof r.write_in === "number" ? r.write_in : 0,
+    updatedAt: r.updated_at,
   };
 }
 
@@ -132,21 +157,23 @@ function taskRow(task: HomeTask): Record<string, unknown> {
 
 /** Every task and entry the signed-in user can see (their own plus their
  * partner's shared ones; RLS scopes it), and who the partner is. */
-export async function fetchHomeData(): Promise<{ tasks: HomeTask[]; entries: HomeEntry[]; partnerId: string | null }> {
-  if (!supabase) return { tasks: [], entries: [], partnerId: null };
+export async function fetchHomeData(): Promise<{ tasks: HomeTask[]; entries: HomeEntry[]; pages: HomeSheetPageRow[]; partnerId: string | null }> {
+  if (!supabase) return { tasks: [], entries: [], pages: [], partnerId: null };
   const client = supabase;
-  const [taskRows, entryRows, link] = await Promise.all([
+  const [taskRows, entryRows, pageRows, link] = await Promise.all([
     fetchPaged<Record<string, unknown>>((from, to) =>
       client.from(TASKS).select("id, owner_id, name, category, is_shared, repeat, per_period, sort_order, is_archived, note, days, page, section, icon").order("sort_order").order("id").range(from, to),
     ),
     fetchPaged<Record<string, unknown>>((from, to) =>
       client.from(ENTRIES).select("id, task_id, person_id, month, amount, added_by, created_at").order("created_at").order("id").range(from, to),
     ),
+    fetchPaged<Record<string, unknown>>((from, to) => client.from(PAGES).select("id, owner_id, kind, name, icon, write_in, updated_at").order("id").range(from, to)),
     getPartnerLink(),
   ]);
   return {
     tasks: taskRows.map(toTask).filter((t): t is HomeTask => t !== null),
     entries: entryRows.map(toEntry).filter((e): e is HomeEntry => e !== null),
+    pages: pageRows.map(toPage).filter((p): p is HomeSheetPageRow => p !== null),
     partnerId: link?.partnerId ?? null,
   };
 }
@@ -198,4 +225,30 @@ export async function deleteHomeEntry(id: string): Promise<void> {
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
   await deleteWhereDirect(myUserId, ENTRIES, { id });
+}
+
+function pageRow(page: HomeSheetPageRow): Record<string, unknown> {
+  return { id: page.id, owner_id: page.ownerId, kind: page.kind, name: page.name.trim(), icon: page.icon, write_in: page.writeIn, updated_at: page.updatedAt };
+}
+
+/** A new shared page row owned by the signed-in user, not yet saved. */
+export async function newHomeSheetPage(kind: string, name: string): Promise<HomeSheetPageRow> {
+  const myUserId = await currentUserId();
+  if (!myUserId) throw new Error("Sign in first.");
+  return { id: createTimeOrderedId(), ownerId: myUserId, kind, name, icon: null, writeIn: 0, updatedAt: new Date().toISOString() };
+}
+
+/** Saves a shared page: an update when the row exists (it may be the
+ * partner's), an insert of your own otherwise. */
+export async function saveHomeSheetPage(page: HomeSheetPageRow, exists: boolean): Promise<void> {
+  const myUserId = await currentUserId();
+  if (!myUserId) throw new Error("Sign in first.");
+  if (exists) await updateDirect(myUserId, PAGES, page.id, pageRow(page));
+  else await upsertDirect(myUserId, PAGES, page.id, pageRow(page));
+}
+
+export async function deleteHomeSheetPage(id: string): Promise<void> {
+  const myUserId = await currentUserId();
+  if (!myUserId) throw new Error("Sign in first.");
+  await deleteDirect(myUserId, PAGES, id);
 }
