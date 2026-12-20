@@ -374,10 +374,12 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Only the wrap style: the `text-wrap` shorthand would also reset the wrap
+   mode and undo a heading's `truncate`. */
 h1,
 h2,
 h3 {
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
 /* The type scale tops out at semibold — emphasis tags never render bold. */

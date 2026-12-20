@@ -233,8 +233,8 @@ export function Sheet({
               </div>
             </div>
           ) : back ? (
-            <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3 px-0.5">
-              <button type="button" onClick={back.onClick} className="hit-slop -ml-1 flex items-center gap-0.5 justify-self-start text-sm" style={{ color: "var(--ui-accent)" }}>
+            <div className="grid min-h-11 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-3 px-0.5">
+              <button type="button" onClick={back.onClick} className="hit-slop -ml-1 flex items-center gap-0.5 justify-self-start text-sm whitespace-nowrap" style={{ color: "var(--ui-accent)" }}>
                 <ChevronIcon dir="left" size={16} />
                 {back.label}
               </button>

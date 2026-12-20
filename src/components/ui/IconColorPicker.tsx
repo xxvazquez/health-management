@@ -110,7 +110,7 @@ export function IconColorPicker({
         </legend>
         <SearchField value={query} onChange={setQuery} placeholder={`Search ${lucide ? lucide.length + own.length : ""} icons…`} className="w-full sm:w-64" />
         <div className="grid max-h-64 grid-cols-[repeat(auto-fill,2.25rem)] gap-1.5 overflow-y-auto overscroll-contain py-0.5">
-          {own.length > 0 && caption("Lauva")}
+          {own.length > 0 && caption("Suggested")}
           {own.map((key) => tile(key, <CustomIcon icon={key} size={17} />, key))}
           {more.length > 0 && caption("All icons")}
           {more.map(({ name, Icon }) => tile(`${LUCIDE_PREFIX}${name}`, <Icon size={18} strokeWidth={1.75} aria-hidden />, name.replace(/-/g, " ")))}

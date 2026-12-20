@@ -117,7 +117,12 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
       {!isSearching && (
         <div className={GROUP_CLS}>
           <SettingsRow label="Sections" value={sectionCount === 1 ? "1 section" : `${sectionCount} sections`} onClick={() => setSectionsOpen(true)} />
-          <PrintedSheetsRow tasks={home.tasks} />
+          <PrintedSheetsRow
+            tasks={home.tasks}
+            onRenamePage={async (rows, name) => {
+              for (const task of rows) await home.editTask(task, { page: name });
+            }}
+          />
         </div>
       )}
 
@@ -410,14 +415,16 @@ const KIND_LABEL: Record<SheetPage["kind"], string> = { daily: "Daily", weekly: 
 const WRITE_IN = [0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 0 ? "None" : String(n) }));
 
 /** The one Settings row for the printed sticker sheets; opens their settings. */
-function PrintedSheetsRow({ tasks }: { tasks: HomeTask[] }) {
+type RenamePage = (tasks: HomeTask[], name: string) => Promise<void>;
+
+function PrintedSheetsRow({ tasks, onRenamePage }: { tasks: HomeTask[]; onRenamePage: RenamePage }) {
   const { prefs } = usePreferences();
   const [open, setOpen] = useState(false);
   const count = sheetPages(tasks, prefs.homeSheets?.pages).length;
   return (
     <>
       <SettingsRow label="Printed sheets" value={count === 1 ? "1 page" : `${count} pages`} onClick={() => setOpen(true)} />
-      {open && <PrintedSheetsSheet tasks={tasks} onClose={() => setOpen(false)} />}
+      {open && <PrintedSheetsSheet tasks={tasks} onRenamePage={onRenamePage} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -538,7 +545,7 @@ function SectionsSheet({
 /** Settings for the printed sticker sheets: when they started, whose bank
  * holidays to cross out, and each page's picture and write-in rows. A page
  * opens in place, with Back to the list. Changes save as they're made. */
-function PrintedSheetsSheet({ tasks, onClose }: { tasks: HomeTask[]; onClose: () => void }) {
+function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[]; onRenamePage: RenamePage; onClose: () => void }) {
   const { prefs, update } = usePreferences();
   const sheets = prefs.homeSheets ?? {};
   const pages = sheetPages(tasks, sheets.pages);
@@ -566,10 +573,38 @@ function PrintedSheetsSheet({ tasks, onClose }: { tasks: HomeTask[]; onClose: ()
   const savePage = (key: string, next: { icon?: string; writeIn?: number }) =>
     update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [key]: { ...sheets.pages?.[key], ...next } } } });
 
+  /** Renames a page on every task printed on it, and carries its picture and write-in rows over. */
+  const renamePage = async (from: SheetPage, name: string) => {
+    const next = name.trim();
+    if (!next || next === from.name) return;
+    const key = `${from.kind}/${next}`;
+    const rest = { ...sheets.pages };
+    delete rest[from.key];
+    update({ homeSheets: { ...sheets, pages: { ...rest, [key]: { ...sheets.pages?.[from.key] } } } });
+    setOpenKey(key);
+    await onRenamePage(
+      from.sections.flatMap((s) => s.rows),
+      next,
+    );
+  };
+
   if (page) {
     return (
       <Sheet title={page.name} titleId="home-sheet-page-title" onClose={onClose} back={{ label: "Printed sheets", onClick: () => setOpenKey(null) }}>
         <div className="flex flex-col gap-4">
+          <FormGroup footer="The title printed at the top of the page.">
+            <Field label="Title">
+              <input
+                key={page.key}
+                defaultValue={page.name}
+                onBlur={(e) => void renamePage(page, e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                maxLength={60}
+                className={ROW_TEXT_CLS}
+                style={ROW_STYLE}
+              />
+            </Field>
+          </FormGroup>
           <FormGroup footer="Rows at the end of the page to write a task in.">
             <Field label="Write-in rows" inline>
               <RowMenu value={String(page.others)} options={WRITE_IN} onChange={(v) => savePage(page.key, { writeIn: Number(v) || undefined })} ariaLabel="Write-in rows" accent={HOME_ACCENT} />
