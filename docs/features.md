@@ -104,6 +104,18 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 - **Both** is for something you did together: one for each of you, and one toward done of possible.
 - The sheet lists the task's entries, and **History** the whole month's, with who did and added each. Tap one to delete a mistake.
 - A month with nothing logged reads "Not counted", never 0.
+- **Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
+
+#### Printed sheets
+
+| Rule | How it prints |
+|---|---|
+| Pages | Each task goes on its page (its category when none) under its section; pages are named after their sections when they run over |
+| Circles | 9 mm for 8 mm stickers, one per time a period; never shrunk, a full page goes on to the next |
+| Daily | Days 1–16 on the front and 17–end on the back, a line before each Monday |
+| Weekly / yearly | 15 weeks, or 12 months (seasonal: one column per quarter), counted from the start date |
+| Crossed out | Days a task isn't on; for workday tasks also weekends and the chosen country's bank holidays (date.nager.at, kept on the device); every other quarter for twice-yearly tasks |
+| Extras | A task's note under its name, its picture, and write-in rows at the end of a page |
 
 ### Summary
 
@@ -263,7 +275,7 @@ A grouped list where each row opens its own screen. Everything editable lives he
 
 | Group | What's in it |
 |---|---|
-| Tracking | Items and categories per section, food products, food targets, workout plans, Apple Health, coffees, home tasks and names, stool options, hidden pattern links |
+| Tracking | Items and categories per section, food products, food targets, workout plans, Apple Health, coffees, home tasks, names and printed sheets, stool options, hidden pattern links |
 | Health | Doctors, doctor types, lab markers and panels, weight goal |
 | Lists | Reminder lists, wishlist lists |
 | App | Appearance, visible sections, log reminders, usual times, Journal lock, your data |

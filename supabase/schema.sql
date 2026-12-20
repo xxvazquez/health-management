@@ -1277,7 +1277,9 @@ create table public.household_codes (
 -- per time done), for Trends -> Home's who-does-what stats. A shared task is
 -- visible and countable by both partners; a personal one only by its owner.
 -- `repeat` and `per_period` say how often it's done (twice a day is
--- daily / 2), which sets the "done of possible" figures.
+-- daily / 2), which sets the "done of possible" figures. `note`, `days`
+-- (0 = Monday; empty = every day), `page`, `section` and `icon` lay out the
+-- printed sticker sheets.
 create table public.home_tasks (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null default auth.uid() references auth.users(id),
@@ -1288,6 +1290,11 @@ create table public.home_tasks (
   per_period smallint not null default 1 check (per_period between 1 and 9),
   sort_order int not null default 0,
   is_archived boolean not null default false,
+  note text not null default '',
+  days smallint[] not null default '{}' check (days <@ '{0,1,2,3,4,5,6}'::smallint[]),
+  page text not null default '',
+  section text not null default '',
+  icon text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

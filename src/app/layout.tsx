@@ -27,7 +27,7 @@ const THEME_INIT = `try{var v=localStorage.getItem("lauva-theme");var d=v==="dar
 
 // Scoped to what the app actually loads/calls: same-origin assets, the
 // Supabase project (REST + Edge Functions), Google's OAuth/Drive APIs (My
-// Drive) and Google Identity Services' script (loaded at runtime, not
+// Drive), date.nager.at (bank holidays for the Home sheets) and Google Identity Services' script (loaded at runtime, not
 // bundled). script-src needs 'unsafe-inline': the App Router injects each
 // page's RSC payload as an inline `self.__next_f.push(...)` script whose
 // content differs per page and per build, so a static export (no server to
@@ -45,7 +45,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://*.supabase.co https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com",
+  "connect-src 'self' https://*.supabase.co https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://date.nager.at",
   "manifest-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",

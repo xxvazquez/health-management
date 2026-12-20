@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useMemo, useState, type FormEvent } from "react";
+import { useContext, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ChevronIcon } from "@/components/ui/icons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CollapsibleManageCard, GROUP_CLS, ManageNavContext, SheetAddRow } from "@/components/manage/ManageSection";
@@ -18,6 +18,13 @@ import { HOME_REPEATS, type HomeRepeat, type HomeTask, type NewHomeTask } from "
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { usePreferences } from "@/lib/usePreferences";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { IconColorPicker } from "@/components/ui/IconColorPicker";
+import { ALL_DAYS, DAY_LETTERS, sheetPages, type SheetPage } from "@/lib/homeSheets";
+import { holidayCountries } from "@/lib/holidays";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { CustomIcon } from "@/components/ui/customIcons";
+
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 type Scope = "shared" | "personal";
 
@@ -34,6 +41,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
   const query = searchQuery.trim().toLowerCase();
   const isSearching = query.length > 0;
   const categories = useMemo(() => [...new Set(home.tasks.map((t) => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [home.tasks]);
+  const pages = useMemo(() => [...new Set(home.tasks.map((t) => t.page ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b)), [home.tasks]);
 
   const shown = home.tasks.filter((t) => (isSearching ? t.name.toLowerCase().includes(query) || t.category.toLowerCase().includes(query) : t.shared === (scope === "shared")));
   if (isSearching && shown.length === 0) return null;
@@ -99,6 +107,8 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
         </FormGroup>
       )}
 
+      {!isSearching && <PrintedSheetsGroup tasks={home.tasks} />}
+
       {!isSearching && (
         <Segmented
           value={scope}
@@ -146,6 +156,8 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           task={adding ? null : editing}
           defaultShared={scope === "shared"}
           categories={categories}
+          pages={pages}
+          sectionsOf={(page) => [...new Set(home.tasks.filter((t) => (t.page ?? "") === page).map((t) => t.section ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b))}
           canDelete={editing ? !counted(editing) : false}
           onSave={async (input) => {
             if (adding || !editing) await home.addTask(input);
@@ -178,6 +190,8 @@ function TaskSheet({
   task,
   defaultShared,
   categories,
+  pages,
+  sectionsOf,
   canDelete,
   onSave,
   onToggleHidden,
@@ -187,6 +201,8 @@ function TaskSheet({
   task: HomeTask | null;
   defaultShared: boolean;
   categories: string[];
+  pages: string[];
+  sectionsOf: (page: string) => string[];
   canDelete: boolean;
   onSave: (input: NewHomeTask) => Promise<void>;
   onToggleHidden: () => Promise<void>;
@@ -198,6 +214,12 @@ function TaskSheet({
   const [shared, setShared] = useState(task?.shared ?? defaultShared);
   const [repeat, setRepeat] = useState<HomeRepeat>(task?.repeat ?? "daily");
   const [perPeriod, setPerPeriod] = useState(task?.perPeriod ?? 1);
+  const [page, setPage] = useState(task?.page ?? "");
+  const [section, setSection] = useState(task?.section ?? "");
+  const [note, setNote] = useState(task?.note ?? "");
+  const [days, setDays] = useState<number[]>(task?.days?.length ? task.days : ALL_DAYS);
+  const [icon, setIcon] = useState<string | null>(task?.icon ?? null);
+  const daily = repeat === "daily" || repeat === "weekdays";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -218,7 +240,20 @@ function TaskSheet({
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim() || busy) return;
-    void run(() => onSave({ name: name.trim(), category: category.trim(), shared, repeat, perPeriod }));
+    void run(() =>
+      onSave({
+        name: name.trim(),
+        category: category.trim(),
+        shared,
+        repeat,
+        perPeriod,
+        page: page.trim(),
+        section: section.trim(),
+        note: note.trim(),
+        days: daily && days.length < 7 ? days : [],
+        icon,
+      }),
+    );
   }
 
   return (
@@ -227,7 +262,7 @@ function TaskSheet({
       onSubmit={handleSubmit}
       onCancel={onClose}
       submitLabel={task ? "Done" : "Add"}
-      submitDisabled={!name.trim() || busy}
+      submitDisabled={!name.trim() || busy || (daily && days.length === 0)}
       busy={busy}
       accent={HOME_ACCENT}
     >
@@ -254,6 +289,47 @@ function TaskSheet({
           <Field label="Times" inline>
             <RowMenu value={String(perPeriod)} options={PER_PERIOD} onChange={(v) => setPerPeriod(Number(v))} ariaLabel="Times" accent={HOME_ACCENT} />
           </Field>
+        </FormGroup>
+        <FormGroup title="Printed sheet" footer={page.trim() ? undefined : "Without a page it prints on its category's."}>
+          <Field label="Page" plain>
+            <ComboBox value={page} onChange={setPage} options={pages} placeholder={category.trim() || "Daily Home & Kitchen"} accent={HOME_ACCENT} />
+          </Field>
+          <Field label="Section" plain>
+            <ComboBox value={section} onChange={setSection} options={sectionsOf(page.trim())} placeholder="None" accent={HOME_ACCENT} />
+          </Field>
+          <Field label="Note">
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="by 10.30am" maxLength={80} className={ROW_TEXT_CLS} style={ROW_STYLE} />
+          </Field>
+          {daily && (
+            <div className="flex min-h-11 items-center justify-between gap-1 px-3.5" role="group" aria-label="Days">
+              {DAY_LETTERS.split("").map((letter, day) => {
+                const on = days.includes(day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => setDays(on ? days.filter((d) => d !== day) : [...days, day].sort())}
+                    aria-pressed={on}
+                    aria-label={DAY_NAMES[day]}
+                    className="hit-slop flex size-8 items-center justify-center rounded-full text-sm font-medium"
+                    style={on ? { background: HOME_ACCENT, color: "var(--on-accent)" } : { color: "var(--text-secondary)" }}
+                  >
+                    {letter}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </FormGroup>
+        <FormGroup title="Picture">
+          <div className="px-3.5 py-3">
+            <IconColorPicker icon={icon} color={null} onIconChange={(next) => setIcon(next)} onColorChange={() => {}} accent={HOME_ACCENT} defaultIcon="" colour={false} />
+          </div>
+          {icon && (
+            <button type="button" onClick={() => setIcon(null)} className="flex min-h-11 w-full items-center px-3.5 text-sm" style={{ color: HOME_ACCENT }}>
+              No picture
+            </button>
+          )}
         </FormGroup>
         {error && (
           <p className="px-3.5 text-sm" style={{ color: "var(--status-critical)" }}>
@@ -286,6 +362,123 @@ function TaskSheet({
           onClose={() => setConfirming(false)}
         />
       )}
+    </FormShell>
+  );
+}
+
+const KIND_LABEL: Record<SheetPage["kind"], string> = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", seasonal: "Seasonal" };
+const WRITE_IN = [0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 0 ? "None" : String(n) }));
+
+/** Settings for the printed sticker sheets: when they started, whose bank
+ * holidays to cross out, and each page's picture and write-in rows. */
+function PrintedSheetsGroup({ tasks }: { tasks: HomeTask[] }) {
+  const { prefs, update } = usePreferences();
+  const sheets = prefs.homeSheets ?? {};
+  const pages = sheetPages(tasks, sheets.pages);
+  const [countries, setCountries] = useState<{ code: string; name: string }[] | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const open = pages.find((p) => p.key === openKey) ?? null;
+  const withIcons = pages.some((p) => p.icon);
+
+  useEffect(() => {
+    let live = true;
+    holidayCountries()
+      .then((list) => live && setCountries(list))
+      .catch(() => live && setCountries([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const countryOptions = [
+    { value: "", label: "None" },
+    ...(countries ?? []).map((c) => ({ value: c.code, label: c.name })),
+    ...(sheets.country && !countries?.some((c) => c.code === sheets.country) ? [{ value: sheets.country, label: sheets.country }] : []),
+  ];
+
+  return (
+    <>
+      <FormGroup title="Printed sheets">
+        <Field label="Started" inline>
+          <DatePicker value={sheets.started ?? ""} onChange={(started) => update({ homeSheets: { ...sheets, started: started || undefined } })} title="Sheets started" ariaLabel="Sheets started" placeholder="Not set" />
+        </Field>
+        <Field label="Bank holidays" inline>
+          <RowMenu value={sheets.country ?? ""} options={countryOptions} onChange={(country) => update({ homeSheets: { ...sheets, country: country || undefined } })} ariaLabel="Bank holidays" accent={HOME_ACCENT} />
+        </Field>
+      </FormGroup>
+      {pages.length > 0 && (
+        <section className="flex flex-col gap-1.5">
+          <SectionHeader as="h4" className="px-3.5">
+            Pages
+          </SectionHeader>
+          <ul className={withIcons ? `${GROUP_CLS} [--row-inset:2.75rem]` : GROUP_CLS}>
+            {pages.map((page) => (
+              <li key={page.key}>
+                <button type="button" onClick={() => setOpenKey(page.key)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
+                  {withIcons && (
+                    <span className="flex w-4 shrink-0 justify-center" style={{ color: "var(--text-secondary)" }}>
+                      {page.icon && <CustomIcon icon={page.icon} size={16} />}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+                    {page.name}
+                  </span>
+                  <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
+                    {KIND_LABEL[page.kind]}
+                  </span>
+                  <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                    <ChevronIcon dir="right" size={14} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {open && (
+        <PageSheet
+          key={open.key}
+          page={open}
+          onSave={(next) => update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [open.key]: next } } })}
+          onClose={() => setOpenKey(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function PageSheet({ page, onSave, onClose }: { page: SheetPage; onSave: (settings: { icon?: string; writeIn?: number }) => void; onClose: () => void }) {
+  const [icon, setIcon] = useState<string | null>(page.icon);
+  const [writeIn, setWriteIn] = useState(page.others);
+  return (
+    <FormShell
+      title={page.name}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave({ icon: icon ?? undefined, writeIn: writeIn || undefined });
+        onClose();
+      }}
+      onCancel={onClose}
+      submitLabel="Done"
+      accent={HOME_ACCENT}
+    >
+      <div className="flex flex-col gap-4">
+        <FormGroup footer="Rows at the end of the page to write a task in.">
+          <Field label="Write-in rows" inline>
+            <RowMenu value={String(writeIn)} options={WRITE_IN} onChange={(v) => setWriteIn(Number(v))} ariaLabel="Write-in rows" accent={HOME_ACCENT} />
+          </Field>
+        </FormGroup>
+        <FormGroup title="Picture">
+          <div className="px-3.5 py-3">
+            <IconColorPicker icon={icon} color={null} onIconChange={setIcon} onColorChange={() => {}} accent={HOME_ACCENT} defaultIcon="" colour={false} />
+          </div>
+          {icon && (
+            <button type="button" onClick={() => setIcon(null)} className="flex min-h-11 w-full items-center px-3.5 text-sm" style={{ color: HOME_ACCENT }}>
+              No picture
+            </button>
+          )}
+        </FormGroup>
+      </div>
     </FormShell>
   );
 }

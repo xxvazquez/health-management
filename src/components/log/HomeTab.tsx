@@ -8,6 +8,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { FormShell } from "@/components/ui/FormShell";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { Sheet } from "@/components/ui/Sheet";
+import { PrintSheetsSheet } from "@/components/log/PrintSheetsSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { settingsHref } from "@/components/manage/ManageSection";
 import { addMonths, formatCount, monthLabel, repeatLabel } from "@/lib/aggregations/home";
@@ -131,6 +132,7 @@ export function HomeTab({
   const scope: Scope = !hasShared ? "personal" : !hasPersonal ? "shared" : scopeChoice;
   const [openId, setOpenId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const monthEntries = useMemo(() => entries.filter((e) => e.month === month).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [entries, month]);
   const personById = useMemo(() => new Map([me, ...(partner ? [partner] : []), ...(both ? [both] : [])].map((p) => [p.id, p])), [me, partner, both]);
 
@@ -257,7 +259,17 @@ export function HomeTab({
             <ChevronIcon dir="right" size={14} />
           </span>
         </button>
+        <button type="button" onClick={() => setPrintOpen(true)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
+          <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+            Print sheets
+          </span>
+          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+            <ChevronIcon dir="right" size={14} />
+          </span>
+        </button>
       </div>
+
+      {printOpen && <PrintSheetsSheet tasks={tasks} month={month} accent={accent} onClose={() => setPrintOpen(false)} />}
 
       {open && (
         <CountSheet
