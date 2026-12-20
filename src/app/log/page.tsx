@@ -55,6 +55,7 @@ import {
   updateLogTimeAndSync,
   decrementDailyLogAndSync,
   decrementDailyLogForMealAndSync,
+  savePaperLogAndSync,
 } from "@/lib/supabase/sync";
 import {
   buildLogCandidates,
@@ -88,11 +89,12 @@ import { planCoversDate } from "@/lib/workoutPlans";
 import { Segmented } from "@/components/ui/Segmented";
 import { CycleTab } from "@/components/log/CycleTab";
 import { CoffeeTab, type CoffeeLogSubmission } from "@/components/log/CoffeeTab";
-import { HomeTab } from "@/components/log/HomeTab";
+import { HomeMonthStepper, HomeTab } from "@/components/log/HomeTab";
 import { PrintSheetsSheet } from "@/components/log/PrintSheetsSheet";
 import { IsolatedSymptoms } from "@/components/log/IsolatedSymptoms";
-import { useSupplementTotals, useSupplementTracking } from "@/lib/useSupplementTotals";
-import { SupplementMonthTotals } from "@/components/log/SupplementMonthTotals";
+import { useSupplementPaperDays, useSupplementTracking } from "@/lib/useSupplementPaper";
+import { PaperPeriodStepper, SupplementPaperLog } from "@/components/log/SupplementPaperLog";
+import { periodContaining, type PaperPeriod } from "@/lib/aggregations/paperLog";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
@@ -149,7 +151,10 @@ export default function LogPage() {
   const today = useToday();
   const home = useHomeTasks();
   const supplementTracking = useSupplementTracking();
-  const supplementTotals = useSupplementTotals();
+  const paperDays = useSupplementPaperDays();
+  // Paper log enters a week or month at once; it opens on this month.
+  const [paperPeriod, setPaperPeriod] = useState<PaperPeriod | null>(null);
+  const shownPaperPeriod = paperPeriod ?? periodContaining("month", today);
   // Home counts by month; it follows the calendar until one is picked.
   const [homeMonthChoice, setHomeMonth] = useState<string | null>(null);
   const homeMonth = homeMonthChoice ?? today.slice(0, 7);
@@ -988,9 +993,13 @@ export default function LogPage() {
         onPreviousDay={() => setDate((d) => addDaysToDate(d, -1))}
         onNextDay={() => setDate((d) => (d < today ? addDaysToDate(d, 1) : d))}
         onPickDate={setDate}
-        homeMonth={homeMonth}
-        onHomeMonthChange={setHomeMonth}
-        monthView={tab === "home" || paperSupplements}
+        periodStepper={
+          tab === "home" ? (
+            <HomeMonthStepper month={homeMonth} onChange={setHomeMonth} thisMonth={today.slice(0, 7)} today={today} />
+          ) : paperSupplements ? (
+            <PaperPeriodStepper period={shownPaperPeriod} onChange={setPaperPeriod} today={today} />
+          ) : undefined
+        }
         toolbar={
           tabConfig && !paperSupplements
             ? {
@@ -1179,15 +1188,22 @@ export default function LogPage() {
                   }}
                 />
               ) : paperSupplements ? (
-                <SupplementMonthTotals
+                <SupplementPaperLog
                   items={effective.items}
                   logs={effective.logs}
-                  totals={supplementTotals.totals}
-                  month={homeMonth}
+                  schedules={prefs.itemSchedules ?? {}}
+                  confirmedDays={paperDays.days}
+                  ready={paperDays.ready}
+                  period={shownPaperPeriod}
+                  onPeriodChange={setPaperPeriod}
                   today={today}
                   accent={TYPE_ACCENT.supplement}
                   readOnly={isDemoData}
-                  onSetTotal={supplementTotals.setTotal}
+                  onSave={async (doses, days) => {
+                    await savePaperLogAndSync(doses, days);
+                    paperDays.markConfirmed(days);
+                    await refreshAfterWrite();
+                  }}
                 />
               ) : (
                 <>

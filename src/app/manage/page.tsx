@@ -50,7 +50,6 @@ import { DoctorsCard } from "@/components/manage/DoctorsCard";
 import { FoodProductsCard } from "@/components/manage/FoodProductsCard";
 import { ItemSection, TYPE_SECTIONS, displayCategoryNames, toManageable } from "@/components/manage/ItemSection";
 import { SectionHeader } from "@/components/ui/ListSection";
-import { useSupplementTotals } from "@/lib/useSupplementTotals";
 
 export default function ManagePage() {
   const { status, events, isDemoData, refresh: refreshShared } = useData();
@@ -186,14 +185,11 @@ export default function ManagePage() {
     clearOverride: realClearNutritionGroup,
   } = useFoodNutritionGroupOverrides();
 
-  // A supplement with a monthly total has history too: it can only be archived.
-  const { totals: supplementTotals } = useSupplementTotals();
-
   const itemsByType = useMemo(() => {
     const map: Record<ItemType, ManageableItem[]> = { food: [], supplement: [], outcome: [], habit: [], workout: [] };
     const source = isDemoData ? demoItems : rawItems;
     if (!source) return map;
-    const withHistory = isDemoData ? new Set<string>() : new Set([...itemsWithHistory, ...supplementTotals.map((t) => t.itemId)]);
+    const withHistory = isDemoData ? new Set<string>() : itemsWithHistory;
     for (const it of source) map[it.itemType].push(toManageable(it, withHistory));
 
     // The Poland food catalog (src/taxonomy/polandFoodCatalog.ts) backs the
@@ -215,7 +211,7 @@ export default function ManagePage() {
       }
     }
     return map;
-  }, [isDemoData, demoItems, rawItems, itemsWithHistory, supplementTotals]);
+  }, [isDemoData, demoItems, rawItems, itemsWithHistory]);
 
   const activeCategoryRows = isDemoData ? demoCategoryRows : categoryRows;
 

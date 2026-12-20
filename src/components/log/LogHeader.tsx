@@ -1,7 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { MobileMenuButton } from "@/components/MobileMenuButton";
-import { HomeMonthStepper } from "@/components/log/HomeTab";
 import { MEAL_OPTIONS, formatDateLabel, type LogTab } from "@/components/log/logSections";
 import { CONTROL_CLS, CONTROL_STYLE } from "@/components/ui/Chip";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -45,10 +45,9 @@ export type LogHeaderProps = {
   onPreviousDay: () => void;
   onNextDay: () => void;
   onPickDate: (date: string) => void;
-  homeMonth: string;
-  onHomeMonthChange: (month: string) => void;
-  /** Steps by month instead of by day (Home, and Supplements on Paper log). */
-  monthView: boolean;
+  /** Replaces the day stepper in a section that steps by another period
+   * (Home by month, Supplements on Paper log by week or month). */
+  periodStepper?: ReactNode;
   /** Absent for sections without a search/meal/time row. */
   toolbar: LogHeaderToolbar | null;
 };
@@ -66,9 +65,7 @@ export function LogHeader({
   onPreviousDay,
   onNextDay,
   onPickDate,
-  homeMonth,
-  onHomeMonthChange,
-  monthView,
+  periodStepper,
   toolbar,
 }: LogHeaderProps) {
   return (
@@ -98,8 +95,8 @@ export function LogHeader({
         <span className="lg:hidden">{tab === "summary" ? "Log" : sectionLabel}</span>
         <span className="hidden lg:inline">Log</span>
       </PageTitle>
-      {monthView ? (
-        <HomeMonthStepper month={homeMonth} onChange={onHomeMonthChange} thisMonth={today.slice(0, 7)} today={today} />
+      {periodStepper ? (
+        periodStepper
       ) : (
         <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">
           <button

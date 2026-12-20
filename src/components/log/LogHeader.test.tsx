@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { LogHeader, type LogHeaderProps } from "./LogHeader";
+import { HomeMonthStepper } from "./HomeTab";
 
 vi.mock("@/components/MobileMenuButton", () => ({ MobileMenuButton: () => <button type="button">Open menu</button> }));
 
@@ -25,7 +26,6 @@ const TODAY = "2026-12-14";
 function setup(overrides: Partial<LogHeaderProps> = {}) {
   const props: LogHeaderProps = {
     tab: "summary",
-    monthView: false,
     sectionLabel: "Summary",
     tabs: [
       { id: "food", label: "Food", accent: "red" },
@@ -41,8 +41,6 @@ function setup(overrides: Partial<LogHeaderProps> = {}) {
     onPreviousDay: vi.fn(),
     onNextDay: vi.fn(),
     onPickDate: vi.fn(),
-    homeMonth: "2026-12",
-    onHomeMonthChange: vi.fn(),
     toolbar: null,
     ...overrides,
   };
@@ -94,8 +92,8 @@ describe("LogHeader", () => {
     expect(screen.getByRole("button", { name: "Pick a date" }).textContent).toBe("Today");
   });
 
-  it("shows the month stepper instead of the day in a month view", () => {
-    setup({ tab: "home", sectionLabel: "Home", monthView: true });
+  it("shows a section's own period stepper instead of the day", () => {
+    setup({ tab: "home", sectionLabel: "Home", periodStepper: <HomeMonthStepper month="2026-12" onChange={vi.fn()} thisMonth="2026-12" today={TODAY} /> });
     expect(screen.queryByRole("button", { name: "Previous day" })).toBeNull();
     expect(screen.getByRole("button", { name: "Previous month" })).toBeTruthy();
   });

@@ -29,6 +29,7 @@ import {
   enqueueOutboxInternal,
   withDataLock,
   getAllItems,
+  getAllLogs,
   getItem,
   getItemIdentitiesWithHistory,
   hasOutboxEntriesSinceInternal,
@@ -41,6 +42,8 @@ import {
   type OutboxEntry,
 } from "@/lib/db/indexedDb";
 import { drainOutbox, retryOutboxEntry } from "./outbox";
+import { PAPER_DAYS_TABLE } from "./supplementPaperDays";
+import { createTimeOrderedId } from "@/lib/sortableId";
 import type { RawDiaryEntry, RawLog, RawItem, RawWorkoutLog, RawCategory, RawStoolLog, RawPeriodLog, HygieneOption, StoolAmount, StoolPieceAmount, StoolSize, WorkoutUnit, PeriodIntensity } from "@/lib/types";
 import type { ItemType } from "@/taxonomy/categories";
 import { normalizeName } from "@/taxonomy/normalizeName";
@@ -327,6 +330,53 @@ export function setDailyDurationAndSync(
     const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal(logEnqueue(result.log, userId, "upsert"));
     return result;
+  });
+}
+
+/**
+ * Saves a Paper log period in one operation: a `supplement_logs` dose for
+ * each `doses` entry and a `supplement_paper_days` row for each of `days`.
+ * A supplement that already has a record on a day is skipped, never added
+ * to or replaced. Paper doses carry their date but no time of day, so each
+ * is stamped at the start of its day. Returns the doses written.
+ */
+export function savePaperLogAndSync(doses: { itemIdentity: string; date: string }[], days: string[]): Promise<RawLog[]> {
+  return withDataLock(async () => {
+    const userId = await currentUserId();
+    if (!userId) throw new Error("Sign in to save your paper log.");
+    const existing = new Set(
+      (await getAllLogs()).filter((l) => l.itemType === "supplement").map((l) => `${l.itemIdentity}|${l.date}`),
+    );
+    const written: RawLog[] = [];
+    for (const { itemIdentity, date } of doses) {
+      const key = `${itemIdentity}|${date}`;
+      if (existing.has(key)) continue;
+      existing.add(key);
+      const [y, m, d] = date.split("-").map(Number);
+      const log: RawLog = {
+        identity: createTimeOrderedId(),
+        itemIdentity,
+        itemType: "supplement",
+        date,
+        value: 1,
+        updatedAt: new Date(y, m - 1, d).toISOString(),
+        mealTag: null,
+        productId: null,
+      };
+      await putLogInternal(log);
+      await enqueueOutboxInternal(logEnqueue(log, userId, "upsert"));
+      written.push(log);
+    }
+    for (const date of days) {
+      await enqueueOutboxInternal({
+        userId,
+        table: PAPER_DAYS_TABLE,
+        op: "insert",
+        payload: { user_id: userId, date },
+        dedupeKey: `${PAPER_DAYS_TABLE}:${date}`,
+      });
+    }
+    return written;
   });
 }
 

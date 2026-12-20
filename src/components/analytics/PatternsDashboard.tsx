@@ -1,7 +1,7 @@
 "use client";
 
-import { useSupplementPaper } from "@/lib/useSupplementTotals";
 import { useMemo, useState } from "react";
+import { useSupplementPaperDays } from "@/lib/useSupplementPaper";
 import { useData } from "@/lib/DataContext";
 import { usePreferences } from "@/lib/usePreferences";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -109,8 +109,8 @@ export function usePatternLinks() {
   const { prefs, update } = usePreferences();
   const hiddenLinks = prefs.hiddenPatternLinks;
   const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);
-  const { paper } = useSupplementPaper();
-  const links = useMemo(() => generateTopPatterns(events, hidden, periodLogs, checkIns, stoolLogs, paper), [events, hidden, periodLogs, checkIns, stoolLogs, paper]);
+  const { days: paperDays } = useSupplementPaperDays();
+  const links = useMemo(() => generateTopPatterns(events, hidden, periodLogs, checkIns, stoolLogs, paperDays), [events, hidden, periodLogs, checkIns, stoolLogs, paperDays]);
   const hideLink = (link: AssociationResult) => update({ hiddenPatternLinks: [...(hiddenLinks ?? []), { symptom: link.outcomeLabel, trigger: link.causeLabel }] });
   return { links, checkIns, hideLink };
 }
@@ -297,8 +297,8 @@ function ExploreSheet({
   stoolLogs: RawStoolLog[];
   onClose: () => void;
 }) {
-  const { paper } = useSupplementPaper();
-  const causeOptions = useMemo(() => allCauseOptions(events, workoutLogs, periodLogs, paper), [events, workoutLogs, periodLogs, paper]);
+  const { days: paperDays } = useSupplementPaperDays();
+  const causeOptions = useMemo(() => allCauseOptions(events, workoutLogs, periodLogs, paperDays), [events, workoutLogs, periodLogs, paperDays]);
   const outcomeOptions = useMemo(() => patternOutcomes(events, checkIns, stoolLogs).sort((a, b) => a.label.localeCompare(b.label)), [events, checkIns, stoolLogs]);
   const symptomOptions = useMemo(() => outcomeOptions.map((o) => o.label), [outcomeOptions]);
   const [symptom, setSymptom] = useState("");

@@ -21,7 +21,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { RowMenu } from "@/components/ui/RowMenu";
 import { usePreferences } from "@/lib/usePreferences";
-import { useSupplementTracking } from "@/lib/useSupplementTotals";
+import { useSupplementTracking } from "@/lib/useSupplementPaper";
 import { isUnscheduled, scheduleLabel, type ItemSchedule } from "@/lib/aggregations/schedule";
 import { SectionHeader } from "@/components/ui/ListSection";
 
@@ -921,14 +921,14 @@ export function ItemSection({
   );
 }
 
-/** Settings → Supplements → Tracking: daily in Log, or stickers on the
- * printed sheet with a monthly total per supplement. Yours only; switching
- * keeps every daily entry and monthly total. */
+/** Settings → Supplements → Tracking: tapped daily in Log, or kept on the
+ * printed sheet and entered by week or month. Yours only; both write the
+ * same daily records, so switching never changes any. */
 function SupplementTrackingRow() {
   const { method, setMethod } = useSupplementTracking();
   return (
     <FormGroup
-      footer={method === "paper" ? "Stickers on the printed sheet; monthly totals in Log. Reminders pause." : "Each dose logged daily in Log."}
+      footer={method === "paper" ? "Enter each week or month from the sheet in Log. Reminders pause." : "Each dose logged daily in Log."}
     >
       <div className="flex min-h-11 items-center justify-between gap-3 px-3.5">
         <span className="text-sm" style={{ color: "var(--text-primary)" }}>
