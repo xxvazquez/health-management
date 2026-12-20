@@ -1315,6 +1315,22 @@ create table public.home_task_entries (
   created_at timestamptz not null default now()
 );
 
+-- A shared printed page's picture and write-in rows (a page is shared when
+-- any task on it is), so both partners print it the same way. `kind` + `name`
+-- match the page's `kind/name` key; a personal page keeps these in its
+-- owner's `user_preferences.prefs.homeSheets` instead. If both partners save
+-- the same page at once, the newest row wins.
+create table public.home_sheet_pages (
+  id uuid primary key,
+  owner_id uuid not null default auth.uid() references auth.users(id),
+  kind text not null check (kind in ('daily', 'weekly', 'monthly', 'seasonal')),
+  name text not null check (char_length(trim(name)) > 0),
+  icon text,
+  write_in smallint not null default 0 check (write_in between 0 and 4),
+  updated_at timestamptz not null default now(),
+  unique (owner_id, kind, name)
+);
+
 -- Home -> Wishlist: shared lists of saved links both partners can add to,
 -- grouped into user-named categories. An item is one URL plus a title
 -- (fetched from the page by the fetch-link-metadata Edge Function, or
@@ -1474,6 +1490,7 @@ alter table public.household_items enable row level security;
 alter table public.household_codes enable row level security;
 alter table public.home_tasks enable row level security;
 alter table public.home_task_entries enable row level security;
+alter table public.home_sheet_pages enable row level security;
 alter table public.wishlist_categories enable row level security;
 alter table public.wishlist_items enable row level security;
 alter table public.wishlist_share_tokens enable row level security;
@@ -1657,6 +1674,12 @@ create policy "home_task_entries_insert" on public.home_task_entries for insert 
 create policy "home_task_entries_delete" on public.home_task_entries for delete using (
   exists (select 1 from public.home_tasks t where t.id = task_id and (auth.uid() = t.owner_id or (t.is_shared and public.is_household_member(t.owner_id))))
 );
+
+-- home_sheet_pages: only shared pages live here, so the pair rule applies to every row.
+create policy "home_sheet_pages_select_pair" on public.home_sheet_pages for select using (auth.uid() = owner_id or public.is_household_member(owner_id));
+create policy "home_sheet_pages_insert_own" on public.home_sheet_pages for insert with check (auth.uid() = owner_id);
+create policy "home_sheet_pages_update_pair" on public.home_sheet_pages for update using (auth.uid() = owner_id or public.is_household_member(owner_id)) with check (auth.uid() = owner_id or public.is_household_member(owner_id));
+create policy "home_sheet_pages_delete_pair" on public.home_sheet_pages for delete using (auth.uid() = owner_id or public.is_household_member(owner_id));
 
 -- wishlist_categories / wishlist_items: same pair shape as household_* above.
 -- An item's INSERT additionally checks that its category is one the caller

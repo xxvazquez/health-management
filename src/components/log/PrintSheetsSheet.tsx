@@ -10,7 +10,7 @@ import { SwitchRow } from "@/components/ui/Switch";
 import { CustomIcon } from "@/components/ui/customIcons";
 import { CheckIcon } from "@/components/ui/icons";
 import { settingsHref } from "@/components/manage/ManageSection";
-import { kindSpan, paperPages, sheetFileName, sheetPages, startsIn, type SheetKind } from "@/lib/homeSheets";
+import { kindSpan, paperPages, sheetFileName, sheetPages, startsIn, type SheetKind, type SheetPageSettings } from "@/lib/homeSheets";
 import { loadHolidays } from "@/lib/holidays";
 import { usePreferences } from "@/lib/usePreferences";
 import type { HomeTask } from "@/lib/supabase/homeTasks";
@@ -47,13 +47,25 @@ async function deliver(file: File): Promise<"done" | "blocked"> {
 }
 
 /** Log → Home → Print sheets: the month's sticker sheets as one A4 PDF. */
-export function PrintSheetsSheet({ tasks, month: initialMonth, accent, onClose }: { tasks: HomeTask[]; month: string; accent: string; onClose: () => void }) {
+export function PrintSheetsSheet({
+  tasks,
+  sharedPages,
+  month: initialMonth,
+  accent,
+  onClose,
+}: {
+  tasks: HomeTask[];
+  sharedPages: Record<string, SheetPageSettings>;
+  month: string;
+  accent: string;
+  onClose: () => void;
+}) {
   const { prefs } = usePreferences();
   const settings = prefs.homeSheets ?? {};
   const started = settings.started;
   const [month, setMonthState] = useState(initialMonth);
   const [fromHalf, setFromHalfState] = useState(false);
-  const pages = useMemo(() => sheetPages(tasks, settings.pages), [tasks, settings.pages]);
+  const pages = useMemo(() => sheetPages(tasks, settings.pages, sharedPages), [tasks, settings.pages, sharedPages]);
   // Pages are ticked when a new sheet of their kind starts that month.
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const isPicked = (key: string, kind: SheetKind) => picked[key] ?? (kind === "daily" || (!!started && startsIn(kind, `${month}-01`, started)));

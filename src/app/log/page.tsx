@@ -1001,7 +1001,7 @@ export default function LogPage() {
         }
       />
 
-      {printOpen && <PrintSheetsSheet tasks={home.tasks} month={homeMonth} accent={HOME_ACCENT} onClose={() => setPrintOpen(false)} />}
+      {printOpen && <PrintSheetsSheet tasks={home.tasks} sharedPages={home.sharedPages} month={homeMonth} accent={HOME_ACCENT} onClose={() => setPrintOpen(false)} />}
       {tab === "home" ? (
         home.error ? (
           <ErrorState what="your home counts" />

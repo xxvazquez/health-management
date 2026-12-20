@@ -7,11 +7,15 @@ import {
   BOTH,
   createHomeTask,
   deleteHomeEntry,
+  deleteHomeSheetPage,
   deleteHomeTask,
   fetchHomeData,
   newHomeEntry,
+  newHomeSheetPage,
+  saveHomeSheetPage,
   updateHomeTask,
   type HomeEntry,
+  type HomeSheetPageRow,
   type HomeTask,
   type HomeTaskPatch,
   type NewHomeTask,
@@ -20,14 +24,15 @@ import { buildDemoHomeEntries, buildDemoHomeTasks, DEMO_ME, DEMO_PARTNER } from 
 import { countsFromEntries } from "@/lib/aggregations/home";
 import { usePreferences } from "@/lib/usePreferences";
 import { useSnapshotCache } from "@/lib/useSnapshotCache";
+import { sharedPageSettings, type SheetPage, type SheetPageSettings } from "@/lib/homeSheets";
 
-type HomeData = { tasks: HomeTask[]; entries: HomeEntry[]; partnerId: string | null };
+type HomeData = { tasks: HomeTask[]; entries: HomeEntry[]; pages: HomeSheetPageRow[]; partnerId: string | null };
 
 /** Module-level cache so Log, Trends and Settings share one state across
  * client-side navigation — same pattern as useCoffee. */
 let cache: ({ userId: string } & HomeData) | null = null;
 
-const HOME_TABLES = ["home_tasks", "home_task_entries"] as const;
+const HOME_TABLES = ["home_tasks", "home_task_entries", "home_sheet_pages"] as const;
 
 export interface HomePerson {
   id: string;
@@ -60,6 +65,7 @@ export function useHomeTasks() {
 
   const [tasks, setTasks] = useState<HomeTask[]>(() => seed?.tasks ?? buildDemoHomeTasks());
   const [entries, setEntries] = useState<HomeEntry[]>(() => seed?.entries ?? buildDemoHomeEntries());
+  const [pages, setPages] = useState<HomeSheetPageRow[]>(() => seed?.pages ?? []);
   const [partnerId, setPartnerId] = useState<string | null>(() => (seed ? seed.partnerId : DEMO_PARTNER));
   const [loading, setLoading] = useState(seed === null);
   const [error, setError] = useState(false);
@@ -74,6 +80,7 @@ export function useHomeTasks() {
     apply: (data) => {
       setTasks(data.tasks);
       setEntries(data.entries);
+      setPages(data.pages ?? []);
       setPartnerId(data.partnerId);
       setError(false);
     },
@@ -87,10 +94,10 @@ export function useHomeTasks() {
       return;
     }
     if (!loading) {
-      cache = { userId, tasks, entries, partnerId };
-      persist({ tasks, entries, partnerId });
+      cache = { userId, tasks, entries, pages, partnerId };
+      persist({ tasks, entries, pages, partnerId });
     }
-  }, [userId, isDemo, loading, tasks, entries, partnerId, persist]);
+  }, [userId, isDemo, loading, tasks, entries, pages, partnerId, persist]);
 
   const counts = useMemo(() => countsFromEntries(entries), [entries]);
 
@@ -191,5 +198,39 @@ export function useHomeTasks() {
     [isDemo],
   );
 
-  return { tasks: sorted, entries, counts, me, partner, both, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry };
+  const sharedPages = useMemo(() => sharedPageSettings(pages), [pages]);
+
+  /** Saves a shared page's picture and write-in rows for the household. */
+  const saveSharedPage = useCallback(
+    async (page: Pick<SheetPage, "kind" | "name">, next: SheetPageSettings) => {
+      const current = [...pages].filter((p) => p.kind === page.kind && p.name === page.name).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+      const base = current ?? (isDemo ? { id: demoId(), ownerId: DEMO_ME, kind: page.kind, name: page.name, icon: null, writeIn: 0, updatedAt: "" } : await newHomeSheetPage(page.kind, page.name));
+      const row: HomeSheetPageRow = { ...base, icon: next.icon ?? null, writeIn: next.writeIn ?? 0, updatedAt: new Date().toISOString() };
+      setPages((prev) => [...prev.filter((p) => p.id !== row.id), row]);
+      if (isDemo) return;
+      try {
+        await saveHomeSheetPage(row, Boolean(current));
+      } catch (err) {
+        setPages((prev) => [...prev.filter((p) => p.id !== row.id), ...(current ? [current] : [])]);
+        throw err;
+      }
+    },
+    [isDemo, pages],
+  );
+
+  /** Carries a shared page's settings over to its new title, dropping the old rows. */
+  const renameSharedPage = useCallback(
+    async (page: Pick<SheetPage, "kind" | "name">, name: string) => {
+      const old = pages.filter((p) => p.kind === page.kind && p.name === page.name);
+      const settings = sharedPages[`${page.kind}/${page.name}`];
+      if (!old.length || !settings) return;
+      await saveSharedPage({ kind: page.kind, name }, settings);
+      setPages((prev) => prev.filter((p) => !old.includes(p)));
+      if (isDemo) return;
+      for (const row of old) await deleteHomeSheetPage(row.id);
+    },
+    [isDemo, pages, sharedPages, saveSharedPage],
+  );
+
+  return { tasks: sorted, entries, counts, me, partner, both, sharedPages, loading: !isDemo && loading, error, isDemo, addTask, editTask, removeTask, addEntries, removeEntry, saveSharedPage, renameSharedPage };
 }
