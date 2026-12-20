@@ -30,6 +30,9 @@ export interface HomeTask {
   section?: string;
   /** Its picture on the printed sheet: a `customIcons` key. */
   icon?: string | null;
+  /** On the printed sheet only: never listed or counted in Home (its
+   * record lives elsewhere, such as Log → Supplements). */
+  printOnly?: boolean;
 }
 
 /** The person id for something you both did together: stored as a null
@@ -57,7 +60,7 @@ export interface HomeEntry {
   createdAt: string;
 }
 
-export type NewHomeTask = Pick<HomeTask, "name" | "category" | "shared" | "repeat" | "perPeriod" | "note" | "days" | "page" | "section" | "icon">;
+export type NewHomeTask = Pick<HomeTask, "name" | "category" | "shared" | "repeat" | "perPeriod" | "note" | "days" | "page" | "section" | "icon" | "printOnly">;
 export type HomeTaskPatch = Partial<Omit<HomeTask, "id" | "ownerId">>;
 
 const TASKS = "home_tasks";
@@ -104,6 +107,7 @@ function toTask(r: Record<string, unknown>): HomeTask | null {
     page: typeof r.page === "string" ? r.page : "",
     section: typeof r.section === "string" ? r.section : "",
     icon: typeof r.icon === "string" && r.icon ? r.icon : null,
+    printOnly: r.print_only === true,
   };
 }
 
@@ -151,6 +155,7 @@ function taskRow(task: HomeTask): Record<string, unknown> {
     page: (task.page ?? "").trim(),
     section: (task.section ?? "").trim(),
     icon: task.icon ?? null,
+    print_only: task.printOnly === true,
     updated_at: new Date().toISOString(),
   };
 }
@@ -162,7 +167,7 @@ export async function fetchHomeData(): Promise<{ tasks: HomeTask[]; entries: Hom
   const client = supabase;
   const [taskRows, entryRows, pageRows, link] = await Promise.all([
     fetchPaged<Record<string, unknown>>((from, to) =>
-      client.from(TASKS).select("id, owner_id, name, category, is_shared, repeat, per_period, sort_order, is_archived, note, days, page, section, icon").order("sort_order").order("id").range(from, to),
+      client.from(TASKS).select("id, owner_id, name, category, is_shared, repeat, per_period, sort_order, is_archived, note, days, page, section, icon, print_only").order("sort_order").order("id").range(from, to),
     ),
     fetchPaged<Record<string, unknown>>((from, to) =>
       client.from(ENTRIES).select("id, task_id, person_id, month, amount, added_by, created_at").order("created_at").order("id").range(from, to),

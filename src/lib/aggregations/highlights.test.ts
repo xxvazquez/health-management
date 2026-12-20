@@ -76,6 +76,17 @@ describe("computeHighlights", () => {
     expect(weekly.some((h) => h.id === "supplement:Vitamin D")).toBe(false);
   });
 
+  it("never reads supplements kept on paper as missed days", () => {
+    const vitD = beforeDays.map((date) => makeEvent({ date, item: "Vitamin D", itemType: "supplement", itemIdentity: "vd" }));
+    const months = new Set(nowDays.map((d) => d.slice(0, 7)));
+    const withTotals = computeHighlights(input({ events: [...dailyUse, ...vitD], supplementPaper: { active: false, months } }));
+    expect(withTotals.some((h) => h.id === "supplement:Vitamin D")).toBe(false);
+    const onPaper = computeHighlights(input({ events: [...dailyUse, ...vitD], supplementPaper: { active: true, months: new Set() } }));
+    expect(onPaper.some((h) => h.id === "supplement:Vitamin D")).toBe(false);
+    // Without paper, the same gap is a real drop.
+    expect(computeHighlights(input({ events: [...dailyUse, ...vitD] })).some((h) => h.id === "supplement:Vitamin D")).toBe(true);
+  });
+
   it("scores an item with no schedule entry as daily, however rarely it's taken", () => {
     const rare = [
       makeEvent({ date: beforeDays[0], item: "Antacid", itemType: "supplement", itemIdentity: "ac" }),

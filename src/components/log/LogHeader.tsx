@@ -47,6 +47,8 @@ export type LogHeaderProps = {
   onPickDate: (date: string) => void;
   homeMonth: string;
   onHomeMonthChange: (month: string) => void;
+  /** Steps by month instead of by day (Home, and Supplements on Paper log). */
+  monthView: boolean;
   /** Absent for sections without a search/meal/time row. */
   toolbar: LogHeaderToolbar | null;
 };
@@ -66,6 +68,7 @@ export function LogHeader({
   onPickDate,
   homeMonth,
   onHomeMonthChange,
+  monthView,
   toolbar,
 }: LogHeaderProps) {
   return (
@@ -95,7 +98,7 @@ export function LogHeader({
         <span className="lg:hidden">{tab === "summary" ? "Log" : sectionLabel}</span>
         <span className="hidden lg:inline">Log</span>
       </PageTitle>
-      {tab === "home" ? (
+      {monthView ? (
         <HomeMonthStepper month={homeMonth} onChange={onHomeMonthChange} thisMonth={today.slice(0, 7)} today={today} />
       ) : (
         <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">

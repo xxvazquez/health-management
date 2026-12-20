@@ -25,6 +25,7 @@ const TODAY = "2026-12-14";
 function setup(overrides: Partial<LogHeaderProps> = {}) {
   const props: LogHeaderProps = {
     tab: "summary",
+    monthView: false,
     sectionLabel: "Summary",
     tabs: [
       { id: "food", label: "Food", accent: "red" },
@@ -93,8 +94,8 @@ describe("LogHeader", () => {
     expect(screen.getByRole("button", { name: "Pick a date" }).textContent).toBe("Today");
   });
 
-  it("shows the month stepper instead of the day on Home", () => {
-    setup({ tab: "home", sectionLabel: "Home" });
+  it("shows the month stepper instead of the day in a month view", () => {
+    setup({ tab: "home", sectionLabel: "Home", monthView: true });
     expect(screen.queryByRole("button", { name: "Previous day" })).toBeNull();
     expect(screen.getByRole("button", { name: "Previous month" })).toBeTruthy();
   });

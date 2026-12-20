@@ -349,9 +349,14 @@ Deno.serve(async (req) => {
     }
 
     const { data: prefsRow } = await supabase.from("user_preferences").select("prefs").eq("user_id", userId).maybeSingle();
-    const schedules = ((prefsRow?.prefs as { itemSchedules?: Record<string, ItemSchedule> } | undefined)?.itemSchedules ?? {});
+    const userPrefs = prefsRow?.prefs as { itemSchedules?: Record<string, ItemSchedule>; supplementTracking?: string } | undefined;
+    const schedules = userPrefs?.itemSchedules ?? {};
+    // Paper log: supplements are tracked on the printed sheet, so their daily
+    // reminders pause until the user switches back to the app.
+    const supplementsOnPaper = userPrefs?.supplementTracking === "paper";
 
     for (const { itemTable, logTable, label, tab } of REMINDER_SOURCES) {
+      if (supplementsOnPaper && tab === "supplement") continue;
       const { data: items } = await supabase
         .from(itemTable)
         .select("id, name, reminder_time, reminder_last_sent_date")
@@ -393,6 +398,7 @@ Deno.serve(async (req) => {
       const reminderTime = dr.reminder_time.slice(0, 5);
       if (!isReminderDue(local.minutesSinceMidnight, reminderTime, dr.reminder_last_sent_date, local.date)) continue;
 
+      if (supplementsOnPaper && dr.domain === "supplement") continue;
       const logTable = DOMAIN_LOG_TABLE[dr.domain];
       if (!logTable) continue; // unrecognized domain — skip rather than fail the run
 

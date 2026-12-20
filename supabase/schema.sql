@@ -300,6 +300,22 @@ create table public.supplement_diary (
   foreign key (user_id, item_id) references public.supplement_items (user_id, id) on delete restrict
 );
 
+-- Paper log (prefs.supplementTracking = "paper"): one month's doses of a
+-- supplement, counted off the printed sticker sheet and entered at the end of
+-- the month. A monthly record kept beside the daily supplement_logs, never
+-- split into days; daily analytics leave paper months out rather than read
+-- them as missed days.
+create table public.supplement_month_totals (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id),
+  item_id uuid not null,
+  month date not null check (extract(day from month) = 1),
+  doses smallint not null check (doses between 0 and 999),
+  updated_at timestamptz not null default now(),
+  unique (user_id, item_id, month),
+  foreign key (user_id, item_id) references public.supplement_items (user_id, id) on delete restrict
+);
+
 create table public.habit_diary (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id),
@@ -1295,6 +1311,8 @@ create table public.home_tasks (
   page text not null default '',
   section text not null default '',
   icon text,
+  -- On the printed sheet only, never counted in Home (supplements are logged in Log → Supplements).
+  print_only boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -1442,6 +1460,7 @@ alter table public.habit_logs enable row level security;
 alter table public.symptom_logs enable row level security;
 alter table public.food_diary enable row level security;
 alter table public.supplement_diary enable row level security;
+alter table public.supplement_month_totals enable row level security;
 alter table public.habit_diary enable row level security;
 alter table public.symptom_diary enable row level security;
 alter table public.workout_diary enable row level security;
@@ -1515,6 +1534,7 @@ create policy "habit_logs_all_own" on public.habit_logs for all using (auth.uid(
 create policy "symptom_logs_all_own" on public.symptom_logs for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "food_diary_all_own" on public.food_diary for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "supplement_diary_all_own" on public.supplement_diary for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "supplement_month_totals_all_own" on public.supplement_month_totals for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "habit_diary_all_own" on public.habit_diary for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "symptom_diary_all_own" on public.symptom_diary for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "workout_diary_all_own" on public.workout_diary for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

@@ -27,6 +27,10 @@ export interface Preferences {
   /** Settings → a supplement's or habit's Schedule, keyed by item id.
    * Absent = every day. Trends measures adherence against it. */
   itemSchedules?: Record<string, ItemSchedule>;
+  /** Settings → Supplements → Tracking method, yours only. "app" (default):
+   * daily doses in Log. "paper": stickers on the printed sheet, a monthly
+   * total per supplement entered in Log; daily reminders pause. */
+  supplementTracking?: "app" | "paper";
   /** Trends → Patterns links marked "Not related", never shown again. */
   hiddenPatternLinks?: HiddenPatternLink[];
   /** Log → In season picks marked "don't show", as normalized names. */
