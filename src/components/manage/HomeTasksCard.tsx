@@ -107,8 +107,6 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
         </FormGroup>
       )}
 
-      {!isSearching && <PrintedSheetsGroup tasks={home.tasks} />}
-
       {!isSearching && (
         <Segmented
           value={scope}
@@ -149,6 +147,8 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           </ul>
         </section>
       )}
+
+      {!isSearching && <PrintedSheetsGroup tasks={home.tasks} />}
 
       {(adding || editing) && (
         <TaskSheet
