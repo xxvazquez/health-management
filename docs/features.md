@@ -99,12 +99,13 @@ An iOS Shortcut sends the day's figures each evening (set up in Settings → Wor
 
 Monthly counts of home and self-care tasks, stepped by month instead of by day.
 
-- **Shared** and **Personal** tabs, grouped by category. Each row shows how often the task is done and this month's count per person.
+- **Shared** and **Personal** tabs, grouped by category; tap a category to fold it (remembered on every device). Each row shows how often the task is done and this month's count per person.
 - A row opens a sheet to add what was done this time (halves allowed); the month adds it up.
 - **Both** is for something you did together: one for each of you, and one toward done of possible.
 - The sheet lists the task's entries, and **History** the whole month's, with who did and added each. Tap one to delete a mistake.
 - A month with nothing logged reads "Not counted", never 0.
-- **Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
+- **⋯ → Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
+- **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way and **Printed sheets** holds the start date, bank holidays and each page's picture and write-in rows.
 
 #### Printed sheets
 

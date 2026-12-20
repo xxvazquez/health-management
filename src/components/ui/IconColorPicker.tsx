@@ -105,7 +105,7 @@ export function IconColorPicker({
   return (
     <>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+        <legend className="mb-1.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
           Icon
         </legend>
         <SearchField value={query} onChange={setQuery} placeholder={`Search ${lucide ? lucide.length + own.length : ""} icons…`} className="w-full sm:w-64" />
@@ -159,7 +159,7 @@ function ColourField({ color, onChange }: { color: string | null; onChange: (col
   const action = "text-xs font-medium";
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
+      <legend className="mb-1.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
         Colour
       </legend>
       <div className="flex flex-wrap items-center gap-2">

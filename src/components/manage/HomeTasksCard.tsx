@@ -17,12 +17,14 @@ import { repeatLabel } from "@/lib/aggregations/home";
 import { HOME_REPEATS, type HomeRepeat, type HomeTask, type NewHomeTask } from "@/lib/supabase/homeTasks";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { usePreferences } from "@/lib/usePreferences";
-import { SectionHeader } from "@/components/ui/ListSection";
+import { CollapsibleHeader, SectionHeader } from "@/components/ui/ListSection";
+import { useCollapsedSections } from "@/lib/useCollapsedSections";
 import { IconColorPicker } from "@/components/ui/IconColorPicker";
 import { ALL_DAYS, DAY_LETTERS, sheetPages, type SheetPage } from "@/lib/homeSheets";
 import { holidayCountries } from "@/lib/holidays";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { CustomIcon } from "@/components/ui/customIcons";
+import { Sheet } from "@/components/ui/Sheet";
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -40,6 +42,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
 
   const query = searchQuery.trim().toLowerCase();
   const isSearching = query.length > 0;
+  const sections = useCollapsedSections("homeSettings");
   const categories = useMemo(() => [...new Set(home.tasks.map((t) => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [home.tasks]);
   const pages = useMemo(() => [...new Set(home.tasks.map((t) => t.page ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b)), [home.tasks]);
 
@@ -107,6 +110,8 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
         </FormGroup>
       )}
 
+      {!isSearching && <PrintedSheetsRow tasks={home.tasks} />}
+
       {!isSearching && (
         <Segmented
           value={scope}
@@ -120,17 +125,27 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
         />
       )}
 
-      {groupList.map(([category, list], i) => (
-        <section key={category} className="flex flex-col gap-1.5">
-          <SectionHeader as="h4" className="px-3.5">
-            {category}
-          </SectionHeader>
-          <ul className={GROUP_CLS}>
-            {list.map(row)}
-            {!isSearching && i === groupList.length - 1 && <SheetAddRow label="New task" onClick={() => setAdding(true)} />}
-          </ul>
-        </section>
-      ))}
+      {groupList.map(([category, list], i) => {
+        const last = !isSearching && i === groupList.length - 1;
+        const open = isSearching || sections.isOpen(`${scope}/${category}`);
+        return (
+          <section key={category} className="flex flex-col gap-1.5">
+            {isSearching ? (
+              <SectionHeader as="h4" className="px-3.5">
+                {category}
+              </SectionHeader>
+            ) : (
+              <CollapsibleHeader as="h4" label={category} count={list.length} open={open} onToggle={() => sections.toggle(`${scope}/${category}`)} />
+            )}
+            {(open || last) && (
+              <ul className={GROUP_CLS}>
+                {open && list.map(row)}
+                {last && <SheetAddRow label="New task" onClick={() => setAdding(true)} />}
+              </ul>
+            )}
+          </section>
+        );
+      })}
       {!isSearching && groupList.length === 0 && (
         <ul className={GROUP_CLS}>
           <SheetAddRow label="New task" onClick={() => setAdding(true)} />
@@ -147,8 +162,6 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           </ul>
         </section>
       )}
-
-      {!isSearching && <PrintedSheetsGroup tasks={home.tasks} />}
 
       {(adding || editing) && (
         <TaskSheet
@@ -369,15 +382,41 @@ function TaskSheet({
 const KIND_LABEL: Record<SheetPage["kind"], string> = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", seasonal: "Seasonal" };
 const WRITE_IN = [0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 0 ? "None" : String(n) }));
 
+/** The one Settings row for the printed sticker sheets; opens their settings. */
+function PrintedSheetsRow({ tasks }: { tasks: HomeTask[] }) {
+  const { prefs } = usePreferences();
+  const [open, setOpen] = useState(false);
+  const count = sheetPages(tasks, prefs.homeSheets?.pages).length;
+  return (
+    <>
+      <div className={GROUP_CLS}>
+        <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
+          <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+            Printed sheets
+          </span>
+          <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
+            {count === 1 ? "1 page" : `${count} pages`}
+          </span>
+          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+            <ChevronIcon dir="right" size={14} />
+          </span>
+        </button>
+      </div>
+      {open && <PrintedSheetsSheet tasks={tasks} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 /** Settings for the printed sticker sheets: when they started, whose bank
- * holidays to cross out, and each page's picture and write-in rows. */
-function PrintedSheetsGroup({ tasks }: { tasks: HomeTask[] }) {
+ * holidays to cross out, and each page's picture and write-in rows. A page
+ * opens in place, with Back to the list. Changes save as they're made. */
+function PrintedSheetsSheet({ tasks, onClose }: { tasks: HomeTask[]; onClose: () => void }) {
   const { prefs, update } = usePreferences();
   const sheets = prefs.homeSheets ?? {};
   const pages = sheetPages(tasks, sheets.pages);
   const [countries, setCountries] = useState<{ code: string; name: string }[] | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const open = pages.find((p) => p.key === openKey) ?? null;
+  const page = pages.find((p) => p.key === openKey) ?? null;
   const withIcons = pages.some((p) => p.icon);
 
   useEffect(() => {
@@ -396,89 +435,74 @@ function PrintedSheetsGroup({ tasks }: { tasks: HomeTask[] }) {
     ...(sheets.country && !countries?.some((c) => c.code === sheets.country) ? [{ value: sheets.country, label: sheets.country }] : []),
   ];
 
-  return (
-    <>
-      <FormGroup title="Printed sheets">
-        <Field label="Started" inline>
-          <DatePicker value={sheets.started ?? ""} onChange={(started) => update({ homeSheets: { ...sheets, started: started || undefined } })} title="Sheets started" ariaLabel="Sheets started" placeholder="Not set" />
-        </Field>
-        <Field label="Bank holidays" inline>
-          <RowMenu value={sheets.country ?? ""} options={countryOptions} onChange={(country) => update({ homeSheets: { ...sheets, country: country || undefined } })} ariaLabel="Bank holidays" accent={HOME_ACCENT} />
-        </Field>
-      </FormGroup>
-      {pages.length > 0 && (
-        <section className="flex flex-col gap-1.5">
-          <SectionHeader as="h4" className="px-3.5">
-            Pages
-          </SectionHeader>
-          <ul className={withIcons ? `${GROUP_CLS} [--row-inset:2.75rem]` : GROUP_CLS}>
-            {pages.map((page) => (
-              <li key={page.key}>
-                <button type="button" onClick={() => setOpenKey(page.key)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
-                  {withIcons && (
-                    <span className="flex w-4 shrink-0 justify-center" style={{ color: "var(--text-secondary)" }}>
-                      {page.icon && <CustomIcon icon={page.icon} size={16} />}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-                    {page.name}
-                  </span>
-                  <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
-                    {KIND_LABEL[page.kind]}
-                  </span>
-                  <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-                    <ChevronIcon dir="right" size={14} />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {open && (
-        <PageSheet
-          key={open.key}
-          page={open}
-          onSave={(next) => update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [open.key]: next } } })}
-          onClose={() => setOpenKey(null)}
-        />
-      )}
-    </>
-  );
-}
+  const savePage = (key: string, next: { icon?: string; writeIn?: number }) =>
+    update({ homeSheets: { ...sheets, pages: { ...sheets.pages, [key]: { ...sheets.pages?.[key], ...next } } } });
 
-function PageSheet({ page, onSave, onClose }: { page: SheetPage; onSave: (settings: { icon?: string; writeIn?: number }) => void; onClose: () => void }) {
-  const [icon, setIcon] = useState<string | null>(page.icon);
-  const [writeIn, setWriteIn] = useState(page.others);
+  if (page) {
+    return (
+      <Sheet title={page.name} titleId="home-sheet-page-title" onClose={onClose} back={{ label: "Printed sheets", onClick: () => setOpenKey(null) }}>
+        <div className="flex flex-col gap-4">
+          <FormGroup footer="Rows at the end of the page to write a task in.">
+            <Field label="Write-in rows" inline>
+              <RowMenu value={String(page.others)} options={WRITE_IN} onChange={(v) => savePage(page.key, { writeIn: Number(v) || undefined })} ariaLabel="Write-in rows" accent={HOME_ACCENT} />
+            </Field>
+          </FormGroup>
+          <FormGroup title="Picture">
+            <div className="px-3.5 py-3">
+              <IconColorPicker icon={page.icon} color={null} onIconChange={(icon) => savePage(page.key, { icon: icon ?? undefined })} onColorChange={() => {}} accent={HOME_ACCENT} defaultIcon="" colour={false} />
+            </div>
+            {page.icon && (
+              <button type="button" onClick={() => savePage(page.key, { icon: undefined })} className="flex min-h-11 w-full items-center px-3.5 text-sm" style={{ color: HOME_ACCENT }}>
+                No picture
+              </button>
+            )}
+          </FormGroup>
+        </div>
+      </Sheet>
+    );
+  }
+
   return (
-    <FormShell
-      title={page.name}
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSave({ icon: icon ?? undefined, writeIn: writeIn || undefined });
-        onClose();
-      }}
-      onCancel={onClose}
-      submitLabel="Done"
-      accent={HOME_ACCENT}
-    >
+    <Sheet title="Printed sheets" titleId="home-sheets-title" onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <FormGroup footer="Rows at the end of the page to write a task in.">
-          <Field label="Write-in rows" inline>
-            <RowMenu value={String(writeIn)} options={WRITE_IN} onChange={(v) => setWriteIn(Number(v))} ariaLabel="Write-in rows" accent={HOME_ACCENT} />
+        <FormGroup footer="Weekly and yearly sheets count from this date.">
+          <Field label="Started" inline>
+            <DatePicker value={sheets.started ?? ""} onChange={(started) => update({ homeSheets: { ...sheets, started: started || undefined } })} title="Sheets started" ariaLabel="Sheets started" placeholder="Not set" />
+          </Field>
+          <Field label="Bank holidays" inline>
+            <RowMenu value={sheets.country ?? ""} options={countryOptions} onChange={(country) => update({ homeSheets: { ...sheets, country: country || undefined } })} ariaLabel="Bank holidays" accent={HOME_ACCENT} />
           </Field>
         </FormGroup>
-        <FormGroup title="Picture">
-          <div className="px-3.5 py-3">
-            <IconColorPicker icon={icon} color={null} onIconChange={setIcon} onColorChange={() => {}} accent={HOME_ACCENT} defaultIcon="" colour={false} />
-          </div>
-          {icon && (
-            <button type="button" onClick={() => setIcon(null)} className="flex min-h-11 w-full items-center px-3.5 text-sm" style={{ color: HOME_ACCENT }}>
-              No picture
-            </button>
-          )}
-        </FormGroup>
+        {pages.length > 0 && (
+          <section className="flex flex-col gap-1.5">
+            <SectionHeader as="h4" className="px-3.5">
+              Pages
+            </SectionHeader>
+            <ul className={withIcons ? `${GROUP_CLS} [--row-inset:2.75rem]` : GROUP_CLS}>
+              {pages.map((p) => (
+                <li key={p.key}>
+                  <button type="button" onClick={() => setOpenKey(p.key)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
+                    {withIcons && (
+                      <span className="flex w-4 shrink-0 justify-center" style={{ color: "var(--text-secondary)" }}>
+                        {p.icon && <CustomIcon icon={p.icon} size={16} />}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+                      {p.name}
+                    </span>
+                    <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
+                      {KIND_LABEL[p.kind]}
+                    </span>
+                    <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                      <ChevronIcon dir="right" size={14} />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
-    </FormShell>
+    </Sheet>
   );
 }
