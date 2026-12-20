@@ -590,7 +590,7 @@ function PrintedSheetsSheet({ tasks, onRenamePage, onClose }: { tasks: HomeTask[
 
   if (page) {
     return (
-      <Sheet title="Page" titleId="home-sheet-page-title" onClose={onClose} back={{ label: "Printed sheets", onClick: () => setOpenKey(null) }}>
+      <Sheet title={page.name} titleHidden titleId="home-sheet-page-title" onClose={onClose} back={{ label: "Printed sheets", onClick: () => setOpenKey(null) }}>
         <div className="flex flex-col gap-4">
           <FormGroup footer="The title printed at the top of the page.">
             <Field label="Title">
