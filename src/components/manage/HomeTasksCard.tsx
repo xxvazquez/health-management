@@ -39,10 +39,14 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
   const [scope, setScope] = useState<Scope>("shared");
   const [editingId, setEditingId] = useState<string | null>(linkedItem);
   const [adding, setAdding] = useState(false);
+  const [sectionsOpen, setSectionsOpen] = useState(false);
+  // A new section's name, waiting for its first task.
+  const [newCategory, setNewCategory] = useState<string | null>(null);
 
   const query = searchQuery.trim().toLowerCase();
   const isSearching = query.length > 0;
   const sections = useCollapsedSections("homeSettings");
+  const sectionCount = new Set(home.tasks.filter((t) => !t.archived && t.category).map((t) => t.category)).size;
   const categories = useMemo(() => [...new Set(home.tasks.map((t) => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [home.tasks]);
   const pages = useMemo(() => [...new Set(home.tasks.map((t) => t.page ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b)), [home.tasks]);
 
@@ -110,7 +114,12 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
         </FormGroup>
       )}
 
-      {!isSearching && <PrintedSheetsRow tasks={home.tasks} />}
+      {!isSearching && (
+        <div className={GROUP_CLS}>
+          <SettingsRow label="Sections" value={sectionCount === 1 ? "1 section" : `${sectionCount} sections`} onClick={() => setSectionsOpen(true)} />
+          <PrintedSheetsRow tasks={home.tasks} />
+        </div>
+      )}
 
       {!isSearching && (
         <Segmented
@@ -168,6 +177,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           key={editing?.id ?? "new"}
           task={adding ? null : editing}
           defaultShared={scope === "shared"}
+          defaultCategory={adding ? (newCategory ?? "") : ""}
           categories={categories}
           pages={pages}
           sectionsOf={(page) => [...new Set(home.tasks.filter((t) => (t.page ?? "") === page).map((t) => t.section ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b))}
@@ -184,8 +194,23 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
           }}
           onClose={() => {
             setAdding(false);
+            setNewCategory(null);
             setEditingId(null);
           }}
+        />
+      )}
+      {sectionsOpen && (
+        <SectionsSheet
+          tasks={home.tasks}
+          onRename={async (from, to) => {
+            for (const task of home.tasks.filter((t) => t.category === from)) await home.editTask(task, { category: to });
+          }}
+          onNew={(name) => {
+            setSectionsOpen(false);
+            setNewCategory(name);
+            setAdding(true);
+          }}
+          onClose={() => setSectionsOpen(false)}
         />
       )}
     </CollapsibleManageCard>
@@ -202,6 +227,7 @@ const PER_PERIOD = [
 function TaskSheet({
   task,
   defaultShared,
+  defaultCategory = "",
   categories,
   pages,
   sectionsOf,
@@ -213,6 +239,7 @@ function TaskSheet({
 }: {
   task: HomeTask | null;
   defaultShared: boolean;
+  defaultCategory?: string;
   categories: string[];
   pages: string[];
   sectionsOf: (page: string) => string[];
@@ -223,7 +250,7 @@ function TaskSheet({
   onClose: () => void;
 }) {
   const [name, setName] = useState(task?.name ?? "");
-  const [category, setCategory] = useState(task?.category ?? "");
+  const [category, setCategory] = useState(task?.category ?? defaultCategory);
   const [shared, setShared] = useState(task?.shared ?? defaultShared);
   const [repeat, setRepeat] = useState<HomeRepeat>(task?.repeat ?? "daily");
   const [perPeriod, setPerPeriod] = useState(task?.perPeriod ?? 1);
@@ -389,21 +416,122 @@ function PrintedSheetsRow({ tasks }: { tasks: HomeTask[] }) {
   const count = sheetPages(tasks, prefs.homeSheets?.pages).length;
   return (
     <>
-      <div className={GROUP_CLS}>
-        <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
-          <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-            Printed sheets
-          </span>
-          <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
-            {count === 1 ? "1 page" : `${count} pages`}
-          </span>
-          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-            <ChevronIcon dir="right" size={14} />
-          </span>
-        </button>
-      </div>
+      <SettingsRow label="Printed sheets" value={count === 1 ? "1 page" : `${count} pages`} onClick={() => setOpen(true)} />
       {open && <PrintedSheetsSheet tasks={tasks} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** A Settings row: name, current value and a chevron, opening its detail. */
+function SettingsRow({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
+      <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+        {label}
+      </span>
+      <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
+        {value}
+      </span>
+      <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
+        <ChevronIcon dir="right" size={14} />
+      </span>
+    </button>
+  );
+}
+
+/** The task categories (the sections on Log → Home and in Trends): rename one
+ * on every task in it, or start a new one with its first task. */
+function SectionsSheet({
+  tasks,
+  onRename,
+  onNew,
+  onClose,
+}: {
+  tasks: HomeTask[];
+  onRename: (from: string, to: string) => Promise<void>;
+  onNew: (name: string) => void;
+  onClose: () => void;
+}) {
+  const counts = new Map<string, number>();
+  for (const t of tasks) if (t.category && !t.archived) counts.set(t.category, (counts.get(t.category) ?? 0) + 1);
+  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b));
+  const [editing, setEditing] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (editing !== null) {
+    const isNew = editing === "";
+    const next = name.trim();
+    const merges = !isNew && next !== editing && names.includes(next);
+    return (
+      <FormShell
+        title={isNew ? "New section" : "Rename section"}
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!next || busy) return;
+          if (isNew) return onNew(next);
+          setBusy(true);
+          setError(null);
+          try {
+            if (next !== editing) await onRename(editing, next);
+            setEditing(null);
+          } catch {
+            setError("Couldn't rename every task. Try again.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+        onCancel={() => setEditing(null)}
+        submitLabel={isNew ? "Next" : "Done"}
+        submitDisabled={!next || busy || (isNew && names.includes(next))}
+        busy={busy}
+        accent={HOME_ACCENT}
+      >
+        <FormGroup
+          footer={
+            error ??
+            (isNew
+              ? names.includes(next)
+                ? "There's already a section with this name."
+                : "Then add its first task."
+              : merges
+                ? `Its tasks join ${next}.`
+                : `Renames it on ${counts.get(editing) === 1 ? "its task" : `all ${counts.get(editing)} tasks`}; their history stays.`)
+          }
+        >
+          <Field label="Name">
+            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Kitchen" maxLength={60} className={ROW_TEXT_CLS} style={ROW_STYLE} />
+          </Field>
+        </FormGroup>
+      </FormShell>
+    );
+  }
+
+  return (
+    <Sheet title="Sections" titleId="home-sections-title" onClose={onClose}>
+      <ul className={GROUP_CLS}>
+        {names.map((n) => (
+          <li key={n}>
+            <SettingsRow
+              label={n}
+              value={counts.get(n) === 1 ? "1 task" : `${counts.get(n)} tasks`}
+              onClick={() => {
+                setName(n);
+                setEditing(n);
+              }}
+            />
+          </li>
+        ))}
+        <SheetAddRow
+          label="New section"
+          onClick={() => {
+            setName("");
+            setEditing("");
+          }}
+        />
+      </ul>
+    </Sheet>
   );
 }
 
