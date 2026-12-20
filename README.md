@@ -93,6 +93,7 @@ Open [localhost:3000](http://localhost:3000). It runs on example data with no se
 | Backend | Supabase: Postgres, Auth, Row-Level Security, Edge Functions |
 | On the device | IndexedDB: a cache plus a queue of unsent changes |
 | Charts, icons | Recharts, Lucide |
+| PDF | pdf-lib with fontkit and Inter (`public/fonts/`), loaded only when printing |
 | Tests | Vitest, Playwright |
 
 ---

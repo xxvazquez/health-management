@@ -15,12 +15,14 @@
     "test:smoke": "playwright test"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
     "@supabase/supabase-js": "^2.112.3",
     "clsx": "^2.1.1",
     "idb": "^8.0.3",
     "jszip": "^3.10.1",
     "lucide-react": "^1.48.0",
     "next": "16.3.1",
+    "pdf-lib": "^1.17.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-markdown": "^9.1.0",

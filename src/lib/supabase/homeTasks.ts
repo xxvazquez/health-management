@@ -20,6 +20,16 @@ export interface HomeTask {
   perPeriod: number;
   sortOrder: number;
   archived: boolean;
+  /** The small line under it on the printed sheet. */
+  note?: string;
+  /** Weekdays it's on (0 = Monday); the others are crossed out on daily sheets. Empty = every day. */
+  days?: number[];
+  /** The printed page it goes on; its category when empty. */
+  page?: string;
+  /** The heading it sits under on that page. */
+  section?: string;
+  /** Its picture on the printed sheet: a `customIcons` key. */
+  icon?: string | null;
 }
 
 /** The person id for something you both did together: stored as a null
@@ -47,7 +57,7 @@ export interface HomeEntry {
   createdAt: string;
 }
 
-export type NewHomeTask = Pick<HomeTask, "name" | "category" | "shared" | "repeat" | "perPeriod">;
+export type NewHomeTask = Pick<HomeTask, "name" | "category" | "shared" | "repeat" | "perPeriod" | "note" | "days" | "page" | "section" | "icon">;
 export type HomeTaskPatch = Partial<Omit<HomeTask, "id" | "ownerId">>;
 
 const TASKS = "home_tasks";
@@ -77,6 +87,11 @@ function toTask(r: Record<string, unknown>): HomeTask | null {
     perPeriod: typeof r.per_period === "number" ? r.per_period : 1,
     sortOrder: typeof r.sort_order === "number" ? r.sort_order : 0,
     archived: r.is_archived === true,
+    note: typeof r.note === "string" ? r.note : "",
+    days: Array.isArray(r.days) ? r.days.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : [],
+    page: typeof r.page === "string" ? r.page : "",
+    section: typeof r.section === "string" ? r.section : "",
+    icon: typeof r.icon === "string" && r.icon ? r.icon : null,
   };
 }
 
@@ -106,6 +121,11 @@ function taskRow(task: HomeTask): Record<string, unknown> {
     per_period: task.perPeriod,
     sort_order: task.sortOrder,
     is_archived: task.archived,
+    note: (task.note ?? "").trim(),
+    days: task.days && task.days.length < 7 ? task.days : [],
+    page: (task.page ?? "").trim(),
+    section: (task.section ?? "").trim(),
+    icon: task.icon ?? null,
     updated_at: new Date().toISOString(),
   };
 }
@@ -117,7 +137,7 @@ export async function fetchHomeData(): Promise<{ tasks: HomeTask[]; entries: Hom
   const client = supabase;
   const [taskRows, entryRows, link] = await Promise.all([
     fetchPaged<Record<string, unknown>>((from, to) =>
-      client.from(TASKS).select("id, owner_id, name, category, is_shared, repeat, per_period, sort_order, is_archived").order("sort_order").order("id").range(from, to),
+      client.from(TASKS).select("id, owner_id, name, category, is_shared, repeat, per_period, sort_order, is_archived, note, days, page, section, icon").order("sort_order").order("id").range(from, to),
     ),
     fetchPaged<Record<string, unknown>>((from, to) =>
       client.from(ENTRIES).select("id, task_id, person_id, month, amount, added_by, created_at").order("created_at").order("id").range(from, to),

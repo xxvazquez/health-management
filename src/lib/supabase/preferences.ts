@@ -37,6 +37,11 @@ export interface Preferences {
   journalLock?: boolean;
   /** Settings → Home: the names shown for you and your partner on Log and Trends → Home. */
   homeNames?: { me?: string; partner?: string };
+  /** Settings → Home → Printed sheets: the day the sheets were first used
+   * (weekly sheets hold 15 weeks and yearly ones 12 months from it), the
+   * country whose bank holidays cross out workday tasks, and each page's
+   * tab picture and write-in rows (keyed `kind/name`). */
+  homeSheets?: { started?: string; country?: string; pages?: Record<string, { icon?: string; writeIn?: number }> };
 }
 
 interface HiddenPatternLink {

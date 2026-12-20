@@ -51,6 +51,7 @@ export function IconColorPicker({
   onColorChange,
   accent,
   defaultIcon = CUSTOM_ICON_KEYS[0],
+  colour = true,
 }: {
   icon: string | null;
   color: string | null;
@@ -58,6 +59,8 @@ export function IconColorPicker({
   onColorChange: (color: string | null) => void;
   accent: string;
   defaultIcon?: string;
+  /** False for an icon alone (printed sheets are black on white). */
+  colour?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [lucide, setLucide] = useState(lucideCache);
@@ -124,7 +127,7 @@ export function IconColorPicker({
         </div>
       </fieldset>
 
-      <ColourField color={color} onChange={onColorChange} />
+      {colour && <ColourField color={color} onChange={onColorChange} />}
     </>
   );
 }
