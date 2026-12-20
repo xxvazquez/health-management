@@ -8,13 +8,13 @@ import { Segmented } from "@/components/ui/Segmented";
 import { FormShell } from "@/components/ui/FormShell";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { Sheet } from "@/components/ui/Sheet";
-import { PrintSheetsSheet } from "@/components/log/PrintSheetsSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { settingsHref } from "@/components/manage/ManageSection";
 import { addMonths, formatCount, monthLabel, repeatLabel } from "@/lib/aggregations/home";
 import { BOTH, type HomeCount, type HomeEntry, type HomeTask } from "@/lib/supabase/homeTasks";
 import type { HomePerson } from "@/lib/useHomeTasks";
-import { SectionHeader } from "@/components/ui/ListSection";
+import { CollapsibleHeader } from "@/components/ui/ListSection";
+import { useCollapsedSections } from "@/lib/useCollapsedSections";
 
 /** The month the Home section shows, in the Log title row where the other
  * sections keep their day stepper. */
@@ -130,9 +130,9 @@ export function HomeTab({
   const hasPersonal = active.some((t) => !t.shared);
   const [scopeChoice, setScope] = useState<Scope>("shared");
   const scope: Scope = !hasShared ? "personal" : !hasPersonal ? "shared" : scopeChoice;
+  const sections = useCollapsedSections("homeLog");
   const [openId, setOpenId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [printOpen, setPrintOpen] = useState(false);
   const monthEntries = useMemo(() => entries.filter((e) => e.month === month).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [entries, month]);
   const personById = useMemo(() => new Map([me, ...(partner ? [partner] : []), ...(both ? [both] : [])].map((p) => [p.id, p])), [me, partner, both]);
 
@@ -208,9 +208,8 @@ export function HomeTab({
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         {groups.map(([category, list]) => (
           <section key={category} className="flex flex-col gap-1.5">
-            <SectionHeader as="h2" className="px-3.5">
-              {category}
-            </SectionHeader>
+            <CollapsibleHeader as="h2" label={category} count={list.length} open={sections.isOpen(`${scope}/${category}`)} onToggle={() => sections.toggle(`${scope}/${category}`)} />
+            {sections.isOpen(`${scope}/${category}`) && (
             <div className="inset-rows grouped-card [--row-inset:0.875rem]">
               {list.map((task) => {
                 const values = people(task).map((p) => ({ person: p, value: countFor(task.id, p.id) }));
@@ -243,6 +242,7 @@ export function HomeTab({
                 );
               })}
             </div>
+            )}
           </section>
         ))}
       </div>
@@ -259,17 +259,7 @@ export function HomeTab({
             <ChevronIcon dir="right" size={14} />
           </span>
         </button>
-        <button type="button" onClick={() => setPrintOpen(true)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left">
-          <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-            Print sheets
-          </span>
-          <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-            <ChevronIcon dir="right" size={14} />
-          </span>
-        </button>
       </div>
-
-      {printOpen && <PrintSheetsSheet tasks={tasks} month={month} accent={accent} onClose={() => setPrintOpen(false)} />}
 
       {open && (
         <CountSheet

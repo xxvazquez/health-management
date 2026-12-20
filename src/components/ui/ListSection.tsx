@@ -25,6 +25,38 @@ export function SectionHeader({
   );
 }
 
+/** A section header that folds its group away: chevron, caption, and the
+ * group's row count while folded. The caller decides what `open` shows. */
+export function CollapsibleHeader({
+  label,
+  count,
+  open,
+  onToggle,
+  as: Tag = "h3",
+}: {
+  label: string;
+  count: number;
+  open: boolean;
+  onToggle: () => void;
+  as?: "h2" | "h3" | "h4";
+}) {
+  return (
+    <Tag className="flex">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="hit-slop flex min-h-8 flex-1 items-center gap-1.5 px-3.5 text-left">
+        <span className="shrink-0" style={{ color: "var(--text-muted)" }} aria-hidden="true">
+          <ChevronIcon dir={open ? "down" : "right"} size={13} />
+        </span>
+        <SectionHeader as="span">{label}</SectionHeader>
+        {!open && (
+          <span className="ml-auto text-xs font-medium tabular-nums" style={{ color: "var(--text-muted)" }}>
+            {count}
+          </span>
+        )}
+      </button>
+    </Tag>
+  );
+}
+
 /** A titled group inside a list screen (Expiration's date buckets,
  * Reminders' per-list groups, the Agenda urgency buckets): an iOS-style
  * section header — small uppercase label and count — above a white card of

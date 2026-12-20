@@ -41,6 +41,8 @@ export interface Preferences {
    * (weekly sheets hold 15 weeks and yearly ones 12 months from it), the
    * country whose bank holidays cross out workday tasks, and each page's
    * tab picture and write-in rows (keyed `kind/name`). */
+  /** Folded section headers per screen (e.g. "homeSettings" → ["Kitchen"]). */
+  collapsed?: Record<string, string[]>;
   homeSheets?: { started?: string; country?: string; pages?: Record<string, { icon?: string; writeIn?: number }> };
 }
 

@@ -89,6 +89,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { CycleTab } from "@/components/log/CycleTab";
 import { CoffeeTab, type CoffeeLogSubmission } from "@/components/log/CoffeeTab";
 import { HomeTab } from "@/components/log/HomeTab";
+import { PrintSheetsSheet } from "@/components/log/PrintSheetsSheet";
 import { IsolatedSymptoms } from "@/components/log/IsolatedSymptoms";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
@@ -234,6 +235,7 @@ export default function LogPage() {
   const [mealSheetTag, setMealSheetTag] = useState<string | null>(null);
   const recipes = useRecipes();
   // Open Recipes sheet; `recipeId` opens straight onto that recipe, `seed` onto a new one.
+  const [printOpen, setPrintOpen] = useState(false);
   const [recipesOpen, setRecipesOpen] = useState<{ recipeId?: string; seed?: Partial<RecipeDraft> } | null>(null);
 
 
@@ -245,7 +247,8 @@ export default function LogPage() {
   const router = useRouter();
   const sectionLinks = SECTION_LINKS[tab];
   const sectionMenu: MoreMenuItem[] = [
-    ...(sectionLinks?.manage && !isDemoData ? [{ label: "Manage items", onClick: () => router.push(settingsHref(sectionLinks.manage!)) }] : []),
+    ...(tab === "home" && home.me ? [{ label: "Print sheets", onClick: () => setPrintOpen(true) }] : []),
+    ...(sectionLinks?.manage && !isDemoData ? [{ label: tab === "home" ? "Manage tasks" : "Manage items", onClick: () => router.push(settingsHref(sectionLinks.manage!)) }] : []),
     ...(sectionLinks?.trends ? [{ label: "Show trends", onClick: () => router.push(`/analytics/#${sectionLinks.trends}`) }] : []),
   ];
 
@@ -998,6 +1001,7 @@ export default function LogPage() {
         }
       />
 
+      {printOpen && <PrintSheetsSheet tasks={home.tasks} month={homeMonth} accent={HOME_ACCENT} onClose={() => setPrintOpen(false)} />}
       {tab === "home" ? (
         home.error ? (
           <ErrorState what="your home counts" />
