@@ -578,6 +578,8 @@ function ScopeColumn({
   const sections = order.map((category) => ({ category, list: visible.filter((t) => (t.category || "Other") === category), color: sectionColor(order.indexOf(category)) })).filter((s) => s.list.length > 0);
   const hidden = tasks.filter((t) => t.archived);
   const title = shared ? "Shared" : "Personal";
+  // The frequency column is only as wide as this list's longest label needs, so names keep the room.
+  const labelWidth = tasks.some((t) => rhythmLabel(t).length > 13) ? "7.5rem" : "5.5rem";
   return (
     <section aria-label={title} className="flex min-w-0 flex-col border-t pt-4" style={{ borderColor: "color-mix(in oklab, var(--text-primary) 18%, transparent)" }}>
       <div className="flex items-center gap-2.5">
@@ -600,9 +602,10 @@ function ScopeColumn({
               <span key={s.category} className="rounded-[2px]" style={{ flex: s.list.length, background: s.color.fill }} />
             ))}
           </div>
-          <div className="mt-1.5 flex">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
             {sections.map((s) => (
-              <span key={s.category} className="truncate pr-1.5 text-xs" style={{ flex: s.list.length, color: "var(--text-secondary)" }} title={`${s.category} ${s.list.length}`}>
+              <span key={s.category} className="flex items-center gap-1.5 whitespace-nowrap">
+                <span className="size-[7px] rounded-full" style={{ background: s.color.fill }} />
                 {s.category} <span className="font-semibold text-ink">{s.list.length}</span>
               </span>
             ))}
@@ -610,9 +613,9 @@ function ScopeColumn({
         </div>
       )}
       {sections.map((s) => (
-        <TaskSection key={s.category} category={s.category} tasks={s.list} color={s.color} onOpenTask={onOpenTask} />
+        <TaskSection key={s.category} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} />
       ))}
-      {hidden.length > 0 && <TaskSection category="Hidden" tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} icon="eye" onOpenTask={onOpenTask} />}
+      {hidden.length > 0 && <TaskSection category="Hidden" tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} icon="eye" labelWidth={labelWidth} onOpenTask={onOpenTask} />}
       <button type="button" onClick={onAdd} className="mt-3 flex min-h-10 items-center gap-2 self-start text-sm font-medium" style={{ color: HOME_ACCENT }}>
         <PlusIcon size={14} />
         New {shared ? "shared" : "personal"} task
@@ -626,7 +629,21 @@ function sectionColor(index: number): { fill: string; ink: string } {
   return { fill: `var(--home-routine-${n})`, ink: `var(--home-routine-${n}-ink)` };
 }
 
-function TaskSection({ category, tasks, color, icon, onOpenTask }: { category: string; tasks: HomeTask[]; color: { fill: string; ink: string }; icon?: string; onOpenTask: (id: string) => void }) {
+function TaskSection({
+  category,
+  tasks,
+  color,
+  icon,
+  labelWidth,
+  onOpenTask,
+}: {
+  category: string;
+  tasks: HomeTask[];
+  color: { fill: string; ink: string };
+  icon?: string;
+  labelWidth: string;
+  onOpenTask: (id: string) => void;
+}) {
   return (
     <div className="relative mt-5">
       <span aria-hidden="true" className="absolute top-9 bottom-2 left-[12px] w-0.5 rounded-full" style={{ background: `color-mix(in oklab, ${color.fill} 60%, transparent)` }} />
@@ -646,14 +663,14 @@ function TaskSection({ category, tasks, color, icon, onOpenTask }: { category: s
               type="button"
               onClick={() => onOpenTask(task.id)}
               className="-mx-2 grid min-h-10 w-[calc(100%+1rem)] items-center gap-x-3 rounded-lg px-2 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
-              style={{ gridTemplateColumns: "minmax(0, 1fr) auto 5.5rem" }}
+              style={{ gridTemplateColumns: `minmax(0, 1fr) auto ${labelWidth}` }}
             >
               <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)", fontWeight: task.printOnly || task.archived ? 400 : 500 }}>
                 {task.name}
               </span>
-              <WeekRhythm task={task} color={color.ink} />
+              <RepeatRhythm task={task} color={color.ink} />
               <span className="text-right text-xs whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
-                {task.printOnly ? "Print only" : repeatLabel(task)}
+                {rhythmLabel(task)}
               </span>
             </button>
           </li>
@@ -663,21 +680,29 @@ function TaskSection({ category, tasks, color, icon, onOpenTask }: { category: s
   );
 }
 
-/** A task's week at a glance: a dot per time on each day it's on, a faint
- * dash on days it's off; a weekly task's dots sit mid-week. Longer repeats
- * are left to the label. */
-function WeekRhythm({ task, color }: { task: HomeTask; color: string }) {
-  if (task.printOnly || !(task.repeat === "daily" || task.repeat === "weekdays" || task.repeat === "weekly")) return <span />;
+/** A task's rhythm at a glance, all the same width. Daily and weekly tasks
+ * draw a week: a dot per time on each day it's on, a faint dash on days
+ * it's off, a weekly task's dots mid-week. Longer repeats draw a year in
+ * smaller marks: a dot in each month (monthly) or spread over it
+ * (quarterly, twice a year). */
+function RepeatRhythm({ task, color }: { task: HomeTask; color: string }) {
+  if (task.printOnly) return <span />;
   const times = Math.min(task.perPeriod, 4);
-  const on = task.repeat === "weekly" ? [3] : task.repeat === "weekdays" ? [0, 1, 2, 3, 4] : task.days?.length ? task.days : ALL_DAYS;
+  const off = "color-mix(in oklab, var(--text-muted) 30%, transparent)";
+  const week = task.repeat === "daily" || task.repeat === "weekdays" || task.repeat === "weekly";
+  const slots = week ? ALL_DAYS : Array.from({ length: 12 }, (_, m) => m);
+  const every = task.repeat === "quarterly" ? 3 : task.repeat === "twice-yearly" ? 6 : 1;
+  const on = (slot: number) =>
+    task.repeat === "weekly" ? slot === 3 : task.repeat === "weekdays" ? slot < 5 : task.repeat === "daily" ? (task.days?.length ? task.days.includes(slot) : true) : slot % every === 0;
+  const dot = week ? 5 : 3;
   return (
-    <span className="flex items-center gap-1 opacity-80" aria-hidden="true">
-      {ALL_DAYS.map((day) => (
-        <span key={day} className="flex w-[5px] flex-col gap-0.5">
-          {on.includes(day) ? (
-            Array.from({ length: times }, (_, i) => <span key={i} className="size-[5px] rounded-full" style={{ background: color }} />)
+    <span className={`flex items-center opacity-80 ${week ? "gap-1" : "gap-0.5"}`} aria-hidden="true">
+      {slots.map((slot) => (
+        <span key={slot} className="flex flex-col gap-0.5" style={{ width: dot }}>
+          {on(slot) ? (
+            Array.from({ length: times }, (_, i) => <span key={i} className="rounded-full" style={{ width: dot, height: dot, background: color }} />)
           ) : (
-            <span className="h-[1.5px] rounded-full" style={{ background: "color-mix(in oklab, var(--text-muted) 30%, transparent)" }} />
+            <span className="h-[1.5px] rounded-full" style={{ background: off }} />
           )}
         </span>
       ))}
@@ -685,11 +710,21 @@ function WeekRhythm({ task, color }: { task: HomeTask; color: string }) {
   );
 }
 
+/** The repeat in words; a daily task on chosen weekdays says how many. */
+function rhythmLabel(task: HomeTask): string {
+  if (task.printOnly) return "Print only";
+  if (task.repeat === "daily" && task.days?.length && task.days.length < 7) {
+    const days = `${task.days.length} ${task.days.length === 1 ? "day" : "days"} a week`;
+    return task.perPeriod > 1 ? `${task.perPeriod}× on ${days}` : days;
+  }
+  return repeatLabel(task);
+}
+
 function Initial({ name, color, ink, overlap = false }: { name: string; color: string; ink: string; overlap?: boolean }) {
   return (
     <span
       className={`flex size-6 items-center justify-center rounded-full text-[11px] font-semibold ${overlap ? "-ml-1.5" : ""}`}
-      style={{ background: `color-mix(in oklab, ${color} 26%, var(--page-backdrop))`, color: ink, boxShadow: "0 0 0 2px var(--page-backdrop)" }}
+      style={{ background: `color-mix(in oklab, ${color} 26%, var(--page-backdrop))`, color: `color-mix(in oklab, ${ink} 70%, var(--text-primary))`, boxShadow: "0 0 0 2px var(--page-backdrop)" }}
     >
       {name.trim().charAt(0).toUpperCase() || "?"}
     </span>

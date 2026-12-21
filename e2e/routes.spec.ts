@@ -2,7 +2,7 @@ import { expect, open, test } from "./fixtures";
 
 // Each page with a line only the demo data renders, so a pass means the
 // data loaded and the page drew it, not just that the shell came up.
-const PAGES: { path: string; title: string; shows: string | RegExp }[] = [
+const PAGES: { path: string; title: string | RegExp; shows: string | RegExp }[] = [
   // Today's lunch is a fixed demo meal (DEMO_TODAY_LUNCH in src/lib/demoData.ts).
   { path: "/log/", title: "Log", shows: /Lunch\s*3 foods/ },
   { path: "/agenda/", title: "Agenda", shows: "Book the CT scan" },
@@ -10,7 +10,8 @@ const PAGES: { path: string; title: string; shows: string | RegExp }[] = [
   { path: "/medical/", title: "Health", shows: "Sharp pain, upper-left molar" },
   { path: "/personal/", title: "Notes", shows: "Small things that went right" },
   { path: "/notes/", title: "Messages", shows: "Can you swing by the pharmacy" },
-  { path: "/manage/", title: "Settings", shows: "Food targets" },
+  // On a phone the section list; on desktop the first section (Food), titled "Settings › Food".
+  { path: "/manage/", title: /^Settings\b/, shows: /Food targets|Dairy Alt/ },
   { path: "/manage/nutrition-evidence/", title: "Nutrition evidence", shows: "Leafy greens" },
   { path: "/help/", title: "Help", shows: "The day starts at 3 AM" },
   { path: "/my-drive/", title: "Google Drive", shows: "isn't set up for this deployment" },

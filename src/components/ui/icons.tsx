@@ -75,6 +75,18 @@ export function SidebarIcon({ size = 18 }: { size?: number }) {
   );
 }
 
+/** A bulleted list: opens a list of places to go. */
+export function ListIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <path d="M8 5.5h9M8 10h9M8 14.5h9" />
+      <circle cx="4" cy="5.5" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="10" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="14.5" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /** The ≡ grip that marks a row as draggable. */
 export function GripIcon({ size = 16 }: { size?: number }) {
   return (

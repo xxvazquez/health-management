@@ -5,6 +5,7 @@ import Link from "next/link";
 import { NAV_RESELECT_EVENT } from "@/lib/useDrillDown";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { SidebarIcon } from "@/components/ui/icons";
 import { useData } from "@/lib/DataContext";
 import { usePartnerLinked } from "@/lib/usePartnerLinked";
 import { useUnreadNoteCount } from "@/lib/useUnreadNoteCount";
@@ -370,30 +371,31 @@ export function Nav() {
           collapsible to an icon rail */}
       <aside
         className={clsx(
-          "sticky top-2 relative my-2 ml-2 hidden h-[calc(100dvh-1rem)] shrink-0 flex-col rounded-xl border py-6 transition-[width] duration-200 lg:flex print:hidden",
+          "sticky top-2 my-2 ml-2 hidden h-[calc(100dvh-1rem)] shrink-0 flex-col rounded-xl border py-6 transition-[width] duration-200 lg:flex print:hidden",
           collapsed ? "w-[76px] px-3" : "w-60 px-4",
         )}
         style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", boxShadow: "var(--shadow-card)" }}
       >
-        <button
-          type="button"
-          aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-          onClick={() => setCollapsed((v) => !v)}
-          className="absolute top-8 -right-3 flex h-6 w-6 items-center justify-center rounded-full border"
-          style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-secondary)" }}
-        >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d={collapsed ? "M4 2l4 4-4 4" : "M8 2 4 6l4 4"} />
-          </svg>
-        </button>
-        <Link href="/log" className={clsx("flex items-center", collapsed ? "justify-center px-0" : "px-2")}>
-          <Logo size={26} />
-          {!collapsed && (
-            <span className="ml-2 text-base font-semibold tracking-[0.2em] whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
-              LAUVA
-            </span>
-          )}
-        </Link>
+        <div className={clsx("flex items-center", collapsed ? "flex-col gap-3" : "justify-between")}>
+          <Link href="/log" className={clsx("flex items-center", collapsed ? "justify-center px-0" : "px-2")}>
+            <Logo size={26} />
+            {!collapsed && (
+              <span className="ml-2 text-base font-semibold tracking-[0.2em] whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
+                LAUVA
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
+            title={collapsed ? "Expand menu" : "Collapse menu"}
+            onClick={() => setCollapsed((v) => !v)}
+            className="tap-target flex size-8 items-center justify-center rounded-control transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)]"
+            style={{ color: "var(--text-muted)" }}
+          >
+            <SidebarIcon size={18} />
+          </button>
+        </div>
         <div className={clsx("mt-5 flex items-center gap-2", collapsed && "flex-col justify-center")}>
           <AccountMenuButton collapsed={collapsed} />
           <SignOutButton collapsed={collapsed} />
