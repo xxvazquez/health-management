@@ -33,7 +33,7 @@ export function DuplicateItemDialog({
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="menu-surface relative flex w-full max-w-xs flex-col gap-4 rounded-sheet p-5">
         <div className="flex flex-col gap-1 text-center">
-          <h2 id="duplicate-item-title" className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h2 id="duplicate-item-title" className="text-base font-medium" style={{ color: "var(--text-primary)" }}>
             &quot;{name}&quot; already exists
           </h2>
           <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
