@@ -69,9 +69,11 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 
 ## Page width
 
-`ContentContainer` caps each page's width by type (Messages 2xl, Agenda 720px, Help 3xl, Log and Trends 6xl, everything else 4xl) but never centres it: every page starts at the same left edge beside the sidebar, so the title doesn't shift when switching pages. It is the only place a page's outer width is set; a page never wraps itself in its own `max-w-*`. Narrower columns inside a page are content measures, not page widths: Trends dashboards cap individual charts, and single forms (partner link, password reset) stay form-width.
+`ContentContainer` caps each page's width by type (Messages 2xl, Agenda 720px, Help 3xl, Settings 5xl, Log and Trends 6xl, everything else 4xl) but never centres it: every page starts at the same left edge beside the sidebar, so the title doesn't shift when switching pages. It is the only place a page's outer width is set; a page never wraps itself in its own `max-w-*`. Narrower columns inside a page are content measures, not page widths: Trends dashboards cap individual charts, and single forms (partner link, password reset) stay form-width.
 
-**Intentional exception — reading columns.** Settings (`/manage`), its nutrition evidence page and the visit summary (`/medical/summary`) cap their own content at `max-w-2xl` inside the standard 4xl page, while the footer keeps the full page width. Don't move that cap into `ContentContainer`: it would narrow the footer and shift its centred logo.
+**Desktop list/detail.** From `lg` (`useIsDesktop`), Health's tabs and Settings show their list beside the open item instead of one screen at a time. Settings is one grid: "Settings" and the open section's title share the first row, the sidebar (search, then grouped sections with the open one tinted) and the section's content start on the next, so the columns line up; a sub-section puts a ‹ back arrow beside its title.
+
+**Intentional exception — reading columns.** Settings on a phone (`/manage`), its nutrition evidence page and the visit summary (`/medical/summary`) cap their own content at `max-w-2xl` inside the page, while the footer keeps the full page width. Don't move that cap into `ContentContainer`: it would narrow the footer and shift its centred logo.
 
 ## Components
 

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
  * - **max-w-2xl** — a single reading column: partner messages.
  * - **720px** — Agenda's list.
  * - **max-w-3xl** — plain documentation: Help.
+ * - **max-w-5xl** — Settings: its section sidebar beside the open section.
  * - **max-w-6xl** — the page genuinely uses the width: Log's tap-grid and
  *   the Trends dashboards.
  * - **max-w-4xl** (default) — everything else: one readable column of
@@ -23,6 +24,8 @@ const WIDTH_BY_PREFIX: { prefix: string; cls: string }[] = [
   { prefix: "/log", cls: "max-w-6xl" },
   { prefix: "/agenda", cls: "max-w-[720px]" },
   { prefix: "/analytics", cls: "max-w-6xl" },
+  { prefix: "/manage/nutrition-evidence", cls: "max-w-4xl" },
+  { prefix: "/manage", cls: "max-w-5xl" },
 ];
 
 export function ContentContainer({ children }: { children: ReactNode }) {

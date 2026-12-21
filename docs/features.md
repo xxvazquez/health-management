@@ -293,7 +293,7 @@ Private messages with one linked partner; hidden until one is linked.
 
 ## Settings
 
-A grouped list where each row opens its own screen. Everything editable lives here.
+Everything editable lives here. On a phone it's a grouped list where each row opens its own screen; on desktop the sections sit in a sidebar beside the open one, which starts on the first.
 
 | Group | What's in it |
 |---|---|
