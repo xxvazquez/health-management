@@ -65,6 +65,16 @@ export function UpDownChevronIcon({ size = 12 }: { size?: number }) {
 
 const CHEVRON_ROTATION = { right: 0, down: 90, left: 180, up: 270 } as const;
 
+/** A window with its left panel marked: shows or hides a sidebar. */
+export function SidebarIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.25" />
+      <path d="M7.75 3.75v12.5" />
+    </svg>
+  );
+}
+
 /** The ≡ grip that marks a row as draggable. */
 export function GripIcon({ size = 16 }: { size?: number }) {
   return (

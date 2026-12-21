@@ -131,7 +131,7 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 - A month with nothing logged reads "Not counted", never 0.
 - A task with **Count in Home** off (the supplements) prints on the sheet but isn't listed or counted here; its record lives in Log → Supplements.
 - **⋯ → Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
-- **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way, **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task, and **Printed sheets** holds the start date, bank holidays and each page's title, picture and write-in rows. A shared page's picture and write-in rows are the same for both of you; a personal page's are yours.
+- **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way on a phone (on desktop Shared and Personal sit side by side, each with a bar of its sections in their Trends → Home colours and every task's week drawn as dots beside its frequency), **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task, and **Printed sheets** holds the start date, bank holidays and each page's title, picture and write-in rows. A shared page's picture and write-in rows are the same for both of you; a personal page's are yours.
 
 #### Printed sheets
 
@@ -302,7 +302,7 @@ Private messages with one linked partner; hidden until one is linked.
 
 ## Settings
 
-Everything editable lives here. On a phone it's a grouped list where each row opens its own screen; on desktop the sections sit in a sidebar beside the open one, which starts on the first.
+Everything editable lives here. On a phone it's a grouped list where each row opens its own screen. On desktop the title reads "Settings › section" and the section list is hidden until the sidebar button beside it opens it: beside the section on wide windows, floating over it below 1280px (closing on a pick or Esc). It opens on the first section.
 
 | Group | What's in it |
 |---|---|

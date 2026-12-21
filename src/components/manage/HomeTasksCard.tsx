@@ -1,7 +1,9 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ChevronIcon } from "@/components/ui/icons";
+import { useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronIcon, PlusIcon } from "@/components/ui/icons";
+import { PrimaryAction } from "@/components/ui/PrimaryAction";
+import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CollapsibleManageCard, GROUP_CLS, ManageNavContext, SheetAddRow } from "@/components/manage/ManageSection";
 import { FormGroup } from "@/components/ui/FormGroup";
@@ -23,7 +25,7 @@ import { IconColorPicker } from "@/components/ui/IconColorPicker";
 import { ALL_DAYS, DAY_LETTERS, sheetPages, type SheetPage, type SheetPageSettings } from "@/lib/homeSheets";
 import { holidayCountries } from "@/lib/holidays";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { CustomIcon } from "@/components/ui/customIcons";
+import { CustomIcon, defaultCategoryIcon } from "@/components/ui/customIcons";
 import { Sheet } from "@/components/ui/Sheet";
 
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -42,6 +44,8 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
   const [sectionsOpen, setSectionsOpen] = useState(false);
   // A new section's name, waiting for its first task.
   const [newCategory, setNewCategory] = useState<string | null>(null);
+  const [namesOpen, setNamesOpen] = useState(false);
+  const desktop = useIsDesktop();
 
   const query = searchQuery.trim().toLowerCase();
   const isSearching = query.length > 0;
@@ -83,36 +87,133 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
 
   const groupList = [...groups];
 
+  // Inline under its own title on a phone; in the Names sheet on desktop, which titles it.
+  const namesGroup = (
+    <FormGroup title={desktop ? undefined : "Names"}>
+      <Field label="You" inline>
+        <input
+          defaultValue={prefs.homeNames?.me ?? ""}
+          key={`me:${prefs.homeNames?.me ?? ""}`}
+          onBlur={(e) => saveName("me", e.target.value)}
+          placeholder="You"
+          maxLength={40}
+          className={ROW_INLINE_CLS}
+          style={ROW_STYLE}
+        />
+      </Field>
+      {home.partner && (
+        <Field label="Partner" inline>
+          <input
+            defaultValue={prefs.homeNames?.partner ?? ""}
+            key={`partner:${prefs.homeNames?.partner ?? ""}`}
+            onBlur={(e) => saveName("partner", e.target.value)}
+            placeholder="Partner"
+            maxLength={40}
+            className={ROW_INLINE_CLS}
+            style={ROW_STYLE}
+          />
+        </Field>
+      )}
+    </FormGroup>
+  );
+
+  const sheets = (
+    <>
+      {(adding || editing) && (
+        <TaskSheet
+          key={editing?.id ?? "new"}
+          task={adding ? null : editing}
+          defaultShared={scope === "shared"}
+          defaultCategory={adding ? (newCategory ?? "") : ""}
+          categories={categories}
+          pages={pages}
+          sectionsOf={(page) => [...new Set(home.tasks.filter((t) => (t.page ?? "") === page).map((t) => t.section ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b))}
+          canDelete={editing ? !counted(editing) : false}
+          onSave={async (input) => {
+            if (adding || !editing) await home.addTask(input);
+            else await home.editTask(editing, input);
+          }}
+          onToggleHidden={async () => {
+            if (editing) await home.editTask(editing, { archived: !editing.archived });
+          }}
+          onDelete={async () => {
+            if (editing) await home.removeTask(editing);
+          }}
+          onClose={() => {
+            setAdding(false);
+            setNewCategory(null);
+            setEditingId(null);
+          }}
+        />
+      )}
+      {sectionsOpen && (
+        <SectionsSheet
+          tasks={home.tasks}
+          onRename={async (from, to) => {
+            for (const task of home.tasks.filter((t) => t.category === from)) await home.editTask(task, { category: to });
+          }}
+          onNew={(name) => {
+            setSectionsOpen(false);
+            setNewCategory(name);
+            setAdding(true);
+          }}
+          onClose={() => setSectionsOpen(false)}
+        />
+      )}
+      {namesOpen && (
+        <Sheet title="Names" titleId="home-names-title" onClose={() => setNamesOpen(false)}>
+          {namesGroup}
+        </Sheet>
+      )}
+    </>
+  );
+
+  if (desktop && !isSearching) {
+    return (
+      <CollapsibleManageCard title="Home" subtitle={`${home.tasks.filter((t) => !t.archived).length} tasks`} bare>
+        <HomeOverview
+          tasks={home.tasks}
+          names={{ me: prefs.homeNames?.me || "You", partner: home.partner ? prefs.homeNames?.partner || "Partner" : null }}
+          onOpenTask={setEditingId}
+          onAdd={(shared) => {
+            setScope(shared ? "shared" : "personal");
+            setAdding(true);
+          }}
+          setup={
+            <>
+              <SetupLink label="Names" onClick={() => setNamesOpen(true)}>
+                <PersonDot color="var(--home-me)" />
+                {prefs.homeNames?.me || "You"}
+                {home.partner && (
+                  <>
+                    <PersonDot color="var(--home-partner)" />
+                    {prefs.homeNames?.partner || "Partner"}
+                  </>
+                )}
+              </SetupLink>
+              <PrintedSheetsRow
+                link
+                tasks={home.tasks}
+                shared={{ pages: home.sharedPages, save: home.saveSharedPage, rename: home.renameSharedPage }}
+                onRenamePage={async (rows, name) => {
+                  for (const task of rows) await home.editTask(task, { page: name });
+                }}
+              />
+              <SetupLink label="Sections" onClick={() => setSectionsOpen(true)}>
+                {sectionCount}
+              </SetupLink>
+            </>
+          }
+        />
+        {sheets}
+      </CollapsibleManageCard>
+    );
+  }
+
+
   return (
     <CollapsibleManageCard title="Home" subtitle={`${home.tasks.filter((t) => !t.archived).length} tasks`} forceOpen={isSearching} bare>
-      {!isSearching && (
-        <FormGroup title="Names">
-          <Field label="You" inline>
-            <input
-              defaultValue={prefs.homeNames?.me ?? ""}
-              key={`me:${prefs.homeNames?.me ?? ""}`}
-              onBlur={(e) => saveName("me", e.target.value)}
-              placeholder="You"
-              maxLength={40}
-              className={ROW_INLINE_CLS}
-              style={ROW_STYLE}
-            />
-          </Field>
-          {home.partner && (
-            <Field label="Partner" inline>
-              <input
-                defaultValue={prefs.homeNames?.partner ?? ""}
-                key={`partner:${prefs.homeNames?.partner ?? ""}`}
-                onBlur={(e) => saveName("partner", e.target.value)}
-                placeholder="Partner"
-                maxLength={40}
-                className={ROW_INLINE_CLS}
-                style={ROW_STYLE}
-              />
-            </Field>
-          )}
-        </FormGroup>
-      )}
+      {!isSearching && namesGroup}
 
       {!isSearching && (
         <div className={GROUP_CLS}>
@@ -178,47 +279,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
         </section>
       )}
 
-      {(adding || editing) && (
-        <TaskSheet
-          key={editing?.id ?? "new"}
-          task={adding ? null : editing}
-          defaultShared={scope === "shared"}
-          defaultCategory={adding ? (newCategory ?? "") : ""}
-          categories={categories}
-          pages={pages}
-          sectionsOf={(page) => [...new Set(home.tasks.filter((t) => (t.page ?? "") === page).map((t) => t.section ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b))}
-          canDelete={editing ? !counted(editing) : false}
-          onSave={async (input) => {
-            if (adding || !editing) await home.addTask(input);
-            else await home.editTask(editing, input);
-          }}
-          onToggleHidden={async () => {
-            if (editing) await home.editTask(editing, { archived: !editing.archived });
-          }}
-          onDelete={async () => {
-            if (editing) await home.removeTask(editing);
-          }}
-          onClose={() => {
-            setAdding(false);
-            setNewCategory(null);
-            setEditingId(null);
-          }}
-        />
-      )}
-      {sectionsOpen && (
-        <SectionsSheet
-          tasks={home.tasks}
-          onRename={async (from, to) => {
-            for (const task of home.tasks.filter((t) => t.category === from)) await home.editTask(task, { category: to });
-          }}
-          onNew={(name) => {
-            setSectionsOpen(false);
-            setNewCategory(name);
-            setAdding(true);
-          }}
-          onClose={() => setSectionsOpen(false)}
-        />
-      )}
+      {sheets}
     </CollapsibleManageCard>
   );
 }
@@ -464,13 +525,208 @@ interface SharedPages {
   rename: (page: Pick<SheetPage, "kind" | "name">, name: string) => Promise<void>;
 }
 
-function PrintedSheetsRow({ tasks, shared, onRenamePage }: { tasks: HomeTask[]; shared: SharedPages; onRenamePage: RenamePage }) {
+/** Desktop Settings → Home: Shared and Personal side by side as open lists,
+ * each section marked by its colour (the same one Trends → Home gives it)
+ * and every task's week drawn beside its frequency. */
+function HomeOverview({
+  tasks,
+  names,
+  setup,
+  onOpenTask,
+  onAdd,
+}: {
+  tasks: HomeTask[];
+  names: { me: string; partner: string | null };
+  setup: ReactNode;
+  onOpenTask: (id: string) => void;
+  onAdd: (shared: boolean) => void;
+}) {
+  const active = tasks.filter((t) => !t.archived).length;
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <p className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-secondary)" }}>
+          <span className="font-semibold text-ink">{active === 1 ? "1 task" : `${active} tasks`}</span> counted on Log → Home and printed on the sticker sheets.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">{setup}</div>
+        <PrimaryAction label="New task" accent={HOME_ACCENT} onClick={() => onAdd(true)} />
+      </div>
+      <div className="grid items-start gap-x-10 gap-y-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(22rem, 1fr))" }}>
+        <ScopeColumn shared tasks={tasks.filter((t) => t.shared)} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(true)} />
+        <ScopeColumn shared={false} tasks={tasks.filter((t) => !t.shared)} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(false)} />
+      </div>
+    </div>
+  );
+}
+
+function ScopeColumn({
+  shared,
+  tasks,
+  names,
+  onOpenTask,
+  onAdd,
+}: {
+  shared: boolean;
+  tasks: HomeTask[];
+  names: { me: string; partner: string | null };
+  onOpenTask: (id: string) => void;
+  onAdd: () => void;
+}) {
+  // Each section keeps the colour Trends → Home gives it: its place in this list's order.
+  const order = [...new Set([...tasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => t.category || "Other"))];
+  const visible = tasks.filter((t) => !t.archived);
+  const sections = order.map((category) => ({ category, list: visible.filter((t) => (t.category || "Other") === category), color: sectionColor(order.indexOf(category)) })).filter((s) => s.list.length > 0);
+  const hidden = tasks.filter((t) => t.archived);
+  const title = shared ? "Shared" : "Personal";
+  return (
+    <section aria-label={title} className="flex min-w-0 flex-col border-t pt-4" style={{ borderColor: "color-mix(in oklab, var(--text-primary) 18%, transparent)" }}>
+      <div className="flex items-center gap-2.5">
+        <span className="flex" aria-hidden="true">
+          <Initial name={names.me} color="var(--home-me)" ink="var(--home-me)" />
+          {shared && names.partner && <Initial name={names.partner} color="var(--home-partner)" ink="var(--home-partner-ink)" overlap />}
+        </span>
+        <h3 className="text-base font-semibold text-ink">{title}</h3>
+        <span className="text-sm" style={{ color: "var(--text-muted)" }}>
+          {visible.length}
+        </span>
+        <span className="ml-auto text-xs" style={{ color: "var(--text-muted)" }}>
+          {shared ? (names.partner ? `${names.me} and ${names.partner}` : "With your partner") : `Only ${names.me === "You" ? "you" : names.me}`}
+        </span>
+      </div>
+      {sections.length > 0 && (
+        <div className="mt-3" aria-hidden="true">
+          <div className="flex h-1.5 gap-[3px]">
+            {sections.map((s) => (
+              <span key={s.category} className="rounded-[2px]" style={{ flex: s.list.length, background: s.color.fill }} />
+            ))}
+          </div>
+          <div className="mt-1.5 flex">
+            {sections.map((s) => (
+              <span key={s.category} className="truncate pr-1.5 text-xs" style={{ flex: s.list.length, color: "var(--text-secondary)" }} title={`${s.category} ${s.list.length}`}>
+                {s.category} <span className="font-semibold text-ink">{s.list.length}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {sections.map((s) => (
+        <TaskSection key={s.category} category={s.category} tasks={s.list} color={s.color} onOpenTask={onOpenTask} />
+      ))}
+      {hidden.length > 0 && <TaskSection category="Hidden" tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} icon="eye" onOpenTask={onOpenTask} />}
+      <button type="button" onClick={onAdd} className="mt-3 flex min-h-10 items-center gap-2 self-start text-sm font-medium" style={{ color: HOME_ACCENT }}>
+        <PlusIcon size={14} />
+        New {shared ? "shared" : "personal"} task
+      </button>
+    </section>
+  );
+}
+
+function sectionColor(index: number): { fill: string; ink: string } {
+  const n = (index % 6) + 1;
+  return { fill: `var(--home-routine-${n})`, ink: `var(--home-routine-${n}-ink)` };
+}
+
+function TaskSection({ category, tasks, color, icon, onOpenTask }: { category: string; tasks: HomeTask[]; color: { fill: string; ink: string }; icon?: string; onOpenTask: (id: string) => void }) {
+  return (
+    <div className="relative mt-5">
+      <span aria-hidden="true" className="absolute top-9 bottom-2 left-[12px] w-0.5 rounded-full" style={{ background: `color-mix(in oklab, ${color.fill} 60%, transparent)` }} />
+      <h4 className="flex h-[30px] items-center gap-2.5 text-sm font-semibold text-ink">
+        <span className="flex size-[26px] items-center justify-center rounded-lg" style={{ background: `color-mix(in oklab, ${color.fill} 32%, transparent)`, color: color.ink }} aria-hidden="true">
+          <CustomIcon icon={icon ?? defaultCategoryIcon("home", category)} size={14} />
+        </span>
+        {category}
+        <span className="ml-auto text-sm font-normal" style={{ color: "var(--text-muted)" }}>
+          {tasks.length}
+        </span>
+      </h4>
+      <ul className="ml-9">
+        {tasks.map((task, i) => (
+          <li key={task.id} style={i > 0 ? { borderTop: "1px solid var(--border-hairline)" } : undefined}>
+            <button
+              type="button"
+              onClick={() => onOpenTask(task.id)}
+              className="-mx-2 grid min-h-10 w-[calc(100%+1rem)] items-center gap-x-3 rounded-lg px-2 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
+              style={{ gridTemplateColumns: "minmax(0, 1fr) auto 5.5rem" }}
+            >
+              <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)", fontWeight: task.printOnly || task.archived ? 400 : 500 }}>
+                {task.name}
+              </span>
+              <WeekRhythm task={task} color={color.ink} />
+              <span className="text-right text-xs whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+                {task.printOnly ? "Print only" : repeatLabel(task)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A task's week at a glance: a dot per time on each day it's on, a faint
+ * dash on days it's off; a weekly task's dots sit mid-week. Longer repeats
+ * are left to the label. */
+function WeekRhythm({ task, color }: { task: HomeTask; color: string }) {
+  if (task.printOnly || !(task.repeat === "daily" || task.repeat === "weekdays" || task.repeat === "weekly")) return <span />;
+  const times = Math.min(task.perPeriod, 4);
+  const on = task.repeat === "weekly" ? [3] : task.repeat === "weekdays" ? [0, 1, 2, 3, 4] : task.days?.length ? task.days : ALL_DAYS;
+  return (
+    <span className="flex items-center gap-1 opacity-80" aria-hidden="true">
+      {ALL_DAYS.map((day) => (
+        <span key={day} className="flex w-[5px] flex-col gap-0.5">
+          {on.includes(day) ? (
+            Array.from({ length: times }, (_, i) => <span key={i} className="size-[5px] rounded-full" style={{ background: color }} />)
+          ) : (
+            <span className="h-[1.5px] rounded-full" style={{ background: "color-mix(in oklab, var(--text-muted) 30%, transparent)" }} />
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Initial({ name, color, ink, overlap = false }: { name: string; color: string; ink: string; overlap?: boolean }) {
+  return (
+    <span
+      className={`flex size-6 items-center justify-center rounded-full text-[11px] font-semibold ${overlap ? "-ml-1.5" : ""}`}
+      style={{ background: `color-mix(in oklab, ${color} 26%, var(--page-backdrop))`, color: ink, boxShadow: "0 0 0 2px var(--page-backdrop)" }}
+    >
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+function PersonDot({ color }: { color: string }) {
+  return <span className="ml-1 inline-block size-[7px] shrink-0 rounded-full first:ml-0" style={{ background: color }} aria-hidden="true" />;
+}
+
+/** A setting shown as a quiet link beside the page summary: its name, its value, a chevron. */
+function SetupLink({ label, children, onClick }: { label: string; children: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="hit-slop flex items-center gap-1.5 text-sm whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+      {label}
+      <span className="flex items-center gap-1 font-medium" style={{ color: "var(--text-secondary)" }}>
+        {children}
+      </span>
+      <ChevronIcon dir="right" size={12} />
+    </button>
+  );
+}
+
+function PrintedSheetsRow({ tasks, shared, onRenamePage, link = false }: { tasks: HomeTask[]; shared: SharedPages; onRenamePage: RenamePage; link?: boolean }) {
   const { prefs } = usePreferences();
   const [open, setOpen] = useState(false);
   const count = sheetPages(tasks, prefs.homeSheets?.pages).length;
+  const value = count === 1 ? "1 page" : `${count} pages`;
   return (
     <>
-      <SettingsRow label="Printed sheets" value={count === 1 ? "1 page" : `${count} pages`} onClick={() => setOpen(true)} />
+      {link ? (
+        <SetupLink label="Printed sheets" onClick={() => setOpen(true)}>
+          {value}
+        </SetupLink>
+      ) : (
+        <SettingsRow label="Printed sheets" value={value} onClick={() => setOpen(true)} />
+      )}
       {open && <PrintedSheetsSheet tasks={tasks} shared={shared} onRenamePage={onRenamePage} onClose={() => setOpen(false)} />}
     </>
   );
