@@ -51,9 +51,12 @@ function namesItsDays(schedule: ItemSchedule | undefined): boolean {
 }
 
 /**
- * The grid for one supplement. A scheduled day starts as taken unless the
- * day was already confirmed from paper (then only its saved records
- * count). `toggled` holds the days flipped by hand from that starting point.
+ * The grid for one supplement. While it's being entered (`entering`), a
+ * scheduled day starts as taken unless that supplement's day was already
+ * entered from paper (then only its saved records count), and `toggled`
+ * holds the days flipped by hand from that starting point. Otherwise the
+ * grid only shows what's recorded: a day is missed only where it was
+ * entered from paper, and nothing is assumed.
  */
 export function paperCells({
   dates,
@@ -63,6 +66,7 @@ export function paperCells({
   loggedDates,
   confirmedDays,
   toggled,
+  entering = true,
 }: {
   dates: string[];
   today: string;
@@ -71,32 +75,38 @@ export function paperCells({
   loggedDates: Set<string>;
   confirmedDays: Set<string>;
   toggled: Set<string>;
+  entering?: boolean;
 }): PaperCell[] {
   return dates.map((date) => {
     if (loggedDates.has(date)) return { date, state: "logged" };
     if (date > today || (createdDate && date < createdDate)) return { date, state: "unavailable" };
     const expected = namesItsDays(schedule) && isScheduledDay(schedule, date);
+    if (!entering) return { date, state: expected && confirmedDays.has(date) ? "missed" : "off" };
     const assumed = expected && !confirmedDays.has(date);
     const taken = assumed !== toggled.has(date);
     return { date, state: taken ? "taken" : expected ? "missed" : "off" };
   });
 }
 
-/** What one Save writes: a dose for every `taken` day, and every past day
- * of the period not yet confirmed from paper. */
-export function paperSavePlan(
-  grids: { itemIdentity: string; cells: PaperCell[] }[],
-  dates: string[],
-  today: string,
-  confirmedDays: Set<string>,
-): { doses: { itemIdentity: string; date: string }[]; days: string[] } {
+/** What one Save writes for the supplements being entered: a dose for every
+ * `taken` day, and a paper day for each of that supplement's days that can
+ * be entered, has no record of its own and wasn't entered before. Nothing
+ * is written for any other supplement. */
+export function paperSavePlan(grids: { itemIdentity: string; cells: PaperCell[]; confirmedDays: Set<string> }[]): {
+  doses: { itemIdentity: string; date: string }[];
+  days: { itemIdentity: string; date: string }[];
+} {
   const doses = grids.flatMap((g) => g.cells.filter((c) => c.state === "taken").map((c) => ({ itemIdentity: g.itemIdentity, date: c.date })));
-  const days = dates.filter((d) => d <= today && !confirmedDays.has(d));
+  const days = grids.flatMap((g) =>
+    g.cells
+      .filter((c) => c.state !== "unavailable" && c.state !== "logged" && !g.confirmedDays.has(c.date))
+      .map((c) => ({ itemIdentity: g.itemIdentity, date: c.date })),
+  );
   return { doses, days };
 }
 
-/** A section's tracked days plus the days confirmed from paper, on which
- * a supplement with no record was not taken. */
+/** A supplement's tracked days plus its own days entered from paper, on
+ * which it was not taken unless it has a record. */
 export function withPaperDays(tracked: Set<string>, paperDays: Set<string> | undefined): Set<string> {
   if (!paperDays || paperDays.size === 0) return tracked;
   return new Set([...tracked, ...paperDays]);

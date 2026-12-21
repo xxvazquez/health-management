@@ -211,7 +211,7 @@ export function HighlightsDashboard() {
     );
   }, [attention, events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible]);
 
-  const { days: paperDays } = useSupplementPaperDays();
+  const { byItem: paperDays } = useSupplementPaperDays();
   const areas = useMemo(
     () =>
       computeAreas({ events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today, supplementPaperDays: paperDays }).filter(

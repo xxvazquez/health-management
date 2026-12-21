@@ -335,18 +335,21 @@ export function setDailyDurationAndSync(
 
 /**
  * Saves a Paper log period in one operation: a `supplement_logs` dose for
- * each `doses` entry and a `supplement_paper_days` row for each of `days`.
- * A supplement that already has a record on a day is skipped, never added
- * to or replaced. Paper doses carry their date but no time of day, so each
- * is stamped at the start of its day. Returns the doses written.
+ * each `doses` entry and a `supplement_paper_days` row for each supplement
+ * and day in `days`. A supplement that already has a record on a day gets
+ * neither: that record is never added to or replaced, and keeps its own
+ * time. A paper dose has a date but no time of day; the column needs a
+ * value, so it holds the start of the day, which nothing reads as a time.
+ * Returns the doses written.
  */
-export function savePaperLogAndSync(doses: { itemIdentity: string; date: string }[], days: string[]): Promise<RawLog[]> {
+export function savePaperLogAndSync(doses: { itemIdentity: string; date: string }[], days: { itemIdentity: string; date: string }[]): Promise<RawLog[]> {
   return withDataLock(async () => {
     const userId = await currentUserId();
     if (!userId) throw new Error("Sign in to save your paper log.");
     const existing = new Set(
       (await getAllLogs()).filter((l) => l.itemType === "supplement").map((l) => `${l.itemIdentity}|${l.date}`),
     );
+    const alreadyLogged = new Set(existing);
     const written: RawLog[] = [];
     for (const { itemIdentity, date } of doses) {
       const key = `${itemIdentity}|${date}`;
@@ -367,13 +370,14 @@ export function savePaperLogAndSync(doses: { itemIdentity: string; date: string 
       await enqueueOutboxInternal(logEnqueue(log, userId, "upsert"));
       written.push(log);
     }
-    for (const date of days) {
+    for (const { itemIdentity, date } of days) {
+      if (alreadyLogged.has(`${itemIdentity}|${date}`)) continue;
       await enqueueOutboxInternal({
         userId,
         table: PAPER_DAYS_TABLE,
         op: "insert",
-        payload: { user_id: userId, date },
-        dedupeKey: `${PAPER_DAYS_TABLE}:${date}`,
+        payload: { user_id: userId, item_id: itemIdentity, date },
+        dedupeKey: `${PAPER_DAYS_TABLE}:${itemIdentity}:${date}`,
       });
     }
     return written;

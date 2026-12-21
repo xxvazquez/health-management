@@ -280,7 +280,8 @@ export function patternOutcomes(events: CanonicalEvent[], checkIns: CheckIn[] = 
       if (!matcher.test(e) || e.value == null) continue;
       levels.set(e.date, Math.max(levels.get(e.date) ?? 0, Math.min(3, e.value)));
     }
-    return { label, category, dates, tracked: outcomeTracked(events, dates, symptomTracked), times: firstTimeByDate(events, matcher), levels };
+    // A symptom is recorded for its date, not a time of day, so it's never ordered against a trigger.
+    return { label, category, dates, tracked: outcomeTracked(events, dates, symptomTracked), levels };
   });
   return [...symptoms, ...checkInOutcomes(checkIns), ...stoolOutcomes(stoolLogs)];
 }
@@ -406,14 +407,16 @@ interface CauseOption {
 }
 
 /** Builds cause options for one item type: each is tracked on its
- * section's tracked days (plus, for supplements, the days confirmed from
- * the paper sheet) within its own first-to-last-entry window. */
-function causesForType(events: CanonicalEvent[], itemType: ItemType, paperDays?: Set<string>) {
-  const tracked = trackedDatesForType(events, itemType, itemType === "food" ? FOOD_GAP_DAYS : SECTION_GAP_DAYS);
-  const sectionTracked = itemType === "supplement" ? withPaperDays(tracked, paperDays) : tracked;
-  return (label: string, matcher: ItemMatcher): CauseOption => {
+ * section's tracked days within its own first-to-last-entry window, plus a
+ * supplement's own days entered from paper (`paperDays`, by item id).
+ * Supplements are recorded for their date, not a time of day, so they carry
+ * no times and are never ordered against an outcome. */
+function causesForType(events: CanonicalEvent[], itemType: ItemType, paperDays?: Map<string, Set<string>>) {
+  const sectionTracked = trackedDatesForType(events, itemType, itemType === "food" ? FOOD_GAP_DAYS : SECTION_GAP_DAYS);
+  return (label: string, matcher: ItemMatcher, itemIdentity?: string): CauseOption => {
     const dates = dateSetForMatcher(events, matcher);
-    return { label, dates, tracked: withinItemWindow(sectionTracked, dates, SECTION_GAP_DAYS), times: firstTimeByDate(events, matcher) };
+    const tracked = withPaperDays(withinItemWindow(sectionTracked, dates, SECTION_GAP_DAYS), itemIdentity ? paperDays?.get(itemIdentity) : undefined);
+    return { label, dates, tracked, times: itemType === "supplement" ? undefined : firstTimeByDate(events, matcher) };
   };
 }
 
@@ -436,7 +439,7 @@ function cyclePhaseCauses(periodLogs: RawPeriodLog[], phases = cyclePhaseByDate(
   return Array.from(byPhase, ([phase, dates]) => ({ label: `${phase} phase`, dates, tracked }));
 }
 
-export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkoutLog[] = [], periodLogs: RawPeriodLog[] = [], paperDays?: Set<string>): CauseOption[] {
+export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkoutLog[] = [], periodLogs: RawPeriodLog[] = [], paperDays?: Map<string, Set<string>>): CauseOption[] {
   const food = causesForType(events, "food");
   const supplement = causesForType(events, "supplement", paperDays);
   const habit = causesForType(events, "habit");
@@ -444,7 +447,7 @@ export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkou
   const categories = foodCategoryDistribution(events)
     .filter((c) => c.count > 0)
     .map((c) => food(`Food category: ${c.category}`, matchCategory(c.category)));
-  const supplements = supplementStats(events).map((s) => supplement(`Supplement: ${s.item}`, matchItem(s.item)));
+  const supplements = supplementStats(events).map((s) => supplement(`Supplement: ${s.item}`, matchItem(s.item), s.itemIdentity));
   const habits = habitCauseCandidates(events).map((m) => habit(`Habit: ${m.label}`, m));
   const phases = cyclePhaseCauses(periodLogs).map((c) => ({ ...c, label: `Cycle: ${c.label}` }));
   return [...foods, ...categories, ...supplements, ...habits, ...workoutCause(events, workoutLogs), ...phases];
@@ -501,7 +504,7 @@ export function mergeOverlappingCauses(causes: CauseOption[]): CauseOption[] {
 
 /** Top-tracked foods and non-reactive supplements, by their plain names,
  * with those taken on almost the same days merged. */
-function foodAndSupplementCauses(events: CanonicalEvent[], paperDays?: Set<string>): CauseOption[] {
+function foodAndSupplementCauses(events: CanonicalEvent[], paperDays?: Map<string, Set<string>>): CauseOption[] {
   const food = causesForType(events, "food");
   const supplement = causesForType(events, "supplement", paperDays);
   return mergeOverlappingCauses([
@@ -510,7 +513,7 @@ function foodAndSupplementCauses(events: CanonicalEvent[], paperDays?: Set<strin
       .map((f) => food(f.item, matchItem(f.item))),
     ...supplementStats(events)
       .filter((s) => !EXCLUDED_CAUSE_SUPPLEMENT_CATEGORIES.has(s.category))
-      .map((s) => supplement(s.item, matchItem(s.item))),
+      .map((s) => supplement(s.item, matchItem(s.item), s.itemIdentity)),
   ]);
 }
 
@@ -712,7 +715,7 @@ export function generateTopPatterns(
   periodLogs: RawPeriodLog[] = [],
   checkIns: CheckIn[] = [],
   stoolLogs: RawStoolLog[] = [],
-  paperDays?: Set<string>,
+  paperDays?: Map<string, Set<string>>,
 ): AssociationResult[] {
   const outcomes = patternOutcomes(events, checkIns, stoolLogs);
   if (outcomes.length === 0) return [];

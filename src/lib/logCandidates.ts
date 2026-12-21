@@ -149,7 +149,10 @@ export interface TimelineEntry {
    * else, so this widens just for that display purpose. */
   itemType: ItemType | "stool";
   itemIdentity: string;
-  time: string; // local HH:MM, from the log's updatedAt (= the moment it was logged)
+  time: string; // local HH:MM, from the log's updatedAt (= the moment it was logged); "Paper" when untimed
+  /** A supplement dose entered from the paper sheet: it has a date but no
+   * time of day, so no time is shown or edited. */
+  untimed?: boolean;
   /** Same instant as `time`, unformatted — for merge-sorting against
    * another source (Stool) and for prefilling an editable time input,
    * which needs 24-hour "HH:MM" rather than a locale-formatted string. */
@@ -182,11 +185,22 @@ export interface TimelineEntry {
  * timestamp (`updatedAt`, stamped at the moment of the tap), so this needs
  * no new field, just reading what's already there.
  */
+/** True for a dose saved from the paper sheet: its supplement's day was
+ * entered from paper and the dose holds the start of that day, which a
+ * paper dose stores because it has no time. A dose tapped in the app keeps
+ * its real time and is never untimed. */
+export function isPaperDose(log: RawLog, paperDays: Map<string, Set<string>> | undefined): boolean {
+  if (!log.updatedAt || !paperDays?.get(log.itemIdentity)?.has(log.date)) return false;
+  const [y, m, d] = log.date.split("-").map(Number);
+  return new Date(log.updatedAt).getTime() === new Date(y, m - 1, d).getTime();
+}
+
 export function dayTimelineEntries(
   items: RawItem[],
   logs: RawLog[],
   diary: RawDiaryEntry[],
   date: string,
+  paperDays?: Map<string, Set<string>>,
 ): TimelineEntry[] {
   const itemsById = new Map(items.map((i) => [i.identity, i]));
   const notesByItemIdentity = new Map(
@@ -203,12 +217,14 @@ export function dayTimelineEntries(
   for (const l of relevant) {
     const it = itemsById.get(l.itemIdentity);
     if (!it) continue;
+    const untimed = it.itemType === "supplement" && isPaperDose(l, paperDays);
     entries.push({
       key: l.identity,
       item: it.rawName,
       itemType: it.itemType,
       itemIdentity: l.itemIdentity,
-      time: new Date(l.updatedAt as string).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+      time: untimed ? "Paper" : new Date(l.updatedAt as string).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+      ...(untimed ? { untimed } : {}),
       updatedAt: l.updatedAt as string,
       mealTag: l.mealTag,
       productId: l.productId,
