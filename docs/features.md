@@ -275,6 +275,8 @@ Opens on an overview; each list is its own screen behind it. Links like `/medica
 | Wishlist | Lists of saved links; search finds items across all of them |
 | Codes | Shared discount codes. Tap Copy to copy, or the row to edit |
 
+- **Desktop:** Journal's entries stay in a column beside the open entry or its editor, as in Notes on the Mac.
+
 Recipes, wishlist items and codes can be shared from their sheets.
 
 ---

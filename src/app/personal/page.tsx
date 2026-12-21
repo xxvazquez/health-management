@@ -13,7 +13,8 @@ import {
 import { JournalTab } from "@/components/log/JournalTab";
 import { CodeBoard } from "@/components/home/CodeBoard";
 import { WishlistBoard } from "@/components/home/WishlistBoard";
-import { BoardPage, type BoardPageTab } from "@/components/ui/BoardPage";
+import { BoardPage, BoardTabs, type BoardPageTab } from "@/components/ui/BoardPage";
+import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 
 // One hue for the whole Notes section (h1 rule, tab bar, every tab's add
@@ -49,6 +50,7 @@ function extractSharedUrl(url: string | null, text: string | null): string | nul
  * *when*. Absorbs the old Household page (`/home` redirects here). */
 export default function NotesPage() {
   const keep = useKeepBoards();
+  const desktop = useIsDesktop();
   const [tab, setTab] = useState<NotesTab>("journal");
   const [sharedUrl, setSharedUrl] = useState<string | null>(null);
 
@@ -98,6 +100,18 @@ export default function NotesPage() {
 
   const active = TABS.find((t) => t.id === tab) ?? TABS[0];
   const completedByLabel = (userId: string) => (userId === keep.myUserId ? "you" : "your partner");
+
+  // On desktop Journal lays out the page itself: its entries beside the
+  // open entry, under the same title and tabs.
+  if (desktop && tab === "journal") {
+    return (
+      <JournalTab
+        isDemoData={keep.isDemo}
+        accent={NOTES_ACCENT}
+        split={{ title: "Notes", tabs: <BoardTabs tabs={TABS} activeTab={active.id} onSelectTab={(id) => selectTab(id as NotesTab)} /> }}
+      />
+    );
+  }
 
   return (
     <BoardPage

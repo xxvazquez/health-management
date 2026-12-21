@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useDrillDown } from "@/lib/useDrillDown";
+import { useFillWindow } from "@/lib/useFillWindow";
 import { TabRail } from "@/components/ui/TabRail";
 import { navTransition } from "@/lib/navTransition";
 import { useAuth } from "@/lib/supabase/AuthContext";
@@ -480,28 +481,7 @@ function MessagesLayout({
   list: ReactNode;
   thread: ReactNode;
 }) {
-  const splitRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    if (!desktop) return;
-    // The split runs from where it starts to the bottom of the window; the
-    // footer is hidden meanwhile so the page itself never scrolls.
-    document.documentElement.setAttribute("data-conversation", "");
-    const measure = () => {
-      const el = splitRef.current;
-      if (!el) return;
-      // The page's own bottom padding stays below the split.
-      let below = 0;
-      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) below += parseFloat(getComputedStyle(p).paddingBottom) || 0;
-      setHeight(Math.max(320, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - below));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => {
-      window.removeEventListener("resize", measure);
-      document.documentElement.removeAttribute("data-conversation");
-    };
-  }, [desktop]);
+  const { ref: splitRef, height } = useFillWindow(desktop);
 
   if (!desktop) {
     return (
@@ -518,7 +498,7 @@ function MessagesLayout({
   }
 
   return (
-    <div ref={splitRef} className="grid gap-x-6" style={{ gridTemplateColumns: "20rem minmax(0, 1fr)", height: height ?? undefined }}>
+    <div ref={splitRef} className="grid gap-x-6" style={{ gridTemplateColumns: "20rem minmax(0, 1fr)", gridTemplateRows: "minmax(0, 1fr)", height: height ?? undefined }}>
       <div className="flex min-h-0 flex-col gap-4">
         {header}
         {tabs}

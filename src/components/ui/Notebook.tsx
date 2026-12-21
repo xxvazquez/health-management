@@ -67,6 +67,8 @@ export function NoteRow({
   meta,
   body,
   badge,
+  selected = false,
+  accent,
   onOpen,
   onEdit,
   onDelete,
@@ -76,6 +78,9 @@ export function NoteRow({
   body: string;
   /** A small trailing glyph on the heading line — e.g. a "shared" marker. */
   badge?: ReactNode;
+  /** The entry open beside the list (desktop), tinted in `accent`. */
+  selected?: boolean;
+  accent?: string;
   onOpen: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -93,7 +98,11 @@ export function NoteRow({
     <li
       {...bind}
       className="group px-3.5 py-2.5"
-      style={{ touchAction: "pan-y", ...(menuOpen ? CONTEXT_OPEN_STYLE : {}) }}
+      style={{
+        touchAction: "pan-y",
+        ...(selected && accent ? { background: `color-mix(in oklab, ${accent} var(--tint-pct), transparent)` } : {}),
+        ...(menuOpen ? CONTEXT_OPEN_STYLE : {}),
+      }}
       onTouchStart={(e) => {
         onTouchStart(e);
         bind.onTouchStart(e);
@@ -104,7 +113,7 @@ export function NoteRow({
       }}
     >
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+        <button type="button" onClick={onOpen} aria-current={selected ? "true" : undefined} className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
           <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             <TruncatedTooltip text={heading} />
             {badge}
@@ -153,10 +162,11 @@ export function NoteRow({
 }
 
 /** The list wrapper — one white card of rows with inset hairline separators,
- * like an iOS grouped list. */
-export function NoteList({ children }: { children: ReactNode }) {
+ * like an iOS grouped list. `flush` drops the card, for a list already
+ * inside its own panel (desktop). */
+export function NoteList({ flush = false, children }: { flush?: boolean; children: ReactNode }) {
   return (
-    <ul className="inset-rows grouped-card [--row-inset:0.875rem]">
+    <ul className={clsx("inset-rows [--row-inset:0.875rem]", !flush && "grouped-card")}>
       {children}
     </ul>
   );
