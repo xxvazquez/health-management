@@ -77,16 +77,7 @@ IndexedDB is a cache only; nothing lives there that isn't in Supabase.
 | Mirror | `categories`, every `*_items` / `*_logs` / `*_diary`, `stool_logs`, `period_logs` | Full IndexedDB copy, pulled whole (`src/lib/supabase/sync.ts`) | Outbox, replayed over each fresh pull |
 | Direct | Everything else | Per-hook snapshot (`snapshots` store) | `src/lib/supabase/directWrite.ts`, falling back to the same outbox offline |
 
-Direct write helpers:
-
-| Helper | Used for |
-|---|---|
-| `upsertDirect` | Create, or edit an owner-only row |
-| `updateDirect` | Edit a pair row (`household_*`, `wishlist_*`) — an upsert of the partner's row is rejected by the split insert/update RLS |
-| `insertDirect` | Write-once rows (`*_task_completions`, `care_entry_specialties`, `home_task_entries`): `on conflict do nothing`, so a resend is a no-op |
-| `deleteDirect` / `deleteWhereDirect` | Delete by id, or by the same natural key `insertDirect` used, so an offline add-then-delete cancels out |
-
-A parent and its children (appointment + tasks, care entry + tags) are queued parent first; the outbox drains oldest first, so the FK holds.
+Which helper writes which kind of row, and how the outbox orders them: [architecture.md → Offline writes](architecture.md#offline-writes-directwritets).
 
 ## Tracking
 

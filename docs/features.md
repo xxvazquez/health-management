@@ -131,7 +131,7 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 - A month with nothing logged reads "Not counted", never 0.
 - A task with **Count in Home** off (the supplements) prints on the sheet but isn't listed or counted here; its record lives in Log → Supplements.
 - **⋯ → Print sheets** saves the month's sticker sheets as one A4 landscape PDF: pick the month, daily sheets from the 17th only, and which pages to include. Weekly and yearly pages are ticked when a new sheet starts that month.
-- **⋯ → Manage tasks** opens Settings → Home, where categories fold the same way on a phone (on desktop Shared and Personal are two sheets side by side, each headed by its people, a bar of its sections in their Trends → Home colours and an index of every section's full name and count that jumps to it; each section opens with a band carrying its icon tile, name and mix of repeats, and every task's rhythm is drawn on one calendar beside its frequency: seven positions are a week, filled on the days it's on (split in two for twice a day), a tinted week with the count across it for weekly tasks, twelve filled months for monthly, and the year split into quarters or halves for every three months and twice a year (the calendar periods Trends counts them in), with the days or months spelled out on hover; Daily / Weekly / Monthly / Less often toggles in the title row filter both sheets, any combination, not saved, and leave print-only tasks out with a line saying so; hidden tasks fold under Hidden), **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task, and **Printed sheets** holds the start date, bank holidays and each page's title, picture and write-in rows. A shared page's picture and write-in rows are the same for both of you; a personal page's are yours.
+- **⋯ → Manage tasks** opens [Settings → Home](#settings--home).
 
 #### Printed sheets
 
@@ -170,7 +170,7 @@ Highlights first, then a dashboard for each visible section that has one. Coffee
 
 | Time range | Dashboards |
 |---|---|
-| Picked in the title row, opens on 30 days, carried between dashboards; every window ends on the log day (3 AM rollover), so the same choice gives the same dates on each | Food, Digestion, Workout |
+| Picked in the title row, opens on 30 days, kept between dashboards | Food, Digestion, Workout |
 | A month or a year at a time | Supplements, Habits |
 | Picked in months | Home |
 | Fixed: last 30 days against the 30 before | Highlights |
@@ -178,6 +178,7 @@ Highlights first, then a dashboard for each visible section that has one. Coffee
 
 Data starts on 1 Jan 2026, except Workout and Cycle, which keep everything.
 
+- Every window ends on the log day (3 AM rollover), so the same choice gives the same dates on each dashboard.
 - Every section caption names its period: the picked window ("Last 30 days", "All time" or the dates), or its own fixed one ("Since April", "Last 6 cycles").
 - A window longer than a section's history starts at its first entry; entries dated after today are left out.
 - Food's Plant foods figure always counts the 30 days up to the window's end: "last 30 days", or "30 days to 12 Dec" when the window ends earlier.
@@ -302,7 +303,11 @@ Private messages with one linked partner; hidden until one is linked.
 
 ## Settings
 
-Everything editable lives here. On a phone it's a grouped list where each row opens its own screen. On desktop the title reads "Settings › section" and a Settings rail sits beside it, separate from the main sidebar: icons only by default (the open section is named in the title), expanded to icons and labels with its sidebar button. It stays as left while moving between sections for the rest of the session, never stored. Expanded, it stays in the layout at every desktop width and moves the content over rather than covering it. It opens on the first section.
+Everything editable lives here.
+
+- **Phone:** a grouped list; each row opens its own screen.
+- **Desktop:** opens on the first section. The title reads "Settings › section", beside a Settings rail of section icons.
+- **Rail:** its sidebar button expands it to icons and labels. It stays as left for the session (never stored) and pushes the content over, never covering it.
 
 | Group | What's in it |
 |---|---|
@@ -319,6 +324,24 @@ The App group also links to **Nutrition evidence**, the studies behind the food 
 - **Icons and colours:** Lauva's own icons plus the [Lucide](https://lucide.dev) set, and any colour via +. A picked colour is saved to **Your colours**.
 - **Visible sections:** hiding one removes it from Log, Trends and its Settings rows, on every device.
 - **Edit links** elsewhere in the app go straight to the right section and item (`settingsHref`).
+
+### Settings → Home
+
+- **Tasks** are grouped by category, which folds on a phone. Hidden tasks fold under Hidden.
+- **Desktop:** Shared and Personal are two sheets side by side. Each is headed by its people, a bar of its sections in their Trends → Home colours, and an index of every section (name and count) that jumps to it.
+- **Section band:** icon tile, name and its mix of repeats.
+- **Rhythm calendar** beside each task's frequency, with the days or months spelled out on hover:
+
+| Repeat | Drawn as |
+|---|---|
+| Daily, weekdays | Seven positions, filled on its days (split in two for twice a day) |
+| Weekly | A tinted week with the count across it |
+| Monthly | Twelve filled months |
+| Every three months, twice a year | The year in quarters or halves, the periods Trends counts them in |
+
+- **Filter:** Daily / Weekly / Monthly / Less often toggles in the title row, any combination, not saved. Print-only tasks are left out, with a line saying so.
+- **Sections** renames a category on all its tasks (history kept; an existing name merges them) or starts a new one with its first task.
+- **Printed sheets:** start date, bank holidays, and each page's title, picture and write-in rows. A shared page's are the same for both of you; a personal page's are yours.
 
 ### Targets and plans
 

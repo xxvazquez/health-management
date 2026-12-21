@@ -69,11 +69,33 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 
 ## Page width
 
-`ContentContainer` caps each page's width by type (Agenda 720px, Help 3xl, Messages and Notes 5xl, Log, Trends and Settings 6xl, everything else 4xl) but never centres it: every page starts at the same left edge beside the sidebar, so the title doesn't shift when switching pages. It is the only place a page's outer width is set; a page never wraps itself in its own `max-w-*`. Narrower columns inside a page are content measures, not page widths: Trends dashboards cap individual charts, and single forms (partner link, password reset) stay form-width.
+`ContentContainer` is the only place a page's outer width is set. It caps the width but never centres it, so every page starts at the same left edge and the title doesn't shift between pages. A page never adds its own `max-w-*`.
 
-**Desktop list/detail.** From `lg` (`useIsDesktop`), Health's tabs, Settings, Messages and Notes' Journal show their list beside the open item instead of one screen at a time. Settings: `SettingsRail` (`components/manage/SettingsRail.tsx`) beside the content, then one title row — the breadcrumb title "Settings › Section" (a sub-section's parent is a link back to it) and search on the right. The rail is an icon column of section tiles (the open one filled, no hover tips) that its sidebar button expands to `SidebarItem` rows under group headers, as wide as its longest label; expanded or not is in-memory UI state, the same across sections for the session. Expanded or not, it sits in the layout and pushes the content over, never floating above it. The main sidebar's collapse control is a sidebar icon in its own header, beside the logo. Sections keep a `max-w-3xl` reading measure; Home spreads across the width. Messages keeps "Messages", its tabs and the conversation list (a full-height card, `NoteThreadList flush`) in a 20rem column and opens a conversation in a full-height `.grouped-card` panel beside it (`NoteThreadView pane`: no Back, bubbles scroll inside, incoming bubbles grey and borderless via `--bubble-in`/`--bubble-in-edge`); Journal follows the same split: "Notes" with its +, the board tabs (20rem on every board from `lg`, so they never resize when switching), search and the entries (`NoteList flush`, the open one tinted) in the 20rem column, the entry or its editor in the panel under a centred 16px title bar (`JournalEntryView`/`JournalEntryForm pane`; Cancel and Save in the bar while editing, fields on the grouped background), "No entry selected" before one is chosen. Both splits size themselves with `useFillWindow` (`lib/useFillWindow.ts`): the split fills the window and the footer is hidden, so the page itself never scrolls.
+| Pages | Max width |
+|---|---|
+| Agenda | 720px |
+| Help | `3xl` |
+| Messages, Notes | `5xl` |
+| Log, Trends, Settings | `6xl` |
+| Everything else | `4xl` |
 
-**Intentional exception — reading columns.** Settings on a phone (`/manage`), its nutrition evidence page and the visit summary (`/medical/summary`) cap their own content at `max-w-2xl` inside the page, while the footer keeps the full page width. Don't move that cap into `ContentContainer`: it would narrow the footer and shift its centred logo.
+- Narrower columns inside a page are content measures: Trends caps single charts, lone forms (partner link, password reset) stay form-width.
+- **Reading columns:** Settings on a phone, nutrition evidence and the visit summary cap their content at `max-w-2xl` inside the page. Don't move that into `ContentContainer`: the footer would narrow and its centred logo shift.
+
+### Desktop list/detail
+
+From `lg` (`useIsDesktop`) these pages show the list beside the open item:
+
+| Page | List column | Detail |
+|---|---|---|
+| Health (Doctors, Results) | The list (`MedicalSplit`) | The open doctor or marker |
+| Settings | `SettingsRail` (`components/manage/SettingsRail.tsx`) | One title row ("Settings › Section" breadcrumb + search), then the section at `max-w-3xl`; Home spreads full width |
+| Messages | 20rem: title, tabs, `NoteThreadList flush` | Full-height `.grouped-card`, `NoteThreadView pane`: no Back, bubbles scroll inside, incoming bubbles `--bubble-in` |
+| Journal | 20rem: "Notes" + ＋, board tabs, search, `NoteList flush` (open one tinted) | `JournalEntryView` / `JournalEntryForm pane` under a centred 16px bar (Cancel and Save there while editing); "No entry selected" before one is chosen |
+
+- **Settings rail:** an icon column (open one filled, no hover tips). Its sidebar button expands it to `SidebarItem` rows under group headers, as wide as the longest label. Expanded or not is in-memory for the session, and it always pushes the content over, never floats.
+- **Main sidebar:** its collapse control is a sidebar icon in its header, beside the logo.
+- **Fill the window:** Messages and Journal size with `useFillWindow` (`lib/useFillWindow.ts`); the footer hides and the page itself never scrolls.
 
 ## Components
 
@@ -113,16 +135,28 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 - **Dates and times:** `DatePicker`, `TimePicker`, `DateTimePicker`, `MonthPicker`. Never a native date input
 - **Picker presentation:** a bottom `Sheet` on phones; from `sm` up a popover portalled to `<body>` and placed beside its trigger (`popoverPosition`), so a form sheet's scroll area never clips it
 
-### Dialogs
+### Creating and drilling down
 
 - **`PrimaryAction`:** the one create control, a raised "+" in the section accent (labelled for screen readers and the hover tooltip): round beside the title row's menu button, 10px beside a search/sort row
 - **`AddMenu`:** the "+" for a section with more than one kind of thing to create (Agenda, Visits, Results) opens an iOS pull-down menu, not an inline picker card
 - **Drill-down screens:** an in-page detail that replaces its list calls `useDrillDown(open, close, tabHref)` (`lib/useDrillDown.ts`). It pushes a history entry tagged with its own token (`drillDowns` in the history state) so Back and the edge swipe return to the list, one level at a time when drill-downs are nested (Health → Results → a marker), and closes when its tab-bar item is tapped again (`NAV_RESELECT_EVENT`)
 - **`DrillDownHeader`** (`ui/DrillDownHeader.tsx`): a phone detail screen's header — "‹ Back", its actions and the menu button on one row, then its own 24px title. The page hides its own title and tabs while it shows (`useReportDrillDown`); Health's section screens (Visits, Results, Vitals, Doctors, opened from its overview) and its marker, doctor and note screens use it, matching a Log section
-- **`Sheet`:** every modal. A bottom sheet on phones (swipe down to close), centred from `sm`. Its header stays pinned while the body scrolls, and on a phone it shrinks to the space above the on-screen keyboard. Pass `form` for a create/edit/send form: the header becomes Cancel · title · action (Add, Done, Send) and there's no button at the bottom; the action is disabled while `busy`, and once something's been typed, chosen from a menu, picked in a date/time picker (the pickers send the same `input` event a field does) or tapped on a control that holds a value — a switch, chip, segment, swatch or star (`aria-pressed`/`aria-checked`) or a stepper (`data-edits`) — every way out asks "Discard changes?" (Keep Editing / Discard) — search fields (`data-search-field`) don't count. Pass `back` for a screen pushed inside the sheet: the header becomes ‹ label · title · close. Pass `actions` to put text actions (Edit) beside the close button on a read-only sheet. **`PickerList`** is that screen for choosing from a long list (search on top, A–Z groups, a tick on chosen rows; tap again to untick) — use it instead of a type-ahead when picking several things
+- **`navTransition`** (`lib/navTransition.ts`): wrap the state change that opens or closes a drill-down screen in it for the iOS push/pop slide (View Transitions on `.nav-content`; the tab bar stays still). Phone widths only; skipped with reduced motion, without browser support, or after a system swipe-back. `useDrillDown` already wraps Back and tab re-tap
+
+### Sheets and dialogs
+
+- **`Sheet`:** every modal. A bottom sheet on phones (swipe down to close), centred from `sm`. The header stays pinned while the body scrolls; on a phone it shrinks to the space above the keyboard.
+
+| Prop | Header becomes |
+|---|---|
+| `form` | Cancel · title · action (Add, Done, Send); no bottom button; action disabled while `busy` |
+| `back` | ‹ label · title · close, for a screen pushed inside the sheet |
+| `actions` | Text actions (Edit) beside close, on a read-only sheet |
+
+- **Discard prompt** (`form` sheets): every way out asks "Discard changes?" once anything was typed, chosen from a menu, picked in a date/time picker (they send an `input` event), or tapped on a value control — switch, chip, segment, swatch, star (`aria-pressed`/`aria-checked`) or stepper (`data-edits`). Search fields (`data-search-field`) don't count.
+- **`PickerList`:** the pushed screen for choosing several things from a long list (search, A–Z groups, ticks), instead of a type-ahead
 - **`GuideRow` / `CopyRow` / `Step` / `FieldRow`** (`ui/ShortcutSetup.tsx`): iOS Shortcut setup (Settings → Workout → Apple Health, Wishlist → Add from your phone). A `GuideRow` opens a `Sheet` with a Copy group (label + value + Copy), numbered steps with one action each and a tinted number badge, and the JSON fields as name + value rows; Wishlist shows the same groups on its own screen
 - **`ShareRow`:** a "Share …" accent row in a record's sheet, above Delete. Opens the system share sheet (`shareOrCopy` in `lib/share.ts`); where there is none it copies and reads "Copied ✓"
-- **`navTransition`** (`lib/navTransition.ts`): wrap the state change that opens or closes a drill-down screen in it for the iOS push/pop slide (View Transitions on `.nav-content`; the tab bar stays still). Phone widths only; skipped with reduced motion, without browser support, or after a system swipe-back. `useDrillDown` already wraps Back and tab re-tap
 - **`ContextMenu` / `useContextMenu`** (`ui/ContextMenu.tsx`): long-press (touch) or right-click opens a row's actions at the finger/pointer, in the same `.menu-surface` rows as `MoreMenu` (`MenuItemList`). Delete goes last, red, after a separator, and through `ConfirmDialog`. The tap ending a long-press never opens the row
 - **`ConfirmDialog`:** the iOS-style alert behind every delete or discard (raised Cancel, red action when `destructive`). Never an inline Delete / Keep pair in the row. Portalled to `<body>`, so it opens cleanly from a sheet or swipe row
 - **`DuplicateItemDialog`:** the same alert shape, for an item that already exists
@@ -134,7 +168,15 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 - **Multi-column lists** (Log items on desktop) size their columns with `fitColumnWidth` (`src/lib/fitColumnWidth.ts`): wide enough for the longest label, clamped 10–22rem, so long names don't wrap into slivers
 - **`ListSection`:** a section header above a card. **`SectionHeader`** (same file) is the header alone — 12px semibold uppercase, muted unless given a `color` — for any group caption that sits above rows; its inset comes from the caller to match the rows below. **`CollapsibleHeader`** (same file) is the folding version — chevron, caption, row count while folded — with the folded set kept per screen in `prefs.collapsed` via `useCollapsedSections`
 - **Time charts** (`components/charts/`): straight lines, a real time axis with horizontal labels from `windowAxis` (short months, month initials, then years — never rotated), the scale on the right, dots only on out-of-range readings and the latest one. Blue is low, red is high, green is the normal band. Daily counts (steps) are bars instead (`DailyBarChart`: a bar a day up to a month, weekly then monthly averages, like Apple Health). Measurement charts sit in `TrendCard` with a headline that shows the reading under your finger while you drag
-- **Trends → Highlights** cards (`HighlightsDashboard.tsx`): section caption in its accent, a few-word title, then the two periods as `TrendBar`s, now in the accent over before in grey (`BEFORE_COLOR`), each with its value. One column on a phone, two from `lg`; top 4, then "Show all N". Above them, under a "Needs attention" caption, `AttentionCard`s: a secondary-ink caption, the title, the rule line, then the three 30-day periods (latest first) as "95% 19 of 20 days" over a `TrendBar` in `--series-slate` (older periods grey), and a muted "Tracked days: …" line naming the denominator; with no finding, one "No tracked measure met this rule" card. The caption and a "Changed" caption only show once some measure has enough data. Between Needs attention and Changed, a "Health" `.inset-rows` card (`HealthResultsCard.tsx`, hidden while loading or when nothing qualifies): 44px rows of name over a secondary line (range or goal, then the measurement date and its age, kept on one line), the value + unit tinted by `optimalStatusColor` or the BP category colour (weight stays neutral, worded against the user's goal), the status under it and a chevron. Below them an "Areas" `.inset-rows` card: 44px rows of name + figure (secondary line on a phone, beside the name from `lg`), a `LabSparkline` in `--series-slate` (72px, 120px from `lg`; a null point leaves a gap) and a chevron into the area's tab
+- **Digestion's Bristol chart** (`BristolMixChart.tsx`) is the one smooth curve: a Gaussian-weighted trend over about two weeks either side, broken where nothing was logged; its legend taps to hide a layer. `BristolShareBar` shows a type mix as one thin 5px bar
+- **Trends → Highlights** (`HighlightsDashboard.tsx`), top to bottom; captions show only once some measure has enough data:
+
+| Card | Look |
+|---|---|
+| Needs attention (`AttentionCard`) | Caption, title, rule line, then the three 30-day periods (latest first) as "95% 19 of 20 days" over a `--series-slate` `TrendBar` (older grey), and a muted "Tracked days: …" line. No finding → one "No tracked measure met this rule" card |
+| Health (`HealthResultsCard.tsx`) | `.inset-rows`, hidden while loading or empty: name over range/goal + date and age; value tinted by `optimalStatusColor` or BP category (weight neutral), status under it, chevron |
+| Changed | Accent caption, short title, now (accent) over before (`BEFORE_COLOR`) `TrendBar`s with values. One column on a phone, two from `lg`; top 4, then "Show all N" |
+| Areas | `.inset-rows`: name + figure, a `--series-slate` `LabSparkline` (72px, 120px from `lg`; null = gap), chevron into its tab |
 - **Trends pages** are built from `analytics/TrendList.tsx`: `TrendGroup` (captioned inset card of rows), `TrendRow` (name left, one value right, optional thin bar under, chevron when it opens something), `SplitStatCard` (one card split into equal stat halves), `ComparisonRow` + `ComparisonKey` (previous period grey, now coloured, each with its count) and `ShowAllRow` (lists trim to 3 with "Show all N"). No prose summaries, no pills, no status words; bar colours come from the numbers shown (`--status-good` on target, `--status-warning` close, `--status-serious` well short)
 - **Metadata** (kind, specialty, "shared") is plain text, not a badge
 - **Row actions** (favourite, read/unread, edit, delete) sit behind a left swipe on a phone and appear on hover or keyboard focus from `lg` (`useSwipeReveal`), not as icons on every row
@@ -148,7 +190,7 @@ Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `
 - Keyboard focus shows a 2px accent ring (`:focus-visible`); borderless text rows in a form group (`ROW_TEXT_CLS`/`ROW_INLINE_CLS`, tagged `.row-control`) show only the caret, no box
 - Text on a solid accent fill (any accent, not just `--ui-accent`) uses `--on-accent`: white in light mode, near-black in dark, where the accents are lighter. A partial fill (55–80%) uses `--on-accent-mid`
 - Chart normal/optimal bands use `--band-good` / `--band-good-strong`, stronger in dark mode
-- Bristol types 1–7 use `--bristol-1`…`--bristol-7` (wave blue hard, leaf green normal, dot rose loose — the brand arc, deepest at the ends), tuned per mode so neighbouring types stay apart for colour-blind readers; Digestion's Bristol type chart (`BristolMixChart.tsx`) is the one place a time chart uses a smooth curve (its trend line is a Gaussian-weighted mean over about two weeks either side, broken where nothing was logged), and its legend taps to hide a layer; `BristolShareBar` shows a type 1–7 mix as one thin 5px bar
+- Bristol types 1–7 use `--bristol-1`…`--bristol-7` (wave blue hard, leaf green normal, dot rose loose, deepest at the ends), tuned per mode so neighbouring types stay apart for colour-blind readers
 - Soft accent fills (icon tiles, selected rows, tinted buttons) mix the accent at `--tint-pct` (14% light, 24% dark): `color-mix(in oklab, <accent> var(--tint-pct), transparent)`
 - Motion respects `prefers-reduced-motion`
 
