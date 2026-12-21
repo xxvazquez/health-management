@@ -306,8 +306,8 @@ Private messages with one linked partner; hidden until one is linked.
 Everything editable lives here.
 
 - **Phone:** a grouped list; each row opens its own screen.
-- **Desktop:** opens on the first section. The title reads "Settings › section", beside a Settings rail of section icons.
-- **Rail:** its sidebar button expands it to icons and labels. It stays as left for the session (never stored) and pushes the content over, never covering it.
+- **Desktop:** opens on the first section. The title reads "Settings › section", beside a Settings list of every section's icon and name under its group.
+- **List:** only as wide as the longest name, and always in the layout, pushing the content over rather than covering it.
 
 | Group | What's in it |
 |---|---|

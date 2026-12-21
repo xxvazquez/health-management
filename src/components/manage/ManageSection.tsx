@@ -82,15 +82,14 @@ const SECTION_ICON: Record<string, { icon: string; color: string }> = {
   "Your data": { icon: "folder", color: "var(--ui-accent)" },
 };
 
-/** A Settings row's icon tile, or nothing for a title without one.
- * `filled` marks the open section in the collapsed Settings rail. */
-export function SectionTile({ title, filled = false }: { title: string; filled?: boolean }) {
+/** A Settings row's icon tile, or nothing for a title without one. */
+export function SectionTile({ title }: { title: string }) {
   const tile = SECTION_ICON[title];
   if (!tile) return null;
   return (
     <span
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-      style={filled ? { color: "var(--on-accent)", background: tile.color } : { color: tile.color, background: `color-mix(in oklab, ${tile.color} var(--tint-pct), transparent)` }}
+      style={{ color: tile.color, background: `color-mix(in oklab, ${tile.color} var(--tint-pct), transparent)` }}
       aria-hidden="true"
     >
       <CustomIcon icon={tile.icon} size={15} />

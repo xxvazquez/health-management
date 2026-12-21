@@ -93,7 +93,7 @@ From `lg` (`useIsDesktop`) these pages show the list beside the open item:
 | Messages | 20rem: title, tabs, `NoteThreadList flush` | Full-height `.grouped-card`, `NoteThreadView pane`: no Back, bubbles scroll inside, incoming bubbles `--bubble-in` |
 | Journal | 20rem: "Notes" + ＋, board tabs, search, `NoteList flush` (open one tinted) | `JournalEntryView` / `JournalEntryForm pane` under a centred 16px bar (Cancel and Save there while editing); "No entry selected" before one is chosen |
 
-- **Settings rail:** an icon column (open one filled, no hover tips). Its sidebar button expands it to `SidebarItem` rows under group headers, as wide as the longest label. Expanded or not is in-memory for the session, and it always pushes the content over, never floats.
+- **Settings rail:** every section as a `SidebarItem` row (icon tile + name) under its group header, as wide as the longest label; no collapse, no hover tips. It always pushes the content over, never floats.
 - **Main sidebar:** its collapse control is a sidebar icon in its header, beside the logo.
 - **Fill the window:** Messages and Journal size with `useFillWindow` (`lib/useFillWindow.ts`); the footer hides and the page itself never scrolls.
 
