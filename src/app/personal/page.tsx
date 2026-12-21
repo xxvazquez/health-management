@@ -103,25 +103,24 @@ export default function NotesPage() {
 
   // On desktop Journal lays out the page itself: its entries beside the
   // open entry, under the same title and tabs.
-  if (desktop && tab === "journal") {
-    return (
-      <JournalTab
-        isDemoData={keep.isDemo}
-        accent={NOTES_ACCENT}
-        split={{ title: "Notes", tabs: <BoardTabs tabs={TABS} activeTab={active.id} onSelectTab={(id) => selectTab(id as NotesTab)} /> }}
-      />
-    );
-  }
+  const journalSplit = desktop && tab === "journal";
 
   return (
     <BoardPage
+      bare={journalSplit}
       title="Notes"
       tabs={TABS}
       activeTab={active.id}
       onSelectTab={(id) => selectTab(id as NotesTab)}
       notice={keep.isDemo && tab !== "journal" ? <DemoNotice /> : undefined}
     >
-      {tab === "journal" && <JournalTab isDemoData={keep.isDemo} accent={NOTES_ACCENT} />}
+      {tab === "journal" && (
+        <JournalTab
+          isDemoData={keep.isDemo}
+          accent={NOTES_ACCENT}
+          split={journalSplit ? { title: "Notes", tabs: <BoardTabs tabs={TABS} activeTab={active.id} onSelectTab={(id) => selectTab(id as NotesTab)} /> } : undefined}
+        />
+      )}
 
       {tab === "wishlist" && (
         <WishlistBoard
