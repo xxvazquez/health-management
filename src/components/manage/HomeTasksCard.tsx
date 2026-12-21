@@ -554,7 +554,7 @@ function HomeOverview({
             type="button"
             aria-pressed={on}
             onClick={() => toggle(f)}
-            className={`flex h-8 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium ${on ? "" : "control-surface"}`}
+            className={`flex h-8 items-center gap-1.5 rounded-control px-2.5 text-sm ${on ? "" : "control-surface"}`}
             style={on ? { background: HOME_ACCENT, color: "var(--on-accent)" } : { color: "var(--text-primary)" }}
           >
             {label}
@@ -754,7 +754,7 @@ function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[];
             className="grid min-h-10 w-full items-center gap-x-3 pr-4 pl-14 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_3.5%,transparent)]"
             style={{ gridTemplateColumns: `minmax(0, 1fr) auto ${labelWidth}` }}
           >
-            <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)", fontWeight: task.printOnly || task.archived ? 400 : 500 }}>
+            <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)" }}>
               {task.name}
             </span>
             <RepeatRhythm task={task} color={color.fill} />
@@ -833,7 +833,7 @@ function Span({ cells, count, track }: { cells: number; count?: number; track: s
       {Array.from({ length: cells - 1 }, (_, k) => (
         <span key={k} className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: `${((k + 1) * 100) / cells}%`, background: "var(--surface-1)" }} />
       ))}
-      {count !== undefined && <span className="absolute inset-0 flex items-center justify-center text-xs leading-none font-semibold text-ink">{count}×</span>}
+      {count !== undefined && <span className="absolute inset-0 flex items-center justify-center text-xs leading-none font-medium text-ink">{count}×</span>}
     </span>
   );
 }
