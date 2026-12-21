@@ -28,8 +28,9 @@ import { holidayCountries } from "@/lib/holidays";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { CustomIcon, defaultCategoryIcon } from "@/components/ui/customIcons";
 import { Sheet } from "@/components/ui/Sheet";
-
-const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+import { ValueRow } from "@/components/ui/ValueRow";
+import { BackToTop, OverviewGrid, OverviewSheet, SectionBand, SectionLegend, SetupBar, SetupLink, SheetFootRow, SheetTitle, usePicked, type SectionColor } from "@/components/ui/OverviewSheet";
+import { WEEKDAY_LONG, WEEKDAY_SHORT } from "@/lib/weekdays";
 
 type Scope = "shared" | "personal";
 
@@ -72,17 +73,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
 
   const row = (task: HomeTask) => (
     <li key={task.id}>
-      <button type="button" onClick={() => setEditingId(task.id)} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
-        <span className="min-w-0 flex-1 text-sm" style={{ color: task.archived ? "var(--text-secondary)" : "var(--text-primary)" }}>
-          {task.name}
-        </span>
-        <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
-          {task.printOnly ? "Print only" : repeatLabel(task)}
-        </span>
-        <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-          <ChevronIcon dir="right" size={14} />
-        </span>
-      </button>
+      <ValueRow label={task.name} value={task.printOnly ? "Print only" : repeatLabel(task)} dim={task.archived} onClick={() => setEditingId(task.id)} />
     </li>
   );
 
@@ -218,7 +209,7 @@ export function HomeTasksCard({ searchQuery }: { searchQuery: string }) {
 
       {!isSearching && (
         <div className={GROUP_CLS}>
-          <SettingsRow label="Sections" value={sectionCount === 1 ? "1 section" : `${sectionCount} sections`} onClick={() => setSectionsOpen(true)} />
+          <ValueRow label="Sections" value={sectionCount === 1 ? "1 section" : `${sectionCount} sections`} onClick={() => setSectionsOpen(true)} />
           <PrintedSheetsRow
             tasks={home.tasks}
             shared={{ pages: home.sharedPages, save: home.saveSharedPage, rename: home.renameSharedPage }}
@@ -423,7 +414,7 @@ function TaskSheet({
                     type="button"
                     onClick={() => setDays(on ? days.filter((d) => d !== day) : [...days, day].sort())}
                     aria-pressed={on}
-                    aria-label={DAY_NAMES[day]}
+                    aria-label={WEEKDAY_LONG[day]}
                     className="hit-slop flex size-8 items-center justify-center rounded-full text-sm font-medium"
                     style={on ? { background: HOME_ACCENT, color: "var(--on-accent)" } : { color: "var(--text-secondary)" }}
                   >
@@ -592,18 +583,16 @@ function HomeOverview({
       {titleTools && createPortal(frequencyFilter, titleTools)}
       <div className="flex items-center gap-x-5">
         <div className="flex min-w-0 flex-1">
-          <div className="flex flex-wrap gap-0.5 rounded-menu p-[3px]" style={{ background: "var(--segment-track)" }}>
-            {setup}
-          </div>
+          <SetupBar>{setup}</SetupBar>
         </div>
         <PrimaryAction label="New task" accent={HOME_ACCENT} onClick={() => onAdd(true)} />
       </div>
       {/* Two sheets on a shared row grid: both task lists start on the same line. */}
-      <BackToTop />
-      <div className="grid items-start gap-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(22rem, 1fr))" }}>
+      <BackToTop accent={HOME_ACCENT} />
+      <OverviewGrid>
         <ScopeSheet shared tasks={tasks.filter((t) => t.shared)} filter={filter} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(true)} />
         <ScopeSheet shared={false} tasks={tasks.filter((t) => !t.shared)} filter={filter} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(false)} />
-      </div>
+      </OverviewGrid>
     </div>
   );
 }
@@ -641,7 +630,7 @@ function ScopeSheet({
 }) {
   const [hiddenOpen, setHiddenOpen] = useState(false);
   // Sections picked in the legend; none picked shows them all.
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [picked, pick] = usePicked();
   // Each section keeps the colour Trends → Home gives it: its place in this list's order.
   const order = [...new Set([...tasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => t.category || "Other"))];
   const filtering = filter.size > 0;
@@ -652,13 +641,6 @@ function ScopeSheet({
     .filter((s) => s.list.length > 0);
   const picking = sections.some((s) => picked.has(s.category));
   const listed = picking ? sections.filter((s) => picked.has(s.category)) : sections;
-  const pick = (category: string) =>
-    setPicked((current) => {
-      const next = new Set(current);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
   const hidden = shown.filter((t) => t.archived);
   const printLeftOut = filtering ? tasks.filter((t) => !t.archived && t.printOnly).length : 0;
   const scope = shared ? "shared" : "personal";
@@ -666,133 +648,78 @@ function ScopeSheet({
   // The frequency column is only as wide as this list's longest label needs, so names keep the room.
   const labelWidth = tasks.some((t) => rhythmLabel(t).length > 13) ? "7.5rem" : "5.5rem";
   return (
-    // Header and list are each half of one sheet, so the shorter list ends where its tasks do.
-    <section aria-label={title} className="row-span-2 grid min-w-0" style={{ gridTemplateRows: "subgrid", rowGap: 0 }}>
-      <div className="rounded-t-[var(--radius-xl)] border px-4 pt-4 pb-2.5" style={SHEET_STYLE}>
-        <div className="flex items-center gap-3">
-          <span className="flex" aria-hidden="true">
-            <Initial name={names.me} color="var(--home-me)" />
-            {shared && names.partner && <Initial name={names.partner} color="var(--home-partner-ink)" overlap />}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold text-ink">{title}</h3>
-            <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              {shared ? (names.partner ? `${names.me} and ${names.partner}` : "With your partner") : `Only ${names.me === "You" ? "you" : names.me}`}
-            </p>
-          </div>
-          <p className="text-right text-xs" style={{ color: "var(--text-muted)" }}>
-            <span className="block text-base font-semibold text-ink tabular-nums">{listed.reduce((n, s) => n + s.list.length, 0)}</span>
-            tasks
-          </p>
-        </div>
-        {sections.length > 0 && (
-          <>
-            <div className="mt-3.5 mb-2 flex h-1.5 gap-[3px]" aria-hidden="true">
-              {sections.map((s) => (
-                <span key={s.category} className="rounded-[2px]" style={{ flex: s.list.length, background: s.color.fill, opacity: picking && !picked.has(s.category) ? 0.35 : 1 }} />
-              ))}
-            </div>
-            <div role="group" aria-label={`Show ${scope} sections`} className="-mx-1.5 grid gap-x-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9.5rem, 1fr))" }}>
-              {sections.map((s) => {
-                const on = picked.has(s.category);
-                const dim = picking && !on;
-                return (
-                  <button
-                    key={s.category}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => pick(s.category)}
-                    className="flex min-h-8 min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
-                    style={on ? { background: `color-mix(in oklab, ${s.color.fill} 28%, transparent)` } : undefined}
-                  >
-                    <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: s.color.fill, opacity: dim ? 0.4 : 1 }} aria-hidden="true" />
-                    <span className="min-w-0 flex-1 leading-tight font-medium" style={{ color: dim ? "var(--text-muted)" : "var(--text-primary)" }}>
-                      {s.category}
-                    </span>
-                    <span className="shrink-0 text-right tabular-nums" style={{ color: "var(--text-muted)" }}>
-                      {s.list.length}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-col self-start overflow-hidden rounded-b-[var(--radius-xl)] border border-t-0" style={SHEET_STYLE}>
-        {listed.map((s, i) => (
-          <TaskSection key={s.category} id={`home-${scope}-${s.index}`} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} first={i === 0} />
-        ))}
-        {filtering && sections.length === 0 && (
-          <p className="px-4 py-4 text-sm" style={{ color: "var(--text-secondary)" }}>
-            No {scope} tasks match.
-          </p>
-        )}
-        {printLeftOut > 0 && (
-          <p className="flex items-center gap-2 border-t px-4 py-2.5 text-sm" style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)", background: "color-mix(in oklab, var(--text-muted) 6%, var(--surface-1))" }}>
-            <span className="shrink-0" style={{ color: "var(--text-muted)" }} aria-hidden="true">
-              <CustomIcon icon="lucide:printer" size={14} />
-            </span>
-            {printLeftOut === 1 ? "1 print-only task is" : `${printLeftOut} print-only tasks are`} left out: they aren’t counted, so they have no frequency.
-          </p>
-        )}
-        {hidden.length > 0 && (
-          <>
-            <button
-              type="button"
-              onClick={() => setHiddenOpen((open) => !open)}
-              aria-expanded={hiddenOpen}
-              className="flex min-h-11 items-center gap-2.5 border-t px-4 text-sm"
-              style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)" }}
-            >
-              <span className="flex size-6 items-center justify-center rounded-md" style={{ background: "var(--segment-track)" }} aria-hidden="true">
-                <CustomIcon icon="lucide:eye-off" size={13} />
+    <OverviewSheet
+      label={title}
+      header={
+        <>
+          <SheetTitle
+            lead={
+              <span className="flex" aria-hidden="true">
+                <Initial name={names.me} color="var(--home-me)" />
+                {shared && names.partner && <Initial name={names.partner} color="var(--home-partner-ink)" overlap />}
               </span>
-              Hidden
-              <span className="ml-auto tabular-nums" style={{ color: "var(--text-muted)" }}>
-                {hidden.length}
-              </span>
-              <ChevronIcon dir={hiddenOpen ? "down" : "right"} size={13} />
-            </button>
-            {hiddenOpen && <TaskRows tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} labelWidth={labelWidth} onOpenTask={onOpenTask} />}
-          </>
-        )}
-        <button type="button" onClick={onAdd} className="flex min-h-11 items-center gap-2 border-t px-4 text-sm font-medium" style={{ borderColor: "var(--border-hairline)", color: HOME_ACCENT }}>
-          <PlusIcon size={14} />
-          New {shared ? "shared" : "personal"} task
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** A raised ↑ in the corner once the page is scrolled well down. */
-function BackToTop() {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const update = () => setShown(window.scrollY > window.innerHeight);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  return (
-    <button
-      type="button"
-      aria-label="Back to top"
-      aria-hidden={!shown}
-      tabIndex={shown ? undefined : -1}
-      onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-      className={`control-surface fixed right-6 bottom-6 z-30 flex size-10 items-center justify-center rounded-control transition-opacity ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`}
-      style={{ color: HOME_ACCENT }}
+            }
+            title={title}
+            subtitle={shared ? (names.partner ? `${names.me} and ${names.partner}` : "With your partner") : `Only ${names.me === "You" ? "you" : names.me}`}
+            total={listed.reduce((n, s) => n + s.list.length, 0)}
+            unit="tasks"
+          />
+          <SectionLegend label={`Show ${scope} sections`} entries={sections.map((s) => ({ key: s.category, label: s.category, count: s.list.length, color: s.color }))} picked={picked} onPick={pick} />
+        </>
+      }
     >
-      <ChevronIcon dir="up" size={16} />
-    </button>
+      {listed.map((s, i) => (
+        <SectionBand
+          key={s.category}
+          id={`home-${scope}-${s.index}`}
+          icon={<CustomIcon icon={defaultCategoryIcon("home", s.category)} size={16} />}
+          title={s.category}
+          summary={repeatMix(s.list)}
+          count={s.list.length}
+          color={s.color}
+          first={i === 0}
+        >
+          <TaskRows tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} />
+        </SectionBand>
+      ))}
+      {filtering && sections.length === 0 && (
+        <p className="px-4 py-4 text-sm" style={{ color: "var(--text-secondary)" }}>
+          No {scope} tasks match.
+        </p>
+      )}
+      {printLeftOut > 0 && (
+        <p className="flex items-center gap-2 border-t px-4 py-2.5 text-sm" style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)", background: "color-mix(in oklab, var(--text-muted) 6%, var(--surface-1))" }}>
+          <span className="shrink-0" style={{ color: "var(--text-muted)" }} aria-hidden="true">
+            <CustomIcon icon="lucide:printer" size={14} />
+          </span>
+          {printLeftOut === 1 ? "1 print-only task is" : `${printLeftOut} print-only tasks are`} left out: they aren’t counted, so they have no frequency.
+        </p>
+      )}
+      {hidden.length > 0 && (
+        <>
+          <SheetFootRow expanded={hiddenOpen} onClick={() => setHiddenOpen((open) => !open)}>
+            <span className="flex size-6 items-center justify-center rounded-md" style={{ background: "var(--segment-track)" }} aria-hidden="true">
+              <CustomIcon icon="lucide:eye-off" size={13} />
+            </span>
+            Hidden
+            <span className="ml-auto tabular-nums" style={{ color: "var(--text-muted)" }}>
+              {hidden.length}
+            </span>
+            <ChevronIcon dir={hiddenOpen ? "down" : "right"} size={13} />
+          </SheetFootRow>
+          {hiddenOpen && <TaskRows tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} labelWidth={labelWidth} onOpenTask={onOpenTask} />}
+        </>
+      )}
+      <SheetFootRow color={HOME_ACCENT} onClick={onAdd}>
+        <PlusIcon size={14} />
+        <span className="font-medium">New {shared ? "shared" : "personal"} task</span>
+      </SheetFootRow>
+    </OverviewSheet>
   );
 }
 
-const SHEET_STYLE = { background: "var(--surface-1)", borderColor: "var(--border-hairline)" };
-
-function sectionColor(index: number): { fill: string; ink: string } {
+/** A section's colour: its place in the list's order, the same one Trends → Home gives it. */
+function sectionColor(index: number): SectionColor {
   const n = (index % 8) + 1;
   return { fill: `var(--home-routine-${n})`, ink: `var(--home-routine-${n}-ink)` };
 }
@@ -815,45 +742,7 @@ function repeatMix(tasks: HomeTask[]): string {
     .join(" · ");
 }
 
-function TaskSection({
-  id,
-  category,
-  tasks,
-  color,
-  labelWidth,
-  onOpenTask,
-  first,
-}: {
-  id: string;
-  category: string;
-  tasks: HomeTask[];
-  color: { fill: string; ink: string };
-  labelWidth: string;
-  onOpenTask: (id: string) => void;
-  first: boolean;
-}) {
-  return (
-    <div id={id} className="relative scroll-mt-4">
-      <h4
-        className={`flex min-h-14 items-center gap-3 px-4 py-2 ${first ? "" : "border-t"}`}
-        style={{ background: `color-mix(in oklab, ${color.ink} 9%, var(--surface-1))`, borderColor: "var(--border-hairline)" }}
-      >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: `color-mix(in oklab, ${color.fill} 45%, var(--surface-1))`, color: color.ink }} aria-hidden="true">
-          <CustomIcon icon={defaultCategoryIcon("home", category)} size={16} />
-        </span>
-        <span className="min-w-0 flex-1 text-base font-semibold text-ink">{category}</span>
-        <span className="hidden text-xs font-medium whitespace-nowrap sm:inline" style={{ color: color.ink }}>
-          {repeatMix(tasks)}
-        </span>
-        <span className="min-w-6 text-right text-sm font-semibold text-ink tabular-nums">{tasks.length}</span>
-      </h4>
-      <span aria-hidden="true" className="absolute top-16 bottom-3 left-[30px] w-[3px] rounded-full" style={{ background: `color-mix(in oklab, ${color.fill} 60%, var(--surface-1))` }} />
-      <TaskRows tasks={tasks} color={color} labelWidth={labelWidth} onOpenTask={onOpenTask} />
-    </div>
-  );
-}
-
-function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[]; color: { fill: string; ink: string }; labelWidth: string; onOpenTask: (id: string) => void }) {
+function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[]; color: SectionColor; labelWidth: string; onOpenTask: (id: string) => void }) {
   return (
     <ul className="pb-2">
       {tasks.map((task, i) => (
@@ -862,7 +751,7 @@ function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[];
           <button
             type="button"
             onClick={() => onOpenTask(task.id)}
-            className="group grid min-h-10 w-full items-center gap-x-3 pr-4 pl-14 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_3.5%,transparent)]"
+            className="grid min-h-10 w-full items-center gap-x-3 pr-4 pl-14 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_3.5%,transparent)]"
             style={{ gridTemplateColumns: `minmax(0, 1fr) auto ${labelWidth}` }}
           >
             <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)", fontWeight: task.printOnly || task.archived ? 400 : 500 }}>
@@ -879,7 +768,6 @@ function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[];
   );
 }
 
-const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TIMES = (n: number) => (n === 1 ? "Once" : n === 2 ? "Twice" : `${n} times`);
 
 /** The weekdays a daily or weekday task is on, Monday first. */
@@ -892,11 +780,11 @@ function onDays(task: HomeTask): number[] {
  * week, twelve a year. A filled position is a day (or month) it's on; a count
  * across a tinted track is how many times in that week, quarter or half-year,
  * on any day of it — those repeats are counted per calendar period, never on a
- * set date. Its words are spelled out on hover. */
+ * set date. Its words are in the row's own label beside it. */
 function RepeatRhythm({ task, color }: { task: HomeTask; color: string }) {
   if (task.printOnly)
     return (
-      <span className="flex w-[88px] items-center" style={{ color: "var(--text-muted)" }} aria-hidden="true">
+      <span className="flex w-22 items-center" style={{ color: "var(--text-muted)" }} aria-hidden="true">
         <CustomIcon icon="lucide:printer" size={14} />
       </span>
     );
@@ -904,28 +792,23 @@ function RepeatRhythm({ task, color }: { task: HomeTask; color: string }) {
   const track = `color-mix(in oklab, ${color} 28%, var(--surface-1))`;
   const times = Math.min(task.perPeriod, 3);
   let marks: ReactNode;
-  let tip: string;
   if (task.repeat === "daily" || task.repeat === "weekdays") {
     const days = onDays(task);
-    tip = `${task.perPeriod > 1 ? `${TIMES(task.perPeriod)} · ` : ""}${days.length === 7 ? "Every day" : task.repeat === "weekdays" ? "Mon–Fri" : days.map((d) => DAY_SHORT[d]).join(" · ")}`;
     marks = ALL_DAYS.map((d) => (
       <span key={d} className="flex w-2.5 flex-col gap-0.5">
         {days.includes(d) ? (
-          Array.from({ length: times }, (_, k) => <span key={k} className="rounded-[2px]" style={{ height: (10 - 2 * (times - 1)) / times, background: color }} />)
+          Array.from({ length: times }, (_, k) => <span key={k} className="rounded-xs" style={{ height: (10 - 2 * (times - 1)) / times, background: color }} />)
         ) : (
-          <span className="h-2.5 rounded-[2px]" style={{ background: off }} />
+          <span className="h-2.5 rounded-xs" style={{ background: off }} />
         )}
       </span>
     ));
   } else if (task.repeat === "weekly") {
-    tip = `${TIMES(task.perPeriod)} in any week`;
     marks = <Span cells={7} count={task.perPeriod} track={track} />;
   } else if (task.repeat === "monthly") {
-    tip = `${TIMES(task.perPeriod)} in every month`;
-    marks = Array.from({ length: 12 }, (_, m) => <span key={m} className="h-3 w-[5px] rounded-[2px]" style={{ background: color }} />);
+    marks = Array.from({ length: 12 }, (_, m) => <span key={m} className="h-3 w-1.25 rounded-xs" style={{ background: color }} />);
   } else {
     const quarters = task.repeat === "quarterly";
-    tip = quarters ? `${TIMES(task.perPeriod)} in each of Jan–Mar, Apr–Jun, Jul–Sep, Oct–Dec` : `${TIMES(task.perPeriod)} in Jan–Jun and in Jul–Dec`;
     marks = (
       <span className="flex w-full gap-1.5">
         {Array.from({ length: quarters ? 4 : 2 }, (_, k) => (
@@ -935,14 +818,8 @@ function RepeatRhythm({ task, color }: { task: HomeTask; color: string }) {
     );
   }
   return (
-    <span className="relative flex w-[88px] items-center justify-between" aria-hidden="true">
+    <span className="flex w-22 items-center justify-between" aria-hidden="true">
       {marks}
-      <span
-        className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-10 -translate-x-1/2 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-        style={{ background: "var(--text-primary)", color: "var(--surface-1)" }}
-      >
-        {tip}
-      </span>
     </span>
   );
 }
@@ -952,7 +829,7 @@ function RepeatRhythm({ task, color }: { task: HomeTask; color: string }) {
  * count centred across it. */
 function Span({ cells, count, track }: { cells: number; count?: number; track: string }) {
   return (
-    <span className="relative block h-4 min-w-0 flex-1 rounded-[4px]" style={{ background: track }}>
+    <span className="relative block h-4 min-w-0 flex-1 rounded-sm" style={{ background: track }}>
       {Array.from({ length: cells - 1 }, (_, k) => (
         <span key={k} className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: `${((k + 1) * 100) / cells}%`, background: "var(--surface-1)" }} />
       ))}
@@ -965,7 +842,7 @@ function Span({ cells, count, track }: { cells: number; count?: number; track: s
 function rhythmLabel(task: HomeTask): string {
   if (task.printOnly) return "Print only";
   if (task.repeat === "daily" && task.days?.length && task.days.length < 7) {
-    const days = onDays(task).map((d) => DAY_SHORT[d]).join(", ");
+    const days = onDays(task).map((d) => WEEKDAY_SHORT[d]).join(", ");
     return task.perPeriod > 1 ? `${TIMES(task.perPeriod)} on ${days}` : days;
   }
   return repeatLabel(task);
@@ -974,7 +851,7 @@ function rhythmLabel(task: HomeTask): string {
 function Initial({ name, color, overlap = false }: { name: string; color: string; overlap?: boolean }) {
   return (
     <span
-      className={`flex size-8 items-center justify-center rounded-full text-[13px] font-semibold ${overlap ? "-ml-2" : ""}`}
+      className={`flex size-8 items-center justify-center rounded-full text-sm font-semibold ${overlap ? "-ml-2" : ""}`}
       style={{ background: color, color: "var(--on-accent)", boxShadow: "0 0 0 2.5px var(--surface-1)" }}
     >
       {name.trim().charAt(0).toUpperCase() || "?"}
@@ -983,25 +860,7 @@ function Initial({ name, color, overlap = false }: { name: string; color: string
 }
 
 function PersonDot({ color }: { color: string }) {
-  return <span className="ml-1 inline-block size-[7px] shrink-0 rounded-full first:ml-0" style={{ background: color }} aria-hidden="true" />;
-}
-
-/** One setting in the configuration bar above the sheets: its name, its value, a chevron. */
-function SetupLink({ label, children, onClick }: { label: string; children: ReactNode; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-[34px] items-center gap-1.5 rounded-[9px] px-2.5 text-sm whitespace-nowrap hover:bg-[var(--surface-1)]"
-      style={{ color: "var(--text-muted)" }}
-    >
-      {label}
-      <span className="flex items-center gap-1 font-medium" style={{ color: "var(--text-primary)" }}>
-        {children}
-      </span>
-      <ChevronIcon dir="right" size={12} />
-    </button>
-  );
+  return <span className="ml-1 inline-block size-1.75 shrink-0 rounded-full first:ml-0" style={{ background: color }} aria-hidden="true" />;
 }
 
 function PrintedSheetsRow({ tasks, shared, onRenamePage, link = false }: { tasks: HomeTask[]; shared: SharedPages; onRenamePage: RenamePage; link?: boolean }) {
@@ -1016,27 +875,10 @@ function PrintedSheetsRow({ tasks, shared, onRenamePage, link = false }: { tasks
           {value}
         </SetupLink>
       ) : (
-        <SettingsRow label="Printed sheets" value={value} onClick={() => setOpen(true)} />
+        <ValueRow label="Printed sheets" value={value} onClick={() => setOpen(true)} />
       )}
       {open && <PrintedSheetsSheet tasks={tasks} shared={shared} onRenamePage={onRenamePage} onClose={() => setOpen(false)} />}
     </>
-  );
-}
-
-/** A Settings row: name, current value and a chevron, opening its detail. */
-function SettingsRow({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="flex min-h-11 w-full items-center gap-3 px-3.5 py-1.5 text-left">
-      <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
-        {label}
-      </span>
-      <span className="shrink-0 text-sm" style={{ color: "var(--text-muted)" }}>
-        {value}
-      </span>
-      <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-        <ChevronIcon dir="right" size={14} />
-      </span>
-    </button>
   );
 }
 
@@ -1114,7 +956,7 @@ function SectionsSheet({
       <ul className={GROUP_CLS}>
         {names.map((n) => (
           <li key={n}>
-            <SettingsRow
+            <ValueRow
               label={n}
               value={counts.get(n) === 1 ? "1 task" : `${counts.get(n)} tasks`}
               onClick={() => {

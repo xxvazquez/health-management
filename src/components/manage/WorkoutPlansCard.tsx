@@ -36,6 +36,7 @@ import {
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { AREA_ACCENT } from "@/components/navLabels";
 import { MenuSelect } from "@/components/ui/RowMenu";
+import { WEEKDAY_LONG } from "@/lib/weekdays";
 
 const ACCENT = AREA_ACCENT.settings;
 
@@ -169,7 +170,6 @@ function Preview({ plan, today, logged, nameOf }: { plan: WorkoutPlan; today: st
   );
 }
 
-const WEEKDAY_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
 function LiftSheet({
   name,

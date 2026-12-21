@@ -52,7 +52,7 @@ export interface WorkoutPlan {
   createdDate: string;
 }
 
-export const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+export { WEEKDAY_SHORT } from "@/lib/weekdays";
 
 /** ISO weekday, 1 = Monday … 7 = Sunday. */
 export function isoWeekday(iso: string): number {
