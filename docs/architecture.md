@@ -87,29 +87,10 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 ## Data shapes
 
-### Items, logs, diary, categories
+Tables, relationships, ownership and access rules: [data-model.md](data-model.md). Two things it doesn't cover:
 
-Used by Food, Supplements, Habits, Symptoms and Workout.
-
-- An **item** (what you track) has a category and many **logs**, one per occurrence
-- An optional **diary** entry per day
-- Built-in categories from `taxonomy/categories.ts` apply until a user creates a real category row
-- A category can have a custom icon and colour (`categories.icon` / `color`), used on the Log page
-- **Archive** hides an item but keeps its history. **Delete** is only allowed with zero history (FKs are `on delete restrict`)
-
-### Domains with their own tables
-
-| Domain | Tables | Notes |
-|---|---|---|
-| Stool | `stool_logs`, `stool_options` | Option chips are user-editable; logged values are plain text, so hiding a chip never rewrites history |
-| Workout | `workout_items`, `workout_logs`, `workout_plans` | App code uses exercise names; `item_id` is resolved only at the sync boundary. Plans are direct-to-Supabase (`useWorkoutPlans`); weekly targets are derived, never stored |
-| Cycle | `period_logs` | One row per period day. Length, cycle day and predictions come from `aggregations/cycle.ts` |
-| Coffee | `coffee_items`, `coffee_logs`, `coffee_options`, `coffee_settings` | Catalog + one row per cup; editable chips like Stool; currency is a per-user setting |
-
-### Ownership rules
-
-- Every FK between user-owned tables is a **composite `(user_id, id)`** (plus `item_type` for categories), so a row can't point at another user's data, whatever the RLS says.
-- `supabase/schema.sql` is authoritative.
+- Built-in categories come from `taxonomy/categories.ts` until the user edits one.
+- Workout app code uses exercise names; `item_id` is resolved only at the sync boundary.
 
 ---
 
@@ -135,43 +116,34 @@ One-row-per-user settings (`user_preferences`, `color_palette`) save through `qu
 |---|---|
 | `upsertDirect` | A create, or an edit of an owner-only row |
 | `updateDirect` | An edit of a partner-visible row (`household_*`, `wishlist_*`) — needed for the split RLS policies |
-| `insertDirect` | Write-once rows (`care_entry_specialties`, `*_task_completions`), `ON CONFLICT DO NOTHING` |
-| `deleteDirect` / `deleteWhereDirect` | Delete by id, or by column match for rows with no id |
+| `insertDirect` | Write-once rows (`care_entry_specialties`, `*_task_completions`, `home_task_entries`), `ON CONFLICT DO NOTHING`, so a resend is a no-op |
+| `deleteDirect` / `deleteWhereDirect` | Delete by id, or by the same natural key `insertDirect` used, so an offline add-then-delete cancels out |
 
 Parent-and-child writes (an appointment with tasks, a whole blood draw) queue parent first; the outbox drains in order, and a child that still hits a missing parent stays queued (not failed) while earlier writes are pending.
 
 ### Feature notes
 
-- **Messages** (`notes`)
-  - Two accounts link by redeeming an invite code (`redeem_partner_invite`), creating a `partner_links` row
-  - A reply is a `notes` row with `thread_root_id`; a trigger keeps `last_message_at` and read state current
-  - Read state is per side; favourite is shared; deleting a conversation removes it for both
-- **Personal vs household**
-  - `personal_*` tables are owner-only
-  - `household_*` tables are visible to the creator and their linked partner (`is_household_member()`)
-  - "Shared" means "which table the row is in" — there's no `is_shared` column
-- **Reminders and expiry** (`*_tasks`, `*_items`) show together on Agenda
-  - A task is one-off (`recurrence_days` null) or recurring (`due_at` advances on completion)
-  - Each completion writes a `*_task_completions` row; Undo drops the latest one
-  - A reminder can carry a checklist (`*_task_subitems`)
-  - `reminder_sent_at` is the only guard against duplicate notifications
-- **Reminder lists** (`reminder_lists`): deleting a list moves its tasks to the default bucket (`on delete set null`)
+Schema-level rules for each of these (messages, reminders, health, wishlist) are in [data-model.md](data-model.md); below is what only the app does.
+
+- **Personal vs household:** a reminder or expiry is shared by being in a `household_*` table instead of `personal_*` — those tables have no `is_shared` flag (unlike `home_tasks`). Both show together on Agenda.
+- **Reminders:** `reminder_sent_at` is the only guard against duplicate notifications.
 - **Codes** (`household_codes`): a code past its `expires_on` is deleted client-side the next time the list opens
 - **Wishlist** (`wishlist_categories`, `wishlist_items`)
   - Link titles come from the `fetch-link-metadata` Edge Function (the browser can't, because of CORS); it only answers a signed-in user
   - Android shares straight in via the PWA `share_target` (`/personal/?url=…`)
   - iOS uses a Shortcut that posts to the `wishlist-share` function with a per-account token
-- **Apple Health import:** a nightly iOS Shortcut posts the day's walking minutes, steps, latest weight and blood pressure (each optional; iPhone `steps` and Watch `watchsteps` are read apart and the higher kept) to `health-import` with its own token; a backfill posts a `days` list (each with its own `date`, up to 400) in one request (`health_import_tokens`, shared helpers in `phoneTokens.ts`)
-  - Minutes and steps become one Walking / Steps `workout_logs` row per day (Steps is created on first import); weight and BP one `weight_logs` / `blood_pressure` reading per day, timed at midday
-  - Each row has a stable id from (user, kind, date), so a re-run overwrites it and a 0 deletes it; typed entries of the same kind that day are deleted so nothing double-counts
-  - `src/lib/appleHealth.ts` recomputes those ids so Log and Vitals can label imported entries; workout rows arrive on the next sync pull, Vitals reads Supabase directly
+- **Apple Health import** (`health-import`, token in `health_import_tokens`, helpers in `phoneTokens.ts`)
+  - A nightly Shortcut posts the day's walking minutes, steps, weight and blood pressure, each optional; a backfill posts a `days` list (up to 400)
+  - iPhone `steps` and Watch `watchsteps` are read apart and the higher kept
+  - Typed entries of the same kind that day are deleted so nothing double-counts (ids and overwrite rules: [data-model.md](data-model.md#tokens-and-infrastructure))
+  - `src/lib/appleHealth.ts` recomputes the ids so Log and Vitals can label imported entries; workout rows arrive on the next pull, Vitals reads Supabase directly
 - **Health** (`doctor_*`, `care_entries`, `lab_*`)
   - The route is `/medical`, but the code and tables keep the `doctor_` name
-  - An appointment freezes a copy of the doctor's specialty, so later edits never rewrite history
-  - The next-appointment date lives on `doctor_specialties`
-  - The overview (`HealthOverview.tsx`) reads the existing hooks only — no tables of its own. A booked visit's follow-ups are the open tasks whose appointment has that specialty; its "to raise" are care entries tagged to that specialty since the last visit there (a visit logged today counts) and not yet marked discussed (`care_entries.discussed_on`). The last blood test is `lastDraw` (`aggregations/labs.ts`): the newest result date, read against each marker's optimal or reference range as Results does, its rows out of range first then A–Z. A previous reading is only compared when `comparableReadings` allows it (not two different labs); this applies to the overview, the visit summary and a marker's "Change since …" row
-  - Care entries are observations, notes or decisions, tagged to specialties. They can carry a `remind_on` date, and a decision can link a supplement
-  - Care entries can link Google Drive files (`care_entry_files`), as pointers, never copies
+  - The overview (`HealthOverview.tsx`) reads the existing hooks only, no tables of its own
+  - A booked visit's follow-ups: open tasks whose appointment has that specialty
+  - Its "to raise": care entries tagged to that specialty since the last visit there (one logged today counts), not yet `discussed_on`
+  - Last blood test: `lastDraw` (`aggregations/labs.ts`), the newest result date, out-of-range rows first, then A–Z
+  - A previous reading is compared only when `comparableReadings` allows (not two different labs) — on the overview, the visit summary and a marker's "Change since …" row
   - A doctor's Visit summary (`/medical/summary/`) is built entirely client-side from the same hooks (`visitSummary.ts`, `markerHighlights`) and printed by the browser; `print:hidden` drops the app chrome, and it prints in light colours whatever the theme
 - **Icons and colours:** one shared picker (`IconColorPicker.tsx`, `customIcons.tsx`) for categories, wishlist lists, reminder lists, specialties and lab panels — Lauva's own glyphs plus the full Lucide set (`lucide-react`; the grid loads it in one chunk only when a picker opens, a saved icon loads per icon), and brand hues plus any custom colour
 - **Home sheets** (`homeSheets.ts`, `homeSheetsPdf.ts`): the layout rules are pure functions; the PDF is drawn with pdf-lib in the browser, loaded only when printing, with Inter embedded and icons turned into stroked paths. Start date, bank-holiday country and per-page picture and write-in rows live in `prefs.homeSheets`; holidays come from date.nager.at (country and year only) and are cached in `localStorage`
@@ -262,7 +234,6 @@ npm run test:smoke
 - **App:** `deploy.yml` builds with full git history (for the version number) and publishes to GitHub Pages
 - **Edge Functions:** `check.yml` type-checks them with `deno check` on every push; `deploy-functions.yml` deploys on changes to `supabase/functions/` and pushes only secrets that have a value, so an empty GitHub secret can't wipe one set by hand. Changing a secret's value alone doesn't trigger it; run it manually
 - **API keys:** functions read the project's new keys from the injected `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` (`_shared/keys.ts`), falling back to the legacy `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY` only if those are missing. Shared code lives in `supabase/functions/_shared/`, which the deploy loop skips
-- **Database backups:** see below
 - **RLS tests:** CI applies `schema.sql` to a throwaway Postgres and runs `supabase/tests/rls.test.sql`; `sync.test.ts` covers the client's own `user_id` scoping, including an account switch
 - **Content Security Policy:** GitHub Pages can't set response headers, so the CSP (`src/app/layout.tsx`) ships as a `<meta>` tag instead — it can't cover `frame-ancestors`/`X-Frame-Options` (meta-ineffective per spec), and `script-src` needs `'unsafe-inline'` because the App Router's per-page RSC payload is an inline script that differs every build
 
