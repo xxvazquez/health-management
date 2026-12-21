@@ -54,7 +54,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="control-surface hit-slop h-10 flex-1 rounded-control text-sm font-medium active:opacity-70"
+            className="control-surface hit-slop h-10 flex-1 rounded-control text-sm active:opacity-70"
             style={{ color: "var(--text-primary)" }}
           >
             {cancelLabel}
@@ -63,7 +63,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="hit-slop h-10 flex-1 rounded-control text-sm font-medium active:opacity-70 disabled:opacity-50"
+            className="hit-slop h-10 flex-1 rounded-control text-sm active:opacity-70 disabled:opacity-50"
             style={{ background: destructive ? "var(--status-critical)" : "var(--ui-accent)", color: "var(--on-accent)" }}
           >
             {confirmLabel}
