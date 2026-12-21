@@ -29,9 +29,11 @@ test("a Messages conversation opens with its reply bar", async ({ page }) => {
   await page.getByText("Can you swing by the pharmacy").click();
 
   await expect(page.getByRole("textbox", { name: "Reply" })).toBeVisible();
-  await expect(page.locator("main").getByText("Can you swing by the pharmacy")).toBeVisible();
+  // The bubble itself: on desktop the list row beside it shows the same text.
+  await expect(page.locator('[id^="note-msg-"]').getByText("Can you swing by the pharmacy")).toBeVisible();
 
-  await page.getByRole("button", { name: "‹ Back" }).click();
+  // A phone swaps the list for the conversation; desktop keeps both, with no Back.
+  if (isPhone()) await page.getByRole("button", { name: "‹ Back" }).click();
   await expect(page.getByRole("heading", { name: "Messages" })).toBeVisible();
 });
 
