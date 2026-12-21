@@ -43,5 +43,5 @@ export function useSwipeReveal() {
 export const SWIPE_REVEAL_CLASS = {
   shown: "opacity-100",
   hidden:
-    "absolute w-0 overflow-hidden pointer-events-none opacity-0 lg:group-hover:static lg:group-hover:-my-1 lg:group-hover:w-auto lg:group-hover:overflow-visible lg:group-hover:pointer-events-auto lg:group-hover:opacity-100 lg:group-focus-within:static lg:group-focus-within:-my-1 lg:group-focus-within:w-auto lg:group-focus-within:overflow-visible lg:group-focus-within:pointer-events-auto lg:group-focus-within:opacity-100",
+    "absolute w-0 overflow-hidden pointer-events-none opacity-0 lg:group-hover:static lg:group-hover:-my-1 lg:group-hover:w-auto lg:group-hover:overflow-visible lg:group-hover:pointer-events-auto lg:group-hover:opacity-100 lg:group-has-focus-visible:static lg:group-has-focus-visible:-my-1 lg:group-has-focus-visible:w-auto lg:group-has-focus-visible:overflow-visible lg:group-has-focus-visible:pointer-events-auto lg:group-has-focus-visible:opacity-100",
 };

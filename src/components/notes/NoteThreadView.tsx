@@ -610,7 +610,7 @@ function MessageBubble({
             ? `0 0 0 3px color-mix(in oklab, ${ACCENT} 35%, transparent)`
             : m.isMine
               ? "none"
-              : "inset 0 0 0 1px var(--border-hairline)",
+              : "var(--bubble-in-edge, inset 0 0 0 1px var(--border-hairline))",
         }}
         onTouchStart={() => {
           cancelPress();
