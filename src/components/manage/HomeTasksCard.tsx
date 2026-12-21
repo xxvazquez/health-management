@@ -599,6 +599,7 @@ function HomeOverview({
         <PrimaryAction label="New task" accent={HOME_ACCENT} onClick={() => onAdd(true)} />
       </div>
       {/* Two sheets on a shared row grid: both task lists start on the same line. */}
+      <BackToTop />
       <div className="grid items-start gap-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(22rem, 1fr))" }}>
         <ScopeSheet shared tasks={tasks.filter((t) => t.shared)} filter={filter} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(true)} />
         <ScopeSheet shared={false} tasks={tasks.filter((t) => !t.shared)} filter={filter} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(false)} />
@@ -639,6 +640,8 @@ function ScopeSheet({
   onAdd: () => void;
 }) {
   const [hiddenOpen, setHiddenOpen] = useState(false);
+  // Sections picked in the legend; none picked shows them all.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   // Each section keeps the colour Trends → Home gives it: its place in this list's order.
   const order = [...new Set([...tasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => t.category || "Other"))];
   const filtering = filter.size > 0;
@@ -647,14 +650,21 @@ function ScopeSheet({
   const sections = order
     .map((category, index) => ({ category, index, list: visible.filter((t) => (t.category || "Other") === category), color: sectionColor(index) }))
     .filter((s) => s.list.length > 0);
+  const picking = sections.some((s) => picked.has(s.category));
+  const listed = picking ? sections.filter((s) => picked.has(s.category)) : sections;
+  const pick = (category: string) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (next.has(category)) next.delete(category);
+      else next.add(category);
+      return next;
+    });
   const hidden = shown.filter((t) => t.archived);
   const printLeftOut = filtering ? tasks.filter((t) => !t.archived && t.printOnly).length : 0;
   const scope = shared ? "shared" : "personal";
   const title = shared ? "Shared" : "Personal";
   // The frequency column is only as wide as this list's longest label needs, so names keep the room.
   const labelWidth = tasks.some((t) => rhythmLabel(t).length > 13) ? "7.5rem" : "5.5rem";
-  const jump = (index: number) =>
-    document.getElementById(`home-${scope}-${index}`)?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return (
     // Header and list are each half of one sheet, so the shorter list ends where its tasks do.
     <section aria-label={title} className="row-span-2 grid min-w-0" style={{ gridTemplateRows: "subgrid", rowGap: 0 }}>
@@ -671,7 +681,7 @@ function ScopeSheet({
             </p>
           </div>
           <p className="text-right text-xs" style={{ color: "var(--text-muted)" }}>
-            <span className="block text-base font-semibold text-ink tabular-nums">{visible.length}</span>
+            <span className="block text-base font-semibold text-ink tabular-nums">{listed.reduce((n, s) => n + s.list.length, 0)}</span>
             tasks
           </p>
         </div>
@@ -679,30 +689,38 @@ function ScopeSheet({
           <>
             <div className="mt-3.5 mb-2 flex h-1.5 gap-[3px]" aria-hidden="true">
               {sections.map((s) => (
-                <span key={s.category} className="rounded-[2px]" style={{ flex: s.list.length, background: s.color.ink }} />
+                <span key={s.category} className="rounded-[2px]" style={{ flex: s.list.length, background: s.color.fill, opacity: picking && !picked.has(s.category) ? 0.35 : 1 }} />
               ))}
             </div>
-            <nav aria-label={`${title} sections`} className="-mx-1.5 grid gap-x-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9.5rem, 1fr))" }}>
-              {sections.map((s) => (
-                <button
-                  key={s.category}
-                  type="button"
-                  onClick={() => jump(s.index)}
-                  className="flex min-h-8 min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
-                >
-                  <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: s.color.ink }} aria-hidden="true" />
-                  <span className="min-w-0 flex-1 leading-tight font-medium text-ink">{s.category}</span>
-                  <span className="shrink-0 text-right tabular-nums" style={{ color: "var(--text-muted)" }}>
-                    {s.list.length}
-                  </span>
-                </button>
-              ))}
-            </nav>
+            <div role="group" aria-label={`Show ${scope} sections`} className="-mx-1.5 grid gap-x-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9.5rem, 1fr))" }}>
+              {sections.map((s) => {
+                const on = picked.has(s.category);
+                const dim = picking && !on;
+                return (
+                  <button
+                    key={s.category}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => pick(s.category)}
+                    className="flex min-h-8 min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
+                    style={on ? { background: `color-mix(in oklab, ${s.color.fill} 28%, transparent)` } : undefined}
+                  >
+                    <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: s.color.fill, opacity: dim ? 0.4 : 1 }} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 leading-tight font-medium" style={{ color: dim ? "var(--text-muted)" : "var(--text-primary)" }}>
+                      {s.category}
+                    </span>
+                    <span className="shrink-0 text-right tabular-nums" style={{ color: "var(--text-muted)" }}>
+                      {s.list.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </>
         )}
       </div>
       <div className="flex min-w-0 flex-col self-start overflow-hidden rounded-b-[var(--radius-xl)] border border-t-0" style={SHEET_STYLE}>
-        {sections.map((s, i) => (
+        {listed.map((s, i) => (
           <TaskSection key={s.category} id={`home-${scope}-${s.index}`} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} first={i === 0} />
         ))}
         {filtering && sections.length === 0 && (
@@ -745,6 +763,30 @@ function ScopeSheet({
         </button>
       </div>
     </section>
+  );
+}
+
+/** A raised ↑ in the corner once the page is scrolled well down. */
+function BackToTop() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const update = () => setShown(window.scrollY > window.innerHeight);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return (
+    <button
+      type="button"
+      aria-label="Back to top"
+      aria-hidden={!shown}
+      tabIndex={shown ? undefined : -1}
+      onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+      className={`control-surface fixed right-6 bottom-6 z-30 flex size-10 items-center justify-center rounded-control transition-opacity ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      style={{ color: HOME_ACCENT }}
+    >
+      <ChevronIcon dir="up" size={16} />
+    </button>
   );
 }
 

@@ -328,7 +328,7 @@ The App group also links to **Nutrition evidence**, the studies behind the food 
 ### Settings → Home
 
 - **Tasks** are grouped by category, which folds on a phone. Hidden tasks fold under Hidden.
-- **Desktop:** Shared and Personal are two sheets side by side. Each is headed by its people, a bar of its sections in their Trends → Home colours, and an index of every section (name and count) that jumps to it.
+- **Desktop:** Shared and Personal are two sheets side by side. Each is headed by its people, a bar of its sections in their Trends → Home colours, and a legend of every section (name and count) whose entries filter the sheet to the sections picked. Past a screen of scrolling, a ↑ button in the corner returns to the top.
 - **Section band:** icon tile, name and its mix of repeats.
 - **Rhythm calendar** beside each task's frequency, with the days or months spelled out on hover:
 
