@@ -49,7 +49,7 @@ export function SheetTitle({ lead, title, subtitle, total, unit }: { lead?: Reac
         )}
       </div>
       <p className="text-right text-xs" style={{ color: "var(--text-muted)" }}>
-        <span className="block text-base font-semibold text-ink tabular-nums">{total}</span>
+        <span className="block text-sm font-medium text-ink tabular-nums">{total}</span>
         {unit}
       </p>
     </div>
@@ -86,7 +86,7 @@ export function SectionLegend({ label, entries, picked, onPick }: { label: strin
               style={on ? { background: `color-mix(in oklab, ${e.color.fill} 28%, transparent)` } : undefined}
             >
               <span className="size-2.5 shrink-0 rounded-xs" style={{ background: e.color.fill, opacity: dim ? 0.4 : 1 }} aria-hidden="true" />
-              <span className="min-w-0 flex-1 leading-tight font-medium" style={{ color: dim ? "var(--text-muted)" : "var(--text-primary)" }}>
+              <span className="min-w-0 flex-1 leading-tight" style={{ color: dim ? "var(--text-muted)" : "var(--text-primary)" }}>
                 {e.label}
               </span>
               <span className="shrink-0 text-right tabular-nums" style={{ color: "var(--text-muted)" }}>
@@ -146,13 +146,15 @@ export function SectionBand({
         <span className="flex size-8 shrink-0 items-center justify-center rounded-control" style={{ background: color.ink, color: "var(--on-accent)" }} aria-hidden="true">
           {icon}
         </span>
-        <span className="min-w-0 flex-1 text-base font-semibold text-ink">{title}</span>
+        <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{title}</span>
         {summary && (
-          <span className="hidden text-xs font-medium whitespace-nowrap sm:inline" style={{ color: color.ink }}>
+          <span className="hidden text-xs whitespace-nowrap sm:inline" style={{ color: color.ink }}>
             {summary}
           </span>
         )}
-        <span className="min-w-6 text-right text-sm font-semibold text-ink tabular-nums">{count}</span>
+        <span className="min-w-6 text-right text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>
+          {count}
+        </span>
       </h4>
       <span aria-hidden="true" className="absolute top-16 bottom-3 left-7.5 w-0.75 rounded-full" style={{ background: `color-mix(in oklab, ${color.ink} 45%, var(--surface-1))` }} />
       {children}
@@ -194,7 +196,7 @@ export function SetupLink({ label, children, onClick }: { label: string; childre
       style={{ color: "var(--text-muted)" }}
     >
       {label}
-      <span className="flex items-center gap-1 font-medium" style={{ color: "var(--text-primary)" }}>
+      <span className="flex items-center gap-1" style={{ color: "var(--text-primary)" }}>
         {children}
       </span>
       <ChevronIcon dir="right" size={12} />
