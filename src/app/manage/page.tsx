@@ -668,9 +668,14 @@ export default function ManagePage() {
   const groupBox = "inset-rows grouped-card";
   // On desktop a section is always open beside the sidebar, the first one
   // until another is picked.
-  const shown = activeSection ?? (desktop ? groups[0].labels[0] ?? "Appearance" : null);
+  // A link's section name is matched regardless of case; an unknown one opens Settings itself.
+  const openTitle =
+    activeSection === null || sectionByLabel.has(activeSection)
+      ? activeSection
+      : ([...sectionByLabel.keys()].find((label) => label.toLowerCase() === activeSection.toLowerCase()) ?? null);
+  const shown = openTitle ?? (desktop ? groups[0].labels[0] ?? "Appearance" : null);
   const subSections = Object.entries(SECTION_PARENT).filter(([, parent]) => parent === shown).map(([label]) => label).filter(isShown);
-  const showBack = activeSection !== null && !isSearching && (!desktop || (shown !== null && shown in SECTION_PARENT));
+  const showBack = openTitle !== null && !isSearching && (!desktop || (shown !== null && shown in SECTION_PARENT));
   const searchField = <SearchField value={searchQuery} onChange={setSearchQuery} placeholder={desktop ? "Search" : "Search every item, in every section…"} className="w-full" />;
   const notices = (
     <>
