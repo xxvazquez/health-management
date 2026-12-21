@@ -541,17 +541,13 @@ function HomeOverview({
   onOpenTask: (id: string) => void;
   onAdd: (shared: boolean) => void;
 }) {
-  const active = tasks.filter((t) => !t.archived).length;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <p className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-secondary)" }}>
-          <span className="font-semibold text-ink">{active === 1 ? "1 task" : `${active} tasks`}</span> counted on Log → Home and printed on the sticker sheets.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">{setup}</div>
+      <div className="flex items-center gap-x-5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-1">{setup}</div>
         <PrimaryAction label="New task" accent={HOME_ACCENT} onClick={() => onAdd(true)} />
       </div>
-      <div className="grid items-start gap-x-10 gap-y-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(22rem, 1fr))" }}>
+      <div className="grid gap-x-10 gap-y-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(22rem, 1fr))" }}>
         <ScopeColumn shared tasks={tasks.filter((t) => t.shared)} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(true)} />
         <ScopeColumn shared={false} tasks={tasks.filter((t) => !t.shared)} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(false)} />
       </div>
@@ -581,7 +577,13 @@ function ScopeColumn({
   // The frequency column is only as wide as this list's longest label needs, so names keep the room.
   const labelWidth = tasks.some((t) => rhythmLabel(t).length > 13) ? "7.5rem" : "5.5rem";
   return (
-    <section aria-label={title} className="flex min-w-0 flex-col border-t pt-4" style={{ borderColor: "color-mix(in oklab, var(--text-primary) 18%, transparent)" }}>
+    // A subgrid of the overview's rows: header, section bar, lists. Both columns'
+    // lists start on the same line however far either legend wraps.
+    <section
+      aria-label={title}
+      className="row-span-3 grid min-w-0 border-t pt-4"
+      style={{ gridTemplateRows: "subgrid", rowGap: 0, borderColor: "color-mix(in oklab, var(--text-primary) 18%, transparent)" }}
+    >
       <div className="flex items-center gap-2.5">
         <span className="flex" aria-hidden="true">
           <Initial name={names.me} color="var(--home-me)" ink="var(--home-me)" />
@@ -595,7 +597,7 @@ function ScopeColumn({
           {shared ? (names.partner ? `${names.me} and ${names.partner}` : "With your partner") : `Only ${names.me === "You" ? "you" : names.me}`}
         </span>
       </div>
-      {sections.length > 0 && (
+      {sections.length > 0 ? (
         <div className="mt-3" aria-hidden="true">
           <div className="flex h-1.5 gap-[3px]">
             {sections.map((s) => (
@@ -611,15 +613,19 @@ function ScopeColumn({
             ))}
           </div>
         </div>
+      ) : (
+        <div />
       )}
-      {sections.map((s) => (
-        <TaskSection key={s.category} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} />
-      ))}
-      {hidden.length > 0 && <TaskSection category="Hidden" tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} icon="eye" labelWidth={labelWidth} onOpenTask={onOpenTask} />}
-      <button type="button" onClick={onAdd} className="mt-3 flex min-h-10 items-center gap-2 self-start text-sm font-medium" style={{ color: HOME_ACCENT }}>
-        <PlusIcon size={14} />
-        New {shared ? "shared" : "personal"} task
-      </button>
+      <div className="flex min-w-0 flex-col">
+        {sections.map((s) => (
+          <TaskSection key={s.category} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} />
+        ))}
+        {hidden.length > 0 && <TaskSection category="Hidden" tasks={hidden} color={{ fill: "var(--gridline)", ink: "var(--text-muted)" }} icon="eye" labelWidth={labelWidth} onOpenTask={onOpenTask} />}
+        <button type="button" onClick={onAdd} className="mt-3 flex min-h-10 items-center gap-2 self-start text-sm font-medium" style={{ color: HOME_ACCENT }}>
+          <PlusIcon size={14} />
+          New {shared ? "shared" : "personal"} task
+        </button>
+      </div>
     </section>
   );
 }
