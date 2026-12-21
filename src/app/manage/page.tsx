@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import clsx from "clsx";
+import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 import Link from "next/link";
 import { flushSync } from "react-dom";
 import { useData } from "@/lib/DataContext";
@@ -9,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { SearchField } from "@/components/ui/SearchField";
 import { ChevronIcon } from "@/components/ui/icons";
-import { PageHeading } from "@/components/ui/PageHeading";
+import { PageHeading, PageTitle } from "@/components/ui/PageHeading";
 import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 import { PushNotificationsToggle } from "@/components/PushNotificationsToggle";
@@ -71,15 +73,26 @@ export default function ManagePage() {
   // The screen the back button returns to: the section a sub-section was
   // opened from, else the Settings list.
   const [backLabel, setBackLabel] = useState("Settings");
+  const desktop = useIsDesktop();
   const [linkedItem, setLinkedItem] = useState<string | null>(null);
-  const openSection = useCallback((title: string) => {
-    const from = window.history.state?.manageSection ?? null;
+  // `current` is the section on screen, which Back from a sub-section
+  // returns to and names.
+  const openSection = useCallback((title: string, current: string | null = null) => {
+    const from = current;
     // Remember where this screen was scrolled, so Back lands there at once
     // rather than waiting for the browser's own (late) scroll restore.
     window.history.replaceState({ ...window.history.state, manageScroll: window.scrollY }, "");
     window.history.pushState({ ...window.history.state, manageSection: title, manageFrom: from }, "");
     setActiveSection(title);
     setBackLabel(from ?? "Settings");
+    window.scrollTo(0, 0);
+  }, []);
+  // A desktop sidebar pick swaps the section in place, like a tab.
+  const selectSection = useCallback((title: string) => {
+    setLinkedItem(null);
+    window.history.replaceState({ ...window.history.state, manageSection: title, manageFrom: null, manageScroll: 0 }, "");
+    setActiveSection(title);
+    setBackLabel("Settings");
     window.scrollTo(0, 0);
   }, []);
   const closeSection = useCallback(() => {
@@ -644,80 +657,153 @@ export default function ManagePage() {
     "Stool options": "stool",
   };
   const isShown = (label: string) => !(label in sectionDomain) || isDomainVisible(sectionDomain[label]);
-  const subSections = Object.entries(SECTION_PARENT).filter(([, parent]) => parent === activeSection).map(([label]) => label).filter(isShown);
   const groups: { title: string; labels: string[] }[] = [
     { title: "Tracking", labels: ["Food", "Food targets", "Symptoms", "Supplements", "Habits", "Workout", "Coffee", "Home", "Stool options", "Hidden links"] },
     { title: "Health", labels: ["Doctors", "Doctor types", "Lab results", "Weight goal"] },
     { title: "Lists", labels: ["Reminder lists", "Wishlist lists"] },
     { title: "App", labels: ["Appearance", "Visible sections", "Log reminders", "Usual times", "Journal lock", "Your data"] },
-  ];
+  ].map((group) => ({ ...group, labels: group.labels.filter(isShown) }));
   const isSearching = searchQuery.trim().length > 0;
   const groupBox = "inset-rows grouped-card";
+  // On desktop a section is always open beside the sidebar, the first one
+  // until another is picked.
+  const shown = activeSection ?? (desktop ? groups[0].labels[0] ?? "Appearance" : null);
+  const subSections = Object.entries(SECTION_PARENT).filter(([, parent]) => parent === shown).map(([label]) => label).filter(isShown);
+  const showBack = activeSection !== null && !isSearching && (!desktop || (shown !== null && shown in SECTION_PARENT));
+  const searchField = <SearchField value={searchQuery} onChange={setSearchQuery} placeholder={desktop ? "Search" : "Search every item, in every section…"} className="w-full" />;
+  const notices = (
+    <>
+      {isDemoData && <DemoNotice className="mt-2" />}
+      {actionError && (
+        <p className="mt-2 text-sm" style={{ color: "var(--status-warning)" }}>
+          {actionError}
+        </p>
+      )}
+    </>
+  );
+  const nutritionEvidence = (
+    <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-3 px-3.5">
+      <SectionTile title="Nutrition evidence" />
+      <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+        Nutrition evidence
+      </span>
+      <span className="ml-auto" style={{ color: "var(--text-muted)" }}>
+        <ChevronIcon dir="right" size={14} />
+      </span>
+    </Link>
+  );
+  const body =
+    shown !== null && !isSearching ? (
+      <>
+        {sectionByLabel.get(shown)}
+        {subSections.length > 0 && <div className={groupBox}>{subSections.map((label) => sectionByLabel.get(label))}</div>}
+      </>
+    ) : isSearching ? (
+      <div className="flex flex-col gap-3">{manageSections.filter((sec) => isShown(sec.label)).map((sec) => sec.el)}</div>
+    ) : (
+      groups.map((group) => (
+        <div key={group.title} className="flex flex-col gap-1.5">
+          <SectionHeader as="h2" className="px-4">
+            {group.title}
+          </SectionHeader>
+          <div className={`${groupBox} [--row-inset:3.375rem]`}>
+            {group.labels.map((label) => sectionByLabel.get(label))}
+            {group.title === "App" && nutritionEvidence}
+          </div>
+        </div>
+      ))
+    );
+  const backButton = showBack && (
+    <button type="button" onClick={closeSection} className="-ml-1 mb-1 flex min-h-11 items-center gap-0.5 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+      <ChevronIcon dir="left" size={16} />
+      {backLabel}
+    </button>
+  );
+  const pushToggle = !isDemoData && <PushNotificationsToggle />;
+  // The sidebar marks a sub-section's parent, as the section it lives in.
+  const selected = shown === null || isSearching ? null : (SECTION_PARENT[shown] ?? shown);
 
   return (
-    <ManageNavContext.Provider value={{ active: activeSection, open: openSection, linkedItem }}>
+    <ManageNavContext.Provider value={{ active: shown, open: (title) => openSection(title, shown), linkedItem }}>
+      {desktop ? (
+        // One grid so the columns line up: both titles on the first row, the
+        // sidebar's search and the section's first group on the last.
+        <div className="grid items-start gap-x-6 gap-y-5" style={{ gridTemplateColumns: "15rem minmax(0, 1fr)" }}>
+          <PageHeading actions={pushToggle}>Settings</PageHeading>
+          <div className="flex min-h-8 min-w-0 items-center gap-1">
+            {showBack && (
+              <button
+                type="button"
+                onClick={closeSection}
+                aria-label={`Back to ${backLabel}`}
+                title={backLabel}
+                className="tap-target -ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-control"
+                style={{ color: "var(--ui-accent)" }}
+              >
+                <ChevronIcon dir="left" size={18} />
+              </button>
+            )}
+            <PageTitle as="h2">{isSearching ? "Search results" : shown}</PageTitle>
+          </div>
+          {(isDemoData || actionError) && <div className="col-span-2 -mt-3">{notices}</div>}
+          <div className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto pb-2">
+            {searchField}
+            {groups.map((group) => (
+              <nav key={group.title} aria-label={group.title} className="flex flex-col gap-1.5">
+                <SectionHeader as="h2" className="px-3">
+                  {group.title}
+                </SectionHeader>
+                <div className="flex flex-col gap-0.5 grouped-card p-1.5">
+                  {group.labels.map((label) => {
+                    const active = label === selected;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery("");
+                          selectSection(label);
+                        }}
+                        aria-current={active ? "page" : undefined}
+                        className={clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors pointer-fine:min-h-9", !active && "hover:bg-[var(--page-plane)]")}
+                        style={{
+                          background: active ? "color-mix(in oklab, var(--ui-accent) var(--tint-pct), transparent)" : "transparent",
+                          color: "var(--text-primary)",
+                          fontWeight: active ? 600 : 400,
+                        }}
+                      >
+                        <SectionTile title={label} />
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+                      </button>
+                    );
+                  })}
+                  {group.title === "App" && (
+                    <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors pointer-fine:min-h-9 hover:bg-[var(--page-plane)]" style={{ color: "var(--text-primary)" }}>
+                      <SectionTile title="Nutrition evidence" />
+                      <span className="min-w-0 flex-1 truncate">Nutrition evidence</span>
+                    </Link>
+                  )}
+                </div>
+              </nav>
+            ))}
+          </div>
+          <div className="flex min-w-0 flex-col gap-5">{body}</div>
+        </div>
+      ) : (
       <div className="flex max-w-2xl flex-col gap-5">
         <div>
-          {activeSection !== null && !isSearching && (
-            <button
-              type="button"
-              onClick={closeSection}
-              className="-ml-1 mb-1 flex min-h-11 items-center gap-0.5 text-sm font-medium"
-              style={{ color: "var(--ui-accent)" }}
-            >
-              <ChevronIcon dir="left" size={16} />
-              {backLabel}
-            </button>
-          )}
-          <PageHeading actions={!isDemoData && activeSection === null && <PushNotificationsToggle />}>
-            {activeSection !== null && !isSearching ? activeSection : "Settings"}
+          {backButton}
+          <PageHeading actions={shown === null && pushToggle}>
+            {shown !== null && !isSearching ? shown : "Settings"}
           </PageHeading>
-          {isDemoData && <DemoNotice className="mt-2" />}
-          {actionError && (
-            <p className="mt-2 text-sm" style={{ color: "var(--status-warning)" }}>
-              {actionError}
-            </p>
-          )}
+          {notices}
         </div>
 
-        {activeSection === null && (
-          <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search every item, in every section…" className="w-full" />
-        )}
+        {shown === null && searchField}
 
-        {activeSection !== null && !isSearching ? (
-          <>
-            {sectionByLabel.get(activeSection)}
-            {subSections.length > 0 && (
-              <div className={groupBox}>
-                {subSections.map((label) => sectionByLabel.get(label))}
-              </div>
-            )}
-          </>
-        ) : isSearching ? (
-          <div className="flex flex-col gap-3">{manageSections.filter((sec) => isShown(sec.label)).map((sec) => sec.el)}</div>
-        ) : (
-          groups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-1.5">
-              <SectionHeader as="h2" className="px-4">
-                {group.title}
-              </SectionHeader>
-              <div className={`${groupBox} [--row-inset:3.375rem]`}>
-                {group.labels.filter(isShown).map((label) => sectionByLabel.get(label))}
-                {group.title === "App" && (
-                  <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-3 px-3.5">
-                    <SectionTile title="Nutrition evidence" />
-                    <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                      Nutrition evidence
-                    </span>
-                    <span className="ml-auto" style={{ color: "var(--text-muted)" }}>
-                      <ChevronIcon dir="right" size={14} />
-                    </span>
-                  </Link>
-                )}
-              </div>
-            </div>
-          ))
-        )}
+        {body}
+      </div>
+      )}
 
       {duplicateConflict && (
         <DuplicateItemDialog
@@ -733,7 +819,6 @@ export default function ManagePage() {
           }}
         />
       )}
-      </div>
     </ManageNavContext.Provider>
   );
 }
