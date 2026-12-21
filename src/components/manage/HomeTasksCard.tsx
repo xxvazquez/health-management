@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ChevronIcon, PlusIcon } from "@/components/ui/icons";
+import { ChevronIcon, CloseIcon, PlusIcon } from "@/components/ui/icons";
 import { PrimaryAction } from "@/components/ui/PrimaryAction";
 import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -17,6 +17,7 @@ import { ROW_INLINE_CLS, ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formFie
 import { HOME_ACCENT } from "@/components/log/logSections";
 import { repeatLabel } from "@/lib/aggregations/home";
 import { HOME_REPEATS, type HomeRepeat, type HomeTask, type NewHomeTask } from "@/lib/supabase/homeTasks";
+import { createPortal } from "react-dom";
 import { useHomeTasks } from "@/lib/useHomeTasks";
 import { usePreferences } from "@/lib/usePreferences";
 import { CollapsibleHeader, SectionHeader } from "@/components/ui/ListSection";
@@ -541,8 +542,54 @@ function HomeOverview({
   onOpenTask: (id: string) => void;
   onAdd: (shared: boolean) => void;
 }) {
+  // A view of the list, not a setting: never stored.
+  const [filter, setFilter] = useState<ReadonlySet<Frequency>>(new Set());
+  const active = tasks.filter((t) => !t.archived);
+  const toggle = (f: Frequency) =>
+    setFilter((current) => {
+      const next = new Set(current);
+      if (next.has(f)) next.delete(f);
+      else next.add(f);
+      return next;
+    });
+  const { titleTools } = useContext(ManageNavContext);
+  const frequencyFilter = (
+    <div role="group" aria-label="Show tasks by frequency" className="flex items-center gap-1">
+      {FREQUENCIES.map(([f, label]) => {
+        const on = filter.has(f);
+        return (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={on}
+            onClick={() => toggle(f)}
+            className={`flex h-8 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium ${on ? "" : "control-surface"}`}
+            style={on ? { background: HOME_ACCENT, color: "var(--on-accent)" } : { color: "var(--text-primary)" }}
+          >
+            {label}
+            <span className="tabular-nums" style={{ color: on ? "var(--on-accent)" : "var(--text-muted)", opacity: on ? 0.85 : 1 }}>
+              {active.filter((t) => frequencyOf(t) === f).length}
+            </span>
+          </button>
+        );
+      })}
+      {/* Kept in place while hidden, so turning a filter on never shifts the row. */}
+      <button
+        type="button"
+        onClick={() => setFilter(new Set())}
+        aria-hidden={filter.size === 0}
+        tabIndex={filter.size === 0 ? -1 : undefined}
+        className={`flex h-8 items-center gap-1 px-2 text-sm font-medium ${filter.size === 0 ? "invisible" : ""}`}
+        style={{ color: HOME_ACCENT }}
+      >
+        <CloseIcon size={12} />
+        Clear
+      </button>
+    </div>
+  );
   return (
     <div className="flex flex-col gap-4">
+      {titleTools && createPortal(frequencyFilter, titleTools)}
       <div className="flex items-center gap-x-5">
         <div className="flex min-w-0 flex-1">
           <div className="flex flex-wrap gap-0.5 rounded-menu p-[3px]" style={{ background: "var(--segment-track)" }}>
@@ -553,22 +600,40 @@ function HomeOverview({
       </div>
       {/* Two sheets on a shared row grid: both task lists start on the same line. */}
       <div className="grid items-start gap-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(22rem, 1fr))" }}>
-        <ScopeSheet shared tasks={tasks.filter((t) => t.shared)} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(true)} />
-        <ScopeSheet shared={false} tasks={tasks.filter((t) => !t.shared)} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(false)} />
+        <ScopeSheet shared tasks={tasks.filter((t) => t.shared)} filter={filter} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(true)} />
+        <ScopeSheet shared={false} tasks={tasks.filter((t) => !t.shared)} filter={filter} names={names} onOpenTask={onOpenTask} onAdd={() => onAdd(false)} />
       </div>
     </div>
   );
 }
 
+type Frequency = "daily" | "weekly" | "monthly" | "less";
+const FREQUENCIES: [Frequency, string][] = [
+  ["daily", "Daily"],
+  ["weekly", "Weekly"],
+  ["monthly", "Monthly"],
+  ["less", "Less often"],
+];
+
+/** The filter a task falls under; print-only tasks aren't counted, so none. */
+function frequencyOf(task: HomeTask): Frequency | null {
+  if (task.printOnly) return null;
+  if (task.repeat === "daily" || task.repeat === "weekdays") return "daily";
+  if (task.repeat === "weekly" || task.repeat === "monthly") return task.repeat;
+  return "less";
+}
+
 function ScopeSheet({
   shared,
   tasks,
+  filter,
   names,
   onOpenTask,
   onAdd,
 }: {
   shared: boolean;
   tasks: HomeTask[];
+  filter: ReadonlySet<Frequency>;
   names: { me: string; partner: string | null };
   onOpenTask: (id: string) => void;
   onAdd: () => void;
@@ -576,15 +641,20 @@ function ScopeSheet({
   const [hiddenOpen, setHiddenOpen] = useState(false);
   // Each section keeps the colour Trends → Home gives it: its place in this list's order.
   const order = [...new Set([...tasks].sort((a, b) => a.sortOrder - b.sortOrder).map((t) => t.category || "Other"))];
-  const visible = tasks.filter((t) => !t.archived);
-  const sections = order.map((category) => ({ category, list: visible.filter((t) => (t.category || "Other") === category), color: sectionColor(order.indexOf(category)) })).filter((s) => s.list.length > 0);
-  const hidden = tasks.filter((t) => t.archived);
+  const filtering = filter.size > 0;
+  const shown = filtering ? tasks.filter((t) => { const f = frequencyOf(t); return f !== null && filter.has(f); }) : tasks;
+  const visible = shown.filter((t) => !t.archived);
+  const sections = order
+    .map((category, index) => ({ category, index, list: visible.filter((t) => (t.category || "Other") === category), color: sectionColor(index) }))
+    .filter((s) => s.list.length > 0);
+  const hidden = shown.filter((t) => t.archived);
+  const printLeftOut = filtering ? tasks.filter((t) => !t.archived && t.printOnly).length : 0;
   const scope = shared ? "shared" : "personal";
   const title = shared ? "Shared" : "Personal";
   // The frequency column is only as wide as this list's longest label needs, so names keep the room.
   const labelWidth = tasks.some((t) => rhythmLabel(t).length > 13) ? "7.5rem" : "5.5rem";
-  const jump = (i: number) =>
-    document.getElementById(`home-${scope}-${i}`)?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const jump = (index: number) =>
+    document.getElementById(`home-${scope}-${index}`)?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return (
     // Header and list are each half of one sheet, so the shorter list ends where its tasks do.
     <section aria-label={title} className="row-span-2 grid min-w-0" style={{ gridTemplateRows: "subgrid", rowGap: 0 }}>
@@ -613,11 +683,11 @@ function ScopeSheet({
               ))}
             </div>
             <nav aria-label={`${title} sections`} className="-mx-1.5 grid gap-x-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9.5rem, 1fr))" }}>
-              {sections.map((s, i) => (
+              {sections.map((s) => (
                 <button
                   key={s.category}
                   type="button"
-                  onClick={() => jump(i)}
+                  onClick={() => jump(s.index)}
                   className="flex min-h-8 min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
                 >
                   <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: s.color.ink }} aria-hidden="true" />
@@ -633,8 +703,21 @@ function ScopeSheet({
       </div>
       <div className="flex min-w-0 flex-col self-start overflow-hidden rounded-b-[var(--radius-xl)] border border-t-0" style={SHEET_STYLE}>
         {sections.map((s, i) => (
-          <TaskSection key={s.category} id={`home-${scope}-${i}`} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} first={i === 0} />
+          <TaskSection key={s.category} id={`home-${scope}-${s.index}`} category={s.category} tasks={s.list} color={s.color} labelWidth={labelWidth} onOpenTask={onOpenTask} first={i === 0} />
         ))}
+        {filtering && sections.length === 0 && (
+          <p className="px-4 py-4 text-sm" style={{ color: "var(--text-secondary)" }}>
+            No {scope} tasks match.
+          </p>
+        )}
+        {printLeftOut > 0 && (
+          <p className="flex items-center gap-2 border-t px-4 py-2.5 text-sm" style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)", background: "color-mix(in oklab, var(--text-muted) 6%, var(--surface-1))" }}>
+            <span className="shrink-0" style={{ color: "var(--text-muted)" }} aria-hidden="true">
+              <CustomIcon icon="lucide:printer" size={14} />
+            </span>
+            {printLeftOut === 1 ? "1 print-only task is" : `${printLeftOut} print-only tasks are`} left out: they aren’t counted, so they have no frequency.
+          </p>
+        )}
         {hidden.length > 0 && (
           <>
             <button
@@ -737,7 +820,7 @@ function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[];
           <button
             type="button"
             onClick={() => onOpenTask(task.id)}
-            className="grid min-h-10 w-full items-center gap-x-3 pr-4 pl-14 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_3.5%,transparent)]"
+            className="group grid min-h-10 w-full items-center gap-x-3 pr-4 pl-14 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_3.5%,transparent)]"
             style={{ gridTemplateColumns: `minmax(0, 1fr) auto ${labelWidth}` }}
           >
             <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)", fontWeight: task.printOnly || task.archived ? 400 : 500 }}>
@@ -754,42 +837,94 @@ function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[];
   );
 }
 
-/** A task's rhythm at a glance, all the same width. Daily and weekly tasks
- * draw a week: a dot per time on each day it's on, a faint dash on days
- * it's off, a weekly task's dots mid-week. Longer repeats draw a year in
- * smaller marks: a dot in each month (monthly) or spread over it
- * (quarterly, twice a year). */
+const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const TIMES = (n: number) => (n === 1 ? "Once" : n === 2 ? "Twice" : `${n} times`);
+
+/** The weekdays a daily or weekday task is on, Monday first. */
+function onDays(task: HomeTask): number[] {
+  if (task.repeat === "weekdays") return [0, 1, 2, 3, 4];
+  return task.days?.length ? [...task.days].sort((a, b) => a - b) : ALL_DAYS;
+}
+
+/** A task's rhythm on one calendar, all the same width: seven positions are a
+ * week, twelve a year. A filled position is a day (or month) it's on; a count
+ * across a tinted track is how many times in that week, quarter or half-year,
+ * on any day of it — those repeats are counted per calendar period, never on a
+ * set date. Its words are spelled out on hover. */
 function RepeatRhythm({ task, color }: { task: HomeTask; color: string }) {
-  if (task.printOnly) return <span />;
-  const times = Math.min(task.perPeriod, 4);
-  const off = "color-mix(in oklab, var(--text-muted) 30%, transparent)";
-  const week = task.repeat === "daily" || task.repeat === "weekdays" || task.repeat === "weekly";
-  const slots = week ? ALL_DAYS : Array.from({ length: 12 }, (_, m) => m);
-  const every = task.repeat === "quarterly" ? 3 : task.repeat === "twice-yearly" ? 6 : 1;
-  const on = (slot: number) =>
-    task.repeat === "weekly" ? slot === 3 : task.repeat === "weekdays" ? slot < 5 : task.repeat === "daily" ? (task.days?.length ? task.days.includes(slot) : true) : slot % every === 0;
-  const dot = week ? 5 : 3;
+  if (task.printOnly)
+    return (
+      <span className="flex w-[88px] items-center" style={{ color: "var(--text-muted)" }} aria-hidden="true">
+        <CustomIcon icon="lucide:printer" size={14} />
+      </span>
+    );
+  const off = "color-mix(in oklab, var(--text-muted) 20%, transparent)";
+  const track = `color-mix(in oklab, ${color} 28%, var(--surface-1))`;
+  const times = Math.min(task.perPeriod, 3);
+  let marks: ReactNode;
+  let tip: string;
+  if (task.repeat === "daily" || task.repeat === "weekdays") {
+    const days = onDays(task);
+    tip = `${task.perPeriod > 1 ? `${TIMES(task.perPeriod)} · ` : ""}${days.length === 7 ? "Every day" : task.repeat === "weekdays" ? "Mon–Fri" : days.map((d) => DAY_SHORT[d]).join(" · ")}`;
+    marks = ALL_DAYS.map((d) => (
+      <span key={d} className="flex w-2.5 flex-col gap-0.5">
+        {days.includes(d) ? (
+          Array.from({ length: times }, (_, k) => <span key={k} className="rounded-[2px]" style={{ height: (10 - 2 * (times - 1)) / times, background: color }} />)
+        ) : (
+          <span className="h-2.5 rounded-[2px]" style={{ background: off }} />
+        )}
+      </span>
+    ));
+  } else if (task.repeat === "weekly") {
+    tip = `${TIMES(task.perPeriod)} in any week`;
+    marks = <Span cells={7} count={task.perPeriod} track={track} />;
+  } else if (task.repeat === "monthly") {
+    tip = `${TIMES(task.perPeriod)} in every month`;
+    marks = Array.from({ length: 12 }, (_, m) => <span key={m} className="h-3 w-[5px] rounded-[2px]" style={{ background: color }} />);
+  } else {
+    const quarters = task.repeat === "quarterly";
+    tip = quarters ? `${TIMES(task.perPeriod)} in each of Jan–Mar, Apr–Jun, Jul–Sep, Oct–Dec` : `${TIMES(task.perPeriod)} in Jan–Jun and in Jul–Dec`;
+    marks = (
+      <span className="flex w-full gap-1.5">
+        {Array.from({ length: quarters ? 4 : 2 }, (_, k) => (
+          <Span key={k} cells={quarters ? 3 : 6} track={track} />
+        ))}
+      </span>
+    );
+  }
   return (
-    <span className={`flex items-center opacity-80 ${week ? "gap-1" : "gap-0.5"}`} aria-hidden="true">
-      {slots.map((slot) => (
-        <span key={slot} className="flex flex-col gap-0.5" style={{ width: dot }}>
-          {on(slot) ? (
-            Array.from({ length: times }, (_, i) => <span key={i} className="rounded-full" style={{ width: dot, height: dot, background: color }} />)
-          ) : (
-            <span className="h-[1.5px] rounded-full" style={{ background: off }} />
-          )}
-        </span>
-      ))}
+    <span className="relative flex w-[88px] items-center justify-between" aria-hidden="true">
+      {marks}
+      <span
+        className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-10 -translate-x-1/2 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        style={{ background: "var(--text-primary)", color: "var(--surface-1)" }}
+      >
+        {tip}
+      </span>
     </span>
   );
 }
 
-/** The repeat in words; a daily task on chosen weekdays says how many. */
+/** A stretch of the calendar (a week, a quarter, a half-year) done on any
+ * day of it: one tinted track with its positions marked and, for a week, the
+ * count centred across it. */
+function Span({ cells, count, track }: { cells: number; count?: number; track: string }) {
+  return (
+    <span className="relative block h-4 min-w-0 flex-1 rounded-[4px]" style={{ background: track }}>
+      {Array.from({ length: cells - 1 }, (_, k) => (
+        <span key={k} className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: `${((k + 1) * 100) / cells}%`, background: "var(--surface-1)" }} />
+      ))}
+      {count !== undefined && <span className="absolute inset-0 flex items-center justify-center text-xs leading-none font-semibold text-ink">{count}×</span>}
+    </span>
+  );
+}
+
+/** The repeat in words; a daily task on chosen weekdays names them. */
 function rhythmLabel(task: HomeTask): string {
   if (task.printOnly) return "Print only";
   if (task.repeat === "daily" && task.days?.length && task.days.length < 7) {
-    const days = `${task.days.length} ${task.days.length === 1 ? "day" : "days"} a week`;
-    return task.perPeriod > 1 ? `${task.perPeriod}× on ${days}` : days;
+    const days = onDays(task).map((d) => DAY_SHORT[d]).join(", ");
+    return task.perPeriod > 1 ? `${TIMES(task.perPeriod)} on ${days}` : days;
   }
   return repeatLabel(task);
 }
