@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { SidebarIcon } from "@/components/ui/icons";
@@ -30,23 +30,10 @@ function useExpanded(): boolean {
   );
 }
 
-function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mql = window.matchMedia(query);
-      mql.addEventListener("change", onChange);
-      return () => mql.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
-
 /**
  * Settings' own navigation on desktop, beside Lauva's sidebar: an icon rail
- * by default, every section's labels one click away. Expanded, it sits in the
- * layout where there's room (from 1360px) and opens as a drawer over the
- * content below that.
+ * by default, every section's labels one click away. Expanded or not, it
+ * always sits in the layout beside the content.
  */
 export function SettingsRail({
   groups,
@@ -60,17 +47,6 @@ export function SettingsRail({
   onSelect: (label: string) => void;
 }) {
   const open = useExpanded();
-  const roomy = useMediaQuery("(min-width: 85rem)");
-  const drawer = open && !roomy;
-
-  useEffect(() => {
-    if (!drawer) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setExpanded(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawer]);
 
   const toggle = (
     <button
@@ -105,10 +81,7 @@ export function SettingsRail({
                 label={label}
                 icon={<SectionTile title={label} />}
                 active={label === selected}
-                onClick={() => {
-                  onSelect(label);
-                  if (drawer) setExpanded(false);
-                }}
+                onClick={() => onSelect(label)}
               />
             ))}
             {links
@@ -126,7 +99,7 @@ export function SettingsRail({
   );
 
   const compact = (
-    <nav id={open ? undefined : "settings-rail"} aria-label="Settings" className="flex flex-col items-center">
+    <nav id="settings-rail" aria-label="Settings" className="flex flex-col items-center">
       <div className="mb-2 flex h-10 items-center">{toggle}</div>
       {groups.map((group, i) => (
         <div key={group.title} className={clsx("flex flex-col items-center gap-0.5", i > 0 && "mt-2 w-8 border-t pt-2")} style={i > 0 ? { borderColor: "var(--border-hairline)" } : undefined}>
@@ -147,16 +120,10 @@ export function SettingsRail({
   );
 
   return (
-    <div className={clsx("sticky top-4 z-30 shrink-0 self-start", open && roomy ? "w-56" : "w-11")}>
-      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto pb-2 [scrollbar-width:none]" style={open && roomy ? undefined : { overflow: "visible" }}>
-        {open && roomy ? full : compact}
+    <div className={clsx("sticky top-4 z-30 shrink-0 self-start", open ? "w-56" : "w-11")}>
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto pb-2 [scrollbar-width:none]" style={open ? undefined : { overflow: "visible" }}>
+        {open ? full : compact}
       </div>
-      {drawer && (
-        <>
-          <div className="fixed inset-0 z-30" style={{ background: "color-mix(in oklab, var(--text-primary) 8%, transparent)" }} aria-hidden="true" onClick={() => setExpanded(false)} />
-          <div className="menu-surface absolute top-0 -left-2 z-40 max-h-[calc(100dvh-2rem)] w-60 overflow-y-auto rounded-menu p-2 pb-3">{full}</div>
-        </>
-      )}
     </div>
   );
 }
