@@ -370,8 +370,8 @@ export default function LogPage() {
   );
 
   const dayTimeline = useMemo(
-    () => dayTimelineEntries(effective.items, effective.logs, effective.diary, date),
-    [effective, date],
+    () => dayTimelineEntries(effective.items, effective.logs, effective.diary, date, paperDays.byItem),
+    [effective, date, paperDays.byItem],
   );
 
   // The icon/colour a category was given in Settings, keyed `type:name`.
@@ -1192,7 +1192,9 @@ export default function LogPage() {
                   items={effective.items}
                   logs={effective.logs}
                   schedules={prefs.itemSchedules ?? {}}
-                  confirmedDays={paperDays.days}
+                  confirmedByItem={paperDays.byItem}
+                  onPaper={supplementTracking.onPaper}
+                  onSetOnPaper={supplementTracking.setOnPaper}
                   ready={paperDays.ready}
                   period={shownPaperPeriod}
                   onPeriodChange={setPaperPeriod}

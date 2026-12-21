@@ -95,32 +95,69 @@ describe("paperCells", () => {
 });
 
 describe("paperSavePlan", () => {
-  it("writes one dose per taken day and confirms every past, unconfirmed day", () => {
+  it("writes one dose per taken day and a paper day per supplement", () => {
     const magnesium = cells({ toggled: new Set(["2026-11-03", "2026-11-09", "2026-11-14", "2026-11-22", "2026-11-28"]) });
     const vitaminD = cells({ loggedDates: new Set(NOV.slice(0, 10)) });
-    const plan = paperSavePlan(
-      [
-        { itemIdentity: "mg", cells: magnesium },
-        { itemIdentity: "vd", cells: vitaminD },
-      ],
-      NOV,
-      TODAY,
-      new Set(["2026-11-01"]),
-    );
+    const plan = paperSavePlan([
+      { itemIdentity: "mg", cells: magnesium, confirmedDays: new Set() },
+      { itemIdentity: "vd", cells: vitaminD, confirmedDays: new Set() },
+    ]);
     expect(plan.doses.filter((d) => d.itemIdentity === "mg")).toHaveLength(25);
     expect(plan.doses.filter((d) => d.itemIdentity === "vd").map((d) => d.date)).toEqual(NOV.slice(10));
     expect(plan.doses.some((d) => d.date === "2026-11-03" && d.itemIdentity === "mg")).toBe(false);
-    expect(plan.days).toEqual(NOV.slice(1));
+    // Missed days are entered too: that's what makes them "not taken".
+    expect(plan.days.filter((d) => d.itemIdentity === "mg").map((d) => d.date)).toEqual(NOV);
+    // Days vitamin D already had a record get no paper day.
+    expect(plan.days.filter((d) => d.itemIdentity === "vd").map((d) => d.date)).toEqual(NOV.slice(10));
   });
 
-  it("never confirms a day still to come", () => {
-    const week = listDatesBetween("2026-12-14", "2026-12-20").concat("2026-12-21");
-    expect(paperSavePlan([], week, TODAY, new Set()).days).not.toContain("2026-12-21");
+  it("keeps each supplement's entered days to itself", () => {
+    const enteredMg = new Set(NOV.slice(0, 15));
+    const magnesium = cells({ confirmedDays: enteredMg });
+    const vitaminD = cells();
+    const plan = paperSavePlan([
+      { itemIdentity: "mg", cells: magnesium, confirmedDays: enteredMg },
+      { itemIdentity: "vd", cells: vitaminD, confirmedDays: new Set() },
+    ]);
+    // Magnesium's entered half assumes nothing and is written again for no one.
+    expect(plan.doses.filter((d) => d.itemIdentity === "mg").map((d) => d.date)).toEqual(NOV.slice(15));
+    expect(plan.days.filter((d) => d.itemIdentity === "mg").map((d) => d.date)).toEqual(NOV.slice(15));
+    // Vitamin D isn't affected by magnesium's entered days.
+    expect(plan.doses.filter((d) => d.itemIdentity === "vd")).toHaveLength(30);
+    expect(plan.days.filter((d) => d.itemIdentity === "vd")).toHaveLength(30);
+  });
+
+  it("writes nothing for a supplement that isn't being entered", () => {
+    expect(paperSavePlan([{ itemIdentity: "mg", cells: cells(), confirmedDays: new Set() }]).days.every((d) => d.itemIdentity === "mg")).toBe(true);
+    expect(paperSavePlan([])).toEqual({ doses: [], days: [] });
+  });
+
+  it("never enters a day still to come or before the supplement existed", () => {
+    const week = listDatesBetween("2026-12-15", "2026-12-21").concat("2026-12-22");
+    const grid = paperCells({ dates: week, today: TODAY, createdDate: "2026-12-17", schedule: undefined, loggedDates: new Set(), confirmedDays: new Set(), toggled: new Set() });
+    const plan = paperSavePlan([{ itemIdentity: "mg", cells: grid, confirmedDays: new Set() }]);
+    expect(plan.days.map((d) => d.date)).toEqual(listDatesBetween("2026-12-17", TODAY));
+  });
+
+  it("keeps an N× a week supplement's days unassumed but enters them", () => {
+    const grid = cells({ schedule: { kind: "weekly", times: 3 }, toggled: new Set(["2026-11-02", "2026-11-04"]) });
+    const plan = paperSavePlan([{ itemIdentity: "fish", cells: grid, confirmedDays: new Set() }]);
+    expect(plan.doses.map((d) => d.date)).toEqual(["2026-11-02", "2026-11-04"]);
+    expect(plan.days).toHaveLength(30);
+  });
+});
+
+describe("paperCells for a supplement not being entered", () => {
+  it("assumes nothing: missed only where its own day was entered from paper", () => {
+    const grid = cells({ entering: false, loggedDates: new Set(["2026-11-01"]), confirmedDays: new Set(["2026-11-02"]), toggled: new Set(["2026-11-03"]) });
+    expect(grid[0].state).toBe("logged");
+    expect(grid[1].state).toBe("missed");
+    expect(grid.slice(2).every((c) => c.state === "off")).toBe(true);
   });
 });
 
 describe("paper data in daily analytics", () => {
-  // November: magnesium on paper on 25 days (stamped at the start of the
+  // November: magnesium on paper on 25 days (stored at the start of the
   // day), bloating logged in the app on the 5 missed days and 2 taken days.
   const missed = ["2026-11-03", "2026-11-09", "2026-11-14", "2026-11-22", "2026-11-28"];
   const local = (date: string, h: number) => {
@@ -134,28 +171,51 @@ describe("paper data in daily analytics", () => {
   const bloating = bloated.map((date) => makeEvent({ date, item: "Bloating", itemType: "outcome", category: "Digestive", itemIdentity: "bl", updatedAt: local(date, 10) }));
   const otherDays = NOV.filter((d) => !bloated.includes(d)).map((date) => makeEvent({ date, item: "Rice", itemType: "food", category: "Grains", itemIdentity: "rice" }));
   const events = [...magnesium, ...bloating, ...otherDays];
+  const paper = new Map([["mg", new Set(NOV)]]);
 
   it("compares bloating on days with and without magnesium, day by day", () => {
-    const cause = allCauseOptions(events, [], [], new Set(NOV)).find((c) => c.label === "Supplement: Magnesium")!;
+    const cause = allCauseOptions(events, [], [], paper).find((c) => c.label === "Supplement: Magnesium")!;
     const outcome = patternOutcomes(events).find((o) => o.label === "Bloating")!;
     const [sameDay] = computeLaggedAssociations(cause, outcome, [0]);
-    // Bloating is tracked from its first entry (3 Nov); a paper dose counts
-    // as before that day's 10:00 bloating, so both taken days stay in.
+    // Bloating is tracked from its first entry (3 Nov).
     expect(sameDay.withTotal).toBe(23);
     expect(sameDay.withCount).toBe(2);
     expect(sameDay.withoutTotal).toBe(5);
     expect(sameDay.withoutCount).toBe(5);
   });
 
-  it("counts a confirmed paper day as tracked even with nothing else logged", () => {
+  it("links supplements and symptoms by date, never by time of day", () => {
+    // A dose tapped at 21:00 on a day bloating was logged at 08:00 still
+    // counts as a magnesium day.
+    const evening = events.map((e) => (e.item === "Magnesium" && e.date === "2026-11-12" ? { ...e, updatedAt: local(e.date, 21) } : e));
+    const morning = evening.map((e) => (e.item === "Bloating" && e.date === "2026-11-12" ? { ...e, updatedAt: local(e.date, 8) } : e));
+    const cause = allCauseOptions(morning, [], [], paper).find((c) => c.label === "Supplement: Magnesium")!;
+    const outcome = patternOutcomes(morning).find((o) => o.label === "Bloating")!;
+    expect(cause.times).toBeUndefined();
+    expect(outcome.times).toBeUndefined();
+    const [sameDay] = computeLaggedAssociations(cause, outcome, [0]);
+    expect(sameDay.withTotal).toBe(23);
+    expect(sameDay.withCount).toBe(2);
+  });
+
+  it("counts a supplement's own paper day as tracked even with nothing else logged", () => {
     const quiet = events.filter((e) => e.date !== "2026-11-28");
     const without = allCauseOptions(quiet).find((c) => c.label === "Supplement: Magnesium")!;
-    const withPaper = allCauseOptions(quiet, [], [], new Set(NOV)).find((c) => c.label === "Supplement: Magnesium")!;
+    const withPaper = allCauseOptions(quiet, [], [], paper).find((c) => c.label === "Supplement: Magnesium")!;
     expect(without.tracked.has("2026-11-28")).toBe(false);
     expect(withPaper.tracked.has("2026-11-28")).toBe(true);
   });
 
-  it("adds paper days to a section's tracked days", () => {
+  it("never marks another supplement tracked from magnesium's paper days", () => {
+    const vitaminD = ["2026-11-01", "2026-11-30"].map((date) =>
+      makeEvent({ date, item: "Vitamin D", itemType: "supplement", category: "Vitamins", itemIdentity: "vd" }),
+    );
+    const all = [...events.filter((e) => e.date !== "2026-11-28"), ...vitaminD];
+    const vd = allCauseOptions(all, [], [], paper).find((c) => c.label === "Supplement: Vitamin D")!;
+    expect(vd.tracked.has("2026-11-28")).toBe(false);
+  });
+
+  it("adds paper days to a supplement's tracked days", () => {
     expect([...withPaperDays(new Set(["2026-11-01"]), new Set(["2026-11-02"]))].sort()).toEqual(["2026-11-01", "2026-11-02"]);
     const tracked = new Set(["2026-11-01"]);
     expect(withPaperDays(tracked, undefined)).toBe(tracked);

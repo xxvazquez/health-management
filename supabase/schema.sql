@@ -300,15 +300,18 @@ create table public.supplement_diary (
   foreign key (user_id, item_id) references public.supplement_items (user_id, id) on delete restrict
 );
 
--- Paper log (prefs.supplementTracking = "paper"): a day whose supplements
--- were entered from the printed sheet. The doses are ordinary
--- supplement_logs rows; a row here only says a supplement with no record
--- that day was not taken, so analytics read it as a tracked day.
+-- Paper log (prefs.supplementTracking = "paper"): a supplement's day
+-- entered from the printed sheet. The doses are ordinary supplement_logs
+-- rows; a row here says that supplement's day was tracked on paper, so with
+-- no dose it was not taken. No row is written where the supplement already
+-- had a record. Deleting a supplement with no doses takes its rows with it.
 create table public.supplement_paper_days (
   user_id uuid not null default auth.uid() references auth.users(id),
+  item_id uuid not null,
   date date not null,
   created_at timestamptz not null default now(),
-  primary key (user_id, date)
+  primary key (user_id, item_id, date),
+  foreign key (user_id, item_id) references public.supplement_items (user_id, id) on delete cascade
 );
 
 create table public.habit_diary (

@@ -14,7 +14,7 @@ import { useSupplementPaperDays } from "@/lib/useSupplementPaper";
 export function SupplementsDashboard() {
   const { status, events } = useData();
   const { prefs } = usePreferences();
-  const { days: paperDays } = useSupplementPaperDays();
+  const { byItem: paperDays } = useSupplementPaperDays();
 
   // Fiber is logged here but tracked for its digestive relevance — its
   // stats live on the Stool dashboard.

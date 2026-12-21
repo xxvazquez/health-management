@@ -7,6 +7,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ChevronIcon } from "@/components/ui/icons";
 import { Segmented } from "@/components/ui/Segmented";
+import { SectionHeader } from "@/components/ui/ListSection";
+import { SwitchKnob } from "@/components/ui/Switch";
 import { isUnscheduled, scheduleLabel, type ItemSchedule } from "@/lib/aggregations/schedule";
 import {
   paperCells,
@@ -123,15 +125,38 @@ function DayCell({ cell, accent, disabled, onToggle }: { cell: PaperCell; accent
   );
 }
 
+/** The On paper switch in a supplement's card or row. */
+function OnPaperSwitch({ name, on, disabled, onChange }: { name: string; on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={`${name} on paper`}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className="hit-slop flex shrink-0 items-center disabled:opacity-50"
+    >
+      <SwitchKnob on={on} />
+    </button>
+  );
+}
+
+type Dose = { itemIdentity: string; date: string };
+
 /** Log → Supplements on Paper log: a week or month of the printed sheet,
- * entered at once. Scheduled days start as taken; tap the days missed,
- * then Save writes one daily record per dose taken and marks the days as
- * confirmed from paper. Days already logged stay exactly as they are. */
+ * entered at once for the supplements switched On paper. Their scheduled
+ * days start as taken; tap the days missed, then Save writes one daily
+ * record per dose and marks each of those supplements' days as entered.
+ * Days already logged stay exactly as they are, and no other supplement is
+ * touched. Archived supplements show what's recorded in the period. */
 export function SupplementPaperLog({
   items,
   logs,
   schedules,
-  confirmedDays,
+  confirmedByItem,
+  onPaper,
+  onSetOnPaper,
   ready,
   period,
   onPeriodChange,
@@ -143,15 +168,19 @@ export function SupplementPaperLog({
   items: RawItem[];
   logs: RawLog[];
   schedules: Record<string, ItemSchedule>;
-  confirmedDays: Set<string>;
-  /** False until the confirmed days are known; nothing can be saved before. */
+  /** Each supplement's days entered from paper. */
+  confirmedByItem: Map<string, Set<string>>;
+  /** Supplement ids switched On paper. */
+  onPaper: Set<string>;
+  onSetOnPaper: (itemIdentity: string, on: boolean) => void;
+  /** False until the entered days are known; nothing can be saved before. */
   ready: boolean;
   period: PaperPeriod;
   onPeriodChange: (p: PaperPeriod) => void;
   today: string;
   accent: string;
   readOnly: boolean;
-  onSave: (doses: { itemIdentity: string; date: string }[], days: string[]) => Promise<void>;
+  onSave: (doses: Dose[], days: Dose[]) => Promise<void>;
 }) {
   /** `itemIdentity|date` keys flipped by hand from the starting state. */
   const [toggled, setToggled] = useState<Set<string>>(new Set());
@@ -160,10 +189,6 @@ export function SupplementPaperLog({
   const [error, setError] = useState<string | null>(null);
 
   const dates = useMemo(() => periodDates(period), [period]);
-  const supplements = useMemo(
-    () => items.filter((i) => i.itemType === "supplement" && !i.isArchived).sort((a, b) => a.rawName.localeCompare(b.rawName)),
-    [items],
-  );
   const loggedByItem = useMemo(() => {
     const m = new Map<string, Set<string>>();
     for (const l of logs) {
@@ -174,11 +199,21 @@ export function SupplementPaperLog({
     }
     return m;
   }, [logs]);
+  const supplements = useMemo(() => items.filter((i) => i.itemType === "supplement").sort((a, b) => a.rawName.localeCompare(b.rawName)), [items]);
+  const { entering, notOnPaper, archived } = useMemo(() => {
+    const inPeriod = (set: Set<string> | undefined) => !!set && dates.some((d) => set.has(d));
+    return {
+      entering: supplements.filter((i) => !i.isArchived && onPaper.has(i.identity)),
+      notOnPaper: supplements.filter((i) => !i.isArchived && !onPaper.has(i.identity)),
+      // An archived supplement shows only where it has something recorded.
+      archived: supplements.filter((i) => i.isArchived && (inPeriod(loggedByItem.get(i.identity)) || inPeriod(confirmedByItem.get(i.identity)))),
+    };
+  }, [supplements, onPaper, dates, loggedByItem, confirmedByItem]);
 
   const grids = useMemo(
     () =>
-      supplements.map((item) => {
-        const flipped = new Set(dates.filter((d) => toggled.has(`${item.identity}|${d}`)));
+      [...entering, ...archived].map((item) => {
+        const confirmedDays = confirmedByItem.get(item.identity) ?? new Set<string>();
         const cells = paperCells({
           dates,
           today,
@@ -186,16 +221,18 @@ export function SupplementPaperLog({
           schedule: schedules[item.identity],
           loggedDates: loggedByItem.get(item.identity) ?? new Set(),
           confirmedDays,
-          toggled: flipped,
+          toggled: new Set(dates.filter((d) => toggled.has(`${item.identity}|${d}`))),
+          entering: !item.isArchived,
         });
-        return { item, itemIdentity: item.identity, cells };
+        return { item, itemIdentity: item.identity, cells, confirmedDays };
       }),
-    [supplements, dates, toggled, today, schedules, loggedByItem, confirmedDays],
+    [entering, archived, dates, toggled, today, schedules, loggedByItem, confirmedByItem],
   );
-  const plan = useMemo(() => paperSavePlan(grids, dates, today, confirmedDays), [grids, dates, today, confirmedDays]);
-  const missed = grids.reduce((n, g) => n + g.cells.filter((c) => c.state === "missed").length, 0);
-  const pastDays = dates.filter((d) => d <= today);
-  const savedDays = pastDays.filter((d) => confirmedDays.has(d)).length;
+  const entered = useMemo(() => grids.filter((g) => !g.item.isArchived), [grids]);
+  const plan = useMemo(() => paperSavePlan(entered), [entered]);
+  const missed = entered.reduce((n, g) => n + g.cells.filter((c) => c.state === "missed").length, 0);
+  const enterable = entered.flatMap((g) => g.cells.filter((c) => c.state !== "unavailable" && c.state !== "logged").map((c) => g.confirmedDays.has(c.date)));
+  const status = enterable.length === 0 || enterable.every(Boolean) ? (entered.length > 0 ? "Saved from paper" : "") : enterable.some(Boolean) ? "Partly entered" : "Not entered yet";
   const canSave = ready && !readOnly && !busy && (plan.doses.length > 0 || plan.days.length > 0);
   const label = periodLabel(period, today);
   const leading = period.kind === "month" ? (new Date(`${period.start}T00:00:00Z`).getUTCDay() + 6) % 7 : 0;
@@ -210,13 +247,19 @@ export function SupplementPaperLog({
     });
   }
 
+  function setItemOnPaper(itemIdentity: string, on: boolean) {
+    // Taps on a supplement switched off are dropped, never saved later.
+    if (!on) setToggled((prev) => new Set([...prev].filter((k) => !k.startsWith(`${itemIdentity}|`))));
+    onSetOnPaper(itemIdentity, on);
+  }
+
   async function save() {
     setBusy(true);
     setError(null);
     try {
       await onSave(plan.doses, plan.days);
-      const done = new Set(dates);
-      setToggled((prev) => new Set([...prev].filter((k) => !done.has(k.split("|")[1]))));
+      const saved = new Set(entered.flatMap((g) => dates.map((d) => `${g.itemIdentity}|${d}`)));
+      setToggled((prev) => new Set([...prev].filter((k) => !saved.has(k))));
       setConfirming(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save. Try again.");
@@ -226,10 +269,52 @@ export function SupplementPaperLog({
     }
   }
 
-  const status =
-    savedDays === 0 ? "Not entered yet" : savedDays === pastDays.length ? "Saved from paper" : `${savedDays} of ${pastDays.length} days saved`;
   const doseWord = (n: number) => `${n} ${n === 1 ? "dose" : "doses"}`;
   const itemsWithDoses = new Set(plan.doses.map((d) => d.itemIdentity)).size;
+  const switchDisabled = readOnly || busy;
+
+  const renderCard = ({ item, cells }: (typeof grids)[number]) => {
+    const schedule = schedules[item.identity];
+    const taken = cells.filter((c) => c.state === "taken" || c.state === "logged").length;
+    const expected = cells.filter((c) => c.state !== "unavailable" && c.state !== "off").length;
+    const named = !schedule || schedule.kind === "days";
+    return (
+      <section key={item.identity} className="grouped-card px-3.5 pt-2.5 pb-2" aria-label={item.rawName}>
+        <div className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+            {item.rawName}
+          </span>
+          <span className="shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
+            {item.isArchived
+              ? `${taken} taken`
+              : named && !isUnscheduled(schedule)
+                ? `${taken} of ${expected}`
+                : `${scheduleLabel(schedule)} · ${taken} taken`}
+          </span>
+          {!item.isArchived && <OnPaperSwitch name={item.rawName} on disabled={switchDisabled} onChange={(on) => setItemOnPaper(item.identity, on)} />}
+        </div>
+        <div className="mt-1.5 grid grid-cols-7" role="group" aria-label={`${item.rawName}, ${label}`}>
+          {WEEKDAYS.map((d, i) => (
+            <span key={i} className="pb-0.5 text-center text-xs" style={{ color: "var(--text-muted)" }} aria-hidden>
+              {d}
+            </span>
+          ))}
+          {Array.from({ length: leading }, (_, i) => (
+            <span key={`blank-${i}`} />
+          ))}
+          {cells.map((cell) => (
+            <DayCell
+              key={cell.date}
+              cell={cell}
+              accent={accent}
+              disabled={readOnly || !ready || busy || item.isArchived}
+              onToggle={() => toggle(item.identity, cell.date)}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -248,47 +333,9 @@ export function SupplementPaperLog({
         </span>
       </div>
 
-      {supplements.length === 0 ? (
-        <p className="px-4 text-sm" style={{ color: "var(--text-muted)" }}>
-          No supplements yet.
-        </p>
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {grids.map(({ item, cells }) => {
-          const schedule = schedules[item.identity];
-          const taken = cells.filter((c) => c.state === "taken" || c.state === "logged").length;
-          const expected = cells.filter((c) => c.state !== "unavailable" && c.state !== "off").length;
-          const named = !schedule || schedule.kind === "days";
-          return (
-            <section key={item.identity} className="grouped-card px-3.5 pt-2.5 pb-2" aria-label={item.rawName}>
-              <div className="flex items-baseline gap-2">
-                <span className="min-w-0 flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                  {item.rawName}
-                </span>
-                <span className="shrink-0 text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
-                  {named && !isUnscheduled(schedule) ? `${taken} of ${expected}` : `${scheduleLabel(schedule)} · ${taken} taken`}
-                </span>
-              </div>
-              <div className="mt-1.5 grid grid-cols-7" role="group" aria-label={`${item.rawName}, ${label}`}>
-                {WEEKDAYS.map((d, i) => (
-                  <span key={i} className="pb-0.5 text-center text-xs" style={{ color: "var(--text-muted)" }} aria-hidden>
-                    {d}
-                  </span>
-                ))}
-                {Array.from({ length: leading }, (_, i) => (
-                  <span key={`blank-${i}`} />
-                ))}
-                {cells.map((cell) => (
-                  <DayCell key={cell.date} cell={cell} accent={accent} disabled={readOnly || !ready || busy} onToggle={() => toggle(item.identity, cell.date)} />
-                ))}
-              </div>
-            </section>
-          );
-          })}
-        </div>
-      )}
+      {entered.length > 0 && <div className="grid gap-4 lg:grid-cols-2">{entered.map(renderCard)}</div>}
 
-      {supplements.length > 0 && (
+      {entered.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="px-4 text-xs" style={{ color: "var(--text-muted)" }}>
             Scheduled days start as taken. Tap the days you missed; logged days stay as they are.
@@ -302,6 +349,41 @@ export function SupplementPaperLog({
             {plan.doses.length > 0 ? `Save ${doseWord(plan.doses.length)}` : plan.days.length > 0 ? "Save" : "Saved"}
           </Button>
         </div>
+      )}
+
+      {grids.length > entered.length && (
+        <div className="flex flex-col gap-1.5">
+          <SectionHeader className="px-4">Archived</SectionHeader>
+          <div className="grid gap-4 lg:grid-cols-2">{grids.filter((g) => g.item.isArchived).map(renderCard)}</div>
+        </div>
+      )}
+
+      {notOnPaper.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <SectionHeader className="px-4">Not on paper</SectionHeader>
+          <ul className="inset-rows grouped-card">
+            {notOnPaper.map((item) => (
+              <li key={item.identity} className="flex min-h-11 items-center gap-3 px-3.5">
+                <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
+                  {item.rawName}
+                </span>
+                <span className="shrink-0 text-xs" style={{ color: "var(--text-muted)" }}>
+                  {scheduleLabel(schedules[item.identity])}
+                </span>
+                <OnPaperSwitch name={item.rawName} on={false} disabled={switchDisabled} onChange={(on) => setItemOnPaper(item.identity, on)} />
+              </li>
+            ))}
+          </ul>
+          <p className="px-4 text-xs" style={{ color: "var(--text-muted)" }}>
+            {entered.length === 0 ? "Switch on the supplements you track on the printed sheet." : "Only supplements on paper are entered here."}
+          </p>
+        </div>
+      )}
+
+      {supplements.length === 0 && (
+        <p className="px-4 text-sm" style={{ color: "var(--text-muted)" }}>
+          No supplements yet.
+        </p>
       )}
 
       {confirming && (

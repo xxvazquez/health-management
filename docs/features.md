@@ -61,18 +61,21 @@ Settings → Supplements → **Tracking** picks how you track them; it's yours o
 | | App log (default) | Paper log |
 |---|---|---|
 | Daily tracking | Tapping doses in Log → Supplements | Stickers on the printed sheet |
-| Log → Supplements | Day stepper, daily doses | Week or month stepper, a calendar per supplement, entered afterwards |
+| Log → Supplements | Day stepper, daily doses | Week or month stepper, a calendar per supplement switched **On paper**, entered afterwards |
 | Reminders | Per supplement, as set | Paused; back as set when you switch to App log |
 | Trends | Daily, as logged | The same daily records, in every dashboard and in Patterns |
 
 #### Entering a paper period
 
-- Pick **Week** or **Month**; each supplement shows that period as a calendar.
+- Each supplement has its own **On paper** switch; only those switched on are entered. The rest are listed under Not on paper. Switching one off keeps what was already entered.
+- Pick **Week** or **Month**; each supplement on paper shows that period as a calendar.
 - Scheduled days start as taken (every day, or its weekdays). Tap the days you missed; tap a day off the schedule to add it. N× a week and As needed start empty.
 - Days already logged are filled in solid and never changed here; future days and days before a supplement existed can't be marked.
-- **Save** asks first, then writes one daily record per dose and marks the period's days as entered from paper. Reopened, an entered day assumes nothing: only its saved doses show.
-- A paper dose has its date but no time, so it's stamped at the start of the day; Patterns reads it as taken before anything logged that day.
-- Analytics count an entered day as tracked even when nothing was taken, so a missed day is a real miss, never a gap.
+- **Save** asks first, then writes one daily record per dose and marks each of those supplements' days as entered from paper. Reopened, an entered day assumes nothing: only its saved doses show.
+- Entering one supplement never marks another as tracked. A day it already had a record for isn't marked either.
+- An archived supplement shows read-only, under Archived, in periods where it has records.
+- A paper dose has a date and no time. The day timeline shows "Paper" instead of a time, with no time to edit.
+- Analytics count a supplement's entered day as tracked even when it wasn't taken, so a missed day is a real miss, never a gap.
 
 ### Food
 
@@ -360,7 +363,8 @@ The App group also links to **Nutrition evidence**, the studies behind the food 
 
 - **Only days both sides were tracked are compared.** A section counts from its first entry until it goes quiet for two weeks (a month for symptoms). Food counts only on days it was logged.
 - **Like with like.** Days are compared within the same month and cycle phase, so a change over time or a food eaten mostly before a period isn't mistaken for a cause. Links are then tested for chance.
-- **Order matters.** A same-day trigger counts only if it was logged before the symptom. Changing a symptom's level or a dose count never reorders the day.
+- **Symptoms and supplements are by date.** They're recorded for a day, not a time, so a same-day link to a symptom or from a supplement never depends on what was logged first.
+- **Order matters for stools.** A same-day food counts against a bowel movement only if it was logged before it.
 - **Triggers that always come together are one link.** Foods or supplements sharing at least 85% of their days show as "Folate + Vitamin D".
 
 ### Cycle

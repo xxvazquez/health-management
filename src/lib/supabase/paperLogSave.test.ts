@@ -29,7 +29,11 @@ describe("savePaperLogAndSync", () => {
         { itemIdentity: "mg", date: "2026-11-02" },
         { itemIdentity: "vd", date: "2026-11-02" },
       ],
-      ["2026-11-01", "2026-11-02"],
+      [
+        { itemIdentity: "mg", date: "2026-11-01" },
+        { itemIdentity: "mg", date: "2026-11-02" },
+        { itemIdentity: "vd", date: "2026-11-02" },
+      ],
     );
 
     expect(written.map((l) => `${l.itemIdentity}|${l.date}`)).toEqual(["mg|2026-11-01", "vd|2026-11-02"]);
@@ -43,10 +47,12 @@ describe("savePaperLogAndSync", () => {
 
     const outbox = await getAllOutboxEntries();
     expect(outbox.filter((e) => e.table === "supplement_logs").map((e) => (e.payload as { id: string }).id).sort()).toEqual(written.map((l) => l.identity).sort());
-    const paperDays = outbox.filter((e) => e.table === "supplement_paper_days").map((e) => ({ op: e.op, payload: e.payload as { date: string } }));
-    expect(paperDays.sort((a, b) => a.payload.date.localeCompare(b.payload.date))).toEqual([
-      { op: "insert", payload: { user_id: "user-1", date: "2026-11-01" } },
-      { op: "insert", payload: { user_id: "user-1", date: "2026-11-02" } },
+    // One paper day per supplement and date; none where magnesium already
+    // had its own record, and nothing for a supplement not entered.
+    const paperDays = outbox.filter((e) => e.table === "supplement_paper_days").map((e) => ({ op: e.op, payload: e.payload as { item_id: string; date: string } }));
+    expect(paperDays.sort((a, b) => `${a.payload.item_id}${a.payload.date}`.localeCompare(`${b.payload.item_id}${b.payload.date}`))).toEqual([
+      { op: "insert", payload: { user_id: "user-1", item_id: "mg", date: "2026-11-01" } },
+      { op: "insert", payload: { user_id: "user-1", item_id: "vd", date: "2026-11-02" } },
     ]);
   });
 });

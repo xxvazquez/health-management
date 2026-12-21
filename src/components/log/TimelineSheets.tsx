@@ -155,7 +155,7 @@ export function TimelineEntrySheet({
       onClose={onClose}
       subtitle={
         <span className="text-xs font-medium" style={{ color: accent }}>
-          {entry.time}
+          {entry.untimed ? "From paper" : entry.time}
         </span>
       }
     >
@@ -165,7 +165,11 @@ export function TimelineEntrySheet({
             <span className="text-sm" style={{ color: "var(--text-primary)" }}>
               {entry.itemType === "outcome" ? "Started" : "Time"}
             </span>
-            {readOnly ? (
+            {entry.untimed ? (
+              <span className="text-sm" style={{ color: "var(--text-muted)" }}>
+                None
+              </span>
+            ) : readOnly ? (
               <span className="text-sm tabular-nums" style={{ color: "var(--text-muted)" }}>
                 {entry.time}
               </span>
@@ -280,7 +284,7 @@ export function TimelineEntrySheet({
             {confirmingDelete && (
               <ConfirmDialog
                 title={`Delete ${entry.item}?`}
-                message={`The ${entry.time} entry will be removed.`}
+                message={entry.untimed ? "This entry from paper will be removed." : `The ${entry.time} entry will be removed.`}
                 confirmLabel="Delete"
                 destructive
                 busy={busy}

@@ -109,7 +109,7 @@ export function usePatternLinks() {
   const { prefs, update } = usePreferences();
   const hiddenLinks = prefs.hiddenPatternLinks;
   const hidden = useMemo(() => new Set((hiddenLinks ?? []).map((l) => patternLinkKey(l.symptom, l.trigger))), [hiddenLinks]);
-  const { days: paperDays } = useSupplementPaperDays();
+  const { byItem: paperDays } = useSupplementPaperDays();
   const links = useMemo(() => generateTopPatterns(events, hidden, periodLogs, checkIns, stoolLogs, paperDays), [events, hidden, periodLogs, checkIns, stoolLogs, paperDays]);
   const hideLink = (link: AssociationResult) => update({ hiddenPatternLinks: [...(hiddenLinks ?? []), { symptom: link.outcomeLabel, trigger: link.causeLabel }] });
   return { links, checkIns, hideLink };
@@ -297,7 +297,7 @@ function ExploreSheet({
   stoolLogs: RawStoolLog[];
   onClose: () => void;
 }) {
-  const { days: paperDays } = useSupplementPaperDays();
+  const { byItem: paperDays } = useSupplementPaperDays();
   const causeOptions = useMemo(() => allCauseOptions(events, workoutLogs, periodLogs, paperDays), [events, workoutLogs, periodLogs, paperDays]);
   const outcomeOptions = useMemo(() => patternOutcomes(events, checkIns, stoolLogs).sort((a, b) => a.label.localeCompare(b.label)), [events, checkIns, stoolLogs]);
   const symptomOptions = useMemo(() => outcomeOptions.map((o) => o.label), [outcomeOptions]);

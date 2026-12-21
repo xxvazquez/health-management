@@ -307,7 +307,8 @@ export function AdherenceCardGrid({
   noun: "habit" | "supplement";
   /** Supplements only: days confirmed from the paper sheet, tracked even
    * when nothing was taken. */
-  paperDays?: Set<string>;
+  /** Each supplement's days entered from paper, by item id. */
+  paperDays?: Map<string, Set<string>>;
 }) {
   const today = useToday();
   const [view, setView] = useState<View>("month");
@@ -339,7 +340,7 @@ export function AdherenceCardGrid({
     return m;
   }, [events, stats]);
 
-  const logged = useMemo(() => withPaperDays(trackedDatesForType(events, noun), paperDays), [events, noun, paperDays]);
+  const logged = useMemo(() => trackedDatesForType(events, noun), [events, noun]);
 
   const doneByItem = useMemo(() => {
     const m = new Map<string, Set<string>>();
@@ -389,8 +390,10 @@ export function AdherenceCardGrid({
                 const done = doneByItem.get(it.item) ?? new Set<string>();
                 const color = colorByItem.get(it.item) ?? accent;
                 const schedule = schedules[it.itemIdentity];
-                const period = periodStats(view, anchor, done, it.firstTrackedDate, today, schedule, logged);
-                const standing = adherenceStanding(loggedBetween(logged, it.firstTrackedDate, today), done, schedule, today);
+                // A supplement also counts its own days entered from paper, never another's.
+                const itemLogged = withPaperDays(logged, paperDays?.get(it.itemIdentity));
+                const period = periodStats(view, anchor, done, it.firstTrackedDate, today, schedule, itemLogged);
+                const standing = adherenceStanding(loggedBetween(itemLogged, it.firstTrackedDate, today), done, schedule, today);
                 const values = valuesByItem.get(it.item);
                 const bounds = periodBounds(view, anchor);
                 const typical = values ? typicalValue(it.item, values, bounds.start, bounds.end) : null;
@@ -419,7 +422,7 @@ export function AdherenceCardGrid({
                         />
                       </div>
                     ) : (
-                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, logged)} color={color} showPct={!isUnscheduled(schedule)} />
+                      <HabitYearBars monthly={monthlyConsistency(anchorYear, done, it.firstTrackedDate, today, schedule, itemLogged)} color={color} showPct={!isUnscheduled(schedule)} />
                     )}
 
                     {values ? (

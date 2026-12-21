@@ -92,12 +92,18 @@ table and a diary table but its logs live in `workout_logs` (next
 section), which stores a denormalised exercise name rather than only an
 `item_id`.
 
-`supplement_paper_days` (`user_id, date`, primary key both, own-rows RLS)
-marks a day entered from the paper sheet (Paper log). The doses themselves
-are ordinary `supplement_logs` rows, written with it in one outbox batch
-(`savePaperLogAndSync`); a day here only says a supplement with no record
-that day was not taken, so analytics add it to the section's tracked days
-(`withPaperDays` in `aggregations/paperLog.ts`).
+`supplement_paper_days` (`user_id, item_id, date`, primary key all three,
+`(user_id, item_id)` FK to `supplement_items` with `on delete cascade`,
+own-rows RLS) marks one supplement's day entered from the paper sheet
+(Paper log). The doses themselves are ordinary `supplement_logs` rows,
+written with it in one outbox batch (`savePaperLogAndSync`); no row is
+written where that supplement already had a record. A row only says that
+supplement, with no record that day, was not taken, so analytics add it to
+that supplement's own tracked days (`withPaperDays` in
+`aggregations/paperLog.ts`), never another's. A paper dose has no time of
+day; its `updated_at` holds the start of the day (`isPaperDose`), which
+nothing reads as a time. Which supplements are entered on paper is
+`prefs.paperSupplements`.
 
 `food_nutrition_groups` (`user_id, item, group_id`, primary key `(user_id,
 item)`) is a small, separate, direct-to-Supabase table — not part of the

@@ -32,6 +32,10 @@ export interface Preferences {
    * entered in Log by week or month as the same daily records; supplement
    * reminders pause. */
   supplementTracking?: "app" | "paper";
+  /** Log → Supplements on Paper log: the supplement ids switched On paper,
+   * the only ones entered from the sheet. Switching one off keeps its
+   * entered days and doses. */
+  paperSupplements?: string[];
   /** Trends → Patterns links marked "Not related", never shown again. */
   hiddenPatternLinks?: HiddenPatternLink[];
   /** Log → In season picks marked "don't show", as normalized names. */
