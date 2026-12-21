@@ -37,6 +37,7 @@ export function NoteThreadView({
   onReply,
   onRemind,
   onTapback,
+  pane = false,
 }: {
   thread: NoteThread;
   partnerLabel: string;
@@ -55,6 +56,9 @@ export function NoteThreadView({
   onRemind: (threadId: string) => Promise<boolean>;
   /** Sets or (null) clears my tapback on a message. */
   onTapback: (messageId: string, messageIsMine: boolean, tapback: Tapback | null) => Promise<void>;
+  /** Desktop: the conversation fills its pane beside the list, with no Back
+   * (the list is right there); bubbles scroll inside the pane. */
+  pane?: boolean;
 }) {
   const [messages, setMessages] = useState<NoteMessage[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -90,9 +94,12 @@ export function NoteThreadView({
   // layer over exactly the visible area — header on top, reply bar on the
   // keyboard, bubbles scrolling between — so typing never moves the page.
   const listRef = useRef<HTMLDivElement>(null);
+  // Bubbles scroll inside the conversation, not the page.
+  const pinned = keyboardUp || pane;
+  const loaded = messages !== null;
   useLayoutEffect(() => {
     const list = listRef.current;
-    if (!keyboardUp || !list) return;
+    if (!pinned || !list) return;
     list.scrollTop = list.scrollHeight;
     // A growing reply field shrinks the list; keep the newest bubble in view.
     let atEnd = true;
@@ -108,11 +115,12 @@ export function NoteThreadView({
       list.removeEventListener("scroll", onScroll);
       observer.disconnect();
     };
-  }, [keyboardUp]);
+  }, [pinned, loaded]);
   useEffect(() => {
+    if (pane) return;
     document.documentElement.setAttribute("data-conversation", "");
     return () => document.documentElement.removeAttribute("data-conversation");
-  }, []);
+  }, [pane]);
   const [remindState, setRemindState] = useState<"idle" | "sending" | "sent" | "no-push" | "error">("idle");
 
   useEffect(() => {
@@ -161,10 +169,12 @@ export function NoteThreadView({
       return;
     }
     const list = listRef.current;
-    if (keyboardUp && list) {
-      const grewWhilePinned = shownCount.current !== null && messages.length > shownCount.current;
+    if (pinned && list) {
+      const first = shownCount.current === null;
+      const grewWhilePinned = !first && messages.length > (shownCount.current ?? 0);
       shownCount.current = messages.length;
-      if (grewWhilePinned) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+      if (first) list.scrollTop = list.scrollHeight;
+      else if (grewWhilePinned) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
       return;
     }
     // The newest bubble sits right above the pinned reply bar — the end of
@@ -300,19 +310,29 @@ export function NoteThreadView({
       className={
         keyboardUp
           ? "fixed inset-x-0 z-40 flex flex-col gap-4 px-4 sm:px-6"
-          : "flex min-h-[calc(100dvh-58px-env(safe-area-inset-bottom))] flex-col gap-4 lg:min-h-[calc(100dvh-4rem)]"
+          : pane
+            ? "flex h-full min-h-0 flex-col"
+            : "flex min-h-[calc(100dvh-58px-env(safe-area-inset-bottom))] flex-col gap-4 lg:min-h-[calc(100dvh-4rem)]"
       }
       style={keyboardUp ? { top: viewport.top, bottom: viewport.bottom, background: "var(--page-backdrop)" } : undefined}
     >
       {/* Pinned like Messages' navigation bar, so Back and the title stay
           in reach in a long conversation; it clears the notch on a phone. */}
       <div
-        className="sticky top-0 z-10 -mx-4 -mt-[env(safe-area-inset-top)] grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
-        style={{ background: "var(--page-backdrop)", borderBottom: "1px solid var(--border-hairline)", ...(keyboardUp ? { position: "relative", top: 0, marginTop: 0 } : { top: viewport.top || undefined }) }}
+        className={
+          pane
+            ? "grid min-h-13 shrink-0 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-3"
+            : "sticky top-0 z-10 -mx-4 -mt-[env(safe-area-inset-top)] grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+        }
+        style={{ background: pane ? undefined : "var(--page-backdrop)", borderBottom: "1px solid var(--border-hairline)", ...(pane ? null : keyboardUp ? { position: "relative", top: 0, marginTop: 0 } : { top: viewport.top || undefined }) }}
       >
-        <button type="button" onClick={onBack} className="hit-slop justify-self-start text-sm font-medium" style={{ color: ACCENT }}>
-          ‹ Back
-        </button>
+        {pane ? (
+          <span aria-hidden="true" />
+        ) : (
+          <button type="button" onClick={onBack} className="hit-slop justify-self-start text-sm font-medium" style={{ color: ACCENT }}>
+            ‹ Back
+          </button>
+        )}
         {/* Like Messages, the bar names the conversation — its type's icon as in
             the list, then an older subject or the type. */}
         <h2 className="flex min-w-0 items-center justify-center gap-1.5 text-base font-semibold" style={{ color: "var(--text-primary)" }}>
@@ -358,9 +378,18 @@ export function NoteThreadView({
       )}
 
       {messages && (
-        <div ref={listRef} className={keyboardUp ? "-mx-4 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain px-4 sm:-mx-6 sm:px-6" : "mt-auto flex flex-col gap-1.5"}>
+        <div
+          ref={listRef}
+          className={
+            pane
+              ? "flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain px-4 py-3"
+              : keyboardUp
+                ? "-mx-4 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain px-4 sm:-mx-6 sm:px-6"
+                : "mt-auto flex flex-col gap-1.5"
+          }
+        >
           {/* Few bubbles sit at the bottom, right above the reply bar. */}
-          {keyboardUp && <div className="mt-auto" aria-hidden="true" />}
+          {pinned && <div className="mt-auto" aria-hidden="true" />}
           {messages.map((m, i) => {
             const prev = messages[i - 1];
             // A centred time heads each burst of messages, like Messages does,
@@ -409,8 +438,12 @@ export function NoteThreadView({
 
       <div
         ref={replyBarRef}
-        className={`sticky bottom-[calc(58px+env(safe-area-inset-bottom))] z-10 -mx-4 ${messages ? "" : "mt-auto"} flex flex-col gap-1 px-4 py-2 sm:-mx-6 sm:px-6 lg:bottom-0 lg:mx-0 lg:px-0 lg:pb-4`}
-        style={{ background: "var(--page-backdrop)", ...(keyboardUp ? { position: "relative", bottom: 0 } : null) }}
+        className={
+          pane
+            ? `${messages ? "" : "mt-auto"} flex shrink-0 flex-col gap-1 px-3 pb-3`
+            : `sticky bottom-[calc(58px+env(safe-area-inset-bottom))] z-10 -mx-4 ${messages ? "" : "mt-auto"} flex flex-col gap-1 px-4 py-2 sm:-mx-6 sm:px-6 lg:bottom-0 lg:mx-0 lg:px-0 lg:pb-4`
+        }
+        style={{ background: pane ? undefined : "var(--page-backdrop)", ...(keyboardUp ? { position: "relative", bottom: 0 } : null) }}
       >
         <form
           onSubmit={handleReply}
@@ -571,7 +604,7 @@ function MessageBubble({
       <div
         className={`relative min-w-0 rounded-2xl px-3.5 py-2 transition-shadow select-none [-webkit-touch-callout:none] sm:select-text ${menuOpen ? "z-30" : ""}`}
         style={{
-          background: m.isMine ? ACCENT : "var(--surface-1)",
+          background: m.isMine ? ACCENT : "var(--bubble-in, var(--surface-1))",
           color: m.isMine ? "var(--on-accent)" : "var(--text-primary)",
           boxShadow: highlighted
             ? `0 0 0 3px color-mix(in oklab, ${ACCENT} 35%, transparent)`
@@ -601,7 +634,7 @@ function MessageBubble({
             onClick={() => onJumpToQuote(quoted.id)}
             className="mb-1.5 block w-full rounded-lg px-2.5 py-1.5 text-left"
             style={{
-              background: m.isMine ? "color-mix(in oklab, var(--on-accent) 18%, transparent)" : "var(--page-plane)",
+              background: m.isMine ? "color-mix(in oklab, var(--on-accent) 18%, transparent)" : "var(--bubble-quote, var(--page-plane))",
               borderLeft: `3px solid ${m.isMine ? "var(--on-accent)" : ACCENT}`,
             }}
           >

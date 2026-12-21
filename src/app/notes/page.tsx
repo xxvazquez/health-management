@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useDrillDown } from "@/lib/useDrillDown";
 import { TabRail } from "@/components/ui/TabRail";
 import { navTransition } from "@/lib/navTransition";
@@ -37,6 +37,7 @@ import { PageHeading } from "@/components/ui/PageHeading";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { AREA_ACCENT } from "@/components/navLabels";
+import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 
 const ACCENT = AREA_ACCENT.messages;
 // Never the partner's email — that's private data the app shouldn't surface
@@ -68,6 +69,7 @@ let partnerLinkCache: { userId: string; link: PartnerLink | null } | null = null
  * locally but never sent anywhere; see demoNotes.ts. */
 export default function NotesPage() {
   const { session, loading: authLoading } = useAuth();
+  const desktop = useIsDesktop();
   const isDemo = !authLoading && !session;
   const accountId = session?.user?.id ?? null;
 
@@ -324,20 +326,41 @@ export default function NotesPage() {
     const selectedDemoThread = demoThreads.find((t) => t.id === selectedThreadId) ?? null;
 
     return (
-      <div className="flex flex-col gap-4">
-        {!selectedDemoThread && (
-          <>
-            <NotesHeader
-              onCompose={() => setComposeOpen(true)}
-              onMarkAllRead={() => void demoMarkAllRead()}
-              hasUnread={demoThreads.some((t) => t.isUnreadForMe)}
+      <>
+        <MessagesLayout
+          desktop={desktop}
+          header={
+            <>
+              <NotesHeader
+                onCompose={() => setComposeOpen(true)}
+                onMarkAllRead={() => void demoMarkAllRead()}
+                hasUnread={demoThreads.some((t) => t.isUnreadForMe)}
+              />
+              <DemoNotice />
+            </>
+          }
+          tabs={<ViewTabs view={view} onChange={setView} />}
+          list={
+            <NoteThreadList
+              threads={visibleDemoThreads.filter((t) => matchesView(t, view))}
+              loading={false}
+              error={false}
+              partnerLabel={DEMO_PARTNER_LABEL}
+              onOpen={openThread}
+              onToggleFavourite={demoToggleFavourite}
+              onMarkRead={demoMarkRead}
+              onMarkUnread={demoMarkUnread}
+              onDelete={demoDelete}
+              view={view}
+              onChanged={() => {}}
+              selectedId={desktop ? selectedThreadId : null}
             />
-            <DemoNotice />
-          </>
-        )}
-
-        {selectedDemoThread ? (
+          }
+          thread={
+            selectedDemoThread && (
           <NoteThreadView
+            key={desktop ? "pane" : "screen"}
+            pane={desktop}
             thread={selectedDemoThread}
             partnerLabel={DEMO_PARTNER_LABEL}
             onBack={() => navTransition("back", () => setSelectedThreadId(null))}
@@ -351,24 +374,9 @@ export default function NotesPage() {
             onRemind={async () => true}
             onTapback={async () => {}}
           />
-        ) : (
-            <>
-              <ViewTabs view={view} onChange={setView} />
-              <NoteThreadList
-                threads={visibleDemoThreads.filter((t) => matchesView(t, view))}
-                loading={false}
-                error={false}
-                partnerLabel={DEMO_PARTNER_LABEL}
-                onOpen={openThread}
-                onToggleFavourite={demoToggleFavourite}
-                onMarkRead={demoMarkRead}
-                onMarkUnread={demoMarkUnread}
-                onDelete={demoDelete}
-                view={view}
-                onChanged={() => {}}
-              />
-            </>
-        )}
+            )
+          }
+        />
 
         <ComposeNoteDialog
           open={composeOpen}
@@ -378,7 +386,7 @@ export default function NotesPage() {
           onSend={demoSend}
           onSent={() => {}}
         />
-      </div>
+      </>
     );
   }
 
@@ -393,17 +401,38 @@ export default function NotesPage() {
   const partnerLabel = PARTNER_LABEL;
 
   return (
-    <div className="flex flex-col gap-4">
-      {!selectedThread && (
-        <NotesHeader
-          onCompose={() => setComposeOpen(true)}
-          onMarkAllRead={() => void handleMarkAllRead()}
-          hasUnread={threads.some((t) => t.isUnreadForMe)}
-        />
-      )}
-
-      {selectedThread ? (
+    <>
+      <MessagesLayout
+        desktop={desktop}
+        header={
+          <NotesHeader
+            onCompose={() => setComposeOpen(true)}
+            onMarkAllRead={() => void handleMarkAllRead()}
+            hasUnread={threads.some((t) => t.isUnreadForMe)}
+          />
+        }
+        tabs={<ViewTabs view={view} onChange={setView} />}
+        list={
+          <NoteThreadList
+            threads={threads.filter((t) => matchesView(t, view))}
+            loading={threadsLoading}
+            error={threadsError}
+            partnerLabel={partnerLabel}
+            onOpen={openThread}
+            onToggleFavourite={toggleFavourite}
+            onMarkRead={markRead}
+            onMarkUnread={markUnread}
+            onDelete={removeThread}
+            view={view}
+            onChanged={() => void loadThreads()}
+            selectedId={desktop ? selectedThreadId : null}
+          />
+        }
+        thread={
+          selectedThread && (
         <NoteThreadView
+          key={desktop ? "pane" : "screen"}
+          pane={desktop}
           thread={selectedThread}
           partnerLabel={partnerLabel}
           onBack={() => navTransition("back", closeThread)}
@@ -417,24 +446,9 @@ export default function NotesPage() {
           onRemind={remindPartner}
           onTapback={setTapback}
         />
-      ) : (
-          <>
-            <ViewTabs view={view} onChange={setView} />
-            <NoteThreadList
-              threads={threads.filter((t) => matchesView(t, view))}
-              loading={threadsLoading}
-              error={threadsError}
-              partnerLabel={partnerLabel}
-              onOpen={openThread}
-              onToggleFavourite={toggleFavourite}
-              onMarkRead={markRead}
-              onMarkUnread={markUnread}
-              onDelete={removeThread}
-              view={view}
-              onChanged={() => void loadThreads()}
-            />
-          </>
-      )}
+          )
+        }
+      />
 
       <ComposeNoteDialog
         open={composeOpen}
@@ -444,6 +458,79 @@ export default function NotesPage() {
         onSend={send}
         onSent={() => void loadThreads()}
       />
+    </>
+  );
+}
+
+/** On a phone the list and an open conversation take turns on screen; on
+ * desktop the list keeps a column beside the conversation, as in Messages
+ * on the Mac, both filling the window and scrolling on their own. */
+function MessagesLayout({
+  desktop,
+  header,
+  tabs,
+  list,
+  thread,
+}: {
+  desktop: boolean;
+  header: ReactNode;
+  tabs: ReactNode;
+  list: ReactNode;
+  thread: ReactNode;
+}) {
+  const splitRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!desktop) return;
+    // The split runs from where it starts to the bottom of the window; the
+    // footer is hidden meanwhile so the page itself never scrolls.
+    document.documentElement.setAttribute("data-conversation", "");
+    const measure = () => {
+      const el = splitRef.current;
+      if (!el) return;
+      // The page's own bottom padding stays below the split.
+      let below = 0;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) below += parseFloat(getComputedStyle(p).paddingBottom) || 0;
+      setHeight(Math.max(320, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - below));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      document.documentElement.removeAttribute("data-conversation");
+    };
+  }, [desktop]);
+
+  if (!desktop) {
+    return (
+      <div className="flex flex-col gap-4">
+        {thread || (
+          <>
+            {header}
+            {tabs}
+            {list}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={splitRef} className="grid gap-x-6" style={{ gridTemplateColumns: "20rem minmax(0, 1fr)", height: height ?? undefined }}>
+      <div className="flex min-h-0 flex-col gap-4">
+        {header}
+        {tabs}
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">{list}</div>
+      </div>
+      {/* The conversation is its own panel, as in Messages on the Mac: grey
+          incoming bubbles on white. */}
+      <div className="grouped-card flex min-h-0 min-w-0 flex-col [--bubble-in:var(--page-plane)] [--bubble-quote:var(--surface-1)]">
+        {thread || (
+          <p className="m-auto text-sm" style={{ color: "var(--text-muted)" }}>
+            No conversation selected
+          </p>
+        )}
+      </div>
     </div>
   );
 }

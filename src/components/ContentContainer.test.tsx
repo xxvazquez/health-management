@@ -25,7 +25,7 @@ function widthFor(path: string) {
 
 describe("ContentContainer", () => {
   it.each([
-    ["/notes", "max-w-2xl"],
+    ["/notes", "max-w-5xl"],
     ["/help", "max-w-3xl"],
     ["/log", "max-w-6xl"],
     ["/analytics", "max-w-6xl"],

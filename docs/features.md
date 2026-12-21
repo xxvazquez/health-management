@@ -284,6 +284,7 @@ Recipes, wishlist items and codes can be shared from their sheets.
 Private messages with one linked partner; hidden until one is linked.
 
 - **List:** newest first, All or Favourites. Unread rows have a filled icon and bold text.
+- **Desktop:** the list stays beside the open conversation, as in Messages on the Mac.
 - **Row actions:** favourite, mark read or unread, delete, by swipe, hover or long-press.
 - **Writing:** a new conversation is a type and the text. On desktop Return sends and Shift-Return adds a line.
 - **On a message:** long-press or right-click for a tapback or Reply, which quotes it.

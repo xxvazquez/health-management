@@ -74,6 +74,7 @@ function RowAction({
  * right-click, like Messages' row actions. */
 function ThreadRow({
   thread: t,
+  selected,
   busy,
   onOpen,
   onToggleFavourite,
@@ -82,6 +83,8 @@ function ThreadRow({
   onDelete,
 }: {
   thread: NoteThread;
+  /** The conversation open beside the list (desktop). */
+  selected: boolean;
   busy: boolean;
   onOpen: (id: string) => void;
   onToggleFavourite: () => void;
@@ -110,8 +113,12 @@ function ThreadRow({
     >
       {(bind, menuOpen) => (
         <div
-          className="group flex items-start gap-1 pr-3.5 pl-2.5 transition-colors hover:bg-black/[0.03]"
-          style={{ touchAction: "pan-y", ...(menuOpen ? CONTEXT_OPEN_STYLE : {}) }}
+          className={clsx("group flex items-start gap-1 pr-3.5 pl-2.5 transition-colors", !selected && "hover:bg-black/[0.03]")}
+          style={{
+            touchAction: "pan-y",
+            ...(selected ? { background: `color-mix(in oklab, ${ACCENT} var(--tint-pct), transparent)` } : {}),
+            ...(menuOpen ? CONTEXT_OPEN_STYLE : {}),
+          }}
           onTouchStart={(e) => {
             onTouchStart(e);
             bind.onTouchStart(e);
@@ -125,7 +132,7 @@ function ThreadRow({
           onContextMenu={bind.onContextMenu}
           onClickCapture={bind.onClickCapture}
         >
-          <button type="button" onClick={() => onOpen(t.id)} className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left">
+          <button type="button" onClick={() => onOpen(t.id)} aria-current={selected ? "true" : undefined} className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left">
             <span
               className="flex size-8 shrink-0 items-center justify-center rounded-full"
               style={
@@ -202,6 +209,7 @@ export function NoteThreadList({
   onDelete,
   onChanged,
   view,
+  selectedId = null,
 }: {
   threads: NoteThread[];
   loading: boolean;
@@ -216,6 +224,7 @@ export function NoteThreadList({
   onDelete: (threadId: string) => Promise<void>;
   onChanged: () => void;
   view: NoteView;
+  selectedId?: string | null;
 }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<NoteThread | null>(null);
@@ -250,6 +259,7 @@ export function NoteThreadList({
     <ThreadRow
       key={t.id}
       thread={t}
+      selected={t.id === selectedId}
       busy={busyId === t.id}
       onOpen={onOpen}
       onToggleFavourite={() => void run(t.id, () => onToggleFavourite(t.id, t.isMine, !t.isFavourite))}
