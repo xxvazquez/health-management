@@ -104,7 +104,7 @@ export function SectionRow({ title, subtitle }: { title: string; subtitle?: stri
   return (
     <button type="button" onClick={() => open(title)} className="flex min-h-11 w-full items-center gap-3 px-3.5 text-left">
       <SectionTile title={title} />
-      <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>
         {title}
       </span>
       <span className="ml-auto flex min-w-0 items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
@@ -183,7 +183,7 @@ export function AddRow({
           className="row-control min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
           style={{ color: "var(--text-primary)" }}
         />
-        <button type="submit" disabled={!value.trim() || disabled} className="shrink-0 py-2 pl-2 text-sm font-semibold disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
+        <button type="submit" disabled={!value.trim() || disabled} className="shrink-0 py-2 pl-2 text-sm disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
           {label}
         </button>
       </form>

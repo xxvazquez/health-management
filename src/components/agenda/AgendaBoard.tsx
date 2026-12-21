@@ -161,7 +161,7 @@ function ExpiryForm({
               type="button"
               disabled={saving}
               onClick={() => void remove()}
-              className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium disabled:opacity-40"
+              className="flex min-h-11 w-full items-center px-3.5 text-left text-sm disabled:opacity-40"
               style={{ color: label === "Used up" ? "var(--series-2)" : "var(--status-critical)" }}
             >
               {label}

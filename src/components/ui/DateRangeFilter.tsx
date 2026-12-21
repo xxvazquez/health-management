@@ -206,7 +206,6 @@ export function DateRangeFilter({ span, value, onChange, presets = DEFAULT_PRESE
                   className="flex min-h-10 items-center justify-between rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-black/[0.04]"
                   style={{
                     color: isActive ? accent : "var(--text-primary)",
-                    fontWeight: isActive ? 500 : 400,
                   }}
                 >
                   {preset.label}

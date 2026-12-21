@@ -123,7 +123,7 @@ export function BatchResultsView({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <button type="button" onClick={() => onDone(null)} className="hit-slop text-sm font-medium" style={{ color: accent }}>
+          <button type="button" onClick={() => onDone(null)} className="hit-slop text-sm" style={{ color: accent }}>
             Cancel
           </button>
           {saveButton("sm")}

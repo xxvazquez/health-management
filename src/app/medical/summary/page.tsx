@@ -88,7 +88,7 @@ export default function VisitSummaryPage() {
   const lab = useMemo(() => markerHighlights(labs.markers.data, range.start, range.end), [labs.markers.data, range]);
 
   const back = (
-    <Link href="/medical/#doctors" className="-ml-1 flex min-h-11 items-center gap-0.5 text-sm font-medium print:hidden" style={{ color: "var(--ui-accent)" }}>
+    <Link href="/medical/#doctors" className="-ml-1 flex min-h-11 items-center gap-0.5 text-sm print:hidden" style={{ color: "var(--ui-accent)" }}>
       <ChevronIcon dir="left" size={16} />
       Doctors
     </Link>

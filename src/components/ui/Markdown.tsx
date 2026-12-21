@@ -172,7 +172,7 @@ export function MarkdownField({
         type="button"
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setPreview((v) => !v)}
-        className={`${TOOLBAR_BTN} font-medium`}
+        className={TOOLBAR_BTN}
         style={{ color: "var(--ui-accent)" }}
       >
         {preview ? "Write" : "Preview"}

@@ -415,7 +415,7 @@ function TaskSheet({
                     onClick={() => setDays(on ? days.filter((d) => d !== day) : [...days, day].sort())}
                     aria-pressed={on}
                     aria-label={WEEKDAY_LONG[day]}
-                    className="hit-slop flex size-8 items-center justify-center rounded-full text-sm font-medium"
+                    className="hit-slop flex size-8 items-center justify-center rounded-full text-sm"
                     style={on ? { background: HOME_ACCENT, color: "var(--on-accent)" } : { color: "var(--text-secondary)" }}
                   >
                     {letter}
@@ -570,7 +570,7 @@ function HomeOverview({
         onClick={() => setFilter(new Set())}
         aria-hidden={filter.size === 0}
         tabIndex={filter.size === 0 ? -1 : undefined}
-        className={`flex h-8 items-center gap-1 px-2 text-sm font-medium ${filter.size === 0 ? "invisible" : ""}`}
+        className={`flex h-8 items-center gap-1 px-2 text-sm ${filter.size === 0 ? "invisible" : ""}`}
         style={{ color: HOME_ACCENT }}
       >
         <CloseIcon size={12} />

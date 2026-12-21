@@ -329,7 +329,7 @@ export function NoteThreadView({
         {pane ? (
           <span aria-hidden="true" />
         ) : (
-          <button type="button" onClick={onBack} className="hit-slop justify-self-start text-sm font-medium" style={{ color: ACCENT }}>
+          <button type="button" onClick={onBack} className="hit-slop justify-self-start text-sm" style={{ color: ACCENT }}>
             ‹ Back
           </button>
         )}

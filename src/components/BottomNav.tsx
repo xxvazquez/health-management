@@ -54,7 +54,7 @@ export function BottomNav() {
               const reselect = new CustomEvent(NAV_RESELECT_EVENT, { detail: item.href, cancelable: true });
               if (!window.dispatchEvent(reselect)) e.preventDefault();
             }}
-            className="relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 pt-2 pb-1 font-medium transition-colors"
+            className="relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 pt-2 pb-1 transition-colors"
             style={{ color: tint }}
           >
             <span className="flex h-7 w-11 items-center justify-center">{ICONS[item.iconKey]}</span>

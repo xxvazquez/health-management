@@ -140,7 +140,7 @@ function AddItemForm({
         <button
           type="submit"
           disabled={!trimmed || busy}
-          className="shrink-0 py-2 pl-2 text-sm font-semibold disabled:opacity-40"
+          className="shrink-0 py-2 pl-2 text-sm disabled:opacity-40"
           style={{ color: "var(--ui-accent)" }}
         >
           {busy ? "Adding…" : "Add"}
@@ -403,7 +403,7 @@ function ItemEditorSheet({
             </span>
             <input value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commitName} aria-label={`Rename ${item.item}`} className={FIELD_VALUE} style={FIELD_VALUE_STYLE} />
             {draft.trim() && draft.trim() !== item.item && (
-              <button type="submit" disabled={busy} className="shrink-0 py-2 text-sm font-semibold disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
+              <button type="submit" disabled={busy} className="shrink-0 py-2 text-sm disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
                 Save
               </button>
             )}
@@ -459,7 +459,7 @@ function ItemEditorSheet({
                     onClick={() => toggleDay(day)}
                     aria-pressed={on}
                     aria-label={WEEKDAY_LONG[day]}
-                    className="hit-slop flex size-8 items-center justify-center rounded-full text-sm font-medium"
+                    className="hit-slop flex size-8 items-center justify-center rounded-full text-sm"
                     style={on ? { background: "var(--ui-accent)", color: "var(--on-accent)" } : { color: "var(--text-secondary)" }}
                   >
                     {letter}
@@ -858,7 +858,7 @@ export function ItemSection({
                   className="row-control min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
                   style={{ color: "var(--text-primary)" }}
                 />
-                <button type="submit" disabled={!newCategory.trim() || addingCategory} className="shrink-0 py-2 pl-2 text-sm font-semibold disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
+                <button type="submit" disabled={!newCategory.trim() || addingCategory} className="shrink-0 py-2 pl-2 text-sm disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
                   Add
                 </button>
               </form>

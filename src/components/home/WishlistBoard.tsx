@@ -241,7 +241,7 @@ function ItemForm({
 
       {onDelete && (
         <FormGroup>
-          <button type="button" onClick={() => setConfirmingDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm font-medium" style={{ color: "var(--status-critical)" }}>
+          <button type="button" onClick={() => setConfirmingDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm" style={{ color: "var(--status-critical)" }}>
             Delete item
           </button>
           {confirmingDelete && (
@@ -438,7 +438,7 @@ function CategoryDetail({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <button type="button" onClick={onBack} className="hit-slop flex min-h-9 items-center gap-1 self-start text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+      <button type="button" onClick={onBack} className="hit-slop flex min-h-9 items-center gap-1 self-start text-sm" style={{ color: "var(--ui-accent)" }}>
         <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12.5 5 7.5 10 12.5 15" />
         </svg>
@@ -450,7 +450,7 @@ function CategoryDetail({
         <h2 className="min-w-0 flex-1 text-base font-semibold" style={{ color: "var(--text-primary)" }}>
           <TruncatedTooltip text={category.name} />
         </h2>
-        <Link href={settingsHref("Wishlist lists", category.id)} className="hit-slop shrink-0 text-sm font-medium" style={{ color: accent }}>
+        <Link href={settingsHref("Wishlist lists", category.id)} className="hit-slop shrink-0 text-sm" style={{ color: accent }}>
           Edit
         </Link>
         <PrimaryAction label="Add link" accent={accent} onClick={onAddItem} />
@@ -535,7 +535,7 @@ function PhoneSetup({ share, onBack }: { share: WishlistShareToPhone; onBack: ()
 
   return (
     <div className="flex flex-col gap-4">
-      <button type="button" onClick={onBack} className="hit-slop flex min-h-9 items-center gap-1 self-start text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+      <button type="button" onClick={onBack} className="hit-slop flex min-h-9 items-center gap-1 self-start text-sm" style={{ color: "var(--ui-accent)" }}>
         <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12.5 5 7.5 10 12.5 15" />
         </svg>
@@ -554,7 +554,7 @@ function PhoneSetup({ share, onBack }: { share: WishlistShareToPhone; onBack: ()
 
       {!token ? (
         <FormGroup title="iPhone" footer="One Shortcut adds Save to Lauva to every app's Share menu.">
-          <button type="button" onClick={() => void act(share.regenerate)} disabled={busy} className={`${rowCls} font-medium`} style={{ color: "var(--ui-accent)" }}>
+          <button type="button" onClick={() => void act(share.regenerate)} disabled={busy} className={`${rowCls}`} style={{ color: "var(--ui-accent)" }}>
             {state === "loading" ? "Loading…" : "Set up iPhone shortcut"}
           </button>
         </FormGroup>

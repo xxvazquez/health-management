@@ -206,7 +206,7 @@ export function RecipesSheet({
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => setEditing("new")} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>
+        <button type="button" onClick={() => setEditing("new")} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: accent }}>
           New recipe
         </button>
       </div>
@@ -393,7 +393,7 @@ function RecipeSheet({
               </MenuSelect>
             </div>
           ))}
-          <button type="button" onClick={() => setPickingFoods(true)} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>
+          <button type="button" onClick={() => setPickingFoods(true)} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: accent }}>
             Add foods
           </button>
         </FormGroup>
@@ -415,7 +415,7 @@ function RecipeSheet({
               />
             </div>
           ))}
-          <button type="button" onClick={() => set({ steps: [...draft.steps, ""] })} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>
+          <button type="button" onClick={() => set({ steps: [...draft.steps, ""] })} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: accent }}>
             Add step
           </button>
         </FormGroup>

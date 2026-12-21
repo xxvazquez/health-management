@@ -37,7 +37,7 @@ export function HomeMonthStepper({ month, onChange, thisMonth, today }: { month:
         title="Go to month"
         renderTrigger={(open) => (
           <button type="button" onClick={open} aria-label="Pick a month" className="flex h-9 min-w-24 shrink-0 items-center justify-center rounded-lg px-1.5">
-            <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
+            <span className="text-sm whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
               {monthLabel(month, today)}
             </span>
           </button>
@@ -170,7 +170,7 @@ export function HomeTab({
         <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
           Add the tasks you count each month.
         </p>
-        <Link href={settingsHref("Home")} className="text-sm font-medium" style={{ color: accent }}>
+        <Link href={settingsHref("Home")} className="text-sm" style={{ color: accent }}>
           Set up Home tasks
         </Link>
       </div>

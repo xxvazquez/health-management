@@ -211,7 +211,7 @@ export function SyncDetailsSheet({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => void handleRetryPending()}
                 disabled={retryingPending}
-                className="shrink-0 text-xs font-medium disabled:opacity-50"
+                className="shrink-0 text-xs disabled:opacity-50"
                 style={{ color: "var(--ui-accent)" }}
               >
                 {retryingPending ? "Retrying…" : "Retry now"}
@@ -220,7 +220,7 @@ export function SyncDetailsSheet({ onClose }: { onClose: () => void }) {
           </div>
           <p className="px-1 pb-1 text-xs" style={{ color: "var(--text-secondary)" }}>
             Kept on this device and sent automatically.{" "}
-            <button type="button" onClick={() => saveCopy(pendingEntries)} className="font-medium" style={{ color: "var(--ui-accent)" }}>
+            <button type="button" onClick={() => saveCopy(pendingEntries)} className="" style={{ color: "var(--ui-accent)" }}>
               Save a Copy
             </button>
           </p>
@@ -280,7 +280,7 @@ export function FloatingSyncStatus() {
             type="button"
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
-            className="hit-slop flex min-h-8 max-w-full items-center gap-1.5 rounded-control border px-3 text-xs font-medium shadow-md"
+            className="hit-slop flex min-h-8 max-w-full items-center gap-1.5 rounded-control border px-3 text-xs shadow-md"
             style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-secondary)" }}
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: syncStatusColor(status) }} aria-hidden="true" />

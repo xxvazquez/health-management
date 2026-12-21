@@ -191,7 +191,7 @@ export function CoffeeLogDialog({
             <button
               type="button"
               onClick={() => setDraft((d) => ({ ...d, waterTempC: 94 }))}
-              className="hit-slop text-sm font-medium"
+              className="hit-slop text-sm"
               style={{ color: accent }}
             >
               Add

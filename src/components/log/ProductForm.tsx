@@ -111,7 +111,7 @@ export function ProductForm({
             type="button"
             onClick={() => addIngredient(draft)}
             disabled={!draft.trim()}
-            className="text-sm font-medium disabled:opacity-40"
+            className="text-sm disabled:opacity-40"
             style={{ color: accent }}
           >
             Add

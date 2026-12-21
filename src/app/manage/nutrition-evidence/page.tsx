@@ -108,7 +108,7 @@ export default function NutritionEvidencePage() {
   return (
     <div className="flex max-w-2xl flex-col gap-5">
       <div>
-        <Link href="/manage" className="-ml-1 mb-1 flex min-h-11 w-fit items-center gap-0.5 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+        <Link href="/manage" className="-ml-1 mb-1 flex min-h-11 w-fit items-center gap-0.5 text-sm" style={{ color: "var(--ui-accent)" }}>
           <ChevronIcon dir="left" size={16} />
           Settings
         </Link>

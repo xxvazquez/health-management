@@ -33,7 +33,7 @@ export function Segmented<T extends string>({
           onKeyDown={(e) => handleKeyDown(e, v)}
           tabIndex={tabIndex(v)}
           aria-pressed={value === v}
-          className={`hit-slop min-h-8 rounded-lg px-3 text-sm font-medium ${fill ? "flex-1" : ""} ${value === v ? "control-surface" : ""}`}
+          className={`hit-slop min-h-8 rounded-lg px-3 text-sm ${fill ? "flex-1" : ""} ${value === v ? "control-surface" : ""}`}
           style={{
             color: value === v ? accent : "var(--text-secondary)",
             // iOS Safari can leave a stale paint on a background-color-only

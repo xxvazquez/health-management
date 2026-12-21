@@ -29,7 +29,7 @@ export function BugReportButton({ collapsed, onClick }: { collapsed?: boolean; o
       title="Feedback"
       aria-label="Feedback"
       className={clsx(
-        "tap-target flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-[var(--page-plane)] lg:py-2",
+        "tap-target flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm whitespace-nowrap transition-colors hover:bg-[var(--page-plane)] lg:py-2",
         collapsed && "justify-center px-0",
       )}
       style={{ color: "var(--text-muted)" }}

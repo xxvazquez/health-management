@@ -42,6 +42,7 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 | 24px semibold | Page titles |
 
 - Weights: 400, 500, 600 only. Never 700
+- Buttons, links, tabs and other controls are regular (400), set once for `button`, `a`, `[role="button"]` and `[role="tab"]` in `globals.css`. A selected or primary control shows it with colour, fill or a thumb, never bolder text; only content inside a control (a heading, an unread message) keeps its own weight
 - Inputs are 16px on phones so iOS doesn't zoom in
 - Long text wraps, never overflows: `body` sets `text-wrap: pretty` + `overflow-wrap: break-word`, headings `balance`, text fields plain `wrap` (so typed lines never re-flow). Truncate only where a second line would break a fixed-height row
 

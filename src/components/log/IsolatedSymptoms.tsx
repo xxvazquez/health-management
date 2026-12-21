@@ -63,7 +63,7 @@ export function IsolatedSymptoms({
             </FormGroup>
             <Link
               href={VISITS_HREF}
-              className="flex min-h-11 items-center gap-3 grouped-card px-3.5 text-sm font-medium"
+              className="flex min-h-11 items-center gap-3 grouped-card px-3.5 text-sm"
               style={{ color: "var(--ui-accent)" }}
             >
               <span className="flex-1">Add or edit under Health → Visits</span>

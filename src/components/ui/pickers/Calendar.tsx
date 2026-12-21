@@ -155,7 +155,7 @@ export function Calendar({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => setDrill(true)} className="flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+        <button type="button" onClick={() => setDrill(true)} className="flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm" style={{ color: "var(--text-primary)" }}>
           {monthName(view.m)} {view.y}
           <span aria-hidden="true" style={{ color: "var(--ui-accent)" }}>
             <ChevronIcon dir="right" size={12} />

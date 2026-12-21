@@ -261,7 +261,7 @@ export function HighlightsDashboard() {
         </div>
       )}
       {highlights.length > VISIBLE_COUNT && (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="hit-slop self-start px-3.5 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+        <button type="button" onClick={() => setShowAll((v) => !v)} className="hit-slop self-start px-3.5 text-sm" style={{ color: "var(--ui-accent)" }}>
           {showAll ? "Show fewer" : `Show all ${highlights.length}`}
         </button>
       )}

@@ -206,7 +206,7 @@ export function AppointmentForm({
               </Field>
             </div>
           ))}
-          <button type="button" onClick={addTaskRow} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>
+          <button type="button" onClick={addTaskRow} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: accent }}>
             Add follow-up task
           </button>
         </FormGroup>

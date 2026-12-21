@@ -237,7 +237,7 @@ function VisitCard({
         <div className="px-3.5 pb-3.5">
           <Link
             href={`/medical/summary/?doctor=${plan.prepareDoctorId}`}
-            className="flex min-h-11 items-center justify-center rounded-control text-sm font-semibold"
+            className="flex min-h-11 items-center justify-center rounded-control text-sm"
             style={{ background: `color-mix(in oklab, ${accent} var(--tint-pct), transparent)`, color: accent }}
           >
             Prepare for this visit
@@ -554,7 +554,7 @@ export function HealthOverview({
           <span className="min-w-0 flex-1" style={{ color: "var(--text-secondary)" }}>
             No appointment booked
           </span>
-          <button type="button" onClick={() => setAdd("upcoming")} className="-mr-3.5 flex min-h-11 min-w-11 items-center justify-center px-3.5 font-medium" style={{ color: accent }}>
+          <button type="button" onClick={() => setAdd("upcoming")} className="-mr-3.5 flex min-h-11 min-w-11 items-center justify-center px-3.5" style={{ color: accent }}>
             Add
           </button>
         </div>

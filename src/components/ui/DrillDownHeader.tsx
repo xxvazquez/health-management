@@ -23,7 +23,7 @@ export function DrillDownHeader({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex w-full items-center gap-3">
-        <button type="button" onClick={onBack} className="-ml-1 mr-auto flex min-h-9 items-center gap-0.5 text-sm font-medium" style={{ color: accent }}>
+        <button type="button" onClick={onBack} className="-ml-1 mr-auto flex min-h-9 items-center gap-0.5 text-sm" style={{ color: accent }}>
           <ChevronIcon dir="left" size={16} />
           {back}
         </button>
