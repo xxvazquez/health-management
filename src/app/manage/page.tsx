@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
-import clsx from "clsx";
 import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 import Link from "next/link";
 import { flushSync } from "react-dom";
@@ -23,6 +22,7 @@ import { HiddenLinksCard } from "@/components/manage/HiddenLinksCard";
 import { UsualTimesCard } from "@/components/manage/UsualTimesCard";
 import { JournalLockCard } from "@/components/manage/JournalLockCard";
 import { ManageNavContext, SECTION_PARENT, SectionTile } from "@/components/manage/ManageSection";
+import { SIDEBAR_LINK_CLS, SidebarItem, SidebarLabel } from "@/components/ui/SidebarItem";
 import { useItemActions, type ManageableItem } from "@/lib/useItemActions";
 import { getAllItems, getAllCategories, getItemIdentitiesWithHistory, withDataLock } from "@/lib/db/indexedDb";
 import { putItemAndSync, deleteCategoryAndSync } from "@/lib/supabase/sync";
@@ -726,28 +726,16 @@ export default function ManagePage() {
   return (
     <ManageNavContext.Provider value={{ active: shown, open: (title) => openSection(title, shown), linkedItem }}>
       {desktop ? (
-        // One grid so the columns line up: both titles on the first row, the
-        // sidebar's search and the section's first group on the last.
-        <div className="grid items-start gap-x-6 gap-y-5" style={{ gridTemplateColumns: "15rem minmax(0, 1fr)" }}>
-          <PageHeading actions={pushToggle}>Settings</PageHeading>
-          <div className="flex min-h-8 min-w-0 items-center gap-1 self-center">
-            {showBack && (
-              <button
-                type="button"
-                onClick={closeSection}
-                aria-label={`Back to ${backLabel}`}
-                title={backLabel}
-                className="tap-target -ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-control"
-                style={{ color: "var(--ui-accent)" }}
-              >
-                <ChevronIcon dir="left" size={18} />
-              </button>
-            )}
-            <h2 className="min-w-0 truncate text-base font-semibold" style={{ color: "var(--text-primary)" }}>
-              {isSearching ? "Search results" : shown}
-            </h2>
+        // Two columns that start on one line: the sidebar's search beside
+        // the open section's title, its first group beside the section's
+        // content, so each title sits on what it introduces.
+        <div className="grid items-start gap-x-6 gap-y-4" style={{ gridTemplateColumns: "15rem minmax(0, 1fr)" }}>
+          <div className="col-span-2">
+            <PageHeading actions={pushToggle} className="w-60">
+              Settings
+            </PageHeading>
+            {notices}
           </div>
-          {(isDemoData || actionError) && <div className="col-span-2 -mt-3">{notices}</div>}
           <div className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto pb-2">
             {searchField}
             {groups.map((group) => (
@@ -756,40 +744,48 @@ export default function ManagePage() {
                   {group.title}
                 </SectionHeader>
                 <div className="flex flex-col gap-0.5">
-                  {group.labels.map((label) => {
-                    const active = label === selected;
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        onClick={() => {
-                          setSearchQuery("");
-                          selectSection(label);
-                        }}
-                        aria-current={active ? "page" : undefined}
-                        className={clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors pointer-fine:min-h-9", !active && "hover:bg-black/[0.04]")}
-                        style={{
-                          background: active ? "color-mix(in oklab, var(--ui-accent) var(--tint-pct), transparent)" : "transparent",
-                          color: "var(--text-primary)",
-                          fontWeight: active ? 600 : 400,
-                        }}
-                      >
-                        <SectionTile title={label} />
-                        <span className="min-w-0 flex-1 truncate">{label}</span>
-                      </button>
-                    );
-                  })}
+                  {group.labels.map((label) => (
+                    <SidebarItem
+                      key={label}
+                      label={label}
+                      icon={<SectionTile title={label} />}
+                      active={label === selected}
+                      onClick={() => {
+                        setSearchQuery("");
+                        selectSection(label);
+                      }}
+                    />
+                  ))}
                   {group.title === "App" && (
-                    <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors pointer-fine:min-h-9 hover:bg-black/[0.04]" style={{ color: "var(--text-primary)" }}>
+                    <Link href="/manage/nutrition-evidence" className={SIDEBAR_LINK_CLS} style={{ color: "var(--text-primary)" }}>
                       <SectionTile title="Nutrition evidence" />
-                      <span className="min-w-0 flex-1 truncate">Nutrition evidence</span>
+                      <SidebarLabel label="Nutrition evidence" />
                     </Link>
                   )}
                 </div>
               </nav>
             ))}
           </div>
-          <div className="flex min-w-0 flex-col gap-5">{body}</div>
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-h-9 min-w-0 items-center gap-1">
+              {showBack && (
+                <button
+                  type="button"
+                  onClick={closeSection}
+                  aria-label={`Back to ${backLabel}`}
+                  title={backLabel}
+                  className="tap-target -ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-control"
+                  style={{ color: "var(--ui-accent)" }}
+                >
+                  <ChevronIcon dir="left" size={18} />
+                </button>
+              )}
+              <h2 className="min-w-0 truncate text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+                {isSearching ? "Search results" : shown}
+              </h2>
+            </div>
+            <div className="flex min-w-0 flex-col gap-5">{body}</div>
+          </div>
         </div>
       ) : (
       <div className="flex max-w-2xl flex-col gap-5">

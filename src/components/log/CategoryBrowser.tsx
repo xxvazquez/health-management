@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import type { CSSProperties, ReactNode } from "react";
 import { TabRail } from "@/components/ui/TabRail";
+import { SidebarItem } from "@/components/ui/SidebarItem";
 import { fitColumnWidth } from "@/lib/fitColumnWidth";
 import type { LogCandidate } from "@/lib/logCandidates";
 import { SectionHeader } from "@/components/ui/ListSection";
@@ -45,41 +46,30 @@ export function CategoryBrowser({
         onSelect={onSelect}
         tall
       />
-      <nav
-        aria-label={ariaLabel}
-        className="hidden flex-col gap-0.5 grouped-card p-1.5 lg:sticky lg:top-4 lg:flex lg:min-w-52 lg:max-w-72"
-      >
+      <nav aria-label={ariaLabel} className="hidden flex-col gap-0.5 lg:sticky lg:top-4 lg:flex lg:min-w-52 lg:max-w-72">
         {tabs.map((t) => {
           const active = t.id === activeId;
           return (
-            <button
+            <SidebarItem
               key={t.id}
-              type="button"
+              label={t.label}
+              active={active}
+              accent={accent}
+              current="true"
               onClick={() => onSelect(t.id)}
-              aria-current={active ? "true" : undefined}
-              className={clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 pointer-fine:min-h-8 text-left text-sm transition-colors", !active && "hover:bg-[var(--page-plane)]")}
-              style={{
-                background: active ? `color-mix(in oklab, ${accent} var(--tint-pct), transparent)` : "transparent",
-                color: "var(--text-primary)",
-                fontWeight: active ? 600 : 400,
-              }}
-            >
-              <span className="flex w-4 shrink-0 justify-center" style={{ color: active ? accent : "var(--text-muted)" }} aria-hidden="true">
-                {t.icon}
-              </span>
-              {/* The hidden semibold copy keeps the width the same whichever row is selected. */}
-              <span className="grid min-w-0 flex-1">
-                <span>{t.label}</span>
-                <span className="invisible h-0 font-semibold" aria-hidden="true">
-                  {t.label}
+              icon={
+                <span className="flex w-4 shrink-0 justify-center" style={{ color: active ? accent : "var(--text-muted)" }} aria-hidden="true">
+                  {t.icon}
                 </span>
-              </span>
-              {t.logged > 0 && (
-                <span className="shrink-0 text-xs font-medium tabular-nums" style={{ color: accent }}>
-                  {t.logged}
-                </span>
-              )}
-            </button>
+              }
+              trailing={
+                t.logged > 0 && (
+                  <span className="shrink-0 text-xs font-medium tabular-nums" style={{ color: accent }}>
+                    {t.logged}
+                  </span>
+                )
+              }
+            />
           );
         })}
       </nav>
