@@ -123,10 +123,10 @@
   --home-routine-3-ink: var(--series-4);
   --home-routine-4: color-mix(in oklab, var(--series-1) 60%, var(--surface-1));
   --home-routine-4-ink: var(--series-1);
-  --home-routine-5: color-mix(in oklab, var(--series-activity) 45%, var(--surface-1));
-  --home-routine-5-ink: var(--series-activity);
-  --home-routine-6: color-mix(in oklab, var(--series-magenta) 40%, var(--surface-1));
-  --home-routine-6-ink: var(--series-magenta);
+  --home-routine-5: color-mix(in oklab, var(--brand-dot) 50%, var(--brand-lavender));
+  --home-routine-5-ink: var(--series-8);
+  --home-routine-6: color-mix(in oklab, var(--brand-wave) 50%, var(--brand-leaf));
+  --home-routine-6-ink: color-mix(in oklab, var(--series-2) 50%, var(--series-1));
   --series-magenta: #9d43a3; /* between lavender and dot */
   /* The one warm domain hue: Workout, coloured like Apple Health's Activity. */
   --series-activity: #b85410;

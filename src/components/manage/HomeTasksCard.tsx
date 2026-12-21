@@ -838,7 +838,7 @@ function TaskSection({
         className={`flex min-h-14 items-center gap-3 px-4 py-2 ${first ? "" : "border-t"}`}
         style={{ background: `color-mix(in oklab, ${color.ink} 9%, var(--surface-1))`, borderColor: "var(--border-hairline)" }}
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: color.ink, color: "var(--on-accent)" }} aria-hidden="true">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: `color-mix(in oklab, ${color.fill} 45%, var(--surface-1))`, color: color.ink }} aria-hidden="true">
           <CustomIcon icon={defaultCategoryIcon("home", category)} size={16} />
         </span>
         <span className="min-w-0 flex-1 text-base font-semibold text-ink">{category}</span>
@@ -847,7 +847,7 @@ function TaskSection({
         </span>
         <span className="min-w-6 text-right text-sm font-semibold text-ink tabular-nums">{tasks.length}</span>
       </h4>
-      <span aria-hidden="true" className="absolute top-16 bottom-3 left-[30px] w-[3px] rounded-full" style={{ background: `color-mix(in oklab, ${color.ink} 45%, var(--surface-1))` }} />
+      <span aria-hidden="true" className="absolute top-16 bottom-3 left-[30px] w-[3px] rounded-full" style={{ background: `color-mix(in oklab, ${color.fill} 60%, var(--surface-1))` }} />
       <TaskRows tasks={tasks} color={color} labelWidth={labelWidth} onOpenTask={onOpenTask} />
     </div>
   );
@@ -868,7 +868,7 @@ function TaskRows({ tasks, color, labelWidth, onOpenTask }: { tasks: HomeTask[];
             <span className="min-w-0 py-2" style={{ color: task.printOnly || task.archived ? "var(--text-secondary)" : "var(--text-primary)", fontWeight: task.printOnly || task.archived ? 400 : 500 }}>
               {task.name}
             </span>
-            <RepeatRhythm task={task} color={color.ink} />
+            <RepeatRhythm task={task} color={color.fill} />
             <span className="text-right text-xs whitespace-nowrap" style={{ color: "var(--text-secondary)" }}>
               {rhythmLabel(task)}
             </span>
