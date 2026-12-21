@@ -76,6 +76,8 @@ Settings → Supplements → **Tracking** picks how you track them; it's yours o
 - An archived supplement shows read-only, under Archived, in periods where it has records.
 - A paper dose has a date and no time. The day timeline shows "Paper" instead of a time, with no time to edit.
 - Analytics count a supplement's entered day as tracked even when it wasn't taken, so a missed day is a real miss, never a gap.
+- A supplement's period runs from its first dose or paper day; an archived one ends at its last dose or paper day. Only doses count as taken.
+- A supplement entered from paper but never taken still gets its card and counts toward the Supplements overview, at its real rate.
 
 ### Food
 
@@ -195,7 +197,7 @@ Overview (meals a week against your targets), Variety, Meal patterns, Combinatio
 
 ### Supplements and Habits
 
-- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule. Days entered from Paper log count like any other.
+- A card per item: the days you logged it, and its [consistency](#scoring) against its schedule. Days entered from Paper log count like any other, missed ones included.
 - Sleep shades each day by hours slept and shows the typical band instead.
 - Archived items list their course dates and consistency.
 
