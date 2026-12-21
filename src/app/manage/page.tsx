@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { SearchField } from "@/components/ui/SearchField";
 import { ChevronIcon } from "@/components/ui/icons";
-import { PageHeading, PageTitle } from "@/components/ui/PageHeading";
+import { PageHeading } from "@/components/ui/PageHeading";
 import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 import { PushNotificationsToggle } from "@/components/PushNotificationsToggle";
@@ -730,7 +730,7 @@ export default function ManagePage() {
         // sidebar's search and the section's first group on the last.
         <div className="grid items-start gap-x-6 gap-y-5" style={{ gridTemplateColumns: "15rem minmax(0, 1fr)" }}>
           <PageHeading actions={pushToggle}>Settings</PageHeading>
-          <div className="flex min-h-8 min-w-0 items-center gap-1">
+          <div className="flex min-h-8 min-w-0 items-center gap-1 self-center">
             {showBack && (
               <button
                 type="button"
@@ -743,17 +743,19 @@ export default function ManagePage() {
                 <ChevronIcon dir="left" size={18} />
               </button>
             )}
-            <PageTitle as="h2">{isSearching ? "Search results" : shown}</PageTitle>
+            <h2 className="min-w-0 truncate text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+              {isSearching ? "Search results" : shown}
+            </h2>
           </div>
           {(isDemoData || actionError) && <div className="col-span-2 -mt-3">{notices}</div>}
           <div className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto pb-2">
             {searchField}
             {groups.map((group) => (
               <nav key={group.title} aria-label={group.title} className="flex flex-col gap-1.5">
-                <SectionHeader as="h2" className="px-3">
+                <SectionHeader as="h2" className="px-2">
                   {group.title}
                 </SectionHeader>
-                <div className="flex flex-col gap-0.5 grouped-card p-1.5">
+                <div className="flex flex-col gap-0.5">
                   {group.labels.map((label) => {
                     const active = label === selected;
                     return (
@@ -765,7 +767,7 @@ export default function ManagePage() {
                           selectSection(label);
                         }}
                         aria-current={active ? "page" : undefined}
-                        className={clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors pointer-fine:min-h-9", !active && "hover:bg-[var(--page-plane)]")}
+                        className={clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors pointer-fine:min-h-9", !active && "hover:bg-black/[0.04]")}
                         style={{
                           background: active ? "color-mix(in oklab, var(--ui-accent) var(--tint-pct), transparent)" : "transparent",
                           color: "var(--text-primary)",
@@ -778,7 +780,7 @@ export default function ManagePage() {
                     );
                   })}
                   {group.title === "App" && (
-                    <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors pointer-fine:min-h-9 hover:bg-[var(--page-plane)]" style={{ color: "var(--text-primary)" }}>
+                    <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors pointer-fine:min-h-9 hover:bg-black/[0.04]" style={{ color: "var(--text-primary)" }}>
                       <SectionTile title="Nutrition evidence" />
                       <span className="min-w-0 flex-1 truncate">Nutrition evidence</span>
                     </Link>
