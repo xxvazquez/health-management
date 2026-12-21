@@ -188,9 +188,9 @@ function ThreadRow({
   );
 }
 
-function ThreadGroup({ children }: { children: ReactNode }) {
+function ThreadGroup({ flush, children }: { flush: boolean; children: ReactNode }) {
   return (
-    <div className="inset-rows grouped-card [--row-inset:3.25rem]">
+    <div className={clsx("inset-rows [--row-inset:3.25rem]", !flush && "grouped-card")}>
       {children}
     </div>
   );
@@ -210,6 +210,7 @@ export function NoteThreadList({
   onChanged,
   view,
   selectedId = null,
+  flush = false,
 }: {
   threads: NoteThread[];
   loading: boolean;
@@ -225,6 +226,8 @@ export function NoteThreadList({
   onChanged: () => void;
   view: NoteView;
   selectedId?: string | null;
+  /** Rows only, for a list already inside its own panel (desktop). */
+  flush?: boolean;
 }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<NoteThread | null>(null);
@@ -270,7 +273,7 @@ export function NoteThreadList({
   );
   return (
     <div className="flex flex-col gap-4">
-      <ThreadGroup>{threads.map(row)}</ThreadGroup>
+      <ThreadGroup flush={flush}>{threads.map(row)}</ThreadGroup>
 
       {confirmDelete && (
         <ConfirmDialog

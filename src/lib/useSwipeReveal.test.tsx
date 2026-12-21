@@ -34,7 +34,7 @@ describe("useSwipeReveal", () => {
     const hidden = SWIPE_REVEAL_CLASS.hidden;
     expect(hidden).toContain("pointer-events-none");
     expect(hidden).toContain("lg:group-hover:opacity-100");
-    expect(hidden).toContain("lg:group-focus-within:pointer-events-auto");
+    expect(hidden).toContain("lg:group-has-focus-visible:pointer-events-auto");
   });
 
   it("reveals the actions on a left swipe and hides them on a right swipe", () => {

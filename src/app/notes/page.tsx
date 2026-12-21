@@ -354,6 +354,7 @@ export default function NotesPage() {
               view={view}
               onChanged={() => {}}
               selectedId={desktop ? selectedThreadId : null}
+              flush={desktop}
             />
           }
           thread={
@@ -426,6 +427,7 @@ export default function NotesPage() {
             view={view}
             onChanged={() => void loadThreads()}
             selectedId={desktop ? selectedThreadId : null}
+              flush={desktop}
           />
         }
         thread={
@@ -520,11 +522,12 @@ function MessagesLayout({
       <div className="flex min-h-0 flex-col gap-4">
         {header}
         {tabs}
-        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">{list}</div>
+        {/* Like the Mac's list, the panel runs to the bottom of the window. */}
+        <div className="grouped-card min-h-0 flex-1 overflow-y-auto overscroll-contain">{list}</div>
       </div>
       {/* The conversation is its own panel, as in Messages on the Mac: grey
           incoming bubbles on white. */}
-      <div className="grouped-card flex min-h-0 min-w-0 flex-col [--bubble-in:var(--page-plane)] [--bubble-quote:var(--surface-1)]">
+      <div className="grouped-card flex min-h-0 min-w-0 flex-col [--bubble-in-edge:none] [--bubble-in:var(--page-plane)] [--bubble-quote:var(--surface-1)]">
         {thread || (
           <p className="m-auto text-sm" style={{ color: "var(--text-muted)" }}>
             No conversation selected
