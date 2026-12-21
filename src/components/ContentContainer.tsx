@@ -9,17 +9,17 @@ import type { ReactNode } from "react";
  * the title never shifts sideways when switching pages; the page itself
  * never sets its own outer width.
  *
- * - **max-w-2xl** — a single reading column: partner messages.
  * - **720px** — Agenda's list.
  * - **max-w-3xl** — plain documentation: Help.
- * - **max-w-5xl** — Settings: its section sidebar beside the open section.
+ * - **max-w-5xl** — a list beside what's open: Settings' sections, Messages'
+ *   conversations.
  * - **max-w-6xl** — the page genuinely uses the width: Log's tap-grid and
  *   the Trends dashboards.
  * - **max-w-4xl** (default) — everything else: one readable column of
  *   cards, lists, a chart or a board.
  */
 const WIDTH_BY_PREFIX: { prefix: string; cls: string }[] = [
-  { prefix: "/notes", cls: "max-w-2xl" },
+  { prefix: "/notes", cls: "max-w-5xl" },
   { prefix: "/help", cls: "max-w-3xl" },
   { prefix: "/log", cls: "max-w-6xl" },
   { prefix: "/agenda", cls: "max-w-[720px]" },
