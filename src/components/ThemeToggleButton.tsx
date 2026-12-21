@@ -30,33 +30,23 @@ function ThemeIcon({ pref }: { pref: ThemePref }) {
   );
 }
 
-/** One-tap appearance cycle (Light → Dark → System → …) as a menu row, the
- * same shape as the links around it, so a preference is never more than a
- * menu-open away — the fuller picker with the current-selection state lives
+/** One-tap appearance cycle (Light → Dark → System → …) as an icon button in
+ * the menu's header; the icon shows the current mode. The fuller picker lives
  * on Settings → Appearance. */
-export function ThemeToggleRow({ collapsed }: { collapsed?: boolean }) {
+export function ThemeToggleButton({ className = "size-8" }: { className?: string }) {
   const pref = useThemePref();
   const { setTheme } = useSetAppearance();
+  const label = `Appearance: ${PREF_LABEL[pref]}`;
   return (
     <button
       type="button"
       onClick={() => setTheme(NEXT[pref])}
-      aria-label={`Appearance: ${PREF_LABEL[pref]}. Tap to change.`}
-      title={collapsed ? `Appearance: ${PREF_LABEL[pref]}` : undefined}
-      className={`tap-target flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-[var(--page-plane)] lg:py-2 ${collapsed ? "justify-center px-0" : ""}`}
-      style={{ color: "var(--text-secondary)" }}
+      aria-label={`${label}. Tap to change.`}
+      title={label}
+      className={`tap-target flex shrink-0 items-center justify-center rounded-control transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] ${className}`}
+      style={{ color: "var(--text-muted)" }}
     >
-      <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-        <ThemeIcon pref={pref} />
-      </span>
-      {!collapsed && (
-        <>
-          Appearance
-          <span className="ml-auto text-xs font-normal" style={{ color: "var(--text-muted)" }}>
-            {PREF_LABEL[pref]}
-          </span>
-        </>
-      )}
+      <ThemeIcon pref={pref} />
     </button>
   );
 }
