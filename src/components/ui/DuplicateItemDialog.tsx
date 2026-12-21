@@ -46,7 +46,7 @@ export function DuplicateItemDialog({
           <button
             type="button"
             onClick={onClose}
-            className={`hit-slop h-10 flex-1 rounded-control text-sm font-medium active:opacity-70 ${isArchived ? "control-surface" : ""}`}
+            className={`hit-slop h-10 flex-1 rounded-control text-sm active:opacity-70 ${isArchived ? "control-surface" : ""}`}
             style={isArchived ? { color: "var(--text-primary)" } : { background: "var(--ui-accent)", color: "var(--on-accent)" }}
           >
             {isArchived ? "Cancel" : "OK"}
@@ -56,7 +56,7 @@ export function DuplicateItemDialog({
               type="button"
               onClick={onUnarchive}
               disabled={busy}
-              className="hit-slop h-10 flex-1 rounded-control text-sm font-medium active:opacity-70 disabled:opacity-50"
+              className="hit-slop h-10 flex-1 rounded-control text-sm active:opacity-70 disabled:opacity-50"
               style={{ background: "var(--ui-accent)", color: "var(--on-accent)" }}
             >
               Unarchive
