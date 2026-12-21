@@ -11,10 +11,11 @@ import type { ReactNode } from "react";
  *
  * - **720px** — Agenda's list.
  * - **max-w-3xl** — plain documentation: Help.
- * - **max-w-5xl** — a list beside what's open: Settings' sections, Messages'
- *   conversations, Notes' journal entries.
- * - **max-w-6xl** — the page genuinely uses the width: Log's tap-grid and
- *   the Trends dashboards.
+ * - **max-w-5xl** — a list beside what's open: Messages' conversations,
+ *   Notes' journal entries.
+ * - **max-w-6xl** — the page genuinely uses the width: Log's tap-grid, the
+ *   Trends dashboards and Settings (Home's two columns beside the section
+ *   list; other sections keep a 3xl reading measure inside it).
  * - **max-w-4xl** (default) — everything else: one readable column of
  *   cards, lists, a chart or a board.
  */
@@ -25,7 +26,7 @@ const WIDTH_BY_PREFIX: { prefix: string; cls: string }[] = [
   { prefix: "/agenda", cls: "max-w-[720px]" },
   { prefix: "/analytics", cls: "max-w-6xl" },
   { prefix: "/manage/nutrition-evidence", cls: "max-w-4xl" },
-  { prefix: "/manage", cls: "max-w-5xl" },
+  { prefix: "/manage", cls: "max-w-6xl" },
   { prefix: "/personal", cls: "max-w-5xl" },
 ];
 

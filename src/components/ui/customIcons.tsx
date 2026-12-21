@@ -391,9 +391,20 @@ const DEFAULT_CATEGORY_ICONS: Record<string, Record<string, string>> = {
   outcome: { "digestive symptom": "stomach", "other symptom": "activity" },
   habit: { food: "fork", body: "heart", daily: "sun" },
   workout: { "strength training": "dumbbell", cardio: "activity", "flexibility & mind-body": "leaf" },
+  home: {
+    kitchen: "fork",
+    home: "home",
+    bathroom: "lucide:bath",
+    laundry: "lucide:shirt",
+    bedroom: "bed",
+    garden: "leaf",
+    "morning routine": "sun",
+    "night routine": "lucide:moon",
+    body: "heart",
+  },
 };
 
-const TYPE_FALLBACK_ICON: Record<string, string> = { food: "tag", supplement: "pill", outcome: "activity", habit: "flag", workout: "dumbbell" };
+const TYPE_FALLBACK_ICON: Record<string, string> = { food: "tag", supplement: "pill", outcome: "activity", habit: "flag", workout: "dumbbell", home: "home" };
 
 export function defaultCategoryIcon(itemType: string, category: string): string {
   return DEFAULT_CATEGORY_ICONS[itemType]?.[category.trim().toLowerCase()] ?? TYPE_FALLBACK_ICON[itemType] ?? DEFAULT_ICON_KEY;

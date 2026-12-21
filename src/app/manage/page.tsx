@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useIsDesktop } from "@/components/doctors/MedicalSplit";
 import Link from "next/link";
 import { flushSync } from "react-dom";
@@ -9,8 +9,9 @@ import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { SearchField } from "@/components/ui/SearchField";
-import { ChevronIcon } from "@/components/ui/icons";
-import { PageHeading } from "@/components/ui/PageHeading";
+import { ChevronIcon, SidebarIcon } from "@/components/ui/icons";
+import { CONTROL_CLS } from "@/components/ui/Chip";
+import { PageHeading, PageTitle } from "@/components/ui/PageHeading";
 import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
 import { DemoNotice } from "@/components/ui/DemoNotice";
 import { PushNotificationsToggle } from "@/components/PushNotificationsToggle";
@@ -74,6 +75,17 @@ export default function ManagePage() {
   // opened from, else the Settings list.
   const [backLabel, setBackLabel] = useState("Settings");
   const desktop = useIsDesktop();
+  // The section list beside the content on desktop; hidden until asked for.
+  const [navOpen, setNavOpen] = useState(false);
+  const wide = useMediaQuery("(min-width: 80rem)");
+  useEffect(() => {
+    if (!navOpen || wide) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navOpen, wide]);
   const [linkedItem, setLinkedItem] = useState<string | null>(null);
   // `current` is the section on screen, which Back from a sub-section
   // returns to and names.
@@ -720,71 +732,102 @@ export default function ManagePage() {
     </button>
   );
   const pushToggle = !isDemoData && <PushNotificationsToggle />;
+  const parent = shown !== null ? SECTION_PARENT[shown] : undefined;
+  const crumbs: { label: string; onClick?: () => void }[] = isSearching
+    ? [{ label: "Settings" }, { label: "Search results" }]
+    : [{ label: "Settings" }, ...(parent && showBack ? [{ label: parent, onClick: closeSection }] : parent ? [{ label: parent, onClick: () => selectSection(parent) }] : []), ...(shown ? [{ label: shown }] : [])];
   // The sidebar marks a sub-section's parent, as the section it lives in.
   const selected = shown === null || isSearching ? null : (SECTION_PARENT[shown] ?? shown);
 
   return (
     <ManageNavContext.Provider value={{ active: shown, open: (title) => openSection(title, shown), linkedItem }}>
       {desktop ? (
-        // Two columns that start on one line: the sidebar's search beside
-        // the open section's title, its first group beside the section's
-        // content, so each title sits on what it introduces.
-        <div className="grid items-start gap-x-6 gap-y-4" style={{ gridTemplateColumns: "15rem minmax(0, 1fr)" }}>
-          <div className="col-span-2">
-            <PageHeading actions={pushToggle} className="w-60">
-              Settings
-            </PageHeading>
+        <div className="flex flex-col gap-4">
+          <div>
+            <div className="flex min-h-10 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setNavOpen((open) => !open)}
+                aria-expanded={navOpen}
+                aria-controls="settings-sections"
+                aria-label={navOpen ? "Hide Settings sections" : "Show Settings sections"}
+                title={navOpen ? "Hide sections" : "Show sections"}
+                className={`${CONTROL_CLS} w-9 justify-center px-0`}
+                style={{ color: navOpen ? "var(--ui-accent)" : "var(--text-secondary)" }}
+              >
+                <SidebarIcon />
+              </button>
+              <PageTitle className="flex min-w-0 flex-1 items-center gap-2">
+                {crumbs.map((crumb, i) => (
+                  <Fragment key={crumb.label}>
+                    {i > 0 && (
+                      <span aria-hidden="true" className="shrink-0" style={{ color: "var(--text-muted)" }}>
+                        <ChevronIcon size={18} />
+                      </span>
+                    )}
+                    {crumb.onClick ? (
+                      <button type="button" onClick={crumb.onClick} className="shrink-0 font-medium" style={{ color: "var(--text-muted)" }}>
+                        {crumb.label}
+                      </button>
+                    ) : (
+                      <span className="min-w-0 truncate" style={i < crumbs.length - 1 ? { color: "var(--text-muted)", fontWeight: 500 } : undefined}>
+                        {crumb.label}
+                      </span>
+                    )}
+                  </Fragment>
+                ))}
+              </PageTitle>
+              {pushToggle}
+              <div className="w-60 shrink-0">{searchField}</div>
+            </div>
             {notices}
           </div>
-          <div className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto pb-2">
-            {searchField}
-            {groups.map((group) => (
-              <nav key={group.title} aria-label={group.title} className="flex flex-col gap-1.5">
-                <SectionHeader as="h2" className="px-2">
-                  {group.title}
-                </SectionHeader>
-                <div className="flex flex-col gap-0.5">
-                  {group.labels.map((label) => (
-                    <SidebarItem
-                      key={label}
-                      label={label}
-                      icon={<SectionTile title={label} />}
-                      active={label === selected}
-                      onClick={() => {
-                        setSearchQuery("");
-                        selectSection(label);
-                      }}
-                    />
-                  ))}
-                  {group.title === "App" && (
-                    <Link href="/manage/nutrition-evidence" className={SIDEBAR_LINK_CLS} style={{ color: "var(--text-primary)" }}>
-                      <SectionTile title="Nutrition evidence" />
-                      <SidebarLabel label="Nutrition evidence" />
-                    </Link>
-                  )}
-                </div>
-              </nav>
-            ))}
-          </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex min-h-9 min-w-0 items-center gap-1">
-              {showBack && (
-                <button
-                  type="button"
-                  onClick={closeSection}
-                  aria-label={`Back to ${backLabel}`}
-                  title={backLabel}
-                  className="tap-target -ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-control"
-                  style={{ color: "var(--ui-accent)" }}
+          <div className="relative flex items-start gap-6">
+            {navOpen && (
+              <>
+                {/* Below xl the sections float over the content instead of squeezing it. */}
+                {!wide && <div className="fixed inset-0 z-20" aria-hidden="true" onClick={() => setNavOpen(false)} />}
+                <div
+                  id="settings-sections"
+                  className={
+                    wide
+                      ? "sticky top-4 flex max-h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-4 overflow-y-auto pb-2"
+                      : "menu-surface absolute top-0 left-0 z-30 flex max-h-[calc(100dvh-8rem)] w-64 flex-col gap-4 overflow-y-auto rounded-menu p-2"
+                  }
                 >
-                  <ChevronIcon dir="left" size={18} />
-                </button>
-              )}
-              <h2 className="min-w-0 truncate text-base font-semibold" style={{ color: "var(--text-primary)" }}>
-                {isSearching ? "Search results" : shown}
-              </h2>
-            </div>
-            <div className="flex min-w-0 flex-col gap-5">{body}</div>
+                  {groups.map((group) => (
+                    <nav key={group.title} aria-label={group.title} className="flex flex-col gap-1.5">
+                      <SectionHeader as="h2" className="px-2">
+                        {group.title}
+                      </SectionHeader>
+                      <div className="flex flex-col gap-0.5">
+                        {group.labels.map((label) => (
+                          <SidebarItem
+                            key={label}
+                            label={label}
+                            icon={<SectionTile title={label} />}
+                            active={label === selected}
+                            onClick={() => {
+                              setSearchQuery("");
+                              selectSection(label);
+                              if (!wide) setNavOpen(false);
+                            }}
+                          />
+                        ))}
+                        {group.title === "App" && (
+                          <Link href="/manage/nutrition-evidence" className={SIDEBAR_LINK_CLS} style={{ color: "var(--text-primary)" }}>
+                            <SectionTile title="Nutrition evidence" />
+                            <SidebarLabel label="Nutrition evidence" />
+                          </Link>
+                        )}
+                      </div>
+                    </nav>
+                  ))}
+                </div>
+              </>
+            )}
+            {/* Home lays out its own columns across the width; other sections keep a reading measure. */}
+            <div className={`flex min-w-0 flex-1 flex-col gap-5 ${shown === "Home" && !isSearching ? "" : "max-w-3xl"}`}>{body}</div>
           </div>
         </div>
       ) : (
@@ -818,5 +861,17 @@ export default function ManagePage() {
         />
       )}
     </ManageNavContext.Provider>
+  );
+}
+
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
   );
 }

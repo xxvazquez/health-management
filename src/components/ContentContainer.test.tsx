@@ -32,7 +32,7 @@ describe("ContentContainer", () => {
     ["/agenda", "max-w-[720px]"],
     ["/medical", "max-w-4xl"],
     ["/personal", "max-w-5xl"],
-    ["/manage", "max-w-5xl"],
+    ["/manage", "max-w-6xl"],
     ["/manage/nutrition-evidence", "max-w-4xl"],
   ])("gives %s one width, %s", (path, width) => {
     expect(widthFor(path)).toEqual([width]);
