@@ -55,7 +55,6 @@ export function SettingsRail({
       aria-expanded={open}
       aria-controls="settings-rail"
       aria-label={open ? "Collapse the settings list" : "Expand the settings list"}
-      title={open ? "Collapse" : "Expand"}
       className="control-surface flex size-9 shrink-0 items-center justify-center rounded-control"
       style={{ color: "var(--text-secondary)" }}
     >
@@ -111,7 +110,6 @@ export function SettingsRail({
             .map((link) => (
               <Link key={link.href} href={link.href} aria-label={link.label} className={RAIL_BUTTON_CLS}>
                 <SectionTile title={link.label} />
-                <RailTip label={link.label} />
               </Link>
             ))}
         </div>
@@ -129,26 +127,12 @@ export function SettingsRail({
 }
 
 const RAIL_BUTTON_CLS =
-  "group relative flex size-11 items-center justify-center rounded-control transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)] pointer-fine:size-10";
+  "flex size-11 items-center justify-center rounded-control transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)] pointer-fine:size-10";
 
 function RailButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-current={active ? "page" : undefined} className={clsx(RAIL_BUTTON_CLS, active && "control-surface")}>
       <SectionTile title={label} filled={active} />
-      <RailTip label={label} />
     </button>
-  );
-}
-
-/** The name beside a collapsed rail icon, on hover or keyboard focus. */
-function RailTip({ label }: { label: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 left-full z-20 ml-2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-      style={{ background: "var(--text-primary)", color: "var(--page-backdrop)" }}
-    >
-      {label}
-    </span>
   );
 }
