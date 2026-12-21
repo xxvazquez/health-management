@@ -59,12 +59,12 @@ const SECTION_ICON: Record<string, { icon: string; color: string }> = {
   Coffee: { icon: "mug", color: "var(--series-slate)" },
   Home: { icon: "home", color: "var(--series-magenta)" },
   "Stool options": { icon: "drop", color: "var(--series-indigo)" },
-  "Hidden links": { icon: "eye", color: TYPE_ACCENT.outcome },
+  "Hidden links": { icon: "lucide:eye-off", color: TYPE_ACCENT.outcome },
   Doctors: { icon: "cross", color: "var(--series-2)" },
   "Doctor types": { icon: "clipboard", color: "var(--series-2)" },
   "Lab results": { icon: "flask", color: "var(--series-3)" },
   "Weight goal": { icon: "activity", color: "var(--series-4)" },
-  "Reminder lists": { icon: "bell", color: "var(--series-berry)" },
+  "Reminder lists": { icon: "lucide:list-checks", color: "var(--series-berry)" },
   "Wishlist lists": { icon: "gift", color: "var(--series-magenta)" },
   Appearance: { icon: "sun", color: "var(--ui-accent)" },
   "Visible sections": { icon: "eye", color: "var(--ui-accent)" },
@@ -75,14 +75,15 @@ const SECTION_ICON: Record<string, { icon: string; color: string }> = {
   "Your data": { icon: "folder", color: "var(--ui-accent)" },
 };
 
-/** A Settings row's icon tile, or nothing for a title without one. */
-export function SectionTile({ title }: { title: string }) {
+/** A Settings row's icon tile, or nothing for a title without one.
+ * `filled` marks the open section in the collapsed Settings rail. */
+export function SectionTile({ title, filled = false }: { title: string; filled?: boolean }) {
   const tile = SECTION_ICON[title];
   if (!tile) return null;
   return (
     <span
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-      style={{ color: tile.color, background: `color-mix(in oklab, ${tile.color} var(--tint-pct), transparent)` }}
+      style={filled ? { color: "var(--on-accent)", background: tile.color } : { color: tile.color, background: `color-mix(in oklab, ${tile.color} var(--tint-pct), transparent)` }}
       aria-hidden="true"
     >
       <CustomIcon icon={tile.icon} size={15} />
