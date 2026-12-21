@@ -612,17 +612,17 @@ function ScopeSheet({
                 <span key={s.category} className="rounded-[2px]" style={{ flex: s.list.length, background: s.color.ink }} />
               ))}
             </div>
-            <nav aria-label={`${title} sections`} className="-ml-1.5 flex flex-wrap gap-x-1">
+            <nav aria-label={`${title} sections`} className="-mx-1.5 grid gap-x-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(9.5rem, 1fr))" }}>
               {sections.map((s, i) => (
                 <button
                   key={s.category}
                   type="button"
                   onClick={() => jump(i)}
-                  className="hit-slop flex min-h-[30px] items-center gap-1.5 rounded-lg px-1.5 text-sm whitespace-nowrap hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
+                  className="flex min-h-8 min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm hover:bg-[color-mix(in_oklab,var(--text-primary)_5%,transparent)]"
                 >
                   <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: s.color.ink }} aria-hidden="true" />
-                  <span className="font-medium text-ink">{s.category}</span>
-                  <span className="tabular-nums" style={{ color: "var(--text-muted)" }}>
+                  <span className="min-w-0 flex-1 leading-tight font-medium text-ink">{s.category}</span>
+                  <span className="shrink-0 text-right tabular-nums" style={{ color: "var(--text-muted)" }}>
                     {s.list.length}
                   </span>
                 </button>
