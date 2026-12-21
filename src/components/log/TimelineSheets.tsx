@@ -101,7 +101,7 @@ export function MealTimelineSheet({
               onSaveAsRecipe(entries.filter((e) => e.itemType === "food").map((e) => e.itemIdentity));
               onClose();
             }}
-            className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium"
+            className="flex min-h-11 w-full items-center px-3.5 text-left text-sm"
             style={{ color: TYPE_ACCENT.food }}
           >
             Save as recipe

@@ -68,7 +68,7 @@ export function AppointmentCard({
             <FollowUpTaskRow key={task.id} task={task} onToggle={(done) => onToggleTask(task.id, done)} onOpen={() => setTaskSheet(task)} />
           ))}
           <li>
-            <button type="button" onClick={() => setTaskSheet("new")} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>
+            <button type="button" onClick={() => setTaskSheet("new")} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: accent }}>
               Add follow-up
             </button>
           </li>
@@ -76,7 +76,7 @@ export function AppointmentCard({
       </FormGroup>
 
       <FormGroup>
-        <button type="button" onClick={() => setConfirmDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm font-medium" style={{ color: "var(--status-critical)" }}>
+        <button type="button" onClick={() => setConfirmDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm" style={{ color: "var(--status-critical)" }}>
           Delete visit
         </button>
       </FormGroup>

@@ -731,14 +731,14 @@ function MarkerDetailView({
               Readings
             </SectionHeader>
             {onAddValue && (
-              <button type="button" onClick={onAddValue} className="hit-slop text-sm font-medium" style={{ color: ACCENT }}>
+              <button type="button" onClick={onAddValue} className="hit-slop text-sm" style={{ color: ACCENT }}>
                 Add
               </button>
             )}
           </div>
           <ReadingRows results={shown} unit={marker.unit} low={low} high={high} onEdit={onEditValue} />
           {newest.length > 12 && (
-            <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-11 text-sm font-medium" style={{ color: ACCENT }}>
+            <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-11 text-sm" style={{ color: ACCENT }}>
               {showAll ? "Show less" : `Show ${newest.length - 12} more`}
             </button>
           )}
@@ -746,7 +746,7 @@ function MarkerDetailView({
       )}
 
       {newest.length === 0 && onAddValue && (
-        <button type="button" onClick={onAddValue} className="self-start text-sm font-medium" style={{ color: ACCENT }}>
+        <button type="button" onClick={onAddValue} className="self-start text-sm" style={{ color: ACCENT }}>
           Add a reading
         </button>
       )}

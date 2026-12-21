@@ -67,7 +67,7 @@ export function PaperPeriodStepper({ period, onChange, today }: { period: PaperP
         title="Go to week"
         renderTrigger={(open) => (
           <button type="button" onClick={open} aria-label="Pick a week" className="flex h-9 min-w-24 shrink-0 items-center justify-center rounded-lg px-1.5">
-            <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
+            <span className="text-sm whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
               {periodLabel(period, today)}
             </span>
           </button>

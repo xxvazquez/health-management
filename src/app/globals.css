@@ -405,6 +405,18 @@ body {
      pushing its container wider. Both inherit into every component. */
   text-wrap: pretty;
   overflow-wrap: break-word;
+}
+/* Buttons, links and tabs read in regular weight everywhere: a selected or
+   primary control shows it with colour, fill or a thumb, never bolder text. */
+@layer base {
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    font-weight: 400;
+  }
+}
+body {
   /* Lists bounce vertically like native iOS scroll views, but scrolling
      never chains to the browser: `contain` keeps the bounce while blocking
      Chrome's pull-to-refresh reload, and `none` sideways stops the page

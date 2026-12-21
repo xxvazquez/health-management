@@ -81,7 +81,7 @@ export function LogHeader({
           <button
             type="button"
             onClick={onBack}
-            className="-ml-1 mr-auto flex min-h-9 items-center gap-0.5 text-sm font-medium"
+            className="-ml-1 mr-auto flex min-h-9 items-center gap-0.5 text-sm"
             style={{ color: "var(--ui-accent)" }}
           >
             <ChevronIcon dir="left" size={16} />
@@ -115,7 +115,7 @@ export function LogHeader({
             title="Go to date"
             renderTrigger={(open) => (
               <button type="button" onClick={open} aria-label="Pick a date" className="flex h-9 min-w-20 shrink-0 items-center justify-center rounded-lg px-1.5">
-                <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
+                <span className="text-sm whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
                   {formatDateLabel(date, today)}
                 </span>
               </button>

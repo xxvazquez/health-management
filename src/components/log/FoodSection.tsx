@@ -132,12 +132,12 @@ export function FoodSection({
                 type="button"
                 onClick={() => onSaveAsRecipe(logged.map((c) => c.itemIdentity))}
                 aria-haspopup="dialog"
-                className="hit-slop text-sm font-medium whitespace-nowrap"
+                className="hit-slop text-sm whitespace-nowrap"
                 style={{ color: ACCENT }}
               >
                 Save as recipe
               </button>
-              <button type="button" onClick={onCopyMeal} aria-haspopup="dialog" className="hit-slop text-sm font-medium whitespace-nowrap" style={{ color: ACCENT }}>
+              <button type="button" onClick={onCopyMeal} aria-haspopup="dialog" className="hit-slop text-sm whitespace-nowrap" style={{ color: ACCENT }}>
                 Copy to…
               </button>
             </span>
@@ -219,7 +219,7 @@ export function FoodSection({
       )}
       {seasonal.hidden.length > 0 && (
         <div className="px-0.5">
-          <button type="button" onClick={seasonal.onToggleHidden} className="text-xs font-medium" style={{ color: "var(--ui-accent)" }}>
+          <button type="button" onClick={seasonal.onToggleHidden} className="text-xs" style={{ color: "var(--ui-accent)" }}>
             {seasonal.hidden.length} hidden
           </button>
           {seasonal.hiddenOpen && (

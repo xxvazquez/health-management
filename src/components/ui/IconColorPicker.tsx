@@ -156,7 +156,7 @@ function ColourField({ color, onChange }: { color: string | null; onChange: (col
   const palette = usePalette();
   const custom = isCustomHex(color) ? color.toLowerCase() : null;
   const unsaved = custom && !palette.colors.includes(custom) ? custom : null;
-  const action = "text-xs font-medium";
+  const action = "text-xs";
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>

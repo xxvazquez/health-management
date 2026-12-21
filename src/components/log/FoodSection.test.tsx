@@ -128,7 +128,7 @@ describe("FoodSection", () => {
     expect(screen.queryByRole("button", { name: "Copy to…" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Save as recipe" })).toBeNull();
     // No Usual tab: fewer than 3 frequent foods and no seasonal picks.
-    expect(sidebarTabs().map((t) => t.textContent)).toEqual(["FruitFruit", "GrainsGrains"]);
+    expect(sidebarTabs().map((t) => t.textContent)).toEqual(["Fruit", "Grains"]);
     expect(screen.getByRole("button", { name: "Apple" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Oats" })).toBeNull();
   });
@@ -153,7 +153,7 @@ describe("FoodSection", () => {
 
   it("taps a food with its candidate and shows the meal's logged count per category", () => {
     const { props } = setup({ loggedCount: (c) => (c.key === pear.key ? 1 : 0) });
-    expect(sidebarTabs()[0].textContent).toBe("FruitFruit1");
+    expect(sidebarTabs()[0].textContent).toBe("Fruit1");
     expect(screen.getByRole("button", { name: "Pear" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Apple" }));
     expect(props.onTapFood).toHaveBeenCalledWith(apple);
@@ -214,7 +214,7 @@ describe("FoodSection", () => {
 
   it("skips Usual with fewer than three frequent foods", () => {
     setup({ frequentFoods: [rice, apple] });
-    expect(sidebarTabs().map((t) => t.textContent)).toEqual(["FruitFruit", "GrainsGrains"]);
+    expect(sidebarTabs().map((t) => t.textContent)).toEqual(["Fruit", "Grains"]);
   });
 
   it("shows the month's seasonal picks under Usual, with their last-eaten note", () => {

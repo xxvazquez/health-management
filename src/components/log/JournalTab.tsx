@@ -132,7 +132,7 @@ function JournalEntryForm({
 
   const heading = editing ? "Edit entry" : "New entry";
   const cancel = (
-    <button type="button" onClick={() => (changed ? setConfirmingDiscard(true) : onCancel())} className="min-h-9 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+    <button type="button" onClick={() => (changed ? setConfirmingDiscard(true) : onCancel())} className="min-h-9 text-sm" style={{ color: "var(--ui-accent)" }}>
       Cancel
     </button>
   );
@@ -181,7 +181,7 @@ function JournalEntryForm({
 
       {onDelete && (
         <FormGroup>
-          <button type="button" onClick={() => setConfirmingDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm font-medium" style={{ color: "var(--status-critical)" }}>
+          <button type="button" onClick={() => setConfirmingDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm" style={{ color: "var(--status-critical)" }}>
             Delete entry
           </button>
           {confirmingDelete && (
@@ -290,7 +290,7 @@ function JournalEntryView({
           title={entry.title || journalFullDate(entry.date)}
           right={
             <>
-              <button type="button" onClick={onEdit} className="min-h-9 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+              <button type="button" onClick={onEdit} className="min-h-9 text-sm" style={{ color: "var(--ui-accent)" }}>
                 Edit
               </button>
               <MoreMenu items={[{ label: "Delete", destructive: true, onClick: () => setConfirmingDelete(true) }]} />
@@ -313,11 +313,11 @@ function JournalEntryView({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3 px-0.5">
-        <button type="button" onClick={onBack} className="min-h-9 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+        <button type="button" onClick={onBack} className="min-h-9 text-sm" style={{ color: "var(--ui-accent)" }}>
           ‹ All entries
         </button>
         <div className="flex items-center gap-4 text-sm">
-          <button type="button" onClick={onEdit} className="min-h-9 font-medium" style={{ color: "var(--ui-accent)" }}>
+          <button type="button" onClick={onEdit} className="min-h-9" style={{ color: "var(--ui-accent)" }}>
             Edit
           </button>
           <MoreMenu items={[{ label: "Delete", destructive: true, onClick: () => setConfirmingDelete(true) }]} />
@@ -374,7 +374,7 @@ function JournalLocked({ accent, onUnlock }: { accent: string; onUnlock: (fresh:
       {failed && (
         <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
           Couldn&apos;t confirm it&apos;s you.{" "}
-          <button type="button" onClick={() => void unlock(true)} disabled={busy} className="font-medium" style={{ color: accent }}>
+          <button type="button" onClick={() => void unlock(true)} disabled={busy} className="" style={{ color: accent }}>
             Set up again
           </button>
         </p>

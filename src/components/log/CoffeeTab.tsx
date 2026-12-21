@@ -236,7 +236,7 @@ export function CoffeeTab({
               <button type="button" onClick={() => setSearch("")} className="min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
                 Cancel
               </button>
-              <button type="button" onClick={() => void handleAddNew()} disabled={adding} className="min-h-11 text-sm font-semibold disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
+              <button type="button" onClick={() => void handleAddNew()} disabled={adding} className="min-h-11 text-sm disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
                 Add coffee
               </button>
             </div>

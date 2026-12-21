@@ -78,7 +78,7 @@ export function PartnerLinkPanel({ onLinked }: { onLinked: () => void }) {
             <span className="text-base font-semibold tracking-[0.2em] tabular-nums" style={{ color: "var(--text-primary)" }}>
               {invite.code}
             </span>
-            <button type="button" onClick={handleGenerate} className="text-sm font-medium" style={{ color: ACCENT }}>
+            <button type="button" onClick={handleGenerate} className="text-sm" style={{ color: ACCENT }}>
               New code
             </button>
           </div>
@@ -87,7 +87,7 @@ export function PartnerLinkPanel({ onLinked }: { onLinked: () => void }) {
             type="button"
             onClick={() => void handleGenerate()}
             disabled={generating}
-            className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium disabled:opacity-50"
+            className="flex min-h-11 w-full items-center px-3.5 text-left text-sm disabled:opacity-50"
             style={{ color: ACCENT }}
           >
             {generating ? "Generating…" : "Generate a code"}
@@ -122,7 +122,7 @@ export function PartnerLinkPanel({ onLinked }: { onLinked: () => void }) {
               <button
                 type="submit"
                 disabled={redeeming || !codeInput.trim()}
-                className="hit-slop shrink-0 text-sm font-semibold disabled:opacity-40"
+                className="hit-slop shrink-0 text-sm disabled:opacity-40"
                 style={{ color: ACCENT }}
               >
                 {redeeming ? "Linking…" : "Link"}

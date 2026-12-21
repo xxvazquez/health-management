@@ -319,7 +319,7 @@ function ReadingRow({
  * set and cleared from Settings, so tapping it goes there. */
 function WeightGoalLink({ target, accent }: { target: WeightTarget | null; accent: string }) {
   return (
-    <Link href={settingsHref("Weight goal")} className="hit-slop ml-auto text-sm font-medium whitespace-nowrap tabular-nums" style={{ color: accent }}>
+    <Link href={settingsHref("Weight goal")} className="hit-slop ml-auto text-sm whitespace-nowrap tabular-nums" style={{ color: accent }}>
       {target ? `Goal ${target.lowKg}–${target.highKg} kg` : "Set a goal"}
     </Link>
   );

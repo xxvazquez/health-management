@@ -228,7 +228,7 @@ export function ComboBox({
                   e.preventDefault();
                   commit(query.trim());
                 }}
-                className="flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-sm font-medium transition-colors hover:bg-black/[0.04]"
+                className="flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-black/[0.04]"
                 style={{ color: accent }}
               >
                 Add &ldquo;{query.trim()}&rdquo;

@@ -91,7 +91,7 @@ export function TrackerList({
                 disabled={busy}
                 onClick={() => onSetBand(c, o.value, isActive)}
                 aria-pressed={isActive}
-                className={`min-h-9 flex-1 rounded-lg px-1 text-center text-sm whitespace-nowrap tabular-nums transition-colors disabled:opacity-50 ${isActive ? "control-surface font-medium" : ""}`}
+                className={`min-h-9 flex-1 rounded-lg px-1 text-center text-sm whitespace-nowrap tabular-nums transition-colors disabled:opacity-50 ${isActive ? "control-surface" : ""}`}
                 style={{ color: isActive ? accent : "var(--text-secondary)" }}
               >
                 {o.label}

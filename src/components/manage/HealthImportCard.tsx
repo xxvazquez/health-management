@@ -183,7 +183,7 @@ export function HealthImportCard({ isDemoData, searchQuery }: { isDemoData: bool
             type="button"
             onClick={() => void act(() => regeneratePhoneToken(TABLE)).then((ok) => ok && setGuide("daily"))}
             disabled={state === "busy" || state === "loading"}
-            className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium disabled:opacity-50"
+            className="flex min-h-11 w-full items-center px-3.5 text-left text-sm disabled:opacity-50"
             style={{ color: "var(--ui-accent)" }}
           >
             Set up Apple Health import

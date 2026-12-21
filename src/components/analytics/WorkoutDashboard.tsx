@@ -182,7 +182,7 @@ function DetailHeader({ name }: { name: string }) {
       <button
         type="button"
         onClick={() => window.history.back()}
-        className="-ml-1 flex min-h-11 items-center gap-0.5 text-sm font-medium"
+        className="-ml-1 flex min-h-11 items-center gap-0.5 text-sm"
         style={{ color: "var(--ui-accent)" }}
       >
         <ChevronIcon dir="left" size={16} />

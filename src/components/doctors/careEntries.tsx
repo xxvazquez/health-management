@@ -217,7 +217,7 @@ export function CareEntryForm({
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => setPickerOpen(true)} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: accent }}>
+        <button type="button" onClick={() => setPickerOpen(true)} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: accent }}>
           Attach a Google Drive file
         </button>
       </FormGroup>
@@ -351,7 +351,7 @@ export function CareEntryDetail({
         accent={accent}
         actions={
           <div className="flex items-center gap-4 text-sm">
-            <button type="button" onClick={onEdit} className="min-h-9 font-medium" style={{ color: accent }}>
+            <button type="button" onClick={onEdit} className="min-h-9" style={{ color: accent }}>
               Edit
             </button>
             <MoreMenu items={[{ label: "Delete", destructive: true, onClick: () => setConfirmingDelete(true) }]} />

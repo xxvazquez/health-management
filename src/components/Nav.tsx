@@ -235,7 +235,6 @@ function NavLinkList({
             style={{
               background: active ? "color-mix(in oklab, var(--ui-accent) var(--tint-pct), transparent)" : "transparent",
               color: active ? "var(--text-primary)" : "var(--text-secondary)",
-              fontWeight: active ? 600 : 500,
             }}
           >
             <span className="shrink-0" style={{ color: active ? "var(--ui-accent)" : "var(--text-muted)" }}>
@@ -330,7 +329,7 @@ function SyncFooter({ collapsed }: { collapsed?: boolean }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          className="hit-slop inline-flex max-w-full items-center gap-1.5 px-2 text-left text-xs font-medium"
+          className="hit-slop inline-flex max-w-full items-center gap-1.5 px-2 text-left text-xs"
           style={{ color: sync.tone === "warning" ? color : "var(--text-secondary)" }}
         >
           {dot}

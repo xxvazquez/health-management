@@ -17,7 +17,6 @@ const BASE = "hit-slop min-w-0 truncate rounded-lg px-2.5 py-1.5 text-center tex
 function segmentStyle(active: boolean, accent?: string): CSSProperties {
   return {
     color: active ? accent ?? "var(--text-primary)" : "var(--text-secondary)",
-    fontWeight: active ? 600 : 500,
   };
 }
 
@@ -267,7 +266,7 @@ export function SegmentedTabs<T extends string>({
                       setMenuOpen(false);
                     }}
                     className="flex min-h-10 items-center rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-black/[0.04]"
-                    style={{ color: active ? t.accent ?? "var(--text-primary)" : "var(--text-primary)", fontWeight: active ? 500 : 400 }}
+                    style={{ color: active ? t.accent ?? "var(--text-primary)" : "var(--text-primary)" }}
                   >
                     {t.label}
                   </button>

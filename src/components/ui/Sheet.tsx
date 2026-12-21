@@ -228,7 +228,7 @@ export function Sheet({
                 <button
                   type="submit"
                   disabled={form.submitDisabled || form.busy}
-                  className="hit-slop text-sm font-semibold whitespace-nowrap disabled:opacity-40"
+                  className="hit-slop text-sm whitespace-nowrap disabled:opacity-40"
                   style={{ color: form.accent ?? "var(--ui-accent)" }}
                 >
                   {form.busy ? (form.busyLabel ?? "Saving…") : form.submitLabel}

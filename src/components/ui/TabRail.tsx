@@ -149,7 +149,6 @@ export function TabRail<T extends string>({
             className={clsx("group relative flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap transition-colors", tall ? "min-h-11" : "hit-slop pb-2.5", iconOnly && "justify-center")}
             style={{
               color: active ? t.accent : "var(--text-secondary)",
-              fontWeight: active ? 600 : 500,
               // Wrapped rows each need their own baseline, so inactive tabs
               // carry a hairline. A single scrolling row sits on the rail's
               // own baseline instead (see the nav's box-shadow).

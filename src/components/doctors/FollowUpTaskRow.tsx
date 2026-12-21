@@ -106,7 +106,7 @@ export function FollowUpTaskSheet({
 
       {onDelete && (
         <FormGroup>
-          <button type="button" onClick={() => setConfirmingDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm font-medium" style={{ color: "var(--status-critical)" }}>
+          <button type="button" onClick={() => setConfirmingDelete(true)} className="flex min-h-11 w-full items-center justify-center text-sm" style={{ color: "var(--status-critical)" }}>
             Delete follow-up
           </button>
           {confirmingDelete && (

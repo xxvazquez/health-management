@@ -48,7 +48,7 @@ export function NumberStepper({
         onClick={() => set(value + delta)}
         disabled={disabled}
         aria-label={`${delta < 0 ? "Decrease" : "Increase"} by ${Math.abs(delta)}${unit}`}
-        className="flex h-full shrink-0 items-center px-1.5 text-xs font-medium tabular-nums transition-opacity active:opacity-50 disabled:opacity-30"
+        className="flex h-full shrink-0 items-center px-1.5 text-xs tabular-nums transition-opacity active:opacity-50 disabled:opacity-30"
         style={{ color: accent }}
       >
         {label}

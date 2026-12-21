@@ -176,7 +176,7 @@ describe("TrackerList", () => {
     const [rail, sidebar] = screen.getAllByRole("navigation", { name: "Habits category" });
     expect(within(rail).getAllByRole("button").map((t) => t.textContent)).toEqual(["Daily", "Evening"]);
     const tabs = within(sidebar).getAllByRole("button");
-    expect(tabs.map((t) => t.textContent)).toEqual(["DailyDaily2", "EveningEvening"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["Daily2", "Evening"]);
     expect(tabs[0].getAttribute("aria-current")).toBe("true");
     // The first category's rows, sorted A–Z.
     expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent)).toEqual(["Floss", "Walk"]);

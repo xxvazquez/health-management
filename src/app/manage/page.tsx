@@ -690,7 +690,7 @@ export default function ManagePage() {
   const nutritionEvidence = (
     <Link href="/manage/nutrition-evidence" className="flex min-h-11 items-center gap-3 px-3.5">
       <SectionTile title="Nutrition evidence" />
-      <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+      <span className="text-sm" style={{ color: "var(--text-primary)" }}>
         Nutrition evidence
       </span>
       <span className="ml-auto" style={{ color: "var(--text-muted)" }}>
@@ -720,7 +720,7 @@ export default function ManagePage() {
       ))
     );
   const backButton = showBack && (
-    <button type="button" onClick={closeSection} className="-ml-1 mb-1 flex min-h-11 items-center gap-0.5 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+    <button type="button" onClick={closeSection} className="-ml-1 mb-1 flex min-h-11 items-center gap-0.5 text-sm" style={{ color: "var(--ui-accent)" }}>
       <ChevronIcon dir="left" size={16} />
       {backLabel}
     </button>
@@ -760,7 +760,7 @@ export default function ManagePage() {
                         </span>
                       )}
                       {crumb.onClick ? (
-                        <button type="button" onClick={crumb.onClick} className="shrink-0 font-medium" style={{ color: "var(--text-muted)" }}>
+                        <button type="button" onClick={crumb.onClick} className="shrink-0" style={{ color: "var(--text-muted)" }}>
                           {crumb.label}
                         </button>
                       ) : (

@@ -32,7 +32,7 @@ export function ShareRow({
     <button
       type="button"
       onClick={() => void share()}
-      className={`flex min-h-11 w-full items-center px-3.5 text-sm font-medium ${align === "center" ? "justify-center" : "text-left"}`}
+      className={`flex min-h-11 w-full items-center px-3.5 text-sm ${align === "center" ? "justify-center" : "text-left"}`}
       style={{ color: accent }}
     >
       {copied ? "Copied ✓" : label}

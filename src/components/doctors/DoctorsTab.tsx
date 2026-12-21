@@ -27,7 +27,7 @@ function DoctorHistory({ api, doctor, accent, onBack }: { api: DoctorsApi; docto
   const nextAppt = booked?.nextAppointmentDate ?? null;
 
   const editLink = (
-    <Link href={settingsHref("Doctors", doctor.id)} className="hit-slop text-sm font-medium" style={{ color: accent }}>
+    <Link href={settingsHref("Doctors", doctor.id)} className="hit-slop text-sm" style={{ color: accent }}>
       Edit
     </Link>
   );

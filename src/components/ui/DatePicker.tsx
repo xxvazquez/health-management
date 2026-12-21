@@ -57,9 +57,9 @@ function PickerActions({ children }: { children: ReactNode }) {
   return <div className="flex items-center justify-between gap-3 px-1">{children}</div>;
 }
 
-function ActionButton({ onClick, children, strong }: { onClick: () => void; children: ReactNode; strong?: boolean }) {
+function ActionButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="min-h-9 text-sm" style={{ color: "var(--ui-accent)", fontWeight: strong ? 600 : 500 }}>
+    <button type="button" onClick={onClick} className="min-h-9 text-sm" style={{ color: "var(--ui-accent)" }}>
       {children}
     </button>
   );
@@ -368,7 +368,6 @@ export function TimePicker({
             if (!display) pick(shown);
             setOpen(false);
           }}
-          strong
         >
           Done
         </ActionButton>
@@ -444,7 +443,6 @@ export function DateTimePicker({
             if (!date && allowed) pick(joinDateTime(today, nowTime));
             setOpen(false);
           }}
-          strong
         >
           Done
         </ActionButton>

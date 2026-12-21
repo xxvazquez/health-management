@@ -30,7 +30,7 @@ export function HiddenLinksCard({ searchQuery }: { searchQuery: string }) {
               <span className="min-w-0 flex-1 text-sm" style={{ color: "var(--text-primary)" }}>
                 {link.symptom} <span style={{ color: "var(--text-muted)" }}>and</span> {link.trigger}
               </span>
-              <button type="button" onClick={() => unhide(i)} className="hit-slop shrink-0 text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+              <button type="button" onClick={() => unhide(i)} className="hit-slop shrink-0 text-sm" style={{ color: "var(--ui-accent)" }}>
                 Unhide
               </button>
             </div>

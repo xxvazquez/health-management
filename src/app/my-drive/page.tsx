@@ -76,7 +76,7 @@ function Breadcrumbs({ crumbs, onNavigate }: { crumbs: Crumb[]; onNavigate: (ind
               <button
                 type="button"
                 onClick={() => onNavigate(i)}
-                className="font-medium"
+                className=""
                 style={{ color: "var(--ui-accent)" }}
               >
                 {crumb.name}
@@ -407,7 +407,7 @@ export default function MyDrivePage() {
           <button
             type="button"
             onClick={disconnect}
-            className="self-start text-xs font-medium"
+            className="self-start text-xs"
             style={{ color: "var(--ui-accent)" }}
           >
             Disconnect Google Drive

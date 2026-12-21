@@ -526,7 +526,7 @@ function PlanEditor({
           <button
             type="button"
             onClick={() => ("plan" in result ? onSave(result.plan) : setShowErrors(true))}
-            className="min-h-11 text-sm font-semibold"
+            className="min-h-11 text-sm"
             style={{ color: ACCENT }}
           >
             Save plan

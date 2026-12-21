@@ -25,7 +25,7 @@ export function ShowMore({
     <button
       type="button"
       onClick={onClick}
-      className={clsx("self-start text-xs font-medium", className)}
+      className={clsx("self-start text-xs", className)}
       style={{ color: "var(--ui-accent)" }}
     >
       {expanded ? "Show less" : `Show ${hiddenCount} more`}

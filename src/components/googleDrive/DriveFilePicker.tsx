@@ -175,7 +175,7 @@ export function DriveFilePicker({ onPick, onClose }: { onPick: (file: DriveAttac
                       {crumb.name}
                     </span>
                   ) : (
-                    <button type="button" onClick={() => goToCrumb(i)} className="font-medium" style={{ color: "var(--ui-accent)" }}>
+                    <button type="button" onClick={() => goToCrumb(i)} className="" style={{ color: "var(--ui-accent)" }}>
                       {crumb.name}
                     </button>
                   )}

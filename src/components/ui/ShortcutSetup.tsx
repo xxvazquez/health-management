@@ -25,7 +25,7 @@ export function CopyRow({ label, value }: { label: string; value: string }) {
             })
             .catch(() => {})
         }
-        className="hit-slop shrink-0 text-sm font-medium"
+        className="hit-slop shrink-0 text-sm"
         style={{ color: "var(--ui-accent)" }}
       >
         {copied ? "Copied" : "Copy"}

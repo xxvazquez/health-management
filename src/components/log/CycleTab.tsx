@@ -185,7 +185,7 @@ function MonthGrid({
               key={d}
               type="button"
               onClick={() => onNavigateToDate(d)}
-              className="flex h-8 w-8 flex-col items-center justify-center rounded-md text-xs font-medium transition-colors"
+              className="flex h-8 w-8 flex-col items-center justify-center rounded-md text-xs transition-colors"
               style={{
                 background: fillPercent != null
                   ? `color-mix(in oklab, ${accent} ${fillPercent}%, var(--surface-1))`

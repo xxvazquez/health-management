@@ -16,7 +16,7 @@ const SIZE_CLS: Record<ButtonSize, string> = {
   lg: "min-h-11 px-4 text-sm",
 };
 
-const BASE_CLS = "hit-slop inline-flex items-center justify-center gap-1.5 rounded-control font-medium whitespace-nowrap transition-colors disabled:opacity-50";
+const BASE_CLS = "hit-slop inline-flex items-center justify-center gap-1.5 rounded-control whitespace-nowrap transition-colors disabled:opacity-50";
 
 interface CommonProps {
   variant?: ButtonVariant;

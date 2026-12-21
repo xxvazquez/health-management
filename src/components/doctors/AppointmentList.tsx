@@ -103,7 +103,7 @@ export function AppointmentList({
           titleId={sheetTitleId}
           onClose={() => setOpenId(null)}
           actions={
-            <button type="button" onClick={() => setEditing(open)} className="hit-slop text-sm font-medium" style={{ color: accent }}>
+            <button type="button" onClick={() => setEditing(open)} className="hit-slop text-sm" style={{ color: accent }}>
               Edit
             </button>
           }

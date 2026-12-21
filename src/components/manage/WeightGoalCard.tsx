@@ -100,7 +100,7 @@ export function WeightGoalCard({ isDemoData, searchQuery }: { isDemoData: boolea
             <button type="button" onClick={() => setEditing(false)} className="min-h-11 text-sm" style={{ color: "var(--text-secondary)" }}>
               Cancel
             </button>
-            <button type="button" disabled={!canSave} onClick={() => void save()} className="min-h-11 text-sm font-semibold disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
+            <button type="button" disabled={!canSave} onClick={() => void save()} className="min-h-11 text-sm disabled:opacity-40" style={{ color: "var(--ui-accent)" }}>
               Save
             </button>
           </div>

@@ -38,7 +38,6 @@ export function SidebarItem({
       style={{
         background: active ? `color-mix(in oklab, ${accent} var(--tint-pct), transparent)` : "transparent",
         color: "var(--text-primary)",
-        fontWeight: active ? 600 : 400,
       }}
     >
       {icon}
@@ -48,16 +47,8 @@ export function SidebarItem({
   );
 }
 
-/** The label with a hidden semibold copy holding its width. */
 export function SidebarLabel({ label }: { label: string }) {
-  return (
-    <span className="grid min-w-0 flex-1">
-      <span className="truncate">{label}</span>
-      <span className="invisible h-0 truncate font-semibold" aria-hidden="true">
-        {label}
-      </span>
-    </span>
-  );
+  return <span className="min-w-0 flex-1 truncate">{label}</span>;
 }
 
 export const SIDEBAR_LINK_CLS = clsx("flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors pointer-fine:min-h-9", HOVER_CLS);

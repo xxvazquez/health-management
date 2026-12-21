@@ -271,7 +271,7 @@ export function LinkSheet({
         {!isPhase(link.causeLabel) && <DelayRows results={byDelay} causeLabel={link.causeLabel} />}
 
         <FormGroup footer="Hides this link for good. You can bring it back in Settings → Hidden links.">
-          <button type="button" onClick={onHide} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+          <button type="button" onClick={onHide} className="flex min-h-11 w-full items-center px-3.5 text-left text-sm" style={{ color: "var(--ui-accent)" }}>
             Not related
           </button>
         </FormGroup>

@@ -68,7 +68,7 @@ export function AccountMenuButton({ collapsed, onOpen }: { collapsed?: boolean; 
     <button
       type="button"
       onClick={handleOpen}
-      className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-medium transition-colors ${session ? "control-surface" : ""}`}
+      className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control px-3 py-2 text-left text-sm transition-colors ${session ? "control-surface" : ""}`}
       style={{
         background: session ? undefined : "color-mix(in oklab, var(--ui-accent) 14%, var(--surface-1))",
         color: session ? "var(--text-primary)" : "var(--ui-accent)",

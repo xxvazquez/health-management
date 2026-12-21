@@ -93,7 +93,7 @@ function PeriodNav({
           title="Month"
           renderTrigger={(open) => (
             <button type="button" onClick={open} aria-label="Pick a month" className="flex h-9 min-w-[7.5rem] items-center justify-center rounded-lg px-1">
-              <span className="text-sm font-medium whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
+              <span className="text-sm whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
                 {label}
               </span>
             </button>

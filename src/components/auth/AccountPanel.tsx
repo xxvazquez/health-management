@@ -157,7 +157,7 @@ export function AccountPanel() {
                 type="button"
                 onClick={() => void syncNow()}
                 disabled={syncing || !isOnline}
-                className="text-sm font-medium disabled:opacity-40"
+                className="text-sm disabled:opacity-40"
                 style={{ color: "var(--ui-accent)" }}
               >
                 Sync now
@@ -170,7 +170,7 @@ export function AccountPanel() {
               type="button"
               onClick={() => void handleSignOut()}
               disabled={submitting}
-              className="flex min-h-11 w-full items-center justify-center text-sm font-medium disabled:opacity-50"
+              className="flex min-h-11 w-full items-center justify-center text-sm disabled:opacity-50"
               style={{ color: "var(--status-critical)" }}
             >
               Sign out
@@ -210,7 +210,7 @@ export function AccountPanel() {
               </Button>
             </>
           )}
-          <button type="button" onClick={() => goToMode("signIn")} className="self-center text-sm font-medium" style={{ color: "var(--ui-accent)" }}>
+          <button type="button" onClick={() => goToMode("signIn")} className="self-center text-sm" style={{ color: "var(--ui-accent)" }}>
             Back to sign in
           </button>
           {resetError && (
@@ -246,7 +246,7 @@ export function AccountPanel() {
               label={
                 <span className="flex items-center justify-between gap-2">
                   Password
-                  <button type="button" onClick={() => goToMode("reset")} className="font-medium" style={{ color: "var(--ui-accent)" }}>
+                  <button type="button" onClick={() => goToMode("reset")} className="" style={{ color: "var(--ui-accent)" }}>
                     Forgot?
                   </button>
                 </span>
@@ -278,7 +278,7 @@ export function AccountPanel() {
       {configured && !session && (
         <p className="text-center text-xs" style={{ color: "var(--text-muted)" }}>
           You can look around without an account — nothing is saved until you sign in.{" "}
-          <Link href="/help" onClick={closePanel} className="font-medium underline" style={{ color: "var(--ui-accent)" }}>
+          <Link href="/help" onClick={closePanel} className="underline" style={{ color: "var(--ui-accent)" }}>
             What is Lauva?
           </Link>
         </p>

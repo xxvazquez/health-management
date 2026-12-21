@@ -328,7 +328,7 @@ export function ExerciseRow({
                   type="button"
                   onClick={() => onOpenEntry(set.id)}
                   aria-label={`Edit or delete ${item.rawName}, ${set.weightKg} ${unitLabel}`}
-                  className="hit-slop font-medium"
+                  className="hit-slop"
                 >
                   {set.weightKg} {unitLabel}
                 </button>
