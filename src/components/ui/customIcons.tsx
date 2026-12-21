@@ -400,6 +400,13 @@ const DEFAULT_CATEGORY_ICONS: Record<string, Record<string, string>> = {
     garden: "leaf",
     "morning routine": "sun",
     "night routine": "lucide:moon",
+    "slow mornings": "sun",
+    supplements: "pill",
+    together: "lucide:users",
+    seasonal: "calendar",
+    mind: "lucide:brain",
+    workdays: "lucide:briefcase",
+    "weekly self-care": "sparkle",
     body: "heart",
   },
 };

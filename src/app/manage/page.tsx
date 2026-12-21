@@ -9,7 +9,7 @@ import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { SearchField } from "@/components/ui/SearchField";
-import { ChevronIcon, SidebarIcon } from "@/components/ui/icons";
+import { ChevronIcon, ListIcon } from "@/components/ui/icons";
 import { CONTROL_CLS } from "@/components/ui/Chip";
 import { PageHeading, PageTitle } from "@/components/ui/PageHeading";
 import { DuplicateItemDialog } from "@/components/ui/DuplicateItemDialog";
@@ -739,24 +739,45 @@ export default function ManagePage() {
   // The sidebar marks a sub-section's parent, as the section it lives in.
   const selected = shown === null || isSearching ? null : (SECTION_PARENT[shown] ?? shown);
 
+  const sectionList = (
+    <>
+      {groups.map((group) => (
+        <nav key={group.title} aria-label={group.title} className="flex flex-col gap-1.5">
+          <SectionHeader as="h2" className="px-2">
+            {group.title}
+          </SectionHeader>
+          <div className="flex flex-col gap-0.5">
+            {group.labels.map((label) => (
+              <SidebarItem
+                key={label}
+                label={label}
+                icon={<SectionTile title={label} />}
+                active={label === selected}
+                onClick={() => {
+                  setSearchQuery("");
+                  selectSection(label);
+                  if (!wide) setNavOpen(false);
+                }}
+              />
+            ))}
+            {group.title === "App" && (
+              <Link href="/manage/nutrition-evidence" className={SIDEBAR_LINK_CLS} style={{ color: "var(--text-primary)" }}>
+                <SectionTile title="Nutrition evidence" />
+                <SidebarLabel label="Nutrition evidence" />
+              </Link>
+            )}
+          </div>
+        </nav>
+      ))}
+    </>
+  );
+
   return (
     <ManageNavContext.Provider value={{ active: shown, open: (title) => openSection(title, shown), linkedItem }}>
       {desktop ? (
         <div className="flex flex-col gap-4">
           <div>
             <div className="flex min-h-10 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setNavOpen((open) => !open)}
-                aria-expanded={navOpen}
-                aria-controls="settings-sections"
-                aria-label={navOpen ? "Hide Settings sections" : "Show Settings sections"}
-                title={navOpen ? "Hide sections" : "Show sections"}
-                className={`${CONTROL_CLS} w-9 justify-center px-0`}
-                style={{ color: navOpen ? "var(--ui-accent)" : "var(--text-secondary)" }}
-              >
-                <SidebarIcon />
-              </button>
               <PageTitle className="flex min-w-0 flex-1 items-center gap-2">
                 {crumbs.map((crumb, i) => (
                   <Fragment key={crumb.label}>
@@ -778,53 +799,38 @@ export default function ManagePage() {
                 ))}
               </PageTitle>
               {pushToggle}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setNavOpen((open) => !open)}
+                  aria-expanded={navOpen}
+                  aria-controls="settings-sections"
+                  title={navOpen ? "Hide the list of settings" : "Show the list of settings"}
+                  className={CONTROL_CLS}
+                  style={{ color: navOpen ? "var(--ui-accent)" : "var(--text-primary)" }}
+                >
+                  <ListIcon size={16} />
+                  All settings
+                </button>
+                {navOpen && !wide && (
+                  <>
+                    {/* Below xl the list drops down from its button instead of squeezing the content. */}
+                    <div className="fixed inset-0 z-20" aria-hidden="true" onClick={() => setNavOpen(false)} />
+                    <div id="settings-sections" className="menu-surface absolute top-full right-0 z-30 mt-2 flex max-h-[calc(100dvh-8rem)] w-64 flex-col gap-4 overflow-y-auto rounded-menu p-2">
+                      {sectionList}
+                    </div>
+                  </>
+                )}
+              </div>
               <div className="w-60 shrink-0">{searchField}</div>
             </div>
             {notices}
           </div>
           <div className="relative flex items-start gap-6">
-            {navOpen && (
-              <>
-                {/* Below xl the sections float over the content instead of squeezing it. */}
-                {!wide && <div className="fixed inset-0 z-20" aria-hidden="true" onClick={() => setNavOpen(false)} />}
-                <div
-                  id="settings-sections"
-                  className={
-                    wide
-                      ? "sticky top-4 flex max-h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-4 overflow-y-auto pb-2"
-                      : "menu-surface absolute top-0 left-0 z-30 flex max-h-[calc(100dvh-8rem)] w-64 flex-col gap-4 overflow-y-auto rounded-menu p-2"
-                  }
-                >
-                  {groups.map((group) => (
-                    <nav key={group.title} aria-label={group.title} className="flex flex-col gap-1.5">
-                      <SectionHeader as="h2" className="px-2">
-                        {group.title}
-                      </SectionHeader>
-                      <div className="flex flex-col gap-0.5">
-                        {group.labels.map((label) => (
-                          <SidebarItem
-                            key={label}
-                            label={label}
-                            icon={<SectionTile title={label} />}
-                            active={label === selected}
-                            onClick={() => {
-                              setSearchQuery("");
-                              selectSection(label);
-                              if (!wide) setNavOpen(false);
-                            }}
-                          />
-                        ))}
-                        {group.title === "App" && (
-                          <Link href="/manage/nutrition-evidence" className={SIDEBAR_LINK_CLS} style={{ color: "var(--text-primary)" }}>
-                            <SectionTile title="Nutrition evidence" />
-                            <SidebarLabel label="Nutrition evidence" />
-                          </Link>
-                        )}
-                      </div>
-                    </nav>
-                  ))}
-                </div>
-              </>
+            {navOpen && wide && (
+              <div id="settings-sections" className="sticky top-4 flex max-h-[calc(100dvh-2rem)] w-60 shrink-0 flex-col gap-4 overflow-y-auto pb-2">
+                {sectionList}
+              </div>
             )}
             {/* Home lays out its own columns across the width; other sections keep a reading measure. */}
             <div className={`flex min-w-0 flex-1 flex-col gap-5 ${shown === "Home" && !isSearching ? "" : "max-w-3xl"}`}>{body}</div>

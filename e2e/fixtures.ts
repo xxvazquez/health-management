@@ -52,7 +52,7 @@ export function pageTitle(page: Page) {
 }
 
 /** Opens a route and waits until it has rendered past its skeleton. */
-export async function open(page: Page, path: string, title: string) {
+export async function open(page: Page, path: string, title: string | RegExp) {
   await page.goto(path);
   await expect(pageTitle(page)).toHaveText(title, { useInnerText: true });
 }
