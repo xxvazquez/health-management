@@ -1,4 +1,5 @@
 import { computeCurrentStreak, computeLongestStreak, isoWeekStart, round1 } from "./common";
+import { WEEKDAY_SHORT } from "@/lib/weekdays";
 
 /** How often a supplement or habit is meant to happen. No entry means
  * every day. `days` are Monday-based weekday indexes (0 = Mon … 6 = Sun).
@@ -15,7 +16,6 @@ export function isUnscheduled(schedule: ItemSchedule | undefined): schedule is {
   return schedule?.kind === "none" || schedule?.kind === "as-needed";
 }
 
-const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Monday-based weekday index for a YYYY-MM-DD date. */
 function weekdayIndex(date: string): number {

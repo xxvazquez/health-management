@@ -24,6 +24,7 @@ import { usePreferences } from "@/lib/usePreferences";
 import { useSupplementTracking } from "@/lib/useSupplementPaper";
 import { isUnscheduled, scheduleLabel, type ItemSchedule } from "@/lib/aggregations/schedule";
 import { SectionHeader } from "@/components/ui/ListSection";
+import { WEEKDAY_LONG } from "@/lib/weekdays";
 
 export const TYPE_SECTIONS: { type: ItemType; label: string; placeholder: string }[] = [
   { type: "food", label: "Food", placeholder: "e.g. Kohlrabi" },
@@ -457,7 +458,7 @@ function ItemEditorSheet({
                     type="button"
                     onClick={() => toggleDay(day)}
                     aria-pressed={on}
-                    aria-label={["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][day]}
+                    aria-label={WEEKDAY_LONG[day]}
                     className="hit-slop flex size-8 items-center justify-center rounded-full text-sm font-medium"
                     style={on ? { background: "var(--ui-accent)", color: "var(--on-accent)" } : { color: "var(--text-secondary)" }}
                   >
