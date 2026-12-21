@@ -302,7 +302,7 @@ Private messages with one linked partner; hidden until one is linked.
 
 ## Settings
 
-Everything editable lives here. On a phone it's a grouped list where each row opens its own screen. On desktop the title reads "Settings › section" and the section list is hidden until **All settings** (top right, beside Search) opens it: beside the section on wide windows, dropping down from the button below 1280px (closing on a pick, a click outside or Esc). It opens on the first section.
+Everything editable lives here. On a phone it's a grouped list where each row opens its own screen. On desktop the title reads "Settings › section" and a Settings rail sits beside it, separate from the main sidebar: icons only by default (the name shows on hover or focus), expanded to icons and labels with its sidebar button. It stays as left while moving between sections for the rest of the session, never stored. Expanded, it takes its place in the layout from 1360px and opens as a drawer over the content below that (closing on a pick, a click outside or Esc). It opens on the first section.
 
 | Group | What's in it |
 |---|---|
