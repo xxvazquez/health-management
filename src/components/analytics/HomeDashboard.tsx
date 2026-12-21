@@ -270,7 +270,7 @@ const pct = (rate: number) => `${Math.round(rate * 100)}%`;
 /** A routine's soft fill and its deeper text colour, by its place in the
  * day's order. */
 function routineColor(index: number): { fill: string; ink: string } {
-  const n = (index % 6) + 1;
+  const n = (index % 8) + 1;
   return { fill: `var(--home-routine-${n})`, ink: `var(--home-routine-${n}-ink)` };
 }
 
