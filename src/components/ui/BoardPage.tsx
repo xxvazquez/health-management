@@ -29,16 +29,24 @@ export function BoardPage({ title, tabs, activeTab, onSelectTab, notice, childre
     <div className="flex flex-col gap-4">
       <PageHeading>{title}</PageHeading>
 
-      <SegmentedTabs
-        ariaLabel="Sections"
-        items={tabs.map((t) => ({ id: t.id, label: t.label, accent: t.accent }))}
-        activeId={activeTab}
-        onSelect={onSelectTab}
-      />
+      <BoardTabs tabs={tabs} activeTab={activeTab} onSelectTab={onSelectTab} />
 
       {notice}
 
       {children}
     </div>
+  );
+}
+
+/** The segmented control switching boards, for a board that lays out its
+ * own page (Journal's desktop split). */
+export function BoardTabs({ tabs, activeTab, onSelectTab }: Pick<BoardPageProps, "tabs" | "activeTab" | "onSelectTab">) {
+  return (
+    <SegmentedTabs
+      ariaLabel="Sections"
+      items={tabs.map((t) => ({ id: t.id, label: t.label, accent: t.accent }))}
+      activeId={activeTab}
+      onSelect={onSelectTab}
+    />
   );
 }
