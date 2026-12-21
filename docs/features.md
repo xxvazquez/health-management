@@ -256,6 +256,7 @@ Opens on an overview; each list is its own screen behind it. Links like `/medica
 - **Last blood test:** out-of-range results first, the rest behind "Show more". Each names the previous reading when the two are comparable (not from different labs).
 - **Visits:** a 12-month timeline and the three latest.
 - **+** adds an appointment, a past visit, something to raise, blood test results or a vitals reading.
+- **Desktop:** two columns — Coming up and Visits on the left, Last blood test and the list links on the right. A phone reads them top to bottom.
 
 ### Its screens
 
