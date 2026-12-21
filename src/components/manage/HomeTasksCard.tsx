@@ -793,7 +793,7 @@ function BackToTop() {
 const SHEET_STYLE = { background: "var(--surface-1)", borderColor: "var(--border-hairline)" };
 
 function sectionColor(index: number): { fill: string; ink: string } {
-  const n = (index % 6) + 1;
+  const n = (index % 8) + 1;
   return { fill: `var(--home-routine-${n})`, ink: `var(--home-routine-${n}-ink)` };
 }
 
