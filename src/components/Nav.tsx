@@ -17,7 +17,7 @@ import { BugReportButton } from "@/components/BugReportButton";
 import { BugReportDialog } from "@/components/BugReportDialog";
 import { AREA_ACCENT, NAV_LABEL } from "@/components/navLabels";
 import { useMobileMenu } from "@/components/MobileMenuProvider";
-import { ThemeToggleRow } from "@/components/ThemeToggleRow";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { SyncDetailsSheet, syncStatusColor, useSyncStatus } from "@/components/SyncStatus";
 
 function IconWrap({ children }: { children: ReactNode }) {
@@ -289,7 +289,6 @@ function SecondaryNav({ pathname, collapsed, onNavigate }: { pathname: string; c
   return (
     <div className="mt-2 flex flex-col gap-1 border-t pt-3" style={{ borderColor: "var(--gridline)" }}>
       <NavLinkList items={SECONDARY_LINKS} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />
-      <ThemeToggleRow collapsed={collapsed} />
     </div>
   );
 }
@@ -372,7 +371,7 @@ export function Nav() {
       <aside
         className={clsx(
           "sticky top-2 my-2 ml-2 hidden h-[calc(100dvh-1rem)] shrink-0 flex-col rounded-xl border py-6 transition-[width] duration-200 lg:flex print:hidden",
-          collapsed ? "w-[76px] px-3" : "w-60 px-4",
+          collapsed ? "w-[76px] px-3" : "w-56 px-3",
         )}
         style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", boxShadow: "var(--shadow-card)" }}
       >
@@ -385,16 +384,19 @@ export function Nav() {
               </span>
             )}
           </Link>
-          <button
-            type="button"
-            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            title={collapsed ? "Expand menu" : "Collapse menu"}
-            onClick={() => setCollapsed((v) => !v)}
-            className="tap-target flex size-8 items-center justify-center rounded-control transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)]"
-            style={{ color: "var(--text-muted)" }}
-          >
-            <SidebarIcon size={18} />
-          </button>
+          <div className={clsx("flex items-center gap-1", collapsed && "flex-col gap-3")}>
+            <ThemeToggleButton />
+            <button
+              type="button"
+              aria-label={collapsed ? "Expand menu" : "Collapse menu"}
+              title={collapsed ? "Expand menu" : "Collapse menu"}
+              onClick={() => setCollapsed((v) => !v)}
+              className="tap-target flex size-8 items-center justify-center rounded-control transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)]"
+              style={{ color: "var(--text-muted)" }}
+            >
+              <SidebarIcon size={18} />
+            </button>
+          </div>
         </div>
         <div className={clsx("mt-5 flex items-center gap-2", collapsed && "flex-col justify-center")}>
           <AccountMenuButton collapsed={collapsed} />
@@ -437,6 +439,7 @@ export function Nav() {
             <Wordmark />
           </Link>
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggleButton className="h-11 w-11" />
             <button
               type="button"
               aria-label="Close menu"
