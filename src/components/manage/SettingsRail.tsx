@@ -118,7 +118,7 @@ export function SettingsRail({
   );
 
   return (
-    <div className={clsx("sticky top-4 z-30 shrink-0 self-start", open ? "w-56" : "w-11")}>
+    <div className={clsx("sticky top-4 z-30 shrink-0 self-start", open ? "w-max" : "w-11")}>
       <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto pb-2 [scrollbar-width:none]" style={open ? undefined : { overflow: "visible" }}>
         {open ? full : compact}
       </div>
