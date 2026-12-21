@@ -767,10 +767,10 @@ export default function ManagePage() {
                   ))}
                 </PageTitle>
                 {/* The tools wrap below the title as one row only when both can't fit. */}
-                <div className="ml-auto flex items-center gap-3">
+                <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
                   <div ref={setTitleTools} className="flex shrink-0 items-center empty:hidden" />
                   {pushToggle}
-                  <div className="w-60 shrink-0">{searchField}</div>
+                  <div className="w-60 max-w-full">{searchField}</div>
                 </div>
               </div>
               {notices}
