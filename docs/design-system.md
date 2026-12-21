@@ -36,8 +36,8 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 | Size | Use |
 |---|---|
 | 12px | Captions, section headers (uppercase, semibold) |
-| 14px | Body, rows, chips, controls |
-| 16px semibold | Sheet and form titles, alert buttons |
+| 14px | Body, rows, chips, controls, alert buttons |
+| 16px semibold | Sheet, form and alert titles |
 | 24px semibold | Page titles |
 
 - Weights: 400, 500, 600 only. Never 700
