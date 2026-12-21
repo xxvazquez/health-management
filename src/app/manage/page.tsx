@@ -66,6 +66,7 @@ export default function ManagePage() {
   // always safe and harmless.
   const [itemsWithHistory, setItemsWithHistory] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [titleTools, setTitleTools] = useState<HTMLElement | null>(null);
   // The section open as its own screen; `null` is the list of sections.
   // Each open pushes a history entry so the phone's back gesture returns to
   // the list rather than leaving Settings.
@@ -730,7 +731,7 @@ export default function ManagePage() {
   const railLinks = [{ label: "Nutrition evidence", href: "/manage/nutrition-evidence", group: "App" }];
 
   return (
-    <ManageNavContext.Provider value={{ active: shown, open: (title) => openSection(title, shown), linkedItem }}>
+    <ManageNavContext.Provider value={{ active: shown, open: (title) => openSection(title, shown), linkedItem, titleTools }}>
       {desktop ? (
         <div className="flex items-start gap-6">
           <SettingsRail
@@ -744,8 +745,8 @@ export default function ManagePage() {
           />
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <div>
-              <div className="flex min-h-10 items-center gap-3">
-                <PageTitle className="flex min-w-0 flex-1 items-center gap-2">
+              <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2">
+                <PageTitle className="flex min-w-0 items-center gap-2">
                   {crumbs.map((crumb, i) => (
                     <Fragment key={crumb.label}>
                       {i > 0 && (
@@ -765,8 +766,12 @@ export default function ManagePage() {
                     </Fragment>
                   ))}
                 </PageTitle>
-                {pushToggle}
-                <div className="w-60 shrink-0">{searchField}</div>
+                {/* The tools wrap below the title as one row only when both can't fit. */}
+                <div className="ml-auto flex items-center gap-3">
+                  <div ref={setTitleTools} className="flex shrink-0 items-center empty:hidden" />
+                  {pushToggle}
+                  <div className="w-60 shrink-0">{searchField}</div>
+                </div>
               </div>
               {notices}
             </div>

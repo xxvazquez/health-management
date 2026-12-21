@@ -11,10 +11,17 @@ import { SectionHeader } from "@/components/ui/ListSection";
  * sections). Provided by the Settings page; each section reads it to decide
  * whether to render as a row, as the open screen, or not at all.
  * `linkedItem` is the id a link asked that section to open straight away. */
-export const ManageNavContext = createContext<{ active: string | null; open: (title: string) => void; linkedItem: string | null }>({
+export const ManageNavContext = createContext<{
+  active: string | null;
+  open: (title: string) => void;
+  linkedItem: string | null;
+  /** The desktop title row's slot for a section's own view controls. */
+  titleTools: HTMLElement | null;
+}>({
   active: null,
   open: () => {},
   linkedItem: null,
+  titleTools: null,
 });
 
 /** A link from elsewhere in the app to one Settings section, optionally
