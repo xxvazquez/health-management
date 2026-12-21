@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/supabase/AuthContext";
+import { useData } from "@/lib/DataContext";
+import { getAllItems, withDataLock } from "@/lib/db/indexedDb";
+import type { PaperTracking } from "@/lib/aggregations/itemStats";
+import type { RawItem } from "@/lib/types";
 import { PAPER_DAYS_TABLE, fetchSupplementPaperDays, paperDaysByItem, type PaperDay } from "@/lib/supabase/supplementPaperDays";
 import { usePreferences } from "@/lib/usePreferences";
 import { useSnapshotCache } from "@/lib/useSnapshotCache";
@@ -79,4 +83,24 @@ export function useSupplementPaperDays() {
 
   const byItem = useMemo(() => paperDaysByItem(days), [days]);
   return { byItem, ready: !isDemo && !authLoading && !loading && !error, error, markConfirmed };
+}
+
+/** Paper days for Trends, with the supplement rows they belong to (name,
+ * category, archived), re-read after every shared refresh, so a supplement
+ * entered only from paper is listed under its own name. */
+export function useSupplementPaperTracking(): PaperTracking {
+  const { byItem } = useSupplementPaperDays();
+  const { status, events } = useData();
+  const [items, setItems] = useState<RawItem[]>([]);
+  useEffect(() => {
+    if (status === "loading") return;
+    let cancelled = false;
+    void withDataLock(() => getAllItems()).then((stored) => {
+      if (!cancelled) setItems(stored.filter((i) => i.itemType === "supplement"));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [status, events]);
+  return useMemo(() => ({ days: byItem, items: items.filter((i) => byItem.has(i.identity)) }), [byItem, items]);
 }

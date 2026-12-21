@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useSupplementPaperDays } from "@/lib/useSupplementPaper";
+import { useSupplementPaperTracking } from "@/lib/useSupplementPaper";
 import { useData } from "@/lib/DataContext";
 import { useToday } from "@/lib/useToday";
 import { useCheckIns } from "@/lib/useCheckIns";
@@ -211,13 +211,13 @@ export function HighlightsDashboard() {
     );
   }, [attention, events, workoutLogs, stoolLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible]);
 
-  const { byItem: paperDays } = useSupplementPaperDays();
+  const paper = useSupplementPaperTracking();
   const areas = useMemo(
     () =>
-      computeAreas({ events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today, supplementPaperDays: paperDays }).filter(
+      computeAreas({ events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, schedules: prefs.itemSchedules ?? {}, today, supplementPaper: paper }).filter(
         (a) => !a.domain || isVisible(a.domain),
       ),
-    [events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible, paperDays],
+    [events, workoutLogs, stoolLogs, periodLogs, checkIns, unitByExercise, prefs.itemSchedules, today, isVisible, paper],
   );
   const shownIds = useMemo(() => new Set(highlights.map((h) => h.id)), [highlights]);
 

@@ -7,7 +7,7 @@ import { withPaperDays } from "./paperLog";
 import { addDaysToDate, daysBetween, formatMinutes, symptomTrackedDates, trackedDatesForType, type DateRange } from "./common";
 import { bristolAssessedDates, bristolTypeDates } from "./digestion";
 import { currentCycleStatus, groupIntoPeriodRuns, predictUpcomingPeriods } from "./cycle";
-import { computeItemStatsForFilter } from "./itemStats";
+import { computeItemStatsForFilter, type PaperTracking } from "./itemStats";
 import { adherenceStanding, isUnscheduled, scheduledAdherence, type ItemSchedule } from "./schedule";
 import { highlightWindows, MIN_CHECKIN_DAYS, MIN_SYMPTOM_TRACKED_DAYS, MIN_VALUE_DAYS } from "./highlights";
 
@@ -49,8 +49,8 @@ export interface AreaInput {
   unitByExercise: Map<string, WorkoutUnit>;
   schedules: Record<string, ItemSchedule>;
   today: string;
-  /** Each supplement's days entered from the paper sheet, by item id. */
-  supplementPaperDays?: Map<string, Set<string>>;
+  /** Supplements' days entered from the paper sheet, with their item rows. */
+  supplementPaper?: PaperTracking;
 }
 
 /** The six 10-day stretches the trend line reads, oldest first. */
@@ -216,7 +216,11 @@ export function computeAreas(input: AreaInput): AreaSummary[] {
     ["supplement", "Supplements", "supplement", "supplements"],
     ["habit", "Habits", "habit", "habits"],
   ] as const) {
-    const stats = computeItemStatsForFilter(events, (e) => e.itemType === type && !measured.has(e.item) && !(type === "supplement" && e.category === "Fiber"));
+    const stats = computeItemStatsForFilter(
+      events,
+      (e) => e.itemType === type && !measured.has(e.item) && !(type === "supplement" && e.category === "Fiber"),
+      type === "supplement" ? input.supplementPaper : undefined,
+    );
     if (stats.length === 0) continue;
     // Days the section was logged: the only days an item can count as missed.
     const tracked = trackedDatesForType(events, type);
@@ -227,7 +231,7 @@ export function computeAreas(input: AreaInput): AreaSummary[] {
       .map((s) => {
         const done = new Set(events.filter((e) => e.item === s.item && e.completed).map((e) => e.date));
         // A supplement also counts its own days entered from paper, never another's.
-        const logged = type === "supplement" ? withPaperDays(tracked, input.supplementPaperDays?.get(s.itemIdentity)) : tracked;
+        const logged = type === "supplement" ? withPaperDays(tracked, input.supplementPaper?.days.get(s.itemIdentity)) : tracked;
         const since = [...logged].filter((d) => d >= s.firstTrackedDate && d <= today).sort();
         return { s, done, since, schedule: schedules[s.itemIdentity] };
       })

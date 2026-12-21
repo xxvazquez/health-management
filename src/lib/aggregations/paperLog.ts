@@ -107,7 +107,7 @@ export function paperSavePlan(grids: { itemIdentity: string; cells: PaperCell[];
 
 /** A supplement's tracked days plus its own days entered from paper, on
  * which it was not taken unless it has a record. */
-export function withPaperDays(tracked: Set<string>, paperDays: Set<string> | undefined): Set<string> {
+export function withPaperDays(tracked: Set<string>, paperDays: ReadonlySet<string> | undefined): Set<string> {
   if (!paperDays || paperDays.size === 0) return tracked;
   return new Set([...tracked, ...paperDays]);
 }

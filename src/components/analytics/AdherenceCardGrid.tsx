@@ -308,7 +308,7 @@ export function AdherenceCardGrid({
   /** Supplements only: days confirmed from the paper sheet, tracked even
    * when nothing was taken. */
   /** Each supplement's days entered from paper, by item id. */
-  paperDays?: Map<string, Set<string>>;
+  paperDays?: ReadonlyMap<string, ReadonlySet<string>>;
 }) {
   const today = useToday();
   const [view, setView] = useState<View>("month");
@@ -476,7 +476,7 @@ export function AdherenceCardGrid({
                 const end = it.stoppedDate ?? it.lastTrackedDate;
                 const schedule = schedules[it.itemIdentity];
                 const done = doneByItem.get(it.item) ?? new Set<string>();
-                const dates = loggedBetween(logged, it.firstTrackedDate, end);
+                const dates = loggedBetween(withPaperDays(logged, paperDays?.get(it.itemIdentity)), it.firstTrackedDate, end);
                 const course = scheduledAdherence(dates, done, schedule, today);
                 const scored = course.pct != null && adherenceStanding(dates, done, schedule, today) === "scored";
                 return (

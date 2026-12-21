@@ -411,11 +411,14 @@ interface CauseOption {
  * supplement's own days entered from paper (`paperDays`, by item id).
  * Supplements are recorded for their date, not a time of day, so they carry
  * no times and are never ordered against an outcome. */
-function causesForType(events: CanonicalEvent[], itemType: ItemType, paperDays?: Map<string, Set<string>>) {
+function causesForType(events: CanonicalEvent[], itemType: ItemType, paperDays?: ReadonlyMap<string, ReadonlySet<string>>) {
   const sectionTracked = trackedDatesForType(events, itemType, itemType === "food" ? FOOD_GAP_DAYS : SECTION_GAP_DAYS);
   return (label: string, matcher: ItemMatcher, itemIdentity?: string): CauseOption => {
     const dates = dateSetForMatcher(events, matcher);
-    const tracked = withPaperDays(withinItemWindow(sectionTracked, dates, SECTION_GAP_DAYS), itemIdentity ? paperDays?.get(itemIdentity) : undefined);
+    // Its window runs from its first dose or paper day to its last one.
+    const paper = itemIdentity ? paperDays?.get(itemIdentity) : undefined;
+    const window = paper && paper.size > 0 ? new Set([...dates, ...paper]) : dates;
+    const tracked = withPaperDays(withinItemWindow(sectionTracked, window, SECTION_GAP_DAYS), paper);
     return { label, dates, tracked, times: itemType === "supplement" ? undefined : firstTimeByDate(events, matcher) };
   };
 }
@@ -439,7 +442,7 @@ function cyclePhaseCauses(periodLogs: RawPeriodLog[], phases = cyclePhaseByDate(
   return Array.from(byPhase, ([phase, dates]) => ({ label: `${phase} phase`, dates, tracked }));
 }
 
-export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkoutLog[] = [], periodLogs: RawPeriodLog[] = [], paperDays?: Map<string, Set<string>>): CauseOption[] {
+export function allCauseOptions(events: CanonicalEvent[], workoutLogs: RawWorkoutLog[] = [], periodLogs: RawPeriodLog[] = [], paperDays?: ReadonlyMap<string, ReadonlySet<string>>): CauseOption[] {
   const food = causesForType(events, "food");
   const supplement = causesForType(events, "supplement", paperDays);
   const habit = causesForType(events, "habit");
@@ -504,7 +507,7 @@ export function mergeOverlappingCauses(causes: CauseOption[]): CauseOption[] {
 
 /** Top-tracked foods and non-reactive supplements, by their plain names,
  * with those taken on almost the same days merged. */
-function foodAndSupplementCauses(events: CanonicalEvent[], paperDays?: Map<string, Set<string>>): CauseOption[] {
+function foodAndSupplementCauses(events: CanonicalEvent[], paperDays?: ReadonlyMap<string, ReadonlySet<string>>): CauseOption[] {
   const food = causesForType(events, "food");
   const supplement = causesForType(events, "supplement", paperDays);
   return mergeOverlappingCauses([
@@ -715,7 +718,7 @@ export function generateTopPatterns(
   periodLogs: RawPeriodLog[] = [],
   checkIns: CheckIn[] = [],
   stoolLogs: RawStoolLog[] = [],
-  paperDays?: Map<string, Set<string>>,
+  paperDays?: ReadonlyMap<string, ReadonlySet<string>>,
 ): AssociationResult[] {
   const outcomes = patternOutcomes(events, checkIns, stoolLogs);
   if (outcomes.length === 0) return [];
