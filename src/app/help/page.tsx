@@ -22,7 +22,7 @@ const GROUPS: { title: string; items: Entry[] }[] = [
       },
       {
         title: "Agenda",
-        body: "What needs your attention, ordered by when it matters: Overdue, Today, Tomorrow, the next 7 days, Later, then no-date, then Done. Reminders, expiring products, doctor follow-ups and upcoming appointments all sit together — type, scope (mine / shared) and list are filter chips at the top, never the grouping.",
+        body: "What needs your attention, ordered by when it matters: Overdue, Today, Tomorrow, the next 7 days, the next 30 days, Later, then no-date, then Done. Reminders, expiring products, doctor follow-ups and upcoming appointments all sit together — type, scope (mine / shared) and list are filter chips at the top, never the grouping.",
       },
       {
         title: "Trends",

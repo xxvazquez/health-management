@@ -38,6 +38,20 @@ export function isRecurringTask(task: Pick<TaskItem, "recurrenceDays">): boolean
   return task.recurrenceDays != null;
 }
 
+/** Whether two timestamps name the same minute, the finest a picker sets —
+ * the same moment can be stored with different seconds or offset spelling. */
+export function sameMinute(a: string | null, b: string | null): boolean {
+  if (!a || !b) return !a && !b;
+  return Math.floor(new Date(a).getTime() / 60_000) === Math.floor(new Date(b).getTime() / 60_000);
+}
+
+/** An edit that moves a task to a new time still ahead lets it notify again,
+ * even if it already did for the old one. */
+export function reminderRearm(previousDueAt: string | null, nextDueAt: string | null, now: Date = new Date()): { reminder_sent_at: null } | undefined {
+  const moved = nextDueAt != null && !sameMinute(previousDueAt, nextDueAt) && new Date(nextDueAt) > now;
+  return moved ? { reminder_sent_at: null } : undefined;
+}
+
 /** A one-off task is "done" once completed; a recurring task never is —
  * it just waits for its next occurrence. */
 export function isTaskDone(task: Pick<TaskItem, "recurrenceDays" | "lastCompletedAt">): boolean {

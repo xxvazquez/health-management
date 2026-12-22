@@ -158,9 +158,21 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 One list sorted by urgency: reminders, expiring products, doctor follow-ups and appointments.
 
 - Filters: All, Mine, Shared, Expiry, Medical.
-- A ticked reminder stays for a moment so a second tap can undo it.
+- A ticked reminder or doctor follow-up stays for a moment so a second tap can undo it. Later, tapping its tick in Done reopens it.
 - A product is cleared as used up or thrown away from its sheet.
-- A doctor follow-up opens its visit.
+- Tapping a doctor follow-up opens its visit, where it is edited. The tick updates the same Health record.
+- Appointments are read-only. They show their time when one is set and leave Agenda once their day ends.
+
+Every kind of item is filed by the same dates, and the day changes at midnight:
+
+| Section | Holds |
+|---|---|
+| Overdue | Past due, never an appointment |
+| Today, Tomorrow, Next 7 days | Due within a week |
+| Next 30 days | Due in 8–30 days |
+| Later | More than 30 days off, folded under All |
+| No date | Reminders and follow-ups without a date, folded under All |
+| Done | Every completed one-off reminder and follow-up with its completion date, latest first, folded |
 
 ---
 

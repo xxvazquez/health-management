@@ -1,5 +1,6 @@
 import { supabase } from "./client";
 import { DEFAULT_DOCTOR_SPECIALTIES, type DoctorLanguage } from "@/lib/doctors";
+import { sameMinute } from "@/lib/reminders";
 import { createTimeOrderedId } from "@/lib/sortableId";
 import { deleteDirect, upsertDirect } from "./directWrite";
 
@@ -481,8 +482,8 @@ export async function updateDoctorFollowUpTask(task: DoctorFollowUpTask, patch: 
     dueDate: patch.dueDate !== undefined ? patch.dueDate : task.dueDate,
     reminderAt: patch.reminderAt !== undefined ? patch.reminderAt : task.reminderAt,
   };
-  // A changed reminder time re-arms the cron for the new moment.
-  const extra = patch.reminderAt !== undefined ? { reminder_sent_at: null } : undefined;
+  // Only a changed reminder time re-arms the cron; the form always sends it.
+  const extra = !sameMinute(next.reminderAt, task.reminderAt) ? { reminder_sent_at: null } : undefined;
   await upsertDirect(myUserId, "doctor_appointment_tasks", next.id, followUpTaskPayload(next, myUserId, extra));
   return next;
 }

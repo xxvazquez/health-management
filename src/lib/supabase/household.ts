@@ -1,6 +1,6 @@
 import { supabase } from "./client";
 import { todayLocalISODate } from "@/lib/aggregations/common";
-import { isRecurringTask, nextRecurringDueAt, rememberDueBeforeCompletion, rewoundRecurringDueAt, type ExpirationItem, type TaskItem, type TaskSubitem } from "@/lib/reminders";
+import { isRecurringTask, nextRecurringDueAt, rememberDueBeforeCompletion, reminderRearm, rewoundRecurringDueAt, type ExpirationItem, type TaskItem, type TaskSubitem } from "@/lib/reminders";
 import { createTimeOrderedId } from "@/lib/sortableId";
 import { deleteDirect, deleteWhereDirect, insertDirect, updateDirect, upsertDirect } from "./directWrite";
 import { saveTaskSubitems, toggleTaskSubitem } from "./taskSubitems";
@@ -184,7 +184,7 @@ export async function updateHouseholdTask(task: TaskItem, input: NewHouseholdTas
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
   const next = taskFromInput(task.id, input, task);
-  await updateDirect(myUserId, "household_tasks", next.id, taskPayload(next, myUserId));
+  await updateDirect(myUserId, "household_tasks", next.id, taskPayload(next, myUserId, reminderRearm(task.dueAt, next.dueAt)));
   await saveTaskSubitems(myUserId, SUBITEMS_TABLE, next.id, task.subitems, next.subitems);
   return next;
 }

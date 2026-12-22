@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRecurringTask, isTaskDone, nextRecurringDueAt, rememberDueBeforeCompletion, rewoundRecurringDueAt, type TaskItem } from "./reminders";
+import { isRecurringTask, isTaskDone, nextRecurringDueAt, rememberDueBeforeCompletion, reminderRearm, rewoundRecurringDueAt, type TaskItem } from "./reminders";
 
 function makeTask(overrides: Partial<TaskItem> = {}): TaskItem {
   return {
@@ -85,5 +85,18 @@ describe("rewoundRecurringDueAt", () => {
     const completedAt = new Date(2026, 5, 17, 9, 0);
     const next = nextRecurringDueAt(7, completedAt, due);
     expect(rewoundRecurringDueAt({ id: "other", dueAt: next, recurrenceDays: 7, lastCompletedAt: completedAt.toISOString() })).toBe(new Date(2026, 5, 17, 8, 0).toISOString());
+  });
+});
+
+describe("reminderRearm", () => {
+  const now = new Date("2026-08-29T12:00:00Z");
+  it("re-arms a task moved to a new time still ahead", () => {
+    expect(reminderRearm("2026-08-28T09:00:00+00:00", "2026-08-30T09:00:00.000Z", now)).toEqual({ reminder_sent_at: null });
+    expect(reminderRearm(null, "2026-08-30T09:00:00.000Z", now)).toEqual({ reminder_sent_at: null });
+  });
+  it("leaves it alone when the time is the same, past or removed", () => {
+    expect(reminderRearm("2026-08-30T09:00:00+00:00", "2026-08-30T09:00:00.000Z", now)).toBeUndefined();
+    expect(reminderRearm("2026-08-28T09:00:00Z", "2026-08-27T09:00:00Z", now)).toBeUndefined();
+    expect(reminderRearm("2026-08-28T09:00:00Z", null, now)).toBeUndefined();
   });
 });

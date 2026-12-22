@@ -15,7 +15,7 @@ import type { TaskFormValues } from "@/components/reminders/TaskForm";
  * Agenda — the one "what needs my attention?" surface. Reminders (mine +
  * shared), product expiry, doctor follow-ups and upcoming appointments,
  * interleaved by *when they matter* into Overdue / Today / Tomorrow / Next
- * 7 days / Later / No date. Type, scope and list are filters, never the
+ * 7 days / Next 30 days / Later / No date / Done. Type, scope and list are filters, never the
  * primary grouping. Nothing else — the cross-domain read-back moved to
  * Trends → Overview.
  */
@@ -25,13 +25,13 @@ export default function AgendaPage() {
   const household = useHouseholdReminderBoards();
   const doctors = useDoctors();
   const isClient = useIsClient();
-  const today = useToday();
+  const today = useToday({ calendar: true });
 
   const upcomingAppointments = useMemo(
     () =>
       doctors.specialties.data
         .filter((s) => !s.isArchived && s.nextAppointmentDate)
-        .map((s) => ({ id: s.id, label: `${s.name} appointment`, date: s.nextAppointmentDate as string })),
+        .map((s) => ({ id: s.id, label: `${s.name} appointment`, date: s.nextAppointmentDate as string, time: s.nextAppointmentTime })),
     [doctors.specialties.data],
   );
 
@@ -56,6 +56,7 @@ export default function AgendaPage() {
   const boardFor = (scope: "mine" | "shared") => (scope === "shared" ? household : personal);
   const onCompleteReminder = (e: AgendaEntry) => boardFor(e.scope as "mine" | "shared").tasks.complete(e.reminder!);
   const onUncompleteReminder = (e: AgendaEntry) => boardFor(e.scope as "mine" | "shared").tasks.uncomplete(e.reminder!);
+  const onToggleFollowUp = (e: AgendaEntry, done: boolean) => doctors.tasks.setComplete(e.followUp!.id, done);
   const onEditReminder = (e: AgendaEntry, v: TaskFormValues) => boardFor(e.scope as "mine" | "shared").tasks.edit(e.reminder!.id, v);
   const onDeleteReminder = (e: AgendaEntry) => boardFor(e.scope as "mine" | "shared").tasks.remove(e.reminder!.id);
   const onCreateReminder = (scope: "mine" | "shared", v: TaskFormValues) => boardFor(scope).tasks.create(v);
@@ -71,6 +72,7 @@ export default function AgendaPage() {
   return (
     <AgendaBoard
       entries={entries}
+      today={today}
       subtitle={
         isClient ? new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : undefined
       }
@@ -81,6 +83,7 @@ export default function AgendaPage() {
       assignable={household.myUserId ? { myUserId: household.myUserId, partnerId: household.partnerId } : undefined}
       onCompleteReminder={onCompleteReminder}
       onUncompleteReminder={onUncompleteReminder}
+      onToggleFollowUp={onToggleFollowUp}
       onEditReminder={onEditReminder}
       onDeleteReminder={onDeleteReminder}
       onCreateReminder={onCreateReminder}

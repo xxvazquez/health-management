@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import {
   createDoctor,
@@ -36,6 +36,7 @@ import {
 } from "@/lib/supabase/doctors";
 import { buildDemoDoctorAppointments, buildDemoDoctorFollowUpTasks, buildDemoDoctorSpecialties, buildDemoDoctors } from "@/lib/demoDoctors";
 import { useCareLog } from "@/lib/useCareLog";
+import { emitCloudRefresh } from "@/lib/cloudRefresh";
 import { useSnapshotCache } from "@/lib/useSnapshotCache";
 import { applyOrder, usePreferences } from "@/lib/usePreferences";
 
@@ -52,6 +53,10 @@ interface DoctorsBundle {
  * re-flash "Loading…" — same cross-nav cache pattern as
  * usePersonalReminderBoards. Keyed by user id; cleared on sign-out. */
 let cache: { userId: string; specialties: DoctorSpecialty[]; doctors: Doctor[]; appointments: DoctorAppointment[]; tasks: DoctorFollowUpTask[] } | null = null;
+
+/** Every mounted copy of this hook, told when a follow-up is ticked: a tick
+ * made just before leaving Agenda saves once Health is already open. */
+const taskListeners = new Set<(task: DoctorFollowUpTask) => void>();
 
 export interface LogAppointmentInput {
   /** Exactly one of these is set. */
@@ -374,13 +379,26 @@ export function useDoctors() {
     [isDemo, tasks],
   );
 
+  const taskListener = useRef<((task: DoctorFollowUpTask) => void) | null>(null);
+  useEffect(() => {
+    const listener = (task: DoctorFollowUpTask) => setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
+    taskListener.current = listener;
+    taskListeners.add(listener);
+    return () => {
+      taskListeners.delete(listener);
+      taskListener.current = null;
+    };
+  }, []);
+
   const setTaskComplete = useCallback(
     async (id: string, done: boolean) => {
       const current = tasks.find((t) => t.id === id);
       setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completedAt: done ? new Date().toISOString() : null } : t)));
       if (!isDemo && current) {
         const updated = await setDoctorFollowUpTaskComplete(current, done);
-        setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+        taskListeners.forEach((notify) => notify(updated));
+        // The next screen may have fetched its copy before this save landed.
+        if (!taskListener.current) emitCloudRefresh();
       }
     },
     [isDemo, tasks],

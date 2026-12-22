@@ -1,5 +1,5 @@
 import { supabase } from "./client";
-import { isRecurringTask, nextRecurringDueAt, rememberDueBeforeCompletion, rewoundRecurringDueAt, type TaskItem, type TaskSubitem } from "@/lib/reminders";
+import { isRecurringTask, nextRecurringDueAt, rememberDueBeforeCompletion, reminderRearm, rewoundRecurringDueAt, type TaskItem, type TaskSubitem } from "@/lib/reminders";
 import { createTimeOrderedId } from "@/lib/sortableId";
 import { deleteDirect, deleteWhereDirect, insertDirect, upsertDirect } from "./directWrite";
 import { saveTaskSubitems, toggleTaskSubitem } from "./taskSubitems";
@@ -241,7 +241,7 @@ export async function updatePersonalTask(task: TaskItem, input: NewPersonalTaskI
   const myUserId = await currentUserId();
   if (!myUserId) throw new Error("Sign in first.");
   const next = taskFromInput(task.id, input, task);
-  await upsertDirect(myUserId, TASKS_TABLE, next.id, taskPayload(next, myUserId));
+  await upsertDirect(myUserId, TASKS_TABLE, next.id, taskPayload(next, myUserId, reminderRearm(task.dueAt, next.dueAt)));
   await saveTaskSubitems(myUserId, SUBITEMS_TABLE, next.id, task.subitems, next.subitems, { user_id: myUserId });
   return next;
 }
