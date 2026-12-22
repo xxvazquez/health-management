@@ -63,7 +63,7 @@ Open [localhost:3000](http://localhost:3000). It runs on example data with no se
 1. Create a Supabase project
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor
 3. Copy `.env.local.example` to `.env.local` and fill it in
-4. Sign in from the account menu
+4. Choose **Log in** in the app's menu
 
 | Variable | Enables |
 |---|---|
