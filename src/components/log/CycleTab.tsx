@@ -251,7 +251,7 @@ export function CycleTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-1 text-sm group-data-[layout=desktop]/log:pl-10">
         <span>
           {status.onPeriod ? `Day ${status.periodDay} of your period` : status.cycleDay != null ? `Day ${status.cycleDay} of your cycle` : "No period recorded yet"}
         </span>
@@ -301,7 +301,7 @@ export function CycleTab({
         ]}
       />
 
-      <section aria-label="Period calendar" className="flex flex-col gap-3 border-t pt-2" style={{ borderColor: "var(--log-line)" }}>
+      <section aria-label="Period calendar" className="flex flex-col gap-3 border-t pt-2 group-data-[layout=desktop]/log:pl-10" style={{ borderColor: "var(--log-line)" }}>
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">Period calendar</h3>
           <div className="flex items-center gap-4">
@@ -330,14 +330,14 @@ export function CycleTab({
          * fills the space without either the day cells growing or needing
          * an extra click to see what's coming. 2-up down to tablet, 3-up on
          * desktop where there's still room to spare; stacks on mobile. */}
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:justify-center sm:gap-8">
+        <div className="flex flex-wrap justify-center gap-x-8 gap-y-5 lg:justify-start">
           <MonthGrid month={calendarMonth} today={today} date={date} accent={accent} recordedByDate={recordedByDate} predictedDates={predictedDates} fertileDates={fertileDates} onNavigateToDate={onNavigateToDate} />
           <MonthGrid month={secondMonth} today={today} date={date} accent={accent} recordedByDate={recordedByDate} predictedDates={predictedDates} fertileDates={fertileDates} onNavigateToDate={onNavigateToDate} />
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <MonthGrid month={thirdMonth} today={today} date={date} accent={accent} recordedByDate={recordedByDate} predictedDates={predictedDates} fertileDates={fertileDates} onNavigateToDate={onNavigateToDate} />
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs lg:justify-start" style={{ color: "var(--text-secondary)" }}>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: `color-mix(in oklab, ${accent} 55%, var(--surface-1))` }} />
             Cycle day

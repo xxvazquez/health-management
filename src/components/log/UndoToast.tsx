@@ -46,7 +46,7 @@ export function UndoToast({ offer, onDone }: { offer: UndoOffer | null; onDone: 
               offer.undo();
             }}
             className="min-h-11 shrink-0 rounded-control px-3"
-            style={{ color: "var(--log-link)" }}
+            style={{ color: "var(--ui-accent)" }}
           >
             Undo
           </button>

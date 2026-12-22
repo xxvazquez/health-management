@@ -2,6 +2,7 @@
 
 import { chipStyle } from "@/components/ui/Chip";
 import Link from "next/link";
+import { SectionIcon } from "@/components/log/DaySections";
 import { useState, type ReactNode } from "react";
 import { BristolIcon } from "@/components/icons/BristolIcons";
 import { CheckIcon, ChevronIcon, PlusIcon } from "@/components/ui/icons";
@@ -300,25 +301,23 @@ export function StoolTab({
   }
 
   return (
-    <section aria-labelledby="log-stool-title" className="pb-1.5">
-      <div className="flex items-baseline gap-2">
-        <h2 id="log-stool-title" className="text-base font-semibold">
+    <section aria-labelledby="log-stool-title" className="grouped-card px-3.5 py-2.5">
+      <div className="flex min-h-7 items-center gap-3">
+        <SectionIcon id="stool" accent={accent} />
+        <h2 id="log-stool-title" className="flex-1 text-base font-semibold">
           Stool
         </h2>
-        <span className="flex-1 text-sm" style={{ color: "var(--text-secondary)" }}>
-          Add a movement
-        </span>
         <Link href="/analytics/#digestion" className="hit-slop text-sm" style={{ color: "var(--ui-accent)" }}>
           Digestion trends
         </Link>
       </div>
-      <div className="mt-1 flex h-11 items-center rounded-control" style={{ background: "var(--log-card)" }}>
+      <div className="mt-2 flex gap-0.5">
         <button
           type="button"
           onClick={() => openNew()}
           aria-label="Add a movement"
-          className="flex h-11 w-8 shrink-0 items-center justify-center active:opacity-60"
-          style={{ color: "var(--ui-accent)" }}
+          className="flex h-12 w-9 shrink-0 items-center justify-center rounded-l-lg active:opacity-60"
+          style={{ background: accent, color: "var(--on-accent)" }}
         >
           <PlusIcon size={14} />
         </button>
@@ -328,9 +327,10 @@ export function StoolTab({
             type="button"
             onClick={() => openNew(score)}
             aria-label={`Type ${score}: ${BRISTOL_DESCRIPTION[score]}`}
-            className="flex h-11 min-w-0 flex-1 flex-col items-center justify-center text-sm leading-[15px] tabular-nums active:opacity-60"
+            className="flex h-12 min-w-0 flex-1 flex-col items-center justify-center text-sm leading-4 tabular-nums last:rounded-r-lg active:opacity-60"
+            style={{ background: "var(--log-step)" }}
           >
-            <span style={{ color: "var(--text-secondary)" }}>
+            <span style={{ color: accent }}>
               <BristolIcon score={score} size={21} />
             </span>
             {score}
@@ -347,7 +347,7 @@ export function StoolTab({
           className="flex min-h-11 w-full items-center gap-3 text-left text-sm disabled:opacity-50"
         >
           <strong className="tabular-nums">{clock(entry.loggedAt)}</strong>
-          <span className="min-w-0 flex-1" style={{ color: "var(--text-secondary)" }}>
+          <span className="min-w-0 flex-1">
             {stoolLine(entry)}
           </span>
           <span style={{ color: "var(--ui-accent)" }}>Edit</span>

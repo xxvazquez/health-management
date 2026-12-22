@@ -20,7 +20,7 @@ import { useCollapsedSections } from "@/lib/useCollapsedSections";
  * sections keep their day stepper. */
 export function HomeMonthStepper({ month, onChange, thisMonth, today }: { month: string; onChange: (m: string) => void; thisMonth: string; today: string }) {
   return (
-    <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">
+    <div className="control-surface flex h-9 shrink-0 items-center rounded-control">
       <button
         type="button"
         onClick={() => onChange(addMonths(month, -1))}

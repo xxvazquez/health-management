@@ -37,11 +37,13 @@ The day screen holds the **check-in**, **Stool** (phones) and the **Symptoms, Su
 | | Phone | Tablet | Desktop |
 |---|---|---|---|
 | Check-in | On top; one line with Edit once all three are answered | First in the section list | On top |
-| Sections | Rows with the day's count, each opening its own screen; "‹ Log" returns | A list on the left, the open one on the right | One line each, opening in place, one at a time |
+| Sections | Rows naming what the day has logged, each opening its own screen; "‹ Log" returns | A list with counts on the left, the open one on the right | Rows naming what the day has logged, opening in place, one at a time |
 | Stool | Logged here | Shown in Timeline | Shown in Timeline |
-| Other screens | ⋯ **More in Log** | Same list | Tabs in the header; Home, Food and Coffee in ⋯ |
+| Search | In ⋯ and on each section | Always in the header | Always in the header |
+| Other screens | ⋯ **More in Log** | Same list | Tabs under the header; Home, Food and Coffee in ⋯ |
 
-- The header is the day: arrows step it, tapping the date opens the calendar. Home steps by month and Paper entry by week or month.
+- The header is the day: arrows step it, tapping the date opens the calendar, which has Today. Home steps by month and Paper entry by week or month.
+- **Reading a day:** each section has its own icon and colour. Logged items are listed on its row with a filled mark, symptoms with their level; an empty box means not logged.
 - **Log always opens on the day.** Clicking Log from a section goes straight back to it, however many sections you switched through.
 - **Categories** follow your order from Settings, one after another; items inside are A–Z, two columns on a phone and tablet and as many as fit on desktop.
 - **Trends links** ("Symptom trends", "Digestion trends"…) sit beside each section; Symptoms opens Patterns. Home and Food have theirs in ⋯.

@@ -11,7 +11,7 @@ const LEVEL_STYLE: Record<number, CSSProperties> = {
   3: { background: "var(--log-level-3)", color: "var(--log-on-level-3)" },
 };
 
-/** The square before an item: empty, a tick, a dose count or a symptom's level. */
+/** The square before an item, in the section's `--log-accent`: empty, a tick, a dose count or a symptom's level. */
 export function ItemMark({ level, doses }: { level?: number | null; doses?: number | null }) {
   const cls = "flex size-5 shrink-0 items-center justify-center rounded-[5px] text-xs font-semibold tabular-nums group-data-[layout=desktop]/log:size-[18px]";
   if (level != null) {
@@ -23,15 +23,17 @@ export function ItemMark({ level, doses }: { level?: number | null; doses?: numb
   }
   if (doses) {
     return (
-      <span className={cls} style={{ background: "var(--log-done)", color: "var(--log-on-step)" }} aria-hidden="true">
+      <span className={cls} style={{ background: "var(--log-accent, var(--ui-accent))", color: "var(--on-accent)" }} aria-hidden="true">
         {doses > 1 ? doses : <CheckIcon size={12} />}
       </span>
     );
   }
   return (
-    <span className="flex size-5 shrink-0 items-center justify-center group-data-[layout=desktop]/log:size-[18px]" aria-hidden="true">
-      <span className="size-[18px] rounded group-data-[layout=desktop]/log:size-4" style={{ background: "var(--log-box)" }} />
-    </span>
+    <span
+      className="size-5 shrink-0 rounded-[5px] group-data-[layout=desktop]/log:size-[18px]"
+      style={{ background: "var(--surface-1)", boxShadow: "inset 0 0 0 1.5px var(--log-box-edge)" }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -61,7 +63,7 @@ export function ItemButton({
       aria-pressed={on}
       aria-label={label}
       className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md py-1 text-left text-sm active:opacity-60 group-data-[layout=tablet]/log:min-h-[38px] group-data-[layout=desktop]/log:min-h-[38px] group-data-[layout=desktop]/log:pointer-fine:min-h-[30px] group-data-[layout=desktop]/log:pointer-fine:hover:bg-black/[0.04]"
-      style={{ color: on ? "var(--text-primary)" : "var(--text-secondary)" }}
+      style={{ color: "var(--text-primary)" }}
     >
       {mark}
       <span className="min-w-0">{name}</span>
@@ -83,15 +85,15 @@ export interface ItemBand {
 export function ItemBands({ bands }: { bands: ItemBand[] }) {
   const colWidth = fitColumnWidth(bands.flatMap((b) => b.names ?? []), "2rem");
   return (
-    <div style={{ "--col-w": colWidth } as CSSProperties}>
+    <div className="text-sm" style={{ "--col-w": colWidth } as CSSProperties}>
       {bands.map((b) => (
         <section
           key={b.key}
           aria-label={b.title}
-          className="border-t pt-[7px] first:border-t-0 group-data-[layout=tablet]/log:pt-2 group-data-[layout=tablet]/log:pb-1 group-data-[layout=tablet]/log:first:border-t group-data-[layout=desktop]/log:grid group-data-[layout=desktop]/log:grid-cols-[232px_minmax(0,1fr)] group-data-[layout=desktop]/log:py-[5px] group-data-[layout=desktop]/log:first:border-t"
+          className="border-t pt-[7px] first:border-t-0 group-data-[layout=tablet]/log:pt-2 group-data-[layout=tablet]/log:pb-1 group-data-[layout=tablet]/log:first:border-t group-data-[layout=desktop]/log:grid group-data-[layout=desktop]/log:grid-cols-[200px_minmax(0,1fr)] group-data-[layout=desktop]/log:py-[5px]"
           style={{ borderColor: "var(--log-line)" }}
         >
-          <h3 className="-mb-1 text-sm font-semibold group-data-[layout=tablet]/log:mb-0 group-data-[layout=desktop]/log:mb-0 group-data-[layout=desktop]/log:py-[5px]">{b.title}</h3>
+          <h3 className="-mb-1 text-sm font-semibold group-data-[layout=desktop]/log:pl-10 group-data-[layout=tablet]/log:mb-0 group-data-[layout=desktop]/log:mb-0 group-data-[layout=desktop]/log:py-[5px]">{b.title}</h3>
           {b.names ? (
             <div className="grid grid-cols-2 gap-x-2 group-data-[layout=desktop]/log:grid-cols-[repeat(auto-fill,minmax(var(--col-w),1fr))] group-data-[layout=desktop]/log:gap-x-3">
               {b.content}

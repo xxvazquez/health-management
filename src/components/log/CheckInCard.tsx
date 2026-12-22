@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SectionIcon } from "@/components/log/DaySections";
 import { ScaleButtons } from "@/components/log/ScaleButtons";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
 import { ROW_TEXT_CLS } from "@/components/ui/formField";
@@ -14,6 +15,8 @@ const METRICS: { id: Metric; label: string; words: string[] }[] = [
   { id: "energy", label: "Energy", words: ["Very low", "Low", "Moderate", "High", "Very high"] },
   { id: "overwhelm", label: "Overwhelm", words: ["Calm", "Slight", "Moderate", "High", "Very high"] },
 ];
+
+const ACCENT = "var(--ui-accent)";
 
 /** Long enough to see the last answer land before the card closes. */
 const COLLAPSE_MS = 900;
@@ -76,11 +79,11 @@ export function CheckInCard({
           setEditing(true);
           setOpen(true);
         }}
-        className="flex min-h-12 w-full items-center gap-3 border-b text-left text-sm"
-        style={{ borderColor: "var(--log-line)" }}
+        className="grouped-card flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left text-sm"
       >
-        <strong className="text-base">Check-in</strong>
-        <span className="min-w-0 flex-1" style={{ color: "var(--text-secondary)" }}>
+        <SectionIcon id="checkin" accent={ACCENT} />
+        <span className="min-w-0 flex-1">
+          <strong className="block text-base">Check-in</strong>
           Mood {checkIn?.mood}, energy {checkIn?.energy}, overwhelm {checkIn?.overwhelm}
         </span>
         <span style={{ color: "var(--ui-accent)" }}>Edit</span>
@@ -91,11 +94,11 @@ export function CheckInCard({
   return (
     <section
       aria-label="Check-in"
-      className={plain ? "" : "-mx-1 rounded-xl px-3 pt-2 pb-3.5 group-data-[layout=desktop]/log:mx-0 group-data-[layout=desktop]/log:px-5 group-data-[layout=desktop]/log:pt-3.5 group-data-[layout=desktop]/log:pb-[18px]"}
-      style={plain ? undefined : { background: "var(--log-card)" }}
+      className={plain ? "" : "grouped-card px-3.5 py-3 group-data-[layout=desktop]/log:grid group-data-[layout=desktop]/log:grid-cols-[200px_minmax(0,1fr)] group-data-[layout=desktop]/log:px-5 group-data-[layout=desktop]/log:py-4"}
     >
-      <div className="mb-1 flex items-center justify-between group-data-[layout=desktop]/log:mb-2">
-        <h2 className="text-base font-semibold">Check-in</h2>
+      <div className="mb-2 flex items-center gap-3 group-data-[layout=desktop]/log:mb-0 group-data-[layout=desktop]/log:self-start">
+        <SectionIcon id="checkin" accent={ACCENT} />
+        <h2 className="flex-1 text-base font-semibold">Check-in</h2>
         {collapsible && editing && complete && (
           <button
             type="button"
@@ -134,7 +137,7 @@ export function CheckInCard({
           );
         })}
       </div>
-      {hasNote && <NoteRow initial={checkIn?.note ?? ""} onSave={(note) => onSave({ note })} />}
+      {hasNote && <div className="group-data-[layout=desktop]/log:col-start-2"><NoteRow initial={checkIn?.note ?? ""} onSave={(note) => onSave({ note })} /></div>}
     </section>
   );
 }
