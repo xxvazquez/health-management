@@ -34,7 +34,7 @@ const GROUPS: { title: string; items: Entry[] }[] = [
       },
       {
         title: "Notes",
-        body: "The things you keep with no deadline: Journal, Quick notes, Wishlist and a shared Codes list. Journal and quick notes are private writing; a quick note can be shared with a linked partner one at a time.",
+        body: "The things you keep with no deadline: Journal, Wishlist and Codes. Journal is always private; Wishlist and Codes are shared once a partner is linked.",
       },
       {
         title: "Messages",
@@ -116,10 +116,6 @@ const GROUPS: { title: string; items: Entry[] }[] = [
         body: "A private diary for how a day went or how you're feeling — a date, an optional title, and a body you write in Markdown. The editor has a formatting toolbar (headings, bold, italic, lists, checklists, quotes, links) and a Preview switch; tapping an entry opens it as formatted text with Edit and Delete. The list is searchable, sorts newest or oldest first, and is grouped under month headers.",
       },
       {
-        title: "Quick notes",
-        body: "Short free-text notes — a code, a measurement, anything. A note is private until you open it and choose \"Share with partner\", which moves it to the shared list; \"Make private\" moves it back. A two-person glyph marks the shared ones, and a Mine / Shared filter appears once something is shared.",
-      },
-      {
         title: "Wishlist",
         body: "Saved links grouped into your own lists, each with an optional \"who it's for\". The title is fetched from the page automatically. Lists are created, renamed, recoloured and deleted from Settings (deleting a list also deletes its links). On Android you can share a link straight into Lauva; on iOS the Wishlist tab has an \"Add from your phone\" panel that sets up a Shortcut.",
       },
@@ -163,7 +159,7 @@ const GROUPS: { title: string; items: Entry[] }[] = [
     items: [
       {
         title: "Linking with a partner",
-        body: "Open the account menu and choose \"Link a partner\", then either generate an invite code to send them or enter one they sent you. Only one of you needs to. Messages then appears in the navigation, you can share individual quick notes, and the wishlist and codes lists become shared.",
+        body: "Open the account menu and choose \"Link a partner\", then either generate an invite code to send them or enter one they sent you. Only one of you needs to. Messages then appears in the navigation, and the wishlist and codes lists become shared.",
       },
       {
         title: "Notifications",
