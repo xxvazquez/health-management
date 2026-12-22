@@ -582,7 +582,7 @@ erDiagram
 | `paperSupplements` | Supplement ids entered from the paper sheet. |
 | `hiddenPatternLinks` | `{ symptom, trigger }` pairs marked "Not related". |
 | `hiddenSeasonalPicks` | Food names hidden from In season. |
-| `showLastStool` | Show the last movement on Log → Summary. |
+| `showLastStool` | Show the last movement under Stool on Log's day screen (phone). |
 | `journalLock` | Require device unlock before Journal. |
 | `homeNames` | `me` / `partner` display names. |
 | `homeSheets` | `started`, `country`, and personal pages' `icon` / `writeIn`. |

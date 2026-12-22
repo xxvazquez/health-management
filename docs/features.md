@@ -105,6 +105,7 @@ Settings → Supplements → **Tracking** picks how you track them; it's yours o
 - Tap a Bristol type (1–7) to open the entry sheet with that type and the current time filled in.
 - Every field is one tap: Bristol types (several allowed), amount (pellets, pieces or both), size, colour, floatation, time on toilet, symptoms and hygiene.
 - The day's entries are listed below; tap one to edit or delete it.
+- On a day with none, a line can say when the last one was and what was noted. Off until switched on in Settings → Stool options.
 - Values show in sentence case ("Partly floats"); the stored words never change.
 
 ### Workout
@@ -157,10 +158,9 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 | Crossed out | Days a task isn't on; for workday tasks also weekends and the chosen country's bank holidays (date.nager.at, kept on the device); every other quarter for twice-yearly tasks |
 | Extras | A task's note under its name, its picture, and write-in rows at the end of a page |
 
-### Summary
+### Check-in and Timeline
 
-- **Check-in:** mood, energy and overwhelm from 1 (low) to 5 (high), plus a note. Tap the current step again to clear it.
-- **Last bowel movement:** when it was, its type, and what was noted. Off until switched on in Settings → Stool options.
+- **Check-in:** mood, energy and overwhelm from 1 (low) to 5 (high). A day that already has a note shows it under the scales.
 - **Timeline:** everything logged that day. Tap a row to edit or delete it.
 - **Meals** are one row ("Dinner · 9 foods"). The sheet lists the foods and takes a 1–5 star rating and a note.
 
