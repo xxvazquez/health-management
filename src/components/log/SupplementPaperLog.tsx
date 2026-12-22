@@ -50,7 +50,7 @@ export function PaperPeriodStepper({ period, onChange, today }: { period: PaperP
   }
   const atLatest = periodEnd(period) >= today;
   return (
-    <div className="control-surface flex h-9 shrink-0 items-center rounded-control lg:order-3 lg:ml-auto">
+    <div className="control-surface flex h-9 shrink-0 items-center rounded-control">
       <button
         type="button"
         onClick={() => onChange(stepPeriod(period, -1))}

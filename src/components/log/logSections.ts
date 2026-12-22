@@ -46,6 +46,24 @@ export const CYCLE_ACCENT = "var(--series-4)";
 export const COFFEE_ACCENT = "var(--series-slate)";
 export const HOME_ACCENT = "var(--series-magenta)";
 
+/** Each section's and screen's icon, the same glyphs as the matching Settings rows. */
+export const SECTION_ICON: Record<string, string> = {
+  checkin: "sun",
+  summary: "sun",
+  food: "fork",
+  outcome: "stomach",
+  supplement: "pill",
+  habit: "sparkle",
+  stool: "drop",
+  workout: "dumbbell",
+  cycle: "heart",
+  coffee: "mug",
+  home: "home",
+  journal: "book",
+  paper: "clipboard",
+  timeline: "clock",
+};
+
 export const MEAL_OPTIONS = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
 
 /** Guesses which meal is being logged from the current time of day, so the
@@ -69,13 +87,15 @@ export function formatDateLabel(date: string, today: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" });
 }
 
-/** The day in full: "Sunday 20 December", with the year when it isn't this one. */
+/** The day in full: "Sunday 20 December", with the year when
+ * it isn't this one; `short` for a phone, "Sun 20 Dec" or "20 Dec 2025". */
 export function fullDateLabel(date: string, today: string, short = false): string {
   const [y, m, d] = date.split("-").map(Number);
   const day = new Date(y, m - 1, d);
   const weekday = day.toLocaleDateString("en-GB", { weekday: short ? "short" : "long" });
-  const month = day.toLocaleDateString("en-GB", { month: "long" });
-  return `${weekday} ${d} ${month}${y === Number(today.slice(0, 4)) ? "" : ` ${y}`}`;
+  const month = day.toLocaleDateString("en-GB", { month: short ? "short" : "long" });
+  if (y === Number(today.slice(0, 4))) return `${weekday} ${d} ${month}`;
+  return short ? `${d} ${month} ${y}` : `${weekday} ${d} ${month} ${y}`;
 }
 
 const TAB_ALIASES: Record<string, string> = { symptoms: "outcome", supplements: "supplement", habits: "habit", stool: "summary" };

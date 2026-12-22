@@ -8,8 +8,18 @@ vi.mock("@/components/MobileMenuButton", () => ({ MobileMenuButton: () => <butto
 
 beforeAll(() => {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const TODAY = "2026-12-14";
 
@@ -28,7 +38,7 @@ function setup(overrides: Partial<LogHeaderProps> = {}) {
     tabs: [
       { id: "summary", label: "Day", active: true, onOpen: vi.fn() },
       { id: "workout", label: "Workout", onOpen: vi.fn() },
-      { id: "journal", label: "Journal", href: "/personal/" },
+      { id: "journal", label: "Journal", onOpen: vi.fn() },
     ],
     more: [{ id: "food", label: "Food", onOpen: vi.fn() }],
     sectionMenu: [],
@@ -47,7 +57,7 @@ describe("LogHeader", () => {
     expect(title()).toBe("Monday 14 December");
     cleanup();
     setup({ layout: "phone", date: "2025-12-14" });
-    expect(title()).toBe("Sun 14 December 2025");
+    expect(title()).toBe("14 Dec 2025");
   });
 
   it("steps the day and blocks stepping past today", () => {
@@ -62,20 +72,33 @@ describe("LogHeader", () => {
   });
 
   it("switches screens from desktop's tabs, with the rest in the ⋯ menu", () => {
+    // Room for every tab, so none folds into "More".
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1000);
     const props = setup();
-    const tabs = screen.getByRole("navigation", { name: "Log screens" });
+    const tabs = screen.getByLabelText("Log screens");
     expect(within(tabs).getByRole("button", { name: "Day" }).getAttribute("aria-current")).toBe("page");
     fireEvent.click(within(tabs).getByRole("button", { name: "Workout" }));
     expect(props.tabs[1].onOpen).toHaveBeenCalledTimes(1);
-    expect(within(tabs).getByRole("link", { name: "Journal" }).getAttribute("href")).toMatch(/^\/personal/);
     fireEvent.click(screen.getByRole("button", { name: "More in Log" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Food" }));
     expect(props.more[0].onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it("opens the calendar from the date in the title", () => {
+    setup();
+    fireEvent.click(within(screen.getByRole("heading", { level: 1 })).getByRole("button"));
+    expect(screen.getByRole("dialog", { name: "Go to date" })).toBeTruthy();
+  });
+
+  it("keeps the search field open on desktop", () => {
+    const props = setup();
+    fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "pain" } });
+    expect(props.search!.onChange).toHaveBeenCalledWith("pain");
+  });
+
   it("lists the other screens and Search in a phone's More in Log sheet", () => {
     const props = setup({ layout: "phone" });
-    expect(screen.queryByRole("navigation", { name: "Log screens" })).toBeNull();
+    expect(screen.queryByLabelText("Log screens")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "More in Log" }));
     const sheet = screen.getByRole("dialog", { name: "More in Log" });
     expect(within(sheet).queryByRole("button", { name: "Day" })).toBeNull();
@@ -106,7 +129,7 @@ describe("LogHeader", () => {
 
   it("types into the open search and cancels it", () => {
     const search = { open: true, value: "", onOpen: vi.fn(), onChange: vi.fn(), onClose: vi.fn() };
-    setup({ search });
+    setup({ layout: "phone", search });
     fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "pain" } });
     expect(search.onChange).toHaveBeenCalledWith("pain");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));

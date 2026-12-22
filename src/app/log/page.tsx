@@ -6,7 +6,7 @@ import { FoodSection, CopyMealSheet } from "@/components/log/FoodSection";
 import { CheckInCard, answeredCount } from "@/components/log/CheckInCard";
 import { DayTimeline } from "@/components/log/DayTimeline";
 import { FoodToolbar, LogHeader, type LogScreenLink } from "@/components/log/LogHeader";
-import { SectionAccordion, SectionFooter, SectionRows, type SectionSummary } from "@/components/log/DaySections";
+import { SectionAccordion, SectionCards, SectionColumn, SectionFooter, SectionIcon, type SectionSummary } from "@/components/log/DaySections";
 import { LogTimelineSheets } from "@/components/log/LogTimelineSheets";
 import { UndoToast, useUndoOffer } from "@/components/log/UndoToast";
 import { useLogLayout } from "@/components/log/useLogLayout";
@@ -27,7 +27,7 @@ import {
   type DaySection,
   type LogTab,
 } from "@/components/log/logSections";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MoreMenuItem } from "@/components/ui/MoreMenu";
@@ -53,6 +53,7 @@ import {
   valuesForDate,
   workoutEntriesOn,
 } from "@/components/log/logDerived";
+import { bandLabelForValue } from "@/taxonomy/inputKinds";
 import { useData } from "@/lib/DataContext";
 import { useCareLog } from "@/lib/useCareLog";
 import { useVisibleDomains, type TrackedDomain } from "@/lib/visibleDomains";
@@ -153,6 +154,8 @@ const TRACKERS = ["outcome", "supplement", "habit"] as const;
 type TrackerType = (typeof TRACKERS)[number];
 const isTracker = (tab: LogTab): tab is TrackerType => (TRACKERS as readonly LogTab[]).includes(tab);
 /** "7 logged", "4 taken", "3 done". */
+const SCREEN_ACCENT: Record<string, string> = { workout: WORKOUT_ACCENT, home: HOME_ACCENT, food: TYPE_ACCENT.food, coffee: COFFEE_ACCENT };
+
 const LOGGED_WORD: Record<TrackerType, string> = { outcome: "logged", supplement: "taken", habit: "done" };
 
 export default function LogPage() {
@@ -906,7 +909,7 @@ export default function LogPage() {
 
   const summaries: SectionSummary[] = daySections.map((id) => {
     const label = ALL_LOG_TABS.find((t) => t.id === id)!.label;
-    if (id === "cycle") return { id, label, ...cycleSummary(effective.periodLogs, date) };
+    if (id === "cycle") return { id, label, accent: CYCLE_ACCENT, ...cycleSummary(effective.periodLogs, date) };
     const logged = loggedItemsOn({
       items: effective.items,
       logs: effective.logs,
@@ -918,9 +921,13 @@ export default function LogPage() {
     return {
       id,
       label,
+      accent: TYPE_ACCENT[id],
       figure: logged.length > 0 ? `${logged.length} ${LOGGED_WORD[id]}` : null,
-      text: logged.length > 0 ? logged.map((i) => (i.value > 1 && id === "supplement" ? `${i.name} ×${i.value}` : i.name)).join(", ") : "None logged",
-      levels: id === "outcome" ? logged.filter((i) => i.value <= 3) : undefined,
+      text: "None logged",
+      items: logged.map((i) => {
+        const band = id === "habit" ? bandLabelForValue(i.name, i.value) : null;
+        return band ? { ...i, name: `${i.name} ${band}` } : i;
+      }),
       hint: id === "outcome" ? `${layout === "desktop" ? "Click" : "Tap"} a symptom to set level 1, 2 or 3` : undefined,
     };
   });
@@ -937,7 +944,7 @@ export default function LogPage() {
     const section = shownSections.find((t) => t.id === id);
     return section ? [{ id, label: section.label, active: id === "paper" ? paperSupplements : tab === id, onOpen: () => go(id) }] : [];
   };
-  const mainScreens: LogScreenLink[] = [...screenLink("workout"), { id: "journal", label: "Journal", href: "/personal/" }, ...screenLink("paper"), ...screenLink("timeline")];
+  const mainScreens: LogScreenLink[] = [...screenLink("workout"), { id: "journal", label: "Journal", href: "/personal/", onOpen: () => router.push("/personal/") }, ...screenLink("paper"), ...screenLink("timeline")];
   const moreScreens: LogScreenLink[] = [...screenLink("home"), ...screenLink("food"), ...screenLink("coffee")];
 
   const trendsLink = (id: LogTab) => {
@@ -972,8 +979,13 @@ export default function LogPage() {
         {searchedTypes
           .filter((type) => trackerGroups[type].length > 0)
           .map((type) => (
-            <section key={type} aria-label={TABS.find((t) => t.type === type)!.label}>
-              {!phoneTracker && <h2 className="mb-1 text-base font-semibold">{TABS.find((t) => t.type === type)!.label}</h2>}
+            <section key={type} aria-label={TABS.find((t) => t.type === type)!.label} className={layout === "tablet" ? "" : "grouped-card px-3.5 py-2.5 lg:px-5"} style={{ "--log-accent": TYPE_ACCENT[type] } as CSSProperties}>
+              {!phoneTracker && (
+                <h2 className="mb-1.5 flex items-center gap-3 text-base font-semibold">
+                  <SectionIcon id={type} accent={TYPE_ACCENT[type]} />
+                  {TABS.find((t) => t.type === type)!.label}
+                </h2>
+              )}
               {renderTracker(type)}
             </section>
           ))}
@@ -1037,6 +1049,8 @@ export default function LogPage() {
       </>
     );
   }
+
+  const paneAccent = { "--log-accent": summaries.find((s) => s.id === openDaySection)?.accent } as CSSProperties;
 
   const checkInCard = (
     <CheckInCard
@@ -1166,7 +1180,7 @@ export default function LogPage() {
     }
     if (tab === "timeline") {
       return timelineRows.length > 0 ? (
-        <div className="max-w-2xl">
+        <div>
           <DayTimeline
             rows={timelineRows}
             ratingFor={(mealTag) => meals.ratingFor(date, mealTag)}
@@ -1257,7 +1271,7 @@ export default function LogPage() {
               onDelete={entryWrites.deleteStoolEntry}
             />
           )}
-          <SectionRows rows={summaries.map((s) => ({ id: s.id, label: s.label, figure: s.figure, onOpen: () => openSection(s.id) }))} />
+          <SectionCards sections={summaries} onOpen={openSection} />
         </>
       );
     }
@@ -1304,7 +1318,7 @@ export default function LogPage() {
   const ownScreenLabel = paperSupplements ? "Paper entry" : (shownSections.find((t) => t.id === tab)?.label ?? null);
 
   return (
-    <div className="log-theme group/log flex flex-col gap-3" data-layout={layout}>
+    <div className="group/log flex flex-col gap-3" data-layout={layout}>
       <LogHeader
         layout={layout}
         isDay={layout === "phone" ? tab === "summary" : isDay}
@@ -1345,25 +1359,24 @@ export default function LogPage() {
       />
 
       {layout === "tablet" ? (
-        <div className="-mx-6 -mt-3 grid min-h-[calc(100dvh-13rem)] grid-cols-[270px_minmax(0,1fr)]">
-          <nav aria-label="Log sections" className="px-3 py-3.5" style={{ background: "var(--log-side)" }}>
-            <SectionRows
-              column
+        <div className="grid grid-cols-[232px_minmax(0,1fr)] items-start gap-4">
+          <nav aria-label="Log sections" className="flex flex-col gap-3">
+            <SectionColumn
               rows={[
                 { id: "summary", label: "Check-in", figure: checkIns.loading ? null : `${answeredCount(checkIn)} of 3`, active: tab === "summary", onOpen: () => tab !== "summary" && backToList() },
                 ...summaries.map((s) => ({
                   id: s.id,
                   label: s.label,
+                  accent: s.accent,
                   figure: dataReady ? s.figure : null,
                   active: openDaySection === s.id,
                   onOpen: () => openDaySection !== s.id && selectTab(s.id),
                 })),
               ]}
             />
-            <div className="h-4" />
-            <SectionRows column rows={[...mainScreens, ...moreScreens]} />
+            <SectionColumn rows={[...mainScreens, ...moreScreens].map((r) => ({ ...r, accent: SCREEN_ACCENT[r.id] }))} />
           </nav>
-          <div className="min-w-0 px-8 pt-[18px] pb-6">{renderPane()}</div>
+          <div className="grouped-card min-w-0 px-4 py-3.5" style={paneAccent}>{renderPane()}</div>
         </div>
       ) : searching ? (
         renderSearch()
@@ -1375,7 +1388,13 @@ export default function LogPage() {
       ) : (
         <>
           {layout === "desktop" && (tab === "food" || tab === "coffee") && <h2 className="text-base font-semibold">{ownScreenLabel}</h2>}
-          {renderScreen()}
+          {openDaySection ? (
+            <div className="grouped-card px-3.5 py-2" style={paneAccent}>
+              {renderScreen()}
+            </div>
+          ) : (
+            renderScreen()
+          )}
         </>
       )}
 

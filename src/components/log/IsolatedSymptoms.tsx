@@ -27,10 +27,10 @@ export function IsolatedSymptoms({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="mt-1 flex min-h-11 w-full items-center gap-3 border-t text-left text-sm"
+        className="mt-1 flex min-h-11 w-full items-center gap-3 border-t text-left text-sm group-data-[layout=desktop]/log:grid group-data-[layout=desktop]/log:grid-cols-[200px_minmax(0,1fr)_auto] group-data-[layout=desktop]/log:gap-0"
         style={{ color: "var(--text-primary)", borderColor: "var(--log-line)" }}
       >
-        <span className="flex-1">Isolated symptoms</span>
+        <strong className="flex-1 group-data-[layout=desktop]/log:pl-10">Isolated symptoms</strong>
         <span style={{ color: "var(--text-secondary)" }}>{observations.length} in your care log</span>
         <span style={{ color: "var(--text-muted)" }} aria-hidden="true">
           <ChevronIcon dir="right" size={13} />
