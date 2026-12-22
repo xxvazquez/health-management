@@ -292,6 +292,16 @@ function SecondaryNav({ pathname, collapsed, onNavigate }: { pathname: string; c
   );
 }
 
+/** The account name and sign out on one line, the last row of the menu. */
+function AccountRow({ collapsed, onOpen }: { collapsed?: boolean; onOpen?: () => void }) {
+  return (
+    <div className={clsx("mt-1 mb-3 flex", collapsed ? "flex-col gap-1" : "items-center")}>
+      <AccountMenuButton collapsed={collapsed} onOpen={onOpen} />
+      <SignOutButton collapsed={collapsed} />
+    </div>
+  );
+}
+
 /** What's on screen, or — when changes are stuck or failed — the sync
  * status, which opens its details. Fixed in the footer, so it never moves
  * the page (on a phone `FloatingSyncStatus` shows it instead). Data otherwise
@@ -397,15 +407,12 @@ export function Nav() {
             </button>
           </div>
         </div>
-        <div className={clsx("mt-5 flex items-center gap-2", collapsed && "flex-col justify-center")}>
-          <AccountMenuButton collapsed={collapsed} />
-          <SignOutButton collapsed={collapsed} />
-        </div>
         <div className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto">
           <NavLinks pathname={pathname} collapsed={collapsed} />
         </div>
         <SecondaryNav pathname={pathname} collapsed={collapsed} />
         <BugReportButton collapsed={collapsed} onClick={() => setBugReportOpen(true)} />
+        <AccountRow collapsed={collapsed} />
         <SyncFooter collapsed={collapsed} />
       </aside>
 
@@ -452,15 +459,12 @@ export function Nav() {
             </button>
           </div>
         </div>
-        <div className="mt-5 flex items-center gap-2">
-          <AccountMenuButton onOpen={closeMobile} />
-          <SignOutButton />
-        </div>
         <div className="mt-5 flex flex-col">
           <NavLinks pathname={pathname} onNavigate={closeMobile} />
         </div>
         <SecondaryNav pathname={pathname} onNavigate={closeMobile} />
         <BugReportButton onClick={() => setBugReportOpen(true)} />
+        <AccountRow onOpen={closeMobile} />
         <SyncFooter />
       </div>
 
