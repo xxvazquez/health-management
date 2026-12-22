@@ -391,7 +391,7 @@ erDiagram
 | `blood_pressure` / `weight_logs` | Timestamped, since a reading can be taken more than once a day. |
 | `weight_target` | One optional goal band per user; only shades the weight chart. |
 
-Reminders on `doctor_appointment_tasks.reminder_at` and `care_entries.remind_on` are sent once by `reminder-cron`, guarded by `reminder_sent_at` (cleared when the date is edited).
+Reminders on `doctor_appointment_tasks.reminder_at` and `care_entries.remind_on` are sent once by `reminder-cron`, guarded by `reminder_sent_at` (cleared when that date changes).
 
 ## Home tasks
 
@@ -500,7 +500,7 @@ erDiagram
 
 | Table | Rules |
 |---|---|
-| `*_tasks` | One-off: done when `last_completed_at` is set. Recurring: each completion moves `due_at` on by `recurrence_days` (`nextRecurringDueAt`) and clears `reminder_sent_at`. Undo removes the newest completion. |
+| `*_tasks` | One-off: done when `last_completed_at` is set. Recurring: each completion moves `due_at` on by `recurrence_days` (`nextRecurringDueAt`) and clears `reminder_sent_at`. Editing `due_at` to a new time still ahead clears it too (`reminderRearm`). Undo removes the newest completion. |
 | `*_task_completions` | Every completion, write-once (no update policy). |
 | `*_task_subitems` | Checklist rows, each with its own id so one can be ticked alone. Access joins back to the task. |
 | `reminder_lists` | Your lists; deleting one moves its tasks to Reminders (`set null`). |

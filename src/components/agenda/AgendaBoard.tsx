@@ -7,7 +7,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { AGENDA_BUCKET_LABEL, AGENDA_BUCKET_ORDER, EXPIRY_GROUP_LABEL, EXPIRY_GROUP_ORDER, expiryGroup, type AgendaBucket, type AgendaEntry, type ExpiryGroup, recurrenceLabel } from "@/lib/aggregations/agenda";
 import { isRecurringTask } from "@/lib/reminders";
-import { todayLocalISODate } from "@/lib/aggregations/common";
+import { todayISO } from "@/components/ui/pickers/dateUtils";
 import type { ReminderList } from "@/lib/supabase/personalReminders";
 import { TaskForm, type TaskFormValues } from "@/components/reminders/TaskForm";
 import { Field } from "@/components/ui/Field";
@@ -34,6 +34,7 @@ const BUCKET_TONE: Record<AgendaBucket, string | undefined> = {
   today: "var(--status-serious)",
   tomorrow: "var(--status-warning)",
   week: "var(--series-2)",
+  month: "var(--series-indigo)",
   later: "var(--series-slate)",
   someday: undefined,
   done: undefined,
@@ -97,7 +98,7 @@ function ExpiryForm({
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
-  const [expiresOn, setExpiresOn] = useState(initial?.expiresOn ?? todayLocalISODate());
+  const [expiresOn, setExpiresOn] = useState(initial?.expiresOn ?? todayISO());
   const [remind, setRemind] = useState(String(initial?.remindDaysBefore ?? 3));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -176,6 +177,8 @@ function ExpiryForm({
 
 interface AgendaBoardProps {
   entries: AgendaEntry[];
+  /** The calendar date the entries were filed against. */
+  today: string;
   /** Client-only date string for the heading; undefined before hydration. */
   subtitle?: string;
   lists: ReminderList[];
@@ -185,6 +188,8 @@ interface AgendaBoardProps {
   assignable?: { myUserId: string; partnerId: string | null };
   onCompleteReminder: (e: AgendaEntry) => Promise<void>;
   onUncompleteReminder: (e: AgendaEntry) => Promise<void>;
+  /** Ticks a doctor follow-up off, or back on, in its Health record. */
+  onToggleFollowUp: (e: AgendaEntry, done: boolean) => Promise<void>;
   onEditReminder: (e: AgendaEntry, v: TaskFormValues) => Promise<void>;
   onDeleteReminder: (e: AgendaEntry) => Promise<void>;
   onCreateReminder: (scope: "mine" | "shared", v: TaskFormValues) => Promise<void>;
@@ -199,7 +204,7 @@ type AddState =
   | { mode: "expiry"; scope: "mine" | "shared" };
 
 export function AgendaBoard(props: AgendaBoardProps) {
-  const { entries, subtitle, lists, partnerLinked, loading, error, assignable } = props;
+  const { entries, today, subtitle, lists, partnerLinked, loading, error, assignable } = props;
   const [view, setView] = useState<AgendaView>("all");
   const [add, setAdd] = useState<AddState>(null);
   const [editing, setEditing] = useState<AgendaEntry | null>(null);
@@ -221,7 +226,6 @@ export function AgendaBoard(props: AgendaBoardProps) {
   // off each product's date is.
   const sections = useMemo(() => {
     if (view === "expiry") {
-      const today = todayLocalISODate();
       return EXPIRY_GROUP_ORDER.map((g) => ({
         id: g,
         label: EXPIRY_GROUP_LABEL[g],
@@ -238,7 +242,7 @@ export function AgendaBoard(props: AgendaBoardProps) {
       // A narrowed view is short, so only Done starts folded there.
       open: view === "all" ? !COLLAPSED_BUCKETS.has(bucket) : bucket !== "done",
     }));
-  }, [view, filtered, grouped]);
+  }, [view, filtered, grouped, today]);
 
   // Add/edit forms open as sheets over the agenda.
   let formSheet: ReactNode = null;
@@ -370,8 +374,8 @@ export function AgendaBoard(props: AgendaBoardProps) {
                       key={e.key}
                       entry={e}
                       tone={tone}
-                      onComplete={() => void props.onCompleteReminder(e)}
-                      onUncomplete={() => void props.onUncompleteReminder(e)}
+                      onComplete={() => void (e.kind === "followup" ? props.onToggleFollowUp(e, true) : props.onCompleteReminder(e))}
+                      onUncomplete={() => void (e.kind === "followup" ? props.onToggleFollowUp(e, false) : props.onUncompleteReminder(e))}
                       onEdit={() => setEditing(e)}
                       onAskDelete={() => setConfirmingDelete(e)}
                     />
@@ -407,7 +411,9 @@ function AgendaRow({
   const done = e.bucket === "done" || ticked;
   const overdue = e.bucket === "overdue";
   const isReminder = e.kind === "reminder";
-  const readOnly = e.kind === "followup" || e.kind === "appointment";
+  const tickable = isReminder || e.kind === "followup";
+  // Health's own records open there; only a follow-up's tick works here.
+  const inHealth = e.kind === "followup" || e.kind === "appointment";
   const recurring = e.reminder ? isRecurringTask(e.reminder) : false;
   const subitems = e.reminder?.subitems ?? [];
   const { revealed, onTouchStart, onTouchEnd } = useSwipeReveal();
@@ -445,58 +451,57 @@ function AgendaRow({
     <span className="w-[4.25rem] shrink-0" aria-hidden="true" />
   );
 
-  const label = (
-    <>
-      {isReminder ? (
-        <button
-          type="button"
-          onClick={e.bucket === "done" ? onUncomplete : toggleTick}
-          aria-label={done ? "Mark not done" : recurring ? "Mark done for this cycle" : "Mark done"}
-          className="tap-target mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors hover:border-[var(--status-good)] hover:bg-[var(--page-plane)]"
-          style={{
-            borderColor: done ? "var(--status-good)" : (tone ?? "var(--text-secondary)"),
-            background: done ? "var(--status-good)" : "transparent",
-          }}
-        >
-          {done && (
-            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--surface-1)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M2.5 6.5 5 9l4.5-5" />
-            </svg>
-          )}
-        </button>
-      ) : e.kind === "expiry" ? (
-        // Nothing to tick off: a product is cleared from its sheet.
-        <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center" style={{ color: tone ?? "var(--text-muted)" }} aria-hidden="true">
-          <HourglassIcon />
-        </span>
-      ) : (
-        // Same footprint as the checkbox above, so a read-only row's title
-        // lands in the same column as a checkable one instead of drifting
-        // left — only the mark inside is smaller, since there's nothing to
-        // tap here.
-        <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
-          <span className="h-2 w-2 rounded-full" style={{ background: tone ?? "var(--text-muted)" }} />
-        </span>
+  const mark = tickable ? (
+    <button
+      type="button"
+      onClick={e.bucket === "done" ? onUncomplete : toggleTick}
+      aria-label={done ? "Mark not done" : recurring ? "Mark done for this cycle" : "Mark done"}
+      className="tap-target mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors hover:border-[var(--status-good)] hover:bg-[var(--page-plane)]"
+      style={{
+        borderColor: done ? "var(--status-good)" : (tone ?? "var(--text-secondary)"),
+        background: done ? "var(--status-good)" : "transparent",
+      }}
+    >
+      {done && (
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--surface-1)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2.5 6.5 5 9l4.5-5" />
+        </svg>
       )}
-      <div className="min-w-0 flex-1">
-        <span className={clsx("block text-sm break-words", done && "line-through")} style={{ color: done ? "var(--text-muted)" : "var(--text-primary)", fontWeight: 500 }}>
-          {e.title}
-        </span>
-        {meta}
-      </div>
-    </>
+    </button>
+  ) : e.kind === "expiry" ? (
+    // Nothing to tick off: a product is cleared from its sheet.
+    <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center" style={{ color: tone ?? "var(--text-muted)" }} aria-hidden="true">
+      <HourglassIcon />
+    </span>
+  ) : (
+    // Same footprint as the checkbox above, so a read-only row's title
+    // lands in the same column as a checkable one instead of drifting
+    // left — only the mark inside is smaller, since there's nothing to
+    // tap here.
+    <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
+      <span className="h-2 w-2 rounded-full" style={{ background: tone ?? "var(--text-muted)" }} />
+    </span>
+  );
+
+  const label = (
+    <div className="min-w-0 flex-1">
+      <span className={clsx("block text-sm break-words", done && "line-through")} style={{ color: done ? "var(--text-muted)" : "var(--text-primary)", fontWeight: 500 }}>
+        {e.title}
+      </span>
+      {meta}
+    </div>
   );
 
   return (
     // Tapping the row opens it for editing, as in Reminders; its own
     // buttons (checkbox, checklist, swipe actions) keep their taps.
     <div
-      className={clsx("group relative flex items-start gap-3 border-t py-3 first:border-t-0", !readOnly && "cursor-pointer")}
+      className={clsx("group relative flex items-start gap-3 border-t py-3 first:border-t-0", !inHealth && "cursor-pointer")}
       style={{ borderColor: "var(--gridline)", touchAction: "pan-y" }}
-      onTouchStart={readOnly ? undefined : onTouchStart}
-      onTouchEnd={readOnly ? undefined : onTouchEnd}
+      onTouchStart={inHealth ? undefined : onTouchStart}
+      onTouchEnd={inHealth ? undefined : onTouchEnd}
       onClick={
-        readOnly
+        inHealth
           ? undefined
           : (ev) => {
               if ((ev.target as HTMLElement).closest("button, a, input")) return;
@@ -504,7 +509,8 @@ function AgendaRow({
             }
       }
     >
-      {readOnly ? (
+      {mark}
+      {inHealth ? (
         <Link href={e.href ?? "/medical"} className="flex min-w-0 flex-1 items-start gap-3 hover:opacity-80">
           {label}
           {whenEl}

@@ -4,7 +4,7 @@ const upsertDirect = vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}
 vi.mock("./client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: "u1" } } } }) } } }));
 vi.mock("./directWrite", () => ({ upsertDirect: (...args: unknown[]) => upsertDirect(...args), deleteDirect: vi.fn() }));
 
-const { nextAppointmentTimeFor, setDoctorSpecialtyArchived, setDoctorSpecialtyNextAppointment } = await import("./doctors");
+const { nextAppointmentTimeFor, setDoctorSpecialtyArchived, setDoctorFollowUpTaskComplete, setDoctorSpecialtyNextAppointment, updateDoctorFollowUpTask } = await import("./doctors");
 type Spec = Parameters<typeof nextAppointmentTimeFor>[0] & object;
 
 const booked: Spec = { id: "s1", name: "Dentist", nextAppointmentDate: "2026-12-24", nextAppointmentTime: "10:30", isArchived: false, icon: null, color: null };
@@ -46,5 +46,24 @@ describe("saving a booked appointment", () => {
     delete cached.nextAppointmentTime;
     await setDoctorSpecialtyArchived(cached as Spec, false);
     expect(sentTime()).toBeNull();
+  });
+});
+
+describe("follow-ups", () => {
+  const task = { id: "f1", appointmentId: "a1", description: "Book scan", dueDate: "2026-12-31", reminderAt: "2026-12-20T09:00:00+00:00", completedAt: null };
+  const sent = () => upsertDirect.mock.calls.at(-1)![3] as Record<string, unknown>;
+
+  it("re-arms the reminder only when its time changed", async () => {
+    await updateDoctorFollowUpTask(task, { description: "Book the scan", dueDate: "2027-01-02", reminderAt: "2026-12-20T09:00:00.000Z" });
+    expect(sent()).not.toHaveProperty("reminder_sent_at");
+    await updateDoctorFollowUpTask(task, { reminderAt: "2026-12-21T09:00:00.000Z" });
+    expect(sent()).toHaveProperty("reminder_sent_at", null);
+  });
+
+  it("completes and reopens the same record, leaving its details alone", async () => {
+    const done = await setDoctorFollowUpTaskComplete(task, true);
+    expect(sent()).toMatchObject({ id: "f1", appointment_id: "a1", description: "Book scan", due_date: "2026-12-31" });
+    expect(sent().completed_at).toBeTruthy();
+    expect(await setDoctorFollowUpTaskComplete(done, false)).toEqual(task);
   });
 });
