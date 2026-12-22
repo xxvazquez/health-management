@@ -3,39 +3,50 @@
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { TrackerList } from "@/components/log/TrackerList";
 import { FoodSection, CopyMealSheet } from "@/components/log/FoodSection";
-import { LogHeader } from "@/components/log/LogHeader";
-import { LogSummary, LogTimelineSheets } from "@/components/log/LogSummary";
+import { CheckInCard, answeredCount } from "@/components/log/CheckInCard";
+import { DayTimeline } from "@/components/log/DayTimeline";
+import { FoodToolbar, LogHeader, type LogScreenLink } from "@/components/log/LogHeader";
+import { SectionAccordion, SectionFooter, SectionRows, type SectionSummary } from "@/components/log/DaySections";
+import { LogTimelineSheets } from "@/components/log/LogTimelineSheets";
+import { UndoToast, useUndoOffer } from "@/components/log/UndoToast";
+import { useLogLayout } from "@/components/log/useLogLayout";
+import { useTrackerTaps } from "@/components/log/useTrackerTaps";
 import {
   COFFEE_ACCENT,
+  DAY_SECTIONS,
   HOME_ACCENT,
   CYCLE_ACCENT,
   MEAL_OPTIONS,
   SECTION_LINKS,
   STOOL_ACCENT,
-  SUMMARY_ACCENT,
   TABS,
   WORKOUT_ACCENT,
   defaultMealForTime,
+  formatDateLabel,
+  isDaySection,
+  type DaySection,
   type LogTab,
 } from "@/components/log/logSections";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MoreMenuItem } from "@/components/ui/MoreMenu";
 import { haptic } from "@/lib/haptic";
 import { useToday } from "@/lib/useToday";
-import { useTapCycle } from "@/lib/useTapCycle";
+import { useCheckIns } from "@/lib/useCheckIns";
 import { usePendingWrites } from "@/lib/usePendingWrites";
 import { useEntryWrites } from "@/components/log/useEntryWrites";
 import { useLogSnapshot } from "@/components/log/useLogSnapshot";
 import { useLogNavigation } from "@/components/log/useLogNavigation";
 import {
   categoryNamesFor,
+  cycleSummary,
   groupByCategory,
   groupWorkoutItems,
   lastWeightByExercise,
+  loggedItemsOn,
   mergeDayTimeline,
   seasonalMonth,
-  sectionFigures,
   stoolEntriesOn,
   timelineRowsFor,
   usualFoodsAtMeal,
@@ -50,7 +61,6 @@ import {
   incrementDailyLogAndSync,
   putItemAndSync,
   putWorkoutLogAndSync,
-  setDailyDurationAndSync,
   toggleDailyLogAndSync,
   updateLogTimeAndSync,
   decrementDailyLogAndSync,
@@ -80,7 +90,7 @@ import { TYPE_ACCENT, colorForCategorySlot, type ItemType } from "@/taxonomy/cat
 import { CategoryCards } from "@/components/log/CategoryBrowser";
 import { lookupFoodCategory } from "@/taxonomy/classify";
 import { StoolTab } from "@/components/log/StoolTab";
-import { lastStoolOnOrBefore } from "@/components/log/LastStoolCard";
+import { lastStoolOnOrBefore } from "@/components/log/stoolText";
 import { useStoolOptions } from "@/lib/useStoolOptions";
 import { WorkoutTab, type NewWorkoutEntry } from "@/components/log/WorkoutTab";
 import { WorkoutPlanView } from "@/components/log/WorkoutPlanView";
@@ -99,6 +109,8 @@ import { useHomeTasks } from "@/lib/useHomeTasks";
 import { useCoffee } from "@/lib/useCoffee";
 import { useCoffeeOptions } from "@/lib/useCoffeeOptions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PlusIcon } from "@/components/ui/icons";
+import { keepFieldFocus } from "@/components/ui/SearchField";
 import { useRecipes } from "@/lib/useRecipes";
 import { RecipesSheet, type RecipeDraft } from "@/components/recipes/Recipes";
 import type { Recipe } from "@/lib/supabase/recipes";
@@ -123,23 +135,34 @@ import {
   type WorkoutUnit,
 } from "@/lib/types";
 
-/** Every Log section, each dropping out when hidden from Settings. Summary
+/** Every Log section, each dropping out when hidden from Settings. Timeline
  * has no `domain`: it reads back over the others, so it always shows. */
-const ALL_LOG_TABS: { id: LogTab; label: string; accent: string; domain?: TrackedDomain }[] = [
-  ...TABS.map((t) => ({ id: t.type as LogTab, label: t.label, accent: TYPE_ACCENT[t.type], domain: t.type })),
-  { id: "stool", label: "Stool", accent: STOOL_ACCENT, domain: "stool" },
-  { id: "workout", label: "Workout", accent: WORKOUT_ACCENT, domain: "workout" },
-  { id: "cycle", label: "Cycle", accent: CYCLE_ACCENT, domain: "cycle" },
-  { id: "coffee", label: "Coffee", accent: COFFEE_ACCENT, domain: "coffee" },
-  { id: "home", label: "Home", accent: HOME_ACCENT, domain: "home" },
-  { id: "summary", label: "Summary", accent: SUMMARY_ACCENT },
+const ALL_LOG_TABS: { id: LogTab; label: string; domain?: TrackedDomain }[] = [
+  ...TABS.map((t) => ({ id: t.type as LogTab, label: t.label, domain: t.type })),
+  { id: "stool", label: "Stool", domain: "stool" },
+  { id: "workout", label: "Workout", domain: "workout" },
+  { id: "cycle", label: "Cycle", domain: "cycle" },
+  { id: "coffee", label: "Coffee", domain: "coffee" },
+  { id: "home", label: "Home", domain: "home" },
+  { id: "paper", label: "Paper entry", domain: "supplement" },
+  { id: "timeline", label: "Timeline" },
 ];
+
+/** The sections whose items are tapped on the day screen. */
+const TRACKERS = ["outcome", "supplement", "habit"] as const;
+type TrackerType = (typeof TRACKERS)[number];
+const isTracker = (tab: LogTab): tab is TrackerType => (TRACKERS as readonly LogTab[]).includes(tab);
+/** "7 logged", "4 taken", "3 done". */
+const LOGGED_WORD: Record<TrackerType, string> = { outcome: "logged", supplement: "taken", habit: "done" };
 
 export default function LogPage() {
   const { refresh, isDemoData, status, events } = useData();
   const { isVisible, domainOrder } = useVisibleDomains();
   const { prefs } = usePreferences();
   const { openPanel } = useAuth();
+  const layout = useLogLayout();
+  const checkIns = useCheckIns();
+  const { offer: undoOffer, show: offerUndo, dismiss: dismissUndo } = useUndoOffer();
   // Observation-type care-log entries (Health → Visits) — surfaced on
   // the Symptoms tab as one-offs that aren't tracked day to day.
   const careLog = useCareLog();
@@ -161,6 +184,9 @@ export default function LogPage() {
   // Filters the category grid below by name — cleared on tab switch since
   // each tab's items are a different set (see selectTab).
   const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  // The section a searched name is being added to.
+  const [addTo, setAddTo] = useState<TrackerType | null>(null);
   // Food's meal or Supplements' time-of-day tag, depending on which of the
   // two countable tabs is active — reset to a fresh time-of-day guess in
   // selectTab whenever you switch between them, since a value from one set
@@ -170,14 +196,17 @@ export default function LogPage() {
     today,
     status,
     isVisible,
-    domainOrder,
     // A section's search starts empty; Food re-picks the meal for the time of day.
     onSelect: (t) => {
       setSearch("");
+      setSearchOpen(false);
+      setAddTo(null);
       if (t === "food") setMeal(defaultMealForTime());
     },
   });
-  const paperSupplements = tab === "supplement" && supplementTracking.method === "paper";
+  // Supplements kept on paper are entered by the week or month.
+  const paperSupplements = tab === "paper" || (tab === "supplement" && supplementTracking.method === "paper");
+  const isDay = tab === "summary" || (isDaySection(tab) && !paperSupplements && layout !== "phone");
   // A time picked by hand for taps — lets you log at 9pm something you
   // actually did at 10am. Kept (not reset after each tap) while the day,
   // section and meal stay the same; otherwise `logTime` below falls back
@@ -216,20 +245,12 @@ export default function LogPage() {
   const { data: effective, ready: dataReady, error: dataError, refreshAfterWrite } = useLogSnapshot({ isDemoData, status, events, refresh });
   // A failed write is reported by `runPending`; the day is re-read so whatever part of it saved shows.
   const { pendingKeys, isPending, isBusy, run: runPending } = usePendingWrites({ onFailure: refreshAfterWrite });
-  // Symptom intensity and supplement dose taps show at once and save once
-  // the taps settle (see useTapCycle).
-  const taps = useTapCycle<{ c: LogCandidate; kind: "dose" | "symptom" }>({
-    commit: ({ c, kind }) => (kind === "dose" ? commitDose(c) : commitSymptom(c)),
-    isBusy: ({ c }) => isBusy(c.key),
-  });
   // The category open in Food's browser.
   const [foodCategory, setFoodCategory] = useState("");
-  // Same idea as `foodCategory`, kept per tab so each opens on its own first category.
-  const [trackerCategory, setTrackerCategory] = useState<Partial<Record<ItemType, string>>>({});
   const [confirmingDeleteKeys, setConfirmingDeleteKeys] = useState<Set<string>>(new Set());
   // A timeline entry deleted from its long-press / right-click menu.
   const [menuDeleteEntry, setMenuDeleteEntry] = useState<TimelineEntry | null>(null);
-  // Which Summary-tab timeline entry has its editable detail sheet open —
+  // Which timeline entry has its editable detail sheet open —
   // the row itself is a compact, fixed-height tap target (Apple's own
   // Calendar/Reminders keep list rows uniform height and push editing into
   // a detail view instead of expanding a row in place). Keyed rather than
@@ -240,7 +261,7 @@ export default function LogPage() {
   // A timed/counted workout logged again on a day that already has it —
   // asks before adding the new value onto the existing entry.
   const [workoutMerge, setWorkoutMerge] = useState<{ existing: RawWorkoutLog; value: number; unit: WorkoutUnit } | null>(null);
-  // Summary's timeline shows each meal's foods as one row; this is the meal
+  // The timeline shows each meal's foods as one row; this is the meal
   // whose food list sheet is open (a food's own sheet opens on top of it).
   const [mealSheetTag, setMealSheetTag] = useState<string | null>(null);
   const recipes = useRecipes();
@@ -253,14 +274,17 @@ export default function LogPage() {
 
   const counts = useMemo(() => loggedCountsForDate(effective.logs, date), [effective, date]);
 
-  const tabConfig = TABS.find((t) => t.type === tab);
+  const tabConfig = TABS.find((t) => t.type === (addTo ?? tab));
   const router = useRouter();
   const sectionLinks = SECTION_LINKS[tab];
-  const sectionMenu: MoreMenuItem[] = [
-    ...(tab === "home" && home.me ? [{ label: "Print sheets", onClick: () => setPrintOpen(true) }] : []),
-    ...(sectionLinks?.manage && !isDemoData ? [{ label: tab === "home" ? "Manage tasks" : "Manage items", onClick: () => router.push(settingsHref(sectionLinks.manage!)) }] : []),
-    ...(sectionLinks?.trends ? [{ label: "Show trends", onClick: () => router.push(`/analytics/#${sectionLinks.trends}`) }] : []),
-  ];
+  const sectionMenu: MoreMenuItem[] =
+    isDaySection(tab) || tab === "summary"
+      ? []
+      : [
+          ...(tab === "home" && home.me ? [{ label: "Print sheets", onClick: () => setPrintOpen(true) }] : []),
+          ...(sectionLinks?.manage && !isDemoData ? [{ label: tab === "home" ? "Manage tasks" : "Manage items", onClick: () => router.push(settingsHref(sectionLinks.manage!)) }] : []),
+          ...(sectionLinks?.trends && !sectionLinks.trendsLabel ? [{ label: "Show trends", onClick: () => router.push(`/analytics/#${sectionLinks.trends}`) }] : []),
+        ];
 
   const logTimeKey = `${date}|${tab}|${meal}`;
   const logTime =
@@ -276,21 +300,30 @@ export default function LogPage() {
   function setLogTime(time: string) {
     setPickedTime({ key: logTimeKey, time });
   }
+  const taps = useTrackerTaps({
+    logs: effective.logs,
+    date,
+    time: logTime,
+    readOnly: isDemoData,
+    onSignIn: openPanel,
+    isBusy,
+    run: runPending,
+    afterWrite: refreshAfterWrite,
+    offerUndo,
+    dismissUndo,
+  });
 
   const isolatedObservations = useMemo(
     () => careLog.data.filter((e) => e.kind === "observation"),
     [careLog.data],
   );
 
-  // In the account's chosen order (Settings → Visible sections); Summary,
-  // which isn't a tracked section, stays last.
-  const logTabs = useMemo(
-    () =>
-      ALL_LOG_TABS.filter((t) => !t.domain || isVisible(t.domain)).sort(
-        (a, b) => (a.domain ? domainOrder.indexOf(a.domain) : 99) - (b.domain ? domainOrder.indexOf(b.domain) : 99),
-      ),
-    [isVisible, domainOrder],
-  );
+  const shownSections = useMemo(() => ALL_LOG_TABS.filter((t) => !t.domain || isVisible(t.domain)), [isVisible]);
+  // The account's own order (Settings → Visible sections) once it has set one.
+  const daySections = useMemo(() => {
+    const shown = DAY_SECTIONS.filter((id) => isVisible(id));
+    return prefs.orders?.domains ? shown.sort((a, b) => domainOrder.indexOf(a) - domainOrder.indexOf(b)) : shown;
+  }, [isVisible, domainOrder, prefs.orders]);
 
   // For the Food tab specifically, a chip's checkmark reflects whether it
   // was logged for the *currently selected meal*, not the whole day — so
@@ -325,19 +358,6 @@ export default function LogPage() {
 
   const workoutEntriesForDate = useMemo(() => workoutEntriesOn(effective.workoutLogs, date), [effective, date]);
 
-  const sectionFigure = useMemo(
-    () =>
-      sectionFigures({
-        logs: effective.logs,
-        date,
-        stoolCount: stoolEntriesForDate.length,
-        workoutCount: workoutEntriesForDate.length,
-        coffeeLogs: coffee.logs.data,
-        periodLogs: effective.periodLogs,
-      }),
-    [effective, date, stoolEntriesForDate, workoutEntriesForDate, coffee.logs.data],
-  );
-
   const workoutLastWeights = useMemo(() => lastWeightByExercise(effective.workoutLogs), [effective]);
 
   // The order the user arranged this tab's categories in Settings.
@@ -356,18 +376,32 @@ export default function LogPage() {
 
   const groupedByCategory = useMemo(
     () =>
-      tabConfig
+      tab === "food"
         ? groupByCategory({
             candidates: tabCandidates,
             items: effective.items,
-            withCatalog: tab === "food",
+            withCatalog: true,
             search,
             categoryNames: categoryNamesForTab,
             compareCategory,
           })
         : [],
-    [tabCandidates, tab, tabConfig, categoryNamesForTab, effective.items, search, compareCategory],
+    [tabCandidates, tab, categoryNamesForTab, effective.items, search, compareCategory],
   );
+
+  // Symptoms, Supplements and Habits, narrowed by the search.
+  const trackerGroups = useMemo(() => {
+    const groupsOf = (type: TrackerType) =>
+      groupByCategory({
+        candidates: candidates.filter((c) => c.itemType === type),
+        items: effective.items,
+        withCatalog: false,
+        search: tab === "food" ? "" : search,
+        categoryNames: categoryNamesFor(effective.categories, type),
+        compareCategory: categoryComparator(effective.categories, type),
+      });
+    return { outcome: groupsOf("outcome"), supplement: groupsOf("supplement"), habit: groupsOf("habit") };
+  }, [candidates, effective.items, effective.categories, search, tab]);
 
   const dayTimeline = useMemo(
     () => dayTimelineEntries(effective.items, effective.logs, effective.diary, date, paperDays.byItem),
@@ -418,7 +452,7 @@ export default function LogPage() {
     [dayTimeline, stoolEntriesForDate, workoutEntriesForDate, workoutItemIdByName, workoutItemById, effective.diary, date],
   );
 
-  // The Summary tab's timeline opens an entry's editable detail in a sheet
+  // The timeline opens an entry's editable detail in a sheet
   // rather than expanding its row — see `detailKey`'s own comment.
   const detailEntry = combinedTimeline.find((e) => e.key === detailKey) ?? null;
   const detailHealthId = useAppleHealthLogId(detailEntry?.itemIdentity ?? "", detailEntry?.itemType === "workout" ? date : undefined);
@@ -426,7 +460,7 @@ export default function LogPage() {
   // The timeline with each meal's foods folded into one row at the time of
   // that meal's latest entry; the row opens a sheet listing the foods.
   // Coffee cups join it by time and open the Coffee section.
-  const coffeeShown = logTabs.some((t) => t.id === "coffee");
+  const coffeeShown = isVisible("coffee");
   const timelineRows = useMemo(
     () => timelineRowsFor(combinedTimeline, coffeeShown ? { items: coffee.items.data, logs: coffee.logs.data, date } : null),
     [combinedTimeline, coffeeShown, coffee.items.data, coffee.logs.data, date],
@@ -463,7 +497,7 @@ export default function LogPage() {
   // from the regular dashboards.
   const seasonalCanonical = useMemo(() => buildCanonicalEvents(effective.items, effective.logs, []), [effective]);
 
-  const { month: currentMonth, short: monthShort } = seasonalMonth(today);
+  const { month: currentMonth, short: monthShort } = useMemo(() => seasonalMonth(today), [today]);
   const { hidden: hiddenSeasonalPicks, hide: hideSeasonalPick, unhide: unhideSeasonalPick } = useHiddenSeasonalPicks();
   const seasonalPicks = useMemo(
     () => seasonalPicksForMonth(seasonalCanonical, currentMonth, today, hiddenSeasonalPicks),
@@ -611,47 +645,6 @@ export default function LogPage() {
     });
   }
 
-  async function handleToggle(candidate: LogCandidate) {
-    if (isDemoData) return;
-    await runPending(candidate.key, async () => {
-      const { added } = await toggleDailyLogAndSync(candidate.itemIdentity, candidate.itemType, date);
-      await applyLogTime(added);
-      await refreshAfterWrite();
-    });
-  }
-
-  /** Sets (or overwrites) a duration-kind item's value for the day — one
-   * log per item per day, upserted by reusing whatever row already exists,
-   * unlike the increment/toggle flows above which add or remove whole rows.
-   * The raw minutes are always what's stored; nothing here ever reduces it
-   * to a boolean or a bucket — that only happens later, read-only, in
-   * analysis. */
-  async function handleSetDuration(candidate: LogCandidate, totalMinutes: number) {
-    if (isDemoData) return;
-    await runPending(candidate.key, async () => {
-      const { log, created } = await setDailyDurationAndSync(candidate.itemIdentity, candidate.itemType, date, totalMinutes);
-      if (created) await applyLogTime(log);
-      await refreshAfterWrite();
-    });
-  }
-
-  /** Tap a band to set the day's value (one log per item per day, upserted);
-   * tap the band that's already active to clear it — same toggle-off feel as
-   * a plain chip. `value` is the band midpoint in minutes. */
-  async function handleSetBand(candidate: LogCandidate, value: number, isActive: boolean) {
-    if (isDemoData) return;
-    haptic();
-    await runPending(candidate.key, async () => {
-      if (isActive) {
-        await toggleDailyLogAndSync(candidate.itemIdentity, candidate.itemType, date);
-      } else {
-        const { log, created } = await setDailyDurationAndSync(candidate.itemIdentity, candidate.itemType, date, value);
-        if (created) await applyLogTime(log);
-      }
-      await refreshAfterWrite();
-    });
-  }
-
   /** Creates a new item from the add form and logs it like a tap would. */
   async function saveNewItem({ name, category }: NewItemDraft) {
     if (!tabConfig) return;
@@ -760,13 +753,10 @@ export default function LogPage() {
     return createAndLogNewFood(c.item, c.key, c.category);
   }
 
-  /** Every chip is a single-tap toggle. For Food specifically, that toggle
-   * is per meal, not per day — a food can be logged once per meal, so the
-   * same item can be tapped again under Breakfast, Lunch, and Dinner as
-   * three separate entries; tapping a food already logged for the
-   * currently-selected meal removes just that meal's entry. A catalog-only
-   * chip (itemIdentity "" sentinel — see groupedByCategory) has nothing to
-   * increment/toggle yet, so its first tap creates the item instead. */
+  /** A food is logged once per meal, so the same item can be tapped again
+   * under Breakfast, Lunch and Dinner; tapping one already logged for the
+   * selected meal removes just that meal's entry. A catalog-only chip
+   * (itemIdentity "", see groupedByCategory) creates the item first. */
   function handleChipTap(c: LogCandidate) {
     // Example data can't be logged to; a tap offers sign-in instead of doing nothing.
     if (isDemoData) return openPanel();
@@ -784,7 +774,6 @@ export default function LogPage() {
         void handleDecrement(c);
         break;
       case "toggle":
-        void handleToggle(c);
         break;
     }
   }
@@ -843,78 +832,6 @@ export default function LogPage() {
     ];
   }
 
-  /** The intensity to show for a symptom right now — the settling tap's
-   * value, otherwise whatever's actually logged. */
-  function symptomDisplayValue(identity: string): number | null {
-    return taps.display(identity, durationValueForDate.get(identity) ?? null);
-  }
-
-  /** One tap of a symptom's or supplement's 1 → 2 → 3 → clear cycle. */
-  function cycleTap(c: LogCandidate, persisted: number | null, kind: "dose" | "symptom") {
-    if (isDemoData) return openPanel();
-    haptic();
-    taps.cycle(c.itemIdentity, { c, kind }, persisted);
-  }
-
-  function cycleSymptom(c: LogCandidate) {
-    cycleTap(c, durationValueForDate.get(c.itemIdentity) ?? null, "symptom");
-  }
-
-  /** How many doses of a supplement show as taken right now. */
-  function doseDisplayValue(identity: string): number | null {
-    return taps.display(identity, counts.get(identity) ?? null);
-  }
-
-  function cycleDose(c: LogCandidate) {
-    cycleTap(c, counts.get(c.itemIdentity) ?? null, "dose");
-  }
-
-  /** Adds or removes one log per dose until the day holds the settled count. */
-  async function commitDose(c: LogCandidate) {
-    const id = c.itemIdentity;
-    const settled = taps.target(id);
-    const target = settled ?? 0;
-    const current = counts.get(id) ?? 0;
-    await runPending(c.key, async () => {
-      try {
-        for (let n = current; n < target; n++) {
-          await applyLogTime(await incrementDailyLogAndSync(id, c.itemType, date));
-        }
-        for (let n = current; n > target; n--) {
-          await decrementDailyLogAndSync(id, date);
-        }
-        await refreshAfterWrite();
-      } finally {
-        taps.settle(id, settled);
-      }
-    });
-  }
-
-  async function commitSymptom(c: LogCandidate) {
-    const id = c.itemIdentity;
-    const settled = taps.target(id);
-    const target = settled ?? null;
-    // No write has happened yet during this tap burst, so `durationValueForDate`
-    // still reflects the true persisted state before the taps.
-    const wasLogged = durationValueForDate.get(id) != null;
-    await runPending(c.key, async () => {
-      try {
-        if (target == null) {
-          // Only clear an existing row — toggleDailyLogAndSync would otherwise
-          // create one when nothing is there.
-          if (wasLogged) await toggleDailyLogAndSync(c.itemIdentity, c.itemType, date);
-        } else {
-          // A level change keeps the entry's logged time; only a new entry takes the picked time.
-          const { log, created } = await setDailyDurationAndSync(c.itemIdentity, c.itemType, date, target);
-          if (created) await applyLogTime(log);
-        }
-        await refreshAfterWrite();
-      } finally {
-        taps.settle(id, settled);
-      }
-    });
-  }
-
   /** A category's icon — its own from Settings, else the built-in default
    * for that name (or the tab's fallback). The phone rail shows it from `sm` up. */
   function railIcon(type: ItemType, category: string) {
@@ -950,19 +867,28 @@ export default function LogPage() {
   const searchQuery = search.trim();
   const activeProducts = foodProducts.data.filter((p) => !p.isArchived);
   const matchingProducts = tab === "food" && searchQuery ? activeProducts.filter((p) => `${p.name} ${p.brand ?? ""}`.toLowerCase().includes(searchQuery.toLowerCase())) : activeProducts;
+  function tapTracker(c: LogCandidate) {
+    if (c.itemType === "outcome") taps.cycleSymptom(c);
+    else if (c.itemType === "supplement") taps.cycleDose(c);
+    else taps.toggle(c);
+  }
   const addItem = useAddItem({
     tab: tabConfig ?? null,
     query: searchQuery,
     candidates,
     items: effective.items,
     categoryNames: categoryNamesForTab,
-    listed: groupedByCategory,
+    listed: tab === "food" ? groupedByCategory : TRACKERS.flatMap((t) => trackerGroups[t]),
     products: activeProducts,
     readOnly: isDemoData,
     run: runPending,
     afterWrite: refreshAfterWrite,
     onSignIn: openPanel,
-    onLogExisting: (c) => (tabConfig?.countable ? handleIncrement(c) : handleToggle(c)),
+    onLogExisting: async (c) => {
+      if (tabConfig?.countable) await handleIncrement(c);
+      // Already logged that day: a tap would clear or raise it instead.
+      else if (!counts.get(c.itemIdentity)) tapTracker(c);
+    },
     saveItem: saveNewItem,
     saveProduct,
     onProductSaved: async (created) => {
@@ -978,15 +904,413 @@ export default function LogPage() {
     candidates.filter((c) => c.itemType === "food" && (mealCounts.get(c.key) ?? 0) > 0).map((c) => normalizeName(c.item)),
   );
 
+  const summaries: SectionSummary[] = daySections.map((id) => {
+    const label = ALL_LOG_TABS.find((t) => t.id === id)!.label;
+    if (id === "cycle") return { id, label, ...cycleSummary(effective.periodLogs, date) };
+    const logged = loggedItemsOn({
+      items: effective.items,
+      logs: effective.logs,
+      date,
+      itemType: id,
+      categoryNames: categoryNamesFor(effective.categories, id),
+      shown: taps.display,
+    });
+    return {
+      id,
+      label,
+      figure: logged.length > 0 ? `${logged.length} ${LOGGED_WORD[id]}` : null,
+      text: logged.length > 0 ? logged.map((i) => (i.value > 1 && id === "supplement" ? `${i.name} ×${i.value}` : i.name)).join(", ") : "None logged",
+      levels: id === "outcome" ? logged.filter((i) => i.value <= 3) : undefined,
+      hint: id === "outcome" ? `${layout === "desktop" ? "Click" : "Tap"} a symptom to set level 1, 2 or 3` : undefined,
+    };
+  });
+
+  const checkIn = checkIns.forDate(date);
+  const openDaySection = isDaySection(tab) && !paperSupplements ? tab : null;
+  const phoneTracker = layout === "phone" && isTracker(tab) && !paperSupplements ? tab : null;
+  // The day searches all three lists; a phone's open section only its own.
+  const searchedTypes: TrackerType[] = phoneTracker ? [phoneTracker] : daySections.filter(isTracker);
+  const searching = searchQuery !== "" && (isDay || phoneTracker !== null);
+
+  const go = (id: LogTab) => (layout === "phone" ? openSection(id) : selectTab(id));
+  const screenLink = (id: LogTab): LogScreenLink[] => {
+    const section = shownSections.find((t) => t.id === id);
+    return section ? [{ id, label: section.label, active: id === "paper" ? paperSupplements : tab === id, onOpen: () => go(id) }] : [];
+  };
+  const mainScreens: LogScreenLink[] = [...screenLink("workout"), { id: "journal", label: "Journal", href: "/personal/" }, ...screenLink("paper"), ...screenLink("timeline")];
+  const moreScreens: LogScreenLink[] = [...screenLink("home"), ...screenLink("food"), ...screenLink("coffee")];
+
+  const trendsLink = (id: LogTab) => {
+    const links = SECTION_LINKS[id];
+    return links?.trends && links.trendsLabel ? { href: `/analytics/#${links.trends}`, label: links.trendsLabel } : undefined;
+  };
+
+  function renderTracker(type: TrackerType) {
+    return (
+      <TrackerList
+        type={type}
+        accent={TYPE_ACCENT[type]}
+        groups={trackerGroups[type]}
+        loggedCount={(c) => counts.get(c.itemIdentity) ?? 0}
+        symptomLevel={taps.levelOf}
+        doseCount={taps.dosesOf}
+        measureValue={(id) => durationValueForDate.get(id)}
+        isPending={isPending}
+        onToggle={taps.toggle}
+        onCycleSymptom={taps.cycleSymptom}
+        onCycleDose={taps.cycleDose}
+        onSetBand={taps.setBand}
+        onSetDuration={taps.setDuration}
+      />
+    );
+  }
+
+  /** What the search finds, section by section, then the offer to add a name that isn't tracked. */
+  function renderSearch() {
+    return (
+      <div className="flex flex-col gap-4">
+        {searchedTypes
+          .filter((type) => trackerGroups[type].length > 0)
+          .map((type) => (
+            <section key={type} aria-label={TABS.find((t) => t.type === type)!.label}>
+              {!phoneTracker && <h2 className="mb-1 text-base font-semibold">{TABS.find((t) => t.type === type)!.label}</h2>}
+              {renderTracker(type)}
+            </section>
+          ))}
+        {addItem.offer && (
+          <div className="flex flex-col">
+            {searchedTypes.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onMouseDown={keepFieldFocus}
+                onClick={() => {
+                  setAddTo(type);
+                  addItem.startItem();
+                }}
+                className="flex min-h-11 items-center gap-2 text-left text-sm"
+                style={{ color: "var(--ui-accent)" }}
+              >
+                <PlusIcon size={13} />
+                {isDemoData ? "Sign in to add" : "Add"} “{searchQuery}” to {TABS.find((t) => t.type === type)!.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function renderDaySection(id: DaySection) {
+    if (id === "cycle") {
+      return (
+        <>
+          <CycleTab
+        periodLogs={effective.periodLogs}
+        date={date}
+        today={today}
+        isDemoData={isDemoData}
+        accent={CYCLE_ACCENT}
+        onSetDay={entryWrites.setPeriodDay}
+        onClearDay={entryWrites.clearPeriodDay}
+        onNavigateToDate={setDate}
+      />
+          {layout === "desktop" && <SectionFooter trends={trendsLink("cycle")} />}
+        </>
+      );
+    }
+    const manage = SECTION_LINKS[id]?.manage;
+    return (
+      <>
+        {trackerGroups[id].length === 0 && (
+          <p className="py-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+            Nothing tracked here yet. Search a name to add your first {TABS.find((t) => t.type === id)!.singular}.
+          </p>
+        )}
+        {renderTracker(id)}
+        {id === "outcome" && <IsolatedSymptoms observations={isolatedObservations} today={today} />}
+        <SectionFooter
+          trends={layout === "desktop" ? trendsLink(id) : undefined}
+          manageHref={manage && !isDemoData ? settingsHref(manage) : undefined}
+          time={{ value: logTime, onChange: setLogTime, explicit: timeIsExplicit }}
+        />
+      </>
+    );
+  }
+
+  const checkInCard = (
+    <CheckInCard
+      key={`${date}|${checkIns.loading}`}
+      checkIn={checkIn}
+      onSave={(patch) => void checkIns.save(date, patch)}
+      collapsible={layout === "phone"}
+      plain={layout === "tablet"}
+    />
+  );
+
+  /** A screen of its own: a phone's section, or anything but the day. */
+  function renderScreen() {
+    if (tab === "home") {
+      return home.error ? (
+        <ErrorState what="your home counts" />
+      ) : home.loading || !home.me ? (
+        <ListSkeleton rows={4} />
+      ) : (
+        <HomeTab
+          tasks={home.counted}
+          entries={home.entries}
+          counts={home.counts}
+          me={home.me}
+          partner={home.partner}
+          both={home.both}
+          month={homeMonth}
+          today={today}
+          accent={HOME_ACCENT}
+          onAdd={home.addEntries}
+          onRemoveEntry={home.removeEntry}
+        />
+      );
+    }
+    if (tab === "coffee") {
+      return coffee.error ? (
+        <ErrorState what="your coffee log" />
+      ) : (
+      <CoffeeTab
+        items={coffee.items.data}
+        logs={coffee.logs.data}
+        options={coffeeOptions}
+        currency={coffee.currency.value}
+        date={date}
+        accent={COFFEE_ACCENT}
+        isDemoData={isDemoData}
+        onAddItem={coffee.items.add}
+        onSaveLog={handleSaveCoffeeLog}
+        onUpdateLog={handleUpdateCoffeeLog}
+        onDeleteLog={coffee.logs.remove}
+      />
+      );
+    }
+    if (dataError) return <ErrorState what="this day's log" />;
+    if (!dataReady) return <ListSkeleton rows={4} />;
+    if (paperSupplements) {
+      return (
+        <SupplementPaperLog
+          items={effective.items}
+          logs={effective.logs}
+          schedules={prefs.itemSchedules ?? {}}
+          confirmedByItem={paperDays.byItem}
+          onPaper={supplementTracking.onPaper}
+          onSetOnPaper={supplementTracking.setOnPaper}
+          ready={paperDays.ready}
+          period={shownPaperPeriod}
+          onPeriodChange={setPaperPeriod}
+          today={today}
+          accent={TYPE_ACCENT.supplement}
+          readOnly={isDemoData}
+          onSave={async (doses, days) => {
+            await savePaperLogAndSync(doses, days);
+            paperDays.markConfirmed(days);
+            await refreshAfterWrite();
+          }}
+        />
+      );
+    }
+    if (tab === "workout") {
+      return (
+        <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <Segmented
+            value={workoutMode}
+            onChange={setWorkoutModeChoice}
+            accent={WORKOUT_ACCENT}
+            options={[
+              ["log", "Log"],
+              ["plan", "Plan"],
+            ]}
+          />
+          <span className="flex items-center gap-5">
+            {layout === "desktop" && (
+              <Link href={trendsLink("workout")!.href} className="hit-slop text-sm" style={{ color: "var(--ui-accent)" }}>
+                {trendsLink("workout")!.label}
+              </Link>
+            )}
+            <TimeField value={workoutTime} onChange={setWorkoutTime} />
+          </span>
+        </div>
+        {workoutMode === "plan" ? (
+          <WorkoutPlanView
+            plans={workoutPlans.plans}
+            itemsById={workoutItemById}
+            allLogs={effective.workoutLogs}
+            entries={workoutEntriesForDate}
+            date={date}
+            today={today}
+            accent={WORKOUT_ACCENT}
+            onLog={(exercise, value) => handleSaveWorkoutEntry({ exercise, weightKg: String(value), time: workoutTime })}
+            onOpenEntry={setDetailKey}
+            onNavigateToDate={setDate}
+          />
+        ) : (
+          <WorkoutTab
+            groups={workoutGroupedByCategory}
+            entries={workoutEntriesForDate}
+            lastValues={workoutLastWeights}
+            accent={WORKOUT_ACCENT}
+            time={workoutTime}
+            onSave={handleSaveWorkoutEntry}
+            onOpenEntry={setDetailKey}
+          />
+        )}
+      </div>
+      );
+    }
+    if (tab === "timeline") {
+      return timelineRows.length > 0 ? (
+        <div className="max-w-2xl">
+          <DayTimeline
+            rows={timelineRows}
+            ratingFor={(mealTag) => meals.ratingFor(date, mealTag)}
+            isPending={isPending}
+            menuItemsFor={timelineMenuItems}
+            onOpenMeal={setMealSheetTag}
+            onOpenCoffee={() => go("coffee")}
+            onOpenEntry={setDetailKey}
+          />
+        </div>
+      ) : (
+        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+          Nothing logged on this day.
+        </p>
+      );
+    }
+    if (tab === "food") {
+      return (
+        <div className="flex flex-col gap-3">
+          <FoodToolbar
+            search={search}
+            onSearchChange={setSearch}
+            meal={meal}
+            onMealChange={setMeal}
+            logTime={logTime}
+            onLogTimeChange={setLogTime}
+            timeIsExplicit={timeIsExplicit}
+          />
+          <FoodSection
+          groups={groupedByCategory}
+          frequentFoods={frequentFoods}
+          meal={meal}
+          searching={Boolean(searchQuery)}
+          activeCategory={foodCategory}
+          onSelectCategory={setFoodCategory}
+          categoryIcon={(category) => railIcon("food", category)}
+          renderCards={renderCategoryCards}
+          loggedCount={(c) => mealCounts.get(c.key) ?? 0}
+          isPending={isPending}
+          readOnly={isDemoData}
+          onTapFood={handleChipTap}
+          onSaveAsRecipe={(ids) => saveMealAsRecipe(meal, ids)}
+          onCopyMeal={() => setCopyTarget({ meal: MEAL_OPTIONS.find((m) => m !== meal) ?? meal, date })}
+          recipeCount={recipes.data.length}
+          onOpenRecipes={() => setRecipesOpen({})}
+          products={matchingProducts}
+          onLogProduct={(p) => {
+            setSearch("");
+            void handleLogProduct(p);
+          }}
+          addRow={addRow}
+          seasonal={{
+            month: monthShort,
+            picks: seasonalPicksSorted,
+            hidden: hiddenThisMonth,
+            priority: leastTrackedCategory,
+            hiddenOpen: hiddenPicksOpen,
+            onToggleHidden: () => setHiddenPicksOpen((v) => !v),
+            isLogged: (item) => seasonalLoggedForMeal.has(normalizeName(item)),
+            onLog: (item) => void handleQuickLogSeasonal(item),
+            onHide: hideSeasonalPick,
+            onUnhide: unhideSeasonalPick,
+          }}
+        />
+        </div>
+      );
+    }
+    return isDaySection(tab) ? renderDaySection(tab) : null;
+  }
+
+  /** The day's rows, or a placeholder while they load or can't be read. */
+  function renderDay() {
+    if (dataError) return <ErrorState what="this day's log" />;
+    if (!dataReady) return <ListSkeleton rows={4} />;
+    if (layout === "phone") {
+      return (
+        <>
+          {isVisible("stool") && (
+            <StoolTab
+              entries={stoolEntriesForDate}
+              options={stoolOptions}
+              isDemoData={isDemoData}
+              isPending={isPending}
+              last={lastStool && prefs.showLastStool ? { entry: lastStool, when: formatDateLabel(lastStool.date, today) } : null}
+              accent={STOOL_ACCENT}
+              onSave={entryWrites.saveStoolEntry}
+              onUpdate={entryWrites.updateStoolEntry}
+              onDelete={entryWrites.deleteStoolEntry}
+            />
+          )}
+          <SectionRows rows={summaries.map((s) => ({ id: s.id, label: s.label, figure: s.figure, onOpen: () => openSection(s.id) }))} />
+        </>
+      );
+    }
+    return (
+      <SectionAccordion
+        sections={summaries}
+        openId={openDaySection}
+        onToggle={(id) => (id === openDaySection ? backToList() : selectTab(id))}
+      >
+        {openDaySection && renderDaySection(openDaySection)}
+      </SectionAccordion>
+    );
+  }
+
+  /** The tablet's right side: the check-in, a section or another screen under its own heading. */
+  function renderPane() {
+    if (searching) return renderSearch();
+    if (tab === "summary") return checkInCard;
+    const trends = paperSupplements ? undefined : trendsLink(tab);
+    const hint = summaries.find((s) => s.id === openDaySection)?.hint;
+    return (
+      <>
+        {(openDaySection || tab === "workout" || tab === "timeline" || tab === "food" || tab === "coffee") && (
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 className="text-base font-semibold">{shownSections.find((t) => t.id === tab)?.label}</h2>
+            {trends && (
+              <Link href={trends.href} className="hit-slop text-sm" style={{ color: "var(--ui-accent)" }}>
+                {trends.label}
+              </Link>
+            )}
+            {hint && (
+              <p className="w-full text-sm" style={{ color: "var(--text-secondary)" }}>
+                {hint}
+              </p>
+            )}
+          </div>
+        )}
+        {openDaySection && dataReady && !dataError ? renderDaySection(openDaySection) : renderScreen()}
+      </>
+    );
+  }
+
+  const ownTitle = layout === "phone" ? tab !== "summary" : tab === "home" || paperSupplements;
+  const ownScreenLabel = paperSupplements ? "Paper entry" : (shownSections.find((t) => t.id === tab)?.label ?? null);
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="log-theme group/log flex flex-col gap-3" data-layout={layout}>
       <LogHeader
-        tab={tab}
-        sectionLabel={ALL_LOG_TABS.find((t) => t.id === tab)?.label}
-        tabs={logTabs}
-        onSelectTab={(t) => selectTab(t)}
-        onBack={backToList}
-        sectionMenu={sectionMenu}
+        layout={layout}
+        isDay={layout === "phone" ? tab === "summary" : isDay}
+        title={ownTitle ? ownScreenLabel : null}
+        hint={tab === "outcome" ? "Tap to set level 1, 2 or 3" : undefined}
+        trends={paperSupplements ? undefined : trendsLink(tab)}
         isDemoData={isDemoData}
         date={date}
         today={today}
@@ -1000,251 +1324,64 @@ export default function LogPage() {
             <PaperPeriodStepper period={shownPaperPeriod} onChange={setPaperPeriod} today={today} />
           ) : undefined
         }
-        toolbar={
-          tabConfig && !paperSupplements
+        onBack={backToList}
+        tabs={[{ id: "summary", label: "Day", active: isDay, onOpen: () => tab !== "summary" && backToList() }, ...mainScreens]}
+        more={moreScreens}
+        sectionMenu={sectionMenu}
+        search={
+          isDay || phoneTracker
             ? {
-                search,
-                onSearchChange: setSearch,
-                showMeal: !!tabConfig.countable,
-                meal,
-                onMealChange: setMeal,
-                logTime,
-                onLogTimeChange: setLogTime,
-                timeIsExplicit,
+                open: searchOpen,
+                value: search,
+                onOpen: () => setSearchOpen(true),
+                onChange: setSearch,
+                onClose: () => {
+                  setSearch("");
+                  setSearchOpen(false);
+                },
               }
             : null
         }
       />
 
-      {printOpen && <PrintSheetsSheet tasks={home.tasks} sharedPages={home.sharedPages} month={homeMonth} accent={HOME_ACCENT} onClose={() => setPrintOpen(false)} />}
-      {tab === "home" ? (
-        home.error ? (
-          <ErrorState what="your home counts" />
-        ) : home.loading || !home.me ? (
-          <ListSkeleton rows={4} />
-        ) : (
-          <HomeTab
-            tasks={home.counted}
-            entries={home.entries}
-            counts={home.counts}
-            me={home.me}
-            partner={home.partner}
-            both={home.both}
-            month={homeMonth}
-            today={today}
-            accent={HOME_ACCENT}
-            onAdd={home.addEntries}
-            onRemoveEntry={home.removeEntry}
-          />
-        )
-      ) : tab === "coffee" ? (
-        coffee.error ? (
-          <ErrorState what="your coffee log" />
-        ) : (
-        <CoffeeTab
-          items={coffee.items.data}
-          logs={coffee.logs.data}
-          options={coffeeOptions}
-          currency={coffee.currency.value}
-          date={date}
-          accent={COFFEE_ACCENT}
-          isDemoData={isDemoData}
-          onAddItem={coffee.items.add}
-          onSaveLog={handleSaveCoffeeLog}
-          onUpdateLog={handleUpdateCoffeeLog}
-          onDeleteLog={coffee.logs.remove}
-        />
-        )
-      ) : tab === "stool" || tab === "workout" || tab === "cycle" ? (
-        dataError ? (
-          <ErrorState what="this day's log" />
-        ) : !dataReady ? (
-          <ListSkeleton rows={3} />
-        ) : tab === "stool" ? (
-          <StoolTab
-            entries={stoolEntriesForDate}
-            options={stoolOptions}
-            isDemoData={isDemoData}
-            isToday={date === today}
-            isPending={isPending}
-            accent={STOOL_ACCENT}
-            onSave={entryWrites.saveStoolEntry}
-            onUpdate={entryWrites.updateStoolEntry}
-            onDelete={entryWrites.deleteStoolEntry}
-          />
-        ) : tab === "workout" ? (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <Segmented
-                value={workoutMode}
-                onChange={setWorkoutModeChoice}
-                accent={WORKOUT_ACCENT}
-                options={[
-                  ["log", "Log"],
-                  ["plan", "Plan"],
-                ]}
-              />
-              <TimeField value={workoutTime} onChange={setWorkoutTime} />
-            </div>
-            {workoutMode === "plan" ? (
-              <WorkoutPlanView
-                plans={workoutPlans.plans}
-                itemsById={workoutItemById}
-                allLogs={effective.workoutLogs}
-                entries={workoutEntriesForDate}
-                date={date}
-                today={today}
-                accent={WORKOUT_ACCENT}
-                onLog={(exercise, value) => handleSaveWorkoutEntry({ exercise, weightKg: String(value), time: workoutTime })}
-                onOpenEntry={setDetailKey}
-                onNavigateToDate={setDate}
-              />
-            ) : (
-              <WorkoutTab
-                groups={workoutGroupedByCategory}
-                entries={workoutEntriesForDate}
-                lastValues={workoutLastWeights}
-                accent={WORKOUT_ACCENT}
-                time={workoutTime}
-                onSave={handleSaveWorkoutEntry}
-                onOpenEntry={setDetailKey}
-              />
-            )}
-          </div>
-        ) : (
-          <CycleTab
-            periodLogs={effective.periodLogs}
-            date={date}
-            today={today}
-            isDemoData={isDemoData}
-            accent={CYCLE_ACCENT}
-            onSetDay={entryWrites.setPeriodDay}
-            onClearDay={entryWrites.clearPeriodDay}
-            onNavigateToDate={setDate}
-          />
-        )
-      ) : tab === "summary" ? (
-        <LogSummary
-          date={date}
-          today={today}
-          loading={status === "loading"}
-          error={dataError}
-          lastStool={lastStool && prefs.showLastStool && isVisible("stool") ? lastStool : null}
-          sections={logTabs}
-          figures={sectionFigure}
-          onOpenSection={openSection}
-          timelineRows={timelineRows}
-          mealRating={(mealTag) => meals.ratingFor(date, mealTag)}
-          isPending={isPending}
-          timelineMenuItems={timelineMenuItems}
-          onOpenMeal={setMealSheetTag}
-          onOpenEntry={setDetailKey}
-        />
+      {layout === "tablet" ? (
+        <div className="-mx-6 -mt-3 grid min-h-[calc(100dvh-13rem)] grid-cols-[270px_minmax(0,1fr)]">
+          <nav aria-label="Log sections" className="px-3 py-3.5" style={{ background: "var(--log-side)" }}>
+            <SectionRows
+              column
+              rows={[
+                { id: "summary", label: "Check-in", figure: checkIns.loading ? null : `${answeredCount(checkIn)} of 3`, active: tab === "summary", onOpen: () => tab !== "summary" && backToList() },
+                ...summaries.map((s) => ({
+                  id: s.id,
+                  label: s.label,
+                  figure: dataReady ? s.figure : null,
+                  active: openDaySection === s.id,
+                  onOpen: () => openDaySection !== s.id && selectTab(s.id),
+                })),
+              ]}
+            />
+            <div className="h-4" />
+            <SectionRows column rows={[...mainScreens, ...moreScreens]} />
+          </nav>
+          <div className="min-w-0 px-8 pt-[18px] pb-6">{renderPane()}</div>
+        </div>
+      ) : searching ? (
+        renderSearch()
+      ) : isDay ? (
+        <div className="flex flex-col gap-3">
+          {checkInCard}
+          {renderDay()}
+        </div>
       ) : (
         <>
-          {dataError ? (
-            <ErrorState what="this day's log" />
-          ) : !dataReady || !tabConfig ? (
-            <ListSkeleton rows={3} />
-          ) : (
-            <div className="flex flex-col gap-3">
-              <AddItemSheets flow={addItem} tab={tabConfig} meal={meal} isPending={isPending} />
-
-              {tab === "food" ? (
-                <FoodSection
-                  groups={groupedByCategory}
-                  frequentFoods={frequentFoods}
-                  meal={meal}
-                  searching={Boolean(searchQuery)}
-                  activeCategory={foodCategory}
-                  onSelectCategory={setFoodCategory}
-                  categoryIcon={(category) => railIcon("food", category)}
-                  renderCards={renderCategoryCards}
-                  loggedCount={(c) => mealCounts.get(c.key) ?? 0}
-                  isPending={isPending}
-                  readOnly={isDemoData}
-                  onTapFood={handleChipTap}
-                  onSaveAsRecipe={(ids) => saveMealAsRecipe(meal, ids)}
-                  onCopyMeal={() => setCopyTarget({ meal: MEAL_OPTIONS.find((m) => m !== meal) ?? meal, date })}
-                  recipeCount={recipes.data.length}
-                  onOpenRecipes={() => setRecipesOpen({})}
-                  products={matchingProducts}
-                  onLogProduct={(p) => {
-                    setSearch("");
-                    void handleLogProduct(p);
-                  }}
-                  addRow={addRow}
-                  seasonal={{
-                    month: monthShort,
-                    picks: seasonalPicksSorted,
-                    hidden: hiddenThisMonth,
-                    priority: leastTrackedCategory,
-                    hiddenOpen: hiddenPicksOpen,
-                    onToggleHidden: () => setHiddenPicksOpen((v) => !v),
-                    isLogged: (item) => seasonalLoggedForMeal.has(normalizeName(item)),
-                    onLog: (item) => void handleQuickLogSeasonal(item),
-                    onHide: hideSeasonalPick,
-                    onUnhide: unhideSeasonalPick,
-                  }}
-                />
-              ) : paperSupplements ? (
-                <SupplementPaperLog
-                  items={effective.items}
-                  logs={effective.logs}
-                  schedules={prefs.itemSchedules ?? {}}
-                  confirmedByItem={paperDays.byItem}
-                  onPaper={supplementTracking.onPaper}
-                  onSetOnPaper={supplementTracking.setOnPaper}
-                  ready={paperDays.ready}
-                  period={shownPaperPeriod}
-                  onPeriodChange={setPaperPeriod}
-                  today={today}
-                  accent={TYPE_ACCENT.supplement}
-                  readOnly={isDemoData}
-                  onSave={async (doses, days) => {
-                    await savePaperLogAndSync(doses, days);
-                    paperDays.markConfirmed(days);
-                    await refreshAfterWrite();
-                  }}
-                />
-              ) : (
-                <>
-                  {addRow}
-                  <TrackerList
-                    type={tabConfig.type}
-                    label={tabConfig.label}
-                    accent={TYPE_ACCENT[tabConfig.type]}
-                    groups={groupedByCategory}
-                    searching={Boolean(searchQuery)}
-                    activeCategory={trackerCategory[tabConfig.type]}
-                    onSelectCategory={(id) => setTrackerCategory((prev) => ({ ...prev, [tabConfig.type]: id }))}
-                    categoryIcon={(category) => railIcon(tabConfig.type, category)}
-                    renderCards={renderCategoryCards}
-                    loggedCount={(c) => mealCounts.get(c.key) ?? 0}
-                    symptomLevel={symptomDisplayValue}
-                    doseCount={doseDisplayValue}
-                    measureValue={(id) => durationValueForDate.get(id)}
-                    isPending={isPending}
-                    onToggle={handleChipTap}
-                    onCycleSymptom={cycleSymptom}
-                    onCycleDose={cycleDose}
-                    onSetBand={(c, value, isActive) => void handleSetBand(c, value, isActive)}
-                    onSetDuration={(c, m) => void handleSetDuration(c, m)}
-                  />
-                </>
-              )}
-
-              {tab === "outcome" && <IsolatedSymptoms observations={isolatedObservations} today={today} />}
-
-              {groupedByCategory.length === 0 && !searchQuery && (
-                <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-                  Nothing tracked here yet — search a name above to add your first {tabConfig.label.toLowerCase().replace(/s$/, "")}.
-                </p>
-              )}
-            </div>
-          )}
+          {layout === "desktop" && (tab === "food" || tab === "coffee") && <h2 className="text-base font-semibold">{ownScreenLabel}</h2>}
+          {renderScreen()}
         </>
       )}
+
+      {tabConfig && <AddItemSheets flow={addItem} tab={tabConfig} meal={meal} isPending={isPending} />}
+      <UndoToast offer={undoOffer} onDone={dismissUndo} />
+      {printOpen && <PrintSheetsSheet tasks={home.tasks} sharedPages={home.sharedPages} month={homeMonth} accent={HOME_ACCENT} onClose={() => setPrintOpen(false)} />}
       {recipesOpen && (
         <RecipesSheet
           recipes={recipes}

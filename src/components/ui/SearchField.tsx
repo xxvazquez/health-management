@@ -22,11 +22,14 @@ export function SearchField({
   onChange,
   placeholder,
   className = "w-40 sm:w-56",
+  autoFocus = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
   className?: string;
+  /** For a field opened by a search button. */
+  autoFocus?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   return (
@@ -50,6 +53,7 @@ export function SearchField({
         ref={inputRef}
         type="text"
         data-search-field
+        autoFocus={autoFocus}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

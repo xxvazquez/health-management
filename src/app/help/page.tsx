@@ -18,7 +18,7 @@ const GROUPS: { title: string; items: Entry[] }[] = [
     items: [
       {
         title: "Log",
-        body: "The tap-to-record screen and the app's home. Pick a category, tap an item to log it, tap again to remove it — no forms. Covers food, symptoms, supplements, habits, stool, workout and cycle. The time and date on each entry are editable, and the day stepper has a calendar for backdating.",
+        body: "The tap-to-record screen and the app's home. The day's check-in, symptoms, supplements, cycle and habits: open a section, tap an item to log it, tap again to change or clear it. Undo takes back the last tap. Stool is logged on your phone. Tap the date to go to another day; Timeline lists the day's entries, where each one's time can be changed.",
       },
       {
         title: "Agenda",
@@ -58,20 +58,20 @@ const GROUPS: { title: string; items: Entry[] }[] = [
         body: "Anything logged between midnight and 3 AM counts as the previous day, with the time defaulting to 23:30. From 3 AM the date and time behave normally.",
       },
       {
-        title: "Symptom intensity",
-        body: "Tap a symptom once for intensity 1, again for 2, again for 3. A fourth tap clears it. Symptoms are ordered by the date you say they happened, so backdating works.",
+        title: "Symptom levels",
+        body: "Tap a symptom once for level 1, again for 2, again for 3. A fourth tap clears it. Symptoms are ordered by the date you say they happened, so backdating works.",
       },
       {
         title: "Meals",
-        body: "The Food tab pre-selects Breakfast before noon, Lunch until 6 PM, Dinner after. Snack is never picked automatically. You can change the meal on any entry from the day's list.",
+        body: "Food pre-selects Breakfast before noon, Lunch until 6 PM, Dinner after. Snack is never picked automatically. You can change the meal on any entry from the day's list.",
       },
       {
         title: "Sleep and other measures",
-        body: "Sleep is in the Measures section at the bottom of the Habits tab. Tap a band — under 5h through 9h+ — to set it; tap the active band again to clear it.",
+        body: "Sleep is at the bottom of Habits. Tap a band — under 5h through 9h+ — to set it; tap the active band again to clear it.",
       },
       {
         title: "Adding something that isn't in the list",
-        body: "Tap \"+ Can't find it? Add it\" under the grid to add an item inline, or the \"Manage items\" link next to it to open Settings. Signed out, that button prompts you to sign in first.",
+        body: "Search for its name in Log, then tap Add. \"Manage items\" under a section opens its list in Settings.",
       },
       {
         title: "Herbs and spices",

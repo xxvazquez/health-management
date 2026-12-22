@@ -9,14 +9,12 @@ import { formatMinutes } from "@/lib/aggregations/common";
 import type { TimelineEntry } from "@/lib/logCandidates";
 import { TYPE_ACCENT } from "@/taxonomy/categories";
 import { INPUT_KIND, bandLabelForValue } from "@/taxonomy/inputKinds";
-import { SectionHeader } from "@/components/ui/ListSection";
 import type { TimelineRow } from "@/components/log/logDerived";
 
 
-/** Log → Summary's day timeline: one fixed-height row per entry (a meal's
+/** Log's Timeline: one fixed-height row per entry (a meal's
  * foods folded into one row), each opening its detail sheet. */
 export function DayTimeline({
-  title,
   rows,
   ratingFor,
   isPending,
@@ -25,7 +23,6 @@ export function DayTimeline({
   onOpenCoffee,
   onOpenEntry,
 }: {
-  title: string;
   rows: TimelineRow[];
   ratingFor: (mealTag: string) => number | null;
   isPending: (key: string) => boolean;
@@ -36,9 +33,6 @@ export function DayTimeline({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader as="h2" className="px-0.5">
-        {title}
-      </SectionHeader>
       <div className="inset-rows grouped-card">
         {rows.map((row) => {
           if (row.kind === "meal") {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bristolHeadline, lastStoolOnOrBefore } from "./LastStoolCard";
+import { bristolHeadline, lastStoolOnOrBefore } from "./stoolText";
 import { makeStoolLog } from "@/lib/testFixtures";
 
 describe("lastStoolOnOrBefore", () => {

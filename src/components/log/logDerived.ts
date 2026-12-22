@@ -4,8 +4,7 @@ import type { RawCategory, RawDiaryEntry, RawItem, RawLog, RawPeriodLog, RawStoo
 import { addDaysToDate } from "@/lib/aggregations/common";
 import { currentCycleStatus, groupIntoPeriodRuns } from "@/lib/aggregations/cycle";
 import { categoryComparator } from "@/lib/categoryOrder";
-import { bristolHeadline } from "@/components/log/LastStoolCard";
-import type { LogTab } from "@/components/log/logSections";
+import { bristolHeadline } from "@/components/log/stoolText";
 import { normalizeName } from "@/taxonomy/normalizeName";
 import { effectiveCategoryList, type ItemType } from "@/taxonomy/categories";
 import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
@@ -13,7 +12,7 @@ import { POLAND_FOOD_CATALOG } from "@/taxonomy/polandFoodCatalog";
 /** How far back "Usual" looks first when ranking a meal's foods. */
 export const USUAL_RECENT_DAYS = 60;
 
-/** A row of Summary's day timeline: one entry, a meal's foods folded into
+/** A row of the day's timeline: one entry, a meal's foods folded into
  * one row, or a coffee cup. */
 export type TimelineRow =
   | { kind: "entry"; entry: TimelineEntry }
@@ -64,38 +63,65 @@ export function workoutEntriesOn(workoutLogs: readonly RawWorkoutLog[], date: st
   return workoutLogs.filter((g) => g.date === date).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-/** The one figure each row of the phone's section list shows for the day:
- * how many things were logged, or the period day for Cycle. A section with
- * nothing logged has no figure. */
-export function sectionFigures({
+/** An item logged on the day, as a section's summary lists it. */
+export interface LoggedItem {
+  identity: string;
+  name: string;
+  /** A symptom's level, a supplement's doses, or a habit's value. */
+  value: number;
+}
+
+/**
+ * What's logged on `date` in Symptoms, Supplements or Habits, in the order
+ * the section lists it: the user's category order, then A–Z. An item
+ * archived since still counts. `shown` gives the value a row shows while a
+ * tap is being saved.
+ */
+export function loggedItemsOn({
+  items,
   logs,
   date,
-  stoolCount,
-  workoutCount,
-  coffeeLogs,
-  periodLogs,
+  itemType,
+  categoryNames,
+  shown = (_id, saved) => saved,
 }: {
+  items: readonly RawItem[];
   logs: readonly RawLog[];
   date: string;
-  stoolCount: number;
-  workoutCount: number;
-  coffeeLogs: readonly CoffeeLog[];
-  periodLogs: RawPeriodLog[];
-}): Map<LogTab, string> {
-  const figures = new Map<LogTab, string>();
-  const perType = new Map<string, number>();
+  itemType: ItemType;
+  categoryNames: readonly string[];
+  shown?: (itemIdentity: string, saved: number | null) => number | null;
+}): LoggedItem[] {
+  const saved = new Map<string, number>();
   for (const l of logs) {
-    if (l.date !== date || (l.value ?? 0) <= 0) continue;
-    perType.set(l.itemType, (perType.get(l.itemType) ?? 0) + 1);
+    if (l.itemType !== itemType || l.date !== date || (l.value ?? 0) <= 0) continue;
+    saved.set(l.itemIdentity, itemType === "supplement" ? (saved.get(l.itemIdentity) ?? 0) + 1 : l.value!);
   }
-  for (const [type, n] of perType) figures.set(type as LogTab, String(n));
-  if (stoolCount > 0) figures.set("stool", String(stoolCount));
-  if (workoutCount > 0) figures.set("workout", String(workoutCount));
-  const cups = coffeeLogs.filter((l) => l.date === date).length;
-  if (cups > 0) figures.set("coffee", String(cups));
-  const cycle = currentCycleStatus(groupIntoPeriodRuns(periodLogs), date);
-  if (cycle.onPeriod) figures.set("cycle", `Day ${cycle.periodDay}`);
-  return figures;
+  const rank = (category: string) => {
+    const i = categoryNames.indexOf(category);
+    return i < 0 ? categoryNames.length : i;
+  };
+  return items
+    .filter((i) => i.itemType === itemType)
+    .map((item) => ({ item, value: shown(item.identity, saved.get(item.identity) ?? null) }))
+    .filter((r): r is { item: RawItem; value: number } => r.value != null)
+    .sort(
+      (a, b) =>
+        rank(a.item.category) - rank(b.item.category) ||
+        a.item.category.localeCompare(b.item.category) ||
+        a.item.rawName.localeCompare(b.item.rawName, undefined, { sensitivity: "base" }),
+    )
+    .map(({ item, value }) => ({ identity: item.identity, name: item.rawName, value }));
+}
+
+/** Cycle's summary for the day: the period day while on one, and the flow logged. */
+export function cycleSummary(periodLogs: RawPeriodLog[], date: string): { figure: string | null; text: string } {
+  const status = currentCycleStatus(groupIntoPeriodRuns(periodLogs), date);
+  const flow = periodLogs.find((p) => p.date === date)?.intensity;
+  return {
+    figure: status.onPeriod ? `Day ${status.periodDay}` : null,
+    text: flow ? `${flow.charAt(0)}${flow.slice(1).toLowerCase()} flow` : "No bleeding logged",
+  };
 }
 
 /** The weight on each exercise's latest day across all history — Workout's
@@ -275,7 +301,7 @@ export function mergeDayTimeline({
 }
 
 /**
- * Summary's timeline rows: each meal's foods folded into one row placed at
+ * Timeline's rows: each meal's foods folded into one row placed at
  * its latest food, other entries one row each. With `coffee`, the day's cups
  * join by time (a cup whose coffee is gone reads "Coffee").
  */

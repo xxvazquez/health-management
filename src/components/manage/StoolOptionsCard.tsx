@@ -258,7 +258,7 @@ export function StoolOptionsCard({ isDemoData, searchQuery }: { isDemoData: bool
       {!isSearching && (
         <div className={`${GROUP_CLS} mb-5`}>
           <SwitchRow
-            label="Show last movement on Summary"
+            label="Show last movement in Log"
             on={prefs.showLastStool === true}
             onChange={(on) => updatePrefs({ showLastStool: on })}
           />

@@ -1,7 +1,7 @@
-import { expect, isPhone, open, test } from "./fixtures";
+import { LOG_TITLE, expect, isPhone, open, test } from "./fixtures";
 
 test("a Log timeline entry opens its detail sheet", async ({ page }) => {
-  await open(page, "/log/", "Log");
+  await open(page, "/log/?tab=timeline", isPhone() ? "Timeline" : LOG_TITLE);
   // Today's lunch is a fixed demo meal (DEMO_TODAY_LUNCH in src/lib/demoData.ts).
   await page.getByRole("button", { name: /Lunch\s*3 foods/ }).click();
 
@@ -14,7 +14,7 @@ test("a Log timeline entry opens its detail sheet", async ({ page }) => {
 });
 
 test("a signed-out tap to log opens the sign-in sheet", async ({ page }) => {
-  await open(page, "/log/?tab=habit", isPhone() ? "Habits" : "Log");
+  await open(page, "/log/?tab=habit", isPhone() ? "Habits" : LOG_TITLE);
   await page.getByRole("button", { name: "Physiotherapy" }).click();
 
   const sheet = page.getByRole("dialog");

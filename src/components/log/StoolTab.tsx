@@ -1,9 +1,10 @@
 "use client";
 
 import { chipStyle } from "@/components/ui/Chip";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { BristolIcon } from "@/components/icons/BristolIcons";
-import { CheckIcon, ChevronIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronIcon, PlusIcon } from "@/components/ui/icons";
 import { Field } from "@/components/ui/Field";
 import { FormGroup } from "@/components/ui/FormGroup";
 import { ROW_STYLE, ROW_TEXT_CLS } from "@/components/ui/formField";
@@ -14,7 +15,7 @@ import { defaultLogTimeValue, toTimeInputValue } from "@/lib/logCandidates";
 import type { ResolvedStoolOptions } from "@/lib/useStoolOptions";
 import { HYGIENE_OPTIONS, STOOL_PELLET_AMOUNTS, STOOL_PIECE_AMOUNTS, STOOL_SIZES, type RawStoolLog, type HygieneOption, type StoolAmount, type StoolPieceAmount, type StoolSize } from "@/lib/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { bristolHeadline, stoolLabel } from "@/components/log/LastStoolCard";
+import { stoolLabel, stoolLine } from "@/components/log/stoolText";
 
 const BRISTOL_SCORES = [1, 2, 3, 4, 5, 6, 7];
 
@@ -254,20 +255,19 @@ export function characteristicLabels(entry: { characteristics: string[] }): stri
   return entry.characteristics;
 }
 
-function entrySummary(entry: RawStoolLog): string {
-  return [
-    new Date(entry.loggedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-    ...[entry.amount, entry.pieceAmount, entry.size, entry.color, entry.floatation].filter((v): v is string => Boolean(v)).map(stoolLabel),
-  ]
-    .join(" · ");
+function clock(iso: string): string {
+  return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }
 
+/** Stool on Log's day screen, phones only: the seven types in one strip and
+ * the day's movements under it. A type opens the form with it picked; nothing
+ * is saved until Add. */
 export function StoolTab({
   entries,
   options,
   isDemoData,
   isPending,
-  isToday,
+  last,
   accent,
   onSave,
   onUpdate,
@@ -277,8 +277,8 @@ export function StoolTab({
   options: ResolvedStoolOptions;
   isDemoData: boolean;
   isPending: (id: string) => boolean;
-  /** The day being viewed is today — "Logged today" vs "Logged". */
-  isToday: boolean;
+  /** The latest movement before the day, shown while the day has none: its line and when it was. */
+  last?: { entry: RawStoolLog; when: string } | null;
   accent: string;
   /** Resolve true once saved; a failure is reported by the caller and keeps the sheet open. */
   onSave: (entry: NewStoolEntry) => Promise<boolean>;
@@ -289,8 +289,8 @@ export function StoolTab({
   const [sheet, setSheet] = useState<string | null>(null);
   const [draft, setDraft] = useState<NewStoolEntry>(blankEntry);
 
-  function openNew(score: number) {
-    setDraft(blankEntry([score]));
+  function openNew(score?: number) {
+    setDraft(blankEntry(score ? [score] : []));
     setSheet("new");
   }
 
@@ -300,40 +300,63 @@ export function StoolTab({
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <FormGroup title="New entry · Bristol type">
-        <BristolRow selected={[]} accent={accent} onPick={openNew} />
-      </FormGroup>
+    <section aria-labelledby="log-stool-title" className="pb-1.5">
+      <div className="flex items-baseline gap-2">
+        <h2 id="log-stool-title" className="text-base font-semibold">
+          Stool
+        </h2>
+        <span className="flex-1 text-sm" style={{ color: "var(--text-secondary)" }}>
+          Add a movement
+        </span>
+        <Link href="/analytics/#digestion" className="hit-slop text-sm" style={{ color: "var(--ui-accent)" }}>
+          Digestion trends
+        </Link>
+      </div>
+      <div className="mt-1 flex h-11 items-center rounded-control" style={{ background: "var(--log-card)" }}>
+        <button
+          type="button"
+          onClick={() => openNew()}
+          aria-label="Add a movement"
+          className="flex h-11 w-8 shrink-0 items-center justify-center active:opacity-60"
+          style={{ color: "var(--ui-accent)" }}
+        >
+          <PlusIcon size={14} />
+        </button>
+        {BRISTOL_SCORES.map((score) => (
+          <button
+            key={score}
+            type="button"
+            onClick={() => openNew(score)}
+            aria-label={`Type ${score}: ${BRISTOL_DESCRIPTION[score]}`}
+            className="flex h-11 min-w-0 flex-1 flex-col items-center justify-center text-sm leading-[15px] tabular-nums active:opacity-60"
+          >
+            <span style={{ color: "var(--text-secondary)" }}>
+              <BristolIcon score={score} size={21} />
+            </span>
+            {score}
+          </button>
+        ))}
+      </div>
 
-      {entries.length > 0 && (
-        <FormGroup title={isToday ? "Logged today" : "Logged"}>
-          {entries.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              onClick={() => openEdit(entry)}
-              disabled={isPending(entry.id)}
-              className="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-left disabled:opacity-50"
-            >
-              <span className="flex shrink-0 items-center" style={{ color: accent }}>
-                {entry.bristolScores.map((score) => (
-                  <BristolIcon key={score} score={score} size={22} />
-                ))}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-sm" style={{ color: "var(--text-primary)" }}>
-                  {bristolHeadline(entry.bristolScores)}
-                </span>
-                <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  {entrySummary(entry)}
-                </span>
-              </span>
-              <span className="shrink-0" style={{ color: "var(--text-muted)" }}>
-                <ChevronIcon size={14} />
-              </span>
-            </button>
-          ))}
-        </FormGroup>
+      {entries.map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          onClick={() => openEdit(entry)}
+          disabled={isPending(entry.id)}
+          className="flex min-h-11 w-full items-center gap-3 text-left text-sm disabled:opacity-50"
+        >
+          <strong className="tabular-nums">{clock(entry.loggedAt)}</strong>
+          <span className="min-w-0 flex-1" style={{ color: "var(--text-secondary)" }}>
+            {stoolLine(entry)}
+          </span>
+          <span style={{ color: "var(--ui-accent)" }}>Edit</span>
+        </button>
+      ))}
+      {entries.length === 0 && last && (
+        <p className="flex min-h-9 items-center text-sm" style={{ color: "var(--text-secondary)" }}>
+          Last: {last.when}, {stoolLine(last.entry).toLowerCase()}
+        </p>
       )}
 
       {sheet !== null && (
@@ -349,7 +372,7 @@ export function StoolTab({
           onDelete={() => onDelete(sheet)}
         />
       )}
-    </div>
+    </section>
   );
 }
 

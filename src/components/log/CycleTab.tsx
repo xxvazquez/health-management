@@ -1,86 +1,15 @@
 "use client";
 
-import { Chip as BaseChip } from "@/components/ui/Chip";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { addDaysToDate, monthStart } from "@/lib/aggregations/common";
 import { ChevronIcon } from "@/components/ui/icons";
-import { FormGroup } from "@/components/ui/FormGroup";
 import { groupIntoPeriodRuns, currentCycleStatus, predictUpcomingPeriods } from "@/lib/aggregations/cycle";
 import { PERIOD_INTENSITIES, COLLECTION_METHODS, type RawPeriodLog, type PeriodIntensity, type CollectionMethod } from "@/lib/types";
-import { SectionHeader } from "@/components/ui/ListSection";
+import { ItemBands, ItemButton, ItemMark } from "./ItemGrid";
+import { ScaleButtons } from "./ScaleButtons";
 import { reportSaveFailure } from "@/lib/saveFailure";
 
-/** Same wrap-row chip layout as Stool's detail sections. */
-const CHIP_GRID = "flex flex-wrap gap-1.5";
-
-/** Same thin-stroke icon language as Stool's own chip icons — small enough
- * (14px) to sit inline in front of a chip label. */
-function ChipIconWrap({ children, size = 14 }: { children: ReactNode; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      {children}
-    </svg>
-  );
-}
-
-/** Same droplet glyph as Stool's "mucus" chip icon — reused rather than
- * invented, since it already reads as a fluid indicator in this app. Its
- * rendered size grows with intensity, so the four levels stay visually
- * distinct without needing four different shapes. */
-const INTENSITY_ICON_SIZE: Record<PeriodIntensity, number> = { Light: 10, Medium: 13, Heavy: 16, "Super Heavy": 19 };
-function IntensityIcon({ level }: { level: PeriodIntensity }) {
-  return (
-    <svg width={INTENSITY_ICON_SIZE[level]} height={INTENSITY_ICON_SIZE[level]} viewBox="0 0 20 20" fill="currentColor">
-      <path d="M10 3c2.6 3.8 4.5 6.6 4.5 9a4.5 4.5 0 0 1-9 0c0-2.4 1.9-5.2 4.5-9Z" />
-    </svg>
-  );
-}
-
-function TamponIcon() {
-  return (
-    <ChipIconWrap>
-      <rect x="7.5" y="3" width="5" height="11" rx="2.5" />
-      <path d="M10 14v3.5" />
-    </ChipIconWrap>
-  );
-}
-function PadIcon() {
-  return (
-    <ChipIconWrap>
-      <rect x="4" y="7" width="12" height="6" rx="3" />
-      <path d="M4 8.5c-1.4.3-1.4 3.7 0 4M16 8.5c1.4.3 1.4 3.7 0 4" />
-    </ChipIconWrap>
-  );
-}
-function PantyLinerIcon() {
-  return (
-    <ChipIconWrap>
-      <rect x="5.5" y="8" width="9" height="4" rx="2" />
-    </ChipIconWrap>
-  );
-}
-function PeriodUnderwearIcon() {
-  return (
-    <ChipIconWrap>
-      <path d="M4 4h12l-1.2 6.5c-.3 1.7-1.6 3-3.3 3.2L10 14l-1.5-.3c-1.7-.3-3-1.5-3.3-3.2Z" />
-    </ChipIconWrap>
-  );
-}
-const COLLECTION_METHOD_ICON: Record<string, ReactNode> = {
-  Tampon: <TamponIcon />,
-  Pad: <PadIcon />,
-  "Panty Liner": <PantyLinerIcon />,
-  "Period Underwear": <PeriodUnderwearIcon />,
-};
-
-function Chip({ label, active, onClick, accent, icon }: { label: string; active: boolean; onClick: () => void; accent: string; icon?: ReactNode }) {
-  return (
-    <BaseChip active={active} accent={accent} onClick={onClick}>
-      {icon}
-      {label}
-    </BaseChip>
-  );
-}
+const FLOW_OPTIONS = PERIOD_INTENSITIES.map((level, i) => ({ value: i, label: level }));
 
 function formatShortDate(date: string): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -252,7 +181,7 @@ export function CycleTab({
   const recordedByDate = useMemo(() => new Map(periodLogs.map((l) => [l.date, l])), [periodLogs]);
   // Shaded band is the expected period only (expectedStart through its
   // typical length) — NOT earliest-to-latest-start plus length. That wider
-  // span is real uncertainty info (shown as text under Current Cycle
+  // span is real uncertainty info (shown as text at the top
   // instead), but painting it on the calendar made one predicted period
   // look like an 11+ day blob whenever recent cycles varied at all, and
   // let adjacent predictions visually merge into each other.
@@ -322,82 +251,79 @@ export function CycleTab({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* ---- 1. Current cycle ---- */}
-      <FormGroup>
-        <div className="flex min-h-11 flex-col justify-center gap-0.5 px-3.5 py-2.5">
-          {status.onPeriod || status.cycleDay != null ? (
-            <span className="text-sm font-semibold" style={{ color: accent }}>
-              {status.onPeriod ? `Day ${status.periodDay} of your period` : `Day ${status.cycleDay} of your cycle`}
-            </span>
-          ) : (
-            <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-              No period recorded yet
-            </span>
-          )}
-          {!status.onPeriod && predictions[0] && (
-            <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              Next period around {formatShortDate(predictions[0].expectedStart)}
-              {predictions[0].earliestStart !== predictions[0].latestStart &&
-                ` · ${formatDateSpan(predictions[0].earliestStart, predictions[0].latestStart)}`}
-            </span>
-          )}
-        </div>
-      </FormGroup>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm">
+        <span>
+          {status.onPeriod ? `Day ${status.periodDay} of your period` : status.cycleDay != null ? `Day ${status.cycleDay} of your cycle` : "No period recorded yet"}
+        </span>
+        {!status.onPeriod && predictions[0] && (
+          <span style={{ color: "var(--text-secondary)" }}>
+            Next period around {formatShortDate(predictions[0].expectedStart)}
+            {predictions[0].earliestStart !== predictions[0].latestStart && ` (${formatDateSpan(predictions[0].earliestStart, predictions[0].latestStart)})`}
+          </span>
+        )}
+      </div>
 
-      <FormGroup title="Period intensity">
-        <div className={`${CHIP_GRID} px-3.5 py-3`}>
-          {PERIOD_INTENSITIES.map((level) => (
-            <Chip
-              key={level}
-              label={level}
-              icon={<IntensityIcon level={level} />}
-              active={selectedEntry?.intensity === level}
-              onClick={() => void setIntensity(level)}
-              accent={accent}
-            />
-          ))}
-        </div>
-      </FormGroup>
+      <ItemBands
+        bands={[
+          {
+            key: "flow",
+            title: "Period flow",
+            content: (
+              <div className="flex max-w-lg items-center py-1.5">
+                <ScaleButtons
+                  label="Period flow"
+                  options={FLOW_OPTIONS}
+                  value={selectedEntry ? PERIOD_INTENSITIES.indexOf(selectedEntry.intensity) : null}
+                  onPick={(i) => void setIntensity(PERIOD_INTENSITIES[i])}
+                />
+              </div>
+            ),
+          },
+          selectedEntry
+            ? {
+                key: "collection",
+                title: "Collection method",
+                names: [...COLLECTION_METHODS],
+                content: COLLECTION_METHODS.map((method) => {
+                  const on = selectedEntry.collectionMethods.includes(method);
+                  return <ItemButton key={method} name={method} mark={<ItemMark doses={on ? 1 : 0} />} on={on} onTap={() => void toggleCollectionMethod(method)} />;
+                }),
+              }
+            : {
+                key: "collection",
+                title: "Collection method",
+                content: (
+                  <p className="flex min-h-9 items-center text-sm" style={{ color: "var(--text-secondary)" }}>
+                    Pick the flow first.
+                  </p>
+                ),
+              },
+        ]}
+      />
 
-      <FormGroup title="Collection method" footer={!selectedEntry ? "Set a period intensity above first." : undefined}>
-        <div className={`${CHIP_GRID} px-3.5 py-3`} style={{ opacity: selectedEntry ? 1 : 0.4 }}>
-          {COLLECTION_METHODS.map((method) => (
-            <Chip
-              key={method}
-              label={method}
-              icon={COLLECTION_METHOD_ICON[method]}
-              active={Boolean(selectedEntry?.collectionMethods.includes(method))}
-              onClick={() => void toggleCollectionMethod(method)}
-              accent={accent}
-            />
-          ))}
-        </div>
-      </FormGroup>
-
-      {/* ---- 2. Period calendar ---- */}
-      <div className="flex flex-col gap-3 grouped-card p-3">
-        <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: "var(--border-hairline)" }}>
-          <button
-            type="button"
-            onClick={() => setCalendarMonth((m) => shiftMonth(m, -1))}
-            className="tap-target flex h-7 w-7 items-center justify-center rounded-md"
-            style={{ color: "var(--text-secondary)" }}
-            aria-label="Previous month"
-          >
-            <ChevronIcon dir="left" size={15} />
-          </button>
-          <SectionHeader as="p" className="px-0.5">
-            Period calendar
-          </SectionHeader>
-          <button
-            type="button"
-            onClick={() => setCalendarMonth((m) => shiftMonth(m, 1))}
-            className="tap-target flex h-7 w-7 items-center justify-center rounded-md"
-            style={{ color: "var(--text-secondary)" }}
-            aria-label="Next month"
-          >
-            <ChevronIcon dir="right" size={15} />
-          </button>
+      <section aria-label="Period calendar" className="flex flex-col gap-3 border-t pt-2" style={{ borderColor: "var(--log-line)" }}>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold">Period calendar</h3>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setCalendarMonth((m) => shiftMonth(m, -1))}
+              className="tap-target flex h-7 w-7 items-center justify-center rounded-md"
+              style={{ color: "var(--text-secondary)" }}
+              aria-label="Previous month"
+            >
+              <ChevronIcon dir="left" size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCalendarMonth((m) => shiftMonth(m, 1))}
+              className="tap-target flex h-7 w-7 items-center justify-center rounded-md"
+              style={{ color: "var(--text-secondary)" }}
+              aria-label="Next month"
+            >
+              <ChevronIcon dir="right" size={15} />
+            </button>
+          </div>
         </div>
 
         {/* Compact months, not one stretched to the card's full width —
@@ -429,8 +355,7 @@ export function CycleTab({
             Today
           </span>
         </div>
-      </div>
-
+      </section>
     </div>
   );
 }
