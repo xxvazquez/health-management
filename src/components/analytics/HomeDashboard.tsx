@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { TrendsActions } from "@/components/analytics/TrendsActions";
 import { TrendCaption } from "@/components/analytics/TrendList";
-import { GridScale, MonthBars, TaskMonthGrid, type GridRow, type MonthBar } from "@/components/analytics/HomeCharts";
+import { GridScale, MonthBars, TaskMonthCounts, TaskMonthGrid, type CountRow, type GridRow, type MonthBar } from "@/components/analytics/HomeCharts";
 import { DateRangeFilter, type DateRangePreset } from "@/components/ui/DateRangeFilter";
 import { Segmented } from "@/components/ui/Segmented";
 import { ChevronIcon } from "@/components/ui/icons";
@@ -20,8 +20,8 @@ import {
   personalHistory,
   personalStats,
   possibleInMonth,
-  possibleInMonths,
   previousRange,
+  repeatLabel,
   type MonthRange,
   type PersonalRow,
   sharePct,
@@ -36,9 +36,6 @@ import { useHomeTasks, type HomePerson } from "@/lib/useHomeTasks";
 import { useToday } from "@/lib/useToday";
 
 type Scope = "shared" | "personal";
-
-/** The Home accent softened for large fills, so charts stay pastel. */
-const HOME_SOFT = `color-mix(in oklab, ${HOME_ACCENT} 55%, var(--surface-1))`;
 
 const PRESETS: DateRangePreset[] = [
   { label: "This month", days: 1 },
@@ -81,11 +78,11 @@ function SplitBar({ mine, theirs, me, partner, height = 8 }: { mine: number; the
 }
 
 /** "▲ 6 pts on Nov", or "Same as Nov". */
-function Change({ now, before, against, unit = "pts" }: { now: number; before: number; against: string; unit?: string }) {
+function Change({ now, before, against }: { now: number; before: number; against: string }) {
   const delta = Math.round(now - before);
   return (
     <span className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
-      {delta === 0 ? `Same as ${against}` : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)} ${unit} on ${against}`}
+      {delta === 0 ? `Same as ${against}` : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)} pts on ${against}`}
     </span>
   );
 }
@@ -219,6 +216,16 @@ function monthHeading(month: string, today: string): string {
   return `${monthLabel(month, today)}${month === today.slice(0, 7) ? " so far" : ""}`;
 }
 
+/** A task's name, with its category when another task shares the name. */
+function TaskName({ task, withCategory }: { task: HomeTask; withCategory: Set<string> }) {
+  return (
+    <>
+      {task.name}
+      {withCategory.has(task.name) && task.category && <span style={{ color: "var(--text-muted)" }}> · {task.category}</span>}
+    </>
+  );
+}
+
 /** A task's cells across the chart months: how much of what was possible got done. */
 function taskRows(
   tasks: HomeTask[],
@@ -245,12 +252,7 @@ function taskRows(
     }
     rows.push({
       key: task.id,
-      label: (
-        <>
-          {task.name}
-          {withCategory.has(task.name) && task.category && <span style={{ color: "var(--text-muted)" }}> · {task.category}</span>}
-        </>
-      ),
+      label: <TaskName task={task} withCategory={withCategory} />,
       cells,
     });
   }
@@ -481,7 +483,14 @@ function PersonalView({ tasks, counts, range, prev, prevText, periodText, chart,
   );
 }
 
-type ChartMode = "count" | "share" | "done";
+type ChartMode = "count" | "share";
+
+/** "14 times · 2 together · planned every day". */
+function timesLine(done: number, together: number, task: HomeTask): string {
+  return [`${formatCount(done)} ${done === 1 ? "time" : "times"}`, together > 0 && `${formatCount(together)} together`, `planned ${repeatLabel(task).toLowerCase()}`]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 function SharedView({
   tasks,
@@ -498,28 +507,24 @@ function SharedView({
 }: ViewProps & { partner: HomePerson; both: HomePerson | null }) {
   const splits = useMemo(() => sharedSplitByTask(tasks, counts, range, me.id), [tasks, counts, range, me.id]);
   const beforeSplits = useMemo(() => sharedSplitByTask(tasks, counts, prev, me.id), [tasks, counts, prev, me.id]);
-  const history = useMemo(() => sharedHistory(tasks, counts, chart, me.id, today), [tasks, counts, chart, me.id, today]);
+  const history = useMemo(() => sharedHistory(tasks, counts, chart, me.id), [tasks, counts, chart, me.id]);
   const months = monthsIn(chart);
   const [mode, setMode] = useState<ChartMode>("count");
   const [selected, setSelected] = useSelectedMonth(history.map((h) => h.month));
 
   if (splits.length === 0) return <InlineEmpty title={`Nothing counted ${periodText}`} description="Add counts on Log → Home." />;
 
-  const total = sharedTotals(splits, today);
-  const before: SharedTotals | null = beforeSplits.length > 0 ? sharedTotals(beforeSplits, today) : null;
+  const total = sharedTotals(splits);
+  const before: SharedTotals | null = beforeSplits.length > 0 ? sharedTotals(beforeSplits) : null;
   const sum = total.mine + total.theirs;
+  const beforeSum = before ? before.mine + before.theirs : 0;
   const categories = splitByCategory(splits);
-  const maxSide = Math.max(1, ...splits.flatMap((s) => [s.mine, s.theirs]));
-  const withPossible = splits
-    .map((s) => ({ ...s, possible: possibleInMonths(s.task, s.months, today) }))
-    .filter((s) => s.possible > 0);
-  const anyTogether = splits.some((s) => s.both > 0);
+  const anyTogether = history.some((h) => h.both > 0);
   const bothColor = both?.color ?? me.color;
   const people = [
     { person: me, value: total.mine, before: before ? before.mine : null },
     { person: partner, value: total.theirs, before: before ? before.theirs : null },
   ];
-  const beforeSum = before ? before.mine + before.theirs : 0;
 
   const columns = new Map<string, MonthBar[]>(
     history.map((h) => {
@@ -531,213 +536,155 @@ function SharedView({
             { segments: [{ value: h.theirs - h.both, color: partner.color }, { value: h.both, color: bothColor }] },
           ],
         ];
-      if (mode === "share") {
-        const s = h.mine + h.theirs || 1;
-        return [h.month, [{ segments: [{ value: h.mine / s, color: me.color }, { value: h.theirs / s, color: partner.color }] }]];
-      }
-      return [h.month, h.rate ? [{ segments: [{ value: h.rate.rate, color: HOME_SOFT }] }] : []];
+      const s = h.mine + h.theirs || 1;
+      return [h.month, [{ segments: [{ value: h.mine / s, color: me.color }, { value: h.theirs / s, color: partner.color }] }]];
     }),
   );
   const shown = history.find((h) => h.month === selected);
   const countMax = Math.max(1, ...history.flatMap((h) => [h.mine, h.theirs]));
 
-  const splitsByMonth = new Map(history.map((h) => [h.month, new Map(sharedSplitByTask(tasks, counts, { start: h.month, end: h.month }, me.id).map((s) => [s.task.id, s.mine + s.theirs - s.both]))]));
   const sharedTasks = tasks.filter((t) => t.shared);
-  const grid = taskRows(sharedTasks, months, today, (task, m) => splitsByMonth.get(m)?.get(task.id), repeatedNames(sharedTasks));
+  const repeated = repeatedNames(sharedTasks);
+  const doneByMonth = new Map(
+    history.map((h) => [h.month, new Map(sharedSplitByTask(tasks, counts, { start: h.month, end: h.month }, me.id).map((s) => [s.task.id, s.mine + s.theirs - s.both]))]),
+  );
+  const countRows: CountRow[] = sharedTasks.flatMap((task) => {
+    const cells = new Map<string, { value: string; text: string }>();
+    for (const m of months) {
+      const done = doneByMonth.get(m)?.get(task.id);
+      if (done !== undefined) cells.set(m, { value: formatCount(done), text: `${task.name}, ${monthLabel(m, today)}: ${formatCount(done)}` });
+    }
+    return cells.size > 0 ? [{ key: task.id, label: <TaskName task={task} withCategory={repeated} />, cells }] : [];
+  });
 
   return (
-    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
-      <div className="flex flex-col gap-5 max-lg:contents">
-        <Panel className="max-lg:order-1" caption="Who did what">
-          <div className="flex justify-between gap-3">
-            {people.map(({ person, value, before: was }, i) => (
-              <div key={person.id} className={`flex flex-col ${i === 1 ? "items-end text-right" : ""}`}>
-                <div className="text-2xl leading-tight font-semibold tabular-nums" style={{ color: person.ink }}>
-                  {sharePct(value, sum)}
-                </div>
-                <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  {person.name} · {formatCount(value)}
-                </div>
-                {was !== null && beforeSum > 0 && <Change now={(value / sum) * 100} before={(was / beforeSum) * 100} against={prevText} />}
+    <div className="flex flex-col gap-5">
+      <Panel caption="Who did what">
+        <div className="flex justify-between gap-3">
+          {people.map(({ person, value, before: was }, i) => (
+            <div key={person.id} className={`flex flex-col ${i === 1 ? "items-end text-right" : ""}`}>
+              <div className="text-2xl leading-tight font-semibold tabular-nums" style={{ color: person.ink }}>
+                {sharePct(value, sum)}
               </div>
-            ))}
-          </div>
-          <div className="mt-3">
-            <SplitBar mine={total.mine} theirs={total.theirs} me={me} partner={partner} height={10} />
-          </div>
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t pt-2.5" style={{ borderColor: "var(--gridline)" }}>
-            <span className="text-sm tabular-nums" style={{ color: "var(--text-primary)" }}>
-              Done {formatCount(total.done)}
-              {total.rate && <span style={{ color: "var(--text-secondary)" }}> · {pct(total.rate.rate)} of possible</span>}
-              {anyTogether && <span style={{ color: "var(--text-secondary)" }}> · {formatCount(total.both)} together</span>}
-            </span>
-            {before?.rate && total.rate ? (
-              <Change now={total.rate.rate * 100} before={before.rate.rate * 100} against={prevText} />
-            ) : before ? (
-              <Change now={total.done} before={before.done} against={prevText} unit="times" />
-            ) : null}
-          </div>
-        </Panel>
-        {history.length > 1 && (
-          <Panel className="max-lg:order-3" caption="Month by month">
-            <div className="mb-3 flex items-start justify-between gap-3">
-              {shown && (
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    {monthHeading(shown.month, today)}
-                  </span>
-                  <span className="flex flex-wrap items-center gap-x-2.5 text-sm tabular-nums" style={{ color: "var(--text-primary)" }}>
-                    {mode === "done" ? (
-                      shown.rate ? (
-                        <span>
-                          <span className="font-semibold">{pct(shown.rate.rate)}</span>
-                          <span style={{ color: "var(--text-secondary)" }}>
-                            {" "}
-                            · {formatCount(shown.rate.done)} of {shown.rate.possible}
-                          </span>
-                        </span>
-                      ) : (
-                        <span style={{ color: "var(--text-secondary)" }}>Done {formatCount(shown.done)}</span>
-                      )
-                    ) : (
-                      [
-                        { p: me, v: shown.mine },
-                        { p: partner, v: shown.theirs },
-                      ].map(({ p, v }) => (
-                        <span key={p.id} className="flex items-center gap-1.5">
-                          <Dot color={p.color} />
-                          <span className="font-semibold">{mode === "share" ? sharePct(v, shown.mine + shown.theirs) : formatCount(v)}</span>
-                        </span>
-                      ))
-                    )}
-                  </span>
-                </div>
-              )}
-              <Segmented
-                value={mode}
-                onChange={setMode}
-                options={[
-                  ["count", "Count"],
-                  ["share", "Share"],
-                  ["done", "Done"],
-                ]}
-                accent={HOME_ACCENT}
-              />
+              <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+                {person.name} · {formatCount(value)}
+              </div>
+              {was !== null && beforeSum > 0 && <Change now={(value / sum) * 100} before={(was / beforeSum) * 100} against={prevText} />}
             </div>
-            <MonthBars
-              months={months}
-              columns={columns}
-              max={mode === "count" ? countMax : 1}
-              format={(v) => (mode === "count" ? formatCount(v) : `${Math.round(v * 100)}%`)}
-              selected={selected}
-              onSelect={setSelected}
-              label={(m) => {
-                const h = history.find((x) => x.month === m);
-                if (!h) return `${monthLabel(m, today)}: not counted`;
-                return `${monthLabel(m, today)}: ${me.name} ${formatCount(h.mine)}, ${partner.name} ${formatCount(h.theirs)}${h.rate ? `, ${pct(h.rate.rate)} of possible` : ""}`;
-              }}
-            />
-            {mode !== "done" && (
-              <Legend
-                items={[
-                  { name: me.name, color: me.color },
-                  ...(mode === "count" && anyTogether && both ? [{ name: both.name, color: both.color }] : []),
-                  { name: partner.name, color: partner.color },
-                ]}
-              />
-            )}
-          </Panel>
-        )}
-        {categories.length > 1 && (
-          <Panel className="max-lg:order-5" caption="By category">
-            <ul className="flex flex-col gap-3">
-              {categories.map((c) => (
-                <li key={c.category} className="flex flex-col gap-1">
-                  <span className="flex justify-between gap-3 text-sm">
-                    <span style={{ color: "var(--text-primary)" }}>{c.category}</span>
-                    <span className="tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                      {sharePct(c.mine, c.mine + c.theirs)} · {sharePct(c.theirs, c.mine + c.theirs)}
-                    </span>
-                  </span>
-                  <SplitBar mine={c.mine} theirs={c.theirs} me={me} partner={partner} />
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
-      </div>
-      <div className="flex flex-col gap-5 max-lg:contents">
-        <Panel className="max-lg:order-2" caption="By task">
-          <ul className="flex flex-col gap-2.5">
-            {splits.map(({ task, mine, theirs }) => (
-              <li key={task.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm">
-                <span style={{ color: "var(--text-primary)" }}>{task.name}</span>
-                <span className="flex items-center gap-1.5 tabular-nums" aria-label={`${me.name} ${formatCount(mine)}, ${partner.name} ${formatCount(theirs)}`}>
-                  <span className="w-7 text-right text-xs" style={{ color: "var(--text-muted)" }}>
-                    {formatCount(mine)}
-                  </span>
-                  <span className="flex w-12 justify-end" aria-hidden="true">
-                    <span className="h-2 rounded-l-[3px]" style={{ width: `${(mine / maxSide) * 100}%`, background: me.color }} />
-                  </span>
-                  <span className="h-3.5 w-px" style={{ background: "var(--gridline)" }} aria-hidden="true" />
-                  <span className="flex w-12" aria-hidden="true">
-                    <span className="h-2 rounded-r-[3px]" style={{ width: `${(theirs / maxSide) * 100}%`, background: partner.color }} />
-                  </span>
-                  <span className="w-7 text-xs" style={{ color: "var(--text-muted)" }}>
-                    {formatCount(theirs)}
+          ))}
+        </div>
+        <div className="mt-3">
+          <SplitBar mine={total.mine} theirs={total.theirs} me={me} partner={partner} height={20} />
+        </div>
+        <p className="mt-3 text-sm" style={{ color: "var(--text-primary)" }}>
+          Share of recorded chore completions
+        </p>
+        <p className="text-xs tabular-nums" style={{ color: "var(--text-secondary)" }}>
+          Chores were done {formatCount(total.done)} {total.done === 1 ? "time" : "times"} in total.
+          {total.both > 0 && ` The ${formatCount(total.both)} done together ${total.both === 1 ? "counts" : "count"} once for each of you, so your counts add up to ${formatCount(sum)}.`}
+        </p>
+      </Panel>
+
+      {categories.length > 1 && (
+        <Panel caption="By category">
+          <ul className="grid gap-x-10 gap-y-3 lg:grid-cols-2">
+            {categories.map((c) => (
+              <li key={c.category} className="flex flex-col gap-1.5">
+                <span className="flex justify-between gap-3 text-sm">
+                  <span style={{ color: "var(--text-primary)" }}>{c.category}</span>
+                  <span className="tabular-nums" style={{ color: "var(--text-secondary)" }}>
+                    {sharePct(c.mine, c.mine + c.theirs)} · {sharePct(c.theirs, c.mine + c.theirs)}
                   </span>
                 </span>
+                <SplitBar mine={c.mine} theirs={c.theirs} me={me} partner={partner} />
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex justify-end gap-3 text-xs" style={{ color: "var(--text-muted)" }}>
-            {[me, partner].map((p) => (
-              <span key={p.id} className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full" style={{ background: p.color }} aria-hidden="true" />
-                {p.name}
-              </span>
-            ))}
-          </div>
         </Panel>
-        {withPossible.length > 0 && (
-          <Panel className="max-lg:order-4" caption="Done of possible">
-            <ul className="flex flex-col gap-3">
-              {withPossible.map(({ task, mine, theirs, both: together, possible }) => {
-                const parts = [
-                  { value: mine - together, color: me.color },
-                  { value: together, color: bothColor },
-                  { value: theirs - together, color: partner.color },
-                ];
-                let left = 100;
-                return (
-                  <li key={task.id} className="flex flex-col gap-1">
-                    <span className="flex items-baseline justify-between gap-3 text-sm">
-                      <span style={{ color: "var(--text-primary)" }}>{task.name}</span>
-                      <span className="shrink-0 tabular-nums" style={{ color: "var(--text-secondary)" }}>
-                        {formatCount(mine + theirs - together)} of {possible}
-                      </span>
+      )}
+
+      <Panel caption="By task">
+        <ul className="gap-x-10 lg:columns-2">
+          {splits.map(({ task, mine, theirs, both: together }) => (
+            <li key={task.id} className="@container break-inside-avoid py-1.5">
+              <div className="grid items-center gap-x-3 gap-y-1 @md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-sm" style={{ color: "var(--text-primary)" }}>
+                    <TaskName task={task} withCategory={repeated} />
+                  </span>
+                  <span className="text-xs tabular-nums" style={{ color: "var(--text-muted)" }}>
+                    {timesLine(mine + theirs - together, together, task)}
+                  </span>
+                </div>
+                <div
+                  role="img"
+                  className="flex items-center gap-2 text-xs tabular-nums"
+                  style={{ color: "var(--text-secondary)" }}
+                  aria-label={`${me.name} ${formatCount(mine)}, ${partner.name} ${formatCount(theirs)}`}
+                >
+                  <span className="w-7 shrink-0 @md:text-right">{formatCount(mine)}</span>
+                  <SplitBar mine={mine} theirs={theirs} me={me} partner={partner} />
+                  <span className="w-7 shrink-0 text-right">{formatCount(theirs)}</span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <Legend items={[me, partner]} />
+      </Panel>
+
+      {history.length > 1 && (
+        <Panel caption="Month by month">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            {shown && (
+              <div className="flex min-w-0 flex-col">
+                <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                  {monthHeading(shown.month, today)}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-2.5 text-sm tabular-nums" style={{ color: "var(--text-primary)" }}>
+                  {[
+                    { p: me, v: shown.mine },
+                    { p: partner, v: shown.theirs },
+                  ].map(({ p, v }) => (
+                    <span key={p.id} className="flex items-center gap-1.5">
+                      <Dot color={p.color} />
+                      <span className="font-semibold">{mode === "share" ? sharePct(v, shown.mine + shown.theirs) : formatCount(v)}</span>
                     </span>
-                    <span className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--gridline)" }} aria-hidden="true">
-                      {parts.map((p, n) => {
-                        const width = Math.min(left, (p.value / possible) * 100);
-                        left -= width;
-                        return width > 0 ? <span key={n} style={{ width: `${width}%`, background: p.color }} /> : null;
-                      })}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <Legend items={[me, ...(withPossible.some((s) => s.both > 0) && both ? [both] : []), partner].map((p) => ({ name: p.name, color: p.color }))} />
-          </Panel>
-        )}
-        {grid.length > 0 && months.length > 1 && (
-          <Panel className="max-lg:order-6" caption="Each task by month">
-            <TaskMonthGrid months={months} rows={grid} color={HOME_SOFT} selected={selected} />
-            <GridScale color={HOME_SOFT} />
-          </Panel>
-        )}
-      </div>
+                  ))}
+                </span>
+              </div>
+            )}
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                ["count", "Count"],
+                ["share", "Share"],
+              ]}
+              accent={HOME_ACCENT}
+            />
+          </div>
+          <MonthBars
+            months={months}
+            columns={columns}
+            max={mode === "count" ? countMax : 1}
+            format={(v) => (mode === "count" ? formatCount(v) : `${Math.round(v * 100)}%`)}
+            selected={selected}
+            onSelect={setSelected}
+            label={(m) => {
+              const h = history.find((x) => x.month === m);
+              return h ? `${monthLabel(m, today)}: ${me.name} ${formatCount(h.mine)}, ${partner.name} ${formatCount(h.theirs)}` : `${monthLabel(m, today)}: not counted`;
+            }}
+          />
+          <Legend items={[me, ...(mode === "count" && anyTogether && both ? [both] : []), partner]} />
+        </Panel>
+      )}
+
+      {countRows.length > 0 && months.length > 1 && (
+        <Panel caption="Each task by month">
+          <TaskMonthCounts months={months} rows={countRows} selected={selected} />
+        </Panel>
+      )}
     </div>
   );
 }

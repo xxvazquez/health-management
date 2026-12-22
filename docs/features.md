@@ -126,7 +126,7 @@ Monthly counts of home and self-care tasks, stepped by month instead of by day.
 
 - **Shared** and **Personal** tabs, grouped by category; tap a category to fold it (remembered on every device). Each row shows how often the task is done and this month's count per person.
 - A row opens a sheet to add what was done this time (halves allowed); the month adds it up.
-- **Both** is for something you did together: one for each of you, and one toward done of possible.
+- **Both** is for something you did together: it counts once for each of you, and once in the times it was done.
 - The sheet lists the task's entries, and **History** the whole month's, with who did and added each. Tap one to delete a mistake.
 - A month with nothing logged reads "Not counted", never 0.
 - A task with **Count in Home** off (the supplements) prints on the sheet but isn't listed or counted here; its record lives in Log → Supplements.
@@ -237,12 +237,14 @@ Compares the chosen months with the same stretch before them.
 
 | Tab | Shows |
 |---|---|
-| Shared | Each person's share and its change, done of possible, and the split by task, category and month |
+| Shared | Each person's share of recorded chore completions and its change, then the split by category and by task (times done beside how often it's planned), and by month (count or share), with each task's monthly count |
 | Personal | A consistency ring, each routine's rate (tap for its tasks), what's going well, what needs attention, and the rate by month |
 
-- Possible counts each task by its repeat, over the days that are over. Today counts once it ends.
+- Shared shows no completion rate: nothing records which days the paper sheets' counts cover.
+- A chore done together counts once for each person, so the two counts can add up to more than the times it was done.
+- Personal's possible counts each task by its repeat, over the days that are over. Today counts once it ends.
 - A three-monthly or twice-yearly task counts once per quarter or half-year it was counted in.
-- Months a task wasn't counted are left out, never zero.
+- Months a task wasn't counted are left out (a dash in the monthly counts), never zero.
 
 ---
 

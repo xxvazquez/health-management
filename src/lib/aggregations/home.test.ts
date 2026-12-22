@@ -89,22 +89,21 @@ describe("shared splits", () => {
   });
 
   it("builds the month history inside the range", () => {
-    expect(sharedHistory(tasks, counts, UP_TO_DEC, "me", "2026-12-15").map((h) => [h.month, h.mine, h.theirs])).toEqual([
+    expect(sharedHistory(tasks, counts, UP_TO_DEC, "me").map((h) => [h.month, h.mine, h.theirs])).toEqual([
       ["2026-11", 0, 4],
       ["2026-12", 6.5, 6],
     ]);
-    expect(sharedHistory(tasks, counts, { start: "2026-01", end: "2026-11" }, "me", "2026-12-15")).toHaveLength(1);
+    expect(sharedHistory(tasks, counts, { start: "2026-01", end: "2026-11" }, "me")).toHaveLength(1);
   });
 
-  it("adds a range up, with possible only over the months each task was counted", () => {
+  it("adds a range up as counts, with no rate", () => {
     const range = { start: "2026-11", end: "2026-12" };
     const splits = sharedSplitByTask(tasks, counts, range, "me");
-    expect(splits.map((s) => [s.task.id, s.mine, s.theirs, s.months])).toEqual([
-      ["out", 3, 6, ["2026-12"]],
-      ["in", 3.5, 4, ["2026-11", "2026-12"]],
+    expect(splits.map((s) => [s.task.id, s.mine, s.theirs])).toEqual([
+      ["out", 3, 6],
+      ["in", 3.5, 4],
     ]);
-    // out: 9 of 14 so far in Dec; in: 7.5 of 30 + 14.
-    expect(sharedTotals(splits, "2026-12-15").rate).toEqual({ done: 16.5, possible: 58, rate: 16.5 / 58 });
+    expect(sharedTotals(splits)).toEqual({ mine: 6.5, theirs: 10, both: 0, done: 16.5 });
   });
 
   it("lists personal counts with what was possible", () => {
@@ -148,9 +147,9 @@ describe("together", () => {
       { taskId: "w", personId: "partner", month: "2026-12", count: 5 },
       { taskId: "w", personId: BOTH, month: "2026-12", count: 1 },
     ];
-    expect(sharedSplitByTask(shared, counts, DEC, "me")).toEqual([{ task: shared[0], mine: 10, theirs: 6, both: 1, months: ["2026-12"] }]);
-    expect(sharedHistory(shared, counts, DEC, "me", "2026-12-15")).toEqual([
-      { month: "2026-12", mine: 10, theirs: 6, both: 1, done: 15, rate: { done: 14, possible: 14, rate: 1 } },
+    expect(sharedSplitByTask(shared, counts, DEC, "me")).toEqual([{ task: shared[0], mine: 10, theirs: 6, both: 1 }]);
+    expect(sharedHistory(shared, counts, DEC, "me")).toEqual([
+      { month: "2026-12", mine: 10, theirs: 6, both: 1, done: 15 },
     ]);
   });
 });
