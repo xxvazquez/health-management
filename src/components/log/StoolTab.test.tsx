@@ -20,7 +20,6 @@ function setup(onSave: () => Promise<boolean>) {
       options={options}
       isDemoData={false}
       isPending={() => false}
-      isToday
       accent="brown"
       onSave={vi.fn(onSave)}
       onUpdate={vi.fn(async () => true)}
@@ -70,7 +69,6 @@ describe("StoolTab: pellets and pieces", () => {
         options={options}
         isDemoData={false}
         isPending={() => false}
-        isToday
         accent="brown"
         onSave={vi.fn(async () => true)}
         onUpdate={onUpdate}
@@ -82,5 +80,32 @@ describe("StoolTab: pellets and pieces", () => {
     fireEvent.click(screen.getByRole("button", { name: "1 pellet" }));
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Done" })));
     expect(onUpdate).toHaveBeenCalledWith("s1", expect.objectContaining({ amount: "1 pellet", pieceAmount: "2–3 pieces" }));
+  });
+});
+
+describe("StoolTab: the day's strip", () => {
+  const props = { options, isDemoData: false, isPending: () => false, accent: "brown", onSave: vi.fn(async () => true), onUpdate: vi.fn(async () => true), onDelete: vi.fn(async () => true) };
+
+  it("opens the form with the tapped type and saves nothing by itself", () => {
+    render(<StoolTab {...props} entries={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Type 2/ }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(props.onSave).not.toHaveBeenCalled();
+  });
+
+  it("opens an empty form from +", () => {
+    render(<StoolTab {...props} entries={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a movement" }));
+    expect(screen.getByRole("button", { name: "Add" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("shows the last movement only on a day without one", () => {
+    const last = { entry: makeStoolLog({ bristolScores: [1], amount: null, size: "Small" }), when: "Yesterday" };
+    const { rerender } = render(<StoolTab {...props} entries={[]} last={last} />);
+    expect(screen.getByText("Last: Yesterday, type 1, small, brown, 5 min")).toBeTruthy();
+    rerender(<StoolTab {...props} entries={[makeStoolLog({ bristolScores: [4] })]} last={last} />);
+    expect(screen.queryByText(/^Last:/)).toBeNull();
+    expect(screen.getByRole("button", { name: /Type 4.*Edit/ })).toBeTruthy();
   });
 });

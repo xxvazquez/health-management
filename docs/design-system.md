@@ -67,7 +67,7 @@ One sans-serif family: SF Pro on Apple devices, Inter elsewhere (`--font-app`).
 
 ## Page titles
 
-Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `PageHeading` wraps it with the actions and menu button for a normal page; `DrillDownHeader` for a phone detail screen; a page with its own header row (Log) places `PageTitle` directly. Never a hand-styled `<h1>`.
+Every page's large title is `PageTitle` (`ui/PageHeading.tsx`, 24px semibold). `PageHeading` wraps it with the actions and menu button for a normal page; `DrillDownHeader` for a phone detail screen; a page with its own header row (Log) places `PageTitle` directly. Never a hand-styled `<h1>`, except Log's day, where the title is the date button in `LogHeader` (16px on a phone).
 
 ## Page width
 
@@ -166,8 +166,10 @@ From `lg` (`useIsDesktop`) these pages show the list beside the open item:
 ### Lists
 
 - **`.inset-rows`:** iOS grouped-list separators. Rows are at least 44px tall, with vertical padding so a wrapped two-line label still breathes
-- **Desktop secondary sidebars** (Settings' sections, a Log section's categories) are `SidebarItem` rows (`ui/SidebarItem.tsx`): plain on the page background, never in a card, so navigation never looks like content; the open row is tinted in the area's accent, hover is a faint wash of the text colour
-- **Multi-column lists** (Log items on desktop) size their columns with `fitColumnWidth` (`src/lib/fitColumnWidth.ts`): wide enough for the longest label, clamped 10–22rem, so long names don't wrap into slivers
+- **Desktop secondary sidebars** (Settings' sections, Food's categories) are `SidebarItem` rows (`ui/SidebarItem.tsx`): plain on the page background, never in a card, so navigation never looks like content; the open row is tinted in the area's accent, hover is a faint wash of the text colour
+- **Log's muted lavender** is the `--log-*` tokens, applied inside `.log-theme`: header band, tablet column, check-in ground, scale steps, levels 1 to 3. A chosen scale step keeps at least 4.5:1 against the idle ones, and its number at least 4.5:1 on it
+- **Log's sizes** differ from its tap areas, which stay about 44px on touch: scale steps 32px on a phone, 40px on a tablet, 36px on desktop; item rows 44 / 38 / 30px; boxes 20px (18px on desktop). `useLogLayout` picks the layout, read in CSS as `group-data-[layout=…]/log:`
+- **Multi-column lists** (Food's items on desktop; Log's `ItemBands` share one width across categories) size their columns with `fitColumnWidth` (`src/lib/fitColumnWidth.ts`): wide enough for the longest label, clamped 10–22rem, so long names don't wrap into slivers
 - **`ListSection`:** a section header above a card. **`SectionHeader`** (same file) is the header alone — 12px semibold uppercase, muted unless given a `color` — for any group caption that sits above rows; its inset comes from the caller to match the rows below. **`CollapsibleHeader`** (same file) is the folding version — chevron, caption, row count while folded — with the folded set kept per screen in `prefs.collapsed` via `useCollapsedSections`
 - **Time charts** (`components/charts/`): straight lines, a real time axis with horizontal labels from `windowAxis` (short months, month initials, then years — never rotated), the scale on the right, dots only on out-of-range readings and the latest one. Blue is low, red is high, green is the normal band. Daily counts (steps) are bars instead (`DailyBarChart`: a bar a day up to a month, weekly then monthly averages, like Apple Health). Measurement charts sit in `TrendCard` with a headline that shows the reading under your finger while you drag
 - **Digestion's Bristol chart** (`BristolMixChart.tsx`) is the one smooth curve: a Gaussian-weighted trend over about two weeks either side, broken where nothing was logged; its legend taps to hide a layer. `BristolShareBar` shows a type mix as one thin 5px bar

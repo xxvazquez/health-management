@@ -86,6 +86,19 @@ describe("CycleTab: period intensity", () => {
   });
 });
 
+describe("CycleTab: collection method", () => {
+  it("is offered only once the day has a flow", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: "Tampon" })).toBeNull();
+    expect(screen.getByText("Pick the flow first.")).toBeTruthy();
+    cleanup();
+    setup({ periodLogs: [{ id: "p1", date: DAY, intensity: "Heavy", collectionMethods: ["Pad"], updatedAt: 0 }] });
+    expect(screen.getByRole("button", { name: "Heavy" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Pad" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Tampon" }).getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
 describe("CycleTab: period calendar", () => {
   it("pages the months with 44px tap targets on its arrows", async () => {
     setup();

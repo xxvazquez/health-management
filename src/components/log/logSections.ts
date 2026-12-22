@@ -13,17 +13,25 @@ export const TABS: { type: ItemType; label: string; singular: string; placeholde
   { type: "habit", label: "Habits", singular: "habit", placeholder: "Add a habit…", defaultCategory: "Daily", countable: false },
 ];
 
-export type LogTab = ItemType | "stool" | "workout" | "cycle" | "coffee" | "home" | "summary";
+export type LogTab = ItemType | "stool" | "workout" | "cycle" | "coffee" | "home" | "paper" | "timeline" | "summary";
 
-/** Where each section's ⋯ menu points: its Settings section and its Trends dashboard. */
-export const SECTION_LINKS: Partial<Record<LogTab, { manage?: string; trends?: string }>> = {
+/** The sections of Log's day screen, in order. The rest open as screens of their own. */
+export const DAY_SECTIONS = ["outcome", "supplement", "cycle", "habit"] as const;
+export type DaySection = (typeof DAY_SECTIONS)[number];
+
+export function isDaySection(tab: LogTab): tab is DaySection {
+  return (DAY_SECTIONS as readonly LogTab[]).includes(tab);
+}
+
+/** Each section's Settings section and Trends dashboard. One with a `trendsLabel` shows that link on screen, the others in the ⋯ menu. */
+export const SECTION_LINKS: Partial<Record<LogTab, { manage?: string; trends?: string; trendsLabel?: string }>> = {
   food: { manage: "Food", trends: "food" },
-  outcome: { manage: "Symptoms", trends: "patterns" },
-  supplement: { manage: "Supplements", trends: "supplements" },
-  habit: { manage: "Habits", trends: "habits" },
+  outcome: { manage: "Symptoms", trends: "patterns", trendsLabel: "Symptom trends" },
+  supplement: { manage: "Supplements", trends: "supplements", trendsLabel: "Supplement trends" },
+  habit: { manage: "Habits", trends: "habits", trendsLabel: "Habit trends" },
   stool: { manage: "Stool options", trends: "digestion" },
-  workout: { manage: "Workout", trends: "workout" },
-  cycle: { trends: "cycle" },
+  workout: { manage: "Workout", trends: "workout", trendsLabel: "Workout trends" },
+  cycle: { trends: "cycle", trendsLabel: "Cycle trends" },
   coffee: { manage: "Coffee" },
   home: { manage: "Home", trends: "home" },
 };
@@ -37,9 +45,6 @@ export const WORKOUT_ACCENT = "var(--series-activity)";
 export const CYCLE_ACCENT = "var(--series-4)";
 export const COFFEE_ACCENT = "var(--series-slate)";
 export const HOME_ACCENT = "var(--series-magenta)";
-// Neutral rather than one more domain color — Summary doesn't own a food
-// group or tracker, it looks back across all of them.
-export const SUMMARY_ACCENT = "var(--series-other)";
 
 export const MEAL_OPTIONS = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
 
@@ -64,27 +69,21 @@ export function formatDateLabel(date: string, today: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" });
 }
 
-const TAB_ALIASES: Record<string, string> = { symptoms: "outcome", supplements: "supplement", habits: "habit" };
+/** The day in full: "Sunday 20 December", with the year when it isn't this one. */
+export function fullDateLabel(date: string, today: string, short = false): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const day = new Date(y, m - 1, d);
+  const weekday = day.toLocaleDateString("en-GB", { weekday: short ? "short" : "long" });
+  const month = day.toLocaleDateString("en-GB", { month: "long" });
+  return `${weekday} ${d} ${month}${y === Number(today.slice(0, 4)) ? "" : ` ${y}`}`;
+}
 
-/** The icon on each row of the phone's section list — the same glyphs as
- * the matching Settings rows. */
-export const SECTION_ICON: Record<LogTab, string> = {
-  food: "fork",
-  outcome: "stomach",
-  supplement: "pill",
-  habit: "sparkle",
-  stool: "drop",
-  workout: "dumbbell",
-  cycle: "heart",
-  coffee: "mug",
-  home: "home",
-  summary: "calendar",
-};
+const TAB_ALIASES: Record<string, string> = { symptoms: "outcome", supplements: "supplement", habits: "habit", stool: "summary" };
 
-const ALL_LOG_TABS: readonly string[] = [...TABS.map((t) => t.type), "stool", "workout", "cycle", "coffee", "home", "summary"];
+const ALL_LOG_TABS: readonly string[] = [...TABS.map((t) => t.type), "stool", "workout", "cycle", "coffee", "home", "paper", "timeline", "summary"];
 
 /** A section id from a `?tab=` value or saved preference — the visible
- * names work too (symptoms → outcome, supplements → supplement). */
+ * names work too (symptoms → outcome). Stool is logged on the day screen. */
 function parseLogTab(value: string | null): LogTab | null {
   if (!value) return null;
   const id = TAB_ALIASES[value] ?? value;

@@ -1,82 +1,9 @@
 "use client";
 
-import { CheckInCard } from "@/components/log/CheckInCard";
-import { DayTimeline } from "@/components/log/DayTimeline";
-import { LastStoolCard } from "@/components/log/LastStoolCard";
-import type { LogHeaderTab } from "@/components/log/LogHeader";
-import { LogSectionList } from "@/components/log/LogSectionList";
-import type { TimelineRow } from "@/components/log/logDerived";
-import { STOOL_ACCENT, formatDateLabel, type LogTab } from "@/components/log/logSections";
 import { MealTimelineSheet, TimelineEntrySheet } from "@/components/log/TimelineSheets";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ErrorState } from "@/components/ui/EmptyState";
-import type { MoreMenuItem } from "@/components/ui/MoreMenu";
 import type { TimelineEntry } from "@/lib/logCandidates";
 import type { RawStoolLog } from "@/lib/types";
-
-export type LogSummaryProps = {
-  date: string;
-  today: string;
-  /** Holds back everything but the check-in until the day's data is read. */
-  loading: boolean;
-  /** The day's data couldn't be read: an error stands in for the timeline. */
-  error?: boolean;
-  /** The latest movement on or before the day; null when there's none or the card is turned off. */
-  lastStool: RawStoolLog | null;
-  sections: LogHeaderTab[];
-  figures: Map<LogTab, string>;
-  onOpenSection: (id: LogTab) => void;
-  timelineRows: TimelineRow[];
-  mealRating: (mealTag: string) => number | null;
-  isPending: (key: string) => boolean;
-  timelineMenuItems: (entry: TimelineEntry) => MoreMenuItem[];
-  onOpenMeal: (mealTag: string) => void;
-  onOpenEntry: (key: string) => void;
-};
-
-/** Log → Summary: the check-in, last movement and section list, beside the
- * day's timeline from `xl`. */
-export function LogSummary({
-  date,
-  today,
-  loading,
-  error = false,
-  lastStool,
-  sections,
-  figures,
-  onOpenSection,
-  timelineRows,
-  mealRating,
-  isPending,
-  timelineMenuItems,
-  onOpenMeal,
-  onOpenEntry,
-}: LogSummaryProps) {
-  return (
-    <div className="flex flex-col gap-3 lg:max-w-xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] xl:items-start xl:gap-5">
-      <div className="flex flex-col gap-3">
-        <CheckInCard date={date} />
-        {!loading && lastStool && (
-          <LastStoolCard entry={lastStool} dateLabel={formatDateLabel(lastStool.date, today)} accent={STOOL_ACCENT} onOpen={() => onOpenSection("stool")} />
-        )}
-        {!loading && <LogSectionList sections={sections} figures={figures} onOpen={onOpenSection} />}
-        {!loading && error && <ErrorState what="this day's log" />}
-      </div>
-      {!loading && !error && timelineRows.length > 0 && (
-        <DayTimeline
-          title={`Timeline — ${formatDateLabel(date, today).toLowerCase()}`}
-          rows={timelineRows}
-          ratingFor={mealRating}
-          isPending={isPending}
-          menuItemsFor={timelineMenuItems}
-          onOpenMeal={onOpenMeal}
-          onOpenCoffee={() => onOpenSection("coffee")}
-          onOpenEntry={onOpenEntry}
-        />
-      )}
-    </div>
-  );
-}
 
 export type LogTimelineSheetsProps = {
   date: string;

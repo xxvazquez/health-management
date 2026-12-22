@@ -8,7 +8,7 @@ A personal health tracker. Log food, symptoms, supplements, habits, digestion, w
 
 | Log | Trends | Digestion | Health |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/images/log.png" alt="Log: the daily check-in above the list of sections" width="190"> | <img src="docs/images/trends.png" alt="Trends: highlights of the last 30 days" width="190"> | <img src="docs/images/digestion.png" alt="Digestion: Bristol types over the last 30 days" width="190"> | <img src="docs/images/health.png" alt="Health: the next visit and what to raise" width="190"> |
+| <img src="docs/images/log.png" alt="Log: the day's check-in, stool types and sections" width="190"> | <img src="docs/images/trends.png" alt="Trends: highlights of the last 30 days" width="190"> | <img src="docs/images/digestion.png" alt="Digestion: Bristol types over the last 30 days" width="190"> | <img src="docs/images/health.png" alt="Health: the next visit and what to raise" width="190"> |
 
 - **Works offline** and syncs through Supabase once you sign in
 - **Installs as an app** on iPhone (Safari) and Android (Chrome), and runs as a website on desktop
@@ -31,7 +31,7 @@ A personal health tracker. Log food, symptoms, supplements, habits, digestion, w
 
 | Area | Route | What it's for |
 |---|---|---|
-| **Log** | `/log` | Tap to log each section, plus a Summary of the day |
+| **Log** | `/log` | The day's check-in, stool, symptoms, supplements, cycle and habits, with Workout, Paper entry and a Timeline beside it |
 | **Agenda** | `/agenda` | Reminders, expiring products and appointments, most urgent first |
 | **Trends** | `/analytics` | What changed lately, dashboards by section, and possible links between symptoms and triggers |
 | **Health** | `/medical` | Doctor visits, lab results, vitals and a printable visit summary |

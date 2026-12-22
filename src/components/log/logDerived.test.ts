@@ -11,7 +11,8 @@ import {
   lastWeightByExercise,
   mergeDayTimeline,
   seasonalMonth,
-  sectionFigures,
+  cycleSummary,
+  loggedItemsOn,
   stoolEntriesOn,
   timelineRowsFor,
   usualFoodsAtMeal,
@@ -115,35 +116,40 @@ describe("stoolEntriesOn / workoutEntriesOn", () => {
   });
 });
 
-describe("sectionFigures", () => {
-  const base = { logs: [] as RawLog[], date: DAY, stoolCount: 0, workoutCount: 0, coffeeLogs: [] as CoffeeLog[], periodLogs: [] as RawPeriodLog[] };
+describe("loggedItemsOn", () => {
+  const items = [
+    item("Zinc", { itemType: "supplement", category: "Minerals" }),
+    item("Iron", { itemType: "supplement", category: "Minerals", isArchived: true }),
+    item("Vitamin D", { itemType: "supplement", category: "Vitamins" }),
+  ];
+  const dose = (id: string, p: Partial<RawLog> = {}) => log({ itemIdentity: id, itemType: "supplement", ...p });
+  const base = { items, date: DAY, itemType: "supplement" as const, categoryNames: ["Vitamins", "Minerals"] };
 
-  it("is empty for a day with nothing logged — never a zero", () => {
-    expect(sectionFigures(base).size).toBe(0);
+  it("is empty for a day with nothing logged", () => {
+    expect(loggedItemsOn({ ...base, logs: [dose("Zinc", { date: "2026-06-14" }), dose("Iron", { value: 0 })] })).toEqual([]);
   });
 
-  it("counts the day's logged entries per section", () => {
-    const figures = sectionFigures({
-      ...base,
-      logs: [
-        log({ itemType: "food" }),
-        log({ itemType: "food" }),
-        log({ itemType: "supplement", value: 2 }),
-        log({ itemType: "habit", value: 0 }),
-        log({ itemType: "habit", value: null }),
-        log({ itemType: "outcome", date: "2026-06-14" }),
-      ],
-      stoolCount: 2,
-      workoutCount: 1,
-      coffeeLogs: [cup("1", "c", `${DAY}T08:00:00Z`), cup("2", "c", "2026-06-14T08:00:00Z")],
-    });
-    expect(Object.fromEntries(figures)).toEqual({ food: "2", supplement: "1", stool: "2", workout: "1", coffee: "1" });
+  it("lists the day's items in category order then A–Z, counting doses and items archived since", () => {
+    const logs = [dose("Zinc"), dose("Zinc"), dose("Iron"), dose("Vitamin D")];
+    expect(loggedItemsOn({ ...base, logs }).map((i) => [i.name, i.value])).toEqual([["Vitamin D", 1], ["Iron", 1], ["Zinc", 2]]);
   });
 
-  it("shows the period day for Cycle while on a period", () => {
-    const periodLogs = ["2026-06-13", "2026-06-14", DAY].map((date, i) => ({ id: `p${i}`, date, intensity: "Medium", collectionMethods: [], updatedAt: 0 }) as unknown as RawPeriodLog);
-    expect(sectionFigures({ ...base, periodLogs }).get("cycle")).toBe("Day 3");
-    expect(sectionFigures({ ...base, periodLogs, date: "2026-07-20" }).has("cycle")).toBe(false);
+  it("follows a tap still being saved, both ways", () => {
+    const shown = (id: string, saved: number | null) => (id === "Zinc" ? null : id === "Iron" ? 1 : saved);
+    expect(loggedItemsOn({ ...base, logs: [dose("Zinc")], shown }).map((i) => i.name)).toEqual(["Iron"]);
+  });
+
+  it("gives a symptom its level", () => {
+    const pain = item("Pain", { itemType: "outcome", category: "Other" });
+    expect(loggedItemsOn({ ...base, items: [pain], itemType: "outcome", logs: [log({ itemIdentity: "Pain", itemType: "outcome", value: 3 })] })[0].value).toBe(3);
+  });
+});
+
+describe("cycleSummary", () => {
+  it("shows the period day and flow while on a period, and says so when nothing is logged", () => {
+    const periodLogs = ["2026-06-13", "2026-06-14", DAY].map((date, i) => ({ id: `p${i}`, date, intensity: "Super Heavy", collectionMethods: [], updatedAt: 0 }) as unknown as RawPeriodLog);
+    expect(cycleSummary(periodLogs, DAY)).toEqual({ figure: "Day 3", text: "Super heavy flow" });
+    expect(cycleSummary(periodLogs, "2026-07-20")).toEqual({ figure: null, text: "No bleeding logged" });
   });
 });
 

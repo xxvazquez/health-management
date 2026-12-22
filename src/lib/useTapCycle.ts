@@ -34,23 +34,23 @@ export function useTapCycle<T>({
     setTargets(next);
   }, []);
 
-  const schedule = useCallback((id: string, entry: T) => {
-    function arm() {
+  const schedule = useCallback((id: string, entry: T, delay = SETTLE_MS) => {
+    function arm(wait: number) {
       timers.current.set(
         id,
         setTimeout(() => {
           // Still saving the previous tap: wait for it, so this one isn't lost.
-          if (latest.current.isBusy(entry)) return arm();
+          if (latest.current.isBusy(entry)) return arm(SETTLE_MS);
           timers.current.delete(id);
           queued.current.delete(id);
           void latest.current.commit(entry);
-        }, SETTLE_MS),
+        }, wait),
       );
     }
     const running = timers.current.get(id);
     if (running) clearTimeout(running);
     queued.current.set(id, entry);
-    arm();
+    arm(delay);
   }, []);
 
   useEffect(() => {
@@ -91,6 +91,15 @@ export function useTapCycle<T>({
     [schedule, write],
   );
 
+  /** Shows `value` and writes it without waiting for more taps (Undo). */
+  const set = useCallback(
+    (id: string, entry: T, value: number | null) => {
+      write(new Map(targetsRef.current).set(id, value));
+      schedule(id, entry, 0);
+    },
+    [schedule, write],
+  );
+
   /** The value the taps settled on (undefined when there were none). */
   const target = useCallback((id: string) => targetsRef.current.get(id), []);
 
@@ -106,5 +115,5 @@ export function useTapCycle<T>({
     [write],
   );
 
-  return { display, cycle, target, settle };
+  return { display, cycle, set, target, settle };
 }

@@ -16,8 +16,6 @@ export interface LogNavigationInput {
   /** DataContext's load status; a hidden section is only left once it isn't "loading". */
   status: ReturnType<typeof useData>["status"];
   isVisible: (domain: TrackedDomain) => boolean;
-  /** The sections in the account's order, the first visible one being the fallback. */
-  domainOrder: readonly TrackedDomain[];
   /** Runs whenever a section is selected (not on a hidden-section fallback), for the
    * page's own per-section resets. */
   onSelect: (tab: LogTab) => void;
@@ -31,17 +29,23 @@ export interface LogNavigation {
   setDate: Dispatch<SetStateAction<string>>;
   /** Shows a section; `push` (default) adds a history entry, `replace` rewrites the current one. */
   selectTab: (tab: LogTab, history?: LogHistoryMode) => void;
-  /** "‹ Log" and re-tapping Log: straight back to Summary, through history when it's underneath. */
+  /** "‹ Log" and re-tapping Log: straight back to the day, through history when it's underneath. */
   backToList: () => void;
-  /** Opens a section from Summary with the iOS push slide on a phone. */
+  /** Opens a section from the day with the iOS push slide on a phone. */
   openSection: (tab: LogTab) => void;
+}
+
+/** Whether a screen can open: Paper entry follows Supplements, the day and its timeline always can. */
+function canShow(tab: LogTab, isVisible: (domain: TrackedDomain) => boolean): boolean {
+  if (tab === "summary" || tab === "timeline") return true;
+  return isVisible(tab === "paper" ? "supplement" : tab);
 }
 
 function logUrl(t: LogTab): string {
   return t === "summary" ? window.location.pathname : `${window.location.pathname}?tab=${t}`;
 }
 
-/** How many section entries this page pushed above the nearest Summary (or
+/** How many section entries this page pushed above the nearest day screen (or
  * the linked section Log was opened on). Entries from before `depth` was
  * recorded count as one. */
 function sectionDepth(): number {
@@ -50,20 +54,20 @@ function sectionDepth(): number {
 }
 
 /**
- * Which Log section is open and which day it shows. Summary is `/log/`,
+ * Which Log section is open and which day it shows. The day is `/log/`,
  * every other section `/log/?tab=<id>`:
  * - a `?tab=` link opens that section before the first paint;
  * - opening a section pushes one history entry, so Back, forward and the
- *   phone's edge swipe move between Summary and sections;
+ *   phone's edge swipe move between the day and sections;
  * - "‹ Log" and re-tapping Log in the tab bar or sidebar go straight back to
- *   Summary however many sections were opened (Forward still reopens them),
- *   or scroll Summary to the top;
- * - a section hidden from under you (once data has loaded) falls back to the
- *   first visible one, and the URL follows without a new history entry;
+ *   the day however many sections were opened (Forward still reopens them),
+ *   or scroll the day to the top;
+ * - a section hidden from under you (once data has loaded) falls back to
+ *   the day, and the URL follows without a new history entry;
  * - left open overnight, the page moves on to the new day unless another
  *   day was picked.
  */
-export function useLogNavigation({ today, status, isVisible, domainOrder, onSelect }: LogNavigationInput): LogNavigation {
+export function useLogNavigation({ today, status, isVisible, onSelect }: LogNavigationInput): LogNavigation {
   const [date, setDate] = useState(today);
   const [tab, setTab] = useState<LogTab>("summary");
   const tabRef = useRef(tab);
@@ -89,7 +93,7 @@ export function useLogNavigation({ today, status, isVisible, domainOrder, onSele
   }, []);
 
   // Set while going back to the entry under the open sections, so the
-  // Back it causes lands on Summary even when that entry is a linked section.
+  // Back it causes lands on the day even when that entry is a linked section.
   const returningToSummary = useRef(false);
 
   const backToList = useCallback(() => {
@@ -139,14 +143,12 @@ export function useLogNavigation({ today, status, isVisible, domainOrder, onSele
   // Waits for the first load: until then visibility comes from partial data
   // and would bounce you off a section that's about to appear.
   useEffect(() => {
-    if (status === "loading" || tab === "summary" || isVisible(tab)) return;
-    const fallback = domainOrder.find((t) => isVisible(t));
-    if (!fallback) return;
+    if (status === "loading" || canShow(tab, isVisible)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTab(fallback);
+    setTab("summary");
     // The URL names the section shown, in the same history entry.
-    if (tabFromUrl() === tab) window.history.replaceState(window.history.state, "", logUrl(fallback));
-  }, [tab, isVisible, status, domainOrder]);
+    if (tabFromUrl() === tab) window.history.replaceState(window.history.state, "", logUrl("summary"));
+  }, [tab, isVisible, status]);
 
   return { tab, tabRef, date, setDate, selectTab, backToList, openSection };
 }

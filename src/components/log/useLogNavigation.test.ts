@@ -2,11 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { NAV_RESELECT_EVENT } from "@/lib/useDrillDown";
-import type { TrackedDomain } from "@/lib/visibleDomains";
 import { useLogNavigation, type LogNavigationInput } from "./useLogNavigation";
 
 const TODAY = "2026-06-15";
-const ORDER: TrackedDomain[] = ["outcome", "supplement", "habit", "stool", "workout"];
 
 function setup(url = "/log/", overrides: Partial<LogNavigationInput> = {}) {
   window.history.replaceState(null, "", url);
@@ -16,7 +14,6 @@ function setup(url = "/log/", overrides: Partial<LogNavigationInput> = {}) {
     today: TODAY,
     status: "ready",
     isVisible: () => true,
-    domainOrder: ORDER,
     onSelect,
     ...overrides,
   };
@@ -70,10 +67,10 @@ describe("useLogNavigation: switching sections", () => {
     expect(result.current.tab).toBe("habit");
     expect(location()).toBe("/log/?tab=habit");
     expect(window.history.state).toEqual({ logSection: true, depth: 1 });
-    act(() => result.current.selectTab("stool"));
-    expect(location()).toBe("/log/?tab=stool");
+    act(() => result.current.selectTab("coffee"));
+    expect(location()).toBe("/log/?tab=coffee");
     expect(added()).toBe(2);
-    expect(onSelect.mock.calls.map((c) => c[0])).toEqual(["habit", "stool"]);
+    expect(onSelect.mock.calls.map((c) => c[0])).toEqual(["habit", "coffee"]);
   });
 
   it("rewrites the current entry with replace, and leaves history alone with none", () => {
@@ -108,7 +105,7 @@ describe("useLogNavigation: Back and forward", () => {
   it("steps back through sections one at a time", async () => {
     const { result } = setup();
     act(() => result.current.openSection("habit"));
-    act(() => result.current.selectTab("stool"));
+    act(() => result.current.selectTab("coffee"));
     act(() => window.history.back());
     await waitFor(() => expect(result.current.tab).toBe("habit"));
   });
@@ -149,7 +146,7 @@ describe("useLogNavigation: straight back to Summary", () => {
     const { result } = setup();
     act(() => result.current.selectTab("habit"));
     act(() => result.current.selectTab("workout"));
-    act(() => result.current.selectTab("stool"));
+    act(() => result.current.selectTab("coffee"));
     expect(window.history.state).toEqual({ logSection: true, depth: 3 });
     reselect("/log");
     await waitFor(() => expect(result.current.tab).toBe("summary"));
@@ -183,7 +180,7 @@ describe("useLogNavigation: straight back to Summary", () => {
   it("from a linked section with switches on top, returns to Summary in the linked entry's place", async () => {
     const { result, added } = setup("/log/?tab=habit");
     act(() => result.current.selectTab("workout"));
-    act(() => result.current.selectTab("stool"));
+    act(() => result.current.selectTab("coffee"));
     reselect("/log");
     await waitFor(() => expect(result.current.tab).toBe("summary"));
     expect(location()).toBe("/log/");
@@ -219,7 +216,7 @@ describe("useLogNavigation: straight back to Summary", () => {
     act(() => result.current.selectTab("habit"));
     reselect("/log");
     await waitFor(() => expect(result.current.tab).toBe("summary"));
-    act(() => result.current.selectTab("stool"));
+    act(() => result.current.selectTab("coffee"));
     act(() => window.history.back());
     await waitFor(() => expect(result.current.tab).toBe("summary"));
     expect(location()).toBe("/log/");
@@ -251,70 +248,58 @@ describe("useLogNavigation: re-tapping Log", () => {
 });
 
 describe("useLogNavigation: hidden sections", () => {
-  it("moves a link to a hidden section to the first visible one, and the URL follows in the same entry", () => {
-    const { result, onSelect, added } = setup("/log/?tab=stool", { isVisible: (d) => d !== "stool" && d !== "outcome" });
-    expect(result.current.tab).toBe("supplement");
-    expect(location()).toBe("/log/?tab=supplement");
+  it("moves a link to a hidden section to the day, and the URL follows in the same entry", () => {
+    const { result, onSelect, added } = setup("/log/?tab=food", { isVisible: (d) => d !== "food" });
+    expect(result.current.tab).toBe("summary");
+    expect(location()).toBe("/log/");
     expect(added()).toBe(0);
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
-  it("a hidden Food link shows Symptoms with a Symptoms URL", () => {
-    const { result } = setup("/log/?tab=food", { isVisible: (d) => d !== "food", domainOrder: ["food", "outcome", "supplement"] });
-    expect(result.current.tab).toBe("outcome");
-    expect(location()).toBe("/log/?tab=outcome");
+  it("opens the day for a Stool link, which is logged there", () => {
+    expect(setup("/log/?tab=stool").result.current.tab).toBe("summary");
   });
 
-  it("keeps the history entry's state when it rewrites the URL, so ‹ Log still returns to Summary", async () => {
+  it("hides Paper entry with Supplements", () => {
+    expect(setup("/log/?tab=paper").result.current.tab).toBe("paper");
+    expect(setup("/log/?tab=paper", { isVisible: (d) => d !== "supplement" }).result.current.tab).toBe("summary");
+  });
+
+  it("keeps the history entry's state when it rewrites the URL, so ‹ Log still works", async () => {
     const { result, rerender, props } = setup();
     act(() => result.current.openSection("habit"));
     rerender({ ...props, isVisible: (d) => d !== "habit" });
-    expect(result.current.tab).toBe("outcome");
-    expect(location()).toBe("/log/?tab=outcome");
+    expect(result.current.tab).toBe("summary");
     expect(window.history.state).toEqual({ logSection: true, depth: 1 });
     act(() => result.current.backToList());
-    await waitFor(() => expect(result.current.tab).toBe("summary"));
+    await waitFor(() => expect(window.history.state?.logSection).toBeUndefined());
+    expect(result.current.tab).toBe("summary");
     expect(location()).toBe("/log/");
   });
 
-  it("Back and Forward around a rewritten link land on real sections", async () => {
-    const { result } = setup("/log/?tab=food", { isVisible: (d) => d !== "food", domainOrder: ["food", "outcome", "supplement"] });
-    act(() => result.current.selectTab("supplement"));
-    act(() => window.history.back());
-    await waitFor(() => expect(result.current.tab).toBe("outcome"));
-    expect(location()).toBe("/log/?tab=outcome");
-    act(() => window.history.forward());
-    await waitFor(() => expect(result.current.tab).toBe("supplement"));
-  });
-
   it("leaves the URL alone while waiting for the first load", () => {
-    setup("/log/?tab=stool", { status: "loading", isVisible: (d) => d !== "stool" });
-    expect(location()).toBe("/log/?tab=stool");
+    setup("/log/?tab=coffee", { status: "loading", isVisible: (d) => d !== "coffee" });
+    expect(location()).toBe("/log/?tab=coffee");
   });
 
   it("waits for the first load before deciding a section is hidden", () => {
-    const { result, rerender, props } = setup("/log/?tab=stool", { status: "loading", isVisible: (d) => d !== "stool" });
-    expect(result.current.tab).toBe("stool");
+    const { result, rerender, props } = setup("/log/?tab=coffee", { status: "loading", isVisible: (d) => d !== "coffee" });
+    expect(result.current.tab).toBe("coffee");
     rerender({ ...props, status: "ready" });
-    expect(result.current.tab).toBe("outcome");
-    expect(location()).toBe("/log/?tab=outcome");
+    expect(result.current.tab).toBe("summary");
+    expect(location()).toBe("/log/");
   });
 
   it("moves off a section hidden later from Settings", () => {
     const { result, rerender, props } = setup("/log/?tab=habit");
     rerender({ ...props, isVisible: (d) => d !== "habit" });
-    expect(result.current.tab).toBe("outcome");
-    expect(location()).toBe("/log/?tab=outcome");
+    expect(result.current.tab).toBe("summary");
+    expect(location()).toBe("/log/");
   });
 
-  it("follows the account's section order for the fallback", () => {
-    const { result } = setup("/log/?tab=stool", { isVisible: (d) => d !== "stool", domainOrder: ["workout", "habit"] });
-    expect(result.current.tab).toBe("workout");
-  });
-
-  it("keeps Summary, which can't be hidden, and stays put when nothing is visible", () => {
+  it("keeps the day and its timeline, which can't be hidden", () => {
     expect(setup("/log/", { isVisible: () => false }).result.current.tab).toBe("summary");
-    expect(setup("/log/?tab=habit", { isVisible: () => false }).result.current.tab).toBe("habit");
+    expect(setup("/log/?tab=timeline", { isVisible: () => false }).result.current.tab).toBe("timeline");
   });
 });
 

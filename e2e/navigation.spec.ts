@@ -1,15 +1,15 @@
-import { expect, isPhone, open, pageTitle, test } from "./fixtures";
+import { LOG_TITLE, expect, isPhone, open, pageTitle, test } from "./fixtures";
 
-const SECTIONS: [label: string, path: string, title: string][] = [
+const SECTIONS: [label: string, path: string, title: string | RegExp][] = [
   ["Agenda", "/agenda/", "Agenda"],
   ["Trends", "/analytics/", "Trends"],
   ["Health", "/medical/", "Health"],
   ["Notes", "/personal/", "Notes"],
-  ["Log", "/log/", "Log"],
+  ["Log", "/log/", LOG_TITLE],
 ];
 
 test("primary navigation reaches every section", async ({ page }) => {
-  await open(page, "/log/", "Log");
+  await open(page, "/log/", LOG_TITLE);
   // Phones use the bottom tab bar; desktop the sidebar.
   const nav = isPhone() ? page.getByRole("navigation", { name: "Primary" }) : page.getByRole("complementary").getByRole("navigation");
 
@@ -20,17 +20,22 @@ test("primary navigation reaches every section", async ({ page }) => {
   }
 });
 
-test("desktop Log switches sections in place", async ({ page }) => {
+test("desktop Log opens and closes a section in place", async ({ page }) => {
   test.skip(isPhone(), "phones drill down instead");
-  await open(page, "/log/", "Log");
-  await page.getByLabel("Tracking domain").getByRole("button", { name: "Habits", exact: true }).click();
+  await open(page, "/log/", LOG_TITLE);
+  const habits = page.locator("main").getByRole("button", { name: /^Habits/ });
+  await habits.click();
   await expect(page.getByRole("button", { name: "Physiotherapy" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Mood" })).toBeVisible();
+  await habits.click();
+  await expect(page.getByRole("button", { name: "Physiotherapy" })).toBeHidden();
+  await expect(page).toHaveURL(/\/log\/$/);
 });
 
 test("phone Log drills into a section and back", async ({ page }) => {
   test.skip(!isPhone(), "desktop switches in place");
-  await open(page, "/log/", "Log");
-  const habitsRow = page.locator("main").getByRole("button", { name: /^Habits( \d+)?$/ });
+  await open(page, "/log/", LOG_TITLE);
+  const habitsRow = page.locator("main").getByRole("button", { name: /^Habits/ });
   const openHabits = async () => {
     await habitsRow.click();
     await expect(pageTitle(page)).toHaveText("Habits", { useInnerText: true });
@@ -38,7 +43,7 @@ test("phone Log drills into a section and back", async ({ page }) => {
     await expect(page.getByRole("button", { name: "Physiotherapy" })).toBeVisible();
   };
   const expectSummary = async () => {
-    await expect(pageTitle(page)).toHaveText("Log", { useInnerText: true });
+    await expect(pageTitle(page)).toHaveText(LOG_TITLE, { useInnerText: true });
     await expect(habitsRow).toBeVisible();
   };
 

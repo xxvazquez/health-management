@@ -27,8 +27,8 @@ export function IsolatedSymptoms({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex min-h-11 w-full items-center gap-3 grouped-card px-3.5 text-left text-sm"
-        style={{ color: "var(--text-primary)" }}
+        className="mt-1 flex min-h-11 w-full items-center gap-3 border-t text-left text-sm"
+        style={{ color: "var(--text-primary)", borderColor: "var(--log-line)" }}
       >
         <span className="flex-1">Isolated symptoms</span>
         <span style={{ color: "var(--text-secondary)" }}>{observations.length} in your care log</span>

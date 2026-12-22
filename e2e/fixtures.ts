@@ -51,6 +51,9 @@ export function pageTitle(page: Page) {
   return page.locator("h1").filter({ visible: true });
 }
 
+/** Log's day screen is titled with the date: "Tuesday 22 December", "Tue 22 December" on a phone. */
+export const LOG_TITLE = /^\w+ \d+ \w+$/;
+
 /** Opens a route and waits until it has rendered past its skeleton. */
 export async function open(page: Page, path: string, title: string | RegExp) {
   await page.goto(path);

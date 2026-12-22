@@ -1,7 +1,7 @@
 "use client";
 
 import { characteristicLabels } from "@/components/log/StoolTab";
-import { stoolLabel } from "@/components/log/LastStoolCard";
+import { stoolLabel } from "@/components/log/stoolText";
 import { MEAL_OPTIONS, STOOL_ACCENT } from "@/components/log/logSections";
 import { TimelineNote, TimelineWorkoutValue } from "@/components/log/TimelineFields";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";

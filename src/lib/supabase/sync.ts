@@ -406,6 +406,32 @@ export function decrementDailyLogForMealAndSync(itemIdentity: string, date: stri
   });
 }
 
+/**
+ * Puts one item's logs for a day back to how they were before a tap, in one
+ * operation: `plan` reads the day's current rows and says which to write and
+ * which to delete. Restored rows keep their own id and time.
+ */
+export function restoreDayLogsAndSync(
+  itemIdentity: string,
+  itemType: ItemType,
+  date: string,
+  plan: (current: RawLog[]) => { put: RawLog[]; remove: RawLog[] },
+): Promise<void> {
+  return withDataLock(async () => {
+    const current = (await getAllLogs()).filter((l) => l.itemType === itemType && l.itemIdentity === itemIdentity && l.date === date);
+    const { put, remove } = plan(current);
+    const userId = await currentUserId();
+    for (const log of put) {
+      await putLogInternal(log);
+      if (userId) await enqueueOutboxInternal(logEnqueue(log, userId, "upsert"));
+    }
+    for (const log of remove) {
+      await deleteLogByIdInternal(log.identity);
+      if (userId) await enqueueOutboxInternal(logEnqueue(log, userId, "delete"));
+    }
+  });
+}
+
 /** Deletes one specific log entry by its own identity. `itemType` is
  * needed (not derivable from the id alone once the row is already gone
  * locally) to know which Supabase table the delete belongs to. */

@@ -1,83 +1,53 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { LogHeader, type LogHeaderProps } from "./LogHeader";
+import { FoodToolbar, LogHeader, type LogHeaderProps } from "./LogHeader";
 import { HomeMonthStepper } from "./HomeTab";
 
 vi.mock("@/components/MobileMenuButton", () => ({ MobileMenuButton: () => <button type="button">Open menu</button> }));
 
 beforeAll(() => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
 });
-
-afterEach(() => {
-  cleanup();
-});
+afterEach(cleanup);
 
 const TODAY = "2026-12-14";
 
 function setup(overrides: Partial<LogHeaderProps> = {}) {
   const props: LogHeaderProps = {
-    tab: "summary",
-    sectionLabel: "Summary",
-    tabs: [
-      { id: "food", label: "Food", accent: "red" },
-      { id: "stool", label: "Stool", accent: "brown" },
-      { id: "summary", label: "Summary", accent: "blue" },
-    ],
-    onSelectTab: vi.fn(),
-    onBack: vi.fn(),
-    sectionMenu: [],
+    layout: "desktop",
+    isDay: true,
+    title: null,
     isDemoData: false,
     date: TODAY,
     today: TODAY,
     onPreviousDay: vi.fn(),
     onNextDay: vi.fn(),
     onPickDate: vi.fn(),
-    toolbar: null,
+    onBack: vi.fn(),
+    tabs: [
+      { id: "summary", label: "Day", active: true, onOpen: vi.fn() },
+      { id: "workout", label: "Workout", onOpen: vi.fn() },
+      { id: "journal", label: "Journal", href: "/personal/" },
+    ],
+    more: [{ id: "food", label: "Food", onOpen: vi.fn() }],
+    sectionMenu: [],
+    search: { open: false, value: "", onOpen: vi.fn(), onChange: vi.fn(), onClose: vi.fn() },
     ...overrides,
   };
   render(<LogHeader {...props} />);
   return props;
 }
 
-function toolbar(overrides = {}) {
-  return {
-    search: "",
-    onSearchChange: vi.fn(),
-    showMeal: true,
-    meal: "Lunch",
-    onMealChange: vi.fn(),
-    logTime: "12:00",
-    onLogTimeChange: vi.fn(),
-    timeIsExplicit: false,
-    ...overrides,
-  };
-}
+const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 describe("LogHeader", () => {
-  it("shows Log with the menu button and no back row on Summary", () => {
+  it("titles the day with its date, short on a phone, with the year when it isn't this one", () => {
     setup();
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent).toBe("LogLog");
-    expect(screen.queryByRole("button", { name: "Log" })).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Open menu" })).toHaveLength(1);
-  });
-
-  it("titles a section with its label and goes back through ‹ Log", () => {
-    const props = setup({ tab: "food", sectionLabel: "Food" });
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.querySelector(".lg\\:hidden")?.textContent).toBe("Food");
-    expect(heading.querySelector(".lg\\:inline")?.textContent).toBe("Log");
-    fireEvent.click(screen.getByRole("button", { name: "Log" }));
-    expect(props.onBack).toHaveBeenCalledTimes(1);
+    expect(title()).toBe("Monday 14 December");
+    cleanup();
+    setup({ layout: "phone", date: "2025-12-14" });
+    expect(title()).toBe("Sun 14 December 2025");
   });
 
   it("steps the day and blocks stepping past today", () => {
@@ -87,56 +57,76 @@ describe("LogHeader", () => {
     expect(props.onPreviousDay).toHaveBeenCalledTimes(1);
     expect(props.onNextDay).toHaveBeenCalledTimes(1);
     cleanup();
-    setup({ date: TODAY });
+    setup();
     expect((screen.getByRole("button", { name: "Next day" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByRole("button", { name: "Pick a date" }).textContent).toBe("Today");
+  });
+
+  it("switches screens from desktop's tabs, with the rest in the ⋯ menu", () => {
+    const props = setup();
+    const tabs = screen.getByRole("navigation", { name: "Log screens" });
+    expect(within(tabs).getByRole("button", { name: "Day" }).getAttribute("aria-current")).toBe("page");
+    fireEvent.click(within(tabs).getByRole("button", { name: "Workout" }));
+    expect(props.tabs[1].onOpen).toHaveBeenCalledTimes(1);
+    expect(within(tabs).getByRole("link", { name: "Journal" }).getAttribute("href")).toMatch(/^\/personal/);
+    fireEvent.click(screen.getByRole("button", { name: "More in Log" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Food" }));
+    expect(props.more[0].onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists the other screens and Search in a phone's More in Log sheet", () => {
+    const props = setup({ layout: "phone" });
+    expect(screen.queryByRole("navigation", { name: "Log screens" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "More in Log" }));
+    const sheet = screen.getByRole("dialog", { name: "More in Log" });
+    expect(within(sheet).queryByRole("button", { name: "Day" })).toBeNull();
+    expect(within(sheet).getByRole("button", { name: "Food" })).toBeTruthy();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Search" }));
+    expect(props.search!.onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("titles a phone section with its name and the day, and goes back through ‹ Log", () => {
+    const props = setup({ layout: "phone", isDay: false, title: "Symptoms", hint: "Tap to set level 1, 2 or 3", trends: { href: "/analytics/#patterns", label: "Symptom trends" } });
+    expect(title()).toBe("Symptoms");
+    expect(screen.getByRole("button", { name: "Today" })).toBeTruthy();
+    expect(screen.getByText("Tap to set level 1, 2 or 3")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Symptom trends" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Log" }));
+    expect(props.onBack).toHaveBeenCalledTimes(1);
   });
 
   it("shows a section's own period stepper instead of the day", () => {
-    setup({ tab: "home", sectionLabel: "Home", periodStepper: <HomeMonthStepper month="2026-12" onChange={vi.fn()} thisMonth="2026-12" today={TODAY} /> });
-    expect(screen.queryByRole("button", { name: "Previous day" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Previous month" })).toBeTruthy();
+    for (const layout of ["phone", "desktop"] as const) {
+      setup({ layout, isDay: false, title: "Home", search: null, periodStepper: <HomeMonthStepper month="2026-12" onChange={vi.fn()} thisMonth="2026-12" today={TODAY} /> });
+      expect(title()).toBe("Home");
+      expect(screen.queryByRole("button", { name: "Previous day" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Previous month" })).toBeTruthy();
+      cleanup();
+    }
   });
 
-  it("puts the section menu beside ‹ Log in a section and in the title row on Summary", () => {
-    const sectionMenu = [{ label: "Show trends", onClick: vi.fn() }];
-    setup({ tab: "food", sectionLabel: "Food", sectionMenu });
-    const menus = screen.getAllByRole("button", { name: "Section actions" });
-    expect(menus).toHaveLength(2);
-    expect(menus[1].closest(".max-lg\\:hidden")).toBeTruthy();
-    cleanup();
-    setup({ sectionMenu });
-    const summaryMenu = screen.getByRole("button", { name: "Section actions" });
-    expect(summaryMenu.closest(".max-lg\\:hidden")).toBeNull();
-  });
-
-  it("switches sections from the segmented tabs", () => {
-    const props = setup();
-    const tabs = screen.getByLabelText("Tracking domain");
-    fireEvent.click(within(tabs).getByRole("button", { name: "Food" }));
-    expect(props.onSelectTab).toHaveBeenCalledWith("food");
-  });
-
-  it("shows search, meal and time for a logging section", () => {
-    const bar = toolbar();
-    setup({ tab: "food", sectionLabel: "Food", toolbar: bar });
-    fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "app" } });
-    expect(bar.onSearchChange).toHaveBeenCalledWith("app");
-    fireEvent.change(screen.getByLabelText("Meal"), { target: { value: "Dinner" } });
-    expect(bar.onMealChange).toHaveBeenCalledWith("Dinner");
-  });
-
-  it("drops the meal menu when the section isn't counted per meal, and the row with no toolbar", () => {
-    setup({ tab: "outcome", sectionLabel: "Symptoms", toolbar: toolbar({ showMeal: false }) });
-    expect(screen.getByPlaceholderText("Search")).toBeTruthy();
-    expect(screen.queryByLabelText("Meal")).toBeNull();
-    cleanup();
-    setup({ tab: "stool", sectionLabel: "Stool" });
-    expect(screen.queryByPlaceholderText("Search")).toBeNull();
+  it("types into the open search and cancels it", () => {
+    const search = { open: true, value: "", onOpen: vi.fn(), onChange: vi.fn(), onClose: vi.fn() };
+    setup({ search });
+    fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "pain" } });
+    expect(search.onChange).toHaveBeenCalledWith("pain");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(search.onClose).toHaveBeenCalledTimes(1);
   });
 
   it("shows the demo notice only for demo data", () => {
     setup({ isDemoData: true });
     expect(screen.getByText(/Example data/)).toBeTruthy();
+  });
+});
+
+describe("FoodToolbar", () => {
+  it("searches and changes the meal", () => {
+    const onSearchChange = vi.fn();
+    const onMealChange = vi.fn();
+    render(<FoodToolbar search="" onSearchChange={onSearchChange} meal="Lunch" onMealChange={onMealChange} logTime="12:00" onLogTimeChange={vi.fn()} timeIsExplicit={false} />);
+    fireEvent.change(screen.getByPlaceholderText("Search"), { target: { value: "app" } });
+    expect(onSearchChange).toHaveBeenCalledWith("app");
+    fireEvent.change(screen.getByLabelText("Meal"), { target: { value: "Dinner" } });
+    expect(onMealChange).toHaveBeenCalledWith("Dinner");
   });
 });

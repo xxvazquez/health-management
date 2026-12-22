@@ -30,27 +30,38 @@ What each screen does, and the rules behind the numbers. For how it's built see 
 
 ## Log
 
-Sections: **Food · Symptoms · Supplements · Habits · Stool · Workout · Cycle · Coffee · Home · Summary**
+The day screen holds the **check-in**, **Stool** (phones) and the **Symptoms, Supplements, Cycle and Habits** sections. **Workout, Journal, Paper entry and Timeline** are screens of their own, and so are Home, Food and Coffee while they're switched on.
 
 ### Getting around
 
-- **Phone:** Log opens on the check-in and a list of your sections, each with the day's count (or the period day for Cycle). "‹ Log" returns to it.
-- **Desktop:** sections are a tab row, with Summary last.
-- **Log always opens on Summary.** Clicking Log from a section goes straight back to it, however many sections you switched through.
-- **Toolbar:** search (or add), meal (Food only) and time.
-- **Search:** tapping a result logs it and clears the search, keeping the keyboard up for the next one.
-- **Categories:** a scrolling rail on a phone, a sidebar with logged counts on desktop. They follow your order from Settings; items inside are A–Z.
-- **⋯ menu:** Manage items (its Settings section) and Show trends (its dashboard).
-- **Deep links:** `/log/?tab=<section>`, e.g. `?tab=workout`.
+| | Phone | Tablet | Desktop |
+|---|---|---|---|
+| Check-in | On top; one line with Edit once all three are answered | First in the section list | On top |
+| Sections | Rows with the day's count, each opening its own screen; "‹ Log" returns | A list on the left, the open one on the right | One line each, opening in place, one at a time |
+| Stool | Logged here | Shown in Timeline | Shown in Timeline |
+| Other screens | ⋯ **More in Log** | Same list | Tabs in the header; Home, Food and Coffee in ⋯ |
+
+- The header is the day: arrows step it, tapping the date opens the calendar. Home steps by month and Paper entry by week or month.
+- **Log always opens on the day.** Clicking Log from a section goes straight back to it, however many sections you switched through.
+- **Categories** follow your order from Settings, one after another; items inside are A–Z, two columns on a phone and tablet and as many as fit on desktop.
+- **Trends links** ("Symptom trends", "Digestion trends"…) sit beside each section; Symptoms opens Patterns. Home and Food have theirs in ⋯.
+- **Search** looks through Symptoms, Supplements and Habits, or only the open section on a phone. A name that isn't tracked can be added to any of them. Food has its own search, with meal and time.
+- **Time logged** under a section sets the time new entries get.
+- **Deep links:** `/log/?tab=<section>`, e.g. `?tab=workout`. A Stool link opens the day.
 
 ### Tapping
 
 | Section | A tap |
 |---|---|
-| Food, Habits | Logs the item; a filled circle with a tick shows it's logged |
-| Symptoms | Cycles intensity 1 → 2 → 3 → clear; the circle shows the level |
+| Check-in | Picks 1 to 5; tapping the chosen number clears it |
+| Symptoms | Cycles level 1 → 2 → 3 → clear; the box shows the level |
 | Supplements | Adds a dose: ✓ → 2 → 3 → clear (App log) |
+| Habits, Food | Logs the item, or clears it |
 | Sleep | Picks a band, `<5h` to `9h+` |
+| Cycle | Picks the flow; tapping it again clears the day. Collection methods appear once a flow is set |
+| Stool | A type opens the form with it picked, + an empty one; nothing is saved until **Add** |
+
+**Undo** shows for six seconds after a symptom, supplement, habit or Sleep tap. It takes back that one tap: an entry it changed or cleared returns with its own time and value, and nothing else is touched.
 
 Symptoms noted as observations in Health → Visits also appear under Symptoms, in an **Isolated symptoms** row.
 
@@ -61,7 +72,7 @@ Settings → Supplements → **Tracking** picks how you track them; it's yours o
 | | App log (default) | Paper log |
 |---|---|---|
 | Daily tracking | Tapping doses in Log → Supplements | Stickers on the printed sheet |
-| Log → Supplements | Day stepper, daily doses | Week or month stepper, a calendar per supplement switched **On paper**, entered afterwards |
+| Log → Supplements | Daily doses | Opens **Paper entry**: week or month stepper, a calendar per supplement switched **On paper**, entered afterwards |
 | Reminders | Per supplement, as set | Paused; back as set when you switch to App log |
 | Trends | Daily, as logged | The same daily records, in every dashboard and in Patterns |
 
