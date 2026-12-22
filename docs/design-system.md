@@ -96,7 +96,7 @@ From `lg` (`useIsDesktop`) these pages show the list beside the open item:
 | Journal | 20rem: "Notes" + ＋, board tabs, search, `NoteList flush` (open one tinted) | `JournalEntryView` / `JournalEntryForm pane` under a centred 16px bar (Cancel and Save there while editing); "No entry selected" before one is chosen |
 
 - **Settings rail:** every section as a `SidebarItem` row (icon tile + name) under its group header, as wide as the longest label; no collapse, no hover tips. It always pushes the content over, never floats.
-- **Main sidebar:** 224px wide; its header holds the logo, an appearance icon (taps through Light → Dark → System) and the collapse icon.
+- **Main sidebar:** 224px wide; its header holds the logo, an appearance icon (taps through Light → Dark → System) and the collapse icon. The account is the last plain row (name, then the sign-out icon), in the phone menu too.
 - **Fill the window:** Messages and Journal size with `useFillWindow` (`lib/useFillWindow.ts`); the footer hides and the page itself never scrolls.
 
 ## Components

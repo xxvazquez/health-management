@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import clsx from "clsx";
 import { useAuth } from "@/lib/supabase/AuthContext";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
@@ -30,8 +31,11 @@ export function SignOutButton({ collapsed }: { collapsed?: boolean }) {
         onClick={() => setConfirming(true)}
         title="Sign out"
         aria-label="Sign out"
-        className={`flex shrink-0 items-center justify-center border transition-colors hover:opacity-80 ${collapsed ? "h-9 w-9 rounded-full" : "h-11 w-11 rounded-lg"}`}
-        style={{ borderColor: "var(--border-hairline)", background: "var(--surface-1)", color: "var(--text-secondary)" }}
+        className={clsx(
+          "tap-target flex shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--page-plane)]",
+          collapsed ? "py-2" : "size-9",
+        )}
+        style={{ color: "var(--text-muted)" }}
       >
         <ExitIcon />
       </button>
