@@ -437,7 +437,7 @@ erDiagram
 ```
 
 - A month's count is the sum of its entries. No entries = not counted, never 0.
-- `person_id` null (shared tasks only) = done together: counts for each person, once toward done of possible.
+- `person_id` null (shared tasks only) = done together: counts once for each person, and once in the times it was done.
 - Entries are write-once: a mistake is deleted and re-logged.
 - A task with entries can only be archived (the FK would cascade).
 - `home_sheet_pages` holds a shared page's icon and write-in rows; newest row wins. A personal page keeps them in `prefs.homeSheets.pages`.

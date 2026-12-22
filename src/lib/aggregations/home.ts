@@ -108,9 +108,6 @@ export interface TaskSplit extends PersonSplit {
   /** Times you did it together; already counted in both `mine` and
    * `theirs`, so the times it was done at all is mine + theirs − both. */
   both: number;
-  /** The months it was counted in, which are the only ones its possible
-   * covers: a month nobody counted is not a miss. */
-  months: string[];
 }
 
 function countsFor(counts: HomeCount[], range: MonthRange) {
@@ -139,8 +136,7 @@ export function sharedSplitByTask(tasks: HomeTask[], counts: HomeCount[], range:
       else if (r.personId === meId) mine += r.count;
       else theirs += r.count;
     }
-    const months = [...new Set(rows.map((r) => r.month))].sort();
-    out.push({ task, mine: mine + both, theirs: theirs + both, both, months });
+    out.push({ task, mine: mine + both, theirs: theirs + both, both });
   }
   return out;
 }
@@ -162,36 +158,24 @@ export function splitByCategory(splits: TaskSplit[]): { category: string; mine: 
 
 export interface SharedTotals extends PersonSplit {
   both: number;
-  /** Times the tasks got done at all: a together entry counts once. */
+  /** Times the tasks got done at all: a together entry counts once, so
+   * this is less than mine + theirs whenever something was done together. */
   done: number;
-  /** Done against what was possible, over the tasks that have a possible. */
-  rate: RateTotal | null;
 }
 
-/** The splits added up, with the done-of-possible rate across them. */
-export function sharedTotals(splits: TaskSplit[], today: string): SharedTotals {
-  let mine = 0;
-  let theirs = 0;
-  let both = 0;
-  let rateDone = 0;
-  let possible = 0;
-  for (const s of splits) {
-    mine += s.mine;
-    theirs += s.theirs;
-    both += s.both;
-    const p = possibleInMonths(s.task, s.months, today);
-    if (!p) continue;
-    rateDone += Math.min(p, s.mine + s.theirs - s.both);
-    possible += p;
-  }
-  return { mine, theirs, both, done: mine + theirs - both, rate: possible > 0 ? { done: rateDone, possible, rate: rateDone / possible } : null };
+/** The splits added up. There is no rate against what was planned: nothing
+ * records which days the counts cover. */
+export function sharedTotals(splits: TaskSplit[]): SharedTotals {
+  const { mine, theirs } = totalSplit(splits);
+  const both = splits.reduce((sum, s) => sum + s.both, 0);
+  return { mine, theirs, both, done: mine + theirs - both };
 }
 
 /** Every month in the range with any shared count, oldest first. */
-export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, meId: string, today: string): ({ month: string } & SharedTotals)[] {
+export function sharedHistory(tasks: HomeTask[], counts: HomeCount[], range: MonthRange, meId: string): ({ month: string } & SharedTotals)[] {
   const shared = new Set(tasks.filter((t) => t.shared).map((t) => t.id));
   const months = [...new Set(counts.filter((c) => shared.has(c.taskId) && inRange(c.month, range)).map((c) => c.month))].sort();
-  return months.map((m) => ({ month: m, ...sharedTotals(sharedSplitByTask(tasks, counts, { start: m, end: m }, meId), today) }));
+  return months.map((m) => ({ month: m, ...sharedTotals(sharedSplitByTask(tasks, counts, { start: m, end: m }, meId)) }));
 }
 
 /** Your personal tasks counted in the range, most done first, with how many
