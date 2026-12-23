@@ -23,6 +23,20 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+
+  # Its own job, so the build and smoke tests run beside the checks above.
+  smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
       # A placeholder Supabase project makes the export behave like
       # production (sign-in, auth loading) without reaching a real one.
       - run: npm run build
