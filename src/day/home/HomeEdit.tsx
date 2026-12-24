@@ -68,7 +68,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   return (
     <>
       <Sheet
-        title="Edit home tasks"
+        title="Edit our home"
         tone="home"
         icon={null}
         onClose={onClose}

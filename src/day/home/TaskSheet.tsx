@@ -6,7 +6,6 @@ import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
-import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { OwnChoice } from "../parts/OwnChoice";
 import { Sheet, Tools } from "../parts/Sheet";
@@ -20,7 +19,7 @@ const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, 
 /** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
 export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
   const [words, setWords] = useState<TaskWords>(task ?? NEW);
-  const name = useWord(80, task?.name);
+  const name = useWord(undefined, task?.name, "Oops, too long. Use the note.");
   const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
   const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
   const days = words.days?.length ? words.days : [0, 1, 2, 3, 4, 5, 6];
@@ -49,7 +48,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
       right={<Word disabled={!name.word.trim()} onClick={save}>Save</Word>}
     >
       <Fields>
-        <Field label="Name">
+        <Field label="Name" wrong={name.wrong}>
           <input aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
         </Field>
         <Field label="How often">
@@ -74,7 +73,6 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
         </Field>
         <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
       </Fields>
-      {name.wrong && <Hint>{name.wrong}</Hint>}
       {words.repeat === "daily" && (
         <Boxes
           heading="Days"

@@ -8,8 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
-import { addDays, dayOf } from "../time";
-import { weekStart } from "./sheets";
+import { dayOf } from "../time";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -44,7 +43,7 @@ const start = async (paper = false) => {
   if (paper) far.put("user_preferences", { user_id: ME, prefs: { homeTracking: "paper" }, updated_at: "2026-12-01T08:00:00Z" });
   render(<DayScreen open={async () => source} />);
   await press("Shared");
-  await screen.findByRole("heading", { name: "Home tasks" });
+  await screen.findByRole("heading", { name: "Our home" });
   await waitFor(async () => expect(await source.store.rows(ME, "home_tasks")).toHaveLength(far.rows("home_tasks").length));
 };
 
@@ -66,12 +65,23 @@ it("marks a task for whoever is chosen, as often as it is planned, and takes it 
   }
 });
 
-it("says when a weekly task was already done this week", async () => {
-  const monday = weekStart(today);
-  did("x", "ba", monday === today ? addDays(today, 1) : monday);
-  await start();
-  await press(/^Weekly/);
-  expect(await screen.findByRole("button", { name: "Bathroom" })).toHaveTextContent(/Mon|Tue/);
+it("says when a task that isn't done yet was last done, and never makes up a day", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    did("x", "be", "2026-12-20");
+    did("y", "be", "2026-12-12");
+    did("z", "ba", "2026-12-07", { covers: "week" });
+    await start();
+    await press("Last");
+    expect(await screen.findByRole("button", { name: "Bed, last 20 Dec" })).toHaveTextContent("20 Dec");
+    screen.getByRole("button", { name: "Dishes" });
+    await press(/^Weekly/);
+    screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec$/ });
+    await press(/^Bed/);
+    expect(await screen.findByRole("button", { name: "Bed, done by you" })).not.toHaveTextContent("Dec");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("doesn't show the month totals of earlier as done on a day", async () => {
@@ -82,7 +92,7 @@ it("doesn't show the month totals of earlier as done on a day", async () => {
 
 it("adds, changes and archives a task, and refuses the same name twice", async () => {
   await start();
-  await press("Edit home tasks");
+  await press("Edit our home");
   await press("Add a home task");
   const added = screen.getByRole("dialog", { name: "New task" });
   fireEvent.change(within(added).getByLabelText("Name"), { target: { value: "bed" } });
@@ -104,7 +114,7 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
 
 it("sorts one frequency by itself, and takes it back", async () => {
   await start();
-  await press("Edit home tasks");
+  await press("Edit our home");
   const daily = await screen.findByRole("region", { name: "Daily" });
   const order = () => ["di", "be", "ba"].map((id) => far.rows("home_tasks").find((row) => row.id === id)!.sort_order);
   await press("Sort A–Z", daily);

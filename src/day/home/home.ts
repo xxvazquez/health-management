@@ -2,7 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, addMonths } from "../time";
+import { addDays, addMonths, writeSpan } from "../time";
 import { weekday, weekStart, yearBlock } from "./sheets";
 
 /** How often a task comes, as stored, and in words. */
@@ -125,6 +125,17 @@ export const within = (done: Done[], task: HomeTask, covers: Covers, start: stri
   return done.filter((one) => one.taskId === task.id && one.date >= start && one.date < end);
 };
 
+/** When a task was last done, up to that day: "22 Dec". From paper it can be a week, "7–13 Dec",
+ * or months, "Sept – Nov", because the sheet doesn't say on which day. */
+export function lastDone(done: Done[], task: HomeTask, day: string): string | null {
+  const endOf = (one: Done) => addDays(after(one.covers, one.date), -1);
+  const last = done.filter((one) => one.taskId === task.id && one.date <= day).sort((a, b) => (endOf(a) < endOf(b) ? -1 : 1)).at(-1);
+  if (!last) return null;
+  const end = endOf(last);
+  const inDays = last.covers === "day" || last.covers === "week";
+  return writeSpan(last.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
+}
+
 /** Who did these, all taken together. Null when nobody did. */
 export function whoDid(done: Done[]): Who | null {
   if (!done.length) return null;
@@ -198,6 +209,10 @@ export function nameTaken(tasks: HomeTask[], name: string, repeat: Repeat, id?: 
 /** Tracked on paper or on the phone, never both at once. */
 export const onPaper = (preferences: Row | undefined) => prefsOf(preferences).homeTracking === "paper";
 export const track = (preferences: Row | undefined, paper: boolean): Change => savePrefs(preferences, { homeTracking: paper ? "paper" : "phone" });
+
+/** Whether each task shows when it was last done. */
+export const isDated = (preferences: Row | undefined) => prefsOf(preferences).homeDates === true;
+export const dateThem = (preferences: Row | undefined, dated: boolean): Change => savePrefs(preferences, { homeDates: dated });
 
 interface SheetSettings {
   /** The first day the sheets were used. Weekly ones hold 15 weeks from there, yearly ones 12 months. */

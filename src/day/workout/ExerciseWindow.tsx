@@ -49,7 +49,6 @@ export function ExerciseWindow({
       name={name}
       field={field}
       ready={!typing || own.word.trim() !== ""}
-      wrong={name.wrong ?? (typing ? own.wrong : null)}
       note={kept && "You can’t change units: it has data."}
       onDelete={onDelete}
       onSave={save}
@@ -65,7 +64,7 @@ export function ExerciseWindow({
         {!kept && <Icon name="next" size={16} />}
       </Field>
       {typing && (
-        <Field label="Your unit">
+        <Field label="Your unit" wrong={own.wrong}>
           <input ref={unitField} aria-invalid={own.wrong !== null} value={own.word} enterKeyHint="done" autoComplete="off" onChange={(event) => own.type(event.target.value)} />
         </Field>
       )}

@@ -9,7 +9,7 @@ import { NotSaved } from "../parts/NotSaved";
 import { Line } from "../parts/Row";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
-import { dateOfMonth, monthDays, write } from "../time";
+import { addDays, dateOfMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
 import { addDone, after, coversOf, doneFrom, inGroups, plannedOn, startOf, times, whoDid, within, type HomeTask, type Who } from "./home";
 import { Picture } from "./pictures";
@@ -86,7 +86,7 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
   const spoken = (task: HomeTask, date: string) => {
     const covers = coversOf(task);
     const from = write(date, { day: "numeric", month: "long" });
-    return covers === "day" ? from : `${covers === "quarter" ? "season" : covers} from ${from} to ${write(after(covers, date), { day: "numeric", month: "long" })}`;
+    return covers === "day" ? from : `${covers === "quarter" ? "season" : covers} from ${from} to ${write(addDays(after(covers, date), -1), { day: "numeric", month: "long" })}`;
   };
 
   const row = (task: HomeTask) => {

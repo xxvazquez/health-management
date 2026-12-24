@@ -6,6 +6,7 @@ import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { Calendar } from "./Calendar";
+import { Animal } from "./home/Animals";
 import { HomeCard } from "./home/HomeCard";
 import { HomeEdit } from "./home/HomeEdit";
 import { HomePaper } from "./home/HomePaper";
@@ -176,7 +177,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
               place === "shared" ? (
                 (["me", "partner"] as const).map((who) => {
                   const n = counts.get(date)?.[who];
-                  return n ? <DayBox key={who} tone={`c-${who}`} icon={<Icon name="home" size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
+                  return n ? <DayBox key={who} tone={`c-${who}`} icon={<Animal who={who} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
                 })
               ) : (
                 <>
@@ -192,7 +193,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
             }
           </Week>
           {place === "shared" ? (
-            <HomeCard day={day} today={today} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} onFill={() => setOpen({ sheet: "from paper" })} />
+            <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} onFill={() => setOpen({ sheet: "from paper" })} />
           ) : (
             <>
               <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>

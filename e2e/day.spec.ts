@@ -499,7 +499,7 @@ test.describe("day", () => {
     await expect(sheet).toHaveCount(0);
   });
 
-  test("a list sorts both ways and back, and a word stops at 24 characters", async ({ page }) => {
+  test("a list sorts both ways and back, and a word stops where two lines are full", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
     await page.getByRole("button", { name: "Edit Characteristics" }).click();
@@ -517,21 +517,24 @@ test.describe("day", () => {
 
     await list.getByRole("button", { name: "Add to Characteristics" }).click();
     const field = list.getByRole("textbox", { name: "New choice" });
-    await page.keyboard.type("abcdefghijklmnopqrstuvwx");
+    // It goes by the room a name takes: many narrow letters fit, few wide ones.
+    await page.keyboard.type("illi ".repeat(6));
     await expect(list.getByRole("alert")).toHaveCount(0);
-    await page.keyboard.type("y");
-    await expect(field).toHaveValue("abcdefghijklmnopqrstuvwx");
+    await field.fill("");
+    await page.keyboard.type("W".repeat(20));
+    const kept = await field.inputValue();
+    expect(kept.length).toBeLessThan(15);
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(list.getByRole("alert")).toHaveText("Oops, too long");
     await page.keyboard.press("Backspace");
     await expect(list.getByRole("alert")).toHaveCount(0);
     // One long word stays in its column.
-    await page.keyboard.type("x");
+    await page.keyboard.type("W");
     await page.keyboard.press("Enter");
     await list.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
-    const word = page.getByRole("button", { name: "abcdefghijklmnopqrstuvwx" });
-    expect(await word.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
+    const word = page.getByRole("button", { name: kept, exact: true });
+    expect(await word.locator(".two").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
   test("the bin at the top left deletes a stool, after asking", async ({ page }) => {

@@ -3,9 +3,7 @@
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { Word } from "./Button";
-
-/** As much as fits below a box in two or three lines. */
-const LONGEST = 24;
+import { fits } from "./fits";
 
 /** Whether the field is open. It opens and closes with +. */
 export function useAdding() {
@@ -19,16 +17,21 @@ export function useAdding() {
   return { adding, field, toggle, close: () => setAdding(false) };
 }
 
-/** A word being typed, up to `longest` characters. One that was longer already can only get shorter. */
-export function useWord(most = LONGEST, start = "") {
-  const longest = Math.max(most, start.length);
+/** A word being typed, as long as it fits below a box, or up to `most` characters
+ * for one that never stands there. One that was longer already can only get shorter.
+ * `tooLong` can say where the rest goes. */
+export function useWord(most?: number, start = "", tooLong = "Oops, too long") {
+  const right = (text: string) => (most ? text.length <= most : fits(text));
   const [word, setWord] = useState(start);
   const [wrong, setWrong] = useState<string | null>(null);
   const type = (next: string) => {
-    const long = next.length > longest;
-    // What was typed too many doesn't push out what stood there.
-    setWord(!long ? next : word.length === longest ? word : next.slice(0, longest));
-    setWrong(long ? "Oops, too long" : null);
+    const long = next.length >= word.length && !right(next);
+    let kept = next;
+    // What was typed too many doesn't push out what stood there. Of what was pasted, the start stays.
+    if (long && (next.length <= word.length + 1 || !right(word))) kept = word;
+    else if (long) while (!right(kept)) kept = kept.slice(0, -1);
+    setWord(kept);
+    setWrong(long ? tooLong : null);
   };
   /** Says where the word already is, if anywhere. */
   const isIn = (where: string | null) => {

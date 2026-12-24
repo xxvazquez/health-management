@@ -32,7 +32,7 @@ One screen, Day, for whoever signs in. `/demo` has the same with sample data, op
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
-| **Home tasks** (demo) | On Shared. Choose app or paper on the card. In the app, tap a task to mark it as done by you, your partner or both. From paper, fill in a month with a tap for each task |
+| **Our home** (demo) | The home tasks, on Shared. Choose app or paper on the card. In the app, tap a task to mark it as done by you, your partner or both. From paper, fill in a month with a tap for each task |
 | **Edit home tasks** (demo) | Add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Print** (demo) | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |

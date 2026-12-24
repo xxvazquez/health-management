@@ -37,6 +37,8 @@ export function clockOf(moment: unknown): string {
 export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_STARTS ? `1${clock}` : `0${clock}`);
 
 export const write = (day: string, options: Intl.DateTimeFormatOptions) => noon(day).toLocaleDateString("en-GB", options);
+/** "7–13 Dec", or one date when both are the same. */
+export const writeSpan = (start: string, end: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", options).formatRange(noon(start), noon(end));
 /** "24 December" */
 export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "long" });
 export const dateOfMonth = (day: string) => Number(day.slice(8));

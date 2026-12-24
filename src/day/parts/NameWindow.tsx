@@ -15,7 +15,6 @@ export function NameWindow({
   name,
   field,
   ready = true,
-  wrong = name.wrong,
   note,
   onDelete,
   onSave,
@@ -29,7 +28,6 @@ export function NameWindow({
   field?: RefObject<HTMLInputElement | null>;
   /** Whether the rest is filled in. */
   ready?: boolean;
-  wrong?: string | null;
   /** Something quiet to know, while nothing is wrong. */
   note?: string | false;
   onDelete?: () => void;
@@ -60,12 +58,12 @@ export function NameWindow({
         }}
       >
         <Fields>
-          <Field label="Name">
+          <Field label="Name" wrong={name.wrong}>
             <input ref={field} aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
           </Field>
           {children}
         </Fields>
-        {wrong ? <p role="alert">{wrong}</p> : note && <p>{note}</p>}
+        {note && <p>{note}</p>}
         <Answers action={action} disabled={!full} onNo={onCancel} />
       </form>
     </Window>

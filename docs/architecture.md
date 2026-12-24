@@ -150,7 +150,7 @@ Only in the demo so far. Signed in, there is no Shared and none of its tables ar
 
 - Shared has the same date and week as Day. The week shows how many each person did a day; what both did together counts for each.
 - They are tracked on the phone or on paper, never both. The two boxes at the left of the card change it, which keeps everything recorded.
-- **On the phone** a tap marks a task for the person chosen above. One planned twice a day counts to two, and the next tap takes all of that person's away. A task that isn't for every day says when it was last done in its week, month, season or half year.
+- **On the phone** a tap marks a task for the person chosen above. One planned twice a day counts to two, and the next tap takes all of that person's away. **Last** on any heading shows below every task not done that day when it last was, "12 Dec" (`homeDates` in the preferences). One filled in from a weekly sheet gives its week, and one never recorded says nothing.
 - **On paper** a month is filled in at once. A tap on a task's box marks all its circles up to today. For a task planned twice the next tap counts it twice, and the one after takes the marks away. The box has a colour once all those circles are filled in. Its name opens them, and the ones without a sticker are taken out by a tap or by sliding. What was already recorded stays as it is. Nothing is stored before Save, and a circle left empty isn't recorded: it doesn't mean "not done".
 - A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
 - Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
@@ -187,10 +187,10 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `DayBox` | One record in the week: an icon with a short text below |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
-| `Fields` | Rows to fill in, on the sign-in page and in a window |
+| `Fields` | Rows to fill in, on the sign-in page and in a window. What is wrong with one stands right below it |
 | `Alone` | A page with only a message and the way on |
 | `NotSaved` | What is said when a change couldn't be stored |
-| `AddWord` | A field for a word of one's own, up to 24 characters |
+| `AddWord` | A field for a word of one's own. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |

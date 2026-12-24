@@ -40,7 +40,7 @@ export const BoxRow = ({ label, row = 5, arranging, ...rest }: { label?: string;
 /** One group of choices. The boxes fill the row, five to
  * a row, or seven to line up with the types of a stool.
  * Without a heading, `label` says what they are.
- * `end` stands at the right of the heading.
+ * `end` stands at the right of the heading, and only while it is open.
  * With `fold` the heading opens and closes it. */
 export function Boxes({
   heading,
@@ -78,6 +78,7 @@ export function Boxes({
             {heading}
             <Icon name="next" size={16} />
           </button>
+          {fold.open && end}
         </h3>
       ) : (
         heading && (
@@ -98,7 +99,7 @@ export function Boxes({
                 </span>
                 {!inside && (
                   <span>
-                    {name(word)}
+                    <span className="two">{name(word)}</span>
                     {note?.(word) && <i>{note(word)}</i>}
                   </span>
                 )}
