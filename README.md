@@ -168,8 +168,9 @@ docs/                 the detail behind this page
 
 | Workflow | Runs | Does |
 |---|---|---|
-| `deploy.yml` | Push to `main` | Runs the `check.yml` checks and, only if they all pass, publishes to GitHub Pages at `lauva.pl` |
-| `check.yml` | Pushes to other branches, pull requests, and every deploy | Lint, types, tests, build, smoke tests, Edge Function and RLS checks |
+| `deploy.yml` | Push to `main` | Runs the `check.yml` and `check-supabase.yml` checks and, only if they all pass, publishes to GitHub Pages at `lauva.pl` |
+| `check.yml` | Pushes to `feature/day-first-app`, pull requests, and every deploy | Lint, types, tests, build and smoke tests |
+| `check-supabase.yml` | `supabase/` changes on `feature/day-first-app` or a pull request, and every deploy | Edge Function and RLS checks |
 | `deploy-functions.yml` | `supabase/functions/` changes | Deploys the Edge Functions and their secrets |
 | `weekly-export.yml` | Sundays | Emails your data as encrypted JSON ([setup](docs/architecture.md#weekly-email-export)) |
 | `backup.yml` | Sundays | Emails an encrypted dump of the whole database ([restoring](docs/architecture.md#database-backups)) |
