@@ -126,4 +126,4 @@ export function withWord(section: OwnSection, choices: Choice[], word: string): 
 /** Records keep the word itself, so only a word of one's own that none of
  * them holds can go for good. */
 export const canDelete = (choice: Choice, stools: Stool[]) =>
-  !choice.on && !BUILT_IN[choice.kind].includes(choice.label) && !stools.some((stool) => [...(stool.symptoms ?? []), ...(stool.characteristics ?? []), ...(stool.hygiene ?? []), stool.floatation].includes(choice.label));
+  !BUILT_IN[choice.kind].includes(choice.label) && !stools.some((stool) => [...(stool.symptoms ?? []), ...(stool.characteristics ?? []), ...(stool.hygiene ?? []), stool.floatation].includes(choice.label));

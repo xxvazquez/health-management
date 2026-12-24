@@ -120,10 +120,10 @@ describe("arranging the stool sheet", () => {
   });
 
   it("deletes only a word of one's own that no stool holds", () => {
-    const own = { id: "a", kind: "paper" as const, label: "Mine", on: false };
+    const own = { id: "a", kind: "paper" as const, label: "Mine", on: true };
     expect(canDelete(own, [])).toBe(true);
     expect(canDelete(own, [stool({ hygiene: ["Mine"] })])).toBe(false);
-    expect(canDelete({ ...own, on: true }, [])).toBe(false);
+    expect(canDelete({ ...own, on: false }, [])).toBe(true);
     expect(canDelete({ ...own, label: "Clean" }, [])).toBe(false);
   });
 });
