@@ -15,7 +15,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). Built without a real Supabase project, or with a `.invalid` one, it shows invented records and an imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
+One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on invented records and an imitated database (`trial.ts`), both kept in the browser. It reaches nothing outside it, says that its records are invented and leads back to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
 
 A build refuses any other project unless `LAUVA_TEST_PROJECT` holds its host name.
 
@@ -42,6 +42,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
+| | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its invented records |
 | | `time.ts` | When a day starts and ends, and dates in words |
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |

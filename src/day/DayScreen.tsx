@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
@@ -57,7 +58,11 @@ function Opened({ open, email }: { open: () => Promise<Source>; email?: string }
       {source && (
         <DataProvider source={source} tables={TABLES}>
           <Day />
-          {source.example && <p className="example">Example with invented records</p>}
+          {source.example && (
+            <p className="example">
+              Demo with invented records {connected && <Link href="/day">Sign in</Link>}
+            </p>
+          )}
           {email && (
             <p className="example">
               {email} <button onClick={() => void signOut()}>Sign out</button>

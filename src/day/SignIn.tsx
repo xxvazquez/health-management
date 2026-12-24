@@ -1,5 +1,6 @@
 "use client";
 
+import DemoLink from "next/link";
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Name } from "./parts/Name";
 import { askForLink, setPassword, signIn, type Link } from "./account";
@@ -73,6 +74,7 @@ export function SignIn({ link }: { link: Link }) {
         <button type="button" onClick={() => turn(true)}>
           Forgot password?
         </button>
+        <DemoLink href="/demo">Try the demo</DemoLink>
       </Welcome>
     );
   return (
