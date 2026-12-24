@@ -45,6 +45,10 @@ Old routes still redirect: `/overview` → `/agenda`, `/doctors` → `/medical`,
 
 Every screen and the rules behind its numbers: **[docs/features.md](docs/features.md)**.
 
+### Day, the new app
+
+One phone screen (`/day`) that will replace the pages above. So far it has the week, the calendar and stool. It shows invented records and is connected to no database. How it works: **[docs/architecture.md](docs/architecture.md#day-the-new-app)**.
+
 ---
 
 ## Getting started
@@ -145,7 +149,9 @@ src/
   app/                one folder per page; (old)/ holds the earlier screens
   components/         UI by area; ui/ holds the shared primitives
   data/               saving and loading for the new Day app
-  day/                the new Day screen, being built
+  day/                the new Day screen
+    parts/            what every card can use
+    stool/            what only stool uses
   lib/
     aggregations/     the calculations behind each dashboard
     canonical/        items + logs → the shape dashboards read
