@@ -21,7 +21,7 @@ It isn't live yet. Built with a Supabase project it asks to sign in; without one
 
 ## What it has
 
-One screen, `/day`.
+One screen, `/day`, for whoever signs in. `/demo` is the same screen with invented records, open to anyone.
 
 | Part | What it does |
 |---|---|
@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser.
+Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser until the next day.
 
 ### Commands
 
@@ -95,6 +95,7 @@ Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 ```
 src/
   app/day/            the page
+  app/demo/           the page with invented records
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses

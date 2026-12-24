@@ -7,6 +7,7 @@ import { leaveScreen } from "@/lib/leaveScreen";
 vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
 const { auth, session } = await import("./testAccount");
 const { DayScreen } = await import("./DayScreen");
+const { DemoScreen } = await import("./DemoScreen");
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal ??= () => undefined;
@@ -62,4 +63,14 @@ it("emails a link for a forgotten password and fills in the end of the email", a
   expect(auth.resetPasswordForEmail).toHaveBeenLastCalledWith("me@gmail.com", { redirectTo: window.location.origin + window.location.pathname });
   fireEvent.click(screen.getByRole("button", { name: "Back to sign in" }));
   expect(screen.getByLabelText("Password")).toBeInTheDocument();
+});
+
+it("leads to the demo, which says its records are invented and leads back", async () => {
+  const { unmount } = render(<DayScreen />);
+  expect(await screen.findByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
+  unmount();
+  render(<DemoScreen />);
+  expect(await screen.findByText(/invented records/)).toBeInTheDocument();
+  expect(await screen.findAllByRole("button", { name: /^Type/ })).not.toHaveLength(0);
+  expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/day");
 });
