@@ -208,14 +208,20 @@ test.describe("day", () => {
           range.selectNodeContents(one);
           return range.getBoundingClientRect();
         };
-        const side = (find: string) => [...box.querySelectorAll(find)].map((one) => (one.matches("svg, i, .tile") ? one.getBoundingClientRect() : text(one)));
+        const side = (find: string) => [...box.querySelectorAll(find)].map((one) => (one.matches("svg, path, i, .tile") ? one.getBoundingClientRect() : text(one)));
         return { left: [...new Set(side(a).map((one) => Math.round(one.left - edge.left)))], right: [...new Set(side(b).map((one) => Math.round(edge.right - one.right)))] };
       }, [left, right]);
     const same = { left: [16], right: [16] };
     expect(await margins("main", ".top h1 small", ".top .icon svg")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
-    expect(await margins("dialog", ".edit:first-child .grip svg", ".edit .switch i")).toEqual(same);
+    expect(await margins("dialog", ".edit .grip path", ".edit .switch i")).toEqual(same);
+    const row = await page.locator(".edit li").first().evaluate((one) => {
+      const at = (find: string) => one.querySelector(find)!.getBoundingClientRect();
+      const [grip, tile, area] = [at(".grip path"), at(".tile"), at(".grip")];
+      return { gap: Math.round(tile.left - grip.right), tap: [area.width, area.height], onTop: document.elementFromPoint(area.right - 1, area.top + area.height / 2)?.closest(".grip") !== null };
+    });
+    expect(row).toEqual({ gap: 12, tap: [44, 44], onTop: true });
     expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
     for (const name of ["Colour", "Size"]) {
       await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
