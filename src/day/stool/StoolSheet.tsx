@@ -107,7 +107,17 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         icon={<TypeIcon type={4} size={20} />}
         tone="stool"
         onClose={leave}
-        left={fresh && <button onClick={cancel}>Cancel</button>}
+        left={
+          fresh ? (
+            <button onClick={cancel}>Cancel</button>
+          ) : (
+            <span className="tools">
+              <button aria-label="Delete" onClick={() => setAsking(true)}>
+                <Icon name="bin" />
+              </button>
+            </span>
+          )
+        }
         right={<button onClick={leave}>Done</button>}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
@@ -149,11 +159,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
           }}
           onNoteLeft={() => void store()}
         />
-        {!fresh && (
-          <button className="delete" onClick={() => setAsking(true)}>
-            Delete
-          </button>
-        )}
       </Sheet>
       {asking && <Confirm question="Delete this stool?" action="Delete" onYes={() => void remove()} onNo={() => setAsking(false)} />}
     </>

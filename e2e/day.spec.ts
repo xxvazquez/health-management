@@ -355,6 +355,35 @@ test.describe("day", () => {
     expect(await word.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
   });
 
+  test("the bin at the top left deletes a stool, after asking", async ({ page }) => {
+    await page.goto("/day/");
+    const old = page.locator(".seven:not([inert])").getByRole("button", { name: /^Type/ });
+    await expect(old).not.toHaveCount(0);
+    const count = await old.count();
+    await old.first().click();
+    const sheet = page.getByRole("dialog", { name: /^Stool/ });
+    const bin = sheet.getByRole("button", { name: "Delete" });
+    const begins = (selector: string) =>
+      page.locator("dialog").evaluate((box, one) => box.querySelector(one)!.getBoundingClientRect().left - box.getBoundingClientRect().left, selector);
+    await expect(bin).toBeVisible();
+    expect(Math.abs((await begins("header svg path")) - 16)).toBeLessThan(1.5);
+    expect((await bin.boundingBox())!.width).toBeGreaterThanOrEqual(43.5);
+    await bin.click();
+    const question = page.getByRole("alertdialog");
+    await question.getByRole("button", { name: "Cancel" }).click();
+    await expect(sheet).toBeVisible();
+    await bin.click();
+    await question.getByRole("button", { name: "Delete" }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(old).toHaveCount(count - 1);
+
+    // Back in Edit begins at the margin too.
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    await page.getByRole("button", { name: "Edit Characteristics" }).click();
+    await expect(page.getByRole("dialog", { name: "Characteristics" })).toBeVisible();
+    expect(Math.abs((await begins("header svg path")) - 16)).toBeLessThan(1.5);
+  });
+
   test("a stool shows its sections in the order of Edit", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
