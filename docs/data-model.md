@@ -1,12 +1,11 @@
 # Data model
 
-What the new app stores. So far that is **stool**.
+What Lauva stores. So far that is **stool**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
 - [Settings](#settings)
 - [On the phone](#on-the-phone)
-- [The other tables](#the-other-tables)
 
 ## Tables in use
 
@@ -87,7 +86,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 
 ### Still to come to the database
 
-[Day](architecture.md#day-the-new-app) is built on these changes. They are **not in `schema.sql` or in the live database**; they are run at the changeover.
+The app is built on these changes. They are **not in `schema.sql` or in the live database**; they are run at the changeover.
 
 | Change | Now | Then |
 |---|---|---|
@@ -108,8 +107,4 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 
 ## On the phone
 
-Records and unsent changes are kept in the browser's IndexedDB, apart from the earlier app's. How they are sent: [architecture → Saving](architecture.md#saving).
-
-## The other tables
-
-The database has more tables than the new app uses. They stay, with their records, and get their place here once the new app uses them. Until then: [data model of the earlier app](old/data-model.md).
+Records and unsent changes are kept in the browser's IndexedDB. How they are sent: [architecture → Saving](architecture.md#saving).
