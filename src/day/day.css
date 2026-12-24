@@ -11,7 +11,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
-  /* How high every row, field, button and section heading is, and the least there is to tap; the bar at the top of a window or the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
+  /* How high every row, field, button and heading is, and the least there is to tap; the bar at the top of a window or the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
   --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
@@ -125,7 +125,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
-.day .card h2 { min-height: 40px; margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); }
+.day .card h2 { min-height: var(--box); margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); }
 .day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); margin: 0 var(--side); }
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
@@ -295,7 +295,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .window [role="alert"] { color: var(--bad-ink); }
 
 .day .card { position: relative; }
-.day .corner { position: absolute; top: -2px; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
+.day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
 .day .corner .icon { width: calc(var(--box) - var(--gap)); color: var(--k); }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
