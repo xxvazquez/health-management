@@ -1,3 +1,5 @@
+import { supabase } from "@/lib/supabase/client";
+import { currentUserId } from "@/lib/supabase/currentUser";
 import { putCategoryAndSync, putItemAndSync, waitForInitialPull } from "@/lib/supabase/sync";
 import { getAllCategories, getAllItems } from "@/lib/db/indexedDb";
 import { CATEGORIES_BY_TYPE, type ItemType } from "@/taxonomy/categories";
@@ -156,6 +158,8 @@ let workoutSeedQueue: Promise<unknown> = Promise.resolve();
  */
 export function ensureDefaultWorkoutItems(): Promise<void> {
   const run = async () => {
+    // Signed out there is nobody to store them for.
+    if (supabase && !(await currentUserId())) return;
     await waitForInitialPull();
     const current = await getAllItems();
     if (current.some((i) => i.itemType === "workout")) return;
