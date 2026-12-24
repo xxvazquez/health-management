@@ -186,6 +186,22 @@ test.describe("day", () => {
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("a stool shows its sections in the order of Edit", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    const names = () => page.getByRole("dialog").locator(".edit").first().locator(".name").allTextContents();
+    const grip = page.getByRole("button", { name: "Move Note" });
+    await grip.focus();
+    for (let i = (await names()).indexOf("Note"); i > 0; i--) await grip.press("ArrowUp");
+    await expect.poll(async () => (await names())[0]).toBe("Note");
+    const order = await names();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    await expect(sheet.locator("h3").nth(1)).toHaveText("Note");
+    expect((await sheet.locator("h3").allTextContents()).slice(1)).toEqual(order);
+  });
+
   test("two sections share a row only while both are short", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
