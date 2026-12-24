@@ -5,6 +5,8 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Overview](#overview)
 - [Files](#files)
 - [Saving](#saving)
+- [Without a connection](#without-a-connection)
+- [Save a copy](#save-a-copy)
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
 - [Workout](#workout)
@@ -16,7 +18,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on sample data and an imitated database (`trial.ts`), both kept in the browser until the day ends. Opened on a new day, it starts again with records dated back from that day. It reaches nothing outside it, says that it shows sample data, and its Settings lead to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
+One phone screen, Day, at `/` and `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on sample data and an imitated database (`trial.ts`), both kept in the browser until the day ends. Opened on a new day, it starts again with records dated back from that day. It reaches nothing outside it, says that it shows sample data, and its Settings lead to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
 
 A build refuses any other project unless `LAUVA_TEST_PROJECT` holds its host name.
 
@@ -35,6 +37,11 @@ flowchart LR
 
 | Folder | File | What it does |
 |---|---|---|
+| `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
+| | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
+| `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
+| | `exportData.ts` | Every table of a person, for Save a copy and the weekly email |
+| | `useDragReorder.ts`, `appVersion.ts` | Moving a row by its grip, and the version in Settings |
 | `src/data/` | `tables.ts` | The tables Day can save to, and which columns identify a record |
 | | `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
 | | `sync.ts` | Sends what waits, then loads everything; `settle` applies the person's answer to a problem |
@@ -68,6 +75,13 @@ flowchart LR
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
 | Loading is careful | It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 | Only changes are written | Columns Day doesn't show stay as they were |
+
+## Without a connection
+
+- After one visit the service worker (`public/sw.js`) has kept the page and all its files, so the app opens offline. Records and changes are on the device already.
+- With a connection the page always comes from the network, unless that takes over 3 seconds.
+- Every deploy has a cache of its own, named after its commit, and clears the one before.
+- The service worker also shows notifications that arrive. The app doesn't ask for them.
 
 ## Save a copy
 
@@ -159,8 +173,8 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 
 | Layer | Covers |
 |---|---|
-| Vitest (`src/data/`, `src/day/`) | Saving, clashes, the rules for a stool and a workout, and the screen. IndexedDB is faked |
-| Playwright (`e2e/day.spec.ts`) | The built site: saving offline, after a reload, on another day, and with the phone's Back |
+| Vitest (`src/`) | Saving, clashes, the rules for a stool and a workout, the screen, and that the copy of all records leaves no table out. IndexedDB is faked |
+| Playwright (`e2e/`) | The built site: opening and saving offline, after a reload, on another day, with the phone's Back, and how things line up |
 | RLS (`supabase/tests/`) | One person can't reach another's rows, on a throwaway Postgres in CI |
 
 Tests can't reach a server: `vitest.setup.ts` refuses any `fetch` that isn't to this computer, and a browser test fails on a console error, a failed request or a call to another origin.
@@ -178,7 +192,7 @@ When CI fails, the `smoke-test-results` artifact holds each screenshot and trace
 ## Deployment
 
 - `deploy.yml` publishes to GitHub Pages from `main`, only once every `check.yml` and `check-supabase.yml` job has passed.
-- GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`.
+- GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files and its own Supabase project.
 
 ## Weekly email export
 

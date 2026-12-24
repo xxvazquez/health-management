@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Smoke tests run signed out against the static export (`npm run build`
-// first), so every page renders the in-memory demo data. CI builds it with a
+// first), so every page shows sample data. CI builds it with a
 // placeholder Supabase URL, so the app behaves as in production while the
 // guard fixture blocks any request that tries to reach it.
 const PORT = 4391;
@@ -23,7 +23,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "node e2e/serve.mjs",
-    url: `http://127.0.0.1:${PORT}/log/`,
+    url: `http://127.0.0.1:${PORT}/`,
     env: { PORT: String(PORT) },
     reuseExistingServer: !process.env.CI,
   },

@@ -8,33 +8,23 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:smoke": "playwright test"
   },
   "dependencies": {
-    "@pdf-lib/fontkit": "^1.1.1",
     "@supabase/supabase-js": "^2.112.3",
-    "clsx": "^2.1.1",
     "idb": "^8.0.3",
-    "jszip": "^3.10.1",
-    "lucide-react": "^1.48.0",
     "next": "16.5.3",
-    "pdf-lib": "^1.17.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-markdown": "^9.1.0",
-    "recharts": "^3.10.1",
-    "remark-gfm": "^4.0.1"
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
     "@playwright/test": "1.65.1",
-    "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.6",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -42,7 +32,6 @@
     "eslint-config-next": "16.5.3",
     "fake-indexeddb": "^6.2.5",
     "jsdom": "^30.0.1",
-    "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.11"
   }

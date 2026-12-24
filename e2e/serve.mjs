@@ -1,5 +1,5 @@
-// Serves the static export in `out/` the way GitHub Pages does: `/log/`
-// resolves to `log/index.html`, `/log` redirects to `/log/`, and anything
+// Serves the static export in `out/` the way GitHub Pages does: `/day/`
+// resolves to `day/index.html`, `/day` redirects to `/day/`, and anything
 // missing gets `404.html` with a 404 status.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";

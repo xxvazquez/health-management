@@ -1,17 +1,12 @@
-import JSZip from "jszip";
 import { supabase } from "@/lib/supabase/client";
 import { fetchPaged } from "@/lib/supabase/paged";
 
-
 /** Every table the export reads, with the column that scopes a row to the
- * signed-in user. The filter is applied explicitly rather than trusting
- * row-level security alone — same defence as sync.ts's `fetchAllRows`: RLS
- * is the real boundary, but a table whose policy is ever missing or
- * mis-scoped on the live project would otherwise hand this export another
- * account's rows. Tables with no single owner column are in
- * `RELATED_TABLES`; `NOT_EXPORTED` in the test lists every table that's
- * deliberately skipped. */
-const TABLES: { table: string; owner: string }[] = [
+ * signed-in user. The database only gives a person their own rows; asking for
+ * them by owner too keeps others' out even if one of its rules were wrong.
+ * Tables without such a column are in `RELATED_TABLES`, and the test lists
+ * those left out on purpose. */
+export const TABLES: { table: string; owner: string }[] = [
   { table: "categories", owner: "user_id" },
   { table: "food_items", owner: "user_id" },
   { table: "supplement_items", owner: "user_id" },
@@ -81,50 +76,7 @@ const TABLES: { table: string; owner: string }[] = [
 /** Tables scoped some other way: messages you sent or received, the
  * checklist lines of your own household reminders, and every entry on your
  * own Home tasks (yours, your partner's and ones done together). */
-const RELATED_TABLES = ["notes", "household_task_subitems", "home_task_entries"] as const;
-
-/** Every exported table in an order where a row's foreign keys point only
- * at tables earlier in the list, so a restore can insert front to back. */
-export const RESTORE_ORDER: string[] = [...TABLES.map((t) => t.table), ...RELATED_TABLES];
-
-/** The column that marks a row as the signed-in user's, for tables that
- * have one. */
-export const OWNER_COLUMN: Record<string, string> = Object.fromEntries(TABLES.map((t) => [t.table, t.owner]));
-
-/** The same tables grouped into the sections the app presents, for the
- * per-section CSV picker. Every table in `TABLES` appears exactly once
- * here (guarded by a test). */
-export const EXPORT_SECTIONS: { label: string; tables: string[] }[] = [
-  { label: "Everything", tables: [...TABLES.map((t) => t.table), ...RELATED_TABLES] },
-  { label: "Food", tables: ["food_items", "food_logs", "food_diary", "meals", "food_products", "food_product_ingredients", "recipes", "recipe_ingredients", "food_nutrition_groups"] },
-  { label: "Symptoms", tables: ["symptom_items", "symptom_logs", "symptom_diary"] },
-  { label: "Supplements", tables: ["supplement_items", "supplement_logs", "supplement_diary", "supplement_paper_days"] },
-  { label: "Habits", tables: ["habit_items", "habit_logs", "habit_diary"] },
-  { label: "Workout", tables: ["workout_items", "workout_logs", "workout_diary", "workout_plans"] },
-  { label: "Stool", tables: ["stool_logs", "stool_options"] },
-  { label: "Cycle", tables: ["period_logs"] },
-  { label: "Coffee", tables: ["coffee_items", "coffee_logs", "coffee_options", "coffee_settings"] },
-  { label: "Categories, colours and reminders", tables: ["categories", "color_palette", "user_preferences", "habit_reminders"] },
-  { label: "Journal", tables: ["journal_entries"] },
-  { label: "Daily check-in", tables: ["checkins"] },
-  {
-    label: "Personal notes & reminders",
-    tables: ["personal_notes", "reminder_lists", "personal_tasks", "personal_task_completions", "personal_task_subitems", "personal_items"],
-  },
-  {
-    label: "Medical",
-    tables: ["doctor_specialties", "doctors", "doctor_appointments", "doctor_appointment_tasks", "care_entries", "care_entry_specialties", "care_entry_files"],
-  },
-  { label: "Labs", tables: ["lab_panels", "lab_markers", "lab_results"] },
-  { label: "Vitals", tables: ["blood_pressure", "weight_logs", "weight_target"] },
-  { label: "Messages", tables: ["notes"] },
-  { label: "Wishlist", tables: ["wishlist_categories", "wishlist_items"] },
-  { label: "Home tasks", tables: ["home_tasks", "home_task_entries", "home_sheet_pages"] },
-  {
-    label: "Household",
-    tables: ["household_notes", "household_tasks", "household_task_completions", "household_task_subitems", "household_items", "household_codes"],
-  },
-];
+export const RELATED_TABLES = ["notes", "household_task_subitems", "home_task_entries"] as const;
 
 /** Primary keys of the tables that have no `id` column, so paging can
  * order by something unique. */
@@ -201,55 +153,4 @@ export function downloadFile(filename: string, blob: Blob): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Hands the whole bundle to the browser as a downloaded .json file. */
-export function downloadExport(bundle: ExportBundle): void {
-  downloadFile(
-    `lauva-export-${bundle.exportedAt.slice(0, 10)}.json`,
-    new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }),
-  );
-}
-
-function csvCell(value: unknown): string {
-  if (value == null) return "";
-  const s = typeof value === "object" ? JSON.stringify(value) : String(value);
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-/** Flattens a table's rows to CSV — header is the union of every row's
- * keys, so a nullable column that's set on only some rows still gets a
- * column. */
-export function rowsToCsv(rows: Record<string, unknown>[]): string {
-  if (rows.length === 0) return "";
-  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-  const lines = [cols.map(csvCell).join(",")];
-  for (const row of rows) lines.push(cols.map((c) => csvCell(row[c])).join(","));
-  return lines.join("\n") + "\n";
-}
-
-function slugify(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-/** Downloads a section's tables as CSV, always as one file: a single-table
- * section is a plain `.csv`, a multi-table one is a `.zip` of them. Returns
- * the number of tables written (0 = nothing logged there yet). */
-export async function downloadSectionCsv(bundle: ExportBundle, section: { label: string; tables: string[] }): Promise<number> {
-  const date = bundle.exportedAt.slice(0, 10);
-  const present = section.tables
-    .map((table) => ({ table, rows: (bundle.tables[table] ?? []) as Record<string, unknown>[] }))
-    .filter(({ rows }) => rows.length > 0);
-  if (present.length === 0) return 0;
-
-  const slug = slugify(section.label);
-  if (present.length === 1) {
-    downloadFile(`lauva-${slug}-${date}.csv`, new Blob([rowsToCsv(present[0].rows)], { type: "text/csv;charset=utf-8" }));
-    return 1;
-  }
-
-  const zip = new JSZip();
-  for (const { table, rows } of present) zip.file(`${table}.csv`, rowsToCsv(rows));
-  downloadFile(`lauva-${slug}-${date}.zip`, await zip.generateAsync({ type: "blob" }));
-  return present.length;
 }

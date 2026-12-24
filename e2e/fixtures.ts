@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect } from "@playwright/test";
 
 type Fixtures = {
   /** Problems a test expects (e.g. the 404 page's own 404), matched against
@@ -42,20 +42,3 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
-
-export const isPhone = () => test.info().project.name === "phone";
-
-/** The page's large title. Drill-down screens hide the parent title, so
- * only the visible heading counts. */
-export function pageTitle(page: Page) {
-  return page.locator("h1").filter({ visible: true });
-}
-
-/** Log's day screen is titled with the date: "Tuesday 22 December", "Tue 22 December" on a phone. */
-export const LOG_TITLE = /^\w+ \d+ \w+$/;
-
-/** Opens a route and waits until it has rendered past its skeleton. */
-export async function open(page: Page, path: string, title: string | RegExp) {
-  await page.goto(path);
-  await expect(pageTitle(page)).toHaveText(title, { useInnerText: true });
-}

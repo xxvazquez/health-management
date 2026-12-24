@@ -18,7 +18,7 @@ for (const folder of new Set(folders)) {
   const text = file ? readFileSync(join(folder, file), "utf8").trim() : `Licence: ${license}`;
   byText.set(text, [...(byText.get(text) ?? []), `${name} ${version}`]);
 }
-const font = "public/fonts/Inter-LICENSE.txt";
+const font = "src/app/Inter-LICENSE.txt";
 byText.set(readFileSync(font, "utf8").trim(), ["Inter, the typeface"]);
 byText.set(readFileSync("src/day/parts/phosphor-LICENSE.txt", "utf8").trim(), ["Phosphor, the icons"]);
 byText.set(readFileSync("src/day/parts/name-LICENSE.txt", "utf8").trim(), ["Montserrat Alternates, the lettering of the name"]);

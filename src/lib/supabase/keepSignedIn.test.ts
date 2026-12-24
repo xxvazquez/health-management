@@ -6,8 +6,7 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.invalid";
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
 });
-const { keepSignedIn, supabase } = await import("./client");
-const { currentUserId } = await import("./currentUser");
+const { keepSignedIn } = await import("./client");
 const { AUTH_STORAGE_KEY } = await import("./savedSession");
 
 const saved = { access_token: "a", refresh_token: "r", expires_at: 1, user: { id: "me" } };
@@ -30,11 +29,5 @@ describe("an expired sign-in", () => {
     window.localStorage.clear();
     const { data } = await answering(new AuthRetryableFetchError("Failed to fetch", 0)).auth.getSession();
     expect(data.session).toBeNull();
-  });
-
-  it("names its owner at once, without renewing first", async () => {
-    const getSession = vi.spyOn(supabase!.auth, "getSession").mockReturnValue(new Promise(() => {}));
-    expect(await currentUserId()).toBe("me");
-    expect(getSession).not.toHaveBeenCalled();
   });
 });

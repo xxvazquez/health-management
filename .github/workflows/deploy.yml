@@ -42,39 +42,16 @@ jobs:
         run: npm ci
 
       - name: Version the service worker cache
-        # public/sw.js ships __BUILD_ID__ literally — substituting the
-        # commit SHA here is what makes the file's bytes (and therefore its
-        # cache name) actually change on every deploy, which is what lets
-        # the service worker's own update-and-cleanup logic run at all. See
-        # the comment above CACHE_NAME in sw.js for the full why.
+        # Gives every version a cache of its own (see public/sw.js).
         run: sed -i "s/__BUILD_ID__/${GITHUB_SHA}/" public/sw.js
 
       - name: Build static export
-        # Served from lauva.pl (custom domain, see public/CNAME) — a custom
-        # domain always serves from the root, so NEXT_PUBLIC_BASE_PATH must
-        # stay unset here. Only set it back to /${{ github.event.repository.name }}
-        # if the custom domain is ever removed and this reverts to a plain
-        # https://<user>.github.io/<repo>/ project page.
-        #
-        # NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are
-        # public by Supabase's own design (protection comes from Row Level
-        # Security, not from keeping them secret) but still live in repo
-        # secrets here rather than committed, so this file works whether or
-        # not cloud sync has been set up yet — set both under Settings ->
-        # Secrets and variables -> Actions to enable it.
-        #
-        # NEXT_PUBLIC_VAPID_PUBLIC_KEY is the same story — a Web Push
-        # VAPID *public* key is meant to be handed to the browser, unlike
-        # its private counterpart (which only ever lives server-side, as a
-        # Supabase secret — see deploy-functions.yml).
+        # lauva.pl serves from the root, so NEXT_PUBLIC_BASE_PATH stays unset.
+        # Both values are public by design: what protects the records is
+        # Row Level Security.
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
-          # OAuth client ID for the My Drive page (see .env.local.example
-          # and docs/architecture.md's "Google Drive" section) — public by design, same
-          # reasoning as the Supabase anon key above.
-          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
         run: npm run build
 
       - uses: actions/configure-pages@v5

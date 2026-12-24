@@ -21,7 +21,7 @@ It isn't live yet. Built with a Supabase project it asks to sign in; without one
 
 ## What it has
 
-One screen, `/day`, for whoever signs in. `/demo` is the same screen with sample data, open to anyone.
+One screen, Day, for whoever signs in. `/demo` is the same screen with sample data, open to anyone. Once opened, it also works without a connection.
 
 | Part | What it does |
 |---|---|
@@ -46,7 +46,7 @@ npm install
 npm run dev
 ```
 
-Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser until the next day.
+Open [localhost:3000](http://localhost:3000). It needs no setup and no account; what you add stays in that browser until the next day.
 
 ### Commands
 
@@ -97,15 +97,16 @@ Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 
 ```
 src/
-  app/day/            the page
-  app/demo/           the page with sample data
+  app/                the pages: Day at / and /day, the demo at /demo
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses
     workout/          what only workout uses
   data/               saving and loading
+  lib/                sign-in, the copy of all records, reordering a list, the version
 supabase/schema.sql   the database
-e2e/day.spec.ts       browser tests of Day
+e2e/                  browser tests
+scripts/              make the icons, the lettering and the licences
 docs/                 the detail behind this page
 ```
 

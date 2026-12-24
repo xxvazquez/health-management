@@ -1,151 +1,72 @@
-// __BUILD_ID__ is substituted with the deploy's git SHA by
-// .github/workflows/deploy.yml right before the build — this is what
-// actually differs between deploys and is what triggers the cleanup below.
-// The browser detects a new service worker by diffing this file's bytes,
-// and self.skipWaiting() + clients.claim() (below) make it take over
-// immediately; without this substitution the string here — and therefore
-// this whole file — never changes between deploys, so the browser never
-// notices a new version shipped, and every hashed /_next/static/ asset
-// this cache-first strategy stores just accumulates forever (the `activate`
-// cleanup below only ever runs when CACHE_NAME itself changes).
-const CACHE_NAME = "lauva-shell-__BUILD_ID__";
-const NETWORK_TIMEOUT_MS = 3000;
+// Lets the app open without a connection, and shows notifications.
+// deploy.yml puts the commit in place of __BUILD_ID__, so every version has a
+// cache of its own and the one before is cleared.
+const CACHE = "lauva-shell-__BUILD_ID__";
+const SLOW_MS = 3000;
+
+/** Keeps the page and every file it names, so that it opens offline after one visit. */
+async function keepPage() {
+  const cache = await caches.open(CACHE);
+  const page = await fetch("/", { cache: "no-cache" });
+  if (!page.ok) throw new Error(`/ answered ${page.status}`);
+  const files = new Set((await page.clone().text()).match(/\/_next\/static\/[^"'\\\s)]+/g));
+  await cache.addAll([...files, "/manifest.webmanifest", "/logo.webp", "/background.webp"]);
+  await cache.put("/", page);
+}
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(["/", "/manifest.webmanifest"]))
-  );
+  event.waitUntil(keepPage());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-      )
-      .then(() => self.clients.claim())
+      .then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))))
+      .then(() => self.clients.claim()),
   );
 });
+
+/** Only a good answer is kept, never a passing error. */
+async function fetchAndKeep(request) {
+  const response = await fetch(request);
+  if (response.ok) await (await caches.open(CACHE)).put(request, response.clone());
+  return response;
+}
+
+const kept = async (request) => (await caches.match(request, { ignoreSearch: request.mode === "navigate" })) ?? (request.mode === "navigate" ? caches.match("/") : undefined);
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  // Hashed build assets never change under a given filename — cache-first.
-  if (request.url.includes("/_next/static/")) {
-    event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((response) => {
-            // Only cache a real success — caching a transient 4xx/5xx (a bad
-            // deploy briefly serving one, a hiccup) would stick as this
-            // asset's offline fallback until some later successful fetch
-            // happens to overwrite it.
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-      )
-    );
+  // The name of a built file changes with what is in it, so a kept one is always right.
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(caches.match(request).then((file) => file ?? fetchAndKeep(request)));
     return;
   }
 
-  // Everything else (pages, icons, manifest): network-first, falling back to
-  // cache so the app shell still loads offline once it's been visited once.
-  // A slow network gets NETWORK_TIMEOUT_MS before the cached copy is served
-  // instead; the request keeps running and refreshes the cache for next time.
-  let cacheUpdate = Promise.resolve();
-  const network = fetch(request).then((response) => {
-    // Same reasoning as the cache-first branch above — don't let a
-    // failed response become the offline fallback.
-    if (response.ok) {
-      const copy = response.clone();
-      cacheUpdate = caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-    }
-    return response;
-  });
-  event.waitUntil(network.then(() => cacheUpdate, () => {}));
-  // A page is the same HTML whatever its query (?tab=, ?thread=), so offline
-  // it falls back to any cached copy of that page before the home page.
-  const matchCached = () =>
-    caches
-      .match(request)
-      .then((cached) => cached || (request.mode === "navigate" ? caches.match(request, { ignoreSearch: true }) : undefined));
-  event.respondWith(
-    new Promise((resolve) => {
-      network.then(resolve, () =>
-        resolve(matchCached().then((cached) => cached || caches.match("/")))
-      );
-      // With nothing cached (a first visit) this resolves nothing, so the
-      // page keeps waiting on the network as before.
-      setTimeout(() => {
-        matchCached().then((cached) => {
-          if (cached) resolve(cached);
-        });
-      }, NETWORK_TIMEOUT_MS);
-    })
-  );
+  // Everything else comes from the network, or from the cache when that fails or is slow.
+  const fresh = fetchAndKeep(request);
+  event.waitUntil(fresh.catch(() => undefined));
+  const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS)).then(() => kept(request)).then((page) => page ?? fresh);
+  event.respondWith(Promise.race([fresh.catch(async (error) => (await kept(request)) ?? Promise.reject(error)), slow]));
 });
 
-// Shows whatever title/body the sending Edge Function passed (reminder-cron
-// for reminders, notify-note for messages). An optional `url` deep-links the
-// notification tap to a specific page.
 self.addEventListener("push", (event) => {
-  let data = { title: "Lauva", body: "" };
+  let told = {};
   try {
-    if (event.data) data = { ...data, ...event.data.json() };
+    told = event.data?.json() ?? {};
   } catch {
-    // Malformed/empty payload — fall back to the defaults above.
+    // Without readable words it still has to show something.
   }
-  // A message push carries the recipient's unread count for the app icon.
-  // Never let it get in the way of showing the notification itself.
-  let badge = Promise.resolve();
-  if (typeof data.badge === "number" && self.navigator.setAppBadge) {
-    try {
-      badge = self.navigator.setAppBadge(data.badge).catch(() => {});
-    } catch {
-      // Badging unavailable here — the notification still shows.
-    }
-  }
-  event.waitUntil(
-    Promise.all([badge, self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: "/icons/icon-192.png",
-      // Android masks the status-bar badge to its alpha, so it must be a
-      // white-on-transparent silhouette, not the full-colour icon.
-      badge: "/icons/badge-96.png",
-      tag: data.tag,
-      data: { url: data.url || null },
-    })])
-  );
+  // Android draws the badge from its shape alone.
+  event.waitUntil(self.registration.showNotification(told.title ?? "Lauva", { body: told.body ?? "", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: told.tag }));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data && event.notification.data.url;
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ("focus" in client) {
-          // Only steer an open tab when the notification named a destination —
-          // reminder pushes carry none and should just bring the app forward.
-          // navigate() rejects for a window this worker doesn't control yet,
-          // so fall back to bringing it forward as it is.
-          if (targetUrl && "navigate" in client) {
-            return client.navigate(targetUrl).then(
-              (c) => (c || client).focus(),
-              () => client.focus()
-            );
-          }
-          return client.focus();
-        }
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl || "/log/");
-    })
-  );
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(([open]) => (open ? open.focus() : self.clients.openWindow("/"))));
 });

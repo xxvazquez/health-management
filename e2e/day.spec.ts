@@ -76,7 +76,7 @@ test.describe("day", () => {
   });
 
   test("Back closes what is open and stays on Day", async ({ page }) => {
-    await page.goto("/help/");
+    await page.goto("/demo/");
     await page.goto("/day/");
     await page.getByRole("button", { name: "Calendar", exact: true }).click();
     const sheet = page.getByRole("dialog");
@@ -85,7 +85,7 @@ test.describe("day", () => {
     await expect(sheet).toHaveCount(0);
     await expect(page).toHaveURL(/\/day\/$/);
     await page.goBack();
-    await expect(page).toHaveURL(/\/help\/$/);
+    await expect(page).toHaveURL(/\/demo\/$/);
   });
 
   test("an earlier day saves at once, and the wheels change its time", async ({ page }) => {
@@ -656,6 +656,18 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     expect(await below()).toBe(0);
+
+    // Archiving one takes away only that one, and the other gets the row.
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    await archive(page, "Archive Pieces");
+    await expect(page.getByRole("switch")).toHaveCount(0);
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    await expect(sheet.getByRole("heading", { name: "Pieces" })).toHaveCount(0);
+    const row = sheet.getByRole("group", { name: "Size" });
+    await expect(row).toBeVisible();
+    expect(await row.evaluate((element) => element.clientWidth === element.closest("dialog")!.clientWidth)).toBe(true);
   });
 
   test("the text is readable on every box of the week", async ({ page }) => {
