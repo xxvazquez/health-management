@@ -1,0 +1,153 @@
+import type { Entry, Problem, Store } from "./store";
+import { sameContent, TABLE_NAMES, TABLES, type Row, type TableName } from "./tables";
+
+/** No answer, or none that says anything about the change. It is tried again later. */
+export class UnreachableError extends Error {}
+
+/** The server read this change and said no. */
+export class RefusedError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface Server {
+  /** Every record of this person in one table. Throws rather than return a part. */
+  all(owner: string, table: TableName): Promise<Row[]>;
+  find(table: TableName, like: Row): Promise<Row | null>;
+  insert(table: TableName, row: Row): Promise<Row>;
+  /** Only if the record is still the given version. Null when it isn't. */
+  update(table: TableName, base: Row, row: Row): Promise<Row | null>;
+  remove(table: TableName, base: Row): Promise<boolean>;
+}
+
+const DUPLICATE = "23505";
+const MISSING_LINK = "23503";
+
+type Outcome = { confirmed: Row | null } | { problem: Problem };
+
+/** To the microsecond, however the time is written. */
+const moment = (time: unknown) => `${Date.parse(String(time))} ${(/\.(\d+)/.exec(String(time))?.[1] ?? "").padEnd(6, "0")}`;
+
+/** Whether the server's record is this device's own earlier change. */
+const isOurs = (entry: Entry, theirs: Row) => entry.sent.some((version) => moment(version) === moment(theirs.updated_at));
+
+async function deliver(server: Server, entry: Entry): Promise<Outcome> {
+  const { table, row } = entry;
+  const like = row ?? entry.base ?? keyRow(entry);
+  let base = entry.base;
+  // Settled in a few rounds: each one starts from what the server holds now.
+  for (let round = 0; round < 4; round++) {
+    if (row && base) {
+      const updated = await server.update(table, base, row);
+      if (updated) return { confirmed: updated };
+    } else if (row) {
+      try {
+        return { confirmed: await server.insert(table, row) };
+      } catch (error) {
+        if (!(error instanceof RefusedError) || error.code !== DUPLICATE) throw error;
+        // Another record has this name; this one isn't there at all.
+        if (!(await server.find(table, like))) throw error;
+      }
+    } else if (base && (await server.remove(table, base))) {
+      return { confirmed: null };
+    }
+    const theirs = await server.find(table, like);
+    if (!theirs && !row) return { confirmed: null };
+    if (theirs && row && sameContent(row, theirs)) return { confirmed: theirs };
+    if (!theirs || !isOurs(entry, theirs)) return { problem: { kind: "clash", theirs } };
+    base = theirs;
+  }
+  throw new UnreachableError("The record keeps changing");
+}
+
+function keyRow(entry: Entry): Row {
+  const values = JSON.parse(entry.key) as string[];
+  return { user_id: entry.owner, ...Object.fromEntries(TABLES[entry.table].key.map((column, i) => [column, values[i]])) };
+}
+
+/** Sends what waits, oldest first. A change leaves the line only when the
+ * server confirmed it; anything else stays, with the reason when there is one. */
+export async function send(store: Store, server: Server, owner: string): Promise<void> {
+  let line = (await store.waiting(owner)).filter((entry) => !entry.problem);
+  while (line.length > 0) {
+    const linkMissing: [Entry, RefusedError][] = [];
+    for (const entry of line) {
+      const version = entry.row?.updated_at;
+      if (typeof version === "string" && !entry.sent.includes(version)) {
+        entry.sent = [...entry.sent, version];
+        await store.revise(entry, (now) => ({ ...now, sent: [...now.sent, version] }));
+      }
+      try {
+        const outcome = await deliver(server, entry);
+        if ("problem" in outcome) await store.revise(entry, (now) => ({ ...now, problem: outcome.problem }));
+        else await store.revise(entry, (now) => confirm(now, entry, outcome.confirmed));
+      } catch (error) {
+        if (!(error instanceof RefusedError)) throw error;
+        if (error.code === MISSING_LINK) linkMissing.push([entry, error]);
+        else await store.revise(entry, (now) => refuse(now, entry, error));
+      }
+    }
+    // Something it needs may have been sent after it: once more, as long as that helps.
+    if (linkMissing.length === line.length) {
+      for (const [entry, error] of linkMissing) await store.revise(entry, (now) => refuse(now, entry, error));
+      return;
+    }
+    line = linkMissing.map(([entry]) => entry);
+  }
+}
+
+function confirm(now: Entry, sent: Entry, server: Row | null): Entry | null {
+  if (now.edit !== sent.edit) return { ...now, base: server, sent: now.sent.filter((version) => version === now.row?.updated_at) };
+  if (!server) return null;
+  return { owner: now.owner, table: now.table, key: now.key, row: server, base: server, edit: now.edit, sent: [] };
+}
+
+function refuse(now: Entry, sent: Entry, error: RefusedError): Entry {
+  return now.edit === sent.edit ? { ...now, problem: { kind: "refused", code: error.code, message: error.message } } : now;
+}
+
+/** Loads everything, or changes nothing. */
+export async function receive(store: Store, server: Server, owner: string): Promise<void> {
+  const loaded = await Promise.all(TABLE_NAMES.map(async (table) => [table, await server.all(owner, table)] as const));
+  await store.takeOver(owner, new Map(loaded));
+}
+
+let running: Promise<unknown> = Promise.resolve();
+
+/** Sending and loading never overlap, in this window or another: a list
+ * loaded before a change arrived would make that change disappear here. */
+export function sync(store: Store, server: Server, owner: string): Promise<void> {
+  const both = async () => {
+    await send(store, server, owner);
+    await receive(store, server, owner);
+  };
+  const next = running.then(async () => {
+    if (typeof navigator !== "undefined" && navigator.locks) await navigator.locks.request("lauva-day-sync", both);
+    else await both();
+  });
+  running = next.catch(() => undefined);
+  return next;
+}
+
+/** The person's answer to a change that couldn't be sent. */
+export async function settle(store: Store, entry: Entry, answer: "keep mine" | "take theirs" | "try again" | "discard"): Promise<void> {
+  await store.revise(entry, (now) => {
+    const { problem, ...rest } = now;
+    // Edited or answered elsewhere since it was shown.
+    if (!problem || now.edit !== entry.edit) return now;
+    if (problem.kind === "clash") {
+      if (answer === "keep mine") return problem.theirs || now.row ? { ...rest, base: problem.theirs, sent: [] } : null;
+      if (answer === "take theirs") return problem.theirs ? settled(now, problem.theirs) : null;
+      return now;
+    }
+    if (answer === "try again") return rest;
+    if (answer === "discard") return now.base ? settled(now, now.base) : null;
+    return now;
+  });
+}
+
+const settled = (now: Entry, row: Row): Entry => ({ owner: now.owner, table: now.table, key: now.key, row, base: row, edit: now.edit, sent: [] });

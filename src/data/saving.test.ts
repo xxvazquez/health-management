@@ -1,0 +1,308 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeServer } from "./fakeServer";
+import { NotSavedError, openStore, type Store } from "./store";
+import { send, settle, sync, UnreachableError } from "./sync";
+import { TABLE_NAMES, type Row, type TableName } from "./tables";
+
+const ME = "me";
+let store: Store;
+let other: Store;
+let far: ReturnType<typeof fakeServer>;
+let n = 0;
+
+beforeEach(async () => {
+  n += 1;
+  store = await openStore(`phone-${n}`);
+  other = await openStore(`second-${n}`);
+  far = fakeServer();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  store.close();
+  other.close();
+});
+
+const stool = (more: Row = {}): Row => ({ id: "s1", date: "2026-12-24", bristol_scores: [4], note: null, ...more });
+const put = (row: Row, on = store, table: TableName = "stool_logs") => on.save(ME, [{ table, row }]);
+const drop = (row: Row, on = store) => on.save(ME, [{ table: "stool_logs", remove: row }]);
+const syncAll = (on = store) => sync(on, far.server, ME);
+const notes = async (on: Store) => (await on.rows(ME, "stool_logs")).map((row) => row.note);
+
+/** One valid record of every table, with what it depends on. */
+const ONE: Record<TableName, Row> = {
+  categories: { id: "c", item_type: "symptom", name: "Head" },
+  symptom_items: { id: "i", category_id: "c", name: "Headache" },
+  symptom_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 2 },
+  supplement_items: { id: "i", category_id: "c", name: "Iron" },
+  supplement_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 1 },
+  supplement_paper_days: { item_id: "i", date: "2026-12-24" },
+  habit_items: { id: "i", category_id: "c", name: "Walk" },
+  habit_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 1 },
+  food_items: { id: "i", category_id: "c", name: "Rice" },
+  food_logs: { id: "l", item_id: "i", date: "2026-12-24", meal_tag: "Lunch" },
+  meals: { date: "2026-12-24", meal_tag: "Lunch", rating: 4 },
+  stool_logs: stool(),
+  stool_options: { id: "o", kind: "color", label: "Brown" },
+  period_logs: { id: "p", date: "2026-12-24", intensity: "Light" },
+  checkins: { date: "2026-12-24", mood: 3 },
+  blood_pressure: { id: "b", systolic: 120, diastolic: 80 },
+  journal_entries: { id: "j", date: "2026-12-24", body: "żółć 🙂" },
+  user_preferences: { prefs: { sections: ["stool"] } },
+};
+
+describe("every kind of record", () => {
+  it.each(TABLE_NAMES)("%s is added offline, sent, changed and deleted", async (table) => {
+    far.put("categories", { ...ONE.categories, user_id: ME });
+    if (table === "symptom_logs") far.put("symptom_items", { ...ONE.symptom_items, user_id: ME });
+    if (table === "categories") far.drop("categories", { ...ONE.categories, user_id: ME });
+    far.state.down = true;
+    await put(ONE[table], store, table);
+    await expect(syncAll()).rejects.toThrow(UnreachableError);
+    expect(await store.rows(ME, table)).toMatchObject([ONE[table]]);
+    expect(await store.waiting(ME)).toHaveLength(1);
+    far.state.down = false;
+    await syncAll();
+    expect(await store.waiting(ME)).toEqual([]);
+    expect(far.rows(table)).toMatchObject([{ ...ONE[table], user_id: ME }]);
+    if (table !== "supplement_paper_days") {
+      await put({ ...ONE[table], note: "changed" }, store, table);
+      await syncAll();
+      expect(far.rows(table)).toMatchObject([{ ...ONE[table], note: "changed" }]);
+    }
+    await store.save(ME, [{ table, remove: ONE[table] }]);
+    await syncAll();
+    expect(far.rows(table)).toEqual([]);
+    expect(await store.rows(ME, table)).toEqual([]);
+  });
+});
+
+describe("storing", () => {
+  it("keeps all of a save or none of it, wherever the storage fails", async () => {
+    await put(stool({ id: "before" }));
+    for (let failing = 1; ; failing++) {
+      let writes = 0;
+      const real = IDBObjectStore.prototype.put;
+      vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (this: IDBObjectStore, ...args) {
+        if (++writes === failing) throw new DOMException("Full", "QuotaExceededError");
+        return real.apply(this, args);
+      });
+      const saved = await store.save(ME, [{ table: "stool_logs", row: stool() }, { table: "checkins", row: { date: "2026-12-24", mood: 2 } }]).then(() => true, (error) => (expect(error).toBeInstanceOf(NotSavedError), false));
+      vi.restoreAllMocks();
+      if (saved) break;
+      expect(await store.waiting(ME)).toHaveLength(1);
+      expect(await store.rows(ME, "checkins")).toEqual([]);
+    }
+    expect(await store.waiting(ME)).toHaveLength(3);
+  });
+
+  it("refuses to save for nobody", async () => {
+    await expect(store.save("", [{ table: "stool_logs", row: stool() }])).rejects.toThrow("Not saved");
+  });
+
+  it("changes only the given values", async () => {
+    await put(stool({ note: "first" }));
+    await put({ id: "s1", bristol_scores: [3] });
+    expect(await store.rows(ME, "stool_logs")).toMatchObject([{ note: "first", bristol_scores: [3], date: "2026-12-24" }]);
+  });
+
+  it("keeps two people on one phone apart", async () => {
+    await put(stool());
+    await store.save("you", [{ table: "stool_logs", row: stool({ note: "yours" }) }]);
+    await syncAll();
+    expect(await notes(store)).toEqual([null]);
+    expect(await store.rows("you", "stool_logs")).toMatchObject([{ note: "yours" }]);
+    expect(await store.waiting("you")).toHaveLength(1);
+  });
+
+  it("sends nothing for a record added and deleted before it left", async () => {
+    await put(stool());
+    await drop(stool());
+    await syncAll();
+    expect(far.calls).toEqual([]);
+  });
+});
+
+describe("a lost connection", () => {
+  it.each(["before", "after"] as const)("%s the server saved it leaves one record", async (when) => {
+    for (const act of [() => put(stool()), () => put(stool({ note: "two" })), () => drop(stool())]) {
+      await act();
+      far.state.lose = { when, times: 1 };
+      await expect(syncAll()).rejects.toThrow(UnreachableError);
+      expect(await store.waiting(ME)).toHaveLength(1);
+      await syncAll();
+      expect(await store.waiting(ME)).toEqual([]);
+      expect(far.rows("stool_logs")).toHaveLength((await store.rows(ME, "stool_logs")).length);
+    }
+    expect(far.rows("stool_logs")).toEqual([]);
+  });
+
+  it("doesn't ask about its own earlier change when it was edited or deleted since", async () => {
+    await put(stool({ note: "one" }));
+    far.state.lose = { when: "after", times: 1 };
+    await expect(syncAll()).rejects.toThrow();
+    await put(stool({ note: "two" }));
+    await syncAll();
+    expect(far.rows("stool_logs")).toMatchObject([{ note: "two" }]);
+    await put(stool({ note: "three" }));
+    far.state.lose = { when: "after", times: 1 };
+    await expect(syncAll()).rejects.toThrow();
+    await drop(stool());
+    await syncAll();
+    expect(far.rows("stool_logs")).toEqual([]);
+    expect(await store.waiting(ME)).toEqual([]);
+  });
+
+  it("deletes a record whose arrival was never confirmed", async () => {
+    await put(stool());
+    far.state.lose = { when: "after", times: 1 };
+    await expect(syncAll()).rejects.toThrow();
+    await drop(stool());
+    await syncAll();
+    expect(far.rows("stool_logs")).toEqual([]);
+  });
+
+  it("keeps an edit made while the previous one is on its way", async () => {
+    await put(stool({ note: "one" }));
+    far.state.meanwhile = () => put(stool({ note: "two" }));
+    await syncAll();
+    expect(await notes(store)).toEqual(["two"]);
+    await syncAll();
+    expect(far.rows("stool_logs")).toMatchObject([{ note: "two" }]);
+    far.state.meanwhile = () => drop(stool());
+    await put(stool({ note: "three" }));
+    await syncAll();
+    expect(await notes(store)).toEqual([]);
+    await syncAll();
+    expect(far.rows("stool_logs")).toEqual([]);
+  });
+
+  it("keeps a record that was never sent when everything is loaded again", async () => {
+    await put(stool());
+    far.state.lose = { when: "before", times: 9 };
+    await expect(syncAll()).rejects.toThrow();
+    await store.takeOver(ME, new Map(TABLE_NAMES.map((name) => [name, []])));
+    expect(await store.rows(ME, "stool_logs")).toHaveLength(1);
+  });
+});
+
+describe("two devices", () => {
+  beforeEach(async () => {
+    await put(stool({ note: "start" }));
+    await syncAll();
+    await syncAll(other);
+  });
+
+  it("shows on one what the other did", async () => {
+    await put(stool({ note: "new" }), other);
+    await syncAll(other);
+    await syncAll();
+    expect(await notes(store)).toEqual(["new"]);
+    await drop(stool(), other);
+    await syncAll(other);
+    await syncAll();
+    expect(await notes(store)).toEqual([]);
+  });
+
+  const mine = { edits: () => put(stool({ note: "mine" })), deletes: () => drop(stool()) };
+  const theirs = { edits: () => put(stool({ note: "theirs" }), other), deletes: () => drop(stool(), other) };
+  it.each([
+    ["edits", "edits"],
+    ["edits", "deletes"],
+    ["deletes", "edits"],
+  ] as const)("asks when this one %s and the other %s, and overwrites nothing until then", async (here, there) => {
+    for (const answer of ["keep mine", "take theirs"] as const) {
+      await mine[here]();
+      await theirs[there]();
+      await syncAll(other);
+      const before = JSON.stringify(far.rows("stool_logs"));
+      await syncAll();
+      await syncAll();
+      expect(JSON.stringify(far.rows("stool_logs"))).toBe(before);
+      const [clash] = await store.waiting(ME);
+      expect(clash.problem?.kind).toBe("clash");
+      await settle(store, clash, answer);
+      await syncAll();
+      const wanted = answer === "keep mine" ? (here === "deletes" ? [] : ["mine"]) : there === "deletes" ? [] : ["theirs"];
+      expect(far.rows("stool_logs").map((row) => row.note)).toEqual(wanted);
+      expect(await notes(store)).toEqual(wanted);
+      expect(await store.waiting(ME)).toEqual([]);
+      // Back to the same start for the other answer.
+      await put(stool({ note: "start" }));
+      await syncAll();
+      await syncAll(other);
+    }
+  });
+
+  it("doesn't ask when both did the same", async () => {
+    for (const act of [(on: Store) => put(stool({ note: "same" }), on), (on: Store) => drop(stool(), on)]) {
+      await act(store);
+      await act(other);
+      await syncAll(other);
+      await syncAll();
+      expect(await store.waiting(ME)).toEqual([]);
+    }
+  });
+
+  it("asks when both filled in the same day", async () => {
+    await put({ date: "2026-12-24", mood: 2 }, store, "checkins");
+    await put({ date: "2026-12-24", mood: 5 }, other, "checkins");
+    await syncAll(other);
+    await syncAll();
+    expect((await store.waiting(ME))[0].problem).toMatchObject({ kind: "clash", theirs: { mood: 5 } });
+    expect(far.rows("checkins")).toMatchObject([{ mood: 5 }]);
+  });
+
+  it("ignores an answer to a clash that was edited since", async () => {
+    await mine.edits();
+    await theirs.edits();
+    await syncAll(other);
+    await syncAll();
+    const [shown] = await store.waiting(ME);
+    await put(stool({ note: "mine again" }));
+    await settle(store, shown, "take theirs");
+    expect(await notes(store)).toEqual(["mine again"]);
+    expect((await store.waiting(ME))[0].problem?.kind).toBe("clash");
+  });
+});
+
+describe("a refused change", () => {
+  const reading = { id: "b", systolic: 900, diastolic: 80 };
+
+  it("stays with its content until it is corrected or discarded", async () => {
+    await put(reading, store, "blood_pressure");
+    await put(stool());
+    await syncAll();
+    await syncAll();
+    expect(far.rows("stool_logs")).toHaveLength(1);
+    const [refused] = await store.waiting(ME);
+    expect(refused).toMatchObject({ row: reading, problem: { kind: "refused", code: "23514" } });
+    await put({ id: "b", systolic: 90 }, store, "blood_pressure");
+    await syncAll();
+    expect(far.rows("blood_pressure")).toMatchObject([{ systolic: 90 }]);
+    await put({ ...reading, id: "b2" }, store, "blood_pressure");
+    await syncAll();
+    await settle(store, (await store.waiting(ME))[0], "discard");
+    expect(await store.rows(ME, "blood_pressure")).toHaveLength(1);
+  });
+
+  it("keeps what depends on it, and sends both once a taken name is changed", async () => {
+    far.put("categories", { ...ONE.categories, user_id: ME });
+    far.put("symptom_items", { ...ONE.symptom_items, id: "theirs", user_id: ME });
+    await store.save(ME, [{ table: "symptom_items", row: ONE.symptom_items }, { table: "symptom_logs", row: ONE.symptom_logs }]);
+    await syncAll();
+    expect((await store.waiting(ME)).map((entry) => entry.problem?.kind)).toEqual(["refused", "refused"]);
+    await put({ id: "i", name: "Migraine" }, store, "symptom_items");
+    await settle(store, (await store.waiting(ME))[1], "try again");
+    await syncAll();
+    expect(await store.waiting(ME)).toEqual([]);
+    expect(far.rows("symptom_logs")).toHaveLength(1);
+  });
+
+  it("sends a record after the one it needs, in whatever order they were made", async () => {
+    far.put("categories", { ...ONE.categories, user_id: ME });
+    await put(ONE.symptom_logs, store, "symptom_logs");
+    await put(ONE.symptom_items, store, "symptom_items");
+    await send(store, far.server, ME);
+    expect(await store.waiting(ME)).toEqual([]);
+  });
+});
