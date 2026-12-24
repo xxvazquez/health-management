@@ -382,6 +382,17 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Edit Characteristics" }).click();
     await expect(page.getByRole("dialog", { name: "Characteristics" })).toBeVisible();
     expect(Math.abs((await begins("header svg path")) - 16)).toBeLessThan(1.5);
+    // The longest title leaves room for the three icons beside it, on every phone.
+    for (const width of [360, 375, 440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const room = await page.locator("dialog").evaluate((box) => {
+        const ends = [...box.querySelectorAll("header svg")].at(-1)!.getBoundingClientRect().right;
+        const range = document.createRange();
+        range.selectNodeContents(box.querySelector("h2")!);
+        return range.getBoundingClientRect().left - ends;
+      });
+      expect(room, `${width}px`).toBeGreaterThan(5);
+    }
   });
 
   test("a stool shows its sections in the order of Edit", async ({ page }) => {
