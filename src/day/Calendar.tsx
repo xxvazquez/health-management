@@ -36,12 +36,8 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
           return (
             <button key={date} style={i === 0 ? { gridColumnStart: lead + 1 } : undefined} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => onPick(date)}>
               {dateOfMonth(date)}
-              <span className={period.has(date) ? "cell period" : "cell"}>
-                {top !== null && (
-                  <i className={`t-${band(top)}`}>
-                    <TypeIcon type={top} size={18} />
-                  </i>
-                )}
+              <span className={`cell ${top === null ? "none" : `t-${band(top)}`}${period.has(date) ? " period" : ""}`}>
+                {top !== null && <TypeIcon type={top} />}
                 {faces.length > 1 && (
                   <span>
                     {faces.map((type, k) => (

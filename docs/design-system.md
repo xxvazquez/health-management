@@ -9,7 +9,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | What the whole app stands on, the sign-in included |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in, the days of the calendar and the tile behind an icon. The same colour as `--sky` |
+| `--field` | Every box to tap or type in, the empty days of the calendar and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` · `--tile` · `--icon` · `--switch` | The least there is to tap, an icon's tile, an icon, a switch |
@@ -25,6 +25,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style, and are never drawn by hand. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
+- A stool looks the same in the week and in the calendar: one box in its own soft colour, with the icon on it. The period is a line above the day, so no colour stands on another.
 - The seven stool types are the exception: no icon set has them (`stoolIcons.tsx`).
 - An icon is 20px.
 

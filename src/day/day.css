@@ -7,7 +7,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
   --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #487667; --field: var(--sky); --line: #dbe1e4; --grid: #e7eced; --on-day: #d6dfe2; --in-day: #eff2f4;
-  --bad: #955553; --bad-soft: #e5cfcd; --hard: #ab8a78; --usual: #c29d66; --loose: #868a8e; --period: #efc6d0;
+  --bad: #955553; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The margin at both sides of everything. An icon or switch ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
@@ -188,12 +188,13 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .days small { text-align: center; }
 .day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .day .days .now { color: var(--tap); font-weight: 600; }
-.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; border-radius: var(--round); background: var(--field); }
-.day .cell.period { background: var(--period); }
-.day [aria-pressed="true"] > .cell { box-shadow: inset 0 0 0 2px var(--tap); }
-.day .cell i { display: grid; place-items: center; width: 26px; height: 22px; border-radius: 4px; background: var(--c); color: var(--deep); }
+/* A day is one box: of its stool's colour, or empty. The period is a line above it, so that no colour stands on another. */
+.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; margin-top: 5px; border-radius: var(--round); background: var(--s); color: var(--k); }
+.day .cell.none { --s: var(--field); }
+.day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 78%, var(--k)); }
+.day .cell.period::before { content: ""; position: absolute; top: -6px; left: 0; width: 100%; height: 4px; border-radius: 4px; background: var(--period); }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
-.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
 .day .legend { display: flex; justify-content: space-between; padding: 12px var(--side) 0; font-size: var(--label); color: var(--ink2); }
 
 .day .problem > p { padding: 0 var(--side) var(--gap); }
