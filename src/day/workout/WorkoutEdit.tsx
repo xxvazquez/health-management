@@ -11,14 +11,16 @@ import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { addExercise, heldIn, isSorted, saveExerciseOrder, sorted, unitOf, UNITS, type Exercise } from "./workout";
+import { addExercise, ANOTHER, heldIn, isSorted, LONGEST_UNIT, saveExerciseOrder, sorted, unitFrom, unitOf, UNITS, unitsOf, unitTaken, type Exercise } from "./workout";
 
 /** The person's exercises: which are on the card, in what order, and new ones. */
 export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => void }) {
   const { rows, read, save } = useData();
   const { exercises, lifts } = useWorkout();
   const { adding, field, toggle } = useAdding();
+  const ownUnit = useAdding();
   const [unit, setUnit] = useState(UNITS[0]);
+  const units = [...new Set([...unitsOf(exercises), unit])];
   const [deleting, setDeleting] = useState<Exercise | null>(null);
   const [failed, setFailed] = useState(false);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -61,7 +63,30 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
         {adding && (
           <>
             <AddWord what="New exercise" field={field} taken={(name) => heldIn(rows("workout_items"), name)} onAdd={(name) => void add(name)} />
-            <Boxes heading="Counted in" words={UNITS} chosen={[unit]} inside={(word) => unitOf(word).short} onPick={setUnit} />
+            <Boxes
+              heading="Counted in"
+              words={[...units, ANOTHER]}
+              chosen={[ownUnit.adding ? ANOTHER : unit]}
+              name={(word) => (word === ANOTHER ? "Add a unit" : word)}
+              inside={(word) => (word === ANOTHER ? <Icon name="plus" /> : unitOf(word).short)}
+              onPick={(word) => {
+                if (word === ANOTHER) return ownUnit.toggle();
+                setUnit(word);
+                ownUnit.close();
+              }}
+            />
+            {ownUnit.adding && (
+              <AddWord
+                what="New unit"
+                longest={LONGEST_UNIT}
+                field={ownUnit.field}
+                taken={unitTaken}
+                onAdd={(word) => {
+                  setUnit(unitFrom(word, units));
+                  ownUnit.close();
+                }}
+              />
+            )}
           </>
         )}
         {exercises.length === 0 && !adding && <p className="example">No exercises yet. Add one with +.</p>}

@@ -18,14 +18,14 @@ export function useAdding() {
   return { adding, field, toggle, close: () => setAdding(false) };
 }
 
-/** A field for a word of one's own. `taken` says where a word already is. */
-export function AddWord({ what = "New choice", field, taken, onAdd }: { what?: string; field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
+/** A field for a word of one's own, up to `longest` characters. `taken` says where a word already is. */
+export function AddWord({ what = "New choice", longest = LONGEST, field, taken, onAdd }: { what?: string; longest?: number; field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
   const [word, setWord] = useState("");
   const [wrong, setWrong] = useState<string | null>(null);
   const type = (next: string) => {
-    const long = next.length > LONGEST;
+    const long = next.length > longest;
     // What was typed too many doesn't push out what stood there.
-    setWord(!long ? next : word.length === LONGEST ? word : next.slice(0, LONGEST));
+    setWord(!long ? next : word.length === longest ? word : next.slice(0, longest));
     setWrong(long ? "Oops, too long" : null);
   };
   const add = (event: FormEvent) => {

@@ -99,6 +99,7 @@ flowchart LR
 - An exercise already done that day is marked, and a tap opens what is recorded, with + for another weight. So no tap adds the same thing twice.
 - The boxes beside the weight take away or add 2.5 and 1.25 kg, or 5 and 1 minutes or repetitions. Any other number is typed, with a point or a comma.
 - The week shows one box per exercise a day, with its last weight. Exercises that are switched off stay on the days they were done.
+- Beside kg, minutes and repetitions a unit can be typed, up to 6 characters. It stays on offer while an exercise has it.
 - An exercise can be deleted only while nothing is recorded for it. Its unit is chosen when it is added and stays, so old numbers keep their meaning.
 - Where it is stored: [data model → Workout](data-model.md#workout).
 

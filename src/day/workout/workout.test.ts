@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addExercise, exercisesFrom, heldIn, initials, lastByDay, liftsFrom, readAmount } from "./workout";
+import { addExercise, exercisesFrom, heldIn, initials, lastByDay, liftsFrom, readAmount, unitFrom, unitsOf, unitTaken } from "./workout";
 
 const items = [
   { id: "sq", name: "Squat", unit: "kg", is_archived: false },
@@ -39,6 +39,13 @@ it("adds an exercise once, and switches one back on instead of adding it again",
   expect(category).toMatchObject({ table: "categories", row: { item_type: "workout", name: "Strength Training" } });
   expect(item).toMatchObject({ row: { name: "Hip thrust", unit: "kg", category_id: "row" in category && category.row.id } });
   expect(addExercise(items, [{ id: "c", item_type: "workout", name: "Cardio" }], "Running", "minutes", "2026-12-24")).toMatchObject([{ row: { category_id: "c" } }]);
+});
+
+it("offers the units the exercises have, and takes a word for one there is already", () => {
+  const units = unitsOf(exercisesFrom([...items, { id: "ru", name: "Running", unit: "km", is_archived: false }], undefined));
+  expect(units).toEqual(["kg", "minutes", "reps", "km"]);
+  expect(["KM", " min ", "h", "laps"].map((word) => unitFrom(word, units))).toEqual(["km", "minutes", "hours", "laps"]);
+  expect([unitTaken("Steps"), unitTaken("km")]).toEqual(["Apple Health", null]);
 });
 
 it("shortens a name to two letters", () => {

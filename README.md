@@ -31,7 +31,7 @@ One screen, `/day`, for whoever signs in. `/demo` is the same screen with sample
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or hide sections, set two side by side, switch choices off, add your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
-| **Edit workout** | Add exercises in kg, minutes or repetitions, move them, switch them off |
+| **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, sort or move them, switch them off |
 | **Needs your answer** | Shows a change that couldn't be sent. If two devices changed the same record, you choose which version stays |
 
 ---

@@ -226,6 +226,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .body section:has(> .tiles) + section > h3:has(+ .edit) { margin-top: var(--gap); }
 /* So does the field for a new word, for what follows it. */
 .day .body .add + section > h3 { margin-top: 0; }
+/* Boxes above it already bring some of its space. */
+.day .body section:has(> .tiles) + .add { margin-top: calc(-1 * var(--between)); }
 .day .edit { margin: 0; padding: 0; list-style: none; }
 /* The switch is always last, in the middle of the area that takes the tap. */
 .day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 calc(var(--side) - (var(--box) - var(--switch)) / 2) 0 var(--side); background: var(--card); }

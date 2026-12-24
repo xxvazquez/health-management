@@ -19,7 +19,10 @@ export interface Lift extends Row {
   weight_kg: number;
 }
 
-/** The units on offer. The first is the usual one. */
+/** Stands for the box that adds one. No id or unit is empty. */
+export const ANOTHER = "";
+
+/** The units always on offer. The first is the usual one. */
 export const UNITS = ["kg", "minutes", "reps"];
 const UNIT: Record<string, { short: string; title: string; steps: [number, number] }> = {
   kg: { short: "kg", title: "Weight", steps: [2.5, 1.25] },
@@ -31,7 +34,21 @@ export const unitOf = (unit: string) => UNIT[unit] ?? { short: unit, title: "Amo
 export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${unitOf(exercise.unit).short}`;
 
 /** Counted by the phone, not lifted. */
-const isSteps = (item: Row) => item.unit === "steps";
+const STEPS = "steps";
+const isSteps = (item: Row) => item.unit === STEPS;
+const PHONE = "Apple Health";
+
+/** As much as fits in a box. */
+export const LONGEST_UNIT = 6;
+/** Those always on offer and every other one the person's exercises have. */
+export const unitsOf = (exercises: Exercise[]) => [...new Set([...UNITS, ...exercises.map((exercise) => exercise.unit)])];
+/** The unit meant by a word: one there is already, in either of its names, or the word itself. */
+export function unitFrom(word: string, units: string[]): string {
+  const same = (other: string) => other.toLowerCase() === tidy(word).toLowerCase();
+  return [...units, ...Object.keys(UNIT)].find((unit) => same(unit) || same(unitOf(unit).short)) ?? tidy(word);
+}
+/** Where a word is that can't be a unit here. */
+export const unitTaken = (word: string) => (tidy(word).toLowerCase() === STEPS ? PHONE : null);
 const ORDER = "workout";
 
 const inWords = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
@@ -81,7 +98,7 @@ const sameName = (item: Row, name: string) => tidy(String(item.name)).toLowerCas
 export function heldIn(items: Row[], name: string): string | null {
   const there = items.find((item) => sameName(item, name));
   if (!there || (there.is_archived && !isSteps(there))) return null;
-  return isSteps(there) ? "Apple Health" : "the list";
+  return isSteps(there) ? PHONE : "the list";
 }
 
 /** Adds an exercise, or switches one of that name back on. The database wants

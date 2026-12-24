@@ -163,3 +163,39 @@ it("adds the first exercise, with the category the database wants", async () => 
   tap("Delete", await screen.findByRole("alertdialog"));
   await waitFor(() => expect(far.rows("workout_items")).toEqual([]));
 });
+
+it("counts a new exercise in a unit of one's own, and offers it again", async () => {
+  await open();
+  tap("Add your exercises");
+  const panel = await sheet();
+  tap("Add an exercise", panel);
+  fireEvent.change(within(panel).getByLabelText("New exercise"), { target: { value: "Running" } });
+  tap("Add a unit", panel);
+  const unit = within(panel).getByLabelText("New unit");
+  fireEvent.change(unit, { target: { value: "steps" } });
+  fireEvent.submit(unit);
+  expect(within(panel).getByRole("alert")).toHaveTextContent("It’s already in Apple Health.");
+  fireEvent.change(unit, { target: { value: "km" } });
+  fireEvent.submit(unit);
+  expect(within(panel).queryByLabelText("New unit")).toBeNull();
+  expect(within(panel).getByRole("button", { name: "km" })).toHaveAttribute("aria-pressed", "true");
+  expect(within(panel).getByLabelText("New exercise")).toHaveValue("Running");
+  tap("Add", panel);
+  await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Running", unit: "km" }]));
+  tap("minutes", panel);
+  expect(within(panel).getByRole("button", { name: "km" })).toBeVisible();
+});
+
+it("sorts the exercises A–Z", async () => {
+  known();
+  far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("user_preferences", { user_id: ME, prefs: { orders: { workout: ["sq", "be"] } } });
+  await open();
+  tap("Edit workout");
+  const panel = await sheet();
+  const sort = within(panel).getByRole("button", { name: "Sort A–Z" });
+  await waitFor(() => expect(sort).toBeEnabled());
+  fireEvent.click(sort);
+  await waitFor(() => expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { workout: ["be", "sq"] } } }]));
+  expect(sort).toBeDisabled();
+});

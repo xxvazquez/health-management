@@ -10,9 +10,7 @@ import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { write } from "../time";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
-
-const ANOTHER = "another";
+import { ANOTHER, amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
 
 interface At {
   id: string;

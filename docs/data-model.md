@@ -100,7 +100,7 @@ erDiagram
         uuid id PK
         text name "unique per person"
         uuid category_id FK
-        text unit "kg / minutes / reps"
+        text unit "kg / minutes / reps / any other word"
         boolean is_archived "switched off"
         date created_date
         timestamptz updated_at
