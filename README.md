@@ -122,7 +122,6 @@ The app is on the branch `feature/day`. Each part, such as stool or Settings, ha
 | `check.yml` | Pushes to a `feature/` branch, pull requests, and every deploy | Lint, types, tests, build and smoke tests |
 | `check-supabase.yml` | `supabase/` changes on a `feature/` branch or a pull request, and every deploy | Edge Function and RLS checks |
 | `deploy-functions.yml` | `supabase/functions/` changes | Deploys the Edge Functions and their secrets |
-| `weekly-export.yml` | Sundays | Emails your data as encrypted JSON ([setup](docs/architecture.md#weekly-email-export)) |
 | `backup.yml` | Sundays | Emails an encrypted dump of the whole database ([restoring](docs/architecture.md#database-backups)) |
 
 Schema changes aren't deployed: run them in Supabase's SQL editor **before** pushing code that needs them.

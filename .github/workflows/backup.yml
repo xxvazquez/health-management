@@ -19,8 +19,8 @@ on:
 #   BACKUP_PASSPHRASE   a long random passphrase, kept somewhere safe —
 #                       a backup can't be opened without it
 #   RESEND_API_KEY, EXPORT_EMAIL, EXPORT_FROM
-#                       shared with weekly-export.yml: where the backup is
-#                       sent and from whom (EXPORT_FROM optional)
+#                       where the backup is sent and from whom
+#                       (EXPORT_FROM optional)
 #
 # The repo is public, so the artifact must never be uploaded unencrypted.
 

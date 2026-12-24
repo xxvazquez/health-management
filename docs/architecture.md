@@ -13,7 +13,6 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Shared parts](#shared-parts)
 - [Testing](#testing)
 - [Deployment](#deployment)
-- [Weekly email export](#weekly-email-export)
 - [Database backups](#database-backups)
 
 ## Overview
@@ -40,7 +39,7 @@ flowchart LR
 | `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
 | | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
-| | `exportData.ts` | Every table of a person, for Save a copy and the weekly email |
+| | `exportData.ts` | Every table of a person, for Save a copy |
 | | `useDragReorder.ts`, `appVersion.ts` | Moving a row by its grip, and the version in Settings |
 | `src/data/` | `tables.ts` | The tables Day can save to, and which columns identify a record |
 | | `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
@@ -196,22 +195,15 @@ When CI fails, the `smoke-test-results` artifact holds each screenshot and trace
 - `deploy.yml` publishes to GitHub Pages from `main`, only once every `check.yml` and `check-supabase.yml` job has passed.
 - GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files and its own Supabase project.
 
-## Weekly email export
-
-`weekly-export.yml` emails one account's records as JSON every Sunday at 06:00 UTC, zipped and encrypted with `gpg` (`BACKUP_PASSPHRASE`). Nothing lands on GitHub.
-
-- Secrets: `SUPABASE_DB_URL`, `RESEND_API_KEY`, `BACKUP_PASSPHRASE`, `EXPORT_EMAIL` and optionally `EXPORT_FROM`.
-- To open it: `gpg -d <file> > <file without .gpg>`, then unzip.
-
 ## Database backups
 
 The Supabase project is on the Free plan, which has no downloadable backups, so `backup.yml` makes one every Sunday at 02:30 UTC (or on demand from the Actions tab):
 
 - `supabase db dump` writes `roles.sql`, `schema.sql` and `data.sql` (auth users included)
 - The three are tarred and encrypted with `gpg` (AES-256, `BACKUP_PASSPHRASE`) into `lauva-db-<date>.tar.gz.gpg`
-- It's emailed to `EXPORT_EMAIL` through Resend (`.github/scripts/email-backup.mjs`), the same address and sender as the weekly export
+- It's emailed to `EXPORT_EMAIL` through Resend (`.github/scripts/email-backup.mjs`)
 - If the email fails (or the file outgrows Resend's attachment limit, ~28 MB encrypted), it's kept as a workflow artifact for 90 days instead and the run fails, so GitHub emails about it
-- Secrets: `SUPABASE_DB_URL` (the Session pooler string — the direct host is IPv6-only), `BACKUP_PASSPHRASE`, and the weekly export's `RESEND_API_KEY`, `EXPORT_EMAIL` and optional `EXPORT_FROM`
+- Secrets: `SUPABASE_DB_URL` (the Session pooler string — the direct host is IPv6-only), `BACKUP_PASSPHRASE`, `RESEND_API_KEY`, `EXPORT_EMAIL` and optionally `EXPORT_FROM`
 - The repo is public, so a fallback artifact is downloadable by anyone signed in to GitHub; only the passphrase protects it, which is why email is the normal route
 - Old backups pile up in your inbox; delete them there as you like
 

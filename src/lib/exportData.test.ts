@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -48,10 +47,4 @@ describe("buildExport", () => {
     expect(bundle.totalRows).toBe(0);
     expect(Object.keys(bundle.tables).length).toBe(entries.length + RELATED_TABLES.length);
   });
-});
-
-it("is what the weekly email holds too", () => {
-  const sql = execFileSync("node", [join(__dirname, "../../.github/scripts/weekly-export.mjs"), "--dry-run"], { encoding: "utf8" });
-  const emailed = [...sql.matchAll(/'([a-z_]+)', \(select/g)].map(([, table]) => table);
-  expect(emailed.sort()).toEqual([...entries.map((e) => e.table), ...RELATED_TABLES].sort());
 });

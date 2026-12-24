@@ -3,7 +3,7 @@
 // if this fails.
 //
 // Usage: node email-backup.mjs <file>
-// Env:   EXPORT_EMAIL    where it's sent (shared with weekly-export.yml)
+// Env:   EXPORT_EMAIL    where it's sent
 //        RESEND_API_KEY  Resend key, as used by the reminder emails
 //        EXPORT_FROM     optional sender, e.g. "Lauva <backup@your-domain>"
 
