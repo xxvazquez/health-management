@@ -18,6 +18,8 @@ export interface Stool extends Row {
   hygiene?: string[];
   symptoms?: string[];
   time_on_toilet_minutes?: number | null;
+  /** The minutes are the least it took: 30 with this is "30+". */
+  time_on_toilet_or_more?: boolean;
   note?: string | null;
 }
 
@@ -26,7 +28,7 @@ export const PIECES = ["1–2 pieces", "2–3 pieces", "More than 3 pieces"];
 export const SIZES = ["Small", "Medium", "Large"];
 export const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
 export const WASHED = ["Water", "Water and soap", "Wet wipes"];
-export const MINUTES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+export const TIMES = ["5", "10", "15", "20", "25", "30", "30+"];
 
 type Kind = "color" | "symptom" | "floatation" | "characteristic";
 
@@ -94,7 +96,7 @@ export function details(stool: Stool): string {
     stool.floatation,
     ...(stool.characteristics ?? []),
     ...hygiene.map((word) => (PAPER.includes(word) ? `paper ${shown(word).toLowerCase()}` : `washed with ${word.toLowerCase()}`)),
-    stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes} min` : null,
+    timeOf(stool) ? `${timeOf(stool)} min` : null,
     stool.note,
   ]
     .filter((part): part is string => Boolean(part))
@@ -132,6 +134,18 @@ export function choosePieces(stool: Stool, value: string): Partial<Stool> {
 export function choosePellets(stool: Stool, value: string): Partial<Stool> {
   const next = pelletsOf(stool) === value ? null : value;
   return PIECES.includes(stool.amount ?? "") ? { amount: next, piece_amount: piecesOf(stool) } : { amount: next };
+}
+
+export const timeOf = (stool: Stool) => (stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes}${stool.time_on_toilet_or_more ? "+" : ""}` : null);
+/** The times on offer, with an exact one recorded earlier in its place. */
+export const timesFor = (stool: Stool) => {
+  const place = (time: string) => parseInt(time) + (time.endsWith("+") ? 60 : 0);
+  return withStored(TIMES, [timeOf(stool)]).sort((a, b) => place(a) - place(b));
+};
+export function chooseTime(stool: Stool, value: string): Partial<Stool> {
+  const next = timeOf(stool) === value ? null : value;
+  const orMore = Boolean(next?.endsWith("+"));
+  return { time_on_toilet_minutes: next ? parseInt(next) : null, ...(orMore !== Boolean(stool.time_on_toilet_or_more) && { time_on_toilet_or_more: orMore }) };
 }
 
 export const hasDetails = (stool: Stool) => details(stool) !== "";

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { Icon, TypeIcon, WordIcon, type IconName } from "./icons";
 import { Confirm, Sheet, useBackCloses } from "./Sheet";
-import { band, choosePellets, choosePieces, hasDetails, MINUTES, PAPER, PELLETS, PIECES, pelletsOf, piecesOf, shown, SIZES, toggle, togglePaper, toggleType, WASHED, withStored, type Choices, type Stool } from "./stool";
+import { band, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, PELLETS, PIECES, pelletsOf, piecesOf, shown, SIZES, timeOf, timesFor, toggle, togglePaper, toggleType, WASHED, withStored, type Choices, type Stool } from "./stool";
 import { clockOf, momentOf, write } from "./time";
 import { Wheels } from "./Wheels";
 
@@ -180,18 +180,13 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
             text={(value) => ({ "Water and soap": "Soap", "Wet wipes": "Wipes" })[value] ?? value}
             onPick={(value) => change({ hygiene: toggle(stool.hygiene, value) })}
           />
-          <Strip
-            name="Minutes"
-            icon="clock"
-            wide
-            options={withStored(MINUTES, [stool.time_on_toilet_minutes]).sort((a, b) => a - b)}
-            chosen={[stool.time_on_toilet_minutes]}
-            onPick={(value) => change({ time_on_toilet_minutes: stool.time_on_toilet_minutes === value ? null : value })}
-          />
+          <Strip name="Time" icon="clock" options={timesFor(stool)} chosen={[timeOf(stool)]} onPick={(value) => change(chooseTime(stool, value))} />
         </section>
-        <label className="note">
-          Note
+        <section>
+          <h3>Note</h3>
           <textarea
+            className="note"
+            aria-label="Note"
             rows={1}
             value={stool.note ?? ""}
             placeholder="Add a note"
@@ -202,7 +197,7 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
             }}
             onBlur={() => void store()}
           />
-        </label>
+        </section>
         {!fresh && (
           <button className="delete" onClick={() => setAsking(true)}>
             Delete
@@ -254,16 +249,16 @@ export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label
   );
 }
 
-function Strip<T extends string | number>({ name, icon, options, chosen, text = (value) => value, wide, onPick }: { name: string; icon: IconName; options: T[]; chosen: (T | string | null | undefined)[]; text?: (value: T) => ReactNode; wide?: boolean; onPick: (value: T) => void }) {
+function Strip<T extends string>({ name, icon, options, chosen, text = (value) => value, onPick }: { name: string; icon: IconName; options: T[]; chosen: (T | string | null | undefined)[]; text?: (value: T) => ReactNode; onPick: (value: T) => void }) {
   return (
-    <div className={wide ? "strip wide" : "strip"} role="group" aria-label={name}>
+    <div className="strip" role="group" aria-label={name}>
       <span className={options.some((value) => chosen.includes(value)) ? "tile on" : "tile"}>
         <Icon name={icon} />
       </span>
       <span>{name}</span>
       <div>
         {options.map((value) => (
-          <button key={value} aria-pressed={chosen.includes(value)} aria-label={`${name}, ${typeof value === "string" ? shown(value) : value}`} onClick={() => onPick(value)}>
+          <button key={value} aria-pressed={chosen.includes(value)} aria-label={`${name}, ${shown(value)}`} onClick={() => onPick(value)}>
             {text(value)}
           </button>
         ))}
