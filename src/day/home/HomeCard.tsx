@@ -11,9 +11,10 @@ import { NotSaved } from "../parts/NotSaved";
 import { Row, Tile } from "../parts/Row";
 import { Confirm } from "../parts/Sheet";
 import { Slim } from "../parts/Slim";
+import { Toggle } from "../parts/Toggle";
 import { useChanges } from "../parts/useSaving";
 import { dateThem, doneFrom, inGroups, lastDone, mostADay, onSheet, removeDone, tap, times, track, whoDid, writeDone, type HomeTask, type Who } from "./home";
-import { Picture } from "./pictures";
+import { Picture } from "../parts/pictures";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
 
@@ -92,7 +93,11 @@ export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit
               words={group.tasks.map((task) => task.id)}
               chosen={group.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}
               fold={foldOf(group.name)}
-              end={<Slim label="Show" words={["Last"]} chosen={dated ? "Last" : ""} name={(word) => word} onPick={() => void change(async () => [dateThem((await read("user_preferences"))[0], !dated)])} />}
+              end={
+                <Toggle says="Last time" on={dated} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], on)])}>
+                  Last
+                </Toggle>
+              }
               name={(id) => byId(id).name}
               says={(id) => says(byId(id))}
               icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />}

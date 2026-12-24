@@ -30,3 +30,6 @@ export const Heading = ({ children, end, fold }: { children: ReactNode; end?: Re
     {(!fold || fold.open) && end}
   </h3>
 );
+
+/** Buttons at the right of a heading, which keep it as slim as it is. */
+export const OnBand = ({ children }: { children: ReactNode }) => <span className="on-band">{children}</span>;

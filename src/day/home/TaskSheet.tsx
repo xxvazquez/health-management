@@ -7,14 +7,17 @@ import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
 import { Note } from "../parts/Note";
+import { IconChoice } from "../parts/IconChoice";
+import { picturesOf } from "../parts/pictures";
 import { OwnChoice } from "../parts/OwnChoice";
 import { Sheet, Tools } from "../parts/Sheet";
-import { Switch } from "../parts/Switch";
+import { Toggle } from "../parts/Toggle";
 import { sortedBy } from "../parts/words";
 import { isDaily, REPEATS, type HomeTask, type Repeat, type TaskWords } from "./home";
-import { Picture, PICTURES } from "./pictures";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** The first ones stand on the page itself. */
+const COMMON = picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]);
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, note: "", days: [], section: "", icon: null };
 
 /** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
@@ -28,7 +31,6 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
     if (!name.fine || name.isIn(taken(name.word, words.repeat))) return;
     onSave({ ...words, name: name.word, days: isDaily({ ...NEW, ...words } as HomeTask) ? words.days : [] });
   };
-  const pictures = words.icon && !PICTURES.includes(words.icon) ? [words.icon, ...PICTURES] : PICTURES;
   return (
     <Sheet
       title={task ? "Edit task" : "New task"}
@@ -95,17 +97,13 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
         </Fields>
       </section>
       {/* On paper two lines of it fit below the name. */}
-      <Note note={words.note ?? ""} most={90} onNote={(note) => set({ note: note.replace(/\n/g, " ") })} />
-      {words.note?.trim() && <Switch label="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })} />}
-      <Boxes
-        heading="Icon"
-        words={pictures}
-        chosen={words.icon ? [words.icon] : []}
-        row={7}
-        name={(key) => key.replace("lucide:", "").replace(/-\d$/, "").replaceAll("-", " ")}
-        inside={(key) => <Picture icon={key} name="" />}
-        onPick={(icon) => set({ icon: icon === words.icon ? null : icon })}
+      <Note
+        note={words.note ?? ""}
+        most={90}
+        end={words.note?.trim() && <Toggle says="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })}>Print</Toggle>}
+        onNote={(note) => set({ note: note.replace(/\n/g, " ") })}
       />
+      <IconChoice tone="home" common={COMMON} chosen={words.icon ?? null} onPick={(icon) => set({ icon })} />
     </Sheet>
   );
 }

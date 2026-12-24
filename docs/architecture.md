@@ -68,7 +68,6 @@ flowchart LR
 | | `HomeCard`, `HomeEdit`, `TaskSheet` | The card on Shared, Edit home tasks, one task |
 | | `HomePaper`, `Circles`, `WhoBoxes` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
-| | `pictures.tsx` | The picture of a task, the same on screen and on paper |
 
 ## Saving
 
@@ -155,7 +154,7 @@ Only in the demo so far. Signed in, there is no Shared and none of its tables ar
 - A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
 - Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
 - A task can be deleted only while nothing is recorded for it.
-- A task's category names its printed page, and its heading groups it there. Its note is printed below its name, unless **Print the note** is off.
+- A task's category names its printed page, and its heading groups it there. Its note is printed below its name, unless **Print** on that heading of the task is off.
 - The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `day.css`. The first weekly or yearly sheet printed sets the date that later ones count from.
 
 ## Shared parts
@@ -172,12 +171,13 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
+| `Toggle` | What a heading turns on or off. Choosing between several is for boxes and `Slim` |
+| `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
 | `Heading` | The band above a group. With `fold` a tap opens and closes it, and `useFolds` keeps which are open |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Month` | The name of a month with the one before and after |
 | `Count`, `Letters` | How many times, inside a box; a name in two letters, for something without a drawing |
-| `Switch` | A row that is on or off |
 | `Slim` | One choice in a slim line, such as who did it |
 | `Note` | A note, the same for every record |
 | `OwnChoice` | A row that offers the words in use, or a new one |

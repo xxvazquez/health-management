@@ -1,0 +1,88 @@
+"use client";
+
+import { createElement, useEffect, useState, type ComponentType } from "react";
+import { Drawing } from "./Drawing";
+import { Letters } from "./Letters";
+
+/** The shapes of a picture, as Lucide keeps them, on a square of 24. */
+export type IconNode = [string, Record<string, string | number>, IconNode?][];
+
+/** A task keeps the name of its Lucide picture after this. */
+const PREFIX = "lucide:";
+const known = new Map<string, Promise<IconNode | null>>();
+
+/** One picture, the same for the screen and for paper. Null when there is none of that name. */
+export function loadPicture(key: string): Promise<IconNode | null> {
+  const loading =
+    known.get(key) ??
+    (async () => {
+      if (!key.startsWith(PREFIX)) return null;
+      const { default: all } = await import("lucide-react/dynamicIconImports");
+      const load = (all as unknown as Record<string, () => Promise<{ __iconData?: { node: IconNode } }>>)[key.slice(PREFIX.length)];
+      return (load && (await load()).__iconData?.node) ?? null;
+    })();
+  known.set(key, loading);
+  loading.catch(() => known.delete(key));
+  return loading;
+}
+
+const draw = (node: IconNode): React.ReactNode[] => node.map(([tag, { key, ...shape }, inside], i) => createElement(tag, { key: key ?? i, ...shape }, inside && draw(inside)));
+
+/** The picture of a task, or the first letters of one without. */
+export function Picture({ icon, name, size }: { icon: string | null; name: string; size?: number }) {
+  const [loaded, setLoaded] = useState<{ icon: string; node: IconNode | null } | null>(null);
+  useEffect(() => {
+    if (!icon) return;
+    let left = false;
+    loadPicture(icon).then(
+      (node) => !left && setLoaded({ icon, node }),
+      () => undefined,
+    );
+    return () => void (left = true);
+  }, [icon]);
+  const node = loaded?.icon === icon ? loaded?.node : undefined;
+  if (icon && node) return <Drawing size={size} side={24}>{draw(node)}</Drawing>;
+  return <Letters name={name} />;
+}
+
+export interface Found {
+  key: string;
+  /** Its name in Lucide, in words. */
+  name: string;
+  Shape: ComponentType<{ size?: number; strokeWidth?: number }>;
+}
+
+let library: Promise<Found[]> | null = null;
+/** Every Lucide picture once, all in one file that is only fetched when the library opens. */
+export function loadLibrary(): Promise<Found[]> {
+  library ??= Promise.all([import("lucide-react"), import("lucide-react/dynamic")]).then(([{ icons }, { iconNames }]) => {
+    const shapes = icons as unknown as Record<string, Found["Shape"]>;
+    const seen = new Set<Found["Shape"]>();
+    return iconNames.flatMap((key) => {
+      const Shape = shapes[key.replace(/(^|-)(.)/g, (_, dash, letter: string) => letter.toUpperCase())];
+      if (!Shape || seen.has(Shape)) return [];
+      seen.add(Shape);
+      return [{ key: PREFIX + key, name: nameOf(key), Shape }];
+    });
+  });
+  library.catch(() => (library = null));
+  return library;
+}
+
+export const nameOf = (key: string) => key.replace(PREFIX, "").replace(/-\d+$/, "").replaceAll("-", " ");
+export const picturesOf = (names: string[]) => names.map((name) => PREFIX + name);
+
+/** Everyday words that Lucide calls something else. */
+const ALSO: Record<string, string[]> = {
+  fridge: ["refrigerator"], freezer: ["refrigerator", "snowflake"], rubbish: ["trash", "recycle"], garbage: ["trash"], bin: ["trash"], laundry: ["washing", "shirt"], clothes: ["shirt", "hanger"], iron: ["shirt"],
+  dishes: ["utensils"], dishwasher: ["utensils", "washing"], cook: ["cooking", "chef"], clean: ["brush", "spray", "sparkle"], vacuum: ["wind", "brush"], dust: ["wind", "feather"], window: ["app window", "blinds"], plant: ["sprout", "leaf", "flower"],
+  groceries: ["shopping"], basket: ["shopping"], sheets: ["bed"], pillow: ["bed"], shower: ["shower", "bath"], candle: ["flame"], money: ["wallet", "coins", "banknote"], bills: ["receipt", "wallet"], medicine: ["pill"], gym: ["dumbbell"], garden: ["shovel", "flower"], pet: ["paw", "dog", "cat"], shoes: ["footprints"], kids: ["baby"], tv: ["tv", "monitor"], tidy: ["archive", "box", "sofa"],
+};
+
+/** The pictures whose name has every word that is typed, or what it is also called. */
+export function search(all: Found[], typed: string): Found[] {
+  const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
+  const meant = words.map((word) => [word, ...Object.entries(ALSO).flatMap(([also, names]) => (word.length > 2 && also.startsWith(word) ? names : []))]);
+  const starts = ({ name }: Found) => name.startsWith(words[0]);
+  return all.filter(({ name }) => meant.every((some) => some.some((word) => ` ${name}`.includes(` ${word}`) || (word.length > 3 && name.includes(word))))).sort((a, b) => Number(starts(b)) - Number(starts(a)));
+}

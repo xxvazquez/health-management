@@ -13,7 +13,7 @@ import { Sheet, useBackCloses } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { addMonths } from "../time";
 import { loadHolidays } from "./holidays";
-import { Picture } from "./pictures";
+import { Picture } from "../parts/pictures";
 import { kindSpan, paperPages, sheetFileName, sheetPages, startsIn, type SheetKind } from "./sheets";
 import { sheetSettings } from "./home";
 import { useHome } from "./useHome";

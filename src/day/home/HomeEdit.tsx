@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
-import { Heading, useFolds, type Fold } from "../parts/Heading";
+import { Heading, OnBand, useFolds, type Fold } from "../parts/Heading";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
@@ -12,7 +12,7 @@ import { Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask } from "./home";
-import { Picture } from "./pictures";
+import { Picture } from "../parts/pictures";
 import { TaskSheet } from "./TaskSheet";
 import { useHome } from "./useHome";
 
@@ -24,10 +24,10 @@ function Group({ name, fold, tasks, onOrder, children }: { name: string; fold: F
       <Heading
         fold={fold}
         end={
-          <span className="on-band">
+          <OnBand>
             {sort.back}
             {sort.button}
-          </span>
+          </OnBand>
         }
       >
         {name}

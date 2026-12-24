@@ -13,7 +13,7 @@ import { useInTurn } from "../parts/useSaving";
 import { addDays, dateOfMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
 import { addDone, after, coversOf, doneFrom, inGroups, plannedOn, startOf, times, whoDid, within, type HomeTask, type Who } from "./home";
-import { Picture } from "./pictures";
+import { Picture } from "../parts/pictures";
 import { circlesOf } from "./sheets";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";

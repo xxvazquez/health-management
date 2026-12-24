@@ -66,6 +66,23 @@ it("marks a task for whoever is chosen, as often as it is planned, and takes it 
   }
 });
 
+it("finds an icon in the library, by its name or an everyday word", async () => {
+  await start();
+  await press("Edit our home");
+  await press("Edit Bed");
+  await press("All", screen.getByRole("dialog", { name: "Edit task" }));
+  const library = screen.getByRole("dialog", { name: "Icons" });
+  const find = within(library).getByLabelText("Search icons");
+  fireEvent.change(find, { target: { value: "xyzxyz" } });
+  expect(await within(library).findByText(/No icon for/, {}, { timeout: 5000 })).toBeVisible();
+  fireEvent.change(find, { target: { value: "fridge" } });
+  await within(library).findByRole("button", { name: "refrigerator" });
+  fireEvent.change(find, { target: { value: "guitar" } });
+  await press("guitar", library);
+  await press("Save", screen.getByRole("dialog", { name: "Edit task" }));
+  await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ icon: "lucide:guitar" }));
+});
+
 it("doesn't add what was already filled in from paper for that week, but can take it away", async () => {
   did("z", "ba", weekStart(today), { covers: "week" });
   await start();
@@ -85,7 +102,7 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     did("y", "be", "2026-12-12");
     did("z", "ba", "2026-12-07", { covers: "week" });
     await start();
-    await press("Last");
+    fireEvent.click(screen.getByRole("switch", { name: "Last time" }));
     expect(await screen.findByRole("button", { name: "Bed, last 20 Dec" })).toHaveTextContent("20 Dec");
     screen.getByRole("button", { name: "Dishes" });
     await press(/^Weekly/);

@@ -1,7 +1,7 @@
 import fontkit from "@pdf-lib/fontkit";
 import { LineCapStyle, LineJoinStyle, PDFDocument, popGraphicsState, pushGraphicsState, rgb, setLineJoin, type PDFFont, type PDFPage } from "pdf-lib";
 import { CIRCLE, HEADING, OTHER, PAIR, circlesOf, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
-import { loadPicture, type IconNode } from "./pictures";
+import { loadPicture, type IconNode } from "../parts/pictures";
 
 // Draws the paper pages from sheets.ts as a PDF: black on white, thin
 // rounded folder-card frames, dashed circles, Inter. Every size is in points
