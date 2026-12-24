@@ -9,7 +9,7 @@ import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { layoutOf, setBeside, type Layout } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
+import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { canDelete, choicesOf, FIXED, heldBy, isFixed, isList, isOwn, isShort, isSorted, SECTIONS, sorted, STOOL_SHEET, withWord, type OwnSection, type Section } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
@@ -57,10 +57,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       left={
         section !== null && (
-          <span className="tools">
-            <button aria-label="Back" onClick={leave}>
-              <Icon name="back" />
-            </button>
+          <Tools onBack={leave}>
             {own && (
               <>
                 <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggleAdding}>
@@ -71,10 +68,9 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
                 </button>
               </>
             )}
-          </span>
+          </Tools>
         )
       }
-      right={<button onClick={onClose}>Done</button>}
     >
       {failed && <NotSaved />}
       {section === null ? (
