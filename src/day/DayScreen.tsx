@@ -6,6 +6,7 @@ import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
+import { NotSaved } from "./parts/NotSaved";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { inOrder, type Stool } from "./stool/stool";
@@ -123,11 +124,7 @@ function Day() {
         <button className="icon corner" aria-label="Edit stool" onClick={() => setOpen({ sheet: "edit stool" })}>
           <Icon name="edit" />
         </button>
-        {failed && (
-          <p className="failed" role="alert">
-            Not saved. Tap the type again.
-          </p>
-        )}
+        {failed && <NotSaved hint="Tap the type again." />}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
       </section>
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}

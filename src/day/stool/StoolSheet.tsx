@@ -6,6 +6,7 @@ import { choicesOf, FIXED, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSec
 import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
 import { FITS_BESIDE, layoutOf, rowsOf } from "../parts/layout";
+import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, TIMES, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
@@ -105,11 +106,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         left={fresh && <button onClick={cancel}>Cancel</button>}
         right={<button onClick={() => void done()}>Done</button>}
       >
-        {failed && (
-          <p className="failed" role="alert">
-            Not saved. <button onClick={() => void store()}>Try again</button>
-          </p>
-        )}
+        {failed && <NotSaved onRetry={() => void store()} />}
         <section>
           <h3>
             Type
