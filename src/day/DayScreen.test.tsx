@@ -239,4 +239,14 @@ describe("the calendar", () => {
     tap("Today", await sheet());
     expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
   });
+
+  it("adds one stool however quickly the type is tapped", async () => {
+    await open();
+    tap("Add stool type 4");
+    tap("Add stool type 4");
+    await sheet();
+    await waitFor(() => expect(stools().length).toBeGreaterThan(0));
+    await new Promise((later) => setTimeout(later, 50));
+    expect(stools()).toHaveLength(1);
+  });
 });
