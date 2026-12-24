@@ -143,7 +143,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; }
 /* On the narrowest phones the longest usual words need this to stay whole. */
-@media (max-width: 374px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
+/* The longest words need the smaller size on a narrow phone, and on Android,
+ * whose letters are wider than an iPhone's, a little sooner. */
+@media (max-width: 374px) { .day .tiles button { font-size: var(--tiny); } }
+@supports not (font: -apple-system-body) {
+  @media (max-width: 392px) { .day .tiles button { font-size: var(--tiny); } }
+}
 .day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
