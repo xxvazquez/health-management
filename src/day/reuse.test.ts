@@ -1,0 +1,108 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+
+/** What several places share is made once: a part in `parts/`, a rule in `day.css`.
+ * Each check names what was made twice, and where. */
+
+const HOME = "src/day/";
+const code = (readdirSync(HOME, { recursive: true }) as string[])
+  .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
+  .map((file) => ({ file, text: readFileSync(HOME + file, "utf8") }));
+const rules = [
+  ...readFileSync(`${HOME}day.css`, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+].map(([, selector, body]) => ({
+  selector: selector.trim(),
+  lines: body
+    .split(";")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("--")),
+}));
+
+/** Where each thing that is found stands, for those found in more than one place. */
+function twice(found: { what: string; where: string }[]) {
+  const places = new Map<string, Set<string>>();
+  for (const { what, where } of found) places.set(what, (places.get(what) ?? new Set()).add(where));
+  return [...places].filter(([, where]) => where.size > 1).map(([what, where]) => `${what}: ${[...where].join(", ")}`);
+}
+
+it("reads the whole of Day", () => {
+  expect(code.length).toBeGreaterThan(15);
+  expect(rules.length).toBeGreaterThan(150);
+});
+
+it("makes headers, panels, lists with switches and drawings only in parts", () => {
+  const made = /<(h2|dialog|header|ul|dl|svg)\b|role="switch"/g;
+  // The header of Day itself, and the seven types, which no icon set has.
+  const own = ["DayScreen.tsx <header", "stool/stoolIcons.tsx <svg"];
+  const found = code
+    .filter(({ file }) => !file.startsWith("parts/"))
+    .flatMap(({ file, text }) => [...text.matchAll(made)].map(([what]) => `${file} ${what}`))
+    .filter((one) => !own.includes(one));
+  expect(found, "use Card, Sheet, EditList, Facts or Icon").toEqual([]);
+});
+
+it("gives a look to one file only", () => {
+  // The smallest pieces, made to stand anywhere, and the states and colours of a thing.
+  const anywhere = /^(icon|tile|swatch|do|failed|on|now|held|[ct]-.*)$/;
+  // The white behind the fields of the sign-in, which has no header.
+  const own = ["SignIn.tsx card"];
+  const found = code.flatMap(({ file, text }) =>
+    [...text.matchAll(/className=(?:"([^"]*)"|\{([^\n]*?)\}(?=[\s>]))/g)]
+      .flatMap(([, plain, worked]) => (plain !== undefined ? [plain] : [...worked.matchAll(/"([^"]*)"|`([^`]*)`/g)].map(([, a, b]) => a ?? b.replace(/\S*\$\{.*?\}\S*/g, " "))))
+      .flatMap((names) => names.split(/\s+/))
+      .filter((name) => /^[a-z][\w-]*$/.test(name) && !anywhere.test(name) && !own.includes(`${file} ${name}`))
+      .map((what) => ({ what, where: file })),
+  );
+  expect(found.length).toBeGreaterThan(30);
+  expect(twice(found), "make it a part in src/day/parts/").toEqual([]);
+});
+
+it("types no colour, size or space into a component", () => {
+  const found = code.flatMap(({ file, text }) =>
+    [...text.matchAll(/style=\{([^\n]*?\})\}?/g)].filter(([, style]) => /["'`]|\b(margin|padding|font|width|height|color)\w*:/.test(style)).map(([style]) => `${file} ${style}`),
+  );
+  expect(found, "give it a class in day.css").toEqual([]);
+});
+
+it("writes the same look once", () => {
+  const found = rules.flatMap((one, i) =>
+    rules.slice(0, i).flatMap((other) => {
+      const same = one.lines.filter((line) => other.lines.includes(line));
+      return same.length >= 5 ? [`${other.selector} and ${one.selector} { ${same.join("; ")} }`] : [];
+    }),
+  );
+  expect(found, "write what they share in one rule for both, with :is()").toEqual([]);
+});
+
+it("gives every heading of a kind the same size", () => {
+  const sizes = (heading: string) =>
+    rules
+      .filter(({ selector }) => new RegExp(`\\b${heading}$`).test(selector))
+      .flatMap(({ selector, lines }) => lines.filter((line) => line.startsWith("font-size:")).map((line) => ({ selector, line })));
+  expect(sizes("h1").length * sizes("h2").length).toBeGreaterThan(0);
+  expect(sizes("h1").filter(({ line }) => line !== "font-size: var(--page)")).toEqual([]);
+  expect(sizes("h2").filter(({ line }) => line !== "font-size: var(--title)")).toEqual([]);
+});
+
+it("takes every text size from the six there are", () => {
+  // The hour under a stool, the smallest there is, and the sign-in, where less than 16px makes an iPhone zoom in.
+  const own = [".day .box > span", ".day .sign-in"];
+  const found = rules
+    .filter(({ selector }) => selector.startsWith(".day") && !own.includes(selector))
+    .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|text|title|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));
+  expect(found).toEqual([]);
+});
+
+it("has no lines of code copied from one file to another", () => {
+  const LONG = 4;
+  const found = code.flatMap(({ file, text }) => {
+    const lines = text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 3 && !/^(import |<\/|\/\/|\/?\*)/.test(line));
+    return lines.slice(LONG - 1).map((_, i) => ({ what: lines.slice(i, i + LONG).join(" "), where: file }));
+  });
+  expect(twice(found), "make it a part in src/day/parts/, or a function both use").toEqual([]);
+});

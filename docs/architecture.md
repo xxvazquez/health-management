@@ -105,9 +105,10 @@ In `src/day/parts/`. Nothing here knows about stool.
 
 | Part | For |
 |---|---|
-| `Sheet`, `Tools`, `Confirm`, `useBackCloses` | A panel over Day with Done at the right, Back on a page inside it, a question before something is lost, and the phone's Back |
+| `Card` | One kind of record on Day: its header, the icon that edits what it offers, and its contents |
+| `Sheet`, `Tools`, `Confirm`, `useBackCloses` | A panel over Day with Done at the right, the icons at its left with Back on a page inside it, a question before something is lost, and the phone's Back |
 | `Facts` | What a record holds, to read |
-| `Row`, `Tile` | One line of a list: a picture, a name with a note under it, and something at the right. Settings and Help are made of these |
+| `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or hide it |
 | `useStored` | Keeps a new order on screen while it is being stored |
@@ -118,6 +119,15 @@ In `src/day/parts/`. Nothing here knows about stool.
 | `Icon`, `Line` | The icons, all drawn with the same line |
 | `layout.ts` | The order, hidden sections and shared rows of any sheet, given its `Arrangeable` |
 | `preferences.ts` | Reading and saving one setting without touching the others |
+
+`reuse.test.ts` fails when something is made a second time instead of taken from here:
+
+- a header, a panel, a list with switches or a drawing outside `parts/`
+- the same class in two files, or four lines of code copied to another file
+- five declarations that two rules in `day.css` share
+- a colour, size or space typed into a component, or a text size that isn't one of the six
+
+What may stand in two places is listed in the test, with the reason. A browser test compares the headers and margins as they appear on screen. A new card is compared by itself; a new sheet has to be added to that test.
 
 To make another card editable, describe its sections in an `Arrangeable` (see `STOOL_SHEET` in `arrange.ts`), then use `layoutOf`, `saveLayout` and `EditList`.
 

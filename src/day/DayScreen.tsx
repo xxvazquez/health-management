@@ -6,6 +6,7 @@ import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { Calendar } from "./Calendar";
+import { Card } from "./parts/Card";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Tile } from "./parts/Row";
@@ -141,17 +142,10 @@ function Day({ account }: { account?: Account }) {
       </header>
       <Week day={day} today={today} stools={byDay} period={period} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
-      <section className="card c-stool" aria-labelledby="stool">
-        <h2 id="stool">
-          <TypeIcon type={4} size={20} />
-          Stool
-        </h2>
-        <button className="icon corner" aria-label="Edit stool" onClick={() => setOpen({ sheet: "edit stool" })}>
-          <Icon name="edit" />
-        </button>
+      <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
         {failed && <NotSaved hint="Tap the type again." />}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
-      </section>
+      </Card>
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={period} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}

@@ -7,17 +7,26 @@ export const Tile = ({ icon }: { icon: IconName }) => (
   </span>
 );
 
-/** One line of a list: a picture, a name with a note under it, and something at the right. With `onClick` all of it is a button. */
-export function Row({ picture, name, note, end, onClick }: { picture: ReactNode; name: string; note?: ReactNode; end?: ReactNode; onClick?: () => void }) {
+/** One line of a list. With `onClick` all of it is a button. */
+export function Line({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
   const Whole = onClick ? "button" : "div";
   return (
     <Whole className="row" onClick={onClick}>
+      {children}
+    </Whole>
+  );
+}
+
+/** A line with a picture, a name with a note under it, and something at the right. */
+export function Row({ picture, name, note, end, onClick }: { picture: ReactNode; name: string; note?: ReactNode; end?: ReactNode; onClick?: () => void }) {
+  return (
+    <Line onClick={onClick}>
       {picture}
       <span>
         {name}
         {note && <small>{note}</small>}
       </span>
       {end}
-    </Whole>
+    </Line>
   );
 }

@@ -22,6 +22,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Every group of choices begins and ends on those margins: boxes share the width of the row, they never float in it.
 - The white above a group of boxes and below it, or below its words, looks the same. `Boxes` sets it for every group.
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
+- Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
 - An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.

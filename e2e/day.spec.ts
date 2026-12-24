@@ -273,6 +273,56 @@ test.describe("day", () => {
     expect((await margins("dialog", ".legend button", ".legend button:last-child")).right).toEqual(same.right);
   });
 
+  test("every header looks the same, on the cards and on the sheets", async ({ page }) => {
+    await page.goto("/day/");
+    await expect(page.locator(".card").first()).toBeVisible();
+    /** Size, weight, height and margins of each header, as they are on screen. */
+    const headers = (find: string) =>
+      page.locator(find).evaluateAll((all) =>
+        all.map((bar) => {
+          const title = bar.matches("h2") ? bar : bar.querySelector("h2")!;
+          const { fontSize, fontWeight, columnGap } = getComputedStyle(title);
+          const [edge, name] = [bar.getBoundingClientRect(), title.getBoundingClientRect()];
+          const range = document.createRange();
+          range.selectNodeContents(bar);
+          const inside = range.getBoundingClientRect();
+          return { type: [fontSize, fontWeight, columnGap].join(" "), tall: Math.round(edge.height), left: Math.round(inside.left - edge.left), middle: Math.abs(Math.round((name.left + name.right - edge.left - edge.right) / 2)) };
+        }),
+      );
+    const cards = await headers(".card h2");
+    for (const card of cards) expect(card).toEqual({ ...cards[0], left: 16, middle: 0 });
+
+    const sheets: Record<string, Awaited<ReturnType<typeof headers>>[number]> = {};
+    const look = async (name: string) => {
+      const sheet = page.getByRole("dialog", { name, exact: true });
+      await expect(sheet).toBeVisible();
+      [sheets[name]] = await headers("dialog > header");
+      const done = await sheet.getByRole("button", { name: "Done" }).evaluate((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        return Math.round(button.closest("dialog")!.getBoundingClientRect().right - range.getBoundingClientRect().right);
+      });
+      expect(done, `Done in ${name}`).toBe(16);
+    };
+    const open = (name: string) => page.getByRole("button", { name, exact: true }).click();
+    const done = async () => {
+      await open("Done");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    };
+    for (const name of ["Calendar", "Settings", "Edit stool"]) {
+      await open(name);
+      await look(name);
+      if (name === "Edit stool") {
+        await open("Edit Characteristics");
+        await look("Characteristics");
+      }
+      await done();
+    }
+    await open("Add stool type 4");
+    await look("Stool");
+    for (const [name, { type, tall, middle }] of Object.entries(sheets)) expect({ type, tall, middle }, name).toEqual({ type: cards[0].type, tall: sheets.Calendar.tall, middle: 0 });
+  });
+
   test("the words below the boxes keep to the margins and to themselves", async ({ page }) => {
     await page.goto("/day/");
     // The letters an Android phone shows, instead of whatever this machine has.

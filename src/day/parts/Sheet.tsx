@@ -11,12 +11,14 @@ function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
   }, [dialog]);
 }
 
-/** The icons at the left of a sheet: Back on a page inside it, then its own. */
-export const Tools = ({ onBack, children }: { onBack: () => void; children?: ReactNode }) => (
+/** The icons at the left of a sheet: with `onBack`, on a page inside it, Back comes first. */
+export const Tools = ({ onBack, children }: { onBack?: () => void; children?: ReactNode }) => (
   <span className="tools">
-    <button aria-label="Back" onClick={onBack}>
-      <Icon name="back" />
-    </button>
+    {onBack && (
+      <button aria-label="Back" onClick={onBack}>
+        <Icon name="back" />
+      </button>
+    )}
     {children}
   </span>
 );

@@ -7,7 +7,7 @@ import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
+import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
@@ -114,7 +114,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
           fresh ? (
             <button onClick={cancel}>Cancel</button>
           ) : (
-            <span className="tools">
+            <Tools>
               <button aria-label="Delete" onClick={() => setAsking(true)}>
                 <Icon name="bin" />
               </button>
@@ -123,10 +123,9 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
                   <Icon name="pencil" />
                 </button>
               )}
-            </span>
+            </Tools>
           )
         }
-        right={<button onClick={leave}>Done</button>}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
         {editing ? (

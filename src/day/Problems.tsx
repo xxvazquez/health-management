@@ -9,6 +9,7 @@ import { STOOL_SHEET } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
+import { Line } from "./parts/Row";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { shown, type Stool } from "./stool/stool";
 import { write } from "./time";
@@ -82,7 +83,7 @@ function Version({ name, row }: { name: string; row: Row | null }) {
   return (
     <div className="version">
       <small>{name}</small>
-      <div className="row">{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{summary(row)}</span>}</div>
+      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{summary(row)}</span>}</Line>
     </div>
   );
 }
