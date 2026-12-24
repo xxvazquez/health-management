@@ -5,7 +5,7 @@ import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { layoutOf, layoutText } from "./parts/layout";
-import { STOOL_SHEET } from "./stool/arrange";
+import { choicesOf, OWN, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
 import { Press } from "./parts/Button";
 import { Icon } from "./parts/icons";
@@ -15,12 +15,14 @@ import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { shown, type Stool } from "./stool/stool";
 import { write } from "./time";
 import { useWorkout } from "./workout/useWorkout";
-import { amount, type Exercise, type Lift } from "./workout/workout";
+import { amount, exercisesFrom, type Exercise, type Lift } from "./workout/workout";
+
+type Data = ReturnType<typeof useData>;
 
 /** Changes that couldn't be sent by themselves. Both versions are shown, and
  * neither replaces the other before the person has chosen. */
 export function Problems({ problems, onClose }: { problems: Entry[]; onClose: () => void }) {
-  const { answer } = useData();
+  const { answer, rows } = useData();
   const [discarding, setDiscarding] = useState<Entry | null>(null);
   const [failed, setFailed] = useState(false);
   useBackCloses(true, () => (onClose(), true));
@@ -43,15 +45,17 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
         {failed && <NotSaved />}
         {problems.map((entry) => {
           const problem = entry.problem!;
-          const row = entry.row ?? (problem.kind === "clash" ? problem.theirs : entry.base);
+          const theirs = problem.kind === "clash" ? problem.theirs : entry.base;
+          const row = entry.row ?? theirs;
+          const [mine, other] = entry.table === "user_preferences" ? differences(entry.row, theirs, rows) : [];
           return (
             <section key={`${entry.table}${entry.key}`} className={`problem c-${isWorkout(entry) ? "workout" : "stool"}`}>
-              <h3>{titleOf(entry, row)}</h3>
+              <h3>{entry.table === "user_preferences" ? "Your arrangement" : titleOf(entry, row)}</h3>
               {problem.kind === "clash" ? (
                 <>
                   <p>Changed here and on another device.</p>
-                  <Version name="Here" row={entry.row} />
-                  <Version name="Other device" row={problem.theirs} />
+                  <Version name="Here" row={entry.row} text={mine} />
+                  <Version name="Other device" row={problem.theirs} text={other} />
                   <div className="choose">
                     <Press onClick={() => void give(entry, "keep mine")}>Keep mine</Press>
                     <Press onClick={() => void give(entry, "take theirs")}>Keep the other</Press>
@@ -60,7 +64,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
               ) : (
                 <>
                   <p>It is still on this phone, but the database didn’t accept it ({problem.code}).</p>
-                  <Version name="Here" row={entry.row} />
+                  <Version name="Here" row={entry.row} text={mine} />
                   <div className="choose">
                     <Press onClick={() => void give(entry, "try again")}>Try again</Press>
                     <Press bad onClick={() => setDiscarding(entry)}>Discard</Press>
@@ -84,23 +88,41 @@ function titleOf(entry: Entry, row: Row | null): string {
   return row ? `${kind}, ${write(String(row.date), { weekday: "short", day: "numeric", month: "short" })}` : kind;
 }
 
-/** What was arranged, offered or lifted, in words. */
+/** Everything a person can arrange, in words. */
+function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
+  const now = preferences ?? undefined;
+  const order = (name: string, words: string[]) => `${name}: ${words.join(", ")}`;
+  return [
+    layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, now)),
+    ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => shown(choice.label)))),
+    order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
+  ];
+}
+
+/** Two arrangements in words, each with only what isn't the same in the other. */
+function differences(mine: Row | null, theirs: Row | null, rows: Data["rows"]): [string, string] {
+  const [a, b] = [arranged(mine, rows), arranged(theirs, rows)];
+  const only = (these: string[], those: string[]) => these.filter((line, i) => line !== those[i]).join(". ") || "A setting that this version doesn’t show";
+  return [only(a, b), only(b, a)];
+}
+
+/** What was offered or lifted, in words. */
 function summary(row: Row, exercises: Exercise[]): string {
   if ("weight_kg" in row) {
     const exercise = exercises.find((other) => other.id === row.item_id);
     return exercise ? `${exercise.name}, ${amount(row as Lift, exercise)}` : String(row.weight_kg);
   }
   if ("name" in row) return "is_archived" in row ? `${String(row.name)}, ${row.is_archived ? "archived" : "in use"}` : String(row.name);
-  if ("label" in row) return `${shown(String(row.label))}, ${row.is_archived ? "archived" : "in use"}`;
-  return layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, row));
+  return `${shown(String(row.label))}, ${row.is_archived ? "archived" : "in use"}`;
 }
 
-function Version({ name, row }: { name: string; row: Row | null }) {
+/** One side of a change. `text` says it in words already. */
+function Version({ name, row, text }: { name: string; row: Row | null; text?: string }) {
   const { exercises } = useWorkout();
   return (
     <div className="version">
       <small>{name}</small>
-      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{summary(row, exercises)}</span>}</Line>
+      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{text ?? summary(row, exercises)}</span>}</Line>
     </div>
   );
 }

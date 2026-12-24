@@ -249,3 +249,17 @@ it("opens an exercise to rename it, and changes its unit or deletes it only whil
   tap("Delete", await screen.findByRole("alertdialog"));
   await waitFor(() => expect(item("ro")).toBeUndefined());
 });
+
+it("says what is different when two devices arranged the exercises differently", async () => {
+  known();
+  far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  const mine = { user_id: ME, prefs: { orders: { workout: ["sq", "be"] } }, updated_at: "2026-12-24T08:00:00Z" };
+  const theirs = { ...mine, prefs: { orders: { workout: ["be", "sq"] } }, updated_at: "2026-12-24T09:00:00Z" };
+  far.put("user_preferences", theirs);
+  await source.store.save(ME, [{ table: "user_preferences", row: { prefs: mine.prefs } }]);
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: /1 change needs your answer/ }));
+  const panel = within(await sheet());
+  expect(panel.getByText("Exercises: Squat, Bench Press")).toBeVisible();
+  expect(panel.getByText("Exercises: Bench Press, Squat")).toBeVisible();
+});
