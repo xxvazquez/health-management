@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser.
+Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser until the next day.
 
 ### Commands
 

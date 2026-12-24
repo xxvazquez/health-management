@@ -15,7 +15,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on invented records and an imitated database (`trial.ts`), both kept in the browser. It reaches nothing outside it, says that its records are invented and leads back to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
+One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on invented records and an imitated database (`trial.ts`), both kept in the browser until the day ends. Opened on a new day, it starts again with records dated back from that day. It reaches nothing outside it, says that its records are invented and leads back to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
 
 A build refuses any other project unless `LAUVA_TEST_PROJECT` holds its host name.
 
