@@ -281,7 +281,7 @@ test.describe("day", () => {
       const wrong = await sheet.evaluate((box) => {
         const edge = box.getBoundingClientRect();
         const words = [...box.querySelectorAll(".tiles button")].flatMap((button) => {
-          const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+          const text = button.querySelector(".tile + span")?.firstChild;
           if (!text) return [];
           const range = document.createRange();
           range.selectNodeContents(text);
