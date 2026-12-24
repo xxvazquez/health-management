@@ -208,7 +208,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
  * whose letters are wider than an iPhone's, a little sooner. */
 @media (max-width: 374px) { .day .tiles button { --lines: 3; font-size: var(--tiny); letter-spacing: -.02em; } }
 @supports not (font: -apple-system-body) {
-  @media (max-width: 392px) { .day .tiles button { --lines: 3; font-size: var(--tiny); letter-spacing: -.02em; } }
+  .day .tiles button { --lines: 3; }
+  @media (max-width: 392px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
 }
 /* A line of text brings its own space below, so the word gives some back: as much white below it as above the box. */
 .day .tiles .tile + span { margin-bottom: -2px; }
@@ -221,7 +222,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.tiles .tile, .circles button) { position: relative; }
 .day .count { display: block; font-size: var(--tiny); font-weight: 500; line-height: 1; }
 .day .tiles i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
-/* A name has two lines, and a third only where a narrow phone with wide letters would cut it. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
+/* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
 .day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; }
 /* A number between the boxes that make it less or more. */
