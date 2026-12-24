@@ -9,7 +9,7 @@ export interface Source {
   store: Store;
   server: Server;
   owner: string;
-  /** Invented records, to be labelled as such. */
+  /** Sample data, to be labelled as such. */
   example?: boolean;
 }
 

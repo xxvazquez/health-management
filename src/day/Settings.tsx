@@ -14,7 +14,7 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
   );
 }
 
-/** Without an email nobody is signed in and the records are invented. */
+/** Without an email nobody is signed in and the records are sample data. */
 export function Settings({ email, unsent, onClose }: { email?: string; unsent: number; onClose: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
@@ -25,7 +25,7 @@ export function Settings({ email, unsent, onClose }: { email?: string; unsent: n
   });
   return (
     <Sheet title="Settings" icon={null} tone="app" onClose={onClose} right={<button onClick={onClose}>Done</button>}>
-      <Facts facts={[email ? { name: "Account", value: email } : { name: "Records", value: "Invented, to try Lauva" }]} />
+      <Facts facts={[email ? { name: "Account", value: email } : { name: "Records", value: "Sample data" }]} />
       {email && (
         <button className="leave" onClick={() => setLeaving(true)}>
           Sign out

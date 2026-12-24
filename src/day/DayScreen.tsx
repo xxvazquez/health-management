@@ -61,7 +61,7 @@ function Opened({ open, email }: { open: () => Promise<Source>; email?: string }
           <Day email={email} />
           {source.example && (
             <p className="example">
-              Demo with invented records {connected && <Link href="/day">Sign in</Link>}
+              Demo · Sample data {connected && <Link href="/day">Sign in</Link>}
             </p>
           )}
         </DataProvider>
