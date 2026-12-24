@@ -62,23 +62,19 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
               <Icon name="back" />
             </button>
             {own && (
-              <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggleAdding}>
-                <Icon name="plus" />
-              </button>
+              <>
+                <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggleAdding}>
+                  <Icon name="plus" />
+                </button>
+                <button aria-label="Sort A–Z" disabled={isSorted(choicesOf(own, options, preferences))} onClick={() => void editChoices(own, sorted)}>
+                  <Icon name="sort" />
+                </button>
+              </>
             )}
           </span>
         )
       }
-      right={
-        <>
-          {own && (
-            <button aria-label="Sort A–Z" disabled={isSorted(choicesOf(own, options, preferences))} onClick={() => void editChoices(own, sorted)}>
-              A–Z
-            </button>
-          )}
-          <button onClick={onClose}>Done</button>
-        </>
-      }
+      right={<button onClick={onClose}>Done</button>}
     >
       {failed && <NotSaved />}
       {section === null ? (
@@ -155,7 +151,7 @@ function Choices({ section, choices, stools, edit }: { section: OwnSection; choi
           const name = shown(choice.label);
           const extra = canDelete(choice, stools) && (
             <button className="gone" aria-label={`Delete ${name}`} onClick={() => setDeleting(choice)}>
-              Delete
+              <Icon name="bin" />
             </button>
           );
           return { key: keyOf(choice), name, on: choice.on, says: `Offer ${name}`, icon: <WordIcon word={choice.label} />, extra };

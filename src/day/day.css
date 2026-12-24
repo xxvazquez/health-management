@@ -105,7 +105,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sheet > header h2 { display: flex; align-items: center; justify-content: center; gap: var(--gap); font-size: var(--title); font-weight: 500; white-space: nowrap; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
-.day .sheet > header button + button { margin-left: 2px; }
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .day .body section > h3 { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
 .day .body > section:first-child > h3 { margin-top: 0; }
@@ -192,6 +191,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 .day .tools { display: flex; margin-left: calc((var(--icon) - var(--box)) / 2 - 3px); }
 .day .sheet > header .tools button { display: grid; place-items: center; width: var(--box); margin: 0; padding: 0; }
+/* The arrow is narrower than the other icons. */
+.day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */
 .day .body section > h3:has(+ .edit) { margin: 0; }
 .day .edit { margin: 0; padding: 0; list-style: none; }
@@ -204,7 +205,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .edit .held { position: relative; box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
 .day .edit .name svg { color: var(--ink2); }
-.day .edit .gone { min-height: var(--box); padding: 0 var(--gap); color: var(--bad); }
+.day .edit .gone { display: grid; place-items: center; flex: none; width: var(--box); height: var(--box); color: var(--ink2); }
 .day .grip { position: relative; display: grid; place-items: center; width: var(--box); height: var(--box); color: var(--ink2); }
 .day .switch { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .switch i { width: var(--switch); height: 24px; padding: 2px; border-radius: 50px; background: var(--off); transition: background .15s; }

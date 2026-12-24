@@ -23,6 +23,7 @@ const ICONS = {
   edit: <><path d="M14 17H5M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></>,
   grip: <path d="M5 9h14M5 15h14"/>,
   bin: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>,
+  sort: <path d="m3 16 4 4 4-4M7 20V4M20 9h-5M15 11V6.5a2.5 2.5 0 0 1 5 0V11M15 14h5l-5 6h5"/>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   plus: <path d="M12 5v14M5 12h14"/>,
   with: <><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,

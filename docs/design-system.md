@@ -19,6 +19,8 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
+- An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
+- In the bar of a sheet, icons stand at the left and Done at the right.
 - An icon is 20px, drawn on a 24px grid with a 1.5px line.
 
 ## Assets
