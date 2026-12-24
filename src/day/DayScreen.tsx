@@ -165,6 +165,11 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
             <small>{dayAndMonth(day)}</small>
           </button>
         </h1>
+        {day !== today && (
+          <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
+            <Icon name="latest" />
+          </button>
+        )}
         <button className="icon" aria-label="Calendar" disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })}>
           <Icon name="calendar" />
         </button>

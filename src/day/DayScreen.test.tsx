@@ -299,7 +299,7 @@ describe("stool on Day", () => {
 });
 
 describe("the calendar", () => {
-  it("moves the week to an older day, and Today brings it back", async () => {
+  it("moves the week to an older day, and Today or the arrow brings it back", async () => {
     const day = addDays(today, -20);
     far.put("stool_logs", full({ id: "old", date: day, logged_at: momentOf(day, "10:15"), symptoms: ["Mucus"] }));
     await open();
@@ -315,7 +315,12 @@ describe("the calendar", () => {
     expect(screen.queryByRole("region", { name: "This week" })).toBeNull();
     tap("Calendar");
     tap("Today", await sheet());
-    expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
+    const week = await screen.findByRole("region", { name: "This week" });
+    expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
+    tap(write(addDays(today, -1), { weekday: "long", day: "numeric", month: "long" }), week);
+    expect(screen.getByRole("heading", { name: /^Yesterday/ })).toBeVisible();
+    tap("Back to today");
+    expect(screen.getByRole("heading", { name: /^Today/ })).toBeVisible();
   });
 
   it("marks a day of the period, in the week too", async () => {
