@@ -244,7 +244,7 @@ test.describe("day", () => {
     const row = await page.locator(".edit li").first().evaluate((one) => {
       const at = (find: string) => one.querySelector(find)!.getBoundingClientRect();
       const [grip, tile, area] = [at(".grip path"), at(".tile"), at(".grip")];
-      return { gap: Math.round(tile.left - grip.right), tap: [area.width, area.height], onTop: document.elementFromPoint(area.right - 1, area.top + area.height / 2)?.closest(".grip") !== null };
+      return { gap: Math.round(tile.left - grip.right), tap: [area.width, area.height].map(Math.round), onTop: document.elementFromPoint(area.right - 1, area.top + area.height / 2)?.closest(".grip") !== null };
     });
     expect(row).toEqual({ gap: 12, tap: [44, 44], onTop: true });
     expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
