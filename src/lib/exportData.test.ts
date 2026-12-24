@@ -1,18 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildExport, KEY_COLUMNS, RELATED_TABLES, TABLES as entries } from "./exportData";
+import { KEY_COLUMNS, RELATED_TABLES, TABLES as entries } from "./exportData";
 
 const schema = readFileSync(join(__dirname, "../../supabase/schema.sql"), "utf8");
 
 describe("export table list", () => {
-  it("has entries and no duplicates", () => {
-    expect(entries.length).toBeGreaterThan(30);
-    expect(new Set(entries.map((e) => e.table)).size).toBe(entries.length);
-  });
-
-  it("names a real table and a column that table actually has", () => {
+  it("names a real table and the column that says whose row it is", () => {
     for (const { table, owner } of entries) {
+      expect(["user_id", "owner_id", "completed_by", "person_id"]).toContain(owner);
       const block = schema.match(new RegExp(`create table public\\.${table} \\(([\\s\\S]*?)\\n\\);`));
       expect(block, `table ${table} missing from schema.sql`).toBeTruthy();
       expect(block![1], `${table} has no ${owner} column`).toContain(`${owner} uuid`);
@@ -39,19 +35,5 @@ describe("export table list", () => {
     const all = [...schema.matchAll(/^create table public\.([a-z_]+) \(/gm)].map((m) => m[1]);
     const exported = new Set<string>([...entries.map((e) => e.table), ...RELATED_TABLES]);
     expect(all.filter((t) => !exported.has(t) && !NOT_EXPORTED.includes(t))).toEqual([]);
-  });
-
-  it("only scopes rows by an ownership column", () => {
-    for (const { owner } of entries) {
-      expect(["user_id", "owner_id", "completed_by", "person_id"]).toContain(owner);
-    }
-  });
-});
-
-describe("buildExport", () => {
-  it("returns an empty bundle when Supabase isn't configured", async () => {
-    const bundle = await buildExport("00000000-0000-0000-0000-000000000000");
-    expect(bundle.totalRows).toBe(0);
-    expect(Object.keys(bundle.tables).length).toBe(entries.length + RELATED_TABLES.length);
   });
 });

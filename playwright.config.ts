@@ -18,7 +18,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // Day is one narrow column everywhere, so a wide window repeats only what a mouse, a keyboard or the width could break.
+    { name: "desktop", grep: /@computer/, use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } } },
   ],
   webServer: {

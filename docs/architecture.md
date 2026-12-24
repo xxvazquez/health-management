@@ -190,6 +190,12 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 | Playwright (`e2e/`) | The built site: opening and saving offline, after a reload, on another day, with the phone's Back, and how things line up |
 | RLS (`supabase/tests/`) | One person can't reach another's rows, on a throwaway Postgres in CI |
 
+A test stays only while it guards something that could really break, and each thing is guarded in one place:
+
+- What can be checked without a browser is a Vitest test. A browser test is for real layout, touch, Back and offline.
+- Every browser test runs at phone size. One tagged `@computer` also runs in a wide window, because a mouse, a keyboard or the width could break it.
+- When a feature goes, its tests go in the same commit.
+
 Tests can't reach a server: `vitest.setup.ts` refuses any `fetch` that isn't to this computer, and a browser test fails on a console error, a failed request or a call to another origin.
 
 To run the browser tests, build with a placeholder Supabase project, as CI does:

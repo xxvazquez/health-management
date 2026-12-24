@@ -10,7 +10,7 @@ test.describe("without a connection", () => {
   // Whatever the page still asks for can't arrive.
   test.use({ expectedProblems: /ERR_INTERNET_DISCONNECTED|ERR_FAILED/ });
 
-  test("it opens after one visit", async ({ page, context }) => {
+  test("it opens after one visit", { tag: "@computer" }, async ({ page, context }) => {
     await page.goto("/");
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);

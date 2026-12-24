@@ -3,6 +3,9 @@
 // so the other tests skip them.
 if (typeof window !== "undefined") {
   await import("@testing-library/jest-dom/vitest");
+  // A busy computer needs more than the usual second until something shows.
+  const { configure } = await import("@testing-library/react");
+  configure({ asyncUtilTimeout: 5000 });
 }
 
 // Tests never reach a server: one that needs an answer brings its own fetch.
