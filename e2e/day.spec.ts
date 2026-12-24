@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-// Day runs on invented records and an imitated database, both in the browser.
+// Day runs on sample data and an imitated database, both in the browser.
 test.describe("day", () => {
   test.describe("offline", () => {
     // Whatever the page asks for meanwhile can't arrive.
@@ -28,7 +28,7 @@ test.describe("day", () => {
 
   test("the demo has its own address and keeps what is added", async ({ page }) => {
     await page.goto("/demo/");
-    await expect(page.getByText("Demo with invented records")).toBeVisible();
+    await expect(page.getByText("Demo · Sample data")).toBeVisible();
     await page.getByRole("button", { name: "Add stool type 7" }).click();
     await page.getByRole("dialog", { name: "Stool" }).getByRole("button", { name: "Done" }).click();
     await page.reload();
@@ -214,11 +214,11 @@ test.describe("day", () => {
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("Settings opens from the letter and closes with Back", async ({ page }) => {
+  test("Settings opens at the top right and closes with Back", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Settings" }).click();
     const sheet = page.getByRole("dialog", { name: "Settings" });
-    await expect(sheet.getByText("Invented records")).toBeVisible();
+    await expect(sheet.getByText("Sample data")).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Sign out" })).toHaveCount(0);
     await sheet.getByRole("button", { name: "Help" }).click();
     await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
@@ -287,7 +287,7 @@ test.describe("day", () => {
       const wrong = await sheet.evaluate((box) => {
         const edge = box.getBoundingClientRect();
         const words = [...box.querySelectorAll(".tiles button")].flatMap((button) => {
-          const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+          const text = button.querySelector(".tile + span")?.firstChild;
           if (!text) return [];
           const range = document.createRange();
           range.selectNodeContents(text);

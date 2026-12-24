@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 afterEach(leaveScreen);
 
-it("asks to sign in, says when it is wrong, and opens Day without invented records", async () => {
+it("asks to sign in, says when it is wrong, and opens Day without sample data", async () => {
   render(<DayScreen />);
   fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "me@example.com" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret" } });
@@ -29,7 +29,7 @@ it("asks to sign in, says when it is wrong, and opens Day without invented recor
   await screen.findByRole("heading", { name: "Stool" });
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   expect(screen.getByText("me@example.com")).toBeInTheDocument();
-  expect(screen.queryByText(/invented/)).toBeNull();
+  expect(screen.queryByText(/sample data/i)).toBeNull();
   expect(screen.queryByRole("button", { name: /^Type/ })).toBeNull();
 
   auth.signOut.mockImplementationOnce(async () => auth.tell("SIGNED_OUT", null));
@@ -65,12 +65,14 @@ it("emails a link for a forgotten password and fills in the end of the email", a
   expect(screen.getByLabelText("Password")).toBeInTheDocument();
 });
 
-it("leads to the demo, which says its records are invented and leads back", async () => {
+it("leads to the demo, which says it shows sample data and leads back", async () => {
   const { unmount } = render(<DayScreen />);
   expect(await screen.findByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
   unmount();
   render(<DemoScreen />);
-  expect(await screen.findByText(/invented records/)).toBeInTheDocument();
+  expect(await screen.findByText(/Sample data/)).toBeInTheDocument();
   expect(await screen.findAllByRole("button", { name: /^Type/ })).not.toHaveLength(0);
-  expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/day");
+  expect(screen.queryByRole("link")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  expect(screen.getByRole("link", { name: "Sign in", hidden: true })).toHaveAttribute("href", "/day");
 });

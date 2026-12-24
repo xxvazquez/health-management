@@ -15,7 +15,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on invented records and an imitated database (`trial.ts`), both kept in the browser until the day ends. Opened on a new day, it starts again with records dated back from that day. It reaches nothing outside it, says that its records are invented and leads back to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
+One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to this page and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on sample data and an imitated database (`trial.ts`), both kept in the browser until the day ends. Opened on a new day, it starts again with records dated back from that day. It reaches nothing outside it, says that it shows sample data, and its Settings lead to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too.
 
 A build refuses any other project unless `LAUVA_TEST_PROJECT` holds its host name.
 
@@ -42,10 +42,10 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
-| | `Settings.tsx` | Opens from the letter at the top right: the account with Sign out, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Save a copy, Help, the version |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
-| | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its invented records |
+| | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |
 | | `time.ts` | When a day starts and ends, and dates in words |
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |

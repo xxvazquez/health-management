@@ -9,9 +9,9 @@ import { Row, Tile } from "./parts/Row";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { SaveCopy } from "./SaveCopy";
 
-const Letter = ({ email }: { email?: string }) => <i className="initial">{(email ?? "Lauva").charAt(0).toUpperCase()}</i>;
+const Letter = ({ email }: { email?: string }) => <i className="initial">{email ? email.charAt(0).toUpperCase() : <Icon name="person" />}</i>;
 
-/** The letter Settings opens from. */
+/** Settings opens from the first letter of the email, or from a person when nobody is signed in. */
 export function Initial({ email, onOpen }: { email?: string; onOpen: () => void }) {
   return (
     <button className="icon" aria-label="Settings" onClick={onOpen}>
@@ -20,7 +20,7 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
   );
 }
 
-/** Without an account nobody is signed in and the records are invented. */
+/** Without an account nobody is signed in and the records are sample data. */
 export function Settings({ account, unsent, onClose }: { account?: Account; unsent: number; onClose: () => void }) {
   const [helping, setHelping] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -47,7 +47,7 @@ export function Settings({ account, unsent, onClose }: { account?: Account; unse
           {account ? (
             <Row picture={<Letter email={account.email} />} name={account.email} end={<button className="do bad" onClick={() => setLeaving(true)}>Sign out</button>} />
           ) : (
-            <Row picture={<Letter />} name="Demo" note="Invented records" end={connected && <Link className="do" href="/day">Sign in</Link>} />
+            <Row picture={<Letter />} name="Demo" note="Sample data" end={connected && <Link className="do" href="/day" replace>Sign in</Link>} />
           )}
           {account && <SaveCopy owner={account.id} />}
           <Row picture={<Tile icon="help" />} name="Help" end={<Icon name="next" size={16} />} onClick={() => setHelping(true)} />

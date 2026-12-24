@@ -2,7 +2,7 @@ import { RefusedError, UnreachableError, type Server } from "./sync";
 import { keyOf, TABLE_NAMES, TABLES, type Row, type TableName } from "./tables";
 
 /** Stands in for the database: the rules that saving depends on, in memory.
- * For tests and for trying Day with invented records, never for real ones. */
+ * For tests and for trying Day with sample data, never for real ones. */
 export function imitateServer(changed: () => void = () => undefined) {
   const tables = new Map<TableName, Map<string, Row>>(TABLE_NAMES.map((name) => [name, new Map()]));
   const calls: string[] = [];
