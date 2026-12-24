@@ -13,7 +13,7 @@ export interface BoxGroup {
   icon?: (word: string) => ReactNode;
   /** Shown in the box instead, with nothing below. */
   inside?: (word: string) => ReactNode;
-  row?: 4 | 5 | 7;
+  row?: 5 | 7;
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
   onMove?: (words: string[]) => Promise<void>;
@@ -22,8 +22,8 @@ export interface BoxGroup {
   canHide?: (word: string) => boolean;
 }
 
-/** One group of choices. Every choice is a box of the same size. Four in a row
- * leave longer words on one line; seven line up with the types of a stool.
+/** One group of choices. The boxes fill the row, five to
+ * a row, or seven to line up with the types of a stool.
  * With `fold` the heading opens and closes it, and says what is chosen. */
 export function Boxes({
   heading,

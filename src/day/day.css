@@ -11,7 +11,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* The margin at both sides of everything. An icon or switch ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
   /* The least there is to tap, an icon's tile, an icon, a switch, the space between things, and corners. */
-  --box: 44px; --tile: 32px; --icon: 20px; --switch: 40px; --gap: 8px; --round: 10px; --round-card: 12px; --round-small: 8px;
+  --box: 44px; --tile: 32px; --icon: 20px; --switch: 40px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
@@ -82,7 +82,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
 .day .card h2 { display: flex; align-items: center; gap: var(--gap); min-height: 40px; margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); font-size: var(--title); font-weight: 500; }
-.day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 0 var(--side); }
+.day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); margin: 0 var(--side); }
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px var(--side); font-size: var(--label); color: var(--ink2); }
@@ -117,24 +117,21 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.time, .fold)::after { content: ""; position: absolute; inset: -6px 0; }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
-/* Every choice has an equal part of the width between the margins, with its box and word in the middle. */
-.day .tiles { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 6px; padding: 0 var(--side); }
-.day .tiles.row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* Seven have no word below, so the first and last box stand at the margins, like the types. */
-.day .tiles.row7 { grid-template-columns: repeat(7, var(--box)); justify-content: space-between; column-gap: 0; }
-/* Two groups of three share a row: six boxes with the same space between all, and a line in the middle. */
-.day .pair { display: grid; grid-template-columns: 1fr 1fr; --inner: calc((200% - 2 * var(--side) - 6 * var(--box)) / 10); }
-.day .pair .tiles { grid-template-columns: repeat(3, var(--box)); justify-content: space-between; column-gap: 0; padding: 0 var(--inner) 0 var(--side); }
-.day .pair section + section .tiles { padding: 0 var(--side) 0 var(--inner); }
+/* The boxes fill the row, so every section begins and ends on the same lines, and seven stand below the seven types. */
+.day .tiles { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px var(--between); padding: 0 var(--side); }
+.day .tiles.row7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* Two groups of three share a row, with a line in the middle. */
+.day .pair { display: grid; grid-template-columns: 1fr 1fr; }
+.day .pair .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--gap) 0 var(--side); }
+.day .pair section + section .tiles { padding: 0 var(--side) 0 var(--gap); }
 /* The line between them is as tall as the boxes, clear of the headings. */
 .day .pair section + section .tiles::before { content: ""; position: absolute; top: 5px; left: 0; width: 1px; height: var(--box); background: var(--line); }
-.day .pair section + section h3 { padding-left: var(--inner); }
-.day .pair .tiles > div { --word: 50px; width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); }
+.day .pair section + section h3 { padding-left: var(--gap); }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; }
 /* On the narrowest phones the longest usual words need this to stay whole. */
 @media (max-width: 374px) { .day .tiles button { letter-spacing: -.02em; } }
-.day .tiles .tile { width: var(--box); height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
 /* Held for a moment, the boxes can be moved and hidden, as the apps on a phone. */
@@ -143,7 +140,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .arranging > :nth-child(even) .tile { animation-delay: -.13s; }
 .day .arranging .held { z-index: 1; }
 .day .arranging .held .tile { animation: none; box-shadow: var(--lifted); }
-.day .tiles .hide { position: absolute; top: calc(-1 * var(--gap)); left: calc(50% - var(--box) / 2 - var(--gap) * 2); width: var(--tile); padding: 0; height: var(--tile); place-items: center; align-content: center; }
+.day .tiles .hide { position: absolute; top: calc(-1 * var(--gap)); left: calc(-2 * var(--gap)); width: var(--tile); padding: 0; height: var(--tile); place-items: center; align-content: center; }
 .day .hide i { display: grid; place-items: center; width: var(--icon); height: var(--icon); border-radius: 50%; background: var(--k); color: var(--card); }
 @keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }

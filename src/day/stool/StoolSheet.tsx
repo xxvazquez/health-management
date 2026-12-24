@@ -196,8 +196,8 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
       inside: (word) => (colours.swatch(word) ? <i className="swatch" style={{ background: colours.swatch(word) }} /> : shown(word)),
       onPick: one("color"),
     },
-    paper: { words: words("paper", offered("paper")), row: 4, onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
-    washed: { words: words("washed", offered("washed")), row: 4, onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
+    paper: { words: words("paper", offered("paper")), onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
+    washed: { words: words("washed", offered("washed")), onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
     time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
   };
   // A hidden section still shows on a stool that was opened with something in it.

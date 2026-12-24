@@ -11,11 +11,12 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` · `--tile` · `--icon` · `--switch` | The least there is to tap, an icon's tile, an icon, a switch |
-| `--gap` | The space between things |
+| `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` | The corners of a control, of a card and of a part of the week |
 | `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
 - The margin at both sides is `--side` (16px) everywhere. An icon or a switch ends there itself, not the larger area around it that takes the tap.
+- Every group of choices begins and ends on those margins: boxes share the width of the row, they never float in it.
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
