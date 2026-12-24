@@ -4,12 +4,13 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 
 | Token | For |
 |---|---|
-| `--s` · `--m` · `--k` | A kind's header, a mark that is on, its icons. Set once per kind, such as `.c-stool` |
+| `--s` · `--k` | A kind's header and what is chosen, its icons. Set once per kind, such as `.c-stool` |
+| `--m` | A chosen type of stool: hard, usual or loose. Nothing else has a colour of its own when chosen |
 | `--c` | The colour of a band or of the period in the calendar and its legend |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | What the whole app stands on, the sign-in included |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in, the empty days of the calendar and the tile behind an icon. The same colour as `--sky` |
+| `--field` | Every box to tap or type in and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` · `--tile` · `--icon` · `--switch` | The least there is to tap, an icon's tile, an icon, a switch |
@@ -27,10 +28,9 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
 - An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
 - In the bar of a sheet, icons stand at the left and Done at the right.
-- Icons come from [Phosphor](https://phosphoricons.com), in its regular style, and are never drawn by hand. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
-- A stool looks the same in the week and in the calendar: one box in its own soft colour, with the icon on it. The period is a line between the date and the box in both, so no colour stands on another.
-- The calendar's legend is also its filter: one or more kinds can be chosen, and with none chosen everything shows. Its marks look like what they stand for: a line for the period, a dot for a stool.
-- The seven stool types are the exception: no icon set has them (`stoolIcons.tsx`).
+- Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
+- Only what no icon set shows clearly is drawn by hand: the seven stool types and some symptoms, such as cramps and mucus (`stoolIcons.tsx`). A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
+- Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more of a pale tint, as on the paper. The balls of Size are filled, because their size is what they say.
 - An icon is 20px.
 
 ## Assets

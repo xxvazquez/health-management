@@ -25,18 +25,18 @@ export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"]
 export type OwnSection = keyof typeof OWN;
 export const isOwn = (section: Section): section is OwnSection => section in OWN;
 
-/** Sections whose choices are records. Colours are too, but can only be switched off. */
+/** Sections whose choices are records. Colours are too, but can only be archived. */
 const LISTS = { ...OWN, colour: ["color"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
 export type ListSection = keyof typeof LISTS;
 export const isList = (section: Section): section is ListSection => section in LISTS;
 
-/** Sections on a scale. Their choices can be left out, never added or moved,
+/** Sections on a scale. Their choices can be archived, never added or moved,
  * so that every record keeps its place on the same scale. */
 export const FIXED = { pellets: PELLETS, pieces: PIECES, size: SIZES, time: TIMES } as const satisfies Partial<Record<Section, readonly string[]>>;
 export type FixedSection = keyof typeof FIXED;
 export const isFixed = (section: Section): section is FixedSection => section in FIXED;
 
-/** Every choice of a section in the person's order, those switched off included. */
+/** Every choice of a section in the person's order, the archived ones included. */
 export function choicesOf(section: ListSection, options: Row[], preferences: Row | undefined): Choice[] {
   const all = (LISTS[section] as readonly Kind[]).flatMap((kind) => listOf(kind, options, preferences));
   return inOrderOf(preferences, orderName(section), all, (choice) => choice.id);
@@ -71,7 +71,7 @@ export function heldBy(section: OwnSection, word: string, options: Row[], prefer
   return other && choicesOf(other, options, preferences).some((choice) => sameWord(choice.label, word)) ? other : null;
 }
 
-/** Adds a word, or switches it back on. Null when it is there already. */
+/** Adds a word, or brings it back. Null when it is there already. */
 export function withWord(section: OwnSection, choices: Choice[], word: string): Choice[] | null {
   const label = tidy(word);
   if (!label) return null;

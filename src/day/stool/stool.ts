@@ -64,7 +64,7 @@ export interface Choice {
 /** The name of a list's order in the person's preferences. */
 export const orderName = (list: string) => `stool:${list}`;
 
-/** One kind's choices in the person's order, those switched off included. */
+/** One kind's choices in the person's order, the archived ones included. */
 export function listOf(kind: Kind, options: Row[], preferences: Row | undefined): Choice[] {
   const mine = options.filter((option) => option.kind === kind).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
   if (mine.length === 0) return BUILT_IN[kind].map((label) => ({ id: null, kind, label, on: true }));

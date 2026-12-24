@@ -5,10 +5,11 @@ import { prefsOf, savePrefs } from "./preferences";
 /** How a person arranged a sheet made of sections. */
 export interface Layout<S extends string> {
   order: S[];
+  /** The archived ones. */
   hidden: S[];
   /** Sections that share a row, the left one first. */
   beside: [S, S][];
-  /** Choices left out of a section whose choices are fixed. */
+  /** The archived choices of a section whose choices are fixed. */
   off: Partial<Record<S, string[]>>;
 }
 
@@ -63,7 +64,7 @@ export function layoutText<S extends string>(sheet: Arrangeable<S>, layout: Layo
   const left = (Object.entries(layout.off) as [S, string[]][]).filter(([, words]) => words.length).map(([section, words]) => `${sheet.sections[section]} without ${words.join(", ")}`);
   return [
     `Order: ${names(layout.order.filter((section) => !layout.hidden.includes(section)))}`,
-    layout.hidden.length > 0 && `Hidden: ${names(layout.hidden)}`,
+    layout.hidden.length > 0 && `Archived: ${names(layout.hidden)}`,
     layout.beside.length > 0 && `Side by side: ${layout.beside.map(([a, b]) => `${sheet.sections[a]} and ${sheet.sections[b]}`).join(", ")}`,
     ...left,
   ]

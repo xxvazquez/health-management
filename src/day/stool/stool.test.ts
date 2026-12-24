@@ -68,7 +68,7 @@ describe("a stool", () => {
 describe("choices", () => {
   const option = (id: string, label: string, more = {}) => ({ id, kind: "symptom", label, sort_order: 0, is_archived: false, ...more });
 
-  it("are the person's own, in their order, without the hidden ones", () => {
+  it("are the person's own, in their order, without the archived ones", () => {
     const own = [option("a", "Mucus", { sort_order: 1 }), option("b", "Urgency", { sort_order: 2 }), option("c", "Old", { is_archived: true })];
     const offered = (section: "symptom" | "how", preferences?: Row) => choicesOf(section, own, preferences).filter((choice) => choice.on).map((choice) => choice.label);
     expect(offered("symptom")).toEqual(["Mucus", "Urgency"]);
@@ -104,7 +104,7 @@ describe("arranging the stool sheet", () => {
     expect(setBeside(layoutOf(STOOL_SHEET, undefined), "size", "washed", true).beside).toEqual([["size", "washed"]]);
   });
 
-  it("hides a colour without losing how any of them looks", () => {
+  it("archives a colour without losing how any of them looks", () => {
     const now = choicesOf("colour", [], undefined);
     const changes = saveChoices("colour", now.map((choice) => ({ ...choice, on: choice.label !== "Green" })), [], undefined);
     const own = changes.flatMap((change) => ("row" in change ? [change.row] : []));
@@ -116,12 +116,12 @@ describe("arranging the stool sheet", () => {
 
   it("says in words everything that was arranged", () => {
     const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], beside: [["paper", "washed"]], off: { size: ["Large"] } } } }));
-    expect(text).toContain("Hidden: Colour");
+    expect(text).toContain("Archived: Colour");
     expect(text).toContain("Side by side: Paper and Cleaned with");
     expect(text).toContain("Size without Large");
   });
 
-  it("adds a word once, and turns a hidden one back on", () => {
+  it("adds a word once, and brings an archived one back", () => {
     const list = choicesOf("paper", [], undefined);
     expect(withWord("paper", list, " clean ")).toBeNull();
     expect(withWord("paper", list, "  ")).toBeNull();

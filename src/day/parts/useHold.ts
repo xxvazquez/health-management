@@ -74,7 +74,7 @@ export function useHold({ words, arranging, onHold, onMove }: { words: string[];
       ref: attach,
       onPointerDown: (event: PointerEvent) => {
         const box = (event.target as Element).closest<HTMLElement>("[data-word]");
-        if (!onHold || held.current || !box || event.button !== 0 || (event.target as Element).closest(".hide")) return;
+        if (!onHold || held.current || !box || event.button !== 0 || (event.target as Element).closest(".away")) return;
         const at = { x: event.clientX, y: event.clientY };
         held.current = { word: box.dataset.word!, box, from: { ...at, left: box.offsetLeft, top: box.offsetTop }, at, moving: false };
         const pointer = event.pointerId;
