@@ -7,6 +7,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--s` · `--m` · `--k` | A kind's header, a mark that is on, its icons. Set once per kind, such as `.c-stool` |
 | `--c` | The colour of a band or of the period in the calendar and its legend |
 | `--ink` · `--ink2` | Text, quieter text |
+| `--sky` | What the whole app stands on, the sign-in included |
 | `--card` · `--field` · `--line` · `--grid` | Surfaces and dividers |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |

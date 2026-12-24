@@ -1,5 +1,6 @@
 /* One colour per kind: --s its header, --m a mark that is on, --k its icons. */
-html:has(.day) { background: #eef1f3; -webkit-text-size-adjust: 100%; }
+/* The whole app stands on this one colour. */
+html:has(.day) { --sky: #e6ecf4; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
@@ -16,7 +17,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
   --off: #c3ccd0; --bad-ink: #6b3331; --cell: #e9eff1; --cell-on: #c9d5d9; --cell-period: #f3dbe1; --cell-period-on: #e6b9c4;
-  --s: #d3dadd; --m: #b7c3c9; --k: #44545f;
+  --s: #d3dde9; --m: #b7c3c9; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
   font: 400 var(--text) / 1.36 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), Roboto, "Segoe UI", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -225,7 +226,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .example button { min-height: var(--box); padding: 0 var(--gap); color: var(--tap); }
 .day .add input { min-height: var(--box); padding: 0 12px; border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
 /* The whole screen is the picture. Its top is nearly white, so a pale blue covers it: the white card stands out, and the bars of the phone match. */
-html:has(.sign-in) { --sky: #dbe4f0; background: var(--sky); }
 .day .sign-in { --row: 52px; display: grid; justify-items: center; padding: 12dvh var(--side) 0; font-size: max(16px, var(--title)); }
 /* Selecting everything takes only what was typed, never the logo or the labels. */
 .day .sign-in { -webkit-user-select: none; user-select: none; }
@@ -233,7 +233,7 @@ html:has(.sign-in) { --sky: #dbe4f0; background: var(--sky); }
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
 /* Only the width is given, so both keep their own proportions. */
 .day .sign-in :is(img, .lettering) { width: 116px; height: auto; }
-.day .lettering { margin-top: calc(12px + var(--gap)); color: var(--tap); }
+.day .lettering { overflow: visible; margin-top: calc(12px + var(--gap)); color: var(--tap); }
 .day .sign-in h1 { margin: 12px 0 36px; font-size: var(--page); font-weight: 500; color: var(--deep); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 .day .sign-in label { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; margin-left: var(--side); }
