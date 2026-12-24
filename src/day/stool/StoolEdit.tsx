@@ -18,7 +18,7 @@ import { flip, useStoolSetup } from "./useStoolSetup";
 type StoolLayout = Layout<Section>;
 type Arrange = (next: (layout: StoolLayout) => StoolLayout) => Promise<void>;
 
-const PICTURE: Record<Section, IconName> = { symptom: "with", how: "sticky", pellets: "pellets", pieces: "pieces", size: "medium", colour: "colour", paper: "paper0", washed: "water", time: "clock", note: "note" };
+const PICTURE: Record<Section, IconName> = { symptom: "symptoms", how: "look", pellets: "pellets", pieces: "pieces", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
 
 /** The order of the stool sheet, what it leaves out, and the person's own choices in it. */
 export function StoolEdit({ onClose }: { onClose: () => void }) {
