@@ -17,13 +17,13 @@ export interface EditItem {
   onOpen?: () => void;
 }
 
-/** Things to switch on and off, and to move when `onOrder` is given. */
+/** Things to switch on and off, and to move by a grip at the left when `onOrder` is given. */
 export function EditList({ label, items, onSwitch, onOrder }: { label?: string; items: EditItem[]; onSwitch: (key: string, on: boolean) => void; onOrder?: (keys: string[]) => Promise<void> }) {
   const { order, dragging, handleProps, rowRef } = useStoredOrder(
     items.map((item) => item.key),
     onOrder,
   );
-  const kind = ["edit", !items.some((item) => item.icon) && "plain", !onOrder && "fixed"].filter(Boolean).join(" ");
+  const kind = ["edit", !items.some((item) => item.icon) && "plain", onOrder && "movable"].filter(Boolean).join(" ");
   return (
     <ul className={kind} aria-label={label}>
       {order.map((key) => {
@@ -31,6 +31,11 @@ export function EditList({ label, items, onSwitch, onOrder }: { label?: string; 
         if (!item) return null;
         return (
           <li key={key} ref={rowRef(key)} className={dragging === key ? "held" : undefined}>
+            {onOrder && (
+              <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
+                <Icon name="grip" />
+              </button>
+            )}
             {item.icon && <span className="tile">{item.icon}</span>}
             {item.onOpen ? (
               <button className="name" aria-label={`Edit ${item.name}`} onClick={item.onOpen}>
@@ -46,11 +51,6 @@ export function EditList({ label, items, onSwitch, onOrder }: { label?: string; 
             {item.on !== undefined && (
               <button className="switch" role="switch" aria-checked={item.on} aria-label={item.says} onClick={() => onSwitch(key, !item.on)}>
                 <i />
-              </button>
-            )}
-            {onOrder && (
-              <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
-                <Icon name="grip" />
               </button>
             )}
           </li>

@@ -215,7 +215,7 @@ test.describe("day", () => {
     expect(await margins("main", ".top h1 small", ".top .icon svg")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
-    expect(await margins("dialog", ".edit .tile", ".grip svg")).toEqual(same);
+    expect(await margins("dialog", ".edit:first-child .grip svg", ".edit .switch i")).toEqual(same);
     expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
     for (const name of ["Colour", "Size"]) {
       await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
