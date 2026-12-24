@@ -142,9 +142,10 @@ Full detail: **[docs/architecture.md](docs/architecture.md)**.
 
 ```
 src/
-  app/                one folder per page
+  app/                one folder per page; (old)/ holds the earlier screens
   components/         UI by area; ui/ holds the shared primitives
   data/               saving and loading for the new Day app
+  day/                the new Day screen, being built
   lib/
     aggregations/     the calculations behind each dashboard
     canonical/        items + logs → the shape dashboards read

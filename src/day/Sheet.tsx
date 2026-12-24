@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useId, useRef, type ReactNode } from "react";
+
+/** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
+ * it, the phone's Back) asks onClose, which may decide to stay open. */
+export function Sheet({ title, icon, tone, left, right, onClose, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const drag = useRef<number | null>(null);
+  const heading = useId();
+  useEffect(() => dialog.current?.showModal(), []);
+  const pull = (by: number) => {
+    if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
+  };
+  return (
+    <dialog
+      ref={dialog}
+      className={`sheet c-${tone}`}
+      aria-labelledby={heading}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => event.target === dialog.current && onClose()}
+    >
+      <header
+        onPointerDown={(event) => {
+          if ((event.target as Element).closest("button")) return;
+          drag.current = event.clientY;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => drag.current !== null && pull(event.clientY - drag.current)}
+        onPointerCancel={() => {
+          drag.current = null;
+          pull(0);
+        }}
+        onPointerUp={(event) => {
+          if (drag.current === null) return;
+          const far = event.clientY - drag.current > 90;
+          drag.current = null;
+          pull(0);
+          if (far) onClose();
+        }}
+      >
+        <div>{left}</div>
+        <h2 id={heading}>
+          {icon}
+          {title}
+        </h2>
+        <div>{right}</div>
+      </header>
+      <div className="body">{children}</div>
+    </dialog>
+  );
+}
+
+export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  useEffect(() => dialog.current?.showModal(), []);
+  return (
+    <dialog
+      ref={dialog}
+      className="confirm"
+      role="alertdialog"
+      aria-labelledby={heading}
+      onCancel={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onNo();
+      }}
+    >
+      <h2 id={heading}>{question}</h2>
+      <p>{note}</p>
+      <div>
+        <button onClick={onNo}>Cancel</button>
+        <button className="danger" onClick={onYes}>
+          {action}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+/** Lets the phone's Back close what is open, instead of leaving Day. */
+export function useBackCloses(open: boolean, close: () => boolean) {
+  const latest = useRef(close);
+  useEffect(() => {
+    latest.current = close;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const mark = () => window.history.pushState({ ...window.history.state, daySheet: true }, "");
+    const back = () => {
+      if (!latest.current()) mark();
+    };
+    const marking = window.setTimeout(mark);
+    window.addEventListener("popstate", back);
+    return () => {
+      window.clearTimeout(marking);
+      window.removeEventListener("popstate", back);
+      if (window.history.state?.daySheet) window.history.back();
+    };
+  }, [open]);
+}

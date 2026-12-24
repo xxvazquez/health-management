@@ -120,18 +120,22 @@ let running: Promise<unknown> = Promise.resolve();
 
 /** Sending and loading never overlap, in this window or another: a list
  * loaded before a change arrived would make that change disappear here. */
-export function sync(store: Store, server: Server, owner: string): Promise<void> {
-  const both = async () => {
-    await send(store, server, owner);
-    await receive(store, server, owner);
-  };
+function oneAtATime(work: () => Promise<void>): Promise<void> {
   const next = running.then(async () => {
-    if (typeof navigator !== "undefined" && navigator.locks) await navigator.locks.request("lauva-day-sync", both);
-    else await both();
+    if (typeof navigator !== "undefined" && navigator.locks) await navigator.locks.request("lauva-day-sync", work);
+    else await work();
   });
   running = next.catch(() => undefined);
   return next;
 }
+
+export const sendWaiting = (store: Store, server: Server, owner: string) => oneAtATime(() => send(store, server, owner));
+
+export const sync = (store: Store, server: Server, owner: string) =>
+  oneAtATime(async () => {
+    await send(store, server, owner);
+    await receive(store, server, owner);
+  });
 
 /** The person's answer to a change that couldn't be sent. */
 export async function settle(store: Store, entry: Entry, answer: "keep mine" | "take theirs" | "try again" | "discard"): Promise<void> {

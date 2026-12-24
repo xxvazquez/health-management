@@ -1,8 +1,9 @@
 import { RefusedError, UnreachableError, type Server } from "./sync";
 import { keyOf, TABLE_NAMES, TABLES, type Row, type TableName } from "./tables";
 
-/** The database's rules that saving depends on, in memory, for tests. */
-export function fakeServer() {
+/** Stands in for the database: the rules that saving depends on, in memory.
+ * For tests and for trying Day with invented records, never for real ones. */
+export function imitateServer(changed: () => void = () => undefined) {
   const tables = new Map<TableName, Map<string, Row>>(TABLE_NAMES.map((name) => [name, new Map()]));
   const calls: string[] = [];
   const state = {
@@ -22,6 +23,7 @@ export function fakeServer() {
     if (lose) lose.times -= 1;
     if (state.down || lose?.when === "before") throw new UnreachableError("No connection");
     const result = act();
+    changed();
     const during = state.meanwhile;
     state.meanwhile = null;
     await during?.();

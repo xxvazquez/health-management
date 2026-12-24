@@ -1,24 +1,13 @@
-import { Logo } from "@/components/Logo";
-import { Button } from "@/components/ui/Button";
-import { PageTitle } from "@/components/ui/PageHeading";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div
-      className="flex min-h-[70vh] flex-col items-center justify-center rounded-xl border bg-cover bg-center px-6 py-16 text-center"
-      style={{ borderColor: "var(--border-hairline)", backgroundColor: "var(--surface-1)", backgroundImage: "url(/background.webp)" }}
-    >
-      <Logo size={48} />
-      <p className="mt-6 text-sm font-semibold tracking-[0.3em]" style={{ color: "var(--text-muted)" }}>
-        404
-      </p>
-      <PageTitle className="mt-2">Nothing tracked here</PageTitle>
-      <p className="mt-2 max-w-sm text-sm" style={{ color: "var(--text-secondary)" }}>
-        This page doesn&apos;t exist, or moved. Nothing was lost — your data lives on the pages below.
-      </p>
-      <Button href="/log" size="lg" className="mt-6 px-5">
+    <main style={{ fontFamily: "system-ui, sans-serif", padding: "30vh 24px 0", textAlign: "center", color: "#374449" }}>
+      <h1 style={{ fontSize: 24, fontWeight: 500 }}>Nothing tracked here</h1>
+      <p style={{ fontSize: 14 }}>This page doesn&apos;t exist, or moved.</p>
+      <Link href="/log" style={{ color: "#487667", fontSize: 14 }}>
         Back to Log
-      </Button>
-    </div>
+      </Link>
+    </main>
   );
 }

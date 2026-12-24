@@ -1,0 +1,216 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Source } from "@/data/DataProvider";
+import { imitateServer } from "@/data/imitation";
+import { openStore } from "@/data/store";
+import type { Row } from "@/data/tables";
+import { DayScreen } from "./DayScreen";
+import { addDays, dayOf, momentOf } from "./time";
+
+const ME = "me";
+let far: ReturnType<typeof imitateServer>;
+let source: Source;
+let n = 0;
+const today = dayOf(new Date());
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+});
+beforeEach(async () => {
+  far = imitateServer();
+  source = { store: await openStore(`screen-${++n}`), server: far.server, owner: ME };
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  source.store.close();
+});
+
+/** A record with a value in every column, also those Day doesn't show. */
+const full = (more: Row = {}): Row => ({
+  id: "s1", user_id: ME, date: today, logged_at: momentOf(addDays(today, -1), "09:38"), bristol_scores: [2], color: "Rust", floatation: "Floats", amount: "1 pellet", piece_amount: "1–2 pieces", size: "Small",
+  characteristics: ["Smelly", "Own word"], hygiene: ["Clean", "Water"], symptoms: ["Urgency"], time_on_toilet_minutes: 12, note: "Mine", import_source: "sheet", updated_at: "2026-12-24T08:00:00.123456+00:00", ...more,
+});
+const open = async () => {
+  const opened = async () => source;
+  render(<DayScreen open={opened} />);
+  await screen.findByRole("heading", { name: "Stool" });
+  await waitFor(async () => expect(await source.store.rows(ME, "stool_logs")).toHaveLength(far.rows("stool_logs").length));
+};
+const tap = (name: string | RegExp, within1: HTMLElement = document.body) => fireEvent.click(within(within1).getByRole("button", { name }));
+const sheet = () => screen.findByRole("dialog");
+const stools = () => far.rows("stool_logs");
+
+describe("stool on Day", () => {
+  it("is saved by the first tap with the time of that moment, then changed tap by tap", async () => {
+    await open();
+    tap("Add stool type 1");
+    const panel = await sheet();
+    await waitFor(() => expect(stools()).toMatchObject([{ user_id: ME, date: today, bristol_scores: [1] }]));
+    expect(Math.abs(Date.parse(String(stools()[0].logged_at)) - Date.now())).toBeLessThan(5000);
+    tap("Type 2", panel);
+    tap("Urgency", panel);
+    tap("Colour, Brown", panel);
+    tap("Minutes, 10", panel);
+    fireEvent.change(within(panel).getByLabelText("Note"), { target: { value: "żółć 🙂" } });
+    tap("Done", panel);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(stools()).toMatchObject([{ bristol_scores: [1, 2], symptoms: ["Urgency"], color: "Brown", time_on_toilet_minutes: 10, note: "żółć 🙂" }]));
+    expect(stools()).toHaveLength(1);
+  });
+
+  it("changes one thing and leaves every other column as it was", async () => {
+    far.put("stool_logs", full());
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    const panel = await sheet();
+    expect(within(panel).getByRole("button", { name: "Own word" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(panel).getByRole("button", { name: "Minutes, 12" })).toHaveAttribute("aria-pressed", "true");
+    tap("Size, Large", panel);
+    await waitFor(() => expect(stools()[0].size).toBe("Large"));
+    const { updated_at, size, ...rest } = stools()[0];
+    const { updated_at: before, size: was, ...same } = full();
+    expect([updated_at === before, size, was]).toEqual([false, "Large", "Small"]);
+    expect(rest).toEqual(same);
+  });
+
+  it("changes nothing when it is only opened and closed", async () => {
+    far.put("stool_logs", full());
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    tap("Done", await sheet());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(far.calls).toEqual([]);
+  });
+
+  it("on an earlier day waits for its time, and never makes one up", async () => {
+    await open();
+    const day = addDays(today, -2);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${new Date(`${day}T12:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}$`) }));
+    tap("Add stool type 5");
+    const panel = await sheet();
+    tap("Mucus", panel);
+    expect(within(panel).getByRole("button", { name: "Done" })).toBeDisabled();
+    expect(await source.store.rows(ME, "stool_logs")).toEqual([]);
+    for (const [name, index] of [["Hours", 8], ["Minutes", 6]] as const) {
+      const wheel = within(panel).getByRole("spinbutton", { name });
+      wheel.scrollTop = index * 34;
+      fireEvent.scroll(wheel);
+    }
+    await waitFor(() => expect(stools()).toMatchObject([{ date: day, logged_at: momentOf(day, "07:05"), bristol_scores: [5], symptoms: ["Mucus"] }]));
+  });
+
+  it("just added goes away with Cancel, and asks first once it holds something", async () => {
+    await open();
+    tap("Add stool type 4");
+    tap("Cancel", await sheet());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(stools()).toEqual([]));
+    tap("Add stool type 4");
+    const panel = await sheet();
+    tap("Urgency", panel);
+    tap("Cancel", panel);
+    const question = await screen.findByRole("alertdialog");
+    tap("Cancel", question);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    tap("Cancel", panel);
+    tap("Delete", await screen.findByRole("alertdialog"));
+    await waitFor(() => expect(stools()).toEqual([]));
+    expect(await source.store.rows(ME, "stool_logs")).toEqual([]);
+  });
+
+  it("asks before deleting", async () => {
+    far.put("stool_logs", full());
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    tap("Delete", await sheet());
+    expect(stools()).toHaveLength(1);
+    tap("Delete", await screen.findByRole("alertdialog"));
+    await waitFor(() => expect(stools()).toEqual([]));
+  });
+
+  it("says so when the phone can't store it, keeps what was typed and saves it on the next try", async () => {
+    await open();
+    const real = IDBObjectStore.prototype.put;
+    const full1 = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    tap("Add stool type 4");
+    expect(await screen.findByText(/Not saved/)).toBeVisible();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    full1.mockImplementation(function (this: IDBObjectStore, ...args) {
+      return real.apply(this, args);
+    });
+    tap("Add stool type 4");
+    const panel = await sheet();
+    full1.mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    fireEvent.change(within(panel).getByLabelText("Note"), { target: { value: "Keep me" } });
+    tap("Done", panel);
+    expect(await within(panel).findByText(/Not saved/)).toBeVisible();
+    expect(within(panel).getByLabelText("Note")).toHaveValue("Keep me");
+    full1.mockRestore();
+    tap("Try again", panel);
+    await waitFor(() => expect(stools()).toMatchObject([{ note: "Keep me" }]));
+  });
+
+  it("stays on the phone without a connection, says so, and is sent afterwards", async () => {
+    await open();
+    far.state.down = true;
+    tap("Add stool type 3");
+    tap("Done", await sheet());
+    expect(await screen.findByText("1 change saved on this phone, not sent yet")).toBeVisible();
+    expect(stools()).toEqual([]);
+    far.state.down = false;
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(stools()).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText(/not sent yet/)).toBeNull());
+  });
+
+  it("changed on two devices shows both and overwrites neither until answered", async () => {
+    far.put("stool_logs", full());
+    await open();
+    far.put("stool_logs", full({ note: "Theirs", updated_at: "2026-12-24T09:00:00.000001+00:00" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    const panel = await sheet();
+    tap("Size, Large", panel);
+    tap("Done", panel);
+    fireEvent.click(await screen.findByRole("button", { name: /1 change needs your answer/ }));
+    expect(stools()).toMatchObject([{ note: "Theirs", size: "Small" }]);
+    const problems = await sheet();
+    expect(within(problems).getByText(/Theirs/)).toBeVisible();
+    expect(within(problems).getByText(/Large/)).toBeVisible();
+    tap("Keep mine", problems);
+    await waitFor(() => expect(stools()).toMatchObject([{ note: "Mine", size: "Large" }]));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("closes when it was deleted on another device", async () => {
+    far.put("stool_logs", full());
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    await sheet();
+    far.drop("stool_logs", full());
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("the calendar", () => {
+  it("opens a day outside the week, with its stools listed", async () => {
+    const day = addDays(today, -20);
+    far.put("stool_logs", full({ id: "old", date: day, logged_at: momentOf(day, "10:15"), symptoms: ["Mucus"] }));
+    await open();
+    tap("Calendar");
+    const panel = await sheet();
+    if (day.slice(0, 7) !== today.slice(0, 7)) tap("Previous month", panel);
+    fireEvent.click(within(panel).getByRole("button", { name: /1 stool/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Type 2.*Mucus.*10:15/ }));
+    expect(within(await sheet()).getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
+  });
+});
