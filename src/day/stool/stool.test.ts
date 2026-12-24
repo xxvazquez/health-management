@@ -90,7 +90,7 @@ describe("choices", () => {
 
 describe("arranging the stool sheet", () => {
   it("keeps every section, whatever was stored", () => {
-    const layout = layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { order: ["note", "gone", "size"], hidden: ["paper", "gone", "time"] } } });
+    const layout = layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { order: ["note", "gone", "size"], hidden: ["paper", "gone"] } } });
     expect(layout.order.slice(0, 3)).toEqual(["note", "size", "symptom"]);
     expect(layout.order).toHaveLength(10);
     expect(layout.hidden).toEqual(["paper"]);

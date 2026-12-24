@@ -97,7 +97,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
       {section === null ? (
         <>
           <EditList
-            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: STOOL_SHEET.always?.includes(key) ? undefined : !layout.hidden.includes(key), says: `Show ${SECTIONS[key]}`, icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
+            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), says: `Show ${SECTIONS[key]}`, icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
             onSwitch={(key, on) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, !on) }))}
             onOrder={(order) => arrange((now) => ({ ...now, order: order as Section[] }))}
           />
@@ -117,7 +117,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           {isFixed(section) && (
             <EditList
               label={SECTIONS[section]}
-              items={FIXED[section].map((word) => ({ key: word, name: word, on: !layout.off[section]?.includes(word), says: `Offer ${word}` }))}
+              items={FIXED[section].map((word) => ({ key: word, name: said(section, word), on: !layout.off[section]?.includes(word), says: `Offer ${said(section, word)}` }))}
               onSwitch={(word, on) => void arrange((now) => ({ ...now, off: { ...now.off, [section]: flip(now.off[section], word, !on) } }))}
             />
           )}
@@ -127,6 +127,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   );
 }
 
+const said = (section: Section, word: string) => (section === "time" ? `${word} minutes` : word);
 /** The list with this one in it, or without. */
 const flip = <T,>(list: T[] = [], item: T, there: boolean): T[] => [...list.filter((other) => other !== item), ...(there ? [item] : [])];
 

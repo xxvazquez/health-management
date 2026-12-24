@@ -141,9 +141,9 @@ test.describe("day", () => {
     const stool = page.getByRole("dialog", { name: "Stool" });
     await page.getByRole("button", { name: "Edit stool" }).click();
     const edit = page.getByRole("dialog", { name: "Edit stool" });
-    // Time is always there, so it can only be moved.
-    await expect(edit.getByRole("switch", { name: "Show Time" })).toHaveCount(0);
-    await expect(edit.getByRole("button", { name: "Edit Time" })).toHaveCount(0);
+    await edit.getByRole("button", { name: "Edit Time on toilet" }).click();
+    await page.getByRole("switch", { name: "Offer 25 minutes" }).click();
+    await page.goBack();
     await edit.getByRole("switch", { name: "Show Colour" }).click();
     await edit.getByRole("button", { name: "Move Note" }).focus();
     for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
@@ -179,6 +179,7 @@ test.describe("day", () => {
     await expect(stool.getByRole("heading", { level: 3 }).nth(1)).toHaveText("Note");
     await expect(stool.getByRole("group", { name: "Colour" }).getByRole("button")).toHaveCount(6);
     await expect(stool.getByRole("button", { name: "Green" })).toHaveCount(0);
+    await expect(stool.getByRole("group", { name: "Time on toilet" }).getByRole("button")).toHaveText(["5", "10", "15", "20", "30", "30+"]);
     await expect(stool.getByRole("group", { name: "Paper" }).getByRole("button")).toHaveText(["Clean", "Slightly dirty", "Two sheets"]);
     await expect(stool.getByRole("button", { name: "10+ pellets" })).toHaveCount(0);
     await stool.getByRole("button", { name: "Two sheets" }).click();

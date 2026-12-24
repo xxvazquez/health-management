@@ -71,11 +71,11 @@ flowchart LR
 | Type | 1–7 | Nothing: it is always first |
 | With it, How it was, Paper, Cleaned with | The person's own words | Added, moved, switched off, deleted if no stool has the word |
 | Colour | Seven colours | Switched off |
-| Pellets, Pieces, Size | A fixed scale | Switched off |
-| Time | 5–30+ | Nothing: it is always shown in full |
+| Pellets, Pieces, Size, Time on toilet | A fixed scale | Switched off |
 | Note | A text | |
 
-- Every section except Type can be moved, and hidden except Time. Two that follow each other and have up to three choices each can share a row.
+- The hour of the stool stands beside Type and is not in Edit.
+- Every section except Type can be moved or hidden. Two that follow each other and have up to three choices each can share a row.
 - A record keeps its words. One that is switched off, or in a hidden section, still shows on the stools that have it.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
 - Where it is stored: [data model → Stool](data-model.md#stool).

@@ -81,7 +81,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | Colour | `color` | `color` |
 | Paper | `hygiene` | `paper` (new) |
 | Cleaned with | `hygiene` | `washed` (new) |
-| Time | `time_on_toilet_minutes`, `time_on_toilet_or_more` (new) | |
+| Time on toilet | `time_on_toilet_minutes`, `time_on_toilet_or_more` (new) | |
 | Note | `note` | |
 
 ### Still to come to the database

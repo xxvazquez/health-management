@@ -9,7 +9,7 @@ import { FITS_BESIDE, layoutOf, rowsOf } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { TypeIcon, WordIcon } from "./stoolIcons";
-import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, TIMES, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
+import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { clockOf, momentOf, write } from "../time";
 import { Wheels } from "../parts/Wheels";
 
@@ -187,7 +187,7 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
     },
     paper: { words: words("paper", offered("paper")), row: 4, onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
     washed: { words: words("washed", offered("washed")), row: 4, onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
-    time: { words: timesFor(TIMES, [...opened.time, ...chosen.time]), row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
+    time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
   };
   // A hidden section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));

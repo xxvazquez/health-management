@@ -2,7 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import type { Arrangeable } from "../parts/layout";
 import { inOrderOf, saveOrder } from "../parts/preferences";
-import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, type Choice, type Kind, type Stool } from "./stool";
+import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
@@ -14,11 +14,11 @@ export const SECTIONS = {
   colour: "Colour",
   paper: "Paper",
   washed: "Cleaned with",
-  time: "Time",
+  time: "Time on toilet",
   note: "Note",
 } as const;
 export type Section = keyof typeof SECTIONS;
-export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, beside: [["pieces", "size"]], always: ["time"] };
+export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, beside: [["pieces", "size"]] };
 
 /** Sections whose choices are the person's own to add and remove. */
 export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"], paper: ["paper"], washed: ["washed"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
@@ -32,7 +32,7 @@ export const isList = (section: Section): section is ListSection => section in L
 
 /** Sections on a scale. Their choices can be left out, never added or moved,
  * so that every record keeps its place on the same scale. */
-export const FIXED = { pellets: PELLETS, pieces: PIECES, size: SIZES } as const satisfies Partial<Record<Section, readonly string[]>>;
+export const FIXED = { pellets: PELLETS, pieces: PIECES, size: SIZES, time: TIMES } as const satisfies Partial<Record<Section, readonly string[]>>;
 export type FixedSection = keyof typeof FIXED;
 export const isFixed = (section: Section): section is FixedSection => section in FIXED;
 
