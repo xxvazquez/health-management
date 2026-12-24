@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { useData } from "@/data/DataProvider";
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
@@ -18,6 +19,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<Section | null>(null);
   const [adding, setAdding] = useState(false);
   const [failed, setFailed] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const [options, preferences] = [rows("stool_options"), rows("user_preferences")[0]];
 
@@ -38,6 +40,11 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
     [read, save],
   );
   const arrange = (next: (layout: Layout) => Layout) => change((_, now) => saveLayout(now, next(layoutFrom(now))));
+  // An iPhone only brings up the keyboard for a field focused during the tap itself.
+  const toggleAdding = () => {
+    flushSync(() => setAdding(!adding));
+    field.current?.focus();
+  };
   const leave = () => {
     setSection(null);
     setAdding(false);
@@ -62,7 +69,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
               <Icon name="back" />
             </button>
             {own && (
-              <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={() => setAdding(!adding)}>
+              <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggleAdding}>
                 <Icon name="plus" />
               </button>
             )}
@@ -80,7 +87,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         <Sections layout={layoutFrom(preferences)} arrange={arrange} onOpen={setSection} />
       ) : (
         <>
-          {own && adding && <Add key={own} section={own} choices={choicesOf(own, options, preferences)} onAdd={(word) => change((o, p) => saveChoices(own, withWord(own, choicesOf(own, o, p), word) ?? choicesOf(own, o, p), o, p))} />}
+          {own && adding && <Add key={own} field={field} section={own} choices={choicesOf(own, options, preferences)} onAdd={(word) => change((o, p) => saveChoices(own, withWord(own, choicesOf(own, o, p), word) ?? choicesOf(own, o, p), o, p))} />}
           {own && <Choices section={own} choices={choicesOf(own, options, preferences)} stools={rows("stool_logs") as Stool[]} edit={(next) => change((o, p) => saveChoices(own, next(choicesOf(own, o, p)), o, p))} />}
           {isFixed(section) && <Scale section={section} off={layoutFrom(preferences).off[section] ?? []} arrange={arrange} />}
           {count(section, options, preferences) <= FITS_BESIDE && <Beside section={section} layout={layoutFrom(preferences)} short={(other) => count(other, options, preferences) <= FITS_BESIDE} arrange={arrange} />}
@@ -215,7 +222,7 @@ function Scale({ section, off, arrange }: { section: FixedSection; off: string[]
   );
 }
 
-function Add({ section, choices, onAdd }: { section: OwnSection; choices: Choice[]; onAdd: (word: string) => void }) {
+function Add({ field, section, choices, onAdd }: { field: RefObject<HTMLInputElement | null>; section: OwnSection; choices: Choice[]; onAdd: (word: string) => void }) {
   const [word, setWord] = useState("");
   const [there, setThere] = useState(false);
   const add = (event: FormEvent) => {
@@ -228,7 +235,7 @@ function Add({ section, choices, onAdd }: { section: OwnSection; choices: Choice
   return (
     <form className="add" onSubmit={add}>
       <input
-        autoFocus
+        ref={field}
         aria-label="New choice"
         placeholder="New choice"
         value={word}
