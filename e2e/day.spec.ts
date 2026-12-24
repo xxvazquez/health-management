@@ -150,8 +150,7 @@ test.describe("day", () => {
   test("two sections share a row only while both are short", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("button", { name: "Edit Size" }).click();
-    await page.getByRole("switch", { name: "Beside Pieces" }).click();
+    await page.getByRole("switch", { name: "Pieces and Size side by side" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
@@ -164,8 +163,7 @@ test.describe("day", () => {
     expect(await below()).toBeGreaterThan(0);
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("button", { name: "Edit Size" }).click();
-    await page.getByRole("switch", { name: "Beside Pieces" }).click();
+    await page.getByRole("switch", { name: "Pieces and Size side by side" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     expect(await below()).toBe(0);
