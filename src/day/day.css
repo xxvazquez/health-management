@@ -78,7 +78,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .row .when { color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .row > span { overflow-wrap: anywhere; }
 
-.day dialog { border: 0; padding: 0; color: var(--ink); background: var(--card); }
+.day dialog { border: 0; outline: none; padding: 0; color: var(--ink); background: var(--card); }
 .day dialog::backdrop { background: #33454b40; }
 .day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 48px); margin: 0 auto; border-radius: 12px 12px 0 0; overflow: hidden; }
 .day .sheet[open] { display: flex; flex-direction: column; animation: day-up .42s cubic-bezier(.32, .72, 0, 1); }
