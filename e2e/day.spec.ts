@@ -444,7 +444,7 @@ test.describe("day", () => {
       await symptoms.click();
       await sheet.getByRole("button", { name: "Mucus" }).click();
       await symptoms.click();
-      await expect(symptoms).toContainText("Mucus");
+      await expect(symptoms).toHaveText("Symptoms");
       await sheet.getByRole("button", { name: "Done" }).click();
       await expect(sheet).toHaveCount(0);
     }

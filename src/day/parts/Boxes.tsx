@@ -41,7 +41,7 @@ export const BoxRow = ({ label, row = 5, arranging, ...rest }: { label?: string;
  * a row, or seven to line up with the types of a stool.
  * Without a heading, `label` says what they are.
  * `end` stands at the right of the heading.
- * With `fold` the heading opens and closes it, and says what is chosen. */
+ * With `fold` the heading opens and closes it. */
 export function Boxes({
   heading,
   label = heading,
@@ -76,7 +76,6 @@ export function Boxes({
         <h3>
           <button className="fold" aria-expanded={fold.open} onClick={fold.onToggle}>
             {heading}
-            <small>{!fold.open && chosen.map(name).join(", ")}</small>
             <Icon name="next" size={16} />
           </button>
         </h3>
