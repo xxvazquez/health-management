@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
+import { connected, openAccount, signOut, useAccount } from "./account";
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
+import { SignIn } from "./SignIn";
 import { inOrder, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
 import { StoolSheet, Types } from "./stool/StoolSheet";
@@ -19,7 +21,27 @@ import "./day.css";
 
 const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences"];
 
-export function DayScreen({ open = openTrial }: { open?: () => Promise<Source> }) {
+/** With a real project, the records of whoever is signed in. */
+export function DayScreen({ open }: { open?: () => Promise<Source> }) {
+  if (open || !connected) return <Opened open={open ?? openTrial} />;
+  return <Signed />;
+}
+
+function Signed() {
+  const account = useAccount();
+  const id = account?.id;
+  const open = useCallback(() => openAccount(id!), [id]);
+  if (account === undefined) return <main className="day" />;
+  if (account === null)
+    return (
+      <main className="day">
+        <SignIn />
+      </main>
+    );
+  return <Opened key={account.id} open={open} email={account.email} />;
+}
+
+function Opened({ open, email }: { open: () => Promise<Source>; email?: string }) {
   const [source, setSource] = useState<Source | null>(null);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => {
@@ -37,6 +59,11 @@ export function DayScreen({ open = openTrial }: { open?: () => Promise<Source> }
         <DataProvider source={source} tables={TABLES}>
           <Day />
           {source.example && <p className="example">Example with invented records</p>}
+          {email && (
+            <p className="example">
+              {email} <button onClick={() => void signOut()}>Sign out</button>
+            </p>
+          )}
         </DataProvider>
       )}
     </main>

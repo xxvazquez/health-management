@@ -15,7 +15,9 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen, Day, at `/day`. It can't sign in yet: it opens on invented records and an imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
+One phone screen, Day, at `/day`. It opens on the records of whoever signs in (`account.ts`). Built without a real Supabase project, or with a `.invalid` one, it shows invented records and an imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
+
+A build refuses any other project unless `LAUVA_TEST_PROJECT` holds its host name.
 
 ```mermaid
 flowchart LR

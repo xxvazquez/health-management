@@ -16,7 +16,7 @@ What Lauva stores. So far that is **stool**.
 | `user_preferences` | How the stool sheet is arranged | Changed |
 | `period_logs` | One row per day of a period | Only shown, as marks in the calendar |
 
-- For now the app fills them with invented records, in the browser. The real tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
+- The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
 - Every row belongs to one person (`user_id`), and the database gives a person only their own rows.
 - `updated_at` tells two versions of a record apart ([saving](architecture.md#saving)).
 
@@ -79,22 +79,10 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | Pieces | `piece_amount`, or `amount` in older rows | |
 | Size | `size` | |
 | Colour | `color` | `color` |
-| Paper | `hygiene` | `paper` (new) |
-| Cleaned with | `hygiene` | `washed` (new) |
-| Time on toilet | `time_on_toilet_minutes`, `time_on_toilet_or_more` (new) | |
+| Paper | `hygiene` | `paper` |
+| Cleaned with | `hygiene` | `washed` |
+| Time on toilet | `time_on_toilet_minutes`, `time_on_toilet_or_more` (30 with it means "30+") | |
 | Note | `note` | |
-
-### Still to come to the database
-
-The app is built on these changes. They are **not in `schema.sql` or in the live database**; they are run at the changeover.
-
-| Change | Now | Then |
-|---|---|---|
-| Pellets | 1 · 2–3 · 3–6 · 6–10 · More than 10 | 1 · 2–3 · 4–6 · 7–9 · 10+ |
-| Pieces | 1–2 · 2–3 · More than 3 | 1–2 · 3 · 4+ |
-| `time_on_toilet_or_more` | Missing | `boolean`, not null, default `false`; 30 with it means "30+" |
-| `stool_options.kind` | Four kinds | Also `paper` and `washed` |
-| `hygiene` | Seven fixed words | Any word |
 
 ## Settings
 
