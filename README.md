@@ -4,7 +4,7 @@
 
 A personal health tracker for the phone, built one part at a time. **So far it has stool.**
 
-It isn't live yet: it opens with invented records and is connected to no database.
+It isn't live yet. Built with a Supabase project it asks to sign in; without one it opens with invented records.
 
 ## Contents
 

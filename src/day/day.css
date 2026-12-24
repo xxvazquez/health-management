@@ -218,8 +218,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .switch[aria-checked="true"] i { background: var(--k); }
 .day .switch[aria-checked="true"] i::before { transform: translateX(16px); }
 .day .add { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--gap); padding: 12px 6px 12px var(--side); }
-.day .add input { min-height: var(--box); padding: 0 12px; border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
+.day .example button { min-height: var(--box); padding: 0 var(--gap); color: var(--tap); }
+.day .sign-in { display: grid; gap: 12px; padding: 20dvh var(--side) 0; text-align: center; }
+.day .sign-in h1 { font-size: var(--page); }
+.day .sign-in p { color: var(--bad); }
+.day .sign-in button { min-height: var(--box); background: var(--s); text-align: center; }
+.day :is(.add, .sign-in) input { min-height: var(--box); padding: 0 12px; border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
+/* Smaller text would make an iPhone zoom in on the field. */
+.day .sign-in input { font-size: max(16px, var(--text)); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
-.day .add input::placeholder { color: var(--ink2); }
+.day :is(.add, .sign-in) input::placeholder { color: var(--ink2); }
 .day .add button { min-width: 52px; min-height: var(--box); text-align: center; }
 .day .add p { grid-column: 1 / -1; padding-top: var(--gap); color: var(--bad); }

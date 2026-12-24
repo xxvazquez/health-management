@@ -373,8 +373,8 @@ create table public.stool_logs (
   -- How many pellets and how many pieces (a movement can have both), and how
   -- big they were — one pick each, null when not logged. A row without a
   -- piece_amount may hold its piece count in amount.
-  amount text check (amount in ('1 pellet', '2–3 pellets', '3–6 pellets', '6–10 pellets', 'More than 10 pellets', '1–2 pieces', '2–3 pieces', 'More than 3 pieces')),
-  piece_amount text check (piece_amount in ('1–2 pieces', '2–3 pieces', 'More than 3 pieces')),
+  amount text check (amount in ('1 pellet', '2–3 pellets', '4–6 pellets', '7–9 pellets', '10+ pellets', '1–2 pieces', '3 pieces', '4+ pieces')),
+  piece_amount text check (piece_amount in ('1–2 pieces', '3 pieces', '4+ pieces')),
   size text check (size in ('Small', 'Medium', 'Large')),
   -- Properties of the stool / the act itself, as opposed to symptoms below
   -- (Smelly / Sticky / Straining by default; editable via stool_options).
@@ -383,8 +383,8 @@ create table public.stool_logs (
   -- Paper-cleanliness grade(s) and/or non-paper method(s) as one flat set,
   -- so "Paper – dirty" and "Water and soap" can both apply to one movement.
   -- Replaces the old single-value paper_cleanliness column.
-  hygiene text[] not null default '{}'::text[]
-    check (hygiene <@ array['Clean', 'Slightly Dirty', 'Dirty', 'Very Dirty', 'Water', 'Water and soap', 'Wet wipes']::text[]),
+  -- The offered words come from stool_options, like symptoms.
+  hygiene text[] not null default '{}'::text[],
   -- Symptoms belonging to this bowel movement — cramps, urgency, mucus,
   -- burning, etc. General symptoms (bloating, fatigue, …) are logged as
   -- ordinary symptom_logs instead. Free text, same reasoning as
@@ -392,6 +392,8 @@ create table public.stool_logs (
   -- the app no longer offers it as a chip.
   symptoms text[] not null default '{}'::text[],
   time_on_toilet_minutes smallint check (time_on_toilet_minutes between 1 and 60),
+  -- The minutes are the least it took: 30 with this is "30+".
+  time_on_toilet_or_more boolean not null default false,
   note text,
   -- Provenance tag for bulk-imported history ('sheet' / 'app-backup') —
   -- null for anything logged in the app.
@@ -410,7 +412,7 @@ create table public.stool_logs (
 create table public.stool_options (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id),
-  kind text not null check (kind in ('color', 'symptom', 'floatation', 'characteristic')),
+  kind text not null check (kind in ('color', 'symptom', 'floatation', 'characteristic', 'paper', 'washed')),
   label text not null check (char_length(trim(label)) > 0),
   swatch text,
   sort_order int not null default 0,
