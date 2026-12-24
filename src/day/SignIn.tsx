@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Name } from "./parts/Name";
+import { Logo, Name } from "./parts/Name";
 import { askForLink, setPassword, signIn, type Link } from "./account";
 
 type Row = { label: string; name: string; end?: string } & InputHTMLAttributes<HTMLInputElement>;
@@ -38,8 +38,7 @@ function Welcome({ title, rows, action, busy, onDone, problem, children }: Props
   };
   return (
     <form className="sign-in" onSubmit={submit}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a static export doesn't resize images */}
-      <img src="/logo.webp" alt="" width={384} height={284} />
+      <Logo />
       <h1>{title ?? <Name />}</h1>
       <div className="card">
         {rows.map(({ label, end, ...input }) => (

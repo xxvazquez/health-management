@@ -83,7 +83,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .failed { margin: 0 var(--side) var(--gap); padding: var(--gap) 0; color: var(--bad); }
 .day .failed button { min-height: var(--box); margin: -12px 0; padding: 0 4px; text-decoration: underline; color: inherit; }
 
-.day .example { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
 .day .card h2 { display: flex; align-items: center; gap: var(--gap); min-height: 40px; margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); font-size: var(--title); font-weight: 500; }
@@ -223,17 +222,23 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .switch[aria-checked="true"] i { background: var(--k); }
 .day .switch[aria-checked="true"] i::before { transform: translateX(16px); }
 .day .add { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--gap); padding: 12px 6px 12px var(--side); }
-.day .example button { min-height: var(--box); padding: 0 var(--gap); color: var(--tap); }
 .day .add input { min-height: var(--box); padding: 0 12px; border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
+/* Only the width is given, so both keep their own proportions. */
+.day :is(.logo, .lettering) { width: 116px; height: auto; }
+.day .lettering { overflow: visible; margin-top: calc(12px + var(--gap)); color: var(--tap); }
+/* Settings opens from the first letter of the email. */
+.day .initial { display: grid; font-style: normal; place-items: center; width: var(--tile); height: var(--tile); border-radius: 50%; background: var(--card); box-shadow: var(--shadow); font-size: var(--text); }
+.day .top .icon:last-child { margin-right: calc((var(--tile) - var(--icon)) / 2); }
+.day .leave { display: block; width: 100%; min-height: var(--box); padding: 0 var(--side); box-shadow: inset 0 1px var(--line); color: var(--bad); }
+.day .about { display: grid; justify-items: center; padding: 36px var(--side) var(--side); }
+.day .about :is(.logo, .lettering) { width: 72px; }
+.day .about small { margin-top: var(--side); text-align: center; }
 /* The whole screen is the picture. Its top is nearly white, so a pale blue covers it: the white card stands out, and the bars of the phone match. */
 .day .sign-in { --row: 52px; display: grid; justify-items: center; padding: 12dvh var(--side) 0; font-size: max(16px, var(--title)); }
 /* Selecting everything takes only what was typed, never the logo or the labels. */
 .day .sign-in { -webkit-user-select: none; user-select: none; }
 .day .sign-in input { -webkit-user-select: text; user-select: text; }
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
-/* Only the width is given, so both keep their own proportions. */
-.day .sign-in :is(img, .lettering) { width: 116px; height: auto; }
-.day .lettering { overflow: visible; margin-top: calc(12px + var(--gap)); color: var(--tap); }
 .day .sign-in h1 { margin: 12px 0 36px; font-size: var(--page); font-weight: 500; color: var(--deep); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 .day .sign-in label { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; margin-left: var(--side); }
