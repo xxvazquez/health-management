@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { leaveScreen } from "@/lib/leaveScreen";
 
 vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
+const { savedSession } = vi.hoisted(() => ({ savedSession: vi.fn() }));
+vi.mock("@/lib/supabase/savedSession", () => ({ savedSession }));
 const { auth, session } = await import("./testAccount");
 const { DayScreen } = await import("./DayScreen");
 const { DemoScreen } = await import("./DemoScreen");
@@ -12,6 +14,7 @@ const { DemoScreen } = await import("./DemoScreen");
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal ??= () => undefined;
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+  savedSession.mockReturnValue(null);
 });
 afterEach(leaveScreen);
 
@@ -50,6 +53,24 @@ it("stays signed in when it opens without a connection", async () => {
   await waitFor(() => expect(screen.getByRole("heading", { name: "Stool" })).toBeInTheDocument());
 });
 
+it("opens at once while an old sign-in is still being renewed", async () => {
+  savedSession.mockReturnValue(session);
+  let renewed: (answer: unknown) => void = () => undefined;
+  auth.getSession.mockReturnValue(new Promise((answer) => (renewed = answer)));
+  render(<DayScreen />);
+  expect(await screen.findByRole("button", { name: "Settings" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Password")).toBeNull();
+  renewed({ data: { session }, error: null });
+  expect(await screen.findByRole("heading", { name: "Stool" })).toBeInTheDocument();
+});
+
+it("asks to sign in when the saved sign-in turns out to be over", async () => {
+  savedSession.mockReturnValue(session);
+  render(<DayScreen />);
+  expect(await screen.findByLabelText("Password")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
+});
+
 it("emails a link for a forgotten password and fills in the end of the email", async () => {
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
   render(<DayScreen />);
@@ -64,7 +85,7 @@ it("emails a link for a forgotten password and fills in the end of the email", a
   fireEvent.click(screen.getByRole("button", { name: "Send link" }));
   expect(await screen.findByRole("status")).toHaveTextContent("on its way");
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(auth.resetPasswordForEmail).toHaveBeenLastCalledWith("me@gmail.com", { redirectTo: window.location.origin + window.location.pathname });
+  expect(auth.resetPasswordForEmail).toHaveBeenLastCalledWith("me@gmail.com", { redirectTo: `${window.location.origin}/` });
   fireEvent.click(screen.getByRole("button", { name: "Back to sign in" }));
   expect(screen.getByLabelText("Password")).toBeInTheDocument();
 });

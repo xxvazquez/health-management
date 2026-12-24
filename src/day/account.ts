@@ -5,6 +5,7 @@ import type { Source } from "@/data/DataProvider";
 import { supabaseServer } from "@/data/server";
 import { openStore } from "@/data/store";
 import { supabase, supabaseUrl } from "@/lib/supabase/client";
+import { savedSession } from "@/lib/supabase/savedSession";
 
 /** Without a real project Day shows sample data. */
 export const connected = Boolean(supabase && supabaseUrl && !new URL(supabaseUrl).hostname.endsWith(".invalid"));
@@ -38,6 +39,9 @@ export function useAccount(): Account | null | undefined {
     const show = (user: { id: string; email?: string } | null | undefined) => {
       if (!left) setAccount((now) => (user ? (now?.id === user.id ? now : { id: user.id, email: user.email ?? "" }) : null));
     };
+    // Renewing an old sign-in takes long without a connection. Until that is
+    // settled, whoever is saved on this device sees their records.
+    void Promise.resolve(savedSession()).then((saved) => saved && show(saved.user));
     void supabase.auth.getSession().then(({ data }) => show(data.session?.user));
     // Without a connection the first event can say that nobody is signed in,
     // so only an actual signing out counts as that.
@@ -69,8 +73,7 @@ export async function signIn(email: string, password: string): Promise<string | 
 
 /** Emails a link that comes back to this page. Doesn't say whether the email has an account. */
 export async function askForLink(email: string): Promise<string | null> {
-  const { origin, pathname } = window.location;
-  const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: origin + pathname });
+  const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` });
   return inWords(error, "Couldn’t send the link.");
 }
 

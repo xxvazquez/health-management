@@ -79,6 +79,7 @@ flowchart LR
 
 ## Without a connection
 
+- Whoever is signed in on the device sees their records at once, also when the sign-in is over an hour old and can't be renewed. Only a no from the server leads to the sign-in page.
 - A phone may cut the connection to the storage on the device while the app is in the background. It is opened again at the next use (`begin` in `store.ts`).
 - A loading that failed is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened.
 - After one visit the service worker (`public/sw.js`) has kept the page and all its files, so the app opens offline. Records and changes are on the device already.
