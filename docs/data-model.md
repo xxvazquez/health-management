@@ -73,8 +73,8 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | On the stool sheet | Column | Own words, by `kind` |
 |---|---|---|
 | Type | `bristol_scores` | |
-| With it | `symptoms` | `symptom` |
-| How it was | `characteristics`, `floatation` | `characteristic`, `floatation` |
+| Symptoms | `symptoms` | `symptom` |
+| Characteristics | `characteristics`, `floatation` | `characteristic`, `floatation` |
 | Pellets | `amount` | |
 | Pieces | `piece_amount`, or `amount` in older rows | |
 | Size | `size` | |
