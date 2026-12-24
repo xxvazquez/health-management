@@ -395,6 +395,22 @@ test.describe("day", () => {
     }
   });
 
+  test("six boxes side by side have the same space between them", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    await expect(page.locator(".pair")).toBeVisible();
+    for (const width of [360, 393, 440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const { gaps, ends } = await page.locator(".pair").evaluate((pair) => {
+        const boxes = [...pair.querySelectorAll(".tile")].map((one) => one.getBoundingClientRect());
+        return { gaps: boxes.slice(1).map((one, i) => one.left - boxes[i].right), ends: [boxes[0].left, window.innerWidth - boxes[5].right].map(Math.round) };
+      });
+      expect(gaps).toHaveLength(5);
+      expect(Math.max(...gaps) - Math.min(...gaps), `${width}px`).toBeLessThan(1);
+      expect(ends).toEqual([16, 16]);
+    }
+  });
+
   test("a stool shows its sections in the order of Edit", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
