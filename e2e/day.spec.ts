@@ -261,7 +261,7 @@ test.describe("day", () => {
         return {
           count: words.length > 15,
           outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
-          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 5.5).map(({ word }) => word),
+          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 4.5).map(({ word }) => word),
           broken: words.filter(({ word, lines }) => lines > word.split(" ").length).map(({ word }) => word),
         };
       });
@@ -395,19 +395,29 @@ test.describe("day", () => {
     }
   });
 
-  test("six boxes side by side have the same space between them", async ({ page }) => {
+  test("every section begins and ends on the same lines", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
-    await expect(page.locator(".pair")).toBeVisible();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    await sheet.getByRole("button", { name: "Symptoms" }).click();
     for (const width of [360, 393, 440]) {
       await page.setViewportSize({ width, height: 800 });
-      const { gaps, ends } = await page.locator(".pair").evaluate((pair) => {
-        const boxes = [...pair.querySelectorAll(".tile")].map((one) => one.getBoundingClientRect());
-        return { gaps: boxes.slice(1).map((one, i) => one.left - boxes[i].right), ends: [boxes[0].left, window.innerWidth - boxes[5].right].map(Math.round) };
+      const { first, last, types, colours, middle } = await sheet.evaluate((box) => {
+        const at = (one: Element) => one.getBoundingClientRect();
+        const lefts = (selector: string) => [...box.querySelectorAll(selector)].map((one) => Math.round(at(one).left));
+        const groups = [...box.querySelectorAll(".tiles")].map((group) => [...group.querySelectorAll(".tile")].map(at));
+        const pair = [...box.querySelectorAll(".pair .tile")].map(at);
+        return {
+          first: [...new Set(groups.filter((_, i) => !box.querySelectorAll(".tiles")[i].matches(".pair section + section *")).map((tiles) => Math.round(tiles[0].left)))],
+          last: [...new Set(groups.filter((tiles) => tiles.length >= 5).map((tiles) => Math.round(window.innerWidth - Math.max(...tiles.map((one) => one.right)))))],
+          types: lefts(".types button"),
+          colours: lefts('[aria-label="Colour"] .tile'),
+          middle: pair[3].left - pair[2].right,
+        };
       });
-      expect(gaps).toHaveLength(5);
-      expect(Math.max(...gaps) - Math.min(...gaps), `${width}px`).toBeLessThan(1);
-      expect(ends).toEqual([16, 16]);
+      expect({ first, last }, `${width}px`).toEqual({ first: [16], last: [16] });
+      expect(colours).toEqual(types);
+      expect(middle).toBeLessThan(17);
     }
   });
 

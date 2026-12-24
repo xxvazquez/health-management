@@ -90,7 +90,7 @@ In `src/day/parts/`. Nothing here knows about stool.
 | Part | For |
 |---|---|
 | `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
-| `Boxes` | A group of choices in boxes, 4, 5 or 7 in a row. Its heading can open and close it |
+| `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or hide it |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `EditList` | A list with switches, optionally moved by its grip |
