@@ -42,7 +42,9 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
-| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account, Sign out or Sign in, the version |
+| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Save a copy, Help, the version |
+| | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
+| | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
 | | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |
 | | `time.ts` | When a day starts and ends, and dates in words |
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
@@ -62,6 +64,15 @@ flowchart LR
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
 | Loading is careful | It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 | Only changes are written | Columns Day doesn't show stay as they were |
+
+## Save a copy
+
+A row in Settings. It puts everything the account holds in the database into one JSON file, `lauva-<day>.json`, table by table. The tables are listed in `src/lib/exportData.ts`, and a test fails if one in `schema.sql` is left out.
+
+- Changes this device hasn't sent yet are in the file too, under `notSent`.
+- No file is made if a table can't be read, the sign-in ends meanwhile or it takes over two minutes.
+- It takes two taps, because a phone opens its share sheet only right after one. Where a file can't be shared, it is downloaded.
+- The file isn't encrypted.
 
 ## Days and times
 
@@ -94,8 +105,9 @@ In `src/day/parts/`. Nothing here knows about stool.
 
 | Part | For |
 |---|---|
-| `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
+| `Sheet`, `Tools`, `Confirm`, `useBackCloses` | A panel over Day with Done at the right, Back on a page inside it, a question before something is lost, and the phone's Back |
 | `Facts` | What a record holds, to read |
+| `Row`, `Tile` | One line of a list: a picture, a name with a note under it, and something at the right. Settings and Help are made of these |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or archive it |
 | `useStored` | Keeps a new order on screen while it is being stored |

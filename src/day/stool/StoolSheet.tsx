@@ -126,7 +126,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
             </span>
           )
         }
-        right={<button onClick={leave}>Done</button>}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
         {editing ? (

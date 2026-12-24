@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { TypeIcon } from "./stool/stoolIcons";
 import { band, face, typeText, type Stool } from "./stool/stool";
-import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
+import { addDays, clockOf, dateOfMonth, dayAndMonth, daysBetween, write } from "./time";
 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong week. */
 const WEEKS = 520;
@@ -12,7 +12,7 @@ const WEEKS = 520;
  * away; the last day of the one before shows at the left. Weeks are counted
  * back from this one, 0. The week on screen always holds the chosen day: a
  * swipe takes the same weekday of the other week. */
-export function Week({ day, today, stools, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
+export function Week({ day, today, stools, period, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; period: Set<string>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const chosen = Math.floor(daysBetween(day, today) / 7);
@@ -49,15 +49,14 @@ export function Week({ day, today, stools, onPick, onOpen }: { day: string; toda
     if (event.target === event.currentTarget && event.clientX < left + wide / 2) onPick(addDays(last, -7));
   };
 
-  const short = (date: string) => write(date, { day: "numeric", month: "long" });
   return (
-    <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
+    <section className="week" aria-label={chosen === 0 ? "This week" : `${dayAndMonth(addDays(last, -6))} to ${dayAndMonth(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(WEEKS, chosen + 2) }, (_, week) => (
         <div key={week} className={week === chosen + 1 ? "seven beside" : "seven"} inert={week !== chosen}>
           {(week === chosen || Math.abs(week - near) < 2) &&
             Array.from({ length: 7 }, (_, i) => addDays(today, i - 6 - 7 * week)).map((date) => (
               <div key={date} data-on={date === day || undefined}>
-                <button className={date === today ? "date now" : "date"} aria-pressed={date === day} aria-label={write(date, { weekday: "long", day: "numeric", month: "long" })} onClick={() => onPick(date)}>
+                <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-label={`${write(date, { weekday: "long", day: "numeric", month: "long" })}${period.has(date) ? ", period" : ""}`} onClick={() => onPick(date)}>
                   {date === today ? "Today" : write(date, { weekday: "short" })}
                   <span>{dateOfMonth(date)}</span>
                 </button>

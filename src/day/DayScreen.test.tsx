@@ -250,6 +250,14 @@ describe("the calendar", () => {
     expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
   });
 
+  it("marks a day of the period, in the week too", async () => {
+    far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
+    await open();
+    expect(await screen.findByRole("button", { name: /, period$/ })).toBeVisible();
+    tap("Calendar");
+    expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
+  });
+
   it("adds one stool however quickly the type is tapped", async () => {
     await open();
     tap("Add stool type 4");

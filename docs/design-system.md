@@ -9,12 +9,14 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--c` | The colour of a band or of the period in the calendar and its legend |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | What the whole app stands on, the sign-in included |
-| `--card` · `--field` · `--line` · `--grid` | Surfaces and dividers |
+| `--card` · `--line` · `--grid` | Surfaces and dividers |
+| `--field` | Every box to tap or type in and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` · `--tile` · `--icon` · `--switch` | The least there is to tap, an icon's tile, an icon, a switch |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
-| `--round` · `--round-card` · `--round-small` | The corners of a control, of a card and of a part of the week |
+| `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
+| `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
 | `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
 - The margin at both sides is `--side` (16px) everywhere. An icon or a switch ends there itself, not the larger area around it that takes the tap.

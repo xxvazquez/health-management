@@ -224,6 +224,11 @@ test.describe("day", () => {
     const sheet = page.getByRole("dialog", { name: "Settings" });
     await expect(sheet.getByText("Sample data")).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Help" }).click();
+    await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
+    await expect(page.getByText("The day ends at 3 AM")).toBeVisible();
+    await page.goBack();
+    await expect(sheet).toBeVisible();
     await page.goBack();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/\/day\/$/);
