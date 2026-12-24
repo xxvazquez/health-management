@@ -138,7 +138,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
 
 /** The sections below the types, as the person arranged them. */
 function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; arranging: boolean; onHold: () => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
-  const { options, preferences, layout, failed, editChoices, offer } = useStoolSetup();
+  const { options, preferences, nameOf, layout, failed, editChoices, offer } = useStoolSetup();
   const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
   const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
   const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
@@ -191,7 +191,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
       <Boxes
         key={section}
         heading={SECTIONS[section]}
-        name={shown}
+        name={(word) => nameOf(section, word)}
         icon={(word) => <WordIcon word={word} />}
         chosen={chosen[section]}
         {...parts[section]}

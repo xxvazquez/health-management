@@ -152,6 +152,28 @@ describe("stool on Day", () => {
     expect(await source.store.rows(ME, "stool_logs")).toEqual([]);
   });
 
+  it("shows the new name of a word on every stool, and changes none of them", async () => {
+    far.put("stool_logs", full());
+    far.put("stool_options", { id: "o1", user_id: ME, kind: "characteristic", label: "Smelly", sort_order: 0, is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+    await open();
+    const before = structuredClone(stools());
+    tap("Edit stool");
+    tap("Edit Characteristics", await sheet());
+    tap("Edit Smelly", await sheet());
+    const inside = screen.getByRole("dialog", { name: "Edit choice" });
+    // A stool has it, so it can't be deleted.
+    expect(within(inside).queryByRole("button", { name: "Delete" })).toBeNull();
+    fireEvent.change(within(inside).getByLabelText("Name"), { target: { value: "Strong smell" } });
+    tap("Save", inside);
+    await waitFor(() => expect(far.rows("user_preferences")).toMatchObject([{ prefs: { names: { "stool:how": { Smelly: "Strong smell" } } } }]));
+    expect(await screen.findByRole("button", { name: "Edit Strong smell" })).toBeVisible();
+    tap("Done", await sheet());
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2/ }));
+    expect(within(await sheet()).getByText(/Strong smell/)).toBeVisible();
+    expect(screen.queryByText(/Smelly/)).toBeNull();
+    expect(stools()).toEqual(before);
+  });
+
   it("asks before deleting", async () => {
     far.put("stool_logs", full());
     await open();

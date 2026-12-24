@@ -103,7 +103,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | Section | Choices | Can be |
 |---|---|---|
 | Type | 1–7 | Nothing: it is always first |
-| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, sorted A–Z or Z–A, archived, deleted if no stool has the word |
+| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, renamed, moved, sorted A–Z or Z–A, archived, deleted if no stool has the word |
 | Colour | Seven colours | Archived |
 | Pellets, Pieces, Size, Time on toilet | A fixed scale | Archived |
 | Note | A text | |
@@ -113,6 +113,7 @@ A row in Settings. It puts everything the account holds in the database into one
 - Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
 - On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool, after asking. Done ends it.
 - Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
+- A tap on a word opens it, for its name. Every stool that has the word shows the new name, and none of them changes: the stored word stays, and the name is a setting beside it. The first name stays taken, because a new word like it would be the same thing to every stool.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
 - Where it is stored: [data model → Stool](data-model.md#stool).
 
@@ -150,6 +151,7 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `DayBox` | One record in the week: an icon with a short text below |
 | `Drawing` | The frame for a drawing of our own |
+| `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
 | `Fields` | Rows to fill in, on the sign-in page and in a window |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |
@@ -157,7 +159,7 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |
 | `words.ts` | Whether two typed words are the same, and lists from A to Z |
-| `preferences.ts` | Reading and saving one setting without touching the others |
+| `preferences.ts` | Reading and saving one setting without touching the others. `namesIn` and `withNames` keep the new names of any list whose records hold the word itself |
 
 `reuse.test.ts` fails when something is made a second time instead of taken from here:
 

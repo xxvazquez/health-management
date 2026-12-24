@@ -1,9 +1,10 @@
+import { equal } from "@/data/merge";
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { FITS_BESIDE, type Arrangeable } from "../parts/layout";
-import { inOrderOf, saveOrder } from "../parts/preferences";
+import { inOrderOf, namesIn, savePrefs, withNames, withOrder } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
+import { BUILT_IN, listName, listOf, namesFrom, PELLETS, PIECES, shown, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
@@ -26,6 +27,9 @@ export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"]
 export type OwnSection = keyof typeof OWN;
 export const isOwn = (section: Section): section is OwnSection => section in OWN;
 
+/** The section that offers this kind of choice. */
+export const sectionOf = (kind: unknown) => (Object.keys(OWN) as OwnSection[]).find((section) => (OWN[section] as readonly unknown[]).includes(kind)) ?? "colour";
+
 /** Sections whose choices are records. Colours are too, but can only be archived. */
 const LISTS = { ...OWN, colour: ["color"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
 export type ListSection = keyof typeof LISTS;
@@ -39,8 +43,8 @@ export const isFixed = (section: Section): section is FixedSection => section in
 
 /** Every choice of a section in the person's order, the archived ones included. */
 export function choicesOf(section: ListSection, options: Row[], preferences: Row | undefined): Choice[] {
-  const all = (LISTS[section] as readonly Kind[]).flatMap((kind) => listOf(kind, options, preferences));
-  return inOrderOf(preferences, orderName(section), all, (choice) => choice.id);
+  const all = (LISTS[section] as readonly Kind[]).flatMap((kind) => listOf(kind, options, preferences)).map((choice) => ({ ...choice, name: namesFrom(preferences)(section, choice.label) }));
+  return inOrderOf(preferences, listName(section), all, (choice) => choice.id);
 }
 
 const same = (a: Choice, b: Choice) => a.kind === b.kind && a.label === b.label;
@@ -57,26 +61,43 @@ export function saveChoices(section: ListSection, next: Choice[], options: Row[]
   });
   for (const gone of now) if (gone.id && !next.some((choice) => same(choice, gone))) changes.push({ table: "stool_options", remove: { id: gone.id } });
   const moved = next.length !== now.length || next.some((choice, i) => !same(choice, now[i]));
-  if (moved) changes.push(saveOrder(preferences, orderName(section), mine.map((choice) => choice.id)));
+  // The name of a word that is gone goes too, so that adding the word again starts afresh.
+  const names = Object.fromEntries(next.filter((choice) => choice.name !== shown(choice.label)).map((choice) => [choice.label, choice.name]));
+  const renamed = !equal(names, namesIn(preferences, listName(section)));
+  // One change for both, because each holds all settings.
+  if (moved || renamed)
+    changes.push(savePrefs(preferences, { ...(moved && withOrder(preferences, listName(section), mine.map((choice) => choice.id))), ...(renamed && withNames(preferences, listName(section), names)) }));
   return changes;
 }
 
 /** Kept in one column of a stool, so a word can only be in one of them. */
 const SHARE_A_COLUMN: Partial<Record<OwnSection, OwnSection>> = { paper: "washed", washed: "paper" };
-/** The other section that has this word already. */
-export function heldBy(section: OwnSection, word: string, options: Row[], preferences: Row | undefined): OwnSection | null {
-  const other = SHARE_A_COLUMN[section];
-  return other && choicesOf(other, options, preferences).some((choice) => sameWord(choice.label, word)) ? other : null;
+/** Where another choice already has this name, or is stored as it. A stool keeps
+ * the stored word, so a new one like it would be the same thing to every record. */
+export function whereIs(section: OwnSection, word: string, options: Row[], preferences: Row | undefined, except?: Choice): string | null {
+  for (const place of [section, SHARE_A_COLUMN[section]]) {
+    if (!place) continue;
+    const others = choicesOf(place, options, preferences).filter((choice) => !except || !same(choice, except));
+    const there = others.find((choice) => sameWord(choice.name, word)) ?? others.find((choice) => sameWord(choice.label, word));
+    if (!there) continue;
+    const where = place !== section ? SECTIONS[place] : there.on ? "the list" : "Archived";
+    return sameWord(there.name, word) ? where : `${where}, as “${there.name}”`;
+  }
+  return null;
 }
 
 /** Adds a word, or brings it back. Null when it is there already. */
 export function withWord(section: OwnSection, choices: Choice[], word: string): Choice[] | null {
   const label = tidy(word);
   if (!label) return null;
-  const there = choices.find((choice) => sameWord(choice.label, label));
+  const there = choices.find((choice) => sameWord(choice.name, label));
   if (there) return there.on ? null : choices.map((choice) => (choice === there ? { ...choice, on: true } : choice));
-  return [...choices, { id: null, kind: OWN[section][0], label, on: true }];
+  if (choices.some((choice) => sameWord(choice.label, label))) return null;
+  return [...choices, { id: null, kind: OWN[section][0], label, name: label, on: true }];
 }
+
+/** Gives a choice another name. What is stored stays, so every stool that has it shows the new one. */
+export const withName = (choices: Choice[], choice: Choice, name: string): Choice[] => choices.map((other) => (same(other, choice) ? { ...other, name: tidy(name) } : other));
 
 /** Records keep the word itself, so only a word of one's own that none of
  * them holds can go for good. */

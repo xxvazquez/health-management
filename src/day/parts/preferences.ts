@@ -8,7 +8,17 @@ export const savePrefs = (preferences: Row | undefined, changed: Row): Change =>
 
 const ordersOf = (preferences: Row | undefined) => (prefsOf(preferences).orders ?? {}) as Record<string, string[] | undefined>;
 
-export const saveOrder = (preferences: Row | undefined, list: string, ids: string[]): Change => savePrefs(preferences, { orders: { ...ordersOf(preferences), [list]: ids } });
+/** The setting that keeps the order of one list. */
+export const withOrder = (preferences: Row | undefined, list: string, ids: string[]): Row => ({ orders: { ...ordersOf(preferences), [list]: ids } });
+
+const allNames = (preferences: Row | undefined) => (prefsOf(preferences).names ?? {}) as Record<string, Record<string, string> | undefined>;
+
+/** What the person calls the words of one list, by the word as records keep it.
+ * For any list whose records hold the word itself: renaming changes none of them. */
+export const namesIn = (preferences: Row | undefined, list: string): Record<string, string> => allNames(preferences)[list] ?? {};
+
+/** The setting that keeps those names. */
+export const withNames = (preferences: Row | undefined, list: string, names: Record<string, string>): Row => ({ names: { ...allNames(preferences), [list]: names } });
 
 /** The items in the person's order for that list; those it doesn't name follow as they came. */
 export function inOrderOf<T>(preferences: Row | undefined, list: string, items: T[], id: (item: T) => string | null): T[] {

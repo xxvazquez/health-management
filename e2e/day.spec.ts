@@ -241,10 +241,20 @@ test.describe("day", () => {
     await page.keyboard.type("Two sheets");
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("button", { name: "Archive Two sheets" })).toBeVisible();
-    await expect(paper.getByRole("button", { name: /^Delete/ })).toHaveAccessibleName("Delete Two sheets");
+    await expect(paper.getByRole("button", { name: /^Delete/ })).toHaveCount(0);
     await page.keyboard.type("clean");
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("alert")).toHaveText("It’s already in the list.");
+    // A tap opens a word. No stool has this one, so its bin is there. Back closes only the window.
+    await paper.getByRole("button", { name: "Edit Two sheets" }).click();
+    const word = page.getByRole("dialog", { name: "Edit choice" });
+    await expect(word.getByRole("button", { name: "Delete" })).toBeVisible();
+    await word.getByLabel("Name").fill("Clean");
+    await word.getByRole("button", { name: "Save" }).click();
+    await expect(word.getByRole("alert")).toHaveText("It’s already in the list.");
+    await page.goBack();
+    await expect(word).toHaveCount(0);
+    await expect(paper).toBeVisible();
     await archive(paper, "Archive Dirty");
     await archive(paper, "Archive Very dirty");
     await page.goBack();

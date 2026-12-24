@@ -29,7 +29,7 @@ One screen, Day, for whoever signs in. `/demo` is the same screen with sample da
 | **Calendar** | Stools and period days by month. Tap a day to open it. A period can't be entered yet |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
-| **Edit stool** | Move or archive sections, archive choices, add your own words |
+| **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Needs your answer** | Shows a change that couldn't be sent. If two devices changed the same record, you choose which version stays |

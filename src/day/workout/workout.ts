@@ -1,6 +1,6 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { inOrderOf, saveOrder } from "../parts/preferences";
+import { inOrderOf, savePrefs, withOrder } from "../parts/preferences";
 import { sameWord, sortedBy, tidy } from "../parts/words";
 
 export interface Exercise {
@@ -57,7 +57,7 @@ export function exercisesFrom(items: Row[], preferences: Row | undefined): Exerc
   const all = items.filter((item) => !isSteps(item)).map((item) => ({ id: String(item.id), name: String(item.name), unit: String(item.unit ?? UNITS[0]), on: !item.is_archived }));
   return inOrderOf(preferences, ORDER, sortedBy(all, (exercise) => exercise.name), (exercise) => exercise.id);
 }
-export const saveExerciseOrder = (preferences: Row | undefined, ids: string[]): Change => saveOrder(preferences, ORDER, ids);
+export const saveExerciseOrder = (preferences: Row | undefined, ids: string[]): Change => savePrefs(preferences, withOrder(preferences, ORDER, ids));
 
 const savedAt = (lift: Lift) => Date.parse(String(lift.updated_at)) || 0;
 

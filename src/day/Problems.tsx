@@ -5,14 +5,14 @@ import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { layoutOf, layoutText } from "./parts/layout";
-import { choicesOf, OWN, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
+import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
 import { Press } from "./parts/Button";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Line } from "./parts/Row";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
-import { shown, type Stool } from "./stool/stool";
+import { namesFrom, type Naming, type Stool } from "./stool/stool";
 import { write } from "./time";
 import { useWorkout } from "./workout/useWorkout";
 import { amount, exercisesFrom, type Exercise, type Lift } from "./workout/workout";
@@ -94,7 +94,7 @@ function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
   const order = (name: string, words: string[]) => `${name}: ${words.join(", ")}`;
   return [
     layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, now)),
-    ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => shown(choice.label)))),
+    ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => choice.name))),
     order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
   ];
 }
@@ -107,22 +107,23 @@ function differences(mine: Row | null, theirs: Row | null, rows: Data["rows"]): 
 }
 
 /** What was offered or lifted, in words. */
-function summary(row: Row, exercises: Exercise[]): string {
+function summary(row: Row, exercises: Exercise[], nameOf: Naming): string {
   if ("weight_kg" in row) {
     const exercise = exercises.find((other) => other.id === row.item_id);
     return exercise ? `${exercise.name}, ${amount(row as Lift, exercise)}` : String(row.weight_kg);
   }
   if ("name" in row) return "is_archived" in row ? `${String(row.name)}, ${row.is_archived ? "archived" : "in use"}` : String(row.name);
-  return `${shown(String(row.label))}, ${row.is_archived ? "archived" : "in use"}`;
+  return `${nameOf(sectionOf(row.kind), String(row.label))}, ${row.is_archived ? "archived" : "in use"}`;
 }
 
 /** One side of a change. `text` says it in words already. */
 function Version({ name, row, text }: { name: string; row: Row | null; text?: string }) {
   const { exercises } = useWorkout();
+  const { rows } = useData();
   return (
     <div className="version">
       <small>{name}</small>
-      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{text ?? summary(row, exercises)}</span>}</Line>
+      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{text ?? summary(row, exercises, namesFrom(rows("user_preferences")[0]))}</span>}</Line>
     </div>
   );
 }

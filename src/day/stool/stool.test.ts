@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
-import { canDelete, choicesOf, saveChoices, STOOL_SHEET, withWord } from "./arrange";
+import { canDelete, choicesOf, saveChoices, STOOL_SHEET, whereIs, withName, withWord } from "./arrange";
 import { layoutOf, layoutText, rowsOf } from "../parts/layout";
-import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
+import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, namesFrom, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
 const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
+
+const plain = namesFrom(undefined);
 
 describe("days", () => {
   it("run from 3 in the morning to 3 the next", () => {
@@ -59,9 +61,9 @@ describe("a stool", () => {
   });
 
   it("puts everything recorded in words", () => {
-    expect(details(stool({ symptoms: ["Urgency"], floatation: "Partially Floats", hygiene: ["Slightly Dirty", "Water"], time_on_toilet_minutes: 12, note: "After lunch" }))).toBe("Urgency, Partly floats, paper slightly dirty, cleaned with water, 12 min, After lunch");
-    expect(details(stool({ color: "Brown" }))).toBe("Brown");
-    expect(details(stool())).toBe("");
+    expect(details(stool({ symptoms: ["Urgency"], floatation: "Partially Floats", hygiene: ["Slightly Dirty", "Water"], time_on_toilet_minutes: 12, note: "After lunch" }), plain)).toBe("Urgency, Partly floats, paper slightly dirty, cleaned with water, 12 min, After lunch");
+    expect(details(stool({ color: "Brown" }), plain)).toBe("Brown");
+    expect(details(stool(), plain)).toBe("");
   });
 });
 
@@ -137,8 +139,28 @@ describe("arranging the stool sheet", () => {
     expect(saveChoices("washed", [...rest, water], own, { prefs: { theme: "x" } })).toMatchObject([{ table: "user_preferences", row: { prefs: { theme: "x", orders: { "stool:washed": [rest[0].id, rest[1].id, water.id] } } } }]);
   });
 
+  it("renames a word without touching what is stored", () => {
+    const own: Row[] = [{ id: "a", kind: "characteristic", label: "Smelly", sort_order: 0 }, { id: "b", kind: "floatation", label: "Floats", sort_order: 0 }];
+    const before = { prefs: { theme: "x" } };
+    const [smelly, floats] = choicesOf("how", own, before);
+    const changes = saveChoices("how", withName([smelly, floats], smelly, " Strong  smell "), own, before);
+    expect(changes).toEqual([{ table: "user_preferences", row: { prefs: { theme: "x", names: { "stool:how": { Smelly: "Strong smell" } } } } }]);
+    const now = "row" in changes[0] ? changes[0].row : undefined;
+    expect(choicesOf("how", own, now)).toMatchObject([{ label: "Smelly", name: "Strong smell" }, { name: "Floats" }]);
+    expect(details(stool({ characteristics: ["Smelly"], hygiene: ["Clean", "Bidet"] }), namesFrom(now))).toBe("Strong smell, paper clean, Bidet");
+    // Neither name is free for another word, and both are for the word itself.
+    expect(whereIs("how", "strong smell", own, now)).toBe("the list");
+    expect(whereIs("how", "Smelly", own, now)).toBe("the list, as “Strong smell”");
+    expect(whereIs("how", "Smelly", own, now, smelly)).toBeNull();
+    expect(withWord("how", choicesOf("how", own, now), "Smelly")).toBeNull();
+    expect(whereIs("washed", "clean", [], undefined)).toBe("Paper");
+    // Its first name again, or the word deleted: nothing is left of the other name.
+    for (const next of [withName(choicesOf("how", own, now), smelly, "Smelly"), choicesOf("how", own, now).slice(1)])
+      expect(saveChoices("how", next, own, now).at(-1)).toMatchObject({ row: { prefs: { theme: "x", names: { "stool:how": {} } } } });
+  });
+
   it("deletes only a word of one's own that no stool holds", () => {
-    const own = { id: "a", kind: "paper" as const, label: "Mine", on: true };
+    const own = { id: "a", kind: "paper" as const, label: "Mine", name: "Mine", on: true };
     expect(canDelete(own, [])).toBe(true);
     expect(canDelete(own, [stool({ hygiene: ["Mine"] })])).toBe(false);
     expect(canDelete({ ...own, on: false }, [])).toBe(true);

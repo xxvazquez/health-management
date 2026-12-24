@@ -13,7 +13,7 @@ What Lauva stores. So far that is **stool** and **workout**.
 | Table | Holds | In the app |
 |---|---|---|
 | `stool_logs` | One stool per row | Added, changed, deleted |
-| `stool_options` | The person's own words for the stool sheet | Added, archived, deleted |
+| `stool_options` | The person's own words for the stool sheet | Added, archived, deleted. Never renamed here: see `names` under [Settings](#settings) |
 | `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The group every exercise belongs to in the database | Added when there is none |
@@ -70,7 +70,7 @@ erDiagram
     }
 ```
 
-Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool keeps the word itself, not a link to the option**, so archiving or deleting an option never changes a past record.
+Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool keeps the word itself, not a link to the option**, so archiving, renaming or deleting an option never changes a past record.
 
 ### Where each section is stored
 
@@ -127,6 +127,7 @@ erDiagram
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
+| `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 
 ## On the phone
 

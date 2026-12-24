@@ -1,5 +1,5 @@
 import type { Row } from "@/data/tables";
-import { inOrderOf } from "../parts/preferences";
+import { inOrderOf, namesIn } from "../parts/preferences";
 import { clockOf, throughDay } from "../time";
 
 /** A stool as stored, with the columns Day reads. Everything else a record
@@ -57,18 +57,21 @@ export interface Choice {
   /** Null while it is still one of the built-in list, not a record. */
   id: string | null;
   kind: Kind;
+  /** As stored, also in every stool that has it. */
   label: string;
+  /** What the person calls it. */
+  name: string;
   on: boolean;
 }
 
-/** The name of a list's order in the person's preferences. */
-export const orderName = (list: string) => `stool:${list}`;
+/** What a list is called in the person's preferences. */
+export const listName = (list: string) => `stool:${list}`;
 
 /** One kind's choices in the person's order, the archived ones included. */
 export function listOf(kind: Kind, options: Row[], preferences: Row | undefined): Choice[] {
   const mine = options.filter((option) => option.kind === kind).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
-  if (mine.length === 0) return BUILT_IN[kind].map((label) => ({ id: null, kind, label, on: true }));
-  return inOrderOf(preferences, orderName(kind), mine, (option) => String(option.id)).map((option) => ({ id: String(option.id), kind, label: String(option.label), on: !option.is_archived }));
+  if (mine.length === 0) return BUILT_IN[kind].map((label) => ({ id: null, kind, label, name: shown(label), on: true }));
+  return inOrderOf(preferences, listName(kind), mine, (option) => String(option.id)).map((option) => ({ id: String(option.id), kind, label: String(option.label), name: shown(String(option.label)), on: !option.is_archived }));
 }
 
 /** The colours on offer. What they are called and look like is fixed. */
@@ -90,6 +93,10 @@ const SHOWN: Record<string, string> = { "Partially Floats": "Partly floats", "Da
 /** Built-in words in sentence case, the person's own exactly as written. */
 export const shown = (word: string) => SHOWN[word] ?? word;
 
+/** What the person calls a stored word of this section. */
+export type Naming = (section: string, word: string) => string;
+export const namesFrom = (preferences: Row | undefined): Naming => (section, word) => namesIn(preferences, listName(section))[word] ?? shown(word);
+
 /** The Bristol types by how hard they are. */
 export const BANDS = [
   { band: "hard", name: "Hard", types: [1, 2] },
@@ -105,22 +112,26 @@ export const face = (stool: Stool) => furthest(stool.bristol_scores);
 export const typesOf = (stool: Stool) => [...stool.bristol_scores].sort((a, b) => a - b).join("–");
 export const typeText = (stool: Stool) => `Type ${typesOf(stool)}`;
 
-export function details(stool: Stool): string {
-  const hygiene = stool.hygiene ?? [];
+export function details(stool: Stool, name: Naming): string {
+  // What it was cleaned with and the grade of the paper share a column.
+  const cleaned = (word: string) => {
+    if (PAPER.includes(word)) return `paper ${name("paper", word).toLowerCase()}`;
+    if (WASHED.includes(word)) return `cleaned with ${name("washed", word).toLowerCase()}`;
+    const asPaper = name("paper", word);
+    return asPaper === word ? name("washed", word) : asPaper;
+  };
   return [
-    ...(stool.symptoms ?? []),
+    ...(stool.symptoms ?? []).map((word) => name("symptom", word)),
     stool.amount,
     stool.piece_amount,
     stool.size,
-    stool.color,
-    stool.floatation,
-    ...(stool.characteristics ?? []),
-    ...hygiene.map((word) => (PAPER.includes(word) ? `paper ${shown(word).toLowerCase()}` : WASHED.includes(word) ? `cleaned with ${word.toLowerCase()}` : word)),
+    stool.color && shown(stool.color),
+    ...[stool.floatation, ...(stool.characteristics ?? [])].map((word) => word && name("how", word)),
+    ...(stool.hygiene ?? []).map(cleaned),
     timeOf(stool) ? `${timeOf(stool)} min` : null,
     stool.note,
   ]
     .filter((part): part is string => Boolean(part))
-    .map(shown)
     .map((part, i) => (i === 0 ? part.charAt(0).toUpperCase() + part.slice(1) : part))
     .join(", ");
 }
@@ -187,7 +198,7 @@ export function wordsOf(stool: Stool, paper: string[]) {
   };
 }
 
-export const hasDetails = (stool: Stool) => details(stool) !== "";
+export const hasDetails = (stool: Stool) => details(stool, (_, word) => word) !== "";
 
 /** An amount as short as fits in a box. */
 export const shorter = (value: string) => value.replace(/^More than /, ">").replace(/ (pellets?|pieces)$/, "");
