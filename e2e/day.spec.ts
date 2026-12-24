@@ -216,6 +216,12 @@ test.describe("day", () => {
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
     expect(await margins("dialog", ".edit .grip path", ".edit .switch i")).toEqual(same);
+    // Rows and the heading between two lists follow each other without a gap, and are equally tall.
+    const stack = await page.locator("dialog").evaluate((box) => {
+      const parts = [...box.querySelectorAll(".edit li, section > h3")].map((one) => one.getBoundingClientRect());
+      return { gaps: parts.slice(1).map((one, i) => Math.round(one.top - parts[i].bottom)).filter(Boolean), tall: [...new Set([...box.querySelectorAll(".edit .name")].map((one) => Math.round(one.getBoundingClientRect().height)))] };
+    });
+    expect(stack).toEqual({ gaps: [], tall: [44] });
     const row = await page.locator(".edit li").first().evaluate((one) => {
       const at = (find: string) => one.querySelector(find)!.getBoundingClientRect();
       const [grip, tile, area] = [at(".grip path"), at(".tile"), at(".grip")];
