@@ -114,7 +114,7 @@ Being built in `src/day/`; so far the week (swiped sideways to go back), the cal
 - The earlier pages live in `src/app/(old)/` with their own layout and stylesheet. Day loads neither.
 - A tap saves at once, and only the columns that changed are written, so columns Day doesn't show stay as they were.
 - A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
-- A stool added today gets the time of that moment. One added on an earlier day isn't saved until its time is set, and a time still to come isn't saved.
+- A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels. A time still to come isn't saved.
 - `toggleType`, `choosePieces` and the other rules for a stool are in `stool.ts`, apart from the screen.
 
 ## Data shapes

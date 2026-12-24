@@ -99,8 +99,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .body > section:first-child > h3 { margin-top: 0; }
 .day .time { position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; margin-right: -8px; padding: 0 8px; font-variant-numeric: tabular-nums; }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
-.day .hint { padding: 0 16px 8px; text-align: center; color: var(--ink2); }
-.day .hint[role="alert"] { color: var(--bad); }
+.day .hint { padding: 0 16px 8px; text-align: center; color: var(--bad); }
 
 .day .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 4px; padding: 0 12px; }
 .day .tiles button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }

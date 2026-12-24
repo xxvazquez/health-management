@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { choicesFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "./time";
 
-const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", date: "2026-12-24", bristol_scores: [4], ...more });
+const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
 
 describe("days", () => {
   it("run from 3 in the morning to 3 the next", () => {
