@@ -148,15 +148,20 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
-    const top = async (name: string) => (await sheet.getByRole("heading", { name, exact: true }).boundingBox())!.y;
-    expect(await top("Size")).toBeGreaterThan(await top("Pieces"));
+    // Both at the same moment, as the sheet slides up.
+    const below = () =>
+      sheet.evaluate((element) => {
+        const top = (name: string) => [...element.querySelectorAll("h3")].find((heading) => heading.textContent === name)!.getBoundingClientRect().top;
+        return Math.round(top("Size") - top("Pieces"));
+      });
+    expect(await below()).toBeGreaterThan(0);
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Edit stool" }).click();
     await page.getByRole("button", { name: "Edit Size" }).click();
     await page.getByRole("switch", { name: "Beside Pieces" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
-    expect(await top("Size")).toBe(await top("Pieces"));
+    expect(await below()).toBe(0);
   });
 
   test("the hour is readable on every stool of the week", async ({ page }) => {
