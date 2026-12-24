@@ -3,6 +3,7 @@
 How Lauva stores, syncs and sends data. For the schema itself see [data-model.md](data-model.md).
 
 - [Sync and the local cache](#sync-and-the-local-cache)
+- [Day, the new app](#day-the-new-app)
 - [Data shapes](#data-shapes)
 - [Direct-to-Supabase features](#direct-to-supabase-features)
 - [PWA shell](#pwa-shell)
@@ -88,35 +89,91 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 ---
 
-## Day's data layer
+## Day, the new app
 
-`src/data/` is the saving and loading of the new Day app, at `/day`. It replaces the cache, outbox and direct writes above; the earlier screens don't use it.
+One phone screen at `/day`, meant to replace the earlier ones. It has its own way of saving, its own styles and its own files. The earlier pages live in `src/app/(old)/`; neither side loads the other's layout or stylesheet.
 
-| File | What it does |
+It can't sign in yet. It opens on invented records and an imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
+
+```mermaid
+flowchart LR
+  tap["A tap"] --> store[("On the device<br/>record + unsent change")]
+  store --> screen["Screen"]
+  store -->|"sent when online"| check{"Same version<br/>as last seen?"}
+  check -->|yes| server[("Database")]
+  check -->|"no, different settings"| merge["Combined"] --> server
+  check -->|"no, anything else"| ask["The person chooses"] --> server
+  server -->|"loaded"| store
+```
+
+### Files
+
+| Folder | File | What it does |
+|---|---|---|
+| `src/data/` | `tables.ts` | The 18 tables Day keeps, and which columns identify a record |
+| | `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
+| | `sync.ts` | Sends what waits, then loads everything; `settle` applies the person's answer to a problem |
+| | `merge.ts` | Combines settings changed on two devices |
+| | `server.ts` | The only file that writes to Supabase |
+| | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
+| | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
+| `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
+| | `time.ts` | When a day starts and ends, and dates in words |
+| `src/day/parts/` | | [What every card can use](#shared-parts) |
+| `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |
+| | `arrange.ts` | The sections of the stool sheet and the person's own words |
+| | `StoolSheet`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool, Edit stool, a stool in words, the drawings |
+
+### Saving
+
+| Rule | How |
 |---|---|
-| `tables.ts` | The 18 tables Day keeps, and which columns identify a record |
-| `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
-| `sync.ts` | Sends what waits, then loads everything; `settle` applies the person's answer to a problem |
-| `server.ts` | The only file that writes to Supabase |
-| `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
-| `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
+| Nothing is half saved | A record and its unsent change are one stored value. A save of several records stores all or none |
+| Nothing is lost on the way | A change waits until the server confirms it. A refused one stays, with its content and the reason |
+| Nothing is overwritten unseen | A record is changed or deleted only if its `updated_at` is the one this device last saw. Otherwise both versions are shown and the person chooses |
+| Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
+| Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
+| Loading is careful | It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
+| Only changes are written | Columns Day doesn't show stay as they were |
 
-- A record and its unsent change are one stored value, so one can't exist without the other. A save of several records stores all or none.
-- A change waits until the server confirms it. A refused one stays, with its content and the reason.
-- An existing record is changed or deleted only if its `updated_at` is still the one this device last saw. Otherwise it becomes a clash with both versions, and nothing is overwritten until the person chooses.
-- A change that arrived without an answer is recognised by its own `updated_at`, so sending it again doesn't make a second record.
-- Loading never touches a record that still waits. An incomplete list, or an answer given while signed out, is not used.
+### Days and times
 
-### The Day screen
-
-Being built in `src/day/`; so far the week (swiped sideways to go back, or by a tap on the day before it, which shows at the left), the calendar and stool. It can't sign in yet: it opens on invented records and the imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
-
-- The earlier pages live in `src/app/(old)/` with their own layout and stylesheet. Day loads neither.
-- A tap saves at once, and only the columns that changed are written, so columns Day doesn't show stay as they were.
 - A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
-- A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels. A time still to come isn't saved.
-- `toggleType`, `choosePieces` and the other rules for a stool are in `stool.ts`, apart from the screen.
-- Edit stool (`StoolEdit.tsx`, rules in `arrange.ts`) keeps the order of the sections, the hidden ones, pairs and left-out amounts in `user_preferences.prefs.stoolSheet`, and the person's own words in `stool_options`. Types, colours and the amounts themselves are fixed. A record keeps its words, so one that is switched off still shows where it was used. The kinds `paper` and `washed` aren't in the database yet.
+- A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels.
+- A time still to come isn't saved.
+
+### Edit stool
+
+| Section | Choices | Can be |
+|---|---|---|
+| Type | 1–7 | Nothing: it is always first |
+| With it, How it was, Paper, Washed | The person's own words | Added, moved, switched off, deleted if no stool has the word |
+| Pellets, Pieces, Size, Time | A fixed scale | Switched off |
+| Colour, Note | Fixed | |
+
+- Every section except Type can be moved or hidden. Two that follow each other and have up to three choices each can share a row.
+- A record keeps its words. One that is switched off, or in a hidden section, still shows on the stools that have it.
+- Paper and Washed share a column, so a word can only be in one of them.
+- Where it is stored: [data model → Stool](data-model.md#stool).
+
+### Shared parts
+
+In `src/day/parts/`. Nothing here knows about stool.
+
+| Part | For |
+|---|---|
+| `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
+| `Boxes` | A group of choices in boxes, 4, 5 or 7 in a row |
+| `EditList` | A list with switches, optionally moved by its grip |
+| `AddWord` | A field for a word of one's own |
+| `Wheels` | Hours and minutes to scroll |
+| `Icon`, `Line` | The icons, all drawn with the same line |
+| `layout.ts` | The order, hidden sections and shared rows of any sheet, given its `Arrangeable` |
+| `preferences.ts` | Reading and saving one setting without touching the others |
+
+To make another card editable, describe its sections in an `Arrangeable` (see `STOOL_SHEET` in `arrange.ts`), then use `layoutOf`, `saveLayout` and `EditList`.
+
+---
 
 ## Data shapes
 
