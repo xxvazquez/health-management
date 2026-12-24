@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { layoutFrom, SECTIONS } from "./arrange";
-import { StoolLine } from "./DayScreen";
-import { Icon } from "./icons";
-import { Confirm, Sheet, useBackCloses } from "./Sheet";
-import { shown, type Stool } from "./stool";
+import { layoutFrom, SECTIONS } from "./stool/arrange";
+import { StoolLine } from "./stool/StoolLine";
+import { Icon } from "./parts/icons";
+import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
+import { shown, type Stool } from "./stool/stool";
 import { write } from "./time";
 
 /** Changes that couldn't be sent by themselves. Both versions are shown, and

@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FITS_BESIDE, FIXED, layoutFrom, rowsOf, SECTIONS, type FixedSection, type OwnSection, type Section } from "./arrange";
-import { Icon, TypeIcon, WordIcon } from "./icons";
-import { Confirm, Sheet, useBackCloses } from "./Sheet";
+import { Icon, TypeIcon, WordIcon } from "../parts/icons";
+import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { band, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shown, timesFor, toggle, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
-import { clockOf, momentOf, write } from "./time";
-import { Wheels } from "./Wheels";
+import { clockOf, momentOf, write } from "../time";
+import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
 

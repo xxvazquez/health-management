@@ -5,11 +5,11 @@ import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { Calendar } from "./Calendar";
-import { Icon, TypeIcon } from "./icons";
+import { Icon, TypeIcon } from "./parts/icons";
 import { Problems } from "./Problems";
-import { band, details, face, inOrder, typeText, type Stool } from "./stool";
-import { StoolEdit } from "./StoolEdit";
-import { StoolSheet, Types } from "./StoolSheet";
+import { inOrder, type Stool } from "./stool/stool";
+import { StoolEdit } from "./stool/StoolEdit";
+import { StoolSheet, Types } from "./stool/StoolSheet";
 import { addDays, clockOf, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
@@ -133,21 +133,6 @@ function Day() {
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}
-    </>
-  );
-}
-
-export function StoolLine({ stool }: { stool: Stool }) {
-  return (
-    <>
-      <span className={`tile on t-${band(face(stool))}`}>
-        <TypeIcon type={face(stool)} />
-      </span>
-      <span>
-        {typeText(stool)}
-        {details(stool) && <small>{details(stool)}</small>}
-      </span>
-      <span className="when">{clockOf(stool.logged_at)}</span>
     </>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Icon, TypeIcon } from "./icons";
-import { Sheet, useBackCloses } from "./Sheet";
-import { band, face, type Stool } from "./stool";
+import { Icon, TypeIcon } from "./parts/icons";
+import { Sheet, useBackCloses } from "./parts/Sheet";
+import { band, face, type Stool } from "./stool/stool";
 import { addMonths, dateOfMonth, monthDays, write } from "./time";
 
 /** Stool and period by month. With several stools in a day the icon is the

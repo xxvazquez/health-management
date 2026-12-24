@@ -1,5 +1,5 @@
 import type { Row } from "@/data/tables";
-import { clockOf, throughDay } from "./time";
+import { clockOf, throughDay } from "../time";
 
 /** A stool as stored, with the columns Day reads. Everything else a record
  * holds stays as it is, because only changed columns are saved. */
