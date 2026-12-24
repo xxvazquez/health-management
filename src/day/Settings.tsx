@@ -1,45 +1,66 @@
+import Link from "next/link";
 import { useState } from "react";
 import { appVersion } from "@/lib/appVersion";
-import { signOut } from "./account";
-import { Facts } from "./parts/Facts";
-import { Logo, Name } from "./parts/Name";
+import { connected, signOut, type Account } from "./account";
+import { Help } from "./Help";
+import { Icon, type IconName } from "./parts/icons";
+import { Logo } from "./parts/Name";
+import { Row } from "./parts/Row";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
+import { SaveCopy } from "./SaveCopy";
+
+const Letter = ({ email }: { email?: string }) => <i className="initial">{(email ?? "Lauva").charAt(0).toUpperCase()}</i>;
 
 /** The letter Settings opens from. */
 export function Initial({ email, onOpen }: { email?: string; onOpen: () => void }) {
   return (
     <button className="icon" aria-label="Settings" onClick={onOpen}>
-      <i className="initial">{(email ?? "Lauva").charAt(0).toUpperCase()}</i>
+      <Letter email={email} />
     </button>
   );
 }
 
-/** Without an email nobody is signed in and the records are invented. */
-export function Settings({ email, unsent, onClose }: { email?: string; unsent: number; onClose: () => void }) {
+const tile = (name: IconName) => (
+  <span className="tile">
+    <Icon name={name} />
+  </span>
+);
+
+/** Without an account nobody is signed in and the records are invented. */
+export function Settings({ account, unsent, onClose }: { account?: Account; unsent: number; onClose: () => void }) {
+  const [helping, setHelping] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
   useBackCloses(true, () => {
-    setLeaving(false);
-    if (!leaving) onClose();
-    return !leaving;
+    if (leaving) setLeaving(false);
+    else if (helping) setHelping(false);
+    else onClose();
+    return !leaving && !helping;
   });
+  const left = helping && (
+    <span className="tools">
+      <button aria-label="Back" onClick={() => setHelping(false)}>
+        <Icon name="back" />
+      </button>
+    </span>
+  );
   return (
-    <Sheet title="Settings" icon={null} tone="app" onClose={onClose} right={<button onClick={onClose}>Done</button>}>
-      <Facts facts={[email ? { name: "Account", value: email } : { name: "Records", value: "Invented, to try Lauva" }]} />
-      {email && (
-        <button className="leave" onClick={() => setLeaving(true)}>
-          Sign out
-        </button>
+    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" onClose={onClose} left={left} right={<button onClick={onClose}>Done</button>}>
+      {helping ? (
+        <Help signedIn={account !== undefined} />
+      ) : (
+        <>
+          {account ? (
+            <Row picture={<Letter email={account.email} />} name={account.email} />
+          ) : (
+            <Row picture={<Letter />} name="Demo" note="Invented records" end={connected && <Link className="do" href="/day">Sign in</Link>} />
+          )}
+          {account && <SaveCopy owner={account.id} />}
+          <Row picture={tile("help")} name="Help" end={<Icon name="next" size={16} />} onClick={() => setHelping(true)} />
+          {account && <Row picture={tile("leave")} name="Sign out" tone="bad" onClick={() => setLeaving(true)} />}
+          <Row picture={<Logo />} name={version} note={date} />
+        </>
       )}
-      <footer className="about">
-        <Logo />
-        <Name />
-        <small>
-          {version}
-          <br />
-          {date}
-        </small>
-      </footer>
       {leaving && (
         <Confirm
           question="Sign out?"

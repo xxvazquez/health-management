@@ -218,8 +218,14 @@ test.describe("day", () => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Settings" }).click();
     const sheet = page.getByRole("dialog", { name: "Settings" });
-    await expect(sheet.getByText("Invented, to try Lauva")).toBeVisible();
+    await expect(sheet.getByText("Invented records")).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Help" }).click();
+    await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
+    await page.getByText("How do I add a stool?").click();
+    await expect(page.getByText(/^Tap its type/)).toBeVisible();
+    await page.goBack();
+    await expect(sheet).toBeVisible();
     await page.goBack();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/\/day\/$/);

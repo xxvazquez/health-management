@@ -192,7 +192,7 @@ export async function buildExport(userId: string): Promise<ExportBundle> {
   return { exportedAt: new Date().toISOString(), userId, tables, totalRows };
 }
 
-function triggerDownload(filename: string, blob: Blob): void {
+export function downloadFile(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -205,7 +205,7 @@ function triggerDownload(filename: string, blob: Blob): void {
 
 /** Hands the whole bundle to the browser as a downloaded .json file. */
 export function downloadExport(bundle: ExportBundle): void {
-  triggerDownload(
+  downloadFile(
     `lauva-export-${bundle.exportedAt.slice(0, 10)}.json`,
     new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }),
   );
@@ -244,12 +244,12 @@ export async function downloadSectionCsv(bundle: ExportBundle, section: { label:
 
   const slug = slugify(section.label);
   if (present.length === 1) {
-    triggerDownload(`lauva-${slug}-${date}.csv`, new Blob([rowsToCsv(present[0].rows)], { type: "text/csv;charset=utf-8" }));
+    downloadFile(`lauva-${slug}-${date}.csv`, new Blob([rowsToCsv(present[0].rows)], { type: "text/csv;charset=utf-8" }));
     return 1;
   }
 
   const zip = new JSZip();
   for (const { table, rows } of present) zip.file(`${table}.csv`, rowsToCsv(rows));
-  triggerDownload(`lauva-${slug}-${date}.zip`, await zip.generateAsync({ type: "blob" }));
+  downloadFile(`lauva-${slug}-${date}.zip`, await zip.generateAsync({ type: "blob" }));
   return present.length;
 }

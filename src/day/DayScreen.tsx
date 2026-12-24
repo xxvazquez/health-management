@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
-import { connected, openAccount, useAccount, useLink } from "./account";
+import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
@@ -39,10 +39,10 @@ function Signed() {
     return (
       <main className="day">{account ? <NewPassword onDone={clearLink} /> : <SignIn link={link} />}</main>
     );
-  return <Opened key={account.id} open={open} email={account.email} />;
+  return <Opened key={account.id} open={open} account={account} />;
 }
 
-function Opened({ open, email }: { open: () => Promise<Source>; email?: string }) {
+function Opened({ open, account }: { open: () => Promise<Source>; account?: Account }) {
   const [source, setSource] = useState<Source | null>(null);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => {
@@ -58,7 +58,7 @@ function Opened({ open, email }: { open: () => Promise<Source>; email?: string }
       {blocked && <p className="failed">Lauva can’t store anything on this device, so nothing can be added.</p>}
       {source && (
         <DataProvider source={source} tables={TABLES}>
-          <Day email={email} />
+          <Day account={account} />
           {source.example && (
             <p className="example">
               Demo with invented records {connected && <Link href="/day">Sign in</Link>}
@@ -86,7 +86,7 @@ function useToday(): string {
 
 type Open = { sheet: "calendar" | "problems" | "edit stool" | "settings" } | { sheet: "stool"; id: string; fresh: boolean };
 
-function Day({ email }: { email?: string }) {
+function Day({ account }: { account?: Account }) {
   const { rows, save, waiting, unreachable } = useData();
   const today = useToday();
   /** Null follows today, also past the turn of the day. */
@@ -140,7 +140,7 @@ function Day({ email }: { email?: string }) {
         <button className="icon" aria-label="Calendar" onClick={() => setOpen({ sheet: "calendar" })}>
           <Icon name="calendar" />
         </button>
-        <Initial email={email} onOpen={() => setOpen({ sheet: "settings" })} />
+        <Initial email={account?.email} onOpen={() => setOpen({ sheet: "settings" })} />
       </header>
       <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
@@ -157,7 +157,7 @@ function Day({ email }: { email?: string }) {
       </section>
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
-      {open?.sheet === "settings" && <Settings email={email} unsent={waiting.length} onClose={close} />}
+      {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}
     </>

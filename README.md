@@ -31,6 +31,7 @@ One screen, `/day`, for whoever signs in. `/demo` is the same screen with invent
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or hide sections, set two side by side, switch choices off, add your own words |
 | **Needs your answer** | Shows a change that couldn't be sent. If two devices changed the same record, you choose which version stays |
+| **Settings** | Your account, a copy of all your records in one file, Help, and Sign out |
 
 ---
 
