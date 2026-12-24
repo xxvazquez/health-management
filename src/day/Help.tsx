@@ -25,6 +25,7 @@ const TIPS: { about: string; tips: Tip[] }[] = [
       { icon: "night", name: "The day ends at 3 AM", note: "1 at night still counts as the evening before" },
       { icon: "calendar", name: "Adding to an earlier day", note: "It gets the time it is now, so check the hour" },
       { icon: "onPaper", name: "A task from paper and phone", note: "It counts once. Tap one from paper to take it away", signedIn: false },
+      { icon: "home", name: "Both of you did it", note: "Choose Both and tap. It replaces a task of one of you", signedIn: false },
     ],
   },
   {

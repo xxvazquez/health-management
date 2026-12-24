@@ -12,18 +12,20 @@ import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
 import { addDays, dateOfMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
-import { addDone, after, coversOf, doneFrom, inGroups, plannedOn, startOf, times, whoDid, within, type HomeTask, type Who } from "./home";
+import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, startOf, together, WHO, whoDid, whoOf, within, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
 import { circlesOf } from "./sheets";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
 
-type Mark = { task: HomeTask; date: string; who: Who; amount: number };
+/** Who did it, with one for each time. */
+type Mark = { task: HomeTask; date: string; by: Who[] };
 const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
 
 /** A month of the paper sheets. A tap on the box of a task marks all its
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
- * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save. */
+ * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
+ * What was recorded before stays, unless Both is given to a circle that one person had. */
 export function HomePaper({ today, onClose }: { today: string; onClose: () => void }) {
   const { owner, read, save } = useData();
   const { tasks, done, names, settings } = useHome();
@@ -52,14 +54,21 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
   };
   const there = (task: HomeTask, date: string) => within(done, task, coversOf(task), date);
   const recorded = (task: HomeTask, date: string) => whoDid(there(task, date));
+  const byOf = (task: HomeTask, date: string) => marks[keyOf(task, date)]?.by ?? there(task, date).flatMap((one) => Array<Who>(one.amount).fill(one.who));
   const open = (task: HomeTask, date: string) => date <= today && !recorded(task, date) && (coversOf(task) !== "day" || plannedOn(task, date));
 
-  const put = (task: HomeTask, dates: string[], amount: number, keepWho = false) =>
+  /** Whether Both can take the place of the one person it was recorded for. */
+  const shareable = (task: HomeTask, date: string) => who === "both" && ["me", "partner"].includes(recorded(task, date) ?? "");
+
+  const put = (task: HomeTask, dates: string[], amount: number) =>
     setMarks((now) => {
       const next = { ...now };
       for (const date of dates) {
-        if (amount > 0) next[keyOf(task, date)] = { task, date, who: (keepWho && now[keyOf(task, date)]?.who) || who, amount };
-        else delete next[keyOf(task, date)];
+        const key = keyOf(task, date);
+        const by = give(byOf(task, date), who, circlesOf(task), amount);
+        // Another tap on one that was recorded gives it back as it was.
+        if (!by.length || (recorded(task, date) && now[key])) delete next[key];
+        else next[key] = { task, date, by };
       }
       return next;
     });
@@ -70,8 +79,16 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
     setSaving(true);
     const saved = await inTurn(async () => {
       const stored = doneFrom(await read("home_task_entries"), owner);
-      const free = Object.values(marks).filter(({ task, date }) => !within(stored, task, coversOf(task), date).length);
-      await save(free.map(({ task, date, who: by, amount }) => addDone(task.id, by, date, coversOf(task), amount, owner)));
+      await save(
+        Object.values(marks).flatMap(({ task, date, by }) => {
+          const before = within(stored, task, coversOf(task), date);
+          if (before.length) return whoOf(by) === "both" && whoDid(before) !== "both" ? together(before, owner) : [];
+          return WHO.flatMap((one) => {
+            const amount = by.filter((other) => other === one).length;
+            return amount ? [addDone(task.id, one, date, coversOf(task), amount, owner)] : [];
+          });
+        }),
+      );
       return true;
     });
     if (saved) setMarks({});
@@ -92,23 +109,24 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
 
   const row = (task: HomeTask) => {
     const all = circles(task);
-    const own = all.filter((date) => marks[keyOf(task, date)] || recorded(task, date)).length;
+    const own = all.filter((date) => byOf(task, date).length).length;
     const free = all.filter((date) => open(task, date));
-    const markOf = (date: string) => marks[keyOf(task, date)];
-    const empty = free.filter((date) => !markOf(date));
+    const empty = free.filter((date) => !byOf(task, date).length);
     /** Everyone who did it, once every circle up to today is filled in. */
-    const by = empty.length ? [] : [...new Set(all.map((date) => markOf(date)?.who ?? recorded(task, date)))].filter((one) => one !== null);
-    /** Fills in what is empty, then adds the second time, then takes away what was marked. */
+    const by = empty.length ? [] : all.flatMap((date) => byOf(task, date));
+    /** Fills in what is empty, then adds the second time, then takes away what was marked for the one chosen. */
     const pickAll = () => {
-      const least = Math.min(...free.map((date) => markOf(date)?.amount ?? 0));
-      if (empty.length) put(task, empty, 1);
-      else put(task, free, least < circlesOf(task) ? least + 1 : 0, true);
+      if (empty.length) return put(task, empty, 1);
+      const nexts = free.map((date) => ({ date, next: nextOf(byOf(task, date), who, circlesOf(task)) }));
+      const more = nexts.filter(({ next }) => next > 0);
+      if (!more.length) return put(task, free, 0);
+      for (const { date, next } of more) put(task, [date], next);
     };
     return (
       <Fragment key={task.id}>
         <Line>
           <button className="all" aria-label={`All of ${task.name}`} aria-pressed={by.length > 0} disabled={!free.length} onClick={pickAll}>
-            <span className={by.length ? `tile on c-${by.length > 1 ? "both" : by[0]}` : "tile"}>
+            <span className={by.length ? `tile on c-${whoOf(by)}` : "tile"}>
               <Picture icon={task.icon ?? null} name={task.name} size={20} />
             </span>
           </button>
@@ -126,10 +144,7 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
             most={circlesOf(task)}
             who={who}
             lead={coversOf(task) === "day" ? lead : undefined}
-            circles={all.map((date) => {
-              const mark = marks[keyOf(task, date)];
-              return { date, label: label(task, date), says: spoken(task, date), by: mark?.who ?? recorded(task, date), amount: mark?.amount ?? times(there(task, date)), free: open(task, date) };
-            })}
+            circles={all.map((date) => ({ date, label: label(task, date), says: spoken(task, date), by: byOf(task, date), free: open(task, date) || shareable(task, date) }))}
             onPut={(date, amount) => put(task, [date], amount)}
           />
         )}

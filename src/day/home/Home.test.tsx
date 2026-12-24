@@ -51,12 +51,16 @@ const start = async (paper = false) => {
 it("marks a task for whoever is chosen, never more often than it is planned, and takes it back", async () => {
   put("di", { name: "Dishes", per_period: 3 });
   await start();
-  const people = (all: string[]) => waitFor(() => expect(entries().map((row) => row.person_id)).toEqual(all));
+  const people = (all: (string | null)[]) => waitFor(() => expect(entries().map((row) => row.person_id)).toEqual(all));
   await press("Bed");
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
-  // Already done as often as planned, so whoever taps takes it away.
+  // One never changes what the other did, but both can take the place of one.
   await press("Partner");
   await press("Bed, done by you");
+  await press("Both");
+  await press("Bed, done by you");
+  await people([null]);
+  await press("Bed, done by Both");
   await people([]);
   await press("You");
   await press("Dishes");
@@ -73,6 +77,36 @@ it("marks a task for whoever is chosen, never more often than it is planned, and
   for (const count of [2, 3, 0]) {
     await press("Dishes, done by you");
     await people(Array(count).fill(ME));
+  }
+});
+
+it("gives a day of one person to both from paper, but never to the other person, and only on Save", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    did("x", "be", "2026-12-03", { person_id: "partner" });
+    await start(true);
+    await press(/Fill in from paper/);
+    await press(/^Bed/);
+    const circles = within(await screen.findByRole("group", { name: "Bed" }));
+    const tapDay = (day: number) => fireEvent.click(circles.getByRole("button", { name: `${day} December` }), { detail: 0 });
+    const colour = (day: number) => circles.getByRole("button", { name: `${day} December` }).className;
+    tapDay(4);
+    await press("Partner");
+    tapDay(4);
+    expect([colour(3), colour(4)]).toEqual(["c-partner", "c-me"]);
+    expect(circles.getByRole("button", { name: "3 December" })).toBeDisabled();
+    await press("Both");
+    tapDay(3);
+    tapDay(4);
+    expect([colour(3), colour(4)]).toEqual(["c-both", "c-both"]);
+    tapDay(3);
+    expect(colour(3)).toBe("c-partner");
+    tapDay(3);
+    expect(entries()).toMatchObject([{ id: "x" }]);
+    await press("Save");
+    await waitFor(() => expect(entries().map((row) => [row.date, row.person_id]).sort()).toEqual([["2026-12-03", null], ["2026-12-04", null]]));
+  } finally {
+    vi.useRealTimers();
   }
 });
 

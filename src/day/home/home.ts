@@ -143,11 +143,8 @@ export function lastDone(done: Done[], task: HomeTask, day: string): string | nu
 }
 
 /** Who did these, all taken together. Null when nobody did. */
-export function whoDid(done: Done[]): Who | null {
-  if (!done.length) return null;
-  const all = new Set(done.map((one) => one.who));
-  return all.size === 1 ? done[0].who : "both";
-}
+export const whoOf = (by: Who[]): Who | null => (by.length ? (by.every((one) => one === by[0]) ? by[0] : "both") : null);
+export const whoDid = (done: Done[]) => whoOf(done.map((one) => one.who));
 export const times = (done: Done[]) => done.reduce((sum, one) => sum + one.amount, 0);
 
 const PARTNER = "partner";
@@ -158,16 +155,34 @@ export const addDone = (taskId: string, who: Who, date: string, covers: Covers, 
 });
 export const removeDone = (one: Done): Change => ({ table: "home_task_entries", remove: { id: one.id } });
 
+/** Who did something, with one for each time, after `who` is given so many of them. There is only room for `most`.
+ * One person never changes what another did. Both together take the place of one. */
+export function give(by: Who[], who: Who, most: number, amount: number): Who[] {
+  const others = by.filter((one) => one !== who);
+  if (who !== "both") return [...others, ...Array<Who>(Math.min(amount, most - others.length)).fill(who)];
+  if (whoOf(by) === "both" && others.length) return by;
+  return Array<Who>(others.length || amount).fill(who);
+}
+/** How many the next tap gives them: one more while there is room, and then none. */
+export function nextOf(by: Who[], who: Who, most: number): number {
+  const others = by.filter((one) => one !== who).length;
+  const own = by.length - others;
+  return own < (who === "both" ? most : most - others) ? own + 1 : 0;
+}
+
 /** A tap on a task: done once more by that person, until it is done as often as it is planned, by everyone together.
- * The next tap takes away what that person did, or all of it when others did it.
- * One that was already filled in from paper for that time isn't added again. */
+ * The next tap takes away what that person did. One already filled in from paper for that time isn't added again. */
 export function tap(done: Done[], task: HomeTask, day: string, who: Who, me: string): Change[] {
   if (onSheet(done, task, day)) return [];
   const all = done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day);
-  if (times(all) < mostADay(task)) return [addDone(task.id, who, day, "day", 1, me)];
-  const theirs = all.filter((one) => one.who === who);
-  return (theirs.length ? theirs : all).map(removeDone);
+  const by = all.flatMap((one) => Array<Who>(one.amount).fill(one.who));
+  const next = give(by, who, mostADay(task), nextOf(by, who, mostADay(task)));
+  if (next.length > by.length) return [addDone(task.id, who, day, "day", 1, me)];
+  if (next.length < by.length) return all.filter((one) => one.who === who).map(removeDone);
+  return whoOf(next) === whoOf(by) ? [] : together(all, me);
 }
+/** The same records, for the same days, as done by both. */
+export const together = (done: Done[], me: string): Change[] => done.flatMap((one) => [removeDone(one), addDone(one.taskId, "both", one.date, one.covers, one.amount, me)]);
 
 /** How many times each did something on each day. Together counts for both. */
 export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: number; partner: number }> {
