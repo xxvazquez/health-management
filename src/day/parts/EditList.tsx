@@ -34,7 +34,7 @@ export function EditList({ label, items, onSwitch, onOrder }: { label?: string; 
           <li key={key} ref={rowRef(key)} className={dragging === key ? "held" : undefined}>
             {onOrder && (
               <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
-                <Icon name="grip" />
+                <Icon name="grip" share={0.8} />
               </button>
             )}
             {item.icon && <span className="tile">{item.icon}</span>}

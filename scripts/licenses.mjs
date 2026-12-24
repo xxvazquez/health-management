@@ -20,12 +20,13 @@ for (const folder of new Set(folders)) {
 }
 const font = "public/fonts/Inter-LICENSE.txt";
 byText.set(readFileSync(font, "utf8").trim(), ["Inter, the typeface"]);
+byText.set(readFileSync("src/day/parts/phosphor-LICENSE.txt", "utf8").trim(), ["Phosphor, the icons"]);
 
 const line = "=".repeat(72);
 const parts = [...byText].map(([text, names]) => `${line}\n${[...new Set(names)].sort().join(", ")}\n${line}\n\n${text}\n`);
 writeFileSync(
   "public/licenses.txt",
-  `${readFileSync("LICENSE", "utf8").split("\n\n").slice(0, 2).join("\n\n")}\n\nLauva uses the work of others, with thanks. Their licences follow.\n\nSome of Lauva's icons are Lucide's, or based on them: see lucide-react.\n\n${parts.sort().join("\n")}`,
+  `${readFileSync("LICENSE", "utf8").split("\n\n").slice(0, 2).join("\n\n")}\n\nLauva uses the work of others, with thanks. Their licences follow.\n\n${parts.sort().join("\n")}`,
 );
 console.log(`${byText.size} licences written to ${basename("public/licenses.txt")}`);
 if (missing.length) console.log(`Without a licence file of their own:\n${missing.join("\n")}`);
