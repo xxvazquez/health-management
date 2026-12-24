@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { addExercise, exercisesFrom, heldIn, initials, lastByDay, liftsFrom, readAmount, unitFrom, unitsOf, unitTaken } from "./workout";
+import { initials } from "../parts/Letters";
+import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, readAmount, unitFrom, unitsOf, unitTaken } from "./workout";
 
 const items = [
   { id: "sq", name: "Squat", unit: "kg", is_archived: false },

@@ -49,6 +49,8 @@ const ONE: Record<TableName, Row> = {
   checkins: { date: "2026-12-24", mood: 3 },
   blood_pressure: { id: "b", systolic: 120, diastolic: 80 },
   journal_entries: { id: "j", date: "2026-12-24", body: "żółć 🙂" },
+  home_tasks: { id: "h", name: "Vacuum", repeat: "weekly" },
+  home_task_entries: { id: "e", task_id: "h", date: "2026-12-24", covers: "day", amount: 1 },
   user_preferences: { prefs: { sections: ["stool"] } },
 };
 

@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { useAdding } from "../parts/AddWord";
+import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
+import { Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { ExerciseIcon } from "./ExerciseIcon";
@@ -97,18 +98,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
           onCancel={() => setOpened(null)}
         />
       )}
-      {deleting && (
-        <Confirm
-          question={`Delete “${deleting.name}”?`}
-          note="Nothing is recorded for it."
-          action="Delete"
-          onYes={() => {
-            void change(async () => [{ table: "workout_items", remove: { id: deleting.id } }]);
-            setDeleting(null);
-          }}
-          onNo={() => setDeleting(null)}
-        />
-      )}
+      <ConfirmUnused thing={deleting} onDelete={(id) => void change(async () => [{ table: "workout_items", remove: { id } }])} onDone={() => setDeleting(null)} />
     </>
   );
 }

@@ -3,35 +3,28 @@
 import { useState } from "react";
 import { Word } from "./parts/Button";
 import { Icon } from "./parts/icons";
+import { Month } from "./parts/Month";
 import { TypeIcon } from "./stool/stoolIcons";
 import { BandNames } from "./stool/StoolSheet";
 import { Sheet, useBackCloses } from "./parts/Sheet";
 import { band, face, furthest, type Stool } from "./stool/stool";
-import { addMonths, dateOfMonth, dayAndMonth, monthDays, write } from "./time";
+import { dateOfMonth, dayAndMonth, monthDays } from "./time";
 
 /** Stool and period by month. With several stools in a day the icon is the
- * type furthest from 4, over a dot for each. */
-export function Calendar({ day, today, stools, period, onPick, onClose }: { day: string; today: string; stools: Map<string, Stool[]>; period: Set<string>; onPick: (day: string) => void; onClose: () => void }) {
+ * type furthest from 4, over a dot for each. Without `stools` it only chooses a day. */
+export function Calendar({ day, today, stools, period, onPick, onClose }: { day: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(day.slice(0, 7));
   useBackCloses(true, () => (onClose(), true));
   const { lead, days } = monthDays(month);
   return (
     <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <Word onClick={() => onPick(today)}>Today</Word>}>
-      <div className="month">
-        <h3>{write(`${month}-01`, { month: "long", year: "numeric" })}</h3>
-        <button className="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
-          <Icon name="back" />
-        </button>
-        <button className="icon" aria-label="Next month" disabled={month >= today.slice(0, 7)} onClick={() => setMonth(addMonths(month, 1))}>
-          <Icon name="next" />
-        </button>
-      </div>
+      <Month month={month} last={today.slice(0, 7)} onPick={setMonth} />
       <div className="days">
         {["M", "T", "W", "T", "F", "S", "S"].map((name, i) => (
           <small key={i}>{name}</small>
         ))}
         {days.map((date, i) => {
-          const faces = stools.get(date)?.map(face) ?? [];
+          const faces = stools?.get(date)?.map(face) ?? [];
           const top = faces.length ? furthest(faces) : null;
           const said = [dayAndMonth(date), period.has(date) && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"}`].filter(Boolean).join(", ");
           return (
@@ -55,10 +48,12 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
           );
         })}
       </div>
-      <div className="legend">
-        <span className="t-period">Period</span>
-        <BandNames />
-      </div>
+      {stools && (
+        <div className="legend">
+          <span className="t-period">Period</span>
+          <BandNames />
+        </div>
+      )}
     </Sheet>
   );
 }

@@ -32,6 +32,8 @@ export const TABLES = {
   checkins: { key: ["date"], versioned: true },
   blood_pressure: { key: ["id"], versioned: true },
   journal_entries: { key: ["id"], versioned: true },
+  home_tasks: { key: ["id"], versioned: true },
+  home_task_entries: { key: ["id"], versioned: false },
   user_preferences: { key: [], versioned: true, settings: "prefs" },
 } as const satisfies Record<string, Table>;
 

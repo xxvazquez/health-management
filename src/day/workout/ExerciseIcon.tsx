@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Drawing } from "../parts/Drawing";
-import { initials } from "./workout";
+import { Letters } from "../parts/Letters";
 
 /** The lifts, each drawn as it is done. No icon set has them. */
 const LIFTS: Record<string, ReactNode> = {
@@ -18,5 +18,5 @@ const ALSO: Record<string, string> = { "push up": "push ups", "push-ups": "push 
 export function ExerciseIcon({ name, size }: { name: string; size?: number }) {
   const plain = name.trim().toLowerCase();
   const lift = LIFTS[ALSO[plain] ?? plain];
-  return lift ? <Drawing size={size}>{lift}</Drawing> : <span className="letters">{initials(name)}</span>;
+  return lift ? <Drawing size={size}>{lift}</Drawing> : <Letters name={name} />;
 }

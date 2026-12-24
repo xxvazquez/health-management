@@ -6,11 +6,17 @@ import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { Calendar } from "./Calendar";
+import { HomeCard } from "./home/HomeCard";
+import { HomeEdit } from "./home/HomeEdit";
+import { HomePaper } from "./home/HomePaper";
+import { HomePrint } from "./home/HomePrint";
+import { useHome } from "./home/useHome";
 import { Card } from "./parts/Card";
 import { DayBox } from "./parts/DayBox";
 import { Icon } from "./parts/icons";
 import { Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
+import { Places, type Place } from "./parts/Places";
 import { Tile } from "./parts/Row";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
@@ -31,6 +37,8 @@ import { WorkoutSheet } from "./workout/WorkoutSheet";
 import "./day.css";
 
 const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs"];
+/** Shared is only in the demo so far: the database can't keep its days yet. */
+const WITH_SHARED: readonly TableName[] = [...TABLES, "home_tasks", "home_task_entries"];
 
 /** With a real project, the records of whoever is signed in. */
 export function DayScreen({ open }: { open?: () => Promise<Source> }) {
@@ -66,14 +74,16 @@ function Opened({ open, account }: { open: () => Promise<Source>; account?: Acco
     <main className="day">
       {blocked && <p className="failed">Lauva can’t store anything on this device, so nothing can be added.</p>}
       {source && (
-        <DataProvider source={source} tables={TABLES}>
-          <Day account={account} />
+        <DataProvider source={source} tables={source.example ? WITH_SHARED : TABLES}>
+          <Day account={account} shared={source.example} />
           {source.example && <Quiet>Demo · Sample data</Quiet>}
         </DataProvider>
       )}
     </main>
   );
 }
+
+const NONE = new Set<string>();
 
 function useToday(): string {
   const [today, setToday] = useState(() => dayOf(new Date()));
@@ -89,9 +99,9 @@ function useToday(): string {
   return today;
 }
 
-type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
+type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" | "edit home" | "print" | "from paper" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
 
-function Day({ account }: { account?: Account }) {
+function Day({ account, shared }: { account?: Account; shared?: boolean }) {
   const { rows, save, waiting, arrived, unreachable, tryAgain } = useData();
   const today = useToday();
   /** Null follows today. An earlier day stays chosen only until the day ends,
@@ -102,6 +112,12 @@ function Day({ account }: { account?: Account }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [failed, setFailed] = useState(false);
   const close = useCallback(() => setOpen(null), []);
+  const [place, setPlace] = useState<Place>("day");
+  const { counts, names } = useHome();
+  const go = (next: Place) => {
+    setPlace(next);
+    window.scrollTo(0, 0);
+  };
 
   const stools = rows("stool_logs") as Stool[];
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
@@ -155,35 +171,52 @@ function Day({ account }: { account?: Account }) {
       </header>
       {arrived ? (
         <>
-          <Week day={day} today={today} period={period} onPick={pick}>
-            {(date) => (
-              <>
-                {byDay.get(date)?.map((stool) => (
-                  <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
-                ))}
-                {workouts.get(date)?.map((last) => {
-                  const exercise = exercises.find((other) => other.id === last.item_id)!;
-                  return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
-                })}
-              </>
-            )}
+          <Week day={day} today={today} period={place === "day" ? period : NONE} onPick={pick}>
+            {(date) =>
+              place === "shared" ? (
+                (["me", "partner"] as const).map((who) => {
+                  const n = counts.get(date)?.[who];
+                  return n ? <DayBox key={who} tone={`c-${who}`} icon={<Icon name="home" size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
+                })
+              ) : (
+                <>
+                  {byDay.get(date)?.map((stool) => (
+                    <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
+                  ))}
+                  {workouts.get(date)?.map((last) => {
+                    const exercise = exercises.find((other) => other.id === last.item_id)!;
+                    return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
+                  })}
+                </>
+              )
+            }
           </Week>
           <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
-          <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
-            {failed && <NotSaved hint="Tap the type again." />}
-            <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
-          </Card>
-          <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />
+          {place === "shared" ? (
+            <HomeCard day={day} today={today} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} onFill={() => setOpen({ sheet: "from paper" })} />
+          ) : (
+            <>
+              <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
+                {failed && <NotSaved hint="Tap the type again." />}
+                <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
+              </Card>
+              <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />
+            </>
+          )}
         </>
       ) : unreachable ? (
         <NotSaved what="Couldn’t load your records." onRetry={tryAgain} />
       ) : (
         <Quiet>Loading your records…</Quiet>
       )}
-      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={period} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {shared && <Places now={place} onGo={go} />}
+      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={place === "day" ? byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
+      {open?.sheet === "edit home" && <HomeEdit onClose={close} />}
+      {open?.sheet === "print" && <HomePrint today={today} onClose={close} />}
+      {open?.sheet === "from paper" && <HomePaper today={today} onClose={close} />}
       {open?.sheet === "edit workout" && <WorkoutEdit today={today} onClose={close} />}
       {open?.sheet === "workout" && <WorkoutSheet key={`${open.exercise.id} ${open.day}`} exercise={open.exercise} day={open.day} today={today} id={open.id} onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}

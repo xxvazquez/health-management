@@ -7,6 +7,7 @@ import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
 import { Hint } from "../parts/Message";
+import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
@@ -176,18 +177,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
   const part = (section: Section) =>
     section === "note" ? (
-      <section key="note">
-        <h3>Note</h3>
-        <textarea
-          className="note"
-          aria-label="Note"
-          rows={1}
-          value={stool.note ?? ""}
-          placeholder="Add a note"
-          onChange={(event) => onNote(event.target.value)}
-          onBlur={onNoteLeft}
-        />
-      </section>
+      <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />
     ) : (
       <Boxes
         key={section}

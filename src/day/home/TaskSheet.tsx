@@ -1,0 +1,112 @@
+"use client";
+
+import { useState } from "react";
+import { useWord } from "../parts/AddWord";
+import { Boxes } from "../parts/Boxes";
+import { Word } from "../parts/Button";
+import { Field, Fields } from "../parts/Fields";
+import { Icon } from "../parts/icons";
+import { Hint } from "../parts/Message";
+import { Note } from "../parts/Note";
+import { OwnChoice } from "../parts/OwnChoice";
+import { Sheet, Tools } from "../parts/Sheet";
+import { sortedBy } from "../parts/words";
+import { isDaily, REPEATS, type HomeTask, type Repeat, type TaskWords } from "./home";
+import { Picture, PICTURES } from "./pictures";
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, note: "", days: [], page: "", section: "", icon: null };
+
+/** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
+export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
+  const [words, setWords] = useState<TaskWords>(task ?? NEW);
+  const name = useWord(80, task?.name);
+  const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
+  const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
+  const days = words.days?.length ? words.days : [0, 1, 2, 3, 4, 5, 6];
+  const save = () => {
+    if (!name.word.trim() || name.isIn(taken(name.word, words.repeat))) return;
+    onSave({ ...words, name: name.word, days: isDaily({ ...NEW, ...words } as HomeTask) ? words.days : [] });
+  };
+  const pictures = words.icon && !PICTURES.includes(words.icon) ? [words.icon, ...PICTURES] : PICTURES;
+  return (
+    <Sheet
+      title={task ? "Edit task" : "New task"}
+      icon={null}
+      tone="home"
+      onClose={onClose}
+      left={
+        onDelete ? (
+          <Tools onBack={onClose}>
+            <button aria-label="Delete" onClick={onDelete}>
+              <Icon name="bin" />
+            </button>
+          </Tools>
+        ) : (
+          <Word onClick={onClose}>Cancel</Word>
+        )
+      }
+      right={<Word disabled={!name.word.trim()} onClick={save}>Save</Word>}
+    >
+      <Fields>
+        <Field label="Name">
+          <input aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
+        </Field>
+        <Field label="How often">
+          <select value={words.repeat} onChange={(event) => set({ repeat: event.target.value as Repeat })}>
+            {Object.entries(REPEATS).map(([repeat, says]) => (
+              <option key={repeat} value={repeat}>
+                {says}
+              </option>
+            ))}
+          </select>
+          <Icon name="next" size={16} />
+        </Field>
+        <Field label="Times">
+          <select value={words.perPeriod} onChange={(event) => set({ perPeriod: Number(event.target.value) })}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+              <option key={n} value={n}>
+                {n === 1 ? "Once" : `${n} times`}
+              </option>
+            ))}
+          </select>
+          <Icon name="next" size={16} />
+        </Field>
+        <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
+      </Fields>
+      {name.wrong && <Hint>{name.wrong}</Hint>}
+      {words.repeat === "daily" && (
+        <Boxes
+          heading="Days"
+          words={WEEKDAYS}
+          chosen={days.map((day) => WEEKDAYS[day])}
+          row={7}
+          inside={(word) => word}
+          onPick={(word) => {
+            const day = WEEKDAYS.indexOf(word);
+            const next = days.includes(day) ? days.filter((other) => other !== day) : [...days, day].sort();
+            if (next.length) set({ days: next });
+          }}
+        />
+      )}
+      <section>
+        <h3>On paper</h3>
+        <Fields>
+          <OwnChoice label="Page" value={words.page ?? ""} words={used((other) => other.page)} none={words.category || "Its category"} onPick={(page) => set({ page })} />
+          <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
+        </Fields>
+      </section>
+      {/* Printed below the name, where two lines fit. */}
+      <Note note={words.note ?? ""} most={90} onNote={(note) => set({ note: note.replace(/\n/g, " ") })} />
+      <Boxes
+        heading="Picture"
+        words={pictures}
+        chosen={words.icon ? [words.icon] : []}
+        row={7}
+        name={(key) => key.replace("lucide:", "").replace(/-\d$/, "").replaceAll("-", " ")}
+        inside={(key) => <Picture icon={key} name="" />}
+        onPick={(icon) => set({ icon: icon === words.icon ? null : icon })}
+      />
+    </Sheet>
+  );
+}

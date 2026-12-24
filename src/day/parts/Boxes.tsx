@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { Count } from "./Count";
 import { Icon } from "./icons";
 import { ConfirmArchive } from "./Sheet";
 import { useHold } from "./useHold";
+
+type Columns = 5 | 7;
 
 export interface BoxGroup {
   words: string[];
@@ -14,7 +17,15 @@ export interface BoxGroup {
   icon?: (word: string) => ReactNode;
   /** Shown in the box instead, with nothing below. */
   inside?: (word: string) => ReactNode;
-  row?: 5 | 7;
+  /** A colour of its own for a chosen one, as a class. */
+  tone?: (word: string) => string | undefined;
+  /** A small line below its name. */
+  note?: (word: string) => string | null;
+  /** A number in its corner. */
+  count?: (word: string) => number | null;
+  /** What a screen reader says, when that is more than the name. */
+  says?: (word: string) => string;
+  row?: Columns;
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
   onMove?: (words: string[]) => Promise<void>;
@@ -24,11 +35,12 @@ export interface BoxGroup {
 }
 
 /** Boxes side by side, filling the row. */
-export const BoxRow = ({ label, row = 5, arranging, ...rest }: { label?: string; row?: 5 | 7; arranging?: boolean } & ComponentProps<"div">) => <div className={`tiles row${row}${arranging ? " arranging" : ""}`} role="group" aria-label={label} {...rest} />;
+export const BoxRow = ({ label, row = 5, arranging, ...rest }: { label?: string; row?: Columns; arranging?: boolean } & ComponentProps<"div">) => <div className={`tiles row${row}${arranging ? " arranging" : ""}`} role="group" aria-label={label} {...rest} />;
 
 /** One group of choices. The boxes fill the row, five to
  * a row, or seven to line up with the types of a stool.
  * Without a heading, `label` says what they are.
+ * `end` stands at the right of the heading.
  * With `fold` the heading opens and closes it, and says what is chosen. */
 export function Boxes({
   heading,
@@ -38,6 +50,11 @@ export function Boxes({
   name = (word) => word,
   icon,
   inside,
+  tone,
+  note,
+  count,
+  says = name,
+  end,
   row = 5,
   onPick,
   onMove,
@@ -46,7 +63,7 @@ export function Boxes({
   arranging = false,
   onHold,
   fold,
-}: BoxGroup & { heading?: string; label?: string; arranging?: boolean; onHold?: () => void; fold?: { open: boolean; onToggle: () => void } }) {
+}: BoxGroup & { heading?: string; end?: ReactNode; label?: string; arranging?: boolean; onHold?: () => void; fold?: { open: boolean; onToggle: () => void } }) {
   const [archiving, setArchiving] = useState<string | null>(null);
   const hold = () => {
     setArchiving(null);
@@ -64,15 +81,28 @@ export function Boxes({
           </button>
         </h3>
       ) : (
-        heading && <h3>{heading}</h3>
+        heading && (
+          <h3>
+            {heading}
+            {end}
+          </h3>
+        )
       )}
       {(!fold || fold.open) && (
         <BoxRow label={label} row={row} arranging={arranging} {...group}>
           {order.map((word) => (
             <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
-              <button aria-label={name(word)} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>
-                <span className="tile">{inside ? inside(word) : icon?.(word)}</span>
-                {!inside && <span>{name(word)}</span>}
+              <button aria-label={says(word)} className={chosen.includes(word) ? tone?.(word) : undefined} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>
+                <span className="tile">
+                  {inside ? inside(word) : icon?.(word)}
+                  <Count n={count?.(word)} />
+                </span>
+                {!inside && (
+                  <span>
+                    {name(word)}
+                    {note?.(word) && <i>{note(word)}</i>}
+                  </span>
+                )}
               </button>
               {arranging && onArchive && canArchive(word) && (
                 <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => setArchiving(word)}>

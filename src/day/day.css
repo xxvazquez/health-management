@@ -33,6 +33,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 }
 .day .c-stool { --s: #e3d6ca; --k: #544038; }
 .day .c-workout { --s: #dcdfc4; --k: #51562f; }
+.day .c-home { --s: #e3d6e0; --k: #5f4358; }
+/* Two people, never two shades of one colour, and both of them half and half. */
+.day .c-me { --s: #dcc3d6; --k: #5f4358; }
+.day .c-partner { --s: #b7bbbf; --k: #33373a; }
+.day .c-both { --s: linear-gradient(135deg, #dcc3d6 50%, #b7bbbf 50%); --k: #3d3a40; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
@@ -86,7 +91,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .seven > div::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: 200vh; background: var(--grid); }
 .day .seven > div[data-on] { background: linear-gradient(var(--on-day) var(--date), var(--in-day) var(--date)); }
 .day .seven > :is(div[data-on], div[data-on] + div)::before { content: none; }
-.day button.date { display: grid; justify-items: center; align-content: center; width: 100%; height: var(--date); margin-bottom: 3px; border-radius: var(--round-small) var(--round-small) 0 0; box-shadow: inset 0 -1px var(--grid); font-size: var(--tiny); line-height: 1.3; color: var(--ink2); }
+.day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--tiny); color: var(--ink2); }
+.day button.date { width: 100%; height: var(--date); margin-bottom: 3px; border-radius: var(--round-small) var(--round-small) 0 0; box-shadow: inset 0 -1px var(--grid); line-height: 1.3; }
 .day [data-on] .date { box-shadow: none; }
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day .date.now, .day .date.now span { color: var(--tap); }
@@ -149,14 +155,17 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-.day .body section > h3 { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
+.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
 .day .body > section:first-child > h3 { margin-top: 0; }
 .day .time { position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); font-variant-numeric: tabular-nums; }
 /* The name of a section that opens and closes, with what is chosen while it is closed. */
+/* An icon on a band does something to what is below it. */
+.day .on-band { display: flex; align-items: center; margin-block: -6px; }
+.day .on-band > button:not([class]) { display: grid; place-items: center; width: var(--box); height: var(--box); margin-right: calc((var(--icon) - var(--box)) / 2); color: var(--k); }
 .day .fold { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: 32px; }
 .day .fold small { overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
-.day .fold svg { transform: rotate(90deg); }
-.day .fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.day :is(.fold, .open) svg { transform: rotate(90deg); }
+.day :is(.fold[aria-expanded="true"], .open[aria-expanded="true"]) svg { transform: rotate(-90deg); }
 .day :is(.time, .fold)::after { content: ""; position: absolute; inset: -6px 0; }
 /* What the sort did, and the word that takes it back. */
 .day .sorted { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); border-bottom: 1px solid var(--grid); }
@@ -187,6 +196,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
 .day .card > .word { display: block; margin: 0 var(--side); }
+/* How many times, in the corner of a box, and when it was done, below its name. */
+.day :is(.tiles .tile, .circles button) { position: relative; }
+.day .count { position: absolute; top: 2px; right: 6px; font-size: var(--tiny); font-weight: 400; }
+.day .tiles i { display: block; font-size: var(--tiny); font-style: normal; color: var(--tap); }
 /* A number between the boxes that make it less or more. */
 .day .tiles .amount { margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--s); color: var(--k); font-size: var(--lead); text-align: center; }
 .day .amount[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
@@ -244,7 +257,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .window [role="alert"] { color: var(--bad-ink); }
 
 .day .card { position: relative; }
-.day .corner { position: absolute; top: -2px; right: var(--flush); color: var(--k); }
+.day .corner { position: absolute; top: -2px; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
+.day .corner .icon { width: calc(var(--box) - var(--gap)); color: var(--k); }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
@@ -253,7 +267,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */
-.day .body section > h3:has(+ :is(.edit, .row)) { margin: 0; }
+/* Rows have their white inside, so a band beside them adds none. */
+.day .body section > h3:has(+ :is(.edit, .row, .fields)) { margin-bottom: 0; }
+.day .body :is(.edit, .row, .fields, .month-who, section:has(> :is(.edit, .row, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
 .day .edit { margin: 0; padding: 0; list-style: none; }
 /* The icon that archives is always last, in the middle of the area that takes the tap. */
 .day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 var(--flush) 0 var(--side); background: var(--card); }
@@ -301,3 +317,32 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.add, .fields) input::placeholder { color: var(--ink2); }
 .day .add .word { min-width: 52px; text-align: center; }
 .day .add p { grid-column: 1 / -1; padding-top: var(--gap); color: var(--bad); }
+
+/* The places of the app, over whatever scrolls below them. */
+.day:has(.places) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--row) + 24px); }
+.day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--card); box-shadow: 0 -.5px var(--line); }
+.day .places button { gap: 2px; width: 110px; min-height: var(--row); }
+.day .places [aria-current] { color: var(--tap); }
+
+/* The circles of a sheet of paper, by day, or by week or month. */
+/* Who did it: as high to tap as anything, but slim to look at. */
+.day .who { display: flex; gap: var(--between); padding: 0 var(--side); }
+.day .who button { flex: 1; min-width: 0; min-height: var(--box); }
+.day .who span { display: block; overflow: hidden; padding: 6px var(--gap); border-radius: var(--round); background: var(--field); text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
+.day .who [aria-pressed="true"] span { background: var(--s); color: var(--k); }
+.day .month-who { display: flex; align-items: center; }
+.day .month-who .month { flex: none; padding: 0 0 0 var(--side); }
+.day .month-who h3 { font-size: var(--text); }
+.day .month-who .icon { width: calc(var(--box) - var(--gap)); }
+.day .month-who .who { flex: 1; min-width: 0; padding-left: 0; }
+.day .month-who .who button { flex: 1 1 auto; }
+/* A task on paper: its box marks all of it, its name opens it. */
+.day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--row); padding-left: var(--side); }
+.day .all:disabled { opacity: 1; }
+.day .row > .all { margin-left: calc(-1 * var(--side)); }
+.day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--row); }
+.day .many { display: flex; align-items: center; gap: var(--gap); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.day .circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.day .circles.wide { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.day .circles button { min-height: var(--box); background: var(--field); text-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; touch-action: pan-y; }
+.day .circles [aria-pressed="true"] { background: var(--s); color: var(--k); opacity: 1; }

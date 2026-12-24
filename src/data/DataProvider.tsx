@@ -14,6 +14,8 @@ export interface Source {
 }
 
 interface Data {
+  /** Whose records these are. */
+  owner: string;
   rows: (table: TableName) => Row[];
   /** What is stored at this moment, also when the screen hasn't caught up yet. */
   read: (table: TableName) => Promise<Row[]>;
@@ -97,6 +99,7 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
 
   const data = useMemo<Data>(
     () => ({
+      owner,
       rows: (table) => loaded?.rows.get(table) ?? [],
       read: (table) => store.rows(owner, table),
       waiting: loaded?.waiting ?? [],

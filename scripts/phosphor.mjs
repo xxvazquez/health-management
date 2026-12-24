@@ -54,6 +54,12 @@ const USED = {
   soap: "hand-soap",
   wipes: "towel",
   ball: "circle-fill",
+  home: "house-line",
+  print: "printer",
+  onPaper: "clipboard-text",
+  onPhone: "device-mobile",
+  day: "sun-horizon",
+  shared: "users",
 };
 
 const read = async (path) => {

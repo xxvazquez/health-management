@@ -10,6 +10,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
 - [Workout](#workout)
+- [Home tasks](#home-tasks)
 - [Shared parts](#shared-parts)
 - [Testing](#testing)
 - [Deployment](#deployment)
@@ -62,6 +63,11 @@ flowchart LR
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseWindow`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its window for a new exercise or an existing one, the drawings |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
+| `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
+| | `HomeCard`, `HomeEdit`, `TaskSheet` | The card on Shared, Edit home tasks, one task |
+| | `HomePaper`, `Circles`, `WhoBoxes` | A month filled in from paper, the circles of one task, who did it |
+| | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
+| | `pictures.tsx` | The picture of a task, the same on screen and on paper |
 
 ## Saving
 
@@ -136,13 +142,26 @@ A row in Settings. It puts everything the account holds in the database into one
 - Its unit can change, and it can be deleted, only while nothing is recorded for it, so old numbers keep their meaning.
 - Where it is stored: [data model → Workout](data-model.md#workout).
 
+## Home tasks
+
+Only in the demo so far. Signed in, there is no Shared and none of its tables are read.
+
+- Shared has the same date and week as Day. The week shows how many each person did a day; what both did together counts for each.
+- They are tracked on the phone or on paper, never both. Changing it in Edit home tasks keeps everything recorded.
+- **On the phone** a tap marks a task for the person chosen above. One planned twice a day counts to two, and the next tap takes all of that person's away. A task that isn't for every day says when it was last done in its week, month, season or half year.
+- **On paper** a month is filled in at once. A tap on a task's box marks all its circles up to today. For a task planned twice the next tap counts it twice, and the one after takes the marks away. The box has a colour once all those circles are filled in. Its name opens them, and the ones without a sticker are taken out by a tap or by sliding. What was already recorded stays as it is. Nothing is stored before Save, and a circle left empty isn't recorded: it doesn't mean "not done".
+- A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
+- Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
+- A task can be deleted only while nothing is recorded for it.
+- The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `day.css`. The first weekly or yearly sheet printed sets the date that later ones count from.
+
 ## Shared parts
 
-In `src/day/parts/`. Nothing here knows about stool or workout.
+In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card` | One kind of record on Day: its header, the icon that edits what it offers, and its contents |
+| `Card` | One kind of record on Day: its header, the icon that edits what it offers with any others before it, and its contents |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
 | `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks first |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` and `Boxes` |
@@ -151,13 +170,19 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
+| `Places` | The buttons at the bottom, one for each place of the app |
+| `Month` | The name of a month with the one before and after |
+| `Count`, `Letters` | A number in the corner of a box; a name in two letters, for something without a drawing |
+| `Note` | A note, the same for every record |
+| `OwnChoice` | A row that offers the words in use, or a new one |
+| `ConfirmUnused` | The question before something without records is deleted |
 | `useHold` | Holding a box to move or archive it |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `DayBox` | One record in the week: an icon with a short text below |
-| `Drawing` | The frame for a drawing of our own |
+| `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
 | `Fields` | Rows to fill in, on the sign-in page and in a window |
 | `NotSaved` | What is said when a change couldn't be stored |
@@ -184,7 +209,7 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 
 | Layer | Covers |
 |---|---|
-| Vitest (`src/`) | Saving, clashes, the rules for a stool and a workout, the screen, and that the copy of all records leaves no table out. IndexedDB is faked |
+| Vitest (`src/`) | Saving, clashes, the rules for a stool, a workout and the printed sheets, the screen, and that the copy of all records leaves no table out. IndexedDB is faked |
 | Playwright (`e2e/`) | The built site: opening and saving offline, after a reload, on another day, with the phone's Back, and how things line up |
 | RLS (`supabase/tests/`) | One person can't reach another's rows, on a throwaway Postgres in CI |
 

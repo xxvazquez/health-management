@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, built one part at a time. **So far it has stool and workout.**
+A personal health tracker for the phone, built one part at a time. **So far it has stool and workout, and home tasks in the demo.**
 
 It isn't live yet. Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -21,7 +21,7 @@ It isn't live yet. Built with a Supabase project it asks to sign in; without one
 
 ## What it has
 
-One screen, Day, for whoever signs in. `/demo` is the same screen with sample data, open to anyone. Once opened, it also works without a connection.
+One screen, Day, for whoever signs in. `/demo` has the same with sample data, open to anyone, and also Shared, for what two people do together. Once opened, it also works without a connection.
 
 | Part | What it does |
 |---|---|
@@ -32,6 +32,9 @@ One screen, Day, for whoever signs in. `/demo` is the same screen with sample da
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
+| **Home tasks** (demo) | On Shared. Tap a task to mark it as done by you, your partner or both, on the phone, or fill in a month from paper with a tap for each task |
+| **Edit home tasks** (demo) | Track on the phone or on paper. Add tasks, say how often they come and how they stand on paper, sort or archive them |
+| **Print** (demo) | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |
 | **Settings** | Your account, a copy of all your records in one file, Help, and Sign out |
 
@@ -67,6 +70,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 |---|---|
 | App | Next.js 16 (App Router, static export), React 19, TypeScript |
 | Styling | One stylesheet, `src/day/day.css` |
+| Printed sheets | pdf-lib, Inter, Lucide pictures |
 | On the device | IndexedDB: the records and the changes still to send |
 | Database | Supabase (Postgres), not connected yet |
 | Tests | Vitest, Playwright |
@@ -102,6 +106,7 @@ src/
     parts/            what every card can use
     stool/            what only stool uses
     workout/          what only workout uses
+    home/             what only home tasks use, with the printed sheets
   data/               saving and loading
   lib/                sign-in, the copy of all records, reordering a list, the version
 supabase/schema.sql   the database

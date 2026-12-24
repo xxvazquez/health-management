@@ -25,7 +25,40 @@ function sample(today: string, owner: string): [string, Row][] {
     const date = addDays(today, -ago);
     return ["workout_logs", { id: id("b000", ago * 100 + n * 10 + set), user_id: owner, item_id: id("a000", n + 1), date, weight_kg, updated_at: momentOf(date, `18:${n}${set}`) }];
   };
+  // Name, category, how often, times and picture.
+  const tasks: [string, string, string, number, string][] = [
+    ["Wash the dishes", "Kitchen", "daily", 2, "utensils"],
+    ["Wipe the counter", "Kitchen", "daily", 1, "spray-can"],
+    ["Make the bed", "Bedroom", "daily", 1, "bed-double"],
+    ["Water the herbs", "Kitchen", "daily", 1, "sprout"],
+    ["Tidy the living room", "Living room", "daily", 1, "sofa"],
+    ["Take out the rubbish", "Kitchen", "weekdays", 1, "trash-2"],
+    ["Clean the bathroom", "Bathroom", "weekly", 1, "bath"],
+    ["Change the towels", "Bathroom", "weekly", 1, "shower-head"],
+    ["Vacuum", "Living room", "weekly", 2, "wind"],
+    ["Do the laundry", "Bathroom", "weekly", 2, "washing-machine"],
+    ["Buy groceries", "Kitchen", "weekly", 1, "shopping-cart"],
+    ["Change the sheets", "Bedroom", "monthly", 2, "bed-double"],
+    ["Clean the fridge", "Kitchen", "monthly", 1, "refrigerator"],
+    ["Wash the windows", "Living room", "quarterly", 1, "droplets"],
+    ["Service the car", "Car", "twice-yearly", 1, "car"],
+  ];
+  const did = (ago: number, n: number, who: "me" | "partner" | "both", set = 0): [string, Row] => {
+    const date = addDays(today, -ago);
+    return ["home_task_entries", { id: id("d000", ago * 1000 + n * 10 + set), user_id: owner, task_id: id("c000", n + 1), person_id: who === "me" ? owner : who === "both" ? null : who, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, added_by: owner, created_at: momentOf(date, "20:00") }];
+  };
+  const home = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13].flatMap((ago, i) => [
+    did(ago, 0, "me"),
+    did(ago, 0, i % 3 ? "partner" : "me", 1),
+    did(ago, 1, i % 2 ? "partner" : "me"),
+    did(ago, 2, i % 4 ? "me" : "both"),
+    ...(i % 2 ? [did(ago, 3, "partner")] : []),
+    ...(i % 4 === 1 ? [did(ago, 6 + (i % 5), "both"), did(ago, 8, "partner")] : []),
+  ]);
   return [
+    ["user_preferences", { user_id: owner, prefs: { homeSheets: { started: addDays(today, -60) } }, updated_at: start }],
+    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
+    ...home,
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
     ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),
     ...[2, 5, 9, 12, 16, 19].flatMap((ago, i) => [lift(ago, 0, 60 - i * 2.5), ...(i ? [] : [lift(ago, 0, 62.5, 1)]), i % 2 ? lift(ago, 2, 80 - i * 2.5) : lift(ago, 1, 42.5 - i * 1.25), ...(i % 3 ? [] : [lift(ago, 4, 15)])]),

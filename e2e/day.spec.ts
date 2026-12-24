@@ -743,4 +743,26 @@ test.describe("day", () => {
     expect(Object.keys(contrast).sort()).toEqual(["box c-workout", "box t-hard", "box t-loose", "box t-usual"]);
     for (const ratio of Object.values(contrast)) expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
+
+  test("Shared marks a home task and makes the PDF of the sheets", async ({ page }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Shared" }).click();
+    await page.getByRole("button", { name: "Make the bed", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Make the bed, done by you" })).toBeVisible();
+    await page.getByRole("button", { name: "Day", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
+    await page.getByRole("button", { name: "Shared" }).click();
+
+    await page.getByRole("button", { name: "Print the sheets" }).click();
+    // A band stands right against rows, which have their white inside.
+    const band = await page.evaluate(() => document.querySelector("dialog h3")!.getBoundingClientRect().top - document.querySelector("dialog .fields")!.getBoundingClientRect().bottom);
+    expect(Math.round(band)).toBe(0);
+    // Without the phone's share window the file is saved.
+    await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: () => false }));
+    const saved = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Make PDF" }).click();
+    expect((await saved).suggestedFilename()).toMatch(/\.pdf$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
 });

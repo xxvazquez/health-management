@@ -1,0 +1,177 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { leaveScreen } from "@/lib/leaveScreen";
+import type { Source } from "@/data/DataProvider";
+import { imitateServer } from "@/data/imitation";
+import { openStore } from "@/data/store";
+import type { Row } from "@/data/tables";
+import { DayScreen } from "../DayScreen";
+import { addDays, dayOf } from "../time";
+import { weekStart } from "./sheets";
+
+const ME = "me";
+const today = dayOf(new Date());
+let far: ReturnType<typeof imitateServer>;
+let source: Source;
+let n = 0;
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  window.scrollTo = () => undefined;
+});
+beforeEach(async () => {
+  far = imitateServer();
+  source = { store: await openStore(`home-${++n}`), server: far.server, owner: ME, example: true };
+  put("di", { name: "Dishes", per_period: 2 });
+  put("be", { name: "Bed", sort_order: 1 });
+  put("ba", { name: "Bathroom", repeat: "weekly", sort_order: 2 });
+});
+afterEach(async () => {
+  await leaveScreen();
+  vi.restoreAllMocks();
+  source.store.close();
+});
+
+const put = (id: string, more: Row) => far.put("home_tasks", { id, user_id: ME, name: id, category: "Kitchen", is_shared: true, repeat: "daily", per_period: 1, sort_order: 0, is_archived: false, print_only: false, updated_at: "2026-12-01T08:00:00Z", ...more });
+const did = (id: string, task_id: string, date: string, more: Row = {}) => far.put("home_task_entries", { id, user_id: ME, task_id, person_id: ME, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, ...more });
+const press = async (name: string | RegExp, inside?: HTMLElement) => fireEvent.click(await (inside ? within(inside) : screen).findByRole("button", { name }));
+const entries = () => far.rows("home_task_entries");
+const start = async (paper = false) => {
+  if (paper) far.put("user_preferences", { user_id: ME, prefs: { homeTracking: "paper" }, updated_at: "2026-12-01T08:00:00Z" });
+  render(<DayScreen open={async () => source} />);
+  await press("Shared");
+  await screen.findByRole("heading", { name: "Home tasks" });
+  await waitFor(async () => expect(await source.store.rows(ME, "home_tasks")).toHaveLength(far.rows("home_tasks").length));
+};
+
+it("marks a task for whoever is chosen, as often as it is planned, and takes it back", async () => {
+  await start();
+  await press("Bed");
+  await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
+  await press("Partner");
+  await press("Bed, done by you");
+  await waitFor(() => expect(entries().map((row) => row.person_id)).toEqual([ME, "partner"]));
+  await press("Bed, done by Both");
+  await waitFor(() => expect(entries().map((row) => row.person_id)).toEqual([ME]));
+  await press("You");
+  await press("Bed, done by you");
+  await waitFor(() => expect(entries()).toEqual([]));
+  for (const count of [1, 2, 0]) {
+    await press(/^Dishes/);
+    await waitFor(() => expect(entries()).toHaveLength(count));
+  }
+});
+
+it("says when a weekly task was already done this week", async () => {
+  const monday = weekStart(today);
+  did("x", "ba", monday === today ? addDays(today, 1) : monday);
+  await start();
+  await press(/^Weekly/);
+  expect(await screen.findByRole("button", { name: "Bathroom" })).toHaveTextContent(/Mon|Tue/);
+});
+
+it("doesn't show the month totals of earlier as done on a day", async () => {
+  did("x", "be", today, { date: null, covers: null, amount: 12 });
+  await start();
+  expect(await screen.findByRole("button", { name: "Bed" })).toHaveAttribute("aria-pressed", "false");
+});
+
+it("adds, changes and archives a task, and refuses the same name twice", async () => {
+  await start();
+  await press("Edit home tasks");
+  await press("Add a home task");
+  const added = screen.getByRole("dialog", { name: "New task" });
+  fireEvent.change(within(added).getByLabelText("Name"), { target: { value: "bed" } });
+  await press("Save", added);
+  expect(within(added).getByRole("alert")).toHaveTextContent("It’s already in Daily.");
+  fireEvent.change(within(added).getByLabelText("Name"), { target: { value: "Windows" } });
+  fireEvent.change(within(added).getByLabelText("How often"), { target: { value: "quarterly" } });
+  await press("Save", added);
+  await waitFor(() => expect(far.rows("home_tasks").at(-1)).toMatchObject({ name: "Windows", repeat: "quarterly", is_shared: true, sort_order: 3 }));
+  await press("Edit Bed");
+  const opened = screen.getByRole("dialog", { name: "Edit task" });
+  fireEvent.change(within(opened).getByLabelText("Note"), { target: { value: "and air it" } });
+  await press("Save", opened);
+  await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ name: "Bed", note: "and air it", category: "Kitchen" }));
+  await press("Archive Bed");
+  await press("Archive", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ is_archived: true }));
+});
+
+it("sorts one frequency by itself, and takes it back", async () => {
+  await start();
+  await press("Edit home tasks");
+  const daily = await screen.findByRole("region", { name: "Daily" });
+  const order = () => ["di", "be", "ba"].map((id) => far.rows("home_tasks").find((row) => row.id === id)!.sort_order);
+  await press("Sort A–Z", daily);
+  await waitFor(() => expect(order()).toEqual([1, 0, 2]));
+  await press("Undo", daily);
+  await waitFor(() => expect(order()).toEqual([0, 1, 2]));
+});
+
+it("switches to paper and back without losing anything", async () => {
+  did("x", "be", today);
+  await start();
+  await press("Edit home tasks");
+  await press("On paper");
+  await press("Done");
+  await screen.findByRole("button", { name: /Fill in from paper/ });
+  expect(screen.queryByRole("button", { name: /^Bed/ })).toBeNull();
+  await press("Edit home tasks");
+  await press("On the phone");
+  await press("Done");
+  await screen.findByRole("button", { name: "Bed, done by you" });
+  expect(entries()).toHaveLength(1);
+});
+
+it("fills in a month from paper with one tap a task, leaves out what is taken out, and saves only on Save", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    did("x", "be", "2026-12-03", { person_id: "partner" });
+    await start(true);
+    await press(/Fill in from paper/);
+    await press("All of Bed");
+    expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^Bed/ })).toHaveTextContent("24 days");
+    await press("All of Bed");
+    expect(screen.getByRole("button", { name: /^Bed/ })).toHaveTextContent("1 day");
+    await press("All of Bed");
+    await press(/^Bed/);
+    const circles = within(await screen.findByRole("group", { name: "Bed" }));
+    expect(circles.getByRole("button", { name: "3 December" })).toBeDisabled();
+    expect(circles.getByRole("button", { name: "25 December" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(circles.getByRole("button", { name: "10 December" }), { detail: 0 });
+    await press("All of Bathroom");
+    expect(entries()).toHaveLength(1);
+    await press("All of Dishes");
+    await press(/^Dishes/);
+    const dishes = within(await screen.findByRole("group", { name: "Dishes" }));
+    fireEvent.click(dishes.getByRole("button", { name: "1 December, 1 of 2" }), { detail: 0 });
+    fireEvent.click(dishes.getByRole("button", { name: "2 December, 1 of 2" }), { detail: 0 });
+    fireEvent.click(dishes.getByRole("button", { name: "2 December, 2 of 2" }), { detail: 0 });
+    await press("Save");
+    // 24 days, without the one there was, the one taken out, and with the weeks of 7, 14 and 21 December.
+    await waitFor(() => expect(entries()).toHaveLength(1 + 22 + 3 + 23), { timeout: 5000 });
+    expect(entries().filter((row) => row.task_id === "be" && row.date === "2026-12-03")).toMatchObject([{ person_id: "partner" }]);
+    expect(entries().some((row) => row.task_id === "be" && row.date === "2026-12-10")).toBe(false);
+    expect(entries().filter((row) => row.task_id === "ba").map((row) => [row.date, row.covers])).toEqual([["2026-12-07", "week"], ["2026-12-14", "week"], ["2026-12-21", "week"]]);
+    expect(entries().filter((row) => row.task_id === "di").map((row) => row.amount).sort()).toEqual([...Array(22).fill(1), 2]);
+    await screen.findByRole("button", { name: "Done" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("asks before what was marked on paper is lost", async () => {
+  await start(true);
+  await press(/Fill in from paper/);
+  await press("All of Bed");
+  await press("Cancel");
+  await press("Leave", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(entries()).toEqual([]);
+});
