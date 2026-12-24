@@ -7,8 +7,8 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { canDelete, choicesOf, FITS_BESIDE, FIXED, heldBy, isFixed, isOwn, layoutFrom, saveChoices, saveLayout, SECTIONS, setBeside, withWord, type Choice, type FixedSection, type Layout, type OwnSection, type Section } from "./arrange";
-import { Icon, WordIcon, type IconName } from "./icons";
-import { Confirm, Sheet, useBackCloses } from "./Sheet";
+import { Icon, WordIcon, type IconName } from "../parts/icons";
+import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { shown, type Stool } from "./stool";
 
 const PICTURE: Record<Section, IconName> = { symptom: "with", how: "sticky", pellets: "pellets", pieces: "pieces", size: "medium", colour: "colour", paper: "paper0", washed: "water", time: "clock", note: "note" };

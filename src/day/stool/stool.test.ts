@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, layoutFrom, rowsOf, saveChoices, setBeside, withWord } from "./arrange";
 import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
-import { addDays, clockOf, dayOf, momentOf, monthDays } from "./time";
+import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
 const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
 

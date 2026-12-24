@@ -1,8 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { TypeIcon } from "./icons";
-import { band, face, typeText, type Stool } from "./stool";
+import { TypeIcon } from "./parts/icons";
+import { band, face, typeText, type Stool } from "./stool/stool";
 import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong week. */
