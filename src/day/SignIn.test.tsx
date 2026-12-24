@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { leaveScreen } from "@/lib/leaveScreen";
 
 vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
 const { auth, session } = await import("./testAccount");
@@ -11,7 +12,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal ??= () => undefined;
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
 });
-afterEach(cleanup);
+afterEach(leaveScreen);
 
 it("asks to sign in, says when it is wrong, and opens Day without invented records", async () => {
   render(<DayScreen />);

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { leaveScreen } from "@/lib/leaveScreen";
 import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
@@ -24,8 +25,8 @@ beforeEach(async () => {
   far = imitateServer();
   source = { store: await openStore(`screen-${++n}`), server: far.server, owner: ME };
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await leaveScreen();
   vi.restoreAllMocks();
   source.store.close();
 });
