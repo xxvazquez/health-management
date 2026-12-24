@@ -29,7 +29,7 @@ export const PIECES = ["1–2 pieces", "3 pieces", "4+ pieces"];
 const inPieces = (amount: string | null | undefined) => Boolean(amount?.endsWith("pieces"));
 export const SIZES = ["Small", "Medium", "Large"];
 export const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
-export const WASHED = ["Water", "Water and soap", "Wet wipes"];
+const WASHED = ["Water", "Water and soap", "Wet wipes"];
 export const TIMES = ["5", "10", "15", "20", "25", "30", "30+"];
 
 /** What a person can have a list of their own for. */
@@ -144,8 +144,8 @@ export function togglePaper(hygiene: string[] | undefined, grade: string, grades
 
 /** A number of pieces can be stored in either column: together with pellets
  * in its own, and in many older records in `amount`. */
-export const piecesOf = (stool: Stool) => stool.piece_amount ?? (inPieces(stool.amount) ? stool.amount! : null);
-export const pelletsOf = (stool: Stool) => (inPieces(stool.amount) ? null : (stool.amount ?? null));
+const piecesOf = (stool: Stool) => stool.piece_amount ?? (inPieces(stool.amount) ? stool.amount! : null);
+const pelletsOf = (stool: Stool) => (inPieces(stool.amount) ? null : (stool.amount ?? null));
 
 export function choosePieces(stool: Stool, value: string): Partial<Stool> {
   const next = piecesOf(stool) === value ? null : value;
@@ -156,7 +156,7 @@ export function choosePellets(stool: Stool, value: string): Partial<Stool> {
   return inPieces(stool.amount) ? { amount: next, piece_amount: piecesOf(stool) } : { amount: next };
 }
 
-export const timeOf = (stool: Stool) => (stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes}${stool.time_on_toilet_or_more ? "+" : ""}` : null);
+const timeOf = (stool: Stool) => (stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes}${stool.time_on_toilet_or_more ? "+" : ""}` : null);
 /** The times on offer, with an exact one recorded earlier in its place. */
 export const timesFor = (offered: string[], stored: string[]) => {
   const place = (time: string) => parseInt(time) + (time.endsWith("+") ? 60 : 0);

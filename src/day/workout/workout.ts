@@ -55,7 +55,7 @@ const nameOf = (exercise: Exercise) => exercise.name;
 export const sorted = (exercises: Exercise[]) => sortedBy(exercises, nameOf);
 export const isSorted = (exercises: Exercise[]) => isSortedBy(exercises, nameOf);
 
-/** Every exercise in the person's order, those switched off included. */
+/** Every exercise in the person's order, the archived ones included. */
 export function exercisesFrom(items: Row[], preferences: Row | undefined): Exercise[] {
   const all = items.filter((item) => !isSteps(item)).map((item) => ({ id: String(item.id), name: String(item.name), unit: String(item.unit ?? UNITS[0]), on: !item.is_archived }));
   return inOrderOf(preferences, ORDER, sorted(all), (exercise) => exercise.id);
@@ -109,7 +109,7 @@ export function nameTaken(items: Row[], id: string, name: string): string | null
 /** Gives an exercise another name and unit. Its records point to it, not to its name. */
 export const changeExercise = (id: string, name: string, unit: string): Change => ({ table: "workout_items", edit: { id, name: tidy(name), unit } });
 
-/** Adds an exercise, or switches one of that name back on. The database wants
+/** Adds an exercise, or brings back one of that name. The database wants
  * every exercise in a category, which Day doesn't show. */
 export function addExercise(items: Row[], categories: Row[], name: string, unit: string, today: string): Change[] {
   const there = items.find((item) => sameName(item, name));

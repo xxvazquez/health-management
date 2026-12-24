@@ -14,7 +14,7 @@ What Lauva stores. So far that is **stool** and **workout**.
 |---|---|---|
 | `stool_logs` | One stool per row | Added, changed, deleted |
 | `stool_options` | The person's own words for the stool sheet | Added, archived, deleted |
-| `workout_items` | The person's exercises | Added, archived, deleted if nothing is recorded |
+| `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The group every exercise belongs to in the database | Added when there is none |
 | `user_preferences` | How the stool sheet is arranged, the order of exercises | Changed |
@@ -101,7 +101,7 @@ erDiagram
         text name "unique per person"
         uuid category_id FK
         text unit "kg / minutes / reps / any other word"
-        boolean is_archived "switched off"
+        boolean is_archived "archived"
         date created_date
         timestamptz updated_at
     }

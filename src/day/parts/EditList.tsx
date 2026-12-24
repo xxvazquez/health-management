@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./icons";
 import { ConfirmArchive } from "./Sheet";
 import { useStored } from "./useStored";
 
-export interface EditItem {
+interface EditItem {
   key: string;
   name: string;
   /** Switched on, or not archived. */

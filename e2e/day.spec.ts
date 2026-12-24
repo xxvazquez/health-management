@@ -73,6 +73,18 @@ test.describe("day", () => {
     await page.keyboard.press("Enter");
     await expect(asked).toHaveCount(0);
     await expect(list.getByRole("button", { name: "Archive Running" })).toBeVisible();
+
+    // An exercise opens in the same window. Its bin stands in the middle of the header, at the margin.
+    await list.getByRole("button", { name: "Edit Running" }).click();
+    const opened = page.getByRole("dialog", { name: "Edit exercise" });
+    const at = await opened.evaluate((box) => {
+      const [edge, title, bin] = [box, box.querySelector("h2")!, box.querySelector(".tools svg")!].map((one) => one.getBoundingClientRect());
+      return { side: Math.round(bin.left - edge.left), off: Math.round((bin.top + bin.bottom - title.top - title.bottom) / 2) };
+    });
+    expect(at).toEqual({ side: 13, off: 0 });
+    await page.goBack();
+    await expect(opened).toHaveCount(0);
+    await expect(list).toBeVisible();
   });
 
   test("Back closes what is open and stays on Day", async ({ page }) => {

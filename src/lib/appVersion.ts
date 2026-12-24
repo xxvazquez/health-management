@@ -9,9 +9,3 @@ export function appVersion(): { version: string; date: string | null } {
       : date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" }),
   };
 }
-
-/** The same on one line, with the name. */
-export function appVersionLabel(): string {
-  const { version, date } = appVersion();
-  return [`Lauva ${version}`, date].filter(Boolean).join(" · ");
-}

@@ -245,7 +245,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 .day .tools { display: flex; margin-left: calc((var(--icon) - var(--box)) / 2 - 3px); }
 .day .headed > .tools { position: absolute; top: calc((var(--row) - var(--box)) / 2); left: var(--side); color: var(--k); }
-.day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--box); margin: 0; padding: 0; }
+.day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--box); min-height: var(--box); margin: 0; padding: 0; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */

@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { Word } from "./Button";
 
 /** As much as fits below a box in two or three lines. */
-export const LONGEST = 24;
+const LONGEST = 24;
 
 /** Whether the field is open. It opens and closes with +. */
 export function useAdding() {
