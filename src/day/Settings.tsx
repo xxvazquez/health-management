@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { useState } from "react";
 import { appVersion } from "@/lib/appVersion";
 import { connected, signOut, type Account } from "./account";
 import { Help } from "./Help";
+import { Word } from "./parts/Button";
 import { Icon } from "./parts/icons";
 import { Logo } from "./parts/Name";
 import { Row, Tile } from "./parts/Row";
@@ -38,9 +38,9 @@ export function Settings({ account, unsent, onClose }: { account?: Account; unse
       ) : (
         <>
           {account ? (
-            <Row picture={<Letter email={account.email} />} name={account.email} end={<button className="do bad" onClick={() => setLeaving(true)}>Sign out</button>} />
+            <Row picture={<Letter email={account.email} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
           ) : (
-            <Row picture={<Letter />} name="Demo" note="Sample data" end={connected && <Link className="do" href="/day" replace>Sign in</Link>} />
+            <Row picture={<Letter />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
           {account && <SaveCopy owner={account.id} />}
           <Row picture={<Tile icon="help" />} name="Help" end={<Icon name="next" size={16} />} onClick={() => setHelping(true)} />

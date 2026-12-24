@@ -54,10 +54,10 @@ it("emails a link for a forgotten password and fills in the end of the email", a
   expect(screen.getByLabelText("Email")).toHaveValue("me@example.com");
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "me" } });
   auth.resetPasswordForEmail.mockResolvedValueOnce({ error: { code: "over_email_send_rate_limit" } });
-  fireEvent.click(screen.getByRole("button", { name: "Email me a link" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send link" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Too many emails");
   auth.resetPasswordForEmail.mockResolvedValueOnce({ error: null });
-  fireEvent.click(screen.getByRole("button", { name: "Email me a link" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send link" }));
   expect(await screen.findByRole("status")).toHaveTextContent("on its way");
   expect(screen.queryByRole("alert")).toBeNull();
   expect(auth.resetPasswordForEmail).toHaveBeenLastCalledWith("me@gmail.com", { redirectTo: window.location.origin + window.location.pathname });

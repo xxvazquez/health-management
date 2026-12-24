@@ -43,9 +43,22 @@ it("makes headers, panels, lists with switches and drawings only in parts", () =
   expect(found, "use Card, Sheet, EditList, Facts or Icon").toEqual([]);
 });
 
+it("has three kinds of buttons: a box, a word and an icon", () => {
+  // Without a word of its own it is an icon, or a thing from the records with its name.
+  const other = /aria-(label|expanded|pressed)=|className="notice/;
+  const found = code
+    .filter(({ file }) => file !== "parts/Button.tsx")
+    .flatMap(({ file, text }) => [...text.matchAll(/<(button|a)\b[^\n]*|"next\/link"/g)].filter(([what]) => !other.test(what)).map(([what]) => `${file} ${what}`));
+  expect(found, "use Press or Word").toEqual([]);
+
+  const kinds = [".day .press", ".day .press.main", ".day .press.bad", ".day .word", ".day .word.bad", ".day .sheet > header .word"];
+  const looks = rules.filter(({ selector, lines }) => /\.(press|word)\b/.test(selector) && lines.some((line) => /^(color|background|border|box-shadow|text-decoration|font-size|font-weight):/.test(line)));
+  expect(looks.map(({ selector }) => selector)).toEqual(kinds);
+});
+
 it("gives a look to one file only", () => {
   // The smallest pieces, made to stand anywhere, and the states and colours of a thing.
-  const anywhere = /^(icon|tile|swatch|do|failed|on|now|held|[ct]-.*)$/;
+  const anywhere = /^(icon|tile|swatch|failed|on|now|held|[ct]-.*)$/;
   // The white behind the fields of the sign-in, which has no header.
   const own = ["SignIn.tsx card"];
   const found = code.flatMap(({ file, text }) =>
@@ -82,7 +95,8 @@ it("gives every heading of a kind the same size", () => {
       .filter(({ selector }) => new RegExp(`\\b${heading}$`).test(selector))
       .flatMap(({ selector, lines }) => lines.filter((line) => line.startsWith("font-size:")).map((line) => ({ selector, line })));
   expect(sizes("h1").length * sizes("h2").length).toBeGreaterThan(0);
-  expect(sizes("h1").filter(({ line }) => line !== "font-size: var(--page)")).toEqual([]);
+  // Under the logo a title is quieter than the one of a page.
+  expect(sizes("h1").filter(({ selector, line }) => line !== (selector === ".day .sign-in h1" ? "font-size: var(--title)" : "font-size: var(--page)"))).toEqual([]);
   expect(sizes("h2").filter(({ line }) => line !== "font-size: var(--title)")).toEqual([]);
 });
 

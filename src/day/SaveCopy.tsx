@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { keep, makeCopy, type Copy } from "./copy";
+import { Word } from "./parts/Button";
 import { Row, Tile } from "./parts/Row";
 
 type State = "start" | "collecting" | "failed" | "kept" | Copy;
@@ -35,7 +36,7 @@ export function SaveCopy({ owner }: { owner: string }) {
       picture={<Tile icon="records" />}
       name="Save a copy"
       note={<span role="status">{typeof state === "object" ? `Ready. Records in it: ${state.records.toLocaleString("en-GB")}` : NOTE[state]}</span>}
-      end={ready && <span className="do">Save the file</span>}
+      end={ready && <Word>Save the file</Word>}
       onClick={() => void tap()}
     />
   );

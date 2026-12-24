@@ -46,6 +46,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
 .day :is(.icon, .grip, .act, .switch) { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .icon { color: var(--tap); }
+/* What is tapped is a box, a word or an icon. A box is the main action or an answer, a word is everything else.
+ * Green is to tap, red loses something. In a coloured header, where green is hard to read, they have its colour. */
+.day :is(.press, .word) { min-height: var(--box); }
+.day .press { background: var(--field); text-align: center; }
+.day .press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }
+.day .press.bad { background: var(--bad-soft); color: var(--bad); }
+.day .word { color: var(--tap); }
+.day .word.bad { color: var(--bad); }
+.day .sheet > header .word { color: inherit; }
 .day :is(.grip, .act) { color: var(--ink2); }
 /* What is typed into. */
 .day :is(.note, .add input) { min-height: var(--box); border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
@@ -95,7 +104,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 @media (prefers-reduced-motion: reduce) { .day .notice { animation: none; } }
 .day .example { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
 .day .failed { margin: 0 var(--side) var(--gap); padding: var(--gap) 0; color: var(--bad); }
-.day .failed button { min-height: var(--box); margin: -12px 0; padding: 0 4px; text-decoration: underline; color: inherit; }
+.day .failed .word { margin: -12px 0; padding: 0 4px; }
 
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
@@ -110,9 +119,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 10px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
 .day .row .logo { width: var(--tile); }
-.day .row .do { color: var(--tap); }
-.day .row .do.bad { color: var(--bad); }
-.day .row > :is(a, button) { min-height: var(--box); margin: -10px 0; }
+.day .row > :is(a, button) { margin: -10px 0; }
 .day .row .when { color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .row > span { overflow-wrap: anywhere; }
 /* With nothing at the right, the text goes on to the margin. */
@@ -215,12 +222,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .problem > p { padding: 0 var(--side) var(--gap); }
 .day .version > small { padding: 4px var(--side); }
 .day .choose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: var(--gap) var(--side); }
-.day :is(.choose, .confirm) button { min-height: var(--box); background: var(--field); text-align: center; }
 .day .confirm { width: 270px; padding: var(--side); border-radius: var(--round-card); text-align: center; }
 .day .confirm h2 { font-size: var(--title); }
 .day .confirm p { margin: 4px 0 var(--side); font-size: var(--label); color: var(--ink2); }
 .day .confirm div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.day .confirm .danger { background: var(--bad-soft); color: var(--bad); }
 
 .day .card { position: relative; }
 .day .corner { position: absolute; top: -2px; right: var(--flush); color: var(--k); }
@@ -252,17 +257,17 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .add input { padding: 0 12px; }
 /* Only the width is given, so both keep their own proportions. */
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
-.day .lettering { overflow: visible; margin-top: calc(12px + var(--gap)); color: var(--tap); }
+.day .lettering { overflow: visible; color: var(--tap); }
 /* Settings opens from the first letter of the email, or from a person. */
 .day .initial { display: grid; font-style: normal; place-items: center; width: var(--tile); height: var(--tile); border-radius: 50%; background: var(--card); box-shadow: var(--shadow); font-size: var(--text); }
 .day .top .icon:last-child { margin-right: calc((var(--tile) - var(--icon)) / 2); }
-/* The whole screen is the picture. Its top is nearly white, so a pale blue covers it: the white card stands out, and the bars of the phone match. */
+/* The whole screen is the picture. Its top is nearly white, so the grey of the app covers it: the white card stands out, and the bars of the phone match. */
 .day .sign-in { --row: 52px; display: grid; justify-items: center; padding: 12dvh var(--side) 0; font-size: max(16px, var(--title)); }
 /* Selecting everything takes only what was typed, never the logo or the labels. */
 .day .sign-in { -webkit-user-select: none; user-select: none; }
 .day .sign-in input { -webkit-user-select: text; user-select: text; }
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
-.day .sign-in h1 { margin: 12px 0 36px; font-size: var(--page); font-weight: 500; color: var(--deep); }
+.day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--title); font-weight: 400; color: var(--ink2); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 .day .sign-in label { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; margin-left: var(--side); }
 .day .sign-in label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
@@ -271,9 +276,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sign-in input { width: 100%; min-height: var(--row); padding: 0 var(--side) 0 0; border: 0; outline: none; background: none; font: inherit; color: inherit; }
 .day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
 .day .sign-in [role="alert"] { color: var(--bad-ink); }
-.day .sign-in :is(button, a) { min-height: var(--box); margin-top: var(--gap); padding: 0 var(--side); color: var(--deep); }
-.day .sign-in .main { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 40%, var(--card)); text-align: center; }
+.day .sign-in .word { margin-top: var(--gap); padding: 0 var(--side); }
+.day .sign-in small { justify-self: end; font-size: var(--text); }
+.day .sign-in small .word { margin-top: 0; }
+.day .sign-in small + .press { margin-top: 4px; }
+.day .sign-in .press { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .sign-in) input::placeholder { color: var(--ink2); }
-.day .add button { min-width: 52px; min-height: var(--box); text-align: center; }
+.day .add .word { min-width: 52px; text-align: center; }
 .day .add p { grid-column: 1 / -1; padding-top: var(--gap); color: var(--bad); }

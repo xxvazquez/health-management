@@ -14,5 +14,5 @@ it("offers a new link when the old one no longer works", async () => {
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
   render(<DayScreen />);
   expect(await screen.findByRole("alert")).toHaveTextContent("no longer works");
-  expect(screen.getByRole("button", { name: "Email me a link" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Send link" })).toBeInTheDocument();
 });

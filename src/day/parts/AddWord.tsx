@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type RefObject } from "react";
+import { Word } from "./Button";
 
 /** As much as fits below a box in two or three lines. */
 export const LONGEST = 24;
@@ -27,7 +28,9 @@ export function AddWord({ field, taken, onAdd }: { field: RefObject<HTMLInputEle
   return (
     <form className="add" onSubmit={add}>
       <input ref={field} aria-label="New choice" aria-invalid={wrong !== null} placeholder="New choice" value={word} enterKeyHint="done" autoComplete="off" onChange={(event) => type(event.target.value)} />
-      <button disabled={!word.trim()}>Add</button>
+      <Word submit disabled={!word.trim()}>
+        Add
+      </Word>
       {wrong && <p role="alert">{wrong}</p>}
     </form>
   );

@@ -7,6 +7,7 @@ import type { Row } from "@/data/tables";
 import { layoutOf, layoutText } from "./parts/layout";
 import { STOOL_SHEET } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
+import { Press } from "./parts/Button";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Line } from "./parts/Row";
@@ -50,8 +51,8 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
                   <Version name="Here" row={entry.row} />
                   <Version name="Other device" row={problem.theirs} />
                   <div className="choose">
-                    <button onClick={() => void give(entry, "keep mine")}>Keep mine</button>
-                    <button onClick={() => void give(entry, "take theirs")}>Keep the other</button>
+                    <Press onClick={() => void give(entry, "keep mine")}>Keep mine</Press>
+                    <Press onClick={() => void give(entry, "take theirs")}>Keep the other</Press>
                   </div>
                 </>
               ) : (
@@ -59,8 +60,8 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
                   <p>It is still on this phone, but the database didn’t accept it ({problem.code}).</p>
                   <Version name="Here" row={entry.row} />
                   <div className="choose">
-                    <button onClick={() => void give(entry, "try again")}>Try again</button>
-                    <button onClick={() => setDiscarding(entry)}>Discard</button>
+                    <Press onClick={() => void give(entry, "try again")}>Try again</Press>
+                    <Press bad onClick={() => setDiscarding(entry)}>Discard</Press>
                   </div>
                 </>
               )}

@@ -107,6 +107,7 @@ In `src/day/parts/`. Nothing here knows about stool.
 |---|---|
 | `Card` | One kind of record on Day: its header, the icon that edits what it offers, and its contents |
 | `Sheet`, `Tools`, `Confirm`, `useBackCloses` | A panel over Day with Done at the right, the icons at its left with Back on a page inside it, a question before something is lost, and the phone's Back |
+| `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
@@ -123,6 +124,7 @@ In `src/day/parts/`. Nothing here knows about stool.
 `reuse.test.ts` fails when something is made a second time instead of taken from here:
 
 - a header, a panel, a list with switches or a drawing outside `parts/`
+- a button with a word that isn't a `Press` or a `Word`
 - the same class in two files, or four lines of code copied to another file
 - five declarations that two rules in `day.css` share
 - a colour, size or space typed into a component, or a text size that isn't one of the six

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
+import { Word } from "../parts/Button";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
@@ -112,7 +113,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         onClose={leave}
         left={
           fresh ? (
-            <button onClick={cancel}>Cancel</button>
+            <Word onClick={cancel}>Cancel</Word>
           ) : (
             <Tools>
               <button aria-label="Delete" onClick={() => setAsking(true)}>

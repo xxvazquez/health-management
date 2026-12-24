@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Word } from "./parts/Button";
 import { Icon } from "./parts/icons";
 import { TypeIcon } from "./stool/stoolIcons";
 import { BandNames } from "./stool/StoolSheet";
@@ -15,7 +16,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   useBackCloses(true, () => (onClose(), true));
   const { lead, days } = monthDays(month);
   return (
-    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <button onClick={() => onPick(today)}>Today</button>}>
+    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <Word onClick={() => onPick(today)}>Today</Word>}>
       <div className="month">
         <h3>{write(`${month}-01`, { month: "long", year: "numeric" })}</h3>
         <button className="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>

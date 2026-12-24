@@ -1,7 +1,7 @@
 "use client";
 
-import DemoLink from "next/link";
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { Press, Word } from "./parts/Button";
 import { Logo, Name } from "./parts/Name";
 import { askForLink, setPassword, signIn, type Link } from "./account";
 
@@ -18,6 +18,8 @@ interface Props {
   /** Left out, the name stands there. */
   title?: string;
   rows: Row[];
+  /** Small, under what is filled in. */
+  help?: ReactNode;
   action: string;
   busy: string;
   /** Says what went wrong, or null when it worked. */
@@ -26,8 +28,8 @@ interface Props {
   children?: ReactNode;
 }
 
-/** The logo on the picture of the waves, one card to fill in and one button. */
-function Welcome({ title, rows, action, busy, onDone, problem, children }: Props) {
+/** The logo on the picture of the waves, one card to fill in and its button. */
+function Welcome({ title, rows, help, action, busy, onDone, problem, children }: Props) {
   const [wrong, setWrong] = useState<string | null>(problem ?? null);
   const [working, setWorking] = useState(false);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -50,9 +52,10 @@ function Welcome({ title, rows, action, busy, onDone, problem, children }: Props
         ))}
       </div>
       {wrong && <p role="alert">{wrong}</p>}
-      <button className="main" disabled={working}>
+      {help && <small>{help}</small>}
+      <Press main submit disabled={working}>
         {working ? busy : action}
-      </button>
+      </Press>
       {children}
     </form>
   );
@@ -69,11 +72,8 @@ export function SignIn({ link }: { link: Link }) {
   };
   if (!forgot)
     return (
-      <Welcome key="sign in" rows={[row, password("Password", "password", "current-password")]} action="Sign in" busy="Signing in…" onDone={(given) => signIn(whole(email), given("password"))}>
-        <button type="button" onClick={() => turn(true)}>
-          Forgot password?
-        </button>
-        <DemoLink href="/demo">Try the demo</DemoLink>
+      <Welcome key="sign in" rows={[row, password("Password", "password", "current-password")]} help={<Word onClick={() => turn(true)}>Forgot password?</Word>} action="Sign in" busy="Signing in…" onDone={(given) => signIn(whole(email), given("password"))}>
+        <Word href="/demo">Try the demo</Word>
       </Welcome>
     );
   return (
@@ -81,7 +81,7 @@ export function SignIn({ link }: { link: Link }) {
       key="forgot"
       title="Forgot password"
       rows={[row]}
-      action="Email me a link"
+      action="Send link"
       busy="Sending…"
       problem={link === "expired" ? "That link no longer works. Ask for a new one." : undefined}
       onDone={async () => {
@@ -91,9 +91,7 @@ export function SignIn({ link }: { link: Link }) {
       }}
     >
       {sent && <p role="status">If this email has an account, the link is on its way.</p>}
-      <button type="button" onClick={() => turn(false)}>
-        Back to sign in
-      </button>
+      <Word onClick={() => turn(false)}>Back to sign in</Word>
     </Welcome>
   );
 }

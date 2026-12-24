@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import { Press, Word } from "./Button";
 import { Icon } from "./icons";
 
 /** Focus goes to the panel itself: on its first button, a tap would leave a ring there. */
@@ -26,7 +27,7 @@ export const Tools = ({ onBack, children }: { onBack?: () => void; children?: Re
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given. */
-export function Sheet({ title, icon, tone, onClose, left, right = <button onClick={onClose}>Done</button>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick={onClose}>Done</Word>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
@@ -97,10 +98,10 @@ export function Confirm({ question, note = "This can’t be undone.", action, on
       <h2 id={heading}>{question}</h2>
       <p>{note}</p>
       <div>
-        <button onClick={onNo}>Cancel</button>
-        <button className="danger" onClick={onYes}>
+        <Press onClick={onNo}>Cancel</Press>
+        <Press bad onClick={onYes}>
           {action}
-        </button>
+        </Press>
       </div>
     </dialog>
   );

@@ -26,7 +26,15 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
-- An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
+- There are three kinds of things to tap, and no others. `Press` and `Word` in `parts/Button.tsx` make the first two, and `reuse.test.ts` fails when a button is made in another way:
+
+| Kind | For | Such as |
+|---|---|---|
+| Box | The main action of a screen, one on each, or an answer to a question | Sign in, Save, Keep mine, Discard |
+| Word | Everything else that is said in a word | Done, Cancel, Today, Forgot password?, Try the demo, Sign out |
+| Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
+
+- A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
 - Only what no icon set shows clearly is drawn by hand: the seven stool types and some symptoms, such as cramps and mucus (`stoolIcons.tsx`). A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
