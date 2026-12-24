@@ -9,8 +9,9 @@ import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
 const WEEKS = 520;
 
 /** Seven days with today last, and the weeks before it a swipe to the right
- * away; the last day of the one before shows at the left. Weeks are counted back from this one, 0. The week on screen always
- * holds the chosen day: a swipe takes the same weekday of the other week. */
+ * away; the last day of the one before shows at the left. Weeks are counted
+ * back from this one, 0. The week on screen always holds the chosen day: a
+ * swipe takes the same weekday of the other week. */
 export function Week({ day, today, stools, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
@@ -52,7 +53,7 @@ export function Week({ day, today, stools, onPick, onOpen }: { day: string; toda
   return (
     <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(WEEKS, chosen + 2) }, (_, week) => (
-        <div key={week} className="seven" inert={week !== chosen}>
+        <div key={week} className={week === chosen + 1 ? "seven beside" : "seven"} inert={week !== chosen}>
           {(week === chosen || Math.abs(week - near) < 2) &&
             Array.from({ length: 7 }, (_, i) => addDays(today, i - 6 - 7 * week)).map((date) => (
               <div key={date} data-on={date === day || undefined}>
