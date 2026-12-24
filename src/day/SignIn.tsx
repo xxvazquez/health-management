@@ -17,14 +17,20 @@ export function SignIn() {
   return (
     <form className="sign-in" onSubmit={submit}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static export doesn't resize images */}
-      <img src="/logo.webp" alt="" width={88} height={88} />
+      <img src="/logo.webp" alt="" width={384} height={284} />
       <h1>Lauva</h1>
       <div className="card">
-        <input name="email" type="email" aria-label="Email" placeholder="Email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" aria-invalid={wrong !== null} required />
-        <input name="password" type="password" aria-label="Password" placeholder="Password" autoComplete="current-password" enterKeyHint="go" aria-invalid={wrong !== null} required />
+        <label>
+          <span>Email</span>
+          <input name="email" type="email" placeholder="name@example.com" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" aria-invalid={wrong !== null} required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input name="password" type="password" placeholder="Required" autoComplete="current-password" enterKeyHint="go" aria-invalid={wrong !== null} required />
+        </label>
       </div>
       {wrong && <p role="alert">{wrong}</p>}
-      <button disabled={busy}>Sign in</button>
+      <button disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
     </form>
   );
 }
