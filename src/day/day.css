@@ -39,8 +39,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
 .day svg { display: block; flex: none; }
 .day button { appearance: none; margin: 0; padding: 0; border: 0; border-radius: var(--round); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
-.day button:focus-visible, .day .wheel:focus-visible { outline: 2px solid var(--tap); outline-offset: -2px; }
+.day :is(button, a, .wheel):focus-visible { outline: 2px solid var(--tap); outline-offset: -2px; }
 .day button:disabled { opacity: .35; cursor: default; }
+.day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
 .day .icon { width: var(--box); height: var(--box); display: grid; place-items: center; color: var(--tap); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--ink2); }
 .day .tile.on { background: var(--s); color: var(--k); }
@@ -80,6 +81,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .notice.wrong .tile { background: var(--bad-soft); color: var(--bad-ink); }
 @keyframes day-drop { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .day .notice { animation: none; } }
+.day .example { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
+.day .example a { min-height: var(--box); padding: 0 var(--gap); color: var(--tap); }
 .day .failed { margin: 0 var(--side) var(--gap); padding: var(--gap) 0; color: var(--bad); }
 .day .failed button { min-height: var(--box); margin: -12px 0; padding: 0 4px; text-decoration: underline; color: inherit; }
 
@@ -253,8 +256,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sign-in input { width: 100%; min-height: var(--row); padding: 0 var(--side) 0 0; border: 0; outline: none; background: none; font: inherit; color: inherit; }
 .day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
 .day .sign-in [role="alert"] { color: var(--bad-ink); }
-.day .sign-in button { min-height: var(--box); margin-top: var(--gap); padding: 0 var(--side); color: var(--deep); }
-.day .sign-in .main { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 40%, var(--card)); text-align: center; box-shadow: var(--lifted); }
+.day .sign-in :is(button, a) { min-height: var(--box); margin-top: var(--gap); padding: 0 var(--side); color: var(--deep); }
+.day .sign-in .main { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 40%, var(--card)); text-align: center; }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .sign-in) input::placeholder { color: var(--ink2); }
 .day .add button { min-width: 52px; min-height: var(--box); text-align: center; }

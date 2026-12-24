@@ -26,6 +26,15 @@ test.describe("day", () => {
     });
   });
 
+  test("the demo has its own address and keeps what is added", async ({ page }) => {
+    await page.goto("/demo/");
+    await expect(page.getByText("Demo with invented records")).toBeVisible();
+    await page.getByRole("button", { name: "Add stool type 7" }).click();
+    await page.getByRole("dialog", { name: "Stool" }).getByRole("button", { name: "Done" }).click();
+    await page.reload();
+    await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ })).toBeVisible();
+  });
+
   test("Back closes what is open and stays on Day", async ({ page }) => {
     await page.goto("/help/");
     await page.goto("/day/");
