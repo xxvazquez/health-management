@@ -108,6 +108,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .row > :is(a, button) { min-height: var(--box); margin: -10px 0; }
 .day .row .when { color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .row > span { overflow-wrap: anywhere; }
+/* With nothing at the right, the text goes on to the margin. */
+.day .row > :nth-child(2):last-child { grid-column: 2 / -1; }
 /* A record to read. */
 .day .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 0; }
 .day .facts > * { min-height: var(--box); padding: 12px var(--side) 12px 0; }

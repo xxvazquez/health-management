@@ -25,7 +25,6 @@ const USED = {
   hold: "hand-tap",
   beside: "columns",
   night: "moon",
-  hidden: "eye-slash",
   devices: "devices",
   password: "key",
   look: "eye",
