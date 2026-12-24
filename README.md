@@ -141,3 +141,5 @@ Schema changes aren't deployed: run them in Supabase's SQL editor **before** pus
 ---
 
 All rights reserved. The source is visible for reference, not for reuse. See [LICENSE](LICENSE).
+
+Icons, typeface and libraries by others keep their own licences, listed in `public/licenses.txt`. After changing a dependency, run `node scripts/licenses.mjs`.

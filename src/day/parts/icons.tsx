@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+// Some follow Lucide, whose licence is in public/licenses.txt.
 const ICONS = {
   back: <><path d="m15 5-7 7 7 7"/></>,
   next: <><path d="m9 5 7 7-7 7"/></>,
