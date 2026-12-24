@@ -5,12 +5,14 @@ import { useData } from "@/data/DataProvider";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Card } from "../parts/Card";
+import { useFolds } from "../parts/Heading";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Row, Tile } from "../parts/Row";
+import { Confirm } from "../parts/Sheet";
 import { Slim } from "../parts/Slim";
 import { useChanges } from "../parts/useSaving";
-import { dateThem, doneFrom, inGroups, lastDone, mostADay, tap, times, track, whoDid, type HomeTask, type Who } from "./home";
+import { dateThem, doneFrom, inGroups, lastDone, mostADay, onSheet, removeDone, tap, times, track, whoDid, writeDone, type HomeTask, type Who } from "./home";
 import { Picture } from "./pictures";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
@@ -25,18 +27,24 @@ export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit
   const { tasks, done, names, paper, dated } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
-  const [opened, setOpened] = useState<string[]>(["Daily"]);
+  const foldOf = useFolds((name) => name === "Daily");
   const offered = tasks.filter((task) => !task.archived);
   const byId = (id: string) => offered.find((task) => task.id === id)!;
-  const that = (task: HomeTask) => done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day);
+  const sheet = (task: HomeTask) => onSheet(done, task, day);
+  const that = (task: HomeTask) => done.filter((one) => one === sheet(task) || (one.taskId === task.id && one.covers === "day" && one.date === day));
+  /** One filled in from paper, for which a tap asks whether to take it away. */
+  const [asked, setAsked] = useState<HomeTask | null>(null);
+  const filled = asked && sheet(asked);
 
   /** When one that isn't done on this day was done last, if that is shown. Nothing for one never recorded. */
   const earlier = (task: HomeTask) => {
+    const paper = sheet(task);
+    if (paper) return writeDone(paper, day);
     return !dated || that(task).length ? null : lastDone(done, task, day);
   };
   const says = (task: HomeTask) => {
     const by = whoDid(that(task));
-    if (by) return `${task.name}, done by ${by === "me" ? "you" : names[by]}`;
+    if (by) return `${task.name}, done by ${by === "me" ? "you" : names[by]}${sheet(task) ? `, ${earlier(task)}, from paper` : ""}`;
     const last = earlier(task);
     return last ? `${task.name}, last ${last}` : task.name;
   };
@@ -63,6 +71,18 @@ export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit
         </div>
       )}
       {offered.length > 0 && paper && <Row picture={<Tile icon="calendar" />} name="Fill in from paper" end={<Icon name="next" size={16} />} onClick={onFill} />}
+      {filled && (
+        <Confirm
+          question="Take it away?"
+          note={`${asked.name} was filled in from paper for ${writeDone(filled, day)}.`}
+          action="Take away"
+          onYes={() => {
+            void change(async () => [removeDone(filled)]);
+            setAsked(null);
+          }}
+          onNo={() => setAsked(null)}
+        />
+      )}
       {!paper && (
         <>
           {inGroups(offered).map((group) => (
@@ -71,7 +91,7 @@ export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit
               heading={group.name}
               words={group.tasks.map((task) => task.id)}
               chosen={group.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}
-              fold={{ open: opened.includes(group.name), onToggle: () => setOpened((now) => (now.includes(group.name) ? now.filter((name) => name !== group.name) : [...now, group.name])) }}
+              fold={foldOf(group.name)}
               end={<Slim label="Show" words={["Last"]} chosen={dated ? "Last" : ""} name={(word) => word} onPick={() => void change(async () => [dateThem((await read("user_preferences"))[0], !dated)])} />}
               name={(id) => byId(id).name}
               says={(id) => says(byId(id))}
@@ -79,7 +99,7 @@ export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit
               tone={(id) => `c-${whoDid(that(byId(id)))}`}
               note={(id) => earlier(byId(id))}
               count={(id) => (mostADay(byId(id)) > 1 ? times(that(byId(id))) : null)}
-              onPick={(id) => void change(async () => tap(doneFrom(await read("home_task_entries"), owner), byId(id), day, who, owner))}
+              onPick={(id) => sheet(byId(id)) ? setAsked(byId(id)) : void change(async () => tap(doneFrom(await read("home_task_entries"), owner), byId(id), day, who, owner))}
             />
           ))}
         </>

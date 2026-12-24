@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
+import { Heading, useFolds } from "../parts/Heading";
 import { Icon } from "../parts/icons";
 import { Month } from "../parts/Month";
 import { NotSaved } from "../parts/NotSaved";
@@ -27,6 +28,7 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
   const { owner, read, save } = useData();
   const { tasks, done, names, settings } = useHome();
   const { failed, inTurn } = useInTurn();
+  const foldOf = useFolds();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [who, setWho] = useState<Who>("me");
   const [marks, setMarks] = useState<Record<string, Mark>>({});
@@ -156,8 +158,8 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
           return (
             some.length > 0 && (
               <section key={group.name}>
-                <h3>{group.name}</h3>
-                {some.map(row)}
+                <Heading fold={foldOf(group.name)}>{group.name}</Heading>
+                {foldOf(group.name).open && some.map(row)}
               </section>
             )
           );

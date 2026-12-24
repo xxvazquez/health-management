@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Count } from "./Count";
+import { Heading, type Fold } from "./Heading";
 import { Icon } from "./icons";
 import { ConfirmArchive } from "./Sheet";
 import { useHold } from "./useHold";
@@ -21,7 +22,7 @@ export interface BoxGroup {
   tone?: (word: string) => string | undefined;
   /** A small line below its name. */
   note?: (word: string) => string | null;
-  /** A number in its corner. */
+  /** How many times, below its icon. */
   count?: (word: string) => number | null;
   /** What a screen reader says, when that is more than the name. */
   says?: (word: string) => string;
@@ -66,7 +67,7 @@ export function Boxes({
   arranging = false,
   onHold,
   fold,
-}: BoxGroup & { heading?: string; end?: ReactNode; label?: string; arranging?: boolean; onHold?: () => void; fold?: { open: boolean; onToggle: () => void } }) {
+}: BoxGroup & { heading?: string; end?: ReactNode; label?: string; arranging?: boolean; onHold?: () => void; fold?: Fold }) {
   const [archiving, setArchiving] = useState<string | null>(null);
   const hold = () => {
     setArchiving(null);
@@ -75,22 +76,10 @@ export function Boxes({
   const { order, dragged, group } = useHold({ words, arranging, onHold: onHold && hold, onMove });
   return (
     <section>
-      {fold ? (
-        <h3>
-          <button className="fold" aria-expanded={fold.open} onClick={fold.onToggle}>
-            {heading}
-            <Icon name="next" size={16} />
-          </button>
-          {fold.open && end}
-        </h3>
-      ) : (
-        heading && (
-          <h3>
-            {heading}
-            {end}
-            {unit && <small>{unit}</small>}
-          </h3>
-        )
+      {heading && (
+        <Heading fold={fold} end={unit ? <small>{unit}</small> : end}>
+          {heading}
+        </Heading>
       )}
       {(!fold || fold.open) && (
         <BoxRow label={label} row={row} arranging={arranging} {...group}>

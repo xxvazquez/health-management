@@ -125,15 +125,21 @@ export const within = (done: Done[], task: HomeTask, covers: Covers, start: stri
   return done.filter((one) => one.taskId === task.id && one.date >= start && one.date < end);
 };
 
-/** When a task was last done, up to that day: "22 Dec". From paper it can be a week, "7–13 Dec",
+const endOf = (one: Done) => addDays(after(one.covers, one.date), -1);
+/** What was filled in from a weekly or longer sheet for the time around this day. */
+export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
+
+/** The day one was done: "22 Dec". From paper it can be a week, "7–13 Dec",
  * or months, "Sept – Nov", because the sheet doesn't say on which day. */
+export function writeDone(one: Done, day: string): string {
+  const end = endOf(one);
+  const inDays = one.covers === "day" || one.covers === "week";
+  return writeSpan(one.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
+}
+/** When a task was last done, up to that day. */
 export function lastDone(done: Done[], task: HomeTask, day: string): string | null {
-  const endOf = (one: Done) => addDays(after(one.covers, one.date), -1);
   const last = done.filter((one) => one.taskId === task.id && one.date <= day).sort((a, b) => (endOf(a) < endOf(b) ? -1 : 1)).at(-1);
-  if (!last) return null;
-  const end = endOf(last);
-  const inDays = last.covers === "day" || last.covers === "week";
-  return writeSpan(last.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
+  return last ? writeDone(last, day) : null;
 }
 
 /** Who did these, all taken together. Null when nobody did. */
@@ -152,8 +158,10 @@ export const addDone = (taskId: string, who: Who, date: string, covers: Covers, 
 });
 export const removeDone = (one: Done): Change => ({ table: "home_task_entries", remove: { id: one.id } });
 
-/** A tap on a task: done once by that person, once more if it is planned more often, and then not done by them. */
+/** A tap on a task: done once by that person, once more if it is planned more often, and then not done by them.
+ * One that was already filled in from paper for that time isn't added again. */
 export function tap(done: Done[], task: HomeTask, day: string, who: Who, me: string): Change[] {
+  if (onSheet(done, task, day)) return [];
   const theirs = done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day && one.who === who);
   return times(theirs) < mostADay(task) ? [addDone(task.id, who, day, "day", 1, me)] : theirs.map(removeDone);
 }

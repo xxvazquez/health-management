@@ -42,7 +42,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
 - Only what no icon set shows clearly is drawn by hand: the seven stool types, some symptoms, such as cramps and mucus (`stoolIcons.tsx`), and the lifts (`ExerciseIcon.tsx`). An exercise without a drawing shows two letters of its name. A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
-- The picture of a home task comes from [Lucide](https://lucide.dev), because the printed sheets have those (`home/pictures.tsx`). So does the panda in the week; the zebra is our own (`home/Animals.tsx`).
+- The picture of a home task comes from [Lucide](https://lucide.dev), because the printed sheets have those (`home/pictures.tsx`). So does the panda that stands for one person; the zebra for the other is our own (`home/Animals.tsx`).
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
 - Lines of a list have a divider between them. One that opens has an arrow at the right that turns.
 - Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more of a pale tint, as on the paper. The balls of Size are filled, because their size is what they say.

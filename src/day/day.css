@@ -104,6 +104,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
+/* Whoever did more that day stands out. */
+.day .box.more > span { background: color-mix(in srgb, var(--s) 84%, var(--k)); color: var(--deep); }
+.day .box.less > span { background: color-mix(in srgb, var(--s) 50%, var(--card)); }
 
 /* Something to know, as a phone tells it: a small card that drops in. */
 /* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */
@@ -174,14 +177,14 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .fold { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 .day :is(.fold, .open) svg { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"], .open[aria-expanded="true"]) svg { transform: rotate(-90deg); }
-/* In a sheet it is as slim as the other headings there. On a card they stand against each other, so each is as high as a finger needs. */
-.day .sheet .fold { position: relative; min-height: 32px; }
-.day :is(.time, .sheet .fold)::after { content: ""; position: absolute; inset: -6px 0; }
+/* Between plain headings it is as slim as they are. Several stand against each other, so each is as high as a finger needs. */
+.day .sheet section:not(:has(> h3 > .fold)) + section > h3 > .fold { position: relative; min-height: 32px; }
+.day :is(.time, .sheet section:not(:has(> h3 > .fold)) + section > h3 > .fold)::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, with a line between them, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
 .day section:has(> h3 > .fold[aria-expanded="false"]) + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--line); }
 /* So does a row, which has its own white. */
-.day .card:has(> :is(.row:last-child, section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
+.day .card:is(:has(> .row:last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
 /* What the sort did, and the word that takes it back. */
 .day .sorted { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); border-bottom: 1px solid var(--grid); }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
@@ -215,7 +218,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .card > .word { display: block; margin: 0 var(--side); }
 /* How many times, in the corner of a box, and when it was done, below its name. */
 .day :is(.tiles .tile, .circles button) { position: relative; }
-.day .count { position: absolute; top: 1px; right: 4px; font-size: var(--tiny); font-weight: 400; }
+.day .count { display: block; font-size: var(--tiny); font-weight: 500; line-height: 1; }
 .day .tiles i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 /* A name has two lines. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; margin: 0 -2px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -363,21 +366,25 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .slim button { flex: 1; min-width: 0; min-height: var(--box); }
 .day .slim span { display: block; overflow: hidden; padding: 6px var(--gap); border-radius: var(--round); background: var(--field); text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
 .day .slim [aria-pressed="true"] span { background: var(--s); color: var(--k); }
-.day .slim svg { display: block; margin: 0 auto; }
+/* An icon needs no more than there is to tap. */
+.day .slim button:has(svg) { flex: none; min-width: var(--box); }
+.day .slim span:has(svg) { display: flex; justify-content: center; gap: var(--between); }
 /* On a heading that opens, left of its arrow. */
 .day h3:has(> .fold) { position: relative; }
-.day h3 > .slim { position: absolute; right: calc(var(--side) + 16px + var(--gap)); padding: 0; font-size: var(--label); }
-.day h3 > .slim span { padding-block: 3px; background: var(--card); }
+.day .fold + * { position: absolute; right: calc(var(--side) + 16px + var(--gap)); }
+.day h3 > .slim { padding: 0; font-size: var(--label); }
+.day h3 > .slim span { padding-block: 3px; border-radius: var(--round-mark); background: var(--card); }
 .day .slims:has(+ .row) { padding-bottom: var(--between); }
-.day .slims { display: flex; padding-top: var(--between); }
-.day .slims .slim + .slim { flex: 1; min-width: 0; padding-left: 0; }
+/* As much white above as below it, whatever follows. */
+.day .slims { display: flex; justify-content: space-between; margin-top: -3px; }
+.day .slims + section > h3 { margin-top: var(--between); }
+.day .slims .slim + .slim { padding-left: 0; }
 .day .slims .slim:first-child { flex: 0 0 auto; }
 .day .month-who { display: flex; align-items: center; }
 .day .month-who .month { flex: none; padding: 0 0 0 var(--side); }
 .day .month-who h3 { font-size: var(--text); }
 .day .month-who .icon { width: calc(var(--box) - var(--gap)); }
-.day .month-who .slim { flex: 1; min-width: 0; padding-left: 0; }
-.day .month-who .slim button { flex: 1 1 auto; }
+.day .month-who .slim { margin-left: auto; padding-left: 0; }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--row); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }
@@ -386,5 +393,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .many { display: flex; align-items: center; gap: var(--gap); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .day .circles.wide { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* How many times stands inside, below the icon or the date. */
+.day .tile:has(.count) { align-content: center; gap: 2px; }
 .day .circles button { min-height: var(--box); background: var(--field); text-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; touch-action: pan-y; }
 .day .circles [aria-pressed="true"] { background: var(--s); color: var(--k); opacity: 1; }

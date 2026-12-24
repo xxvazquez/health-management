@@ -148,9 +148,9 @@ A row in Settings. It puts everything the account holds in the database into one
 
 Only in the demo so far. Signed in, there is no Shared and none of its tables are read.
 
-- Shared has the same date and week as Day. The week shows how many each person did a day; what both did together counts for each.
+- Shared has the same date and week as Day. The week shows how many each person did a day; what both did together counts for each. Whoever did more has the stronger colour.
 - They are tracked on the phone or on paper, never both. The two boxes at the left of the card change it, which keeps everything recorded.
-- **On the phone** a tap marks a task for the person chosen above. One planned twice a day counts to two, and the next tap takes all of that person's away. **Last** on any heading shows below every task not done that day when it last was, "12 Dec" (`homeDates` in the preferences). One filled in from a weekly sheet gives its week, and one never recorded says nothing.
+- **On the phone** a tap marks a task for the person chosen above. One planned twice a day counts to two, and the next tap takes all of that person's away. **Last** on any heading shows below every task not done that day when it last was, "12 Dec" (`homeDates` in the preferences). One filled in from a weekly sheet gives its week, and one never recorded says nothing. One filled in from a sheet for that week or month counts as done and can't be added again; a tap asks whether to take it away.
 - **On paper** a month is filled in at once. A tap on a task's box marks all its circles up to today. For a task planned twice the next tap counts it twice, and the one after takes the marks away. The box has a colour once all those circles are filled in. Its name opens them, and the ones without a sticker are taken out by a tap or by sliding. What was already recorded stays as it is. Nothing is stored before Save, and a circle left empty isn't recorded: it doesn't mean "not done".
 - A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
 - Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
@@ -171,10 +171,11 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
+| `Heading` | The band above a group. With `fold` a tap opens and closes it, and `useFolds` keeps which are open |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Month` | The name of a month with the one before and after |
-| `Count`, `Letters` | A number in the corner of a box; a name in two letters, for something without a drawing |
+| `Count`, `Letters` | How many times, inside a box; a name in two letters, for something without a drawing |
 | `Slim` | One choice in a slim line, such as who did it |
 | `Note` | A note, the same for every record |
 | `OwnChoice` | A row that offers the words in use, or a new one |

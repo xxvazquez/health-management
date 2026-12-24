@@ -6,7 +6,7 @@ import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { Calendar } from "./Calendar";
-import { Animal } from "./home/Animals";
+import { Animals } from "./home/Animals";
 import { HomeCard } from "./home/HomeCard";
 import { HomeEdit } from "./home/HomeEdit";
 import { HomePaper } from "./home/HomePaper";
@@ -177,7 +177,8 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
               place === "shared" ? (
                 (["me", "partner"] as const).map((who) => {
                   const n = counts.get(date)?.[who];
-                  return n ? <DayBox key={who} tone={`c-${who}`} icon={<Animal who={who} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
+                  const other = counts.get(date)?.[who === "me" ? "partner" : "me"] ?? 0;
+                  return n ? <DayBox key={who} tone={`c-${who}${n > other ? " more" : n < other ? " less" : ""}`} icon={<Animals who={who} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
                 })
               ) : (
                 <>

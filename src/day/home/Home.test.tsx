@@ -9,6 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { dayOf } from "../time";
+import { weekStart } from "./sheets";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -63,6 +64,18 @@ it("marks a task for whoever is chosen, as often as it is planned, and takes it 
     await press(/^Dishes/);
     await waitFor(() => expect(entries()).toHaveLength(count));
   }
+});
+
+it("doesn't add what was already filled in from paper for that week, but can take it away", async () => {
+  did("z", "ba", weekStart(today), { covers: "week" });
+  await start();
+  await press(/^Weekly/);
+  await press(/^Bathroom, done by you.*from paper$/);
+  await press("Cancel", await screen.findByRole("alertdialog"));
+  expect(entries()).toHaveLength(1);
+  await press(/^Bathroom, done by you/);
+  await press("Take away", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(entries()).toEqual([]));
 });
 
 it("says when a task that isn't done yet was last done, and never makes up a day", async () => {
