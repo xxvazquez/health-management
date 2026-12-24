@@ -87,6 +87,39 @@ test.describe("day", () => {
     await expect.poll(chosen).toBe(`${weekday} ${before}`);
   });
 
+  test("the day before the week is whole, with no line at the card's edge", async ({ page }) => {
+    await page.goto("/day/");
+    const strip = page.locator(".week");
+    await expect(strip.locator(".date").first()).toBeVisible();
+    const box = (await strip.boundingBox())!;
+    await page.mouse.click(box.x + 15, box.y + 25);
+    await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Today");
+    for (let i = 0; i < 4; i++) {
+      await page.getByRole("button", { name: "Add stool type 4" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    await page.getByRole("button", { name: "Calendar" }).click();
+    await page.getByRole("button", { name: "Today", exact: true }).click();
+    await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
+    for (const width of [360, 375, 393, 402, 430, 440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const seen = await strip.evaluate((el) => {
+        const edge = el.getBoundingClientRect();
+        const inside = edge.left + el.clientLeft;
+        const day = [...el.querySelectorAll(".seven[inert] > div")].find((one) => one.getBoundingClientRect().right > inside + 5 && one.getBoundingClientRect().left < edge.right)!;
+        const boxes = [...day.querySelectorAll(".box > span")].map((one) => one.getBoundingClientRect());
+        return {
+          stools: boxes.length,
+          cut: boxes.filter((one) => one.bottom > edge.bottom || one.left < inside).length,
+          lineAtEdge: day.getBoundingClientRect().left > inside - 0.9,
+          lineTooShort: parseFloat(getComputedStyle(day.nextElementSibling ?? day, "::before").height) < edge.height - 10,
+        };
+      });
+      expect(seen, `${width}px`).toEqual({ stools: 4, cut: 0, lineAtEdge: false, lineTooShort: false });
+    }
+  });
+
   test("fits the width, with every control big enough to tap", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
