@@ -1,6 +1,6 @@
-# Features
+# Features of the earlier app
 
-What each screen does, and the rules behind the numbers. For how it's built see [architecture.md](architecture.md).
+What each screen does, and the rules behind the numbers. For how it's built see [architecture.md](../architecture.md).
 
 - [Everywhere](#everywhere)
 - [Log](#log)

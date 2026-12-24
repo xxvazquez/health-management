@@ -1,6 +1,6 @@
 # Architecture
 
-How Lauva stores, syncs and sends data. For the schema itself see [data-model.md](data-model.md).
+How Lauva stores, syncs and sends data. [Day](#day-the-new-app) is the new app; the other sections describe the [earlier one](old/README.md). Testing and Deployment details cover both.
 
 - [Sync and the local cache](#sync-and-the-local-cache)
 - [Day, the new app](#day-the-new-app)
@@ -177,7 +177,7 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 
 ## Data shapes
 
-Tables, relationships, ownership and access rules: [data-model.md](data-model.md). Two things it doesn't cover:
+Tables, relationships, ownership and access rules: [old/data-model.md](old/data-model.md). Two things it doesn't cover:
 
 - Built-in categories come from `taxonomy/categories.ts` until the user edits one.
 - Workout app code uses exercise names; `item_id` is resolved only at the sync boundary.
@@ -213,7 +213,7 @@ Parent-and-child writes (an appointment with tasks, a whole blood draw) queue pa
 
 ### Feature notes
 
-Schema-level rules for each of these (messages, reminders, health, wishlist) are in [data-model.md](data-model.md); below is what only the app does.
+Schema-level rules for each of these (messages, reminders, health, wishlist) are in [old/data-model.md](old/data-model.md); below is what only the app does.
 
 - **Personal vs household:** a reminder or expiry is shared by being in a `household_*` table instead of `personal_*` — those tables have no `is_shared` flag (unlike `home_tasks`). Both show together on Agenda.
 - **Reminders:** `reminder_sent_at` is the only guard against duplicate notifications.
@@ -225,7 +225,7 @@ Schema-level rules for each of these (messages, reminders, health, wishlist) are
 - **Apple Health import** (`health-import`, token in `health_import_tokens`, helpers in `phoneTokens.ts`)
   - A nightly Shortcut posts the day's walking minutes, steps, weight and blood pressure, each optional; a backfill posts a `days` list (up to 400)
   - iPhone `steps` and Watch `watchsteps` are read apart and the higher kept
-  - Typed entries of the same kind that day are deleted so nothing double-counts (ids and overwrite rules: [data-model.md](data-model.md#tokens-and-infrastructure))
+  - Typed entries of the same kind that day are deleted so nothing double-counts (ids and overwrite rules: [old/data-model.md](old/data-model.md#tokens-and-infrastructure))
   - `src/lib/appleHealth.ts` recomputes the ids so Log and Vitals can label imported entries; workout rows arrive on the next pull, Vitals reads Supabase directly
 - **Health** (`doctor_*`, `care_entries`, `lab_*`)
   - The route is `/medical`, but the code and tables keep the `doctor_` name
