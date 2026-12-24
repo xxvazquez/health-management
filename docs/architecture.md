@@ -42,6 +42,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
+| | `Settings.tsx` | Opens from the letter at the top right: the account, Sign out, the version |
 | | `time.ts` | When a day starts and ends, and dates in words |
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |

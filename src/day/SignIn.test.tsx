@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { leaveScreen } from "@/lib/leaveScreen";
 
@@ -26,12 +26,14 @@ it("asks to sign in, says when it is wrong, and opens Day without invented recor
   auth.signInWithPassword.mockImplementationOnce(async () => (auth.tell("SIGNED_IN", session), { error: null }));
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await screen.findByRole("heading", { name: "Stool" });
-  expect(screen.getByText(/me@example.com/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  expect(screen.getByText("me@example.com")).toBeInTheDocument();
   expect(screen.queryByText(/invented/)).toBeNull();
   expect(screen.queryByRole("button", { name: /^Type/ })).toBeNull();
 
   auth.signOut.mockImplementationOnce(async () => auth.tell("SIGNED_OUT", null));
-  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  fireEvent.click(screen.getByText("Sign out"));
+  fireEvent.click(within(screen.getByRole("alertdialog", { hidden: true })).getByText("Sign out"));
   expect(await screen.findByLabelText("Password")).toBeInTheDocument();
 });
 

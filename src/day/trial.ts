@@ -41,5 +41,5 @@ export async function openTrial(): Promise<Source> {
   follow();
   window.addEventListener("online", follow, true);
   window.addEventListener("offline", follow, true);
-  return { store: await openStore(KEY), server: far.server, owner: OWNER, example: true };
+  return { store: await openStore(KEY), server: far.server, owner: OWNER };
 }
