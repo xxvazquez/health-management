@@ -14,7 +14,7 @@ What Lauva stores. So far that is **stool**.
 | `stool_logs` | One stool per row | Added, changed, deleted |
 | `stool_options` | The person's own words for the stool sheet | Added, switched off, deleted |
 | `user_preferences` | How the stool sheet is arranged | Changed |
-| `period_logs` | One row per day of a period | Only shown, as marks in the calendar |
+| `period_logs` | One row per day of a period | Only shown, as a line in the week and in the calendar |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
 - Every row belongs to one person (`user_id`), and the database gives a person only their own rows.

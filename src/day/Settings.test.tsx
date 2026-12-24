@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+import "fake-indexeddb/auto";
+import "@testing-library/jest-dom/vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { leaveScreen } from "@/lib/leaveScreen";
+
+const { buildExport, downloadFile } = vi.hoisted(() => ({ buildExport: vi.fn(), downloadFile: vi.fn() }));
+vi.mock("@/lib/exportData", () => ({ buildExport, downloadFile }));
+vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
+const { auth, session } = await import("./testAccount");
+const { DayScreen } = await import("./DayScreen");
+const { DemoScreen } = await import("./DemoScreen");
+
+const everything = { exportedAt: "2026-12-24T10:00:00Z", userId: "me", tables: { journal_entries: [{ id: "j1" }], stool_logs: [] }, totalRows: 1 };
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  auth.getSession.mockResolvedValue({ data: { session }, error: null });
+  buildExport.mockReset().mockResolvedValue(everything);
+  downloadFile.mockReset();
+});
+afterEach(async () => {
+  await leaveScreen();
+  vi.unstubAllGlobals();
+});
+
+const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const openSettings = async () => {
+  render(<DayScreen />);
+  await screen.findByRole("heading", { name: "Stool" });
+  tap("Settings");
+};
+const saved = async () => JSON.parse(await (downloadFile.mock.calls[0][1] as File).text()) as Record<string, unknown>;
+
+it("puts everything in one file, with a change that isn't sent yet", async () => {
+  render(<DayScreen />);
+  await screen.findByRole("heading", { name: "Stool" });
+  tap("Add stool type 3");
+  fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Done" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  tap("Settings");
+  tap(/^Save a copy/);
+  expect(await screen.findByText("Ready. Records in it: 1")).toBeInTheDocument();
+  tap(/Save the file$/);
+  await screen.findByText("Your copy is made");
+  expect(buildExport).toHaveBeenCalledWith("me");
+  expect(downloadFile.mock.calls[0][0]).toMatch(/^lauva-\d{4}-\d\d-\d\d\.json$/);
+  expect(await saved()).toMatchObject({ ...everything, notSent: [{ table: "stool_logs", row: { bristol_scores: [3] }, base: null }] });
+});
+
+it("makes no copy when something couldn't be read, and lets you try again", async () => {
+  buildExport.mockRejectedValueOnce(new Error("lost"));
+  await openSettings();
+  tap(/^Save a copy/);
+  expect(await screen.findByText(/no copy was made/)).toBeInTheDocument();
+  tap(/^Save a copy/);
+  await screen.findByRole("button", { name: /Save the file$/ });
+  expect(downloadFile).not.toHaveBeenCalled();
+});
+
+it("makes no copy when the sign-in ended meanwhile, as the database then answers with nothing", async () => {
+  await openSettings();
+  buildExport.mockImplementationOnce(async () => {
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    return { ...everything, totalRows: 0 };
+  });
+  tap(/^Save a copy/);
+  expect(await screen.findByText(/no copy was made/)).toBeInTheDocument();
+});
+
+it("keeps the file ready when the share sheet is closed without choosing", async () => {
+  const share = vi.fn().mockRejectedValueOnce(Object.assign(new Error(), { name: "AbortError" })).mockResolvedValueOnce(undefined);
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  Object.assign(navigator, { share, canShare: () => true });
+  await openSettings();
+  tap(/^Save a copy/);
+  fireEvent.click(await screen.findByRole("button", { name: /Save the file$/ }));
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+  tap(/Save the file$/);
+  await screen.findByText("Your copy is made");
+  expect(downloadFile).not.toHaveBeenCalled();
+  Object.assign(navigator, { share: undefined, canShare: undefined });
+});
+
+it("goes back to Settings from Help", async () => {
+  await openSettings();
+  tap("Help");
+  tap("Back");
+  expect(screen.getByText("me@example.com")).toBeInTheDocument();
+});
+
+it("shows the tips in Help, with the one about a password only for who has an account", async () => {
+  const { unmount } = render(<DayScreen />);
+  await screen.findByRole("heading", { name: "Stool" });
+  tap("Settings");
+  tap("Help");
+  expect(screen.getByText("The day ends at 3 AM")).toBeInTheDocument();
+  expect(screen.getByText("New password")).toBeInTheDocument();
+  unmount();
+  render(<DemoScreen />);
+  await screen.findByRole("heading", { name: "Stool" });
+  tap("Settings");
+  expect(screen.queryByRole("button", { name: /^Save a copy/ })).toBeNull();
+  tap("Help");
+  expect(screen.queryByText("New password")).toBeNull();
+});

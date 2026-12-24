@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
-import { connected, openAccount, useAccount, useLink } from "./account";
+import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
+import { Tile } from "./parts/Row";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
@@ -15,7 +16,7 @@ import { NewPassword, SignIn } from "./SignIn";
 import { inOrder, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
 import { StoolSheet, Types } from "./stool/StoolSheet";
-import { addDays, clockOf, dayOf, momentOf, write } from "./time";
+import { addDays, clockOf, dayAndMonth, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
 import "./day.css";
@@ -38,10 +39,10 @@ function Signed() {
     return (
       <main className="day">{account ? <NewPassword onDone={clearLink} /> : <SignIn link={link} />}</main>
     );
-  return <Opened key={account.id} open={open} email={account.email} />;
+  return <Opened key={account.id} open={open} account={account} />;
 }
 
-function Opened({ open, email }: { open: () => Promise<Source>; email?: string }) {
+function Opened({ open, account }: { open: () => Promise<Source>; account?: Account }) {
   const [source, setSource] = useState<Source | null>(null);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => {
@@ -57,7 +58,7 @@ function Opened({ open, email }: { open: () => Promise<Source>; email?: string }
       {blocked && <p className="failed">Lauva can’t store anything on this device, so nothing can be added.</p>}
       {source && (
         <DataProvider source={source} tables={TABLES}>
-          <Day email={email} />
+          <Day account={account} />
           {source.example && <p className="example">Demo · Sample data</p>}
         </DataProvider>
       )}
@@ -81,7 +82,7 @@ function useToday(): string {
 
 type Open = { sheet: "calendar" | "problems" | "edit stool" | "settings" } | { sheet: "stool"; id: string; fresh: boolean };
 
-function Day({ email }: { email?: string }) {
+function Day({ account }: { account?: Account }) {
   const { rows, save, waiting, unreachable } = useData();
   const today = useToday();
   /** Null follows today, also past the turn of the day. */
@@ -92,6 +93,7 @@ function Day({ email }: { email?: string }) {
   const close = useCallback(() => setOpen(null), []);
 
   const stools = rows("stool_logs") as Stool[];
+  const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
   const byDay = useMemo(() => {
     const days = new Map<string, Stool[]>();
     for (const stool of inOrder(stools)) days.set(stool.date, [...(days.get(stool.date) ?? []), stool]);
@@ -127,17 +129,17 @@ function Day({ email }: { email?: string }) {
     <>
       <header className="top">
         <h1>
-          <button onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${write(day, { day: "numeric", month: "long" })}. Choose a day`}>
+          <button onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
             {title}
-            <small>{write(day, { day: "numeric", month: "long" })}</small>
+            <small>{dayAndMonth(day)}</small>
           </button>
         </h1>
         <button className="icon" aria-label="Calendar" onClick={() => setOpen({ sheet: "calendar" })}>
           <Icon name="calendar" />
         </button>
-        <Initial email={email} onOpen={() => setOpen({ sheet: "settings" })} />
+        <Initial email={account?.email} onOpen={() => setOpen({ sheet: "settings" })} />
       </header>
-      <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
+      <Week day={day} today={today} stools={byDay} period={period} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       <section className="card c-stool" aria-labelledby="stool">
         <h2 id="stool">
@@ -150,9 +152,9 @@ function Day({ email }: { email?: string }) {
         {failed && <NotSaved hint="Tap the type again." />}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
       </section>
-      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={period} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
-      {open?.sheet === "settings" && <Settings email={email} unsent={waiting.length} onClose={close} />}
+      {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}
     </>
@@ -167,9 +169,7 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
     <div className="unsent" role="status">
       {waiting > 0 && unreachable && (
         <p className="notice">
-          <span className="tile">
-            <Icon name="waiting" />
-          </span>
+          <Tile icon="waiting" />
           <span>
             {changes(waiting)} not sent yet
             <small>Saved on this phone</small>
@@ -178,9 +178,7 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
       )}
       {problems.length > 0 && (
         <button className="notice wrong" onClick={onOpen}>
-          <span className="tile">
-            <Icon name="clock" />
-          </span>
+          <Tile icon="clock" />
           <span>
             {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
           </span>

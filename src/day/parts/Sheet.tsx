@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import { Icon } from "./icons";
 
 /** Focus goes to the panel itself: on its first button, a tap would leave a ring there. */
 function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
@@ -10,9 +11,20 @@ function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
   }, [dialog]);
 }
 
+/** The icons at the left of a sheet: Back on a page inside it, then its own. */
+export const Tools = ({ onBack, children }: { onBack: () => void; children?: ReactNode }) => (
+  <span className="tools">
+    <button aria-label="Back" onClick={onBack}>
+      <Icon name="back" />
+    </button>
+    {children}
+  </span>
+);
+
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
- * it, the phone's Back) asks onClose, which may decide to stay open. */
-export function Sheet({ title, icon, tone, left, right, onClose, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+ * it, the phone's Back) asks onClose, which may decide to stay open. Done
+ * stands at the right unless something else is given. */
+export function Sheet({ title, icon, tone, onClose, left, right = <button onClick={onClose}>Done</button>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();

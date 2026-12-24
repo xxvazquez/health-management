@@ -37,6 +37,8 @@ export function clockOf(moment: unknown): string {
 export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_STARTS ? `1${clock}` : `0${clock}`);
 
 export const write = (day: string, options: Intl.DateTimeFormatOptions) => noon(day).toLocaleDateString("en-GB", options);
+/** "24 December" */
+export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "long" });
 export const dateOfMonth = (day: string) => Number(day.slice(8));
 
 /** Every day of the month, with how many empty places come before a Monday start. */
