@@ -14,7 +14,7 @@ import { isDaily, REPEATS, type HomeTask, type Repeat, type TaskWords } from "./
 import { Picture, PICTURES } from "./pictures";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, note: "", days: [], page: "", section: "", icon: null };
+const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, note: "", days: [], section: "", icon: null };
 
 /** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
 export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
@@ -90,7 +90,6 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
       <section>
         <h3>On paper</h3>
         <Fields>
-          <OwnChoice label="Page" value={words.page ?? ""} words={used((other) => other.page)} none={words.category || "Its category"} onPick={(page) => set({ page })} />
           <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
         </Fields>
       </section>

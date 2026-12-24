@@ -120,6 +120,11 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
   fireEvent.change(within(opened).getByLabelText("Note"), { target: { value: "and air it" } });
   await press("Save", opened);
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ name: "Bed", note: "and air it", category: "Kitchen" }));
+  await press("Edit Bed");
+  const again = screen.getByRole("dialog", { name: "Edit task" });
+  expect(within(again).getByLabelText("Category")).toHaveValue("Kitchen");
+  expect(within(again).queryByLabelText("Page")).toBeNull();
+  await press("Back", again);
   await press("Archive Bed");
   await press("Archive", await screen.findByRole("alertdialog"));
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ is_archived: true }));

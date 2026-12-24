@@ -20,7 +20,7 @@ export const GROUPS: { name: string; repeats: Repeat[] }[] = [
 export interface HomeTask {
   id: string;
   name: string;
-  /** Such as a room. */
+  /** Such as a room. Its printed page has this name. */
   category: string;
   shared: boolean;
   repeat: Repeat;
@@ -32,8 +32,6 @@ export interface HomeTask {
   note?: string;
   /** The weekdays it is on, 0 is Monday. None means all. */
   days?: number[];
-  /** The printed page it stands on. Its category when empty. */
-  page?: string;
   /** The heading over it on that page. */
   section?: string;
   icon?: string | null;
@@ -65,7 +63,7 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
     .map((row) => ({
       id: String(row.id),
       name: String(row.name),
-      category: text(row.category),
+      category: text(row.page) || text(row.category),
       shared: true,
       repeat: row.repeat as Repeat,
       perPeriod: Number(row.per_period) || 1,
@@ -73,7 +71,6 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
       archived: row.is_archived === true,
       note: text(row.note),
       days: Array.isArray(row.days) ? (row.days as number[]) : [],
-      page: text(row.page),
       section: text(row.section),
       icon: text(row.icon) || null,
     }))
@@ -181,15 +178,16 @@ export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: 
 }
 
 /** What can be changed about a task. */
-export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "perPeriod" | "note" | "days" | "page" | "section" | "icon">;
-const columns = ({ name, category, repeat, perPeriod, note = "", days = [], page = "", section = "", icon = null }: TaskWords): Row => ({
+export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "perPeriod" | "note" | "days" | "section" | "icon">;
+const columns = ({ name, category, repeat, perPeriod, note = "", days = [], section = "", icon = null }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
+  // A page of its own would win over the category.
+  page: "",
   repeat,
   per_period: perPeriod,
   note: tidy(note),
   days: days.length < 7 ? days : [],
-  page: tidy(page),
   section: tidy(section),
   icon,
 });

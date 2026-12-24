@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sharedPageSettings, sheetPages, splitPage, startsIn, weekBlocks, weekColumns, yearBlock } from "./sheets";
 import { normalisePath } from "./sheetsPdf";
-import type { HomeTask } from "./home";
+import { changeTask, tasksFrom, type HomeTask } from "./home";
 
 let n = 0;
 function task(over: Partial<HomeTask> = {}): HomeTask {
@@ -12,12 +12,12 @@ function task(over: Partial<HomeTask> = {}): HomeTask {
 const none = () => false;
 
 describe("sheetPages", () => {
-  it("puts a task on its page under its section, or on its category's page", () => {
+  it("puts a task on the page of its category, under its section", () => {
     const pages = sheetPages(
       [
-        task({ page: "Routines", section: "Morning" }),
-        task({ page: "Routines", section: "Night" }),
-        task({ page: "Routines", section: "Morning" }),
+        task({ category: "Routines", section: "Morning" }),
+        task({ category: "Routines", section: "Night" }),
+        task({ category: "Routines", section: "Morning" }),
         task({ category: "Bathroom", repeat: "weekly" }),
         task({ category: "Bathroom", archived: true }),
       ],
@@ -33,9 +33,17 @@ describe("sheetPages", () => {
     expect(pages[0].others).toBe(2);
   });
 
+  it("keeps a task on the page it was given before its category named it", () => {
+    const row = { id: "a", name: "A", category: "Kitchen", page: "Evening", repeat: "daily", is_shared: true };
+    const [old] = tasksFrom([row]);
+    expect(old.category).toBe("Evening");
+    const change = changeTask("a", { ...old, category: "" });
+    expect(tasksFrom([{ ...row, ...("edit" in change ? change.edit : {}) }])[0].category).toBe("");
+  });
+
   it("takes a shared page's settings from the household and a personal page's from you", () => {
     const pages = sheetPages(
-      [task({ page: "Kitchen" }), task({ page: "Kitchen", shared: false }), task({ page: "Pills", shared: false })],
+      [task({ category: "Kitchen" }), task({ category: "Kitchen", shared: false }), task({ category: "Pills", shared: false })],
       { "daily/Kitchen": { icon: "mine" }, "daily/Pills": { icon: "lucide:pill", writeIn: 2 } },
       { "daily/Kitchen": { icon: "ours", writeIn: 1 }, "daily/Pills": { icon: "ignored" } },
     );
@@ -46,7 +54,7 @@ describe("sheetPages", () => {
   });
 
   it("prints a shared page with no household settings yet without your personal ones", () => {
-    const [page] = sheetPages([task({ page: "Kitchen" })], { "daily/Kitchen": { icon: "mine", writeIn: 2 } });
+    const [page] = sheetPages([task({ category: "Kitchen" })], { "daily/Kitchen": { icon: "mine", writeIn: 2 } });
     expect([page.icon, page.others]).toEqual([null, 0]);
   });
 
@@ -70,20 +78,20 @@ describe("sharedPageSettings", () => {
 
 describe("splitPage", () => {
   it("moves a whole section to the next paper page when it doesn't fit", () => {
-    const rows = (k: number, section: string) => Array.from({ length: k }, () => task({ page: "P", section }));
+    const rows = (k: number, section: string) => Array.from({ length: k }, () => task({ category: "P", section }));
     const [page] = sheetPages([...rows(8, "A"), ...rows(6, "B")]);
     const parts = splitPage(page);
     expect(parts.map((p) => p.map((s) => [s.band, s.rows.length]))).toEqual([[["A", 8]], [["B", 6]]]);
   });
 
   it("takes the whole last section along with write-in rows that don't fit", () => {
-    const rows = (k: number, section: string) => Array.from({ length: k }, () => task({ page: "P", section }));
+    const rows = (k: number, section: string) => Array.from({ length: k }, () => task({ category: "P", section }));
     const [page] = sheetPages([...rows(6, "A"), ...rows(5, "B")], {}, { "daily/P": { writeIn: 2 } });
     expect(splitPage(page).map((p) => p.map((s) => [s.band, s.rows.length]))).toEqual([[["A", 6]], [["B", 5]]]);
   });
 
   it("takes two tasks along when one section and its write-in rows need two pages", () => {
-    const [page] = sheetPages(Array.from({ length: 13 }, () => task({ page: "Supplements", shared: false })), { "daily/Supplements": { writeIn: 2 } });
+    const [page] = sheetPages(Array.from({ length: 13 }, () => task({ category: "Supplements", shared: false })), { "daily/Supplements": { writeIn: 2 } });
     const parts = splitPage(page);
     expect(parts.map((p) => p[0].rows.length)).toEqual([11, 2]);
   });
@@ -131,7 +139,7 @@ describe("blocks", () => {
 
 describe("paperPages", () => {
   it("prints the front (1–16) and back of each daily page, with a line before Mondays", () => {
-    const papers = paperPages(sheetPages([task({ page: "Morning & Night Routines" })]), "2027-01-01", { started: "2026-12-14", fromHalf: false });
+    const papers = paperPages(sheetPages([task({ category: "Morning & Night Routines" })]), "2027-01-01", { started: "2026-12-14", fromHalf: false });
     expect(papers.map((p) => [p.span, p.columns.length, p.count])).toEqual([
       ["Fri 1 – Sat 16", 16, 16],
       ["Sun 17 – Sun 31", 15, 16],
@@ -144,7 +152,7 @@ describe("paperPages", () => {
     expect(papers.map((p) => p.span)).toEqual(["Sun 17 – Sun 31"]);
   });
   it("names a page split over paper pages after its sections", () => {
-    const tasks = [...Array.from({ length: 9 }, () => task({ page: "Weekly Home & Bathroom", section: "Home", repeat: "weekly" })), ...Array.from({ length: 7 }, () => task({ page: "Weekly Home & Bathroom", section: "Bathroom", repeat: "weekly" }))];
+    const tasks = [...Array.from({ length: 9 }, () => task({ category: "Weekly Home & Bathroom", section: "Home", repeat: "weekly" })), ...Array.from({ length: 7 }, () => task({ category: "Weekly Home & Bathroom", section: "Bathroom", repeat: "weekly" }))];
     const papers = paperPages(sheetPages(tasks), "2027-01-01", { started: "2026-12-14", fromHalf: false });
     expect(papers.map((p) => p.title)).toEqual(["Weekly Home", "Weekly Bathroom"]);
   });

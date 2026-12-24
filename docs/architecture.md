@@ -155,6 +155,7 @@ Only in the demo so far. Signed in, there is no Shared and none of its tables ar
 - A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
 - Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
 - A task can be deleted only while nothing is recorded for it.
+- A task's category names its printed page, and its heading groups it there.
 - The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `day.css`. The first weekly or yearly sheet printed sets the date that later ones count from.
 
 ## Shared parts

@@ -91,15 +91,15 @@ export function sharedPageSettings(rows: { kind: string; name: string; icon: str
   return out;
 }
 
-/** The printed pages, daily first. A task goes on its page (its category
- * when it names none) under its section; tasks with the same section share
+/** The printed pages, daily first. A task goes on the page of its
+ * category under its section; tasks with the same section share
  * a band. Archived tasks are left off. A shared page takes the household's
  * settings (`shared`), a personal one yours (`settings`). */
 export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPageSettings> = {}, shared: Record<string, SheetPageSettings> = {}): SheetPage[] {
   const pages = new Map<string, SheetPage>();
   for (const task of tasks) {
     if (task.archived) continue;
-    const name = task.page?.trim() || task.category.trim() || "Other";
+    const name = task.category.trim() || "Other";
     const kind = KIND_OF[task.repeat];
     const key = `${kind}/${name}`;
     let page = pages.get(key);
