@@ -84,13 +84,15 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         </p>
       )}
       {section === null ? (
-        <Sections layout={layoutFrom(preferences)} arrange={arrange} onOpen={setSection} />
+        <>
+          <Sections layout={layoutFrom(preferences)} arrange={arrange} onOpen={setSection} />
+          <Beside layout={layoutFrom(preferences)} short={(section) => count(section, options, preferences) <= FITS_BESIDE} arrange={arrange} />
+        </>
       ) : (
         <>
           {own && adding && <Add key={own} field={field} section={own} choices={choicesOf(own, options, preferences)} onAdd={(word) => change((o, p) => saveChoices(own, withWord(own, choicesOf(own, o, p), word) ?? choicesOf(own, o, p), o, p))} />}
           {own && <Choices section={own} choices={choicesOf(own, options, preferences)} stools={rows("stool_logs") as Stool[]} edit={(next) => change((o, p) => saveChoices(own, next(choicesOf(own, o, p)), o, p))} />}
           {isFixed(section) && <Scale section={section} off={layoutFrom(preferences).off[section] ?? []} arrange={arrange} />}
-          {count(section, options, preferences) <= FITS_BESIDE && <Beside section={section} layout={layoutFrom(preferences)} short={(other) => count(other, options, preferences) <= FITS_BESIDE} arrange={arrange} />}
         </>
       )}
     </Sheet>
@@ -253,24 +255,24 @@ function Add({ field, section, choices, onAdd }: { field: RefObject<HTMLInputEle
 }
 
 /** A switch for each neighbour this section could share its row with. */
-function Beside({ section, layout, short, arrange }: { section: Section; layout: Layout; short: (section: Section) => boolean; arrange: (next: (layout: Layout) => Layout) => Promise<void> }) {
-  const seen = layout.order.filter((other) => !layout.hidden.includes(other));
-  const at = seen.indexOf(section);
-  const pairs = at < 0 ? [] : ([[seen[at - 1], section], [section, seen[at + 1]]] as [Section | undefined, Section | undefined][]).filter((pair): pair is [Section, Section] => pair.every((other) => other !== undefined && short(other)));
+/** Every two sections that could share a row as they are placed now. */
+function Beside({ layout, short, arrange }: { layout: Layout; short: (section: Section) => boolean; arrange: (next: (layout: Layout) => Layout) => Promise<void> }) {
+  const seen = layout.order.filter((section) => !layout.hidden.includes(section));
+  const pairs = seen.slice(1).flatMap((right, i): [Section, Section][] => (short(seen[i]) && short(right) ? [[seen[i], right]] : []));
   return (
     <section>
       <h3>Side by side</h3>
       {pairs.map(([left, right]) => {
-        const other = left === section ? right : left;
         const on = layout.beside.some(([a, b]) => a === left && b === right);
+        const name = `${SECTIONS[left]} and ${SECTIONS[right]}`;
         return (
-          <div key={other} className="setting">
-            <span>{SECTIONS[other]}</span>
-            <Switch on={on} label={`Beside ${SECTIONS[other]}`} onChange={() => arrange((now) => setBeside(now, left, right, !on))} />
+          <div key={name} className="setting">
+            <span>{name}</span>
+            <Switch on={on} label={`${name} side by side`} onChange={() => arrange((now) => setBeside(now, left, right, !on))} />
           </div>
         );
       })}
-      <p className="about">Two sections share a row when they follow each other and have up to {FITS_BESIDE} choices each.</p>
+      <p className="about">Two sections can share a row when they follow each other and have up to {FITS_BESIDE} choices each.</p>
     </section>
   );
 }

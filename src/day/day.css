@@ -183,5 +183,4 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .add button { min-width: 52px; min-height: 44px; text-align: center; }
 .day .add p { grid-column: 1 / -1; padding-top: 8px; color: var(--bad); }
 .day .setting { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 58px 0 16px; }
-.day .scale ~ section .setting { padding-right: 6px; }
 .day .about { padding: 6px 16px 0; font-size: var(--label); color: var(--ink2); }
