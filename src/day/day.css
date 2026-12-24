@@ -250,7 +250,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
 .day .sign-in [role="alert"] { color: var(--bad-ink); }
 .day .sign-in :is(button, a) { min-height: var(--box); margin-top: var(--gap); padding: 0 var(--side); color: var(--deep); }
-.day .sign-in .main { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 40%, var(--card)); text-align: center; box-shadow: var(--lifted); }
+.day .sign-in .main { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 40%, var(--card)); text-align: center; }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .sign-in) input::placeholder { color: var(--ink2); }
 .day .add button { min-width: 52px; min-height: var(--box); text-align: center; }
