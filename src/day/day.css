@@ -308,13 +308,13 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--title); font-weight: 400; color: var(--ink2); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 /* Rows to fill in, and the sign-in, large enough that an iPhone doesn't zoom in on them. */
-.day :is(.fields, .sign-in) { font-size: max(16px, var(--title)); }
+.day :is(.fields, .sign-in) { --typed: max(16px, var(--title)); font-size: var(--typed); }
 .day .fields label { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; margin-left: var(--side); }
 .day .fields label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
 .day .fields :is(label, .hint) + label { box-shadow: inset 0 1px var(--line); }
 /* The arrow has 4px of its own space at the right, and ends at the margin without it. */
 /* What is wrong with a field stands below it, where its text begins. */
-.day .fields .hint { margin: -6px 0 0 calc(var(--side) + 6em); padding: 0 var(--side) 12px 0; text-align: left; }
+.day .fields .hint { margin: -12px 0 0 calc(var(--side) + 6 * var(--typed)); padding: 0 var(--side) var(--gap) 0; font-size: var(--label); text-align: left; }
 .day .fields svg { margin-right: calc(var(--side) - 4px); color: var(--ink2); }
 .day .fields :is(input, select) { width: 100%; min-height: var(--row); padding: 0 var(--side) 0 0; outline: none; }
 .day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
