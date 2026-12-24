@@ -12,7 +12,7 @@ What Lauva stores. So far that is **stool**.
 | Table | Holds | In the app |
 |---|---|---|
 | `stool_logs` | One stool per row | Added, changed, deleted |
-| `stool_options` | The person's own words for the stool sheet | Added, switched off, deleted |
+| `stool_options` | The person's own words for the stool sheet | Added, archived, deleted |
 | `user_preferences` | How the stool sheet is arranged | Changed |
 | `period_logs` | One row per day of a period | Only shown, as marks in the calendar |
 
@@ -58,7 +58,7 @@ erDiagram
         text label "unique per kind"
         text swatch "color only"
         int sort_order
-        boolean is_archived "switched off"
+        boolean is_archived "archived"
     }
     USER_PREFERENCES {
         uuid user_id PK
@@ -66,7 +66,7 @@ erDiagram
     }
 ```
 
-Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool keeps the word itself, not a link to the option**, so hiding or deleting an option never changes a past record.
+Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool keeps the word itself, not a link to the option**, so archiving or deleting an option never changes a past record.
 
 ### Where each section is stored
 
@@ -90,7 +90,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 
 | Key | Meaning |
 |---|---|
-| `stoolSheet` | `order`, `hidden`, `beside` (pairs sharing a row) and `off` (choices left out of a fixed scale). Absent = the built-in arrangement |
+| `stoolSheet` | `order`, `hidden` (archived sections), `beside` (pairs sharing a row) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>` |
 
 ## On the phone

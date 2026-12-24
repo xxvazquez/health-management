@@ -17,9 +17,9 @@ export interface BoxGroup {
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
   onMove?: (words: string[]) => Promise<void>;
-  onHide?: (word: string) => void;
-  /** Whether a word can be hidden now. */
-  canHide?: (word: string) => boolean;
+  onArchive?: (word: string) => void;
+  /** Whether a word can be archived now. */
+  canArchive?: (word: string) => boolean;
 }
 
 /** One group of choices. The boxes fill the row, five to
@@ -35,8 +35,8 @@ export function Boxes({
   row = 5,
   onPick,
   onMove,
-  onHide,
-  canHide = () => true,
+  onArchive,
+  canArchive = () => true,
   arranging = false,
   onHold,
   fold,
@@ -63,8 +63,8 @@ export function Boxes({
                 <span className="tile">{inside ? inside(word) : icon?.(word)}</span>
                 {!inside && <span>{name(word)}</span>}
               </button>
-              {arranging && onHide && canHide(word) && (
-                <button className="hide" aria-label={`Hide ${name(word)}`} onClick={() => onHide(word)}>
+              {arranging && onArchive && canArchive(word) && (
+                <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => onArchive(word)}>
                   <i>
                     <Icon name="close" size={12} />
                   </i>

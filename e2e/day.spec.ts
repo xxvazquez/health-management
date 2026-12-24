@@ -157,37 +157,41 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Edit stool" }).click();
     const edit = page.getByRole("dialog", { name: "Edit stool" });
     await edit.getByRole("button", { name: "Edit Time on toilet" }).click();
-    await page.getByRole("switch", { name: "Offer 25 minutes" }).click();
+    await page.getByRole("button", { name: "Archive 25 minutes" }).click();
     await page.goBack();
-    await edit.getByRole("switch", { name: "Show Colour" }).click();
+    await edit.getByRole("button", { name: "Archive Paper" }).click();
+    await expect(edit.getByRole("list", { name: "Archived" })).toHaveText("Paper");
     await edit.getByRole("button", { name: "Move Note" }).focus();
-    for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
+    for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowUp");
+    // Back in its own place, also after the others have moved.
+    await edit.getByRole("button", { name: "Bring back Paper" }).click();
+    await expect(edit.getByRole("list", { name: "Archived" })).toHaveCount(0);
+    await expect(edit.locator(".movable li")).toHaveText(["Note", "Symptoms", "Characteristics", "Pellets", "Pieces", "Size", "Colour", "Paper", "Cleaned with", "Time on toilet"]);
 
     await edit.getByRole("button", { name: "Edit Colour" }).click();
     const colour = page.getByRole("dialog", { name: "Colour" });
     await expect(colour.getByRole("button", { name: /Add|Move|Delete/ })).toHaveCount(0);
-    await colour.getByRole("switch", { name: "Offer Green" }).click();
+    await colour.getByRole("button", { name: "Archive Green" }).click();
     await page.goBack();
-    await edit.getByRole("switch", { name: "Show Colour" }).click();
 
     await edit.getByRole("button", { name: "Edit Paper" }).click();
     const paper = page.getByRole("dialog", { name: "Paper" });
     await paper.getByRole("button", { name: "Add to Paper" }).click();
     await page.keyboard.type("Two sheets");
     await page.keyboard.press("Enter");
-    await expect(paper.getByRole("switch", { name: "Offer Two sheets" })).toHaveAttribute("aria-checked", "true");
+    await expect(paper.getByRole("button", { name: "Archive Two sheets" })).toBeVisible();
     await expect(paper.getByRole("button", { name: /^Delete/ })).toHaveAccessibleName("Delete Two sheets");
     await page.keyboard.type("clean");
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("alert")).toHaveText("It’s already in the list.");
-    // Two quick taps on different switches both count.
-    await paper.getByRole("switch", { name: "Offer Dirty", exact: true }).click();
-    await paper.getByRole("switch", { name: "Offer Very dirty" }).click();
+    // Two quick taps on different rows both count.
+    await paper.getByRole("button", { name: "Archive Dirty", exact: true }).click();
+    await paper.getByRole("button", { name: "Archive Very dirty" }).click();
     await page.goBack();
     await edit.getByRole("button", { name: "Edit Pellets" }).click();
     const pellets = page.getByRole("dialog", { name: "Pellets" });
     await expect(pellets.getByRole("button", { name: /Add|Move/ })).toHaveCount(0);
-    await pellets.getByRole("switch", { name: "Offer 10+ pellets" }).click();
+    await pellets.getByRole("button", { name: "Archive 10+ pellets" }).click();
     await pellets.getByRole("button", { name: "Done" }).click();
 
     await page.getByRole("button", { name: "Add stool type 4" }).click();
@@ -201,11 +205,11 @@ test.describe("day", () => {
     await stool.getByRole("button", { name: "Done" }).click();
     await expect(stool).toHaveCount(0);
 
-    // A record that has it still shows a word, and a section, switched off since.
+    // A record that has it still shows a word that was archived since.
     await page.getByRole("button", { name: "Edit stool" }).click();
     await edit.getByRole("button", { name: "Edit Paper" }).click();
-    await paper.getByRole("switch", { name: "Offer Two sheets" }).click();
-    await expect(paper.getByRole("switch", { name: "Offer Two sheets" })).toHaveAttribute("aria-checked", "false");
+    await paper.getByRole("button", { name: "Archive Two sheets" }).click();
+    await expect(paper.getByRole("button", { name: "Bring back Two sheets" })).toBeVisible();
     await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
     await paper.getByRole("button", { name: "Done" }).click();
     await page.reload();
@@ -243,7 +247,7 @@ test.describe("day", () => {
     expect(await margins("main", ".top h1 small", ".top .initial")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
-    expect(await margins("dialog", ".edit .grip path", ".edit .switch i")).toEqual(same);
+    expect(await margins("dialog", ".edit .grip path", ".edit .act:last-child svg, .edit .switch i")).toEqual(same);
     // Rows and the heading between two lists follow each other without a gap, and are equally tall.
     const stack = await page.locator("dialog").evaluate((box) => {
       const parts = [...box.querySelectorAll(".edit li, section > h3")].map((one) => one.getBoundingClientRect());
@@ -259,7 +263,7 @@ test.describe("day", () => {
     expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
     for (const name of ["Colour", "Size"]) {
       await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
-      expect(await margins("dialog", name === "Size" ? ".edit .name" : ".edit .tile", ".edit .switch i"), name).toEqual(same);
+      expect(await margins("dialog", name === "Size" ? ".edit .name" : ".edit .tile", ".edit .act:last-child svg"), name).toEqual(same);
       await page.getByRole("button", { name: "Back" }).click();
     }
     await page.getByRole("button", { name: "Done" }).click();
@@ -318,7 +322,7 @@ test.describe("day", () => {
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("a held box can be moved and hidden, without choosing it", async ({ page }) => {
+  test("a held box can be moved and archived, without choosing it", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
@@ -334,18 +338,18 @@ test.describe("day", () => {
     const target = await middle(before[2]);
     await page.mouse.move(...(await middle(before[0])));
     await page.mouse.down();
-    await expect(group.getByRole("button", { name: /^Hide/ })).toHaveCount(before.length);
+    await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(before.length);
     await page.mouse.move(...target, { steps: 8 });
     await page.mouse.up();
     const moved = [before[1], before[2], before[0], ...before.slice(3)];
     await expect.poll(names).toEqual(moved);
     await expect(box(before[0])).toHaveAttribute("aria-pressed", "false");
 
-    await group.getByRole("button", { name: `Hide ${before[1]}` }).click();
+    await group.getByRole("button", { name: `Archive ${before[1]}` }).click();
     await expect.poll(names).toEqual(moved.slice(1));
     // The first Done ends the arranging, the second closes.
     await sheet.getByRole("button", { name: "Done" }).click();
-    await expect(group.getByRole("button", { name: /^Hide/ })).toHaveCount(0);
+    await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(0);
     await box(before[2]).click();
     await expect(box(before[2])).toHaveAttribute("aria-pressed", "true");
     await sheet.getByRole("button", { name: "Done" }).click();
@@ -365,7 +369,7 @@ test.describe("day", () => {
     expect(await scrolls()).toBe(true);
     await page.mouse.move(at.x + 20, at.y + 20);
     await page.mouse.down();
-    await expect(group.getByRole("button", { name: "Hide Bleeding" })).toBeVisible();
+    await expect(group.getByRole("button", { name: "Archive Bleeding" })).toBeVisible();
     expect(await scrolls()).toBe(false);
     // Another finger touching the boxes meanwhile changes nothing.
     await group.getByRole("button", { name: "Mucus", exact: true }).dispatchEvent("pointerdown", { button: 0, pointerId: 77, isPrimary: false, bubbles: true });
@@ -374,7 +378,7 @@ test.describe("day", () => {
     await expect(group.locator(".held")).toHaveCount(0);
     expect(await scrolls()).toBe(true);
     await page.goBack();
-    await expect(group.getByRole("button", { name: /^Hide/ })).toHaveCount(0);
+    await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(0);
     await expect(sheet).toBeVisible();
     await page.goBack();
     await expect(sheet).toHaveCount(0);
@@ -541,7 +545,7 @@ test.describe("day", () => {
   test("two sections share a row only while both are short", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("switch", { name: "Pieces and Size side by side" }).click();
+    await page.getByRole("switch", { name: "Pieces and Size" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
@@ -554,7 +558,7 @@ test.describe("day", () => {
     expect(await below()).toBeGreaterThan(0);
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("switch", { name: "Pieces and Size side by side" }).click();
+    await page.getByRole("switch", { name: "Pieces and Size" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     expect(await below()).toBe(0);

@@ -75,16 +75,16 @@ flowchart LR
 | Section | Choices | Can be |
 |---|---|---|
 | Type | 1–7 | Nothing: it is always first |
-| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, sorted A–Z, switched off, deleted if no stool has the word |
-| Colour | Seven colours | Switched off |
-| Pellets, Pieces, Size, Time on toilet | A fixed scale | Switched off |
+| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, sorted A–Z, archived, deleted if no stool has the word |
+| Colour | Seven colours | Archived |
+| Pellets, Pieces, Size, Time on toilet | A fixed scale | Archived |
 | Note | A text | |
 
 - The hour of the stool stands beside Type and is not in Edit.
-- Every section except Type can be moved or hidden. Two that follow each other and have up to three choices each can share a row.
+- Every section except Type can be moved or archived. Two that follow each other and have up to three choices each can share a row.
 - Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
-- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to hide any choice that isn't on this stool. Done ends it.
-- A record keeps its words. One that is switched off, or in a hidden section, still shows on the stools that have it.
+- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool. Done ends it.
+- Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
 - Where it is stored: [data model → Stool](data-model.md#stool).
 
@@ -97,14 +97,14 @@ In `src/day/parts/`. Nothing here knows about stool.
 | `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
 | `Facts` | What a record holds, to read |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
-| `useHold` | Holding a box to move or hide it |
+| `useHold` | Holding a box to move or archive it |
 | `useStored` | Keeps a new order on screen while it is being stored |
-| `EditList` | A list with switches, optionally moved by its grip |
+| `EditList` | A list whose rows are archived and brought back, or have switches, optionally moved by a grip |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon`, `Line` | The icons, all drawn with the same line |
-| `layout.ts` | The order, hidden sections and shared rows of any sheet, given its `Arrangeable` |
+| `layout.ts` | The order, archived sections and shared rows of any sheet, given its `Arrangeable` |
 | `preferences.ts` | Reading and saving one setting without touching the others |
 
 To make another card editable, describe its sections in an `Arrangeable` (see `STOOL_SHEET` in `arrange.ts`), then use `layoutOf`, `saveLayout` and `EditList`.

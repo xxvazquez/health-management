@@ -12,6 +12,8 @@ const USED = {
   plus: "plus",
   close: "x",
   bin: "trash",
+  archive: "archive",
+  restore: "arrow-counter-clockwise",
   pencil: "pencil-simple",
   sort: "sort-ascending",
   grip: "equals",
