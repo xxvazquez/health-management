@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { Name } from "./parts/Name";
 import { askForLink, setPassword, signIn, type Link } from "./account";
-
-const NAME = "Lauva";
 
 type Row = { label: string; name: string; end?: string } & InputHTMLAttributes<HTMLInputElement>;
 
@@ -15,7 +14,8 @@ const END = "@gmail.com";
 const whole = (email: string) => (email.includes("@") ? email.trim() : email.trim() + END);
 
 interface Props {
-  title: string;
+  /** Left out, the name stands there. */
+  title?: string;
   rows: Row[];
   action: string;
   busy: string;
@@ -40,7 +40,7 @@ function Welcome({ title, rows, action, busy, onDone, problem, children }: Props
     <form className="sign-in" onSubmit={submit}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static export doesn't resize images */}
       <img src="/logo.webp" alt="" width={384} height={284} />
-      <h1 className={title === NAME ? "name" : undefined}>{title}</h1>
+      <h1>{title ?? <Name />}</h1>
       <div className="card">
         {rows.map(({ label, end, ...input }) => (
           <label key={input.name} data-end={end}>
@@ -69,7 +69,7 @@ export function SignIn({ link }: { link: Link }) {
   };
   if (!forgot)
     return (
-      <Welcome key="sign in" title={NAME} rows={[row, password("Password", "password", "current-password")]} action="Sign in" busy="Signing in…" onDone={(given) => signIn(whole(email), given("password"))}>
+      <Welcome key="sign in" rows={[row, password("Password", "password", "current-password")]} action="Sign in" busy="Signing in…" onDone={(given) => signIn(whole(email), given("password"))}>
         <button type="button" onClick={() => turn(true)}>
           Forgot password?
         </button>

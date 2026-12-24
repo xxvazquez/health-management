@@ -29,4 +29,5 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
+- Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--tap` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square
