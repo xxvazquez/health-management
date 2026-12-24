@@ -113,13 +113,13 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
 /* Every choice has an equal part of the width between the margins, with its box and word in the middle. */
-.day .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 2px; padding: 0 var(--side); }
+.day .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px var(--gap); padding: 0 var(--side); }
 .day .tiles.row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Seven have no word below, so the first and last box stand at the margins, like the types. */
-.day .tiles.row7 { grid-template-columns: repeat(7, var(--box)); justify-content: space-between; }
+.day .tiles.row7 { grid-template-columns: repeat(7, var(--box)); justify-content: space-between; column-gap: 0; }
 /* Two groups of three share a row, in line with the first and last three of a row of seven. */
 .day .pair { display: grid; grid-template-columns: 1fr 1fr; --inner: calc((200% - 2 * var(--side) - 7 * var(--box)) / 6 + var(--box) / 2); }
-.day .pair .tiles { grid-template-columns: repeat(3, var(--box)); justify-content: space-between; padding: 0 var(--inner) 0 var(--side); }
+.day .pair .tiles { grid-template-columns: repeat(3, var(--box)); justify-content: space-between; column-gap: 0; padding: 0 var(--inner) 0 var(--side); }
 .day .pair section + section .tiles { padding: 0 var(--side) 0 var(--inner); }
 /* The line between them is as tall as the boxes, clear of the headings. */
 .day .pair section + section .tiles { position: relative; }

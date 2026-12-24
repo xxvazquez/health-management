@@ -259,7 +259,7 @@ test.describe("day", () => {
         return {
           count: words.length > 15,
           outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
-          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 2).map(({ word }) => word),
+          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 7).map(({ word }) => word),
           broken: words.filter(({ word, lines }) => lines > word.split(" ").length).map(({ word }) => word),
         };
       });
