@@ -96,8 +96,8 @@ export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick=
 }
 
 /** A small window over everything, with a question or something to fill in.
- * With a `tone` its title stands on a band of that colour, as on a sheet. */
-export function Window({ title, tone, role, onCancel, children }: { title: string; tone?: string; role?: "alertdialog"; onCancel: () => void; children: ReactNode }) {
+ * With a `tone` its title stands on a band of that colour, as on a sheet, with room for icons at its `left`. */
+export function Window({ title, tone, left, role, onCancel, children }: { title: string; tone?: string; left?: ReactNode; role?: "alertdialog"; onCancel: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useOpen(dialog);
@@ -114,6 +114,7 @@ export function Window({ title, tone, role, onCancel, children }: { title: strin
         onCancel();
       }}
     >
+      {left}
       <h2 id={heading}>{title}</h2>
       {children}
     </dialog>

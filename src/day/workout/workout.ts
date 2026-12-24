@@ -101,6 +101,15 @@ export function heldIn(items: Row[], name: string): string | null {
   return isSteps(there) ? PHONE : "the list";
 }
 
+/** Where another exercise already has this name. An archived one counts too, because two can't share a name. */
+export function nameTaken(items: Row[], id: string, name: string): string | null {
+  const others = items.filter((item) => item.id !== id);
+  return heldIn(others, name) ?? (others.some((item) => sameName(item, name)) ? "Archived" : null);
+}
+
+/** Gives an exercise another name and unit. Its records point to it, not to its name. */
+export const changeExercise = (id: string, name: string, unit: string): Change => ({ table: "workout_items", edit: { id, name: tidy(name), unit } });
+
 /** Adds an exercise, or switches one of that name back on. The database wants
  * every exercise in a category, which Day doesn't show. */
 export function addExercise(items: Row[], categories: Row[], name: string, unit: string, today: string): Change[] {

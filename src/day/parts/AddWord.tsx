@@ -19,9 +19,10 @@ export function useAdding() {
   return { adding, field, toggle, close: () => setAdding(false) };
 }
 
-/** A word being typed, up to `longest` characters. */
-export function useWord(longest = LONGEST) {
-  const [word, setWord] = useState("");
+/** A word being typed, up to `longest` characters. One that was longer already can only get shorter. */
+export function useWord(most = LONGEST, start = "") {
+  const longest = Math.max(most, start.length);
+  const [word, setWord] = useState(start);
   const [wrong, setWrong] = useState<string | null>(null);
   const type = (next: string) => {
     const long = next.length > longest;

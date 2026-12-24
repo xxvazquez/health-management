@@ -213,3 +213,39 @@ it("sorts the exercises A–Z", async () => {
   await waitFor(() => expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { workout: ["be", "sq"] } } }]));
   expect(sort).toBeDisabled();
 });
+
+it("opens an exercise to rename it, and changes its unit or deletes it only while nothing is recorded", async () => {
+  known();
+  far.put("workout_items", { id: "ro", user_id: ME, name: "Row", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: true, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("workout_logs", log("a", before, 60, "10:00"));
+  await open();
+  tap("Edit workout");
+  const panel = await sheet();
+  const item = (id: string) => far.rows("workout_items").find((row) => row.id === id);
+  const opened = (name: string) => {
+    tap(`Edit ${name}`, panel);
+    return within(screen.getByRole("dialog", { name: "Edit exercise" }));
+  };
+  const type = (inside: ReturnType<typeof opened>, value: string) => fireEvent.change(inside.getByLabelText("Name"), { target: { value } });
+  const save = (inside: ReturnType<typeof opened>) => fireEvent.click(inside.getByRole("button", { name: "Save" }));
+
+  const squat = opened("Squat");
+  expect(squat.getByLabelText("Unit")).toBeDisabled();
+  expect(squat.queryByRole("button", { name: "Delete" })).toBeNull();
+  type(squat, "bench press");
+  save(squat);
+  expect(squat.getByRole("alert")).toHaveTextContent("It’s already in Archived.");
+  type(squat, "Back squat");
+  save(squat);
+  await waitFor(() => expect(item("sq")).toMatchObject({ name: "Back squat", unit: "kg" }));
+  expect(screen.getByRole("button", { name: "Back squat, 60 kg", hidden: true })).toBeInTheDocument();
+
+  const row = opened("Row");
+  fireEvent.change(row.getByLabelText("Unit"), { target: { value: "minutes" } });
+  save(row);
+  await waitFor(() => expect(item("ro")).toMatchObject({ name: "Row", unit: "minutes" }));
+  fireEvent.click(opened("Row").getByRole("button", { name: "Delete" }));
+  tap("Delete", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(item("ro")).toBeUndefined());
+});
