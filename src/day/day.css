@@ -112,21 +112,21 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
-/* The first and last box stand at the page's margins, however many
- * a row holds. The word below may be wider than its box. */
-.day .tiles { --word: min(70px, calc((100vw - 2 * var(--side) - var(--box)) / 4)); display: grid; grid-template-columns: repeat(5, var(--box)); justify-content: space-between; row-gap: 2px; padding: 0 var(--side); }
-.day .tiles.row4 { --word: min(92px, calc((100vw - 2 * var(--side) - var(--box)) / 3)); grid-template-columns: repeat(4, var(--box)); }
-.day .row4 button:is(:nth-child(4n), :nth-child(4n + 1)) { --word: 76px; }
-.day .tiles.row7 { --word: var(--box); grid-template-columns: repeat(7, var(--box)); }
+/* Every choice has an equal part of the width between the margins, with its box and word in the middle. */
+.day .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 2px; padding: 0 var(--side); }
+.day .tiles.row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Seven have no word below, so the first and last box stand at the margins, like the types. */
+.day .tiles.row7 { grid-template-columns: repeat(7, var(--box)); justify-content: space-between; }
 /* Two groups of three share a row, in line with the first and last three of a row of seven. */
 .day .pair { display: grid; grid-template-columns: 1fr 1fr; --inner: calc((200% - 2 * var(--side) - 7 * var(--box)) / 6 + var(--box) / 2); }
-.day .pair .tiles { --word: 50px; grid-template-columns: repeat(3, var(--box)); padding: 0 var(--inner) 0 var(--side); }
+.day .pair .tiles { grid-template-columns: repeat(3, var(--box)); justify-content: space-between; padding: 0 var(--inner) 0 var(--side); }
 .day .pair section + section .tiles { padding: 0 var(--side) 0 var(--inner); }
 /* The line between them is as tall as the boxes, clear of the headings. */
 .day .pair section + section .tiles { position: relative; }
 .day .pair section + section .tiles::before { content: ""; position: absolute; top: 5px; left: 0; width: 1px; height: var(--box); background: var(--line); }
 .day .pair section + section h3 { padding-left: var(--inner); }
-.day .tiles button { width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); display: grid; justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }
+.day .pair .tiles button { --word: 50px; width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); }
+.day .tiles button { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }
 .day .tiles .tile { width: var(--box); height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
