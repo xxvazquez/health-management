@@ -60,19 +60,25 @@ test.describe("day", () => {
       await page.mouse.wheel(by * box.width * 0.7, 0);
     };
     const chosen = () => strip.locator('.date[aria-pressed="true"]').getAttribute("aria-label");
+    // The edge of the week before shows, so there is something to swipe to.
+    const edge = () => strip.evaluate((el) => Math.round(el.children[0].getBoundingClientRect().left - el.getBoundingClientRect().left));
+    expect(await edge()).toBe(34);
     const [weekday, date] = (await chosen())!.split(/ (.*)/);
     await swipe(-1);
     await expect(title).toContainText(weekday);
     expect(await chosen()).not.toContain(` ${date}`);
+    const before = (await chosen())!.split(/ (.*)/)[1];
     await swipe(-1);
     await expect(page.getByRole("region", { name: / to / })).toBeVisible();
-    await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.clientWidth))).toBe(2);
+    await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.firstElementChild!.clientWidth))).toBe(2);
     await expect.poll(chosen).toContain(weekday);
     await swipe(1);
-    await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.clientWidth))).toBe(1);
+    await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.firstElementChild!.clientWidth))).toBe(1);
     await expect(title).toContainText(weekday);
     await swipe(1);
     await expect(title).toContainText("Today");
+    await page.mouse.click(box.x + 15, box.y + 25);
+    await expect.poll(chosen).toBe(`${weekday} ${before}`);
   });
 
   test("fits the width, with every control big enough to tap", async ({ page }) => {
