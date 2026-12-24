@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { leaveScreen } from "@/lib/leaveScreen";
 
 const session = { user: { id: "u1" } };
 const followUp = { id: "f1", appointmentId: "a1", description: "Book scan", dueDate: null, reminderAt: null, completedAt: null as string | null };
@@ -29,7 +30,7 @@ const { useDoctors } = await import("./useDoctors");
 beforeEach(() => {
   followUp.completedAt = null;
 });
-afterEach(cleanup);
+afterEach(leaveScreen);
 
 it("shows a follow-up as done at once, and can reopen it", async () => {
   const { result } = renderHook(() => useDoctors());
