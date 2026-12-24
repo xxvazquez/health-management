@@ -275,4 +275,20 @@ describe("the calendar", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("It’s already in Paper.");
     expect(far.rows("stool_options")).toHaveLength(0);
   });
+
+  it("belongs to the new day when the screen hasn't noticed it yet", async () => {
+    await open();
+    const tomorrow = addDays(today, 1);
+    const now = Date.parse(momentOf(tomorrow, "03:00"));
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    const Real = Date;
+    vi.stubGlobal("Date", class extends Real {
+      constructor(...given: [] | [string]) {
+        super(...((given.length ? given : [now]) as [string]));
+      }
+    });
+    tap("Add stool type 4");
+    await waitFor(() => expect(stools()).toMatchObject([{ date: tomorrow }]));
+    vi.unstubAllGlobals();
+  });
 });

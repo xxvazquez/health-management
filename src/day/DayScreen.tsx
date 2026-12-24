@@ -81,9 +81,11 @@ function Day() {
   const add = async (type: number) => {
     if (adding.current) return;
     adding.current = true;
+    // Right after three the screen may still show the day before.
     const now = new Date().toISOString();
+    const date = picked ?? dayOf(new Date(now));
     // An earlier day gets the same hour, to change if it was another.
-    const stool: Stool = { id: crypto.randomUUID(), date: day, logged_at: day === today ? now : momentOf(day, clockOf(now)), bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
+    const stool: Stool = { id: crypto.randomUUID(), date, logged_at: date === dayOf(new Date(now)) ? now : momentOf(date, clockOf(now)), bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
     setFailed(false);
     try {
       await save([{ table: "stool_logs", row: stool }]);
