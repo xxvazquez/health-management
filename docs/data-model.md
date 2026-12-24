@@ -6,7 +6,7 @@ Everything Lauva stores lives in one Supabase (Postgres) project.
 - [Overview](#overview)
 - [Rules for every table](#rules-for-every-table)
 - [How data reaches the device](#how-data-reaches-the-device)
-- [Tracking](#tracking) · [Food extras](#food-extras) · [Stool, workout, cycle](#stool-workout-cycle) · [Coffee](#coffee)
+- [Tracking](#tracking) · [Food extras](#food-extras) · [Stool](#stool) · [Workout, cycle](#workout-cycle) · [Coffee](#coffee)
 - [Health](#health) · [Home tasks](#home-tasks) · [Reminders and household](#reminders-and-household) · [Messages](#messages)
 - [Appearance and preferences](#appearance-and-preferences) · [Tokens and infrastructure](#tokens-and-infrastructure)
 - [Access (RLS)](#access-rls) · [Functions and triggers](#functions-and-triggers) · [Not in Postgres](#not-in-postgres)
@@ -17,7 +17,8 @@ Everything Lauva stores lives in one Supabase (Postgres) project.
 |---|---|---|---|
 | Tracking | `categories`, `{food,supplement,habit,symptom,workout}_{items,logs,diary}`, `supplement_paper_days` | You | Mirror |
 | Food extras | `food_products`, `food_product_ingredients`, `food_nutrition_groups`, `meals`, `recipes`, `recipe_ingredients`, `checkins` | You | Direct |
-| Stool, workout, cycle | `stool_logs`, `stool_options`, `workout_plans`, `period_logs` | You | Mirror (logs) / Direct |
+| Stool | `stool_logs`, `stool_options` | You | Mirror (logs) / Direct |
+| Workout, cycle | `workout_plans`, `period_logs` | You | Direct / Mirror |
 | Coffee | `coffee_items`, `coffee_logs`, `coffee_options`, `coffee_settings` | You | Direct |
 | Health | `doctors`, `doctor_specialties`, `doctor_appointments`, `doctor_appointment_tasks`, `care_entries`, `care_entry_specialties`, `care_entry_files`, `lab_panels`, `lab_markers`, `lab_results`, `blood_pressure`, `weight_logs`, `weight_target` | You | Direct |
 | Home tasks | `home_tasks`, `home_task_entries`, `home_sheet_pages` | You or pair | Direct |
@@ -128,7 +129,7 @@ erDiagram
 ```
 
 - **Categories** sort arranged ones first by `sort_order`, then A–Z (`categoryComparator`).
-- **Workout** logs live in `workout_logs` ([below](#stool-workout-cycle)), not a generic `value` row.
+- **Workout** logs live in `workout_logs` ([below](#workout-cycle)), not a generic `value` row.
 - **Paper days.** `supplement_paper_days` marks a day one supplement was entered from the paper sheet. The doses are ordinary `supplement_logs`, saved in the same outbox batch (`savePaperLogAndSync`), never over an existing record. A paper day with no dose means not taken — for that supplement only (`withPaperDays`). A paper dose has no time; its `updated_at` is the start of the day (`isPaperDose`).
 
 ## Food extras
@@ -189,36 +190,90 @@ erDiagram
 
 Every `item_id` pointing at `food_items` is `on delete restrict`.
 
-## Stool, workout, cycle
+## Stool
 
-Flat tables — a bowel movement or a lift isn't "an item plus an occurrence".
+One row per bowel movement. A day without one has no row.
 
 ```mermaid
 erDiagram
-    WORKOUT_ITEMS ||--o{ WORKOUT_LOGS : sets
+    USER ||--o{ STOOL_LOGS : records
+    USER ||--o{ STOOL_OPTIONS : "chooses words"
+    USER ||--o| USER_PREFERENCES : arranges
+    STOOL_OPTIONS }o..o{ STOOL_LOGS : "word copied as text"
+    USER_PREFERENCES |o..o{ STOOL_OPTIONS : "order, by id"
 
     STOOL_LOGS {
         uuid id PK
+        uuid user_id FK
         date date
         timestamptz logged_at
         smallint bristol_scores "array 1-7, never empty"
         text color
         text floatation
-        text amount "pellets"
+        text amount "pellets, in older rows also pieces"
         text piece_amount "pieces"
         text size "Small / Medium / Large"
         text characteristics "array"
-        text hygiene "array"
+        text hygiene "array: paper and washed"
         text symptoms "array"
+        smallint time_on_toilet_minutes "1-60"
         text note
+        text import_source
+        timestamptz updated_at
     }
     STOOL_OPTIONS {
         uuid id PK
+        uuid user_id FK
         text kind "color / symptom / floatation / characteristic"
-        text label
+        text label "unique per kind"
         text swatch "color only"
-        boolean is_archived
+        int sort_order
+        boolean is_archived "switched off"
     }
+    USER_PREFERENCES {
+        uuid user_id PK
+        jsonb prefs "stoolSheet, orders"
+    }
+```
+
+Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool keeps the word itself, not a link to the option**, so hiding or deleting an option never changes a past record.
+
+### Where each section is stored
+
+| On the stool sheet | Column | Own words, by `kind` |
+|---|---|---|
+| Type | `bristol_scores` | |
+| With it | `symptoms` | `symptom` |
+| How it was | `characteristics`, `floatation` | `characteristic`, `floatation` |
+| Pellets | `amount` | |
+| Pieces | `piece_amount`, or `amount` in older rows | |
+| Size | `size` | |
+| Colour | `color` | `color` |
+| Paper | `hygiene` | `paper` (new) |
+| Washed | `hygiene` | `washed` (new) |
+| Time | `time_on_toilet_minutes`, `time_on_toilet_or_more` (new) | |
+| Note | `note` | |
+
+### Still to come to the database
+
+[Day](architecture.md#day-the-new-app) is built on these changes. They are **not in `schema.sql` or in the live database**; they are run at the changeover.
+
+| Change | Now | Then |
+|---|---|---|
+| Pellets | 1 · 2–3 · 3–6 · 6–10 · More than 10 | 1 · 2–3 · 4–6 · 7–9 · 10+ |
+| Pieces | 1–2 · 2–3 · More than 3 | 1–2 · 3 · 4+ |
+| `time_on_toilet_or_more` | Missing | `boolean`, not null, default `false`; 30 with it means "30+" |
+| `stool_options.kind` | Four kinds | Also `paper` and `washed` |
+| `hygiene` | Seven fixed words | Any word |
+
+## Workout, cycle
+
+Flat tables: a lift isn't "an item plus an occurrence".
+
+```mermaid
+erDiagram
+    WORKOUT_ITEMS ||--o{ WORKOUT_LOGS : sets
+
     WORKOUT_LOGS {
         uuid id PK
         uuid item_id FK
@@ -571,7 +626,7 @@ erDiagram
 
 | Key | Meaning |
 |---|---|
-| `orders` | Custom order per list (`domains`, `reminderLists`, `wishlistLists`, `labPanels`, `doctorTypes`, `coffee:<kind>`, `stool:<kind>`). Unlisted follow normally. |
+| `orders` | Custom order per list (`domains`, `reminderLists`, `wishlistLists`, `labPanels`, `doctorTypes`, `coffee:<kind>`, `stool:<kind>`, and in Day `stool:<section>`). Unlisted follow normally. |
 | `domainVisibility` | Show/hide per section; absent = shows once it has data. |
 | `defaultTime` | `HH:MM` a new date starts with; absent = next full hour. |
 | `slotTimes` | `HH:MM` per meal for back-filled entries; defaults in `DEFAULT_SLOT_TIMES`. |
@@ -582,6 +637,7 @@ erDiagram
 | `paperSupplements` | Supplement ids entered from the paper sheet. |
 | `hiddenPatternLinks` | `{ symptom, trigger }` pairs marked "Not related". |
 | `hiddenSeasonalPicks` | Food names hidden from In season. |
+| `stoolSheet` | Day: how the stool sheet is arranged: `order`, `hidden`, `beside` (pairs sharing a row) and `off` (choices left out of a fixed scale). Absent = the built-in arrangement. |
 | `showLastStool` | Show the last movement under Stool on Log's day screen (phone). |
 | `journalLock` | Require device unlock before Journal. |
 | `homeNames` | `me` / `partner` display names. |
