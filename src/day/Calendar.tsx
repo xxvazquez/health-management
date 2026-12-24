@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Icon, TypeIcon } from "./parts/icons";
+import { Icon } from "./parts/icons";
+import { TypeIcon } from "./stool/stoolIcons";
+import { BandNames } from "./stool/StoolSheet";
 import { Sheet, useBackCloses } from "./parts/Sheet";
-import { band, face, type Stool } from "./stool/stool";
+import { band, face, furthest, type Stool } from "./stool/stool";
 import { addMonths, dateOfMonth, monthDays, write } from "./time";
 
 /** Stool and period by month. With several stools in a day the icon is the
@@ -29,7 +31,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
         ))}
         {days.map((date, i) => {
           const faces = stools.get(date)?.map(face) ?? [];
-          const top = faces.length ? faces.reduce((a, b) => (Math.abs(b - 4) > Math.abs(a - 4) ? b : a)) : null;
+          const top = faces.length ? furthest(faces) : null;
           const said = [write(date, { day: "numeric", month: "long" }), period.has(date) && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"}`].filter(Boolean).join(", ");
           return (
             <button key={date} style={i === 0 ? { gridColumnStart: lead + 1 } : undefined} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => onPick(date)}>
@@ -54,9 +56,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
       </div>
       <div className="legend">
         <span className="t-period">Period</span>
-        <span className="t-hard">Hard</span>
-        <span className="t-usual">Usual</span>
-        <span className="t-loose">Loose</span>
+        <BandNames />
       </div>
     </Sheet>
   );

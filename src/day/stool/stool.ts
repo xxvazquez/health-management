@@ -1,4 +1,5 @@
 import type { Row } from "@/data/tables";
+import { inOrderOf } from "../parts/preferences";
 import { clockOf, throughDay } from "../time";
 
 /** A stool as stored, with the columns Day reads. Everything else a record
@@ -52,19 +53,29 @@ export interface Colours {
   swatch: (label: string) => string | undefined;
 }
 
-/** The colours in the person's order. What they are called and look like is fixed. */
+export interface Choice {
+  /** Null while it is still one of the built-in list, not a record. */
+  id: string | null;
+  kind: Kind;
+  label: string;
+  on: boolean;
+}
+
+/** The name of a list's order in the person's preferences. */
+export const orderName = (list: string) => `stool:${list}`;
+
+/** One kind's choices in the person's order, those switched off included. */
+export function listOf(kind: Kind, options: Row[], preferences: Row | undefined): Choice[] {
+  const mine = options.filter((option) => option.kind === kind).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+  if (mine.length === 0) return BUILT_IN[kind].map((label) => ({ id: null, kind, label, on: true }));
+  return inOrderOf(preferences, orderName(kind), mine, (option) => String(option.id)).map((option) => ({ id: String(option.id), kind, label: String(option.label), on: !option.is_archived }));
+}
+
+/** The colours on offer. What they are called and look like is fixed. */
 export function coloursFrom(options: Row[], preferences: Row | undefined): Colours {
-  const order = ((preferences?.prefs as Row | undefined)?.orders as Record<string, string[] | undefined> | undefined)?.["stool:color"] ?? [];
-  const mine = options.filter((option) => option.kind === "color");
-  const place = (option: Row) => (order.includes(String(option.id)) ? order.indexOf(String(option.id)) : order.length);
-  const own = new Map(mine.filter((option) => option.swatch).map((option) => [option.label, String(option.swatch)]));
+  const own = new Map(options.filter((option) => option.kind === "color" && option.swatch).map((option) => [option.label, String(option.swatch)]));
   return {
-    words: mine.length
-      ? mine
-          .filter((option) => !option.is_archived)
-          .sort((a, b) => place(a) - place(b) || Number(a.sort_order) - Number(b.sort_order))
-          .map((option) => String(option.label))
-      : BUILT_IN.color,
+    words: listOf("color", options, preferences).filter((choice) => choice.on).map((choice) => choice.label),
     swatch: (label) => {
       const chosen = own.get(label);
       return chosen && !(SWATCHES[label] && EARLIER_SWATCHES.has(chosen.toLowerCase())) ? chosen : SWATCHES[label];
@@ -79,9 +90,18 @@ const SHOWN: Record<string, string> = { "Partially Floats": "Partly floats", "Da
 /** Built-in words in sentence case, the person's own exactly as written. */
 export const shown = (word: string) => SHOWN[word] ?? word;
 
-/** A stool with several types shows the one furthest from 4. */
-export const face = (stool: Stool) => stool.bristol_scores.reduce((a, b) => (Math.abs(b - 4) > Math.abs(a - 4) ? b : a));
-export const band = (type: number) => (type < 3 ? "hard" : type < 6 ? "usual" : "loose");
+/** The Bristol types by how hard they are. */
+export const BANDS = [
+  { band: "hard", name: "Hard", types: [1, 2] },
+  { band: "usual", name: "Usual", types: [3, 4, 5] },
+  { band: "loose", name: "Loose", types: [6, 7] },
+];
+export const TYPES = BANDS.flatMap(({ types }) => types);
+export const band = (type: number) => BANDS.find(({ types }) => types.includes(type))!.band;
+
+/** The type that stands for several: the one furthest from 4, the most usual. */
+export const furthest = (types: number[]) => types.reduce((a, b) => (Math.abs(b - 4) > Math.abs(a - 4) ? b : a));
+export const face = (stool: Stool) => furthest(stool.bristol_scores);
 export const typeText = (stool: Stool) => `Type ${[...stool.bristol_scores].sort((a, b) => a - b).join("–")}`;
 
 export function details(stool: Stool): string {
@@ -167,3 +187,6 @@ export function wordsOf(stool: Stool, paper: string[]) {
 }
 
 export const hasDetails = (stool: Stool) => details(stool) !== "";
+
+/** An amount as short as fits in a box. */
+export const shorter = (value: string) => value.replace(/^More than /, ">").replace(/ (pellets?|pieces)$/, "");

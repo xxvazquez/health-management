@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { TypeIcon } from "./parts/icons";
+import { TypeIcon } from "./stool/stoolIcons";
 import { band, face, typeText, type Stool } from "./stool/stool";
 import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
 

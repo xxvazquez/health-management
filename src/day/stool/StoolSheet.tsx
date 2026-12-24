@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { choicesOf, FITS_BESIDE, FIXED, layoutFrom, rowsOf, SECTIONS, type FixedSection, type OwnSection, type Section } from "./arrange";
-import { Icon, TypeIcon, WordIcon } from "../parts/icons";
+import { choicesOf, FIXED, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section } from "./arrange";
+import { Boxes, type BoxGroup } from "../parts/Boxes";
+import { Icon } from "../parts/icons";
+import { FITS_BESIDE, layoutOf, rowsOf } from "../parts/layout";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
-import { band, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shown, timesFor, toggle, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
+import { TypeIcon, WordIcon } from "./stoolIcons";
+import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { clockOf, momentOf, write } from "../time";
 import { Wheels } from "../parts/Wheels";
 
@@ -100,11 +103,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         tone="stool"
         onClose={() => void done()}
         left={fresh && <button onClick={cancel}>Cancel</button>}
-        right={
-          <button onClick={() => void done()}>
-            Done
-          </button>
-        }
+        right={<button onClick={() => void done()}>Done</button>}
       >
         {failed && (
           <p className="failed" role="alert">
@@ -162,7 +161,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
 function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
   const { rows } = useData();
   const [options, preferences] = [rows("stool_options"), rows("user_preferences")[0]];
-  const layout = layoutFrom(preferences);
+  const layout = layoutOf(STOOL_SHEET, preferences);
   const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
   const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
   const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
@@ -173,8 +172,8 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
   const chosen = wordsOf(stool, paperWords);
   // What it held when it was opened stays on offer, so a slip can be taken back.
   const [opened] = useState(chosen);
-  const words = (section: Section, offered: string[]) => withStored(offered, [...opened[section], ...chosen[section]]);
-  const parts: Record<Exclude<Section, "note">, Omit<Part, "chosen">> = {
+  const words = (section: Section, onOffer: string[]) => withStored(onOffer, [...opened[section], ...chosen[section]]);
+  const parts: Record<Exclude<Section, "note">, Omit<BoxGroup, "chosen">> = {
     symptom: { words: words("symptom", offered("symptom")), onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
     how: {
       words: words("how", offered("how")),
@@ -210,9 +209,9 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
         />
       </section>
     ) : (
-      <Boxes key={section} heading={SECTIONS[section]} chosen={chosen[section]} {...parts[section]} />
+      <Boxes key={section} heading={SECTIONS[section]} name={shown} icon={(word) => <WordIcon word={word} />} chosen={chosen[section]} {...parts[section]} />
     );
-  return rowsOf(sections, layout.beside, (section) => section !== "note" && section in parts && parts[section].words.length <= FITS_BESIDE).map((row) =>
+  return rowsOf(sections, layout.beside, (section) => section !== "note" && parts[section].words.length <= FITS_BESIDE).map((row) =>
     row.length === 2 ? (
       <div key={row.join()} className="pair">
         {row.map(part)}
@@ -223,39 +222,11 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
   );
 }
 
-/** One group of choices. Every choice is a box of the same size, with an icon
- * and its word below, or with `inside` in it. Four in a row leave longer words
- * on one line; seven line up with the types. */
-interface Part {
-  words: string[];
-  chosen: string[];
-  inside?: (word: string) => ReactNode;
-  row?: 4 | 5 | 7;
-  onPick: (word: string) => void;
-}
-function Boxes({ heading, words, chosen, inside, row = 5, onPick }: Part & { heading: string }) {
-  return (
-    <section>
-      <h3>{heading}</h3>
-      <div className={`tiles row${row}`} role="group" aria-label={heading}>
-        {words.map((word) => (
-          <button key={word} aria-label={shown(word)} aria-pressed={chosen.includes(word)} onClick={() => onPick(word)}>
-            <span className="tile">{inside ? inside(word) : <WordIcon word={word} />}</span>
-            {!inside && shown(word)}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const shorter = (value: string) => value.replace(/^More than /, ">").replace(/ (pellets?|pieces)$/, "");
-
 export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label: (type: number) => string; onPick: (type: number) => void }) {
   return (
     <>
       <div className="types">
-        {[1, 2, 3, 4, 5, 6, 7].map((type) => (
+        {TYPES.map((type) => (
           <button key={type} className={`t-${band(type)}`} aria-label={label(type)} aria-pressed={chosen.length ? chosen.includes(type) : undefined} onClick={() => onPick(type)}>
             <TypeIcon type={type} size={28} />
             {type}
@@ -263,10 +234,15 @@ export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label
         ))}
       </div>
       <div className="bands" aria-hidden="true">
-        <span className="t-hard">Hard</span>
-        <span className="t-usual">Usual</span>
-        <span className="t-loose">Loose</span>
+        <BandNames />
       </div>
     </>
   );
 }
+
+export const BandNames = () =>
+  BANDS.map(({ band, name }) => (
+    <span key={band} className={`t-${band}`}>
+      {name}
+    </span>
+  ));

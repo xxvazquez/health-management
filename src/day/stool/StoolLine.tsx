@@ -1,4 +1,4 @@
-import { TypeIcon } from "../parts/icons";
+import { TypeIcon } from "./stoolIcons";
 import { clockOf } from "../time";
 import { band, details, face, typeText, type Stool } from "./stool";
 
