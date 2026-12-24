@@ -1,5 +1,5 @@
 import type { Entry, Problem, Store } from "./store";
-import { hasSettings, sameContent, TABLES, together, type Row, type TableName } from "./tables";
+import { hasSettings, sameContent, sameThing, TABLES, together, type Row, type TableName } from "./tables";
 
 /** No answer, or none that says anything about the change. It is tried again later. */
 export class UnreachableError extends Error {}
@@ -81,16 +81,20 @@ function keyRow(entry: Entry): Row {
  * server confirmed it; anything else stays, with the reason when there is one.
  * One that the server fails on doesn't hold up the others: it is thrown at the end. */
 export async function send(store: Store, server: Server, owner: string): Promise<void> {
-  let line = (await store.waiting(owner)).filter((entry) => !entry.problem);
+  const unsent = async () => (await store.waiting(owner)).filter((entry) => !entry.problem);
+  let line = await unsent();
   let stuck: StuckError | null = null;
   while (line.length > 0) {
     const linkMissing: [Entry, RefusedError][] = [];
-    for (const entry of line) {
-      const version = entry.row?.updated_at;
-      const marked = typeof version === "string" && !entry.sent.includes(version) ? [version] : [];
-      entry.sent = [...entry.sent, ...marked];
-      // Taken away since the line was read, before it ever left: nothing to send.
-      if (!(await store.revise(entry, (now) => ({ ...now, sent: [...now.sent, ...marked] })))) continue;
+    let again = false;
+    for (const place of line) {
+      // As it is now: since the line was read it may have been changed, or taken away before it ever left.
+      let entry = place;
+      const there = await store.revise(place, (now) => {
+        const version = now.row?.updated_at;
+        return (entry = typeof version === "string" && !now.sent.includes(version) ? { ...now, sent: [...now.sent, version] } : now);
+      });
+      if (!there || entry.problem || entry.order === undefined) continue;
       try {
         const outcome = await deliver(server, entry);
         if ("problem" in outcome) await store.revise(entry, (now) => ({ ...now, problem: outcome.problem }));
@@ -101,9 +105,18 @@ export async function send(store: Store, server: Server, owner: string): Promise
           continue;
         }
         if (!(error instanceof RefusedError)) throw error;
+        if (error.code === DUPLICATE && (await joined(store, server, entry))) {
+          again = true;
+          continue;
+        }
         if (error.code === MISSING_LINK) linkMissing.push([entry, error]);
         else await store.revise(entry, (now) => refuse(now, entry, error));
       }
+    }
+    // What was joined may have changed others that wait, also those that were refused.
+    if (again) {
+      line = await unsent();
+      continue;
     }
     // Something it needs may have been sent after it: once more, as long as that helps.
     if (linkMissing.length === line.length || (stuck && linkMissing.length)) {
@@ -115,6 +128,14 @@ export async function send(store: Store, server: Server, owner: string): Promise
     line = linkMissing.map(([entry]) => entry);
   }
   if (stuck) throw stuck;
+}
+
+/** A new record whose name is taken by the same thing, added on another device, becomes that one. */
+async function joined(store: Store, server: Server, entry: Entry): Promise<boolean> {
+  const { row, base, owner, table } = entry;
+  if (!row || base) return false;
+  const theirs = (await server.all(owner, table)).find((other) => sameThing(table, row, other));
+  return theirs !== undefined && store.join(entry, theirs);
 }
 
 function confirm(now: Entry, sent: Entry, server: Row | null): Entry | null {

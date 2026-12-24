@@ -351,6 +351,44 @@ describe("two devices", () => {
   });
 });
 
+describe("the same exercise added on two phones", () => {
+  const add = (on: Store, id: string, more: Row = {}) =>
+    on.save(ME, [
+      { table: "categories", row: { id: `c-${id}`, item_type: "workout", name: "Strength Training" } },
+      { table: "workout_items", row: { id, category_id: `c-${id}`, name: "Squat", unit: "kg", is_archived: false, ...more } },
+      { table: "workout_logs", row: { id: `l-${id}`, item_id: id, date: "2026-12-24", weight_kg: 40 } },
+    ]);
+
+  it("becomes one, with the weights of both", async () => {
+    await add(other, "theirs", { is_archived: true });
+    await syncAll(other);
+    await add(store, "mine", { name: " SQUAT " });
+    await syncAll();
+    expect(await store.waiting(ME)).toEqual([]);
+    for (const table of ["categories", "workout_items"] as const) expect(await store.rows(ME, table)).toHaveLength(1);
+    // Adding an archived one brings it back, as it does on one phone.
+    expect(far.rows("workout_items")).toMatchObject([{ id: "theirs", name: "Squat", is_archived: false }]);
+    expect(far.rows("workout_logs").map((row) => [row.id, row.item_id])).toEqual([["l-theirs", "theirs"], ["l-mine", "theirs"]]);
+    // From a sheet that was still open on the one that is gone.
+    await put({ id: "late", item_id: "mine", date: "2026-12-24", weight_kg: 45 }, store, "workout_logs");
+    await syncAll();
+    expect(far.rows("workout_logs")).toContainEqual(expect.objectContaining({ id: "late", item_id: "theirs" }));
+  });
+
+  it("stays a question when they count in different units", async () => {
+    await add(other, "theirs", { unit: "minutes" });
+    await syncAll(other);
+    await add(store, "mine");
+    await syncAll();
+    expect((await store.waiting(ME)).map((entry) => [entry.key, entry.problem?.kind])).toEqual([['["mine"]', "refused"], ['["l-mine"]', "refused"]]);
+    // Nothing recorded with it is lost, and all of it goes once the name is another.
+    await put({ id: "mine", name: "Squat, heavy" }, store, "workout_items");
+    await settle(store, (await store.waiting(ME))[1], "try again");
+    await syncAll();
+    expect(far.rows("workout_logs")).toHaveLength(2);
+  });
+});
+
 describe("a refused change", () => {
   const reading = { id: "b", systolic: 900, diastolic: 80 };
 
