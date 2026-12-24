@@ -1,7 +1,8 @@
 import { Facts } from "../parts/Facts";
+import { clockOf } from "../time";
 import { SECTIONS, type Section } from "./arrange";
-import { coloursFrom, PAPER, shorter, shown, wordsOf, type Stool } from "./stool";
-import { StoolLine } from "./StoolLine";
+import { coloursFrom, face, PAPER, shorter, shown, typesOf, wordsOf, type Stool } from "./stool";
+import { TypeIcon } from "./stoolIcons";
 import { useStoolSetup } from "./useStoolSetup";
 
 /** A saved stool to read: only what it holds, in the order of its sheet. */
@@ -25,12 +26,11 @@ export function StoolRead({ stool }: { stool: Stool }) {
         </>
       ),
     }));
-  return (
-    <div className="read">
-      <div className="row">
-        <StoolLine stool={stool} brief />
-      </div>
-      {facts.length > 0 && <Facts facts={facts} />}
-    </div>
+  const type = (
+    <>
+      <TypeIcon type={face(stool)} size={20} />
+      {typesOf(stool)}
+    </>
   );
+  return <Facts facts={[{ name: "Type", value: type }, { name: "Time", value: clockOf(stool.logged_at) }, ...facts]} />;
 }

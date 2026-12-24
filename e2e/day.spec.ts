@@ -465,12 +465,30 @@ test.describe("day", () => {
     await sheet.getByRole("textbox", { name: "Note" }).fill("After lunch");
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last().click();
-    await expect(sheet.locator(".row")).toContainText("Type 2");
-    await expect(sheet.locator("dt")).toHaveText(["Pellets", "Size", "Colour", "Time on toilet", "Note"]);
-    await expect(sheet.locator("dd")).toHaveText(["4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
-    // The line above a row runs from side to side.
-    const gap = await sheet.locator(".facts").evaluate((list) => list.querySelector("dd")!.getBoundingClientRect().left - list.querySelector("dt")!.getBoundingClientRect().right);
-    expect(gap).toBeLessThan(1);
+    await expect(sheet.locator("dt")).toHaveText(["Type", "Time", "Pellets", "Size", "Colour", "Time on toilet", "Note"]);
+    await expect(sheet.locator("dd")).toHaveText(["2", /^\d\d:\d\d$/, "4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
+    // Every row is as tall as the others, from side to side, right below the one before.
+    const rows = await sheet.evaluate((box) => {
+      const at = (one: Element) => one.getBoundingClientRect();
+      const [names, values] = [[...box.querySelectorAll("dt")].map(at), [...box.querySelectorAll("dd")].map(at)];
+      return {
+        tall: [...new Set(names.map((one) => Math.round(one.height)))],
+        gaps: [Math.round(names[0].top - at(box.querySelector("header")!).bottom), ...names.slice(1).map((one, i) => Math.round(one.top - names[i].bottom)), ...values.map((one, i) => Math.round(one.left - names[i].right))].filter(Boolean),
+        ends: [Math.round(names[0].left - at(box).left), Math.round(at(box).right - values[0].right)],
+      };
+    });
+    expect(rows).toEqual({ tall: [44], gaps: [], ends: [0, 0] });
+    // The pencil and Done stand as far from the edge as the words below them.
+    const bar = await sheet.evaluate((box) => {
+      const text = (one: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(one);
+        return range.getBoundingClientRect();
+      };
+      const edge = box.getBoundingClientRect();
+      return { pencil: box.querySelector("header svg path")!.getBoundingClientRect().left - edge.left, name: text(box.querySelector("dt")!).left - edge.left, done: edge.right - text([...box.querySelectorAll("header button")].at(-1)!).right };
+    });
+    for (const side of Object.values(bar)) expect(Math.abs(side - 16)).toBeLessThan(1);
   });
 
   test("a stool shows its sections in the order of Edit", async ({ page }) => {

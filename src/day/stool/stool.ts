@@ -102,7 +102,8 @@ export const band = (type: number) => BANDS.find(({ types }) => types.includes(t
 /** The type that stands for several: the one furthest from 4, the most usual. */
 export const furthest = (types: number[]) => types.reduce((a, b) => (Math.abs(b - 4) > Math.abs(a - 4) ? b : a));
 export const face = (stool: Stool) => furthest(stool.bristol_scores);
-export const typeText = (stool: Stool) => `Type ${[...stool.bristol_scores].sort((a, b) => a - b).join("–")}`;
+export const typesOf = (stool: Stool) => [...stool.bristol_scores].sort((a, b) => a - b).join("–");
+export const typeText = (stool: Stool) => `Type ${typesOf(stool)}`;
 
 export function details(stool: Stool): string {
   const hygiene = stool.hygiene ?? [];
