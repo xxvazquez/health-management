@@ -10,7 +10,7 @@ test.describe("without a connection", () => {
   // Whatever the page still asks for can't arrive.
   test.use({ expectedProblems: /ERR_INTERNET_DISCONNECTED|ERR_FAILED/ });
 
-  test("it opens after one visit", async ({ page, context }) => {
+  test("it opens after one visit", { tag: "@computer" }, async ({ page, context }) => {
     await page.goto("/");
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);
@@ -27,6 +27,31 @@ test.describe("an address that doesn't exist", () => {
     const answer = await page.goto("/no-such-page/");
     expect(answer?.status()).toBe(404);
     await page.getByRole("link", { name: "Back to Day" }).click();
+    await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
+  });
+});
+
+test.describe("a crash", () => {
+  test.use({ expectedProblems: /^(uncaught|console): / });
+
+  test("says so and opens again once it can", async ({ page }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("lauva-day-trial"))).not.toBeNull();
+    // A stool that Day can't draw.
+    await page.evaluate(() => {
+      const kept = JSON.parse(localStorage.getItem("lauva-day-trial") ?? "{}");
+      localStorage.setItem("before", JSON.stringify(kept));
+      for (const [table, row] of kept.rows) if (table === "stool_logs") row.bristol_scores = null;
+      localStorage.setItem("lauva-day-trial", JSON.stringify(kept));
+    });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+    await page.evaluate(() => {
+      localStorage.setItem("lauva-day-trial", localStorage.getItem("before")!);
+      indexedDB.deleteDatabase("lauva-day-trial");
+    });
+    await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
   });
 });

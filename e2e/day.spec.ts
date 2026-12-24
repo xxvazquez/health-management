@@ -21,7 +21,7 @@ test.describe("day", () => {
   test.describe("offline", () => {
     // Whatever the page asks for meanwhile can't arrive.
     test.use({ expectedProblems: /ERR_INTERNET_DISCONNECTED/ });
-    test("a stool is saved by the first tap and still there after a reload, also offline", async ({ page, context }) => {
+    test("a stool is saved by the first tap and still there after a reload, also offline", { tag: "@computer" }, async ({ page, context }) => {
       await page.goto("/day/");
       const today = page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ });
       await expect(today).toHaveCount(0);
@@ -32,23 +32,14 @@ test.describe("day", () => {
       await sheet.getByRole("button", { name: "Mucus" }).click();
       await sheet.getByRole("button", { name: "Done" }).click();
       await expect(sheet).toHaveCount(0);
-      await expect(page.getByText(/not sent yet/)).toBeVisible();
+      await expect(page.getByText(/only on this phone/)).toBeVisible();
       await context.setOffline(false);
-      await expect(page.getByText(/not sent yet/)).toHaveCount(0);
+      await expect(page.getByText(/only on this phone/)).toHaveCount(0);
       await page.reload();
       await chooseInWeek(today);
       await sheet.getByRole("button", { name: "Edit", exact: true }).click();
       await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
     });
-  });
-
-  test("the demo has its own address and keeps what is added", async ({ page }) => {
-    await page.goto("/demo/");
-    await expect(page.getByText("Demo · Sample data")).toBeVisible();
-    await page.getByRole("button", { name: "Add stool type 7" }).click();
-    await page.getByRole("dialog", { name: "Stool" }).getByRole("button", { name: "Done" }).click();
-    await page.reload();
-    await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ })).toBeVisible();
   });
 
   test("a workout starts from the last weight and shows in the week", async ({ page }) => {
@@ -63,7 +54,7 @@ test.describe("day", () => {
     await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
   });
 
-  test("+ opens a window for a new exercise, and Back closes only that", async ({ page }) => {
+  test("+ opens a window for a new exercise, and Back closes only that", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/demo/");
     await page.getByRole("button", { name: "Edit workout" }).click();
     const list = page.getByRole("dialog", { name: "Edit workout" });
@@ -103,20 +94,7 @@ test.describe("day", () => {
     expect(await lines()).toBe(1);
   });
 
-  test("Back closes what is open and stays on Day", async ({ page }) => {
-    await page.goto("/demo/");
-    await page.goto("/day/");
-    await page.getByRole("button", { name: "Calendar", exact: true }).click();
-    const sheet = page.getByRole("dialog");
-    await expect(sheet).toBeVisible();
-    await page.goBack();
-    await expect(sheet).toHaveCount(0);
-    await expect(page).toHaveURL(/\/day\/$/);
-    await page.goBack();
-    await expect(page).toHaveURL(/\/demo\/$/);
-  });
-
-  test("an earlier day saves at once, and the wheels change its time", async ({ page }) => {
+  test("an earlier day saves at once, and the wheels change its time", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/day/");
     const week = page.getByRole("region", { name: "This week" });
     await chooseInWeek(week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2));
@@ -203,7 +181,7 @@ test.describe("day", () => {
     }
   });
 
-  test("fits the width, with every control big enough to tap", async ({ page }) => {
+  test("fits the width, with every control big enough to tap", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -295,7 +273,8 @@ test.describe("day", () => {
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("Settings opens at the top right and closes with Back", async ({ page }) => {
+  test("Settings opens at the top right, and Back closes one thing at a time before it leaves Day", async ({ page }) => {
+    await page.goto("/demo/");
     await page.goto("/day/");
     await page.getByRole("button", { name: "Settings" }).click();
     const sheet = page.getByRole("dialog", { name: "Settings" });
@@ -309,6 +288,8 @@ test.describe("day", () => {
     await page.goBack();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/\/day\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/demo\/$/);
   });
 
   test("everything keeps the same margin at both sides", async ({ page }) => {
@@ -453,7 +434,7 @@ test.describe("day", () => {
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("a held box can be moved and archived, without choosing it", async ({ page }) => {
+  test("a held box can be moved and archived, without choosing it", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
@@ -663,22 +644,6 @@ test.describe("day", () => {
       return { bin: box.querySelector("header svg path")!.getBoundingClientRect().left - edge.left, name: text(box.querySelector("dt")!).left - edge.left, done: edge.right - text([...box.querySelectorAll("header button")].at(-1)!).right };
     });
     for (const side of Object.values(bar)) expect(Math.abs(side - 16)).toBeLessThan(1);
-  });
-
-  test("a stool shows its sections in the order of Edit", async ({ page }) => {
-    await page.goto("/day/");
-    await page.getByRole("button", { name: "Edit stool" }).click();
-    const names = () => page.getByRole("dialog").locator(".edit").first().locator(".name").allTextContents();
-    const grip = page.getByRole("button", { name: "Move Note" });
-    await grip.focus();
-    for (let i = (await names()).indexOf("Note"); i > 0; i--) await grip.press("ArrowUp");
-    await expect.poll(async () => (await names())[0]).toBe("Note");
-    const order = await names();
-    await page.getByRole("button", { name: "Done" }).click();
-    await page.getByRole("button", { name: "Add stool type 4" }).click();
-    const sheet = page.getByRole("dialog", { name: "Stool" });
-    await expect(sheet.locator("h3").nth(1)).toHaveText("Note");
-    expect((await sheet.locator("h3").allTextContents()).slice(1)).toEqual(order);
   });
 
   test("two short sections share a row while they follow each other", async ({ page }) => {

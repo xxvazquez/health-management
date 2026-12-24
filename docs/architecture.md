@@ -38,6 +38,7 @@ flowchart LR
 | Folder | File | What it does |
 |---|---|---|
 | `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
+| | `error.tsx`, `not-found.tsx` | What stands in for a page that crashed or doesn't exist. Both use `Alone` |
 | | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
 | | `exportData.ts` | Every table of a person, for Save a copy |
@@ -77,6 +78,7 @@ flowchart LR
 | Nothing is lost on the way | A change waits until the server confirms it. A refused one stays, with its content and the reason |
 | Nothing is overwritten unseen | A record is changed or deleted only if its `updated_at` is the one this device last saw. Otherwise both versions are shown and the person chooses |
 | Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
+| The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. Its category, which Day doesn't show, is joined the same way. In different units it is asked about. A word of a stool list is joined too, and stays in the list if one of the two has it there |
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
 | Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records, and what was added to it would clash with them |
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
@@ -186,6 +188,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
 | `Fields` | Rows to fill in, on the sign-in page and in a window |
+| `Alone` | A page with only a message and the way on |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |
@@ -214,6 +217,12 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 | Playwright (`e2e/`) | The built site: opening and saving offline, after a reload, on another day, with the phone's Back, and how things line up |
 | RLS (`supabase/tests/`) | One person can't reach another's rows, on a throwaway Postgres in CI |
 
+A test stays only while it guards something that could really break, and each thing is guarded in one place:
+
+- What can be checked without a browser is a Vitest test. A browser test is for real layout, touch, Back and offline.
+- Every browser test runs at phone size. One tagged `@computer` also runs in a wide window, because a mouse, a keyboard or the width could break it.
+- When a feature goes, its tests go in the same commit.
+
 Tests can't reach a server: `vitest.setup.ts` refuses any `fetch` that isn't to this computer, and a browser test fails on a console error, a failed request or a call to another origin.
 
 To run the browser tests, build with a placeholder Supabase project, as CI does:
@@ -229,6 +238,7 @@ When CI fails, the `smoke-test-results` artifact holds each screenshot and trace
 ## Deployment
 
 - `deploy.yml` publishes to GitHub Pages from `main`, only once every `check.yml` and `check-supabase.yml` job has passed.
+- It stops if the secrets `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` are missing, because a build without them is the demo.
 - GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files and its own Supabase project.
 
 ## Database backups

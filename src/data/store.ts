@@ -1,5 +1,5 @@
 import { openDB, type DBSchema } from "idb";
-import { keyOf, TABLES, type Row, type TableName } from "./tables";
+import { keyOf, LINKS, TABLES, type Row, type TableName } from "./tables";
 
 /** Why a change isn't on the server and won't get there by itself. */
 export type Problem =
@@ -29,7 +29,8 @@ export interface Entry {
 
 interface Schema extends DBSchema {
   records: { key: [string, string, string]; value: Entry; indexes: { table: [string, string]; waiting: [string, number] } };
-  counters: { key: string; value: number };
+  /** Counts, and the id of the record that one was joined to. */
+  counters: { key: string; value: number | string };
 }
 
 export type Change =
@@ -64,6 +65,8 @@ const connect = (name: string) =>
       fresh.createObjectStore("counters");
     },
   });
+
+const joinedKey = (owner: string, table: TableName, id: unknown) => `joined ${owner} ${table} ${String(id)}`;
 
 /** Set once the server's records of this table have been here. */
 const arrivedKey = (owner: string, table: TableName) => `arrived ${owner} ${table}`;
@@ -100,7 +103,8 @@ export async function openStore(name = "lauva-day") {
       finished.catch(() => undefined);
       try {
         const records = tx.objectStore("records");
-        let count = (await tx.objectStore("counters").get("edit")) ?? 0;
+        const counters = tx.objectStore("counters");
+        let count = Number((await counters.get("edit")) ?? 0);
         for (const change of changes) {
           count += 1;
           const given = "row" in change ? change.row : "edit" in change ? change.edit : change.remove;
@@ -115,13 +119,16 @@ export async function openStore(name = "lauva-day") {
               continue;
             }
           }
-          const row = "remove" in change ? null : { ...now?.row, ...given, user_id: owner, ...(TABLES[change.table].versioned ? { updated_at: stamp() } : {}) };
+          const link = LINKS[change.table];
+          // The screen may still show the one that was joined to another meanwhile.
+          const joined = link && given[link[0]] ? await counters.get(joinedKey(owner, link[1], given[link[0]])) : undefined;
+          const row = "remove" in change ? null : { ...now?.row, ...given, ...(joined && { [link![0]]: joined }), user_id: owner, ...(TABLES[change.table].versioned ? { updated_at: stamp() } : {}) };
           const entry: Entry = { owner, table: change.table, key, row, base: now?.base ?? null, order: now?.order ?? count, edit: count, sent: now?.sent ?? [] };
           // A clash stays open until it is answered; a refused change gets another try.
           if (now?.problem?.kind === "clash") entry.problem = now.problem;
           await records.put(entry);
         }
-        await tx.objectStore("counters").put(count, "edit");
+        await counters.put(count, "edit");
       } catch (error) {
         try {
           tx.abort();
@@ -138,8 +145,9 @@ export async function openStore(name = "lauva-day") {
     changed();
   }
 
-  /** Replaces one entry based on how it is now, in one step. Returning null removes it. */
-  async function revise(entry: Entry, next: (now: Entry) => Entry | null): Promise<void> {
+  /** Replaces one entry based on how it is now, in one step. Returning null removes it.
+   * Says whether it was still there. */
+  async function revise(entry: Entry, next: (now: Entry) => Entry | null): Promise<boolean> {
     const tx = await begin("readwrite");
     const records = tx.objectStore("records");
     const now = await records.get([entry.owner, entry.table, entry.key]);
@@ -150,6 +158,50 @@ export async function openStore(name = "lauva-day") {
     }
     await tx.done;
     changed();
+    return now !== undefined;
+  }
+
+  /** Puts the server's record in the place of a new one that is the same thing,
+   * and moves whatever belongs to the new one over to it, in one step.
+   * False, and nothing done, when either was changed or deleted here meanwhile. */
+  async function join(entry: Entry, theirs: Row): Promise<boolean> {
+    const { owner, table } = entry;
+    const tx = await begin("readwrite");
+    const [records, counters] = [tx.objectStore("records"), tx.objectStore("counters")];
+    const key = keyOf(table, theirs);
+    const [now, there] = [await records.get([owner, table, entry.key]), await records.get([owner, table, key])];
+    const mine = now?.row;
+    const possible = mine && now.edit === entry.edit && there?.row !== null;
+    if (possible) {
+      await records.delete([owner, table, entry.key]);
+      const kept: Entry = there?.order === undefined ? { owner, table, key, row: theirs, base: theirs, edit: there?.edit ?? 0, sent: [] } : there;
+      // In use here, so it is brought back if it was archived there.
+      if (kept.row!.is_archived && !mine.is_archived) {
+        const count = Number((await counters.get("edit")) ?? 0) + 1;
+        await counters.put(count, "edit");
+        Object.assign(kept, { row: { ...kept.row, is_archived: false, updated_at: stamp() }, order: kept.order ?? count, edit: count });
+      }
+      await records.put(kept);
+      await counters.put(String(theirs.id), joinedKey(owner, table, mine.id));
+      for (const [child, link] of Object.entries(LINKS) as [TableName, readonly [string, TableName]][]) {
+        if (link[1] !== table) continue;
+        for (const other of await records.index("table").getAll([owner, child])) {
+          if (other.row?.[link[0]] !== mine.id) continue;
+          const { problem, ...rest } = other;
+          // One that was refused gets another try, now that what it needs is there.
+          await records.put({ ...rest, ...(problem?.kind === "clash" && { problem }), row: { ...other.row, [link[0]]: theirs.id } });
+        }
+      }
+      // The order of a list names it too.
+      for (const settings of await records.index("table").getAll([owner, "user_preferences"])) {
+        const text = JSON.stringify(settings.row);
+        const next = text.replaceAll(JSON.stringify(mine.id), JSON.stringify(theirs.id));
+        if (settings.order !== undefined && next !== text) await records.put({ ...settings, row: JSON.parse(next) as Row | null });
+      }
+    }
+    await tx.done;
+    if (possible) changed();
+    return Boolean(possible);
   }
 
   /** Takes over the server's records. Whatever still waits here is left alone. */
@@ -178,6 +230,7 @@ export async function openStore(name = "lauva-day") {
   return {
     save,
     revise,
+    join,
     takeOver,
     async rows(owner: string, table: TableName): Promise<Row[]> {
       const tx = await begin("readonly");

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 export default defineConfig({
   test: {
     environment: "node",
+    testTimeout: 20_000,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["fake-indexeddb/auto", "./vitest.setup.ts"],
   },

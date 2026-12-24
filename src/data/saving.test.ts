@@ -59,6 +59,7 @@ describe("every kind of record", () => {
     far.put("categories", { ...ONE.categories, user_id: ME });
     if (table === "symptom_logs") far.put("symptom_items", { ...ONE.symptom_items, user_id: ME });
     if (table === "workout_logs") far.put("workout_items", { ...ONE.workout_items, user_id: ME });
+    if (table === "home_task_entries") far.put("home_tasks", { ...ONE.home_tasks, user_id: ME });
     if (table === "categories") far.drop("categories", { ...ONE.categories, user_id: ME });
     far.state.down = true;
     await put(ONE[table], store, table);
@@ -79,6 +80,15 @@ describe("every kind of record", () => {
     expect(far.rows(table)).toEqual([]);
     expect(await store.rows(ME, table)).toEqual([]);
   });
+});
+
+it("doesn't send a record that was taken away while the ones before it were on their way", async () => {
+  await put(stool({ id: "s1" }));
+  await put(stool({ id: "s2" }));
+  far.state.meanwhile = () => drop({ id: "s2" });
+  await syncAll();
+  expect(far.rows("stool_logs")).toMatchObject([{ id: "s1" }]);
+  expect(await store.rows(ME, "stool_logs")).toHaveLength(1);
 });
 
 describe("one record that can't get through", () => {
@@ -342,6 +352,59 @@ describe("two devices", () => {
     expect(await notes(store)).toEqual(["mine again"]);
     expect((await store.waiting(ME))[0].problem?.kind).toBe("clash");
   });
+});
+
+describe("the same exercise added on two phones", () => {
+  const add = (on: Store, id: string, more: Row = {}) =>
+    on.save(ME, [
+      { table: "categories", row: { id: `c-${id}`, item_type: "workout", name: "Strength Training" } },
+      { table: "workout_items", row: { id, category_id: `c-${id}`, name: "Squat", unit: "kg", is_archived: false, ...more } },
+      { table: "workout_logs", row: { id: `l-${id}`, item_id: id, date: "2026-12-24", weight_kg: 40 } },
+    ]);
+
+  it("becomes one, with the weights of both", async () => {
+    await add(other, "theirs", { is_archived: true });
+    await syncAll(other);
+    await add(store, "mine", { name: " SQUAT " });
+    await syncAll();
+    expect(await store.waiting(ME)).toEqual([]);
+    for (const table of ["categories", "workout_items"] as const) expect(await store.rows(ME, table)).toHaveLength(1);
+    // Adding an archived one brings it back, as it does on one phone.
+    expect(far.rows("workout_items")).toMatchObject([{ id: "theirs", name: "Squat", is_archived: false }]);
+    expect(far.rows("workout_logs").map((row) => [row.id, row.item_id])).toEqual([["l-theirs", "theirs"], ["l-mine", "theirs"]]);
+    // From a sheet that was still open on the one that is gone.
+    await put({ id: "late", item_id: "mine", date: "2026-12-24", weight_kg: 45 }, store, "workout_logs");
+    await syncAll();
+    expect(far.rows("workout_logs")).toContainEqual(expect.objectContaining({ id: "late", item_id: "theirs" }));
+  });
+
+  it("stays a question when they count in different units", async () => {
+    await add(other, "theirs", { unit: "minutes" });
+    await syncAll(other);
+    await add(store, "mine");
+    await syncAll();
+    expect((await store.waiting(ME)).map((entry) => [entry.key, entry.problem?.kind])).toEqual([['["mine"]', "refused"], ['["l-mine"]', "refused"]]);
+    // Nothing recorded with it is lost, and all of it goes once the name is another.
+    await put({ id: "mine", name: "Squat, heavy" }, store, "workout_items");
+    await settle(store, (await store.waiting(ME))[1], "try again");
+    await syncAll();
+    expect(far.rows("workout_logs")).toHaveLength(2);
+  });
+});
+
+it("joins a word added to a stool list on two phones, and the order that names it", async () => {
+  const add = (on: Store, id: string, is_archived = false) =>
+    on.save(ME, [
+      { table: "user_preferences", row: { prefs: { orders: { "stool:how": [id] } } } },
+      { table: "stool_options", row: { id, kind: "characteristic", label: "Greasy", is_archived } },
+    ]);
+  await add(other, "theirs", true);
+  await syncAll(other);
+  await add(store, "mine");
+  await syncAll();
+  expect(await store.waiting(ME)).toEqual([]);
+  expect(far.rows("stool_options")).toMatchObject([{ id: "theirs", is_archived: false }]);
+  expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { "stool:how": ["theirs"] } } }]);
 });
 
 describe("a refused change", () => {

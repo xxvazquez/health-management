@@ -1,5 +1,5 @@
 import { RefusedError, UnreachableError, type Server } from "./sync";
-import { keyOf, TABLE_NAMES, TABLES, type Row, type TableName } from "./tables";
+import { keyOf, LINKS, sameName, TABLE_NAMES, TABLES, type Row, type TableName } from "./tables";
 
 /** Stands in for the database: the rules that saving depends on, in memory.
  * For tests and for trying Day with sample data, never for real ones. */
@@ -13,7 +13,6 @@ export function imitateServer(changed: () => void = () => undefined) {
     /** Runs while a change is on its way. */
     meanwhile: null as null | (() => Promise<unknown>),
   };
-  const LINKS: Partial<Record<TableName, [string, TableName]>> = { symptom_logs: ["item_id", "symptom_items"], symptom_items: ["category_id", "categories"], workout_logs: ["item_id", "workout_items"], workout_items: ["category_id", "categories"] };
   const place = (table: TableName, row: Row) => `${String(row.user_id)} ${keyOf(table, row)}`;
   const copy = (row: Row): Row => ({ ...row, ...(row.updated_at ? { updated_at: String(row.updated_at).replace("Z", "+00:00") } : {}) });
 
@@ -46,7 +45,7 @@ export function imitateServer(changed: () => void = () => undefined) {
     insert: (table, row) =>
       change(`insert ${table}`, () => {
         const rows = tables.get(table)!;
-        const taken = [...rows.values()].some((held) => row.name && held.user_id === row.user_id && String(held.name).toLowerCase() === String(row.name).toLowerCase());
+        const taken = [...rows.values()].some((held) => row.name && held.user_id === row.user_id && held.item_type === row.item_type && sameName(held, row)) || [...rows.values()].some((held) => row.label && held.user_id === row.user_id && held.kind === row.kind && held.label === row.label);
         if (rows.has(place(table, row)) || taken) throw new RefusedError("23505", "duplicate key");
         const link = LINKS[table];
         if (link && !tables.get(link[1])!.has(place(link[1], { user_id: row.user_id, id: row[link[0]] }))) throw new RefusedError("23503", "missing link");

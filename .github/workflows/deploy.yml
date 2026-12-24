@@ -52,7 +52,10 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        run: npm run build
+        # Without them the site would be built as the demo.
+        run: |
+          : "${NEXT_PUBLIC_SUPABASE_URL:?This secret is missing}" "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?This secret is missing}"
+          npm run build
 
       - uses: actions/configure-pages@v5
 

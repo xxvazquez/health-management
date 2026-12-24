@@ -204,8 +204,8 @@ describe("stool on Day", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     tap("Cancel", panel);
     tap("Delete", await screen.findByRole("alertdialog"));
+    await waitFor(async () => expect(await source.store.rows(ME, "stool_logs")).toEqual([]));
     await waitFor(() => expect(stools()).toEqual([]));
-    expect(await source.store.rows(ME, "stool_logs")).toEqual([]);
   });
 
   it("shows the new name of a word on every stool, and changes none of them", async () => {
@@ -228,16 +228,6 @@ describe("stool on Day", () => {
     expect(within(await sheet()).getByText(/Strong smell/)).toBeVisible();
     expect(screen.queryByText(/Smelly/)).toBeNull();
     expect(stools()).toEqual(before);
-  });
-
-  it("asks before deleting", async () => {
-    far.put("stool_logs", full());
-    await open();
-    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    tap("Delete", await change());
-    expect(stools()).toHaveLength(1);
-    tap("Delete", await screen.findByRole("alertdialog"));
-    await waitFor(() => expect(stools()).toEqual([]));
   });
 
   it("says so when the phone can't store it, keeps what was typed and saves it on the next try", async () => {
@@ -271,12 +261,12 @@ describe("stool on Day", () => {
     far.state.down = true;
     tap("Add stool type 3");
     tap("Done", await sheet());
-    expect(await screen.findByText("1 change not sent yet")).toBeVisible();
+    expect(await screen.findByText("No connection: 1 change is only on this phone")).toBeVisible();
     expect(stools()).toEqual([]);
     far.state.down = false;
     window.dispatchEvent(new Event("online"));
     await waitFor(() => expect(stools()).toHaveLength(1));
-    await waitFor(() => expect(screen.queryByText(/not sent yet/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/only on this phone/)).toBeNull());
   });
 
   it("changed on two devices shows both and overwrites neither until answered", async () => {

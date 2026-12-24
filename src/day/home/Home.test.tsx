@@ -151,7 +151,7 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
     fireEvent.click(dishes.getByRole("button", { name: "2 December, 2 of 2" }), { detail: 0 });
     await press("Save");
     // 24 days, without the one there was, the one taken out, and with the weeks of 7, 14 and 21 December.
-    await waitFor(() => expect(entries()).toHaveLength(1 + 22 + 3 + 23), { timeout: 5000 });
+    await waitFor(() => expect(entries()).toHaveLength(1 + 22 + 3 + 23));
     expect(entries().filter((row) => row.task_id === "be" && row.date === "2026-12-03")).toMatchObject([{ person_id: "partner" }]);
     expect(entries().some((row) => row.task_id === "be" && row.date === "2026-12-10")).toBe(false);
     expect(entries().filter((row) => row.task_id === "ba").map((row) => [row.date, row.covers])).toEqual([["2026-12-07", "week"], ["2026-12-14", "week"], ["2026-12-21", "week"]]);
