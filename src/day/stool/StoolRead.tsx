@@ -19,6 +19,7 @@ export function StoolRead({ stool }: { stool: Stool }) {
     .filter((section) => held[section].length > 0)
     .map((section) => ({
       name: SECTIONS[section],
+      long: section === "note",
       value: (
         <>
           {section === "colour" && swatch(held.colour[0]) && <i className="dot" style={{ background: swatch(held.colour[0]) }} />}

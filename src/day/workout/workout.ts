@@ -32,7 +32,7 @@ const UNIT: Record<string, { short: string; title: string; steps: [number, numbe
   reps: { short: "reps", title: "Repetitions", steps: [5, 1] },
 };
 export const unitOf = (unit: string) => UNIT[unit] ?? { short: unit, title: "Amount", steps: [5, 1] as [number, number] };
-export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${unitOf(exercise.unit).short}`;
+export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${lift.weight_kg === 1 && exercise.unit === "reps" ? "rep" : unitOf(exercise.unit).short}`;
 
 /** Counted by the phone, not lifted. */
 const STEPS = "steps";

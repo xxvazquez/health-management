@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Press, Word } from "./Button";
 import { Icon } from "./icons";
 
@@ -9,6 +9,23 @@ function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
   useEffect(() => {
     dialog.current?.showModal();
     dialog.current?.focus();
+  }, [dialog]);
+}
+
+/** Slides a closed sheet out from where the finger left it. It is gone by then: this is only its picture. */
+function useSlideOut(dialog: RefObject<HTMLDialogElement | null>) {
+  useLayoutEffect(() => {
+    const sheet = dialog.current;
+    const home = sheet?.parentElement;
+    return () =>
+      queueMicrotask(() => {
+        if (!sheet?.animate || !home?.isConnected || sheet.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        sheet.inert = true;
+        sheet.ariaHidden = "true";
+        sheet.classList.add("leaving");
+        home.append(sheet);
+        sheet.animate({ transform: "translateY(100%)" }, { duration: 220, easing: "ease-in", fill: "forwards" }).finished.finally(() => sheet.remove());
+      });
   }, [dialog]);
 }
 
@@ -43,12 +60,20 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
 
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
- * stands at the right unless something else is given. */
-export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick={onClose}>Done</Word>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+ * stands at the right unless something else is given. One with pages inside is
+ * `steady`: it never gets lower, so its buttons stay where they are. */
+export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick={onClose}>Done</Word>, steady = false, children }: { title: string; icon: ReactNode; tone: string; steady?: boolean; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
+  const highest = useRef(0);
   useOpen(dialog);
+  useSlideOut(dialog);
+  useEffect(() => {
+    if (!steady || !dialog.current) return;
+    highest.current = Math.max(highest.current, dialog.current.offsetHeight);
+    dialog.current.style.setProperty("--least", `${highest.current}px`);
+  });
   const pull = (by: number) => {
     if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
   };
@@ -122,10 +147,10 @@ export function Window({ title, tone, left, role, onCancel, children }: { title:
 }
 
 /** The two buttons that end a window. Without `onYes` the second sends its form. */
-export function Answers({ action, danger, disabled, onYes, onNo }: { action: string; danger?: boolean; disabled?: boolean; onYes?: () => void; onNo: () => void }) {
+export function Answers({ action, refuse = "Cancel", danger, disabled, onYes, onNo }: { action: string; refuse?: string; danger?: boolean; disabled?: boolean; onYes?: () => void; onNo: () => void }) {
   return (
     <div className="answers">
-      <Press onClick={onNo}>Cancel</Press>
+      <Press onClick={onNo}>{refuse}</Press>
       <Press main={!danger} bad={danger} submit={!onYes} disabled={disabled} onClick={onYes}>
         {action}
       </Press>
@@ -134,11 +159,11 @@ export function Answers({ action, danger, disabled, onYes, onNo }: { action: str
 }
 
 /** Asks before something happens. In red, unless it can be undone. */
-export function Confirm({ question, note = "This can’t be undone.", action, undoable, onYes, onNo }: { question: string; note?: string; action: string; undoable?: boolean; onYes: () => void; onNo: () => void }) {
+export function Confirm({ question, note = "This can’t be undone.", action, refuse, undoable, onYes, onNo }: { question: string; note?: string; action: string; refuse?: string; undoable?: boolean; onYes: () => void; onNo: () => void }) {
   return (
     <Window title={question} role="alertdialog" onCancel={onNo}>
       <p>{note}</p>
-      <Answers action={action} danger={!undoable} onYes={onYes} onNo={onNo} />
+      <Answers action={action} refuse={refuse} danger={!undoable} onYes={onYes} onNo={onNo} />
     </Window>
   );
 }

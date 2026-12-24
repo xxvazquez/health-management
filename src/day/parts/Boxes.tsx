@@ -26,6 +26,8 @@ export interface BoxGroup {
   /** What a screen reader says, when that is more than the name. */
   says?: (word: string) => string;
   row?: Columns;
+  /** What the numbers in the boxes count. */
+  unit?: string;
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
   onMove?: (words: string[]) => Promise<void>;
@@ -56,6 +58,7 @@ export function Boxes({
   says = name,
   end,
   row = 5,
+  unit,
   onPick,
   onMove,
   onArchive,
@@ -85,6 +88,7 @@ export function Boxes({
           <h3>
             {heading}
             {end}
+            {unit && <small>{unit}</small>}
           </h3>
         )
       )}

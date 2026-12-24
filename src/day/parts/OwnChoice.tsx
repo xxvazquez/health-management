@@ -6,11 +6,12 @@ import { Field } from "./Fields";
 import { Icon } from "./icons";
 
 const OTHER = "\n";
+const LONGEST = 40;
 
 /** A row that offers what there is already, or a word of one's own. `none` is what an empty one is called. */
 export function OwnChoice({ label, value, words, none, onPick }: { label: string; value: string; words: string[]; none: string; onPick: (word: string) => void }) {
   const [typing, setTyping] = useState(false);
-  const own = useWord(40);
+  const own = useWord(LONGEST);
   const all = [...new Set([...words, value])].filter(Boolean);
   return (
     <>
@@ -29,7 +30,7 @@ export function OwnChoice({ label, value, words, none, onPick }: { label: string
         <Icon name="next" size={16} />
       </Field>
       {typing && (
-        <Field label="New">
+        <Field label="New" wrong={own.wrong}>
           <input
             autoFocus
             aria-label={`New ${label.toLowerCase()}`}
@@ -38,7 +39,7 @@ export function OwnChoice({ label, value, words, none, onPick }: { label: string
             autoComplete="off"
             onChange={({ target }) => {
               own.type(target.value);
-              onPick(target.value.slice(0, 40));
+              if (target.value.length <= LONGEST) onPick(target.value);
             }}
           />
         </Field>

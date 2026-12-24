@@ -48,8 +48,8 @@ export function ExerciseWindow({
       action={exercise ? "Save" : "Add"}
       name={name}
       field={field}
-      ready={!typing || own.word.trim() !== ""}
-      note={kept && "You can’t change units: it has data."}
+      ready={!typing || own.fine}
+      note={kept && "You can’t change units: it has records."}
       onDelete={onDelete}
       onSave={save}
       onCancel={onCancel}

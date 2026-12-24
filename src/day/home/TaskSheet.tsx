@@ -24,7 +24,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
   const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
   const days = words.days?.length ? words.days : [0, 1, 2, 3, 4, 5, 6];
   const save = () => {
-    if (!name.word.trim() || name.isIn(taken(name.word, words.repeat))) return;
+    if (!name.fine || name.isIn(taken(name.word, words.repeat))) return;
     onSave({ ...words, name: name.word, days: isDaily({ ...NEW, ...words } as HomeTask) ? words.days : [] });
   };
   const pictures = words.icon && !PICTURES.includes(words.icon) ? [words.icon, ...PICTURES] : PICTURES;
@@ -45,7 +45,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
           <Word onClick={onClose}>Cancel</Word>
         )
       }
-      right={<Word disabled={!name.word.trim()} onClick={save}>Save</Word>}
+      right={<Word disabled={!name.fine} onClick={save}>Save</Word>}
     >
       <Fields>
         <Field label="Name" wrong={name.wrong}>
@@ -97,7 +97,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
       {/* Printed below the name, where two lines fit. */}
       <Note note={words.note ?? ""} most={90} onNote={(note) => set({ note: note.replace(/\n/g, " ") })} />
       <Boxes
-        heading="Picture"
+        heading="Icon"
         words={pictures}
         chosen={words.icon ? [words.icon] : []}
         row={7}

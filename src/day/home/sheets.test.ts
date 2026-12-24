@@ -76,7 +76,13 @@ describe("splitPage", () => {
     expect(parts.map((p) => p.map((s) => [s.band, s.rows.length]))).toEqual([[["A", 8]], [["B", 6]]]);
   });
 
-  it("takes two tasks along with write-in rows that don't fit", () => {
+  it("takes the whole last section along with write-in rows that don't fit", () => {
+    const rows = (k: number, section: string) => Array.from({ length: k }, () => task({ page: "P", section }));
+    const [page] = sheetPages([...rows(6, "A"), ...rows(5, "B")], {}, { "daily/P": { writeIn: 2 } });
+    expect(splitPage(page).map((p) => p.map((s) => [s.band, s.rows.length]))).toEqual([[["A", 6]], [["B", 5]]]);
+  });
+
+  it("takes two tasks along when one section and its write-in rows need two pages", () => {
     const [page] = sheetPages(Array.from({ length: 13 }, () => task({ page: "Supplements", shared: false })), { "daily/Supplements": { writeIn: 2 } });
     const parts = splitPage(page);
     expect(parts.map((p) => p[0].rows.length)).toEqual([11, 2]);

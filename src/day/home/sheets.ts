@@ -162,11 +162,18 @@ export function splitPage(page: SheetPage): SheetSection[][] {
   }
   if (!current.length) return parts;
   if (page.others * OTHER > left) {
-    // The write-in rows take a few tasks with them: never a page of only those.
+    // The write-in rows never stand alone on a page. The last section goes with them, whole, unless the two
+    // together are taller than a page; then a few of its tasks do.
     const last = current[current.length - 1];
-    const moved = last.rows.length > 2 ? last.rows.splice(-2) : [];
-    parts.push(current);
-    current = [{ band: last.band, rows: moved }];
+    const height = (last.band ? HEADING : 0) + last.rows.reduce((sum, t) => sum + rowHeight(t), 0);
+    if (current.length > 1 && height + page.others * OTHER <= ROOM) {
+      parts.push(current.slice(0, -1));
+      current = [last];
+    } else {
+      const moved = last.rows.length > 2 ? last.rows.splice(-2) : [];
+      parts.push(current);
+      current = [{ band: last.band, rows: moved }];
+    }
   }
   parts.push(current);
   return parts;

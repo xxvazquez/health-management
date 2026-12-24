@@ -86,7 +86,7 @@ test.describe("day", () => {
 
     // Why a unit stays fits on one line, in this device's letters and in Android's.
     await list.getByRole("button", { name: "Edit Squat" }).click();
-    const why = opened.getByText("You can’t change units: it has data.");
+    const why = opened.getByText("You can’t change units: it has records.");
     const lines = () => why.evaluate((text) => text.clientHeight - 2 * parseFloat(getComputedStyle(text).paddingTop)).then((height) => Math.round(height / 11));
     expect(await lines()).toBe(1);
     await page.addStyleTag({ content: ".day { font-family: var(--font-body) !important; }" });
@@ -330,7 +330,7 @@ test.describe("day", () => {
     }
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Calendar" }).click();
-    expect(await margins("dialog", ".month h3", ".month button:last-child svg")).toEqual(same);
+    expect(await margins("dialog:not(.leaving)", ".month h3", ".month button:last-child svg")).toEqual(same);
   });
 
   test("every header looks the same, on the cards and on the sheets", async ({ page }) => {
@@ -521,20 +521,64 @@ test.describe("day", () => {
     await page.keyboard.type("illi ".repeat(6));
     await expect(list.getByRole("alert")).toHaveCount(0);
     await field.fill("");
-    await page.keyboard.type("W".repeat(20));
-    const kept = await field.inputValue();
-    expect(kept.length).toBeLessThan(15);
+    const kept = "Wwwwwww";
+    await page.keyboard.type(`${kept}${"w".repeat(10)}`);
+    // It is never saved cut off.
+    await page.keyboard.press("Enter");
+    await expect(field).toHaveValue(`${kept}${"w".repeat(10)}`);
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(list.getByRole("alert")).toHaveText("Oops, too long");
-    await page.keyboard.press("Backspace");
+    for (let i = 0; i < 10; i++) await page.keyboard.press("Backspace");
     await expect(list.getByRole("alert")).toHaveCount(0);
     // One long word stays in its column.
-    await page.keyboard.type("W");
     await page.keyboard.press("Enter");
     await list.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const word = page.getByRole("button", { name: kept, exact: true });
     expect(await word.locator(".two").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
+  });
+
+  test("the arrows of the calendar and Done in Settings stay where they are", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Calendar" }).click();
+    const back = page.getByRole("button", { name: "Previous month" });
+    const heights = new Set<number>();
+    for (let month = 0; month < 6; month++) {
+      heights.add(await back.evaluate((arrow) => arrow.closest("dialog")!.offsetHeight));
+      await back.click();
+    }
+    expect(heights.size).toBe(1);
+    await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    const settings = page.getByRole("dialog");
+    await settings.getByRole("button", { name: "Help" }).click();
+    const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
+    const helping = await height();
+    await settings.getByRole("button", { name: "Back" }).click();
+    await expect(settings.getByRole("button", { name: "Help" })).toBeVisible();
+    expect(await height()).toBe(helping);
+  });
+
+  test("no word is split when the phone's text is larger", async ({ page }) => {
+    await page.goto("/day/");
+    await expect(page.locator(".card .tiles button").first()).toBeVisible();
+    // At the normal size five share a row, on a narrow phone too.
+    for (const width of [360, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      const tops = await page.locator(".card .tiles button").evaluateAll((boxes) => boxes.slice(0, 5).map((box) => box.getBoundingClientRect().top));
+      expect(new Set(tops).size, `${width}`).toBe(1);
+      expect(tops.length).toBe(5);
+    }
+    await page.addStyleTag({ content: "html:has(.day) { font-size: 22px !important; } .day .tiles button { overflow-wrap: normal !important; }" });
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    await page.getByRole("button", { name: "Symptoms" }).click();
+    const split = await page.locator("dialog .tiles button").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 2).map((box) => box.textContent));
+    expect(split).toEqual([]);
+    const cut = await page.locator("dialog .two").evaluateAll((names) => names.filter((name) => name.scrollHeight > name.clientHeight + 2).map((name) => name.textContent));
+    expect(cut).toEqual([]);
+    const spilt = await page.locator(".seven:not([inert]) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
+    expect(spilt).toEqual([]);
   });
 
   test("the bin at the top left deletes a stool, after asking", async ({ page }) => {
@@ -625,10 +669,10 @@ test.describe("day", () => {
     await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last());
     await expect(sheet.locator("dt")).toHaveText(["Type", "Time", "Pellets", "Size", "Colour", "Time on toilet", "Note"]);
     await expect(sheet.locator("dd")).toHaveText(["2", /^\d\d:\d\d$/, "4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
-    // Every row is as tall as the others, from side to side, right below the one before.
+    // Every row is as tall as the others, from side to side, right below the one before. A note stands below its name.
     const rows = await sheet.evaluate((box) => {
       const at = (one: Element) => one.getBoundingClientRect();
-      const [names, values] = [[...box.querySelectorAll("dt")].map(at), [...box.querySelectorAll("dd")].map(at)];
+      const [names, values] = [[...box.querySelectorAll("dt:not(.long)")].map(at), [...box.querySelectorAll("dd:not(.long)")].map(at)];
       return {
         tall: [...new Set(names.map((one) => Math.round(one.height)))],
         gaps: [Math.round(names[0].top - at(box.querySelector("header")!).bottom), ...names.slice(1).map((one, i) => Math.round(one.top - names[i].bottom)), ...values.map((one, i) => Math.round(one.left - names[i].right))].filter(Boolean),

@@ -72,7 +72,7 @@ function Opened({ open, account }: { open: () => Promise<Source>; account?: Acco
   }, [open]);
   return (
     <main className="day">
-      {blocked && <p className="failed">Lauva can’t store anything on this device, so nothing can be added.</p>}
+      {blocked && <p className="failed">Lauva can’t store anything on this phone, so nothing can be added.</p>}
       {source && (
         <DataProvider source={source} tables={source.example ? WITH_SHARED : TABLES}>
           <Day account={account} shared={source.example} />
@@ -212,7 +212,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
       {shared && <Places now={place} onGo={go} />}
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={place === "day" ? byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
-      {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}
+      {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "edit home" && <HomeEdit onClose={close} />}
       {open?.sheet === "print" && <HomePrint today={today} onClose={close} />}
