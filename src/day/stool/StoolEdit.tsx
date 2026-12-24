@@ -2,20 +2,16 @@
 
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
-import type { Row } from "@/data/tables";
 import { AddWord, useAdding } from "../parts/AddWord";
 import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
-import { layoutOf, setBeside, type Layout } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
-import { canDelete, choicesOf, FIXED, heldBy, isFixed, isList, isOwn, isShort, isSorted, SECTIONS, sorted, STOOL_SHEET, withWord, type OwnSection, type Section } from "./arrange";
+import { useSort } from "../parts/useSort";
+import { canDelete, choicesOf, FIXED, heldBy, isFixed, isList, isOwn, reordered, SECTIONS, withWord, type OwnSection, type Section } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
 import { flip, useStoolSetup } from "./useStoolSetup";
-
-type StoolLayout = Layout<Section>;
-type Arrange = (next: (layout: StoolLayout) => StoolLayout) => Promise<void>;
 
 const PICTURE: Record<Section, IconName> = { symptom: "symptoms", how: "look", pellets: "pellets", pieces: "pieces", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
 
@@ -42,6 +38,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   });
 
   const own = section !== null && isOwn(section) ? section : null;
+  const sort = useSort(own ? choicesOf(own, options, preferences).map(({ label }) => ({ key: label, name: shown(label) })) : [], (words) => own && void editChoices(own, (now) => reordered(now, words)));
   return (
     <Sheet
       title={section === null ? "Edit stool" : SECTIONS[section]}
@@ -56,9 +53,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
                 <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggle}>
                   <Icon name="plus" />
                 </button>
-                <button aria-label="Sort A–Z" disabled={isSorted(choicesOf(own, options, preferences))} onClick={() => void editChoices(own, sorted)}>
-                  <Icon name="sort" />
-                </button>
+                {sort.button}
               </>
             )}
           </Tools>
@@ -67,17 +62,15 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
     >
       {failed && <NotSaved />}
       {section === null ? (
-        <>
-          <EditList
-            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
-            onArchive={(key, archived) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, archived) }))}
-            onOrder={(order) => arrange((now) => ({ ...now, order: order as Section[] }))}
-          />
-          <Beside layout={layout} short={(key) => isShort(key, count(key, options, preferences))} arrange={arrange} />
-        </>
+        <EditList
+          items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
+          onArchive={(key, archived) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, archived) }))}
+          onOrder={(order) => arrange((now) => ({ ...now, order: order as Section[] }))}
+        />
       ) : (
         <>
           {own && adding && <AddWord key={own} field={field} taken={(word) => taken(own, word)} onAdd={(word) => void editChoices(own, (now) => withWord(own, now, word) ?? now)} />}
+          {sort.undo}
           {own && <Choices section={own} choices={choicesOf(own, options, preferences)} stools={rows("stool_logs") as Stool[]} edit={(next) => editChoices(own, next)} />}
           {section === "colour" && (
             <EditList
@@ -100,33 +93,6 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
 }
 
 const said = (section: Section, word: string) => (section === "time" ? `${word} minutes` : word);
-
-const count = (section: Section, options: Row[], preferences: Row | undefined) =>
-  isList(section)
-    ? choicesOf(section, options, preferences).filter((choice) => choice.on).length
-    : isFixed(section)
-      ? FIXED[section].length - (layoutOf(STOOL_SHEET, preferences).off[section]?.length ?? 0)
-      : Infinity;
-
-/** Every two sections that could share a row as they are placed now. */
-function Beside({ layout, short, arrange }: { layout: StoolLayout; short: (section: Section) => boolean; arrange: Arrange }) {
-  const seen = layout.order.filter((section) => !layout.hidden.includes(section));
-  const pairs = seen.slice(1).flatMap((right, i): [Section, Section][] => (short(seen[i]) && short(right) ? [[seen[i], right]] : []));
-  if (pairs.length === 0) return null;
-  const pairOf = (key: string) => pairs.find((pair) => pair.join() === key)!;
-  return (
-    <section>
-      <h3>Side by side</h3>
-      <EditList
-        label="Side by side"
-        items={pairs.map(([left, right]) => {
-          return { key: [left, right].join(), name: `${SECTIONS[left]} and ${SECTIONS[right]}`, on: layout.beside.some(([a, b]) => a === left && b === right) };
-        })}
-        onSwitch={(key, on) => void arrange((now) => setBeside(now, ...pairOf(key), on))}
-      />
-    </section>
-  );
-}
 
 function Choices({ section, choices, stools, edit }: { section: OwnSection; choices: Choice[]; stools: Stool[]; edit: (next: (choices: Choice[]) => Choice[]) => Promise<void> }) {
   const [deleting, setDeleting] = useState<Choice | null>(null);

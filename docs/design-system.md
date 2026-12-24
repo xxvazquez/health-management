@@ -13,13 +13,13 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--field` | Every box to tap or type in, the days of the calendar and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
-| `--box` · `--tile` · `--icon` · `--switch` | The least there is to tap, an icon's tile, an icon, a switch |
+| `--box` · `--tile` · `--icon` | The least there is to tap, an icon's tile, an icon |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
 | `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
 | `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
-- The margin at both sides is `--side` (16px) everywhere. An icon or a switch ends there itself, not the larger area around it that takes the tap.
+- The margin at both sides is `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap.
 - Every group of choices begins and ends on those margins: boxes share the width of the row, they never float in it.
 - The white above a group of boxes and below it, or below its words, looks the same. `Boxes` sets it for every group.
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.

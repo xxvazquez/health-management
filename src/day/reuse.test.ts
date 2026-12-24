@@ -32,8 +32,8 @@ it("reads the whole of Day", () => {
   expect(rules.length).toBeGreaterThan(150);
 });
 
-it("makes headers, panels, lists with switches and drawings only in parts", () => {
-  const made = /<(h2|dialog|header|ul|dl|svg)\b|role="switch"/g;
+it("makes headers, panels, lists and drawings only in parts", () => {
+  const made = /<(h2|dialog|header|ul|dl|svg)\b/g;
   // The header of Day itself, and the seven types, which no icon set has.
   const own = ["DayScreen.tsx <header", "stool/stoolIcons.tsx <svg"];
   const found = code

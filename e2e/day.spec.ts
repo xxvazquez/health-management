@@ -85,6 +85,15 @@ test.describe("day", () => {
     await page.goBack();
     await expect(opened).toHaveCount(0);
     await expect(list).toBeVisible();
+
+    // Why a unit stays fits on one line, in this device's letters and in Android's.
+    await list.getByRole("button", { name: "Edit Squat" }).click();
+    const why = opened.getByText("You can’t change units: it has data.");
+    const lines = () => why.evaluate((text) => text.clientHeight - 2 * parseFloat(getComputedStyle(text).paddingTop)).then((height) => Math.round(height / 11));
+    expect(await lines()).toBe(1);
+    await page.addStyleTag({ content: ".day { font-family: var(--font-body) !important; }" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await lines()).toBe(1);
   });
 
   test("Back closes what is open and stays on Day", async ({ page }) => {
@@ -303,7 +312,7 @@ test.describe("day", () => {
     expect(await margins("main", ".top h1 small", ".top .initial")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
-    expect(await margins("dialog", ".edit .grip path", ".edit .act:last-child svg, .edit .switch i")).toEqual(same);
+    expect(await margins("dialog", ".edit .grip path", ".edit .act:last-child svg")).toEqual(same);
     // Rows and the heading between two lists follow each other without a gap, and are equally tall.
     const stack = await page.locator("dialog").evaluate((box) => {
       const parts = [...box.querySelectorAll(".edit li, section > h3")].map((one) => one.getBoundingClientRect());
@@ -316,7 +325,6 @@ test.describe("day", () => {
       return { gap: Math.round(tile.left - grip.right), tap: [area.width, area.height].map(Math.round), onTop: document.elementFromPoint(area.right - 1, area.top + area.height / 2)?.closest(".grip") !== null };
     });
     expect(row).toEqual({ gap: 12, tap: [44, 44], onTop: true });
-    expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
     for (const name of ["Colour", "Size"]) {
       await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
       expect(await margins("dialog", name === "Size" ? ".edit .name" : ".edit .tile", ".edit .act:last-child svg"), name).toEqual(same);
@@ -490,17 +498,21 @@ test.describe("day", () => {
     await expect(sheet).toHaveCount(0);
   });
 
-  test("A–Z sorts a list, and a word stops at 24 characters", async ({ page }) => {
+  test("a list sorts both ways and back, and a word stops at 24 characters", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
     await page.getByRole("button", { name: "Edit Characteristics" }).click();
     const list = page.getByRole("dialog", { name: "Characteristics" });
     const names = () => list.locator(".edit .name").allTextContents();
     const before = await names();
-    const sort = list.getByRole("button", { name: "Sort A–Z" });
-    await sort.click();
-    await expect.poll(names).toEqual([...before].sort((a, b) => a.localeCompare(b)));
-    await expect(sort).toBeDisabled();
+    const sorted = [...before].sort((a, b) => a.localeCompare(b));
+    await list.getByRole("button", { name: "Sort A–Z" }).click();
+    await expect.poll(names).toEqual(sorted);
+    await list.getByRole("button", { name: "Sort Z–A" }).click();
+    await expect.poll(names).toEqual([...sorted].reverse());
+    await list.getByRole("button", { name: "Undo" }).click();
+    await expect.poll(names).toEqual(before);
+    await expect(list.getByRole("button", { name: "Undo" })).toHaveCount(0);
 
     await list.getByRole("button", { name: "Add to Characteristics" }).click();
     const field = list.getByRole("textbox", { name: "New choice" });
@@ -536,7 +548,8 @@ test.describe("day", () => {
       page.locator("dialog").evaluate((box, one) => box.querySelector(one)!.getBoundingClientRect().left - box.getBoundingClientRect().left, selector);
     await expect(bin).toBeVisible();
     expect(Math.abs((await begins("header svg path")) - 16)).toBeLessThan(1.5);
-    expect((await bin.boundingBox())!.width).toBeGreaterThanOrEqual(43.5);
+    const area = (await bin.boundingBox())!;
+    expect([area.width, area.height].map(Math.round)).toEqual([36, 44]);
     await bin.click();
     const question = page.getByRole("alertdialog");
     await question.getByRole("button", { name: "Cancel" }).click();
@@ -556,7 +569,7 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Edit Characteristics" }).click();
     await expect(page.getByRole("dialog", { name: "Characteristics" })).toBeVisible();
     expect(Math.abs((await begins("header svg path")) - 16)).toBeLessThan(1.5);
-    // The longest title leaves room for the three icons beside it, on every phone.
+    // The longest title stands further from the three icons than they do from each other, on every phone.
     for (const width of [360, 375, 440]) {
       await page.setViewportSize({ width, height: 800 });
       const room = await page.locator("dialog").evaluate((box) => {
@@ -565,7 +578,7 @@ test.describe("day", () => {
         range.selectNodeContents(box.querySelector("h2")!);
         return range.getBoundingClientRect().left - ends;
       });
-      expect(room, `${width}px`).toBeGreaterThan(5);
+      expect(room, `${width}px`).toBeGreaterThan(16);
     }
   });
 
@@ -648,11 +661,8 @@ test.describe("day", () => {
     expect((await sheet.locator("h3").allTextContents()).slice(1)).toEqual(order);
   });
 
-  test("two sections share a row only while both are short", async ({ page }) => {
+  test("two short sections share a row while they follow each other", async ({ page }) => {
     await page.goto("/day/");
-    await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("switch", { name: "Pieces and Size" }).click();
-    await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
     // Both at the same moment, as the sheet slides up.
@@ -661,10 +671,20 @@ test.describe("day", () => {
         const top = (name: string) => [...element.querySelectorAll("h3")].find((heading) => heading.textContent === name)!.getBoundingClientRect().top;
         return Math.round(top("Size") - top("Pieces"));
       });
+    expect(await below()).toBe(0);
+    // Moved apart, each has a row of its own.
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    const move = page.getByRole("button", { name: "Move Size" });
+    await move.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
     expect(await below()).toBeGreaterThan(0);
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("switch", { name: "Pieces and Size" }).click();
+    await move.focus();
+    await page.keyboard.press("ArrowUp");
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     expect(await below()).toBe(0);
@@ -673,7 +693,6 @@ test.describe("day", () => {
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Edit stool" }).click();
     await archive(page, "Archive Pieces");
-    await expect(page.getByRole("switch")).toHaveCount(0);
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     await expect(sheet.getByRole("heading", { name: "Pieces" })).toHaveCount(0);

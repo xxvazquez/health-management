@@ -103,13 +103,13 @@ A row in Settings. It puts everything the account holds in the database into one
 | Section | Choices | Can be |
 |---|---|---|
 | Type | 1–7 | Nothing: it is always first |
-| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, sorted A–Z, archived, deleted if no stool has the word |
+| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, sorted A–Z or Z–A, archived, deleted if no stool has the word |
 | Colour | Seven colours | Archived |
 | Pellets, Pieces, Size, Time on toilet | A fixed scale | Archived |
 | Note | A text | |
 
 - The hour of the stool stands beside Type and is not in Edit.
-- Every section except Type can be moved or archived. Two that follow each other and have up to three choices each can share a row.
+- Every section except Type can be moved or archived. Two that follow each other and have up to three choices each share a row.
 - Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
 - On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool, after asking. Done ends it.
 - Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
@@ -146,7 +146,8 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `useHold` | Holding a box to move or archive it |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
-| `EditList` | A list whose rows are archived and brought back, or have switches, optionally moved by a grip |
+| `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
+| `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `DayBox` | One record in the week: an icon with a short text below |
 | `Drawing` | The frame for a drawing of our own |
 | `Fields` | Rows to fill in, on the sign-in page and in a window |
@@ -154,13 +155,13 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon` | The icons, all drawn with the same line |
-| `layout.ts` | The order, archived sections and shared rows of any sheet, given its `Arrangeable` |
+| `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |
 | `words.ts` | Whether two typed words are the same, and lists from A to Z |
 | `preferences.ts` | Reading and saving one setting without touching the others |
 
 `reuse.test.ts` fails when something is made a second time instead of taken from here:
 
-- a header, a panel, a list with switches or a drawing outside `parts/`
+- a header, a panel, a list or a drawing outside `parts/`
 - a button with a word that isn't a `Press` or a `Word`
 - the same class in two files, or four lines of code copied to another file
 - five declarations that two rules in `day.css` share

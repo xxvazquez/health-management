@@ -9,10 +9,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #dedede; --in-day: #f5f5f5;
   --bad: #955553; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
-  /* The margin at both sides of everything. An icon or switch ends there itself, not the larger area around it that takes the tap. */
+  /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
-  /* The least there is to tap, a header or a row to fill in, an icon's tile, an icon, a switch, the space between things, and corners. */
-  --box: 44px; --row: 52px; --tile: 32px; --icon: 20px; --switch: 40px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
+  /* The least there is to tap, a header or a row to fill in, an icon's tile, an icon, the space between things, and corners. */
+  --box: 44px; --row: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 9px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
@@ -46,7 +46,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(button, a, .wheel):focus-visible { outline: 2px solid var(--tap); outline-offset: -2px; }
 .day button:disabled { opacity: .35; cursor: default; }
 .day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
-.day :is(.icon, .grip, .act, .switch) { display: grid; place-items: center; width: var(--box); height: var(--box); }
+.day :is(.icon, .grip, .act) { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .icon { color: var(--tap); }
 /* What is tapped is a box, a word or an icon. A box is the main action or an answer, a word is everything else.
  * Green is to tap, red loses something. In a coloured header, where green is hard to read, they have its colour. */
@@ -158,6 +158,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .fold svg { transform: rotate(90deg); }
 .day .fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
 .day :is(.time, .fold)::after { content: ""; position: absolute; inset: -6px 0; }
+/* What the sort did, and the word that takes it back. */
+.day .sorted { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); border-bottom: 1px solid var(--grid); }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
 /* The boxes fill the row, so every section begins and ends on the same lines, and seven stand below the seven types. */
@@ -238,22 +240,23 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .window p { margin: 4px 0 var(--side); font-size: var(--label); color: var(--ink2); }
 .day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .day .window .fields { margin: 0 calc(-1 * var(--side)) var(--side); box-shadow: inset 0 -1px var(--line); text-align: left; }
+.day .fields + p:not([role]) { font-size: var(--tiny); }
 .day .window [role="alert"] { color: var(--bad-ink); }
 
 .day .card { position: relative; }
 .day .corner { position: absolute; top: -2px; right: var(--flush); color: var(--k); }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
-.day .tools { display: flex; margin-left: calc((var(--icon) - var(--box)) / 2 - 3px); }
+/* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
+.day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
 .day .headed > .tools { position: absolute; top: calc((var(--row) - var(--box)) / 2); left: var(--side); color: var(--k); }
-.day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--box); min-height: var(--box); margin: 0; padding: 0; }
+.day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */
 .day .body section > h3:has(+ :is(.edit, .row)) { margin: 0; }
 .day .edit { margin: 0; padding: 0; list-style: none; }
-/* The switch, or the icon that archives, is always last, in the middle of the area that takes the tap. */
-.day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 calc(var(--side) - (var(--box) - var(--switch)) / 2) 0 var(--side); background: var(--card); }
-.day .edit.icons li { padding-right: var(--flush); }
+/* The icon that archives is always last, in the middle of the area that takes the tap. */
+.day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 var(--flush) 0 var(--side); background: var(--card); }
 .day .edit.plain li { grid-template-columns: minmax(0, 1fr) var(--box); }
 /* The lines of the grip start at the margin. Its tap area reaches the edge, and a little over the icon beside it. */
 .day .edit.movable li { grid-template-columns: var(--tile) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
@@ -263,10 +266,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .edit .name svg { color: var(--ink2); }
 .day .edit .act { flex: none; }
 .day .grip { position: relative; }
-.day .switch i { width: var(--switch); height: 24px; padding: 2px; border-radius: 50px; background: var(--off); transition: background .15s; }
-.day .switch i::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px var(--dim); transition: transform .15s; }
-.day .switch[aria-checked="true"] i { background: var(--k); }
-.day .switch[aria-checked="true"] i::before { transform: translateX(16px); }
 .day .add { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--gap); padding: 12px 6px 12px var(--side); }
 .day .add input { padding: 0 12px; }
 /* Only the width is given, so both keep their own proportions. */

@@ -14,7 +14,7 @@ const TIPS: { about: string; tips: Tip[] }[] = [
     about: "Shortcuts",
     tips: [
       { icon: "hold", name: "Hold a box", note: "Move or archive it while you add or change a record" },
-      { icon: "beside", name: "Two sections side by side", note: "For short ones, in Edit under Side by side" },
+      { icon: "beside", name: "Two sections side by side", note: "Move one short section right after another in Edit" },
     ],
   },
   {

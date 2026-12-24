@@ -200,18 +200,25 @@ it("counts a new exercise in a unit of one's own, and offers it again", async ()
   expect(far.rows("workout_items")).toHaveLength(2);
 });
 
-it("sorts the exercises A–Z", async () => {
+it("sorts the exercises both ways, and brings back the order from before", async () => {
   known();
-  far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
-  far.put("user_preferences", { user_id: ME, prefs: { orders: { workout: ["sq", "be"] } } });
+  for (const [id, name] of [["be", "Bench Press"], ["de", "Deadlift"]])
+    far.put("workout_items", { id, user_id: ME, name, category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("user_preferences", { user_id: ME, prefs: { orders: { workout: ["sq", "be", "de"] } } });
   await open();
   tap("Edit workout");
-  const panel = await sheet();
-  const sort = within(panel).getByRole("button", { name: "Sort A–Z" });
-  await waitFor(() => expect(sort).toBeEnabled());
-  fireEvent.click(sort);
-  await waitFor(() => expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { workout: ["be", "sq"] } } }]));
-  expect(sort).toBeDisabled();
+  const panel = within(await sheet());
+  const press = async (name: string) => fireEvent.click(await panel.findByRole("button", { name }));
+  const kept = (...ids: string[]) => waitFor(() => expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { workout: ids } } }]));
+  await panel.findByText("Deadlift");
+  expect(panel.queryByRole("button", { name: "Undo" })).toBeNull();
+  await press("Sort A–Z");
+  await kept("be", "de", "sq");
+  await press("Sort Z–A");
+  await kept("sq", "de", "be");
+  await press("Undo");
+  await kept("sq", "be", "de");
+  await waitFor(() => expect(panel.queryByRole("button", { name: "Undo" })).toBeNull());
 });
 
 it("opens an exercise to rename it, and changes its unit or deletes it only while nothing is recorded", async () => {

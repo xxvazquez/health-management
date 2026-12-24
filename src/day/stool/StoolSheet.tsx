@@ -203,7 +203,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
         fold={STOOL_SHEET.folded.includes(section) ? { open: open.includes(section), onToggle: () => setOpen(flip(open, section, !open.includes(section))) } : undefined}
       />
     );
-  const laid = rowsOf(sections, layout.beside, (section) => section !== "note" && isShort(section, parts[section].words.length)).map((row) =>
+  const laid = rowsOf(sections, (section) => section !== "note" && isShort(section, parts[section].words.length)).map((row) =>
     row.length === 2 ? (
       <div key={row.join()} className="pair">
         {row.map(part)}

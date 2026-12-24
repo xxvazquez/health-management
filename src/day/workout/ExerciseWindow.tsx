@@ -78,7 +78,7 @@ export function ExerciseWindow({
             </Field>
           )}
         </Fields>
-        {wrong ? <p role="alert">{wrong}</p> : kept && <p>What you recorded is in {unit}, so the unit stays.</p>}
+        {wrong ? <p role="alert">{wrong}</p> : kept && <p>You can’t change units: it has data.</p>}
         <Answers action={exercise ? "Save" : "Add"} disabled={!ready} onNo={onCancel} />
       </form>
     </Window>

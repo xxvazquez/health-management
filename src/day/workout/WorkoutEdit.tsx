@@ -9,10 +9,11 @@ import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
+import { useSort } from "../parts/useSort";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { ExerciseWindow } from "./ExerciseWindow";
 import { useWorkout } from "./useWorkout";
-import { addExercise, changeExercise, heldIn, isSorted, nameTaken, saveExerciseOrder, sorted, unitsOf, type Exercise } from "./workout";
+import { addExercise, changeExercise, heldIn, nameTaken, saveExerciseOrder, unitsOf, type Exercise } from "./workout";
 
 /** The person's exercises: which are on the card, in what order, those archived, and new ones. A tap on one opens it. */
 export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => void }) {
@@ -33,6 +34,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
 
   const unused = (exercise: Exercise) => !lifts.some((lift) => lift.item_id === exercise.id);
   const order = (ids: string[]) => change(async () => [saveExerciseOrder((await read("user_preferences"))[0], ids)]);
+  const sort = useSort(exercises.map(({ id, name }) => ({ key: id, name })), (ids) => void order(ids));
   const add = (name: string, unit: string) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, today));
   return (
     <>
@@ -46,13 +48,12 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
             <button aria-label="Add an exercise" aria-expanded={adding} onClick={toggle}>
               <Icon name="plus" />
             </button>
-            <button aria-label="Sort A–Z" disabled={isSorted(exercises)} onClick={() => void order(sorted(exercises).map((exercise) => exercise.id))}>
-              <Icon name="sort" />
-            </button>
+            {sort.button}
           </Tools>
         }
       >
         {failed && <NotSaved />}
+        {sort.undo}
         {exercises.length === 0 && <Quiet>No exercises yet. Add one with +.</Quiet>}
         {exercises.length > 0 && (
           <EditList
@@ -68,7 +69,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
             }))}
             onArchive={(id, archived) => void change(async () => [{ table: "workout_items", edit: { id, is_archived: archived } }])}
             onOrder={order}
-            />
+          />
         )}
       </Sheet>
       {adding && (

@@ -9,7 +9,7 @@ import { useStored } from "./useStored";
 interface EditItem {
   key: string;
   name: string;
-  /** Switched on, or not archived. */
+  /** False once archived. */
   on: boolean;
   icon?: ReactNode;
   onOpen?: () => void;
@@ -17,24 +17,22 @@ interface EditItem {
   onDelete?: () => void;
 }
 
-/** Things to archive, after asking, and bring back, or with `onSwitch` to switch on and off.
+/** Things to archive, after asking, and bring back.
  * With `onOrder` a grip at the left moves them. The archived ones stand below, under a heading of their own. */
 export function EditList({
   label,
   items,
   onArchive,
-  onSwitch,
   onOrder,
 }: {
   label?: string;
   items: EditItem[];
-  onArchive?: (key: string, archived: boolean) => void;
-  onSwitch?: (key: string, on: boolean) => void;
+  onArchive: (key: string, archived: boolean) => void;
   onOrder?: (keys: string[]) => Promise<void>;
 }) {
   const [archiving, setArchiving] = useState<EditItem | null>(null);
-  const used = onArchive ? items.filter((item) => item.on) : items;
-  const archived = onArchive ? items.filter((item) => !item.on) : [];
+  const used = items.filter((item) => item.on);
+  const archived = items.filter((item) => !item.on);
   // An archived one stays behind the one it followed.
   const withArchived = (moved: string[]) => {
     const keys = [...moved];
@@ -48,7 +46,7 @@ export function EditList({
     onOrder && ((next) => onOrder(withArchived(next))),
   );
   const { order, dragging, handleProps, rowRef } = useDragReorder(stored, store);
-  const kind = (movable: boolean) => ["edit", !items.some((item) => item.icon) && "plain", onArchive && "icons", movable && "movable"].filter(Boolean).join(" ");
+  const kind = (movable: boolean) => ["edit", !items.some((item) => item.icon) && "plain", movable && "movable"].filter(Boolean).join(" ");
 
   const act = (icon: IconName, says: string, onClick: () => void) => (
     <button className="act" aria-label={says} onClick={onClick}>
@@ -69,12 +67,7 @@ export function EditList({
           {item.onDelete && act("bin", `Delete ${item.name}`, item.onDelete)}
         </span>
       )}
-      {onArchive && (item.on ? act("archive", `Archive ${item.name}`, () => setArchiving(item)) : act("restore", `Bring back ${item.name}`, () => onArchive(item.key, false)))}
-      {onSwitch && (
-        <button className="switch" role="switch" aria-checked={item.on} aria-label={item.name} onClick={() => onSwitch(item.key, !item.on)}>
-          <i />
-        </button>
-      )}
+      {item.on ? act("archive", `Archive ${item.name}`, () => setArchiving(item)) : act("restore", `Bring back ${item.name}`, () => onArchive(item.key, false))}
     </>
   );
 
@@ -111,7 +104,7 @@ export function EditList({
         <ConfirmArchive
           name={archiving.name}
           onYes={() => {
-            onArchive?.(archiving.key, true);
+            onArchive(archiving.key, true);
             setArchiving(null);
           }}
           onNo={() => setArchiving(null)}

@@ -1,7 +1,7 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { inOrderOf, saveOrder } from "../parts/preferences";
-import { isSortedBy, sameWord, sortedBy, tidy } from "../parts/words";
+import { sameWord, sortedBy, tidy } from "../parts/words";
 
 export interface Exercise {
   id: string;
@@ -51,14 +51,11 @@ export function unitFrom(word: string, units: string[]): string {
 export const unitTaken = (word: string) => (sameWord(word, STEPS) ? PHONE : null);
 const ORDER = "workout";
 
-const nameOf = (exercise: Exercise) => exercise.name;
-export const sorted = (exercises: Exercise[]) => sortedBy(exercises, nameOf);
-export const isSorted = (exercises: Exercise[]) => isSortedBy(exercises, nameOf);
 
 /** Every exercise in the person's order, the archived ones included. */
 export function exercisesFrom(items: Row[], preferences: Row | undefined): Exercise[] {
   const all = items.filter((item) => !isSteps(item)).map((item) => ({ id: String(item.id), name: String(item.name), unit: String(item.unit ?? UNITS[0]), on: !item.is_archived }));
-  return inOrderOf(preferences, ORDER, sorted(all), (exercise) => exercise.id);
+  return inOrderOf(preferences, ORDER, sortedBy(all, (exercise) => exercise.name), (exercise) => exercise.id);
 }
 export const saveExerciseOrder = (preferences: Row | undefined, ids: string[]): Change => saveOrder(preferences, ORDER, ids);
 

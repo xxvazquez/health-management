@@ -125,7 +125,7 @@ erDiagram
 
 | Key | Meaning |
 |---|---|
-| `stoolSheet` | `order`, `hidden` (archived sections), `beside` (pairs sharing a row) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
+| `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
 
 ## On the phone

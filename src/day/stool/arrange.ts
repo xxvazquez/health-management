@@ -2,8 +2,8 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { FITS_BESIDE, type Arrangeable } from "../parts/layout";
 import { inOrderOf, saveOrder } from "../parts/preferences";
-import { isSortedBy, sameWord, sortedBy, tidy } from "../parts/words";
-import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, shown, type Choice, type Kind, type Stool } from "./stool";
+import { sameWord, tidy } from "../parts/words";
+import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
@@ -19,7 +19,7 @@ export const SECTIONS = {
   note: "Note",
 } as const;
 export type Section = keyof typeof SECTIONS;
-export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, beside: [["pieces", "size"]], folded: ["symptom"] };
+export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, folded: ["symptom"] };
 
 /** Sections whose choices are the person's own to add and remove. */
 export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"], paper: ["paper"], washed: ["washed"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
@@ -82,10 +82,6 @@ export function withWord(section: OwnSection, choices: Choice[], word: string): 
  * them holds can go for good. */
 export const canDelete = (choice: Choice, stools: Stool[]) =>
   !BUILT_IN[choice.kind].includes(choice.label) && !stools.some((stool) => [...(stool.symptoms ?? []), ...(stool.characteristics ?? []), ...(stool.hygiene ?? []), stool.floatation].includes(choice.label));
-
-const nameOf = (choice: Choice) => shown(choice.label);
-export const sorted = (choices: Choice[]) => sortedBy(choices, nameOf);
-export const isSorted = (choices: Choice[]) => isSortedBy(choices, nameOf);
 
 /** Puts the choices with these words in this order. All others keep their places. */
 export function reordered(choices: Choice[], words: string[]): Choice[] {

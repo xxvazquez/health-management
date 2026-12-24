@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, saveChoices, STOOL_SHEET, withWord } from "./arrange";
-import { layoutOf, layoutText, rowsOf, setBeside } from "../parts/layout";
+import { layoutOf, layoutText, rowsOf } from "../parts/layout";
 import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
@@ -98,10 +98,10 @@ describe("arranging the stool sheet", () => {
 
   it("puts two short sections that follow each other on one row", () => {
     const short = (section: string) => section !== "symptom";
-    expect(rowsOf(["symptom", "pieces", "size"], [["pieces", "size"]], short)).toEqual([["symptom"], ["pieces", "size"]]);
-    expect(rowsOf(["pieces", "symptom", "size"], [["pieces", "size"]], short)).toEqual([["pieces"], ["symptom"], ["size"]]);
-    expect(rowsOf(["pieces", "size"], [["pieces", "size"]], () => false)).toEqual([["pieces"], ["size"]]);
-    expect(setBeside(layoutOf(STOOL_SHEET, undefined), "size", "washed", true).beside).toEqual([["size", "washed"]]);
+    expect(rowsOf(["symptom", "pieces", "size"], short)).toEqual([["symptom"], ["pieces", "size"]]);
+    expect(rowsOf(["pieces", "symptom", "size"], short)).toEqual([["pieces"], ["symptom"], ["size"]]);
+    expect(rowsOf(["pieces", "size"], () => false)).toEqual([["pieces"], ["size"]]);
+    expect(rowsOf(["pieces", "size", "washed"], short)).toEqual([["pieces", "size"], ["washed"]]);
   });
 
   it("archives a colour without losing how any of them looks", () => {
@@ -115,9 +115,8 @@ describe("arranging the stool sheet", () => {
   });
 
   it("says in words everything that was arranged", () => {
-    const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], beside: [["paper", "washed"]], off: { size: ["Large"] } } } }));
+    const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], off: { size: ["Large"] } } } }));
     expect(text).toContain("Archived: Colour");
-    expect(text).toContain("Side by side: Paper and Cleaned with");
     expect(text).toContain("Size without Large");
   });
 
