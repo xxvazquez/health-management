@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { choicesFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, type Stool } from "./stool";
+import type { Row } from "@/data/tables";
+import { canDelete, choicesOf, layoutFrom, rowsOf, saveChoices, setBeside, withWord } from "./arrange";
+import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "./time";
 
 const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
@@ -67,9 +69,10 @@ describe("choices", () => {
 
   it("are the person's own, in their order, without the hidden ones", () => {
     const own = [option("a", "Mucus", { sort_order: 1 }), option("b", "Urgency", { sort_order: 2 }), option("c", "Old", { is_archived: true })];
-    expect(choicesFrom(own, undefined).symptom).toEqual(["Mucus", "Urgency"]);
-    expect(choicesFrom(own, { prefs: { orders: { "stool:symptom": ["b", "a"] } } }).symptom).toEqual(["Urgency", "Mucus"]);
-    expect(choicesFrom(own, undefined).characteristic).toEqual(["Smelly", "Sticky", "Straining"]);
+    const offered = (section: "symptom" | "how", preferences?: Row) => choicesOf(section, own, preferences).filter((choice) => choice.on).map((choice) => choice.label);
+    expect(offered("symptom")).toEqual(["Mucus", "Urgency"]);
+    expect(offered("symptom", { prefs: { orders: { "stool:symptom": ["b", "a"] } } })).toEqual(["Urgency", "Mucus"]);
+    expect(offered("how")).toEqual(["Smelly", "Sticky", "Straining", "Floats", "Partially Floats"]);
   });
 
   it("still show a word this record holds but the list doesn't", () => {
@@ -78,7 +81,49 @@ describe("choices", () => {
 
   it("use the softer colours for the built-in names, and a colour of one's own as chosen", () => {
     const colour = (label: string, swatch: string) => option(label, label, { kind: "color", swatch });
-    const { swatch } = choicesFrom([colour("Green", "#4a7a5c"), colour("Brown", "#123456"), colour("Rust", "#993300")], undefined);
+    const { swatch } = coloursFrom([colour("Green", "#4a7a5c"), colour("Brown", "#123456"), colour("Rust", "#993300")], undefined);
     expect([swatch("Green"), swatch("Brown"), swatch("Rust")]).toEqual(["#66682f", "#123456", "#993300"]);
+  });
+});
+
+describe("arranging the stool sheet", () => {
+  it("keeps every section, whatever was stored", () => {
+    const layout = layoutFrom({ prefs: { stoolSheet: { order: ["note", "gone", "size"], hidden: ["paper", "gone"] } } });
+    expect(layout.order.slice(0, 3)).toEqual(["note", "size", "symptom"]);
+    expect(layout.order).toHaveLength(10);
+    expect(layout.hidden).toEqual(["paper"]);
+  });
+
+  it("puts two short sections that follow each other on one row", () => {
+    const short = (section: string) => section !== "symptom";
+    expect(rowsOf(["symptom", "pieces", "size"], [["pieces", "size"]], short)).toEqual([["symptom"], ["pieces", "size"]]);
+    expect(rowsOf(["pieces", "symptom", "size"], [["pieces", "size"]], short)).toEqual([["pieces"], ["symptom"], ["size"]]);
+    expect(rowsOf(["pieces", "size"], [["pieces", "size"]], () => false)).toEqual([["pieces"], ["size"]]);
+    expect(setBeside(layoutFrom(undefined), "size", "washed", true).beside).toEqual([["size", "washed"]]);
+  });
+
+  it("adds a word once, and turns a hidden one back on", () => {
+    const list = choicesOf("paper", [], undefined);
+    expect(withWord("paper", list, " clean ")).toBeNull();
+    expect(withWord("paper", list, "  ")).toBeNull();
+    expect(withWord("paper", list.map((choice) => ({ ...choice, on: false })), "CLEAN")?.filter((choice) => choice.on)).toMatchObject([{ label: "Clean" }]);
+    expect(withWord("paper", list, "Two  sheets")?.at(-1)).toMatchObject({ label: "Two sheets", kind: "paper", on: true });
+  });
+
+  it("makes the built-in list the person's own with the first change, then changes only what changed", () => {
+    const first = saveChoices("washed", choicesOf("washed", [], undefined).map((choice, i) => ({ ...choice, on: i > 0 })), [], undefined);
+    expect(first).toMatchObject([{ row: { kind: "washed", label: "Water", is_archived: true } }, { row: { label: "Water and soap", is_archived: false } }, { row: { label: "Wet wipes" } }]);
+    const own = first.map((change) => ("row" in change ? change.row : {}));
+    const [water, ...rest] = choicesOf("washed", own, undefined);
+    expect(saveChoices("washed", [{ ...water, on: true }, ...rest], own, undefined)).toEqual([{ table: "stool_options", edit: { id: water.id, is_archived: false } }]);
+    expect(saveChoices("washed", [...rest, water], own, { prefs: { theme: "x" } })).toMatchObject([{ table: "user_preferences", row: { prefs: { theme: "x", orders: { "stool:washed": [rest[0].id, rest[1].id, water.id] } } } }]);
+  });
+
+  it("deletes only a word of one's own that no stool holds", () => {
+    const own = { id: "a", kind: "paper" as const, label: "Mine", on: false };
+    expect(canDelete(own, [])).toBe(true);
+    expect(canDelete(own, [stool({ hygiene: ["Mine"] })])).toBe(false);
+    expect(canDelete({ ...own, on: true }, [])).toBe(false);
+    expect(canDelete({ ...own, label: "Clean" }, [])).toBe(false);
   });
 });

@@ -116,6 +116,7 @@ Being built in `src/day/`; so far the week (swiped sideways to go back), the cal
 - A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
 - A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels. A time still to come isn't saved.
 - `toggleType`, `choosePieces` and the other rules for a stool are in `stool.ts`, apart from the screen.
+- Edit stool (`StoolEdit.tsx`, rules in `arrange.ts`) keeps the order of the sections, the hidden ones, pairs and left-out amounts in `user_preferences.prefs.stoolSheet`, and the person's own words in `stool_options`. Types, colours and the amounts themselves are fixed. A record keeps its words, so one that is switched off still shows where it was used. The kinds `paper` and `washed` aren't in the database yet.
 
 ## Data shapes
 

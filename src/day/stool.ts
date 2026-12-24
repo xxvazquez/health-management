@@ -31,45 +31,43 @@ export const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
 export const WASHED = ["Water", "Water and soap", "Wet wipes"];
 export const TIMES = ["5", "10", "15", "20", "25", "30", "30+"];
 
-type Kind = "color" | "symptom" | "floatation" | "characteristic";
+/** What a person can have a list of their own for. */
+export type Kind = "color" | "symptom" | "floatation" | "characteristic" | "paper" | "washed";
 
 /** What is offered to anyone without a list of their own. */
-const BUILT_IN: Record<Kind, string[]> = {
+export const BUILT_IN: Record<Kind, string[]> = {
   color: ["Brown", "Dark Brown", "Light Brown", "Green", "Yellow", "Black", "Pale"],
   symptom: ["Abdominal cramps", "Anal cramping", "Anal pressure", "Bleeding", "Burning sensation", "Excessive flatulence", "Incomplete evacuation", "Mucus", "Tense pelvic floor", "Urgency", "Visible food particles"],
   floatation: ["Floats", "Partially Floats"],
   characteristic: ["Smelly", "Sticky", "Straining"],
+  paper: PAPER,
+  washed: WASHED,
 };
 const SWATCHES: Record<string, string> = { Brown: "#7d5230", "Dark Brown": "#4a3020", "Light Brown": "#ab8056", Green: "#66682f", Yellow: "#c09a45", Black: "#292423", Pale: "#cfc2a6" };
 /** A list of one's own can hold these built-in colours as they used to be. */
 const EARLIER_SWATCHES = new Set(["#8a5a34", "#4f3420", "#b98a58", "#4a7a5c", "#d1ab3e", "#2b2b2b", "#cabfa8"]);
 
-export interface Choices extends Record<Kind, string[]> {
+export interface Colours {
+  words: string[];
   swatch: (label: string) => string | undefined;
 }
 
-/** The person's own words for a stool, in their own order. */
-export function choicesFrom(options: Row[], preferences: Row | undefined): Choices {
-  const orders = ((preferences?.prefs as Row | undefined)?.orders ?? {}) as Record<string, string[] | undefined>;
-  const list = (kind: Kind) => {
-    const mine = options.filter((option) => option.kind === kind);
-    if (mine.length === 0) return BUILT_IN[kind];
-    const order = orders[`stool:${kind}`] ?? [];
-    const place = (option: Row) => (order.includes(String(option.id)) ? order.indexOf(String(option.id)) : order.length);
-    return mine
-      .filter((option) => !option.is_archived)
-      .sort((a, b) => place(a) - place(b) || Number(a.sort_order) - Number(b.sort_order))
-      .map((option) => String(option.label));
-  };
-  const own = new Map(options.filter((option) => option.kind === "color" && option.swatch).map((option) => [option.label, String(option.swatch)]));
+/** The colours in the person's order. What they are called and look like is fixed. */
+export function coloursFrom(options: Row[], preferences: Row | undefined): Colours {
+  const order = ((preferences?.prefs as Row | undefined)?.orders as Record<string, string[] | undefined> | undefined)?.["stool:color"] ?? [];
+  const mine = options.filter((option) => option.kind === "color");
+  const place = (option: Row) => (order.includes(String(option.id)) ? order.indexOf(String(option.id)) : order.length);
+  const own = new Map(mine.filter((option) => option.swatch).map((option) => [option.label, String(option.swatch)]));
   return {
-    color: list("color"),
-    symptom: list("symptom"),
-    floatation: list("floatation"),
-    characteristic: list("characteristic"),
+    words: mine.length
+      ? mine
+          .filter((option) => !option.is_archived)
+          .sort((a, b) => place(a) - place(b) || Number(a.sort_order) - Number(b.sort_order))
+          .map((option) => String(option.label))
+      : BUILT_IN.color,
     swatch: (label) => {
-      const mine = own.get(label);
-      return mine && !(SWATCHES[label] && EARLIER_SWATCHES.has(mine.toLowerCase())) ? mine : SWATCHES[label];
+      const chosen = own.get(label);
+      return chosen && !(SWATCHES[label] && EARLIER_SWATCHES.has(chosen.toLowerCase())) ? chosen : SWATCHES[label];
     },
   };
 }
@@ -96,7 +94,7 @@ export function details(stool: Stool): string {
     stool.color,
     stool.floatation,
     ...(stool.characteristics ?? []),
-    ...hygiene.map((word) => (PAPER.includes(word) ? `paper ${shown(word).toLowerCase()}` : `washed with ${word.toLowerCase()}`)),
+    ...hygiene.map((word) => (PAPER.includes(word) ? `paper ${shown(word).toLowerCase()}` : WASHED.includes(word) ? `washed with ${word.toLowerCase()}` : word)),
     timeOf(stool) ? `${timeOf(stool)} min` : null,
     stool.note,
   ]
@@ -118,8 +116,8 @@ export function toggleType(stool: Stool, type: number): number[] {
 export const toggle = <T,>(list: T[] | undefined, value: T): T[] => (list?.includes(value) ? list.filter((other) => other !== value) : [...(list ?? []), value]);
 
 /** One grade at a time for the paper; ways of washing stay as they are. */
-export function togglePaper(hygiene: string[] | undefined, grade: string): string[] {
-  const rest = (hygiene ?? []).filter((word) => !PAPER.includes(word));
+export function togglePaper(hygiene: string[] | undefined, grade: string, grades: string[] = PAPER): string[] {
+  const rest = (hygiene ?? []).filter((word) => !grades.includes(word));
   return hygiene?.includes(grade) ? rest : [grade, ...rest];
 }
 
@@ -139,9 +137,9 @@ export function choosePellets(stool: Stool, value: string): Partial<Stool> {
 
 export const timeOf = (stool: Stool) => (stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes}${stool.time_on_toilet_or_more ? "+" : ""}` : null);
 /** The times on offer, with an exact one recorded earlier in its place. */
-export const timesFor = (stool: Stool) => {
+export const timesFor = (stool: Stool, offered: string[] = TIMES) => {
   const place = (time: string) => parseInt(time) + (time.endsWith("+") ? 60 : 0);
-  return withStored(TIMES, [timeOf(stool)]).sort((a, b) => place(a) - place(b));
+  return withStored(offered, [timeOf(stool)]).sort((a, b) => place(a) - place(b));
 };
 export function chooseTime(stool: Stool, value: string): Partial<Stool> {
   const next = timeOf(stool) === value ? null : value;

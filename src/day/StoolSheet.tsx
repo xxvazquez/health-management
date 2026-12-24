@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
+import { choicesOf, FITS_BESIDE, FIXED, layoutFrom, rowsOf, SECTIONS, type FixedSection, type OwnSection, type Section } from "./arrange";
 import { Icon, TypeIcon, WordIcon } from "./icons";
 import { Confirm, Sheet, useBackCloses } from "./Sheet";
-import { band, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, PELLETS, PIECES, pelletsOf, piecesOf, shown, SIZES, timeOf, timesFor, toggle, togglePaper, toggleType, WASHED, withStored, type Choices, type Stool } from "./stool";
+import { band, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, pelletsOf, piecesOf, shown, timeOf, timesFor, toggle, togglePaper, toggleType, withStored, type Stool } from "./stool";
 import { clockOf, momentOf, write } from "./time";
 import { Wheels } from "./Wheels";
 
 const NOTE_REST_MS = 700;
 
 /** One stool: every tap is saved as it is made. */
-export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string; fresh: boolean; today: string; choices: Choices; onClose: () => void }) {
+export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: boolean; today: string; onClose: () => void }) {
   const { rows, save } = useData();
   const stored = rows("stool_logs").find((row) => row.id === id) as Stool | undefined;
   const [edits, setEdits] = useState<Partial<Stool>>({});
@@ -91,7 +92,6 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
   });
 
   if (gone) return null;
-  const hygiene = stool.hygiene ?? [];
   return (
     <>
       <Sheet
@@ -137,47 +137,16 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
           )}
           <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
         </section>
-        <Boxes heading="With it" words={withStored(choices.symptom, stool.symptoms ?? [])} chosen={stool.symptoms ?? []} onPick={(word) => change({ symptoms: toggle(stool.symptoms, word) })} />
-        <Boxes
-          heading="How it was"
-          words={[...withStored(choices.characteristic, stool.characteristics ?? []), ...withStored(choices.floatation, [stool.floatation])]}
-          chosen={[...(stool.characteristics ?? []), stool.floatation]}
-          onPick={(word) =>
-            choices.floatation.includes(word) || stool.floatation === word ? change({ floatation: stool.floatation === word ? null : word }) : change({ characteristics: toggle(stool.characteristics, word) })
-          }
+        <Details
+          stool={stool}
+          change={change}
+          onNote={(note) => {
+            show({ ...latest.current, note });
+            window.clearTimeout(noteRest.current);
+            noteRest.current = window.setTimeout(() => void store(), NOTE_REST_MS);
+          }}
+          onNoteLeft={() => void store()}
         />
-        <Boxes heading="Pellets" words={withStored(PELLETS, [pelletsOf(stool)])} chosen={[pelletsOf(stool)]} inside={shorter} onPick={(word) => change(choosePellets(stool, word))} />
-        <div className="pair">
-          <Boxes heading="Pieces" words={withStored(PIECES, [piecesOf(stool)])} chosen={[piecesOf(stool)]} inside={shorter} onPick={(word) => change(choosePieces(stool, word))} />
-          <Boxes heading="Size" words={withStored(SIZES, [stool.size])} chosen={[stool.size]} onPick={(word) => change({ size: stool.size === word ? null : word })} />
-        </div>
-        <Boxes
-          heading="Colour"
-          row={7}
-          words={withStored(choices.color, [stool.color])}
-          chosen={[stool.color]}
-          inside={(word) => (choices.swatch(word) ? <i className="swatch" style={{ background: choices.swatch(word) }} /> : shown(word))}
-          onPick={(word) => change({ color: stool.color === word ? null : word })}
-        />
-        <Boxes heading="Paper" row={4} words={PAPER} chosen={hygiene} onPick={(word) => change({ hygiene: togglePaper(stool.hygiene, word) })} />
-        <Boxes heading="Washed" row={4} words={withStored(WASHED, hygiene.filter((word) => !PAPER.includes(word)))} chosen={hygiene} onPick={(word) => change({ hygiene: toggle(stool.hygiene, word) })} />
-        <Boxes heading="Time" row={7} words={timesFor(stool)} chosen={[timeOf(stool)]} inside={(time) => time} onPick={(time) => change(chooseTime(stool, time))} />
-        <section>
-          <h3>Note</h3>
-          <textarea
-            className="note"
-            aria-label="Note"
-            rows={1}
-            value={stool.note ?? ""}
-            placeholder="Add a note"
-            onChange={(event) => {
-              show({ ...latest.current, note: event.target.value });
-              window.clearTimeout(noteRest.current);
-              noteRest.current = window.setTimeout(() => void store(), NOTE_REST_MS);
-            }}
-            onBlur={() => void store()}
-          />
-        </section>
         {!fresh && (
           <button className="delete" onClick={() => setAsking(true)}>
             Delete
@@ -189,10 +158,83 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
   );
 }
 
+/** The sections below the types, as the person arranged them. */
+function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
+  const { rows } = useData();
+  const [options, preferences] = [rows("stool_options"), rows("user_preferences")[0]];
+  const layout = layoutFrom(preferences);
+  const hygiene = stool.hygiene ?? [];
+  const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
+  const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
+  const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
+  const floats = choicesOf("how", options, preferences).filter((choice) => choice.kind === "floatation").map((choice) => choice.label);
+  const colours = coloursFrom(options, preferences);
+  const one = (column: "size" | "color" | "floatation") => (word: string) => change({ [column]: stool[column] === word ? null : word });
+  /** Everything a section offers and whatever this stool holds besides. */
+  const parts: Record<Exclude<Section, "note">, Part> = {
+    symptom: { words: withStored(offered("symptom"), stool.symptoms ?? []), chosen: stool.symptoms ?? [], onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
+    how: {
+      words: withStored(offered("how"), [...(stool.characteristics ?? []), stool.floatation]),
+      chosen: [...(stool.characteristics ?? []), stool.floatation],
+      onPick: (word) => (floats.includes(word) || stool.floatation === word ? one("floatation")(word) : change({ characteristics: toggle(stool.characteristics, word) })),
+    },
+    pellets: { words: withStored(fixed("pellets"), [pelletsOf(stool)]), chosen: [pelletsOf(stool)], inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
+    pieces: { words: withStored(fixed("pieces"), [piecesOf(stool)]), chosen: [piecesOf(stool)], inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
+    size: { words: withStored(fixed("size"), [stool.size]), chosen: [stool.size], onPick: one("size") },
+    colour: {
+      words: withStored(colours.words, [stool.color]),
+      chosen: [stool.color],
+      row: 7,
+      inside: (word) => (colours.swatch(word) ? <i className="swatch" style={{ background: colours.swatch(word) }} /> : shown(word)),
+      onPick: one("color"),
+    },
+    paper: { words: withStored(offered("paper"), hygiene.filter((word) => paperWords.includes(word))), chosen: hygiene, row: 4, onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
+    washed: { words: withStored(offered("washed"), hygiene.filter((word) => !paperWords.includes(word))), chosen: hygiene, row: 4, onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
+    time: { words: timesFor(stool, fixed("time")), chosen: [timeOf(stool)], row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
+  };
+  // A hidden section still shows on a stool that was opened with something in it.
+  const holds = (section: Section) => (section === "note" ? Boolean(stool.note) : parts[section].words.some((word) => parts[section].chosen.includes(word)));
+  const [held] = useState(() => layout.hidden.filter(holds));
+  const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || held.includes(section)) && (section === "note" || parts[section].words.length > 0));
+  const part = (section: Section) =>
+    section === "note" ? (
+      <section key="note">
+        <h3>Note</h3>
+        <textarea
+          className="note"
+          aria-label="Note"
+          rows={1}
+          value={stool.note ?? ""}
+          placeholder="Add a note"
+          onChange={(event) => onNote(event.target.value)}
+          onBlur={onNoteLeft}
+        />
+      </section>
+    ) : (
+      <Boxes key={section} heading={SECTIONS[section]} {...parts[section]} />
+    );
+  return rowsOf(sections, layout.beside, (section) => section !== "note" && section in parts && parts[section].words.length <= FITS_BESIDE).map((row) =>
+          row.length === 2 ? (
+            <div key={row.join()} className="pair">
+              {row.map(part)}
+            </div>
+          ) : (
+            part(row[0])
+          ),
+        );
+}
+
 /** One group of choices. Every choice is a box of the same size, with an icon
  * and its word below, or with `inside` in it. Four in a row leave longer words
  * on one line; seven line up with the types. */
-function Boxes({ heading, words, chosen, inside, row = 5, onPick }: { heading: string; words: string[]; chosen: (string | null | undefined)[]; inside?: (word: string) => ReactNode; row?: 4 | 5 | 7; onPick: (word: string) => void }) {
+interface Part {
+  words: string[];
+  chosen: (string | null | undefined)[];
+  inside?: (word: string) => ReactNode;
+  row?: 4 | 5 | 7;
+  onPick: (word: string) => void;
+}
+function Boxes({ heading, words, chosen, inside, row = 5, onPick }: Part & { heading: string }) {
   return (
     <section>
       <h3>{heading}</h3>
