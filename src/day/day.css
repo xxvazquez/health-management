@@ -227,6 +227,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The whole screen is the picture. Its top is nearly white, so a pale blue covers it: the white card stands out, and the bars of the phone match. */
 html:has(.sign-in) { --sky: #dbe4f0; background: var(--sky); }
 .day .sign-in { --row: 52px; display: grid; justify-items: center; padding: 12dvh var(--side) 0; font-size: max(16px, var(--title)); }
+/* Selecting everything takes only what was typed, never the logo or the labels. */
+.day .sign-in { -webkit-user-select: none; user-select: none; }
+.day .sign-in input { -webkit-user-select: text; user-select: text; }
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
 /* Only its width is given, so it keeps its own proportions. */
 .day .sign-in img { width: 116px; height: auto; }
