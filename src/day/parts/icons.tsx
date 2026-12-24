@@ -26,6 +26,7 @@ const ICONS = {
   pencil: <path d="M4 20l1-4L16.5 4.5l3 3L8 19l-4 1zM14 7l3 3"/>,
   bin: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>,
   sort: <path d="m3 16 4 4 4-4M7 20V4M20 9h-5M15 11V6.5a2.5 2.5 0 0 1 5 0V11M15 14h5l-5 6h5"/>,
+  waiting: <path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.06A4 4 0 0 1 17.5 18.5M12 19.5v-7M9.2 15.2 12 12.4l2.8 2.8"/>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   plus: <path d="M12 5v14M5 12h14"/>,
   with: <><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,

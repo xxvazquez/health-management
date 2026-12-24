@@ -167,10 +167,25 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
   if (!problems.length && !(waiting && unreachable)) return null;
   return (
     <div className="unsent" role="status">
-      {waiting > 0 && unreachable && <p>{changes(waiting)} saved on this phone, not sent yet</p>}
+      {waiting > 0 && unreachable && (
+        <p className="notice">
+          <span className="tile">
+            <Icon name="waiting" />
+          </span>
+          <span>
+            {changes(waiting)} not sent yet
+            <small>Saved on this phone</small>
+          </span>
+        </p>
+      )}
       {problems.length > 0 && (
-        <button onClick={onOpen}>
-          {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
+        <button className="notice wrong" onClick={onOpen}>
+          <span className="tile">
+            <Icon name="clock" />
+          </span>
+          <span>
+            {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
+          </span>
           <Icon name="next" size={16} />
         </button>
       )}
