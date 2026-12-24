@@ -63,7 +63,9 @@ export function Sheet({ title, icon, tone, left, right, onClose, children }: { t
   );
 }
 
-export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
+/** A small window over everything, with a question or something to fill in.
+ * With a `tone` its title stands on a band of that colour, as on a sheet. */
+export function Window({ title, tone, role, onCancel, children }: { title: string; tone?: string; role?: "alertdialog"; onCancel: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useOpen(dialog);
@@ -71,24 +73,41 @@ export function Confirm({ question, note = "This can’t be undone.", action, on
     <dialog
       ref={dialog}
       tabIndex={-1}
-      className="confirm"
-      role="alertdialog"
+      className={`window${tone ? ` headed c-${tone}` : ""}`}
+      role={role}
       aria-labelledby={heading}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        onNo();
+        onCancel();
       }}
     >
-      <h2 id={heading}>{question}</h2>
-      <p>{note}</p>
-      <div>
-        <button onClick={onNo}>Cancel</button>
-        <button className="danger" onClick={onYes}>
-          {action}
-        </button>
-      </div>
+      <h2 id={heading}>{title}</h2>
+      {children}
     </dialog>
+  );
+}
+
+/** The two buttons that end a window. Without `onYes` the second sends its form. */
+export function Answers({ action, danger, disabled, onYes, onNo }: { action: string; danger?: boolean; disabled?: boolean; onYes?: () => void; onNo: () => void }) {
+  return (
+    <div className="answers">
+      <button type="button" onClick={onNo}>
+        Cancel
+      </button>
+      <button type={onYes ? "button" : "submit"} className={danger ? "danger" : "yes"} disabled={disabled} onClick={onYes}>
+        {action}
+      </button>
+    </div>
+  );
+}
+
+export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
+  return (
+    <Window title={question} role="alertdialog" onCancel={onNo}>
+      <p>{note}</p>
+      <Answers action={action} danger onYes={onYes} onNo={onNo} />
+    </Window>
   );
 }
 

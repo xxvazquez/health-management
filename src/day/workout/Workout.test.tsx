@@ -151,11 +151,12 @@ it("adds the first exercise, with the category the database wants", async () => 
   await open();
   tap("Add your exercises");
   const panel = await sheet();
-  expect(within(panel).queryByLabelText("New exercise")).toBeNull();
   tap("Add an exercise", panel);
-  tap("minutes", panel);
-  fireEvent.change(within(panel).getByLabelText("New exercise"), { target: { value: "Running" } });
-  tap("Add", panel);
+  const asked = within(screen.getByRole("dialog", { name: "New exercise" }));
+  expect(asked.getByRole("button", { name: "Add" })).toBeDisabled();
+  fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Running" } });
+  fireEvent.change(asked.getByLabelText("Unit"), { target: { value: "minutes" } });
+  fireEvent.click(asked.getByRole("button", { name: "Add" }));
   await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Running", unit: "minutes", category_id: far.rows("categories")[0]?.id }]));
   fireEvent.click(within(panel).getByRole("switch", { name: "Offer Running" }));
   await waitFor(() => expect(far.rows("workout_items")[0].is_archived).toBe(true));
@@ -165,25 +166,34 @@ it("adds the first exercise, with the category the database wants", async () => 
 });
 
 it("counts a new exercise in a unit of one's own, and offers it again", async () => {
+  known();
   await open();
-  tap("Add your exercises");
+  tap("Edit workout");
   const panel = await sheet();
-  tap("Add an exercise", panel);
-  fireEvent.change(within(panel).getByLabelText("New exercise"), { target: { value: "Running" } });
-  tap("Add a unit", panel);
-  const unit = within(panel).getByLabelText("New unit");
-  fireEvent.change(unit, { target: { value: "steps" } });
-  fireEvent.submit(unit);
-  expect(within(panel).getByRole("alert")).toHaveTextContent("It’s already in Apple Health.");
-  fireEvent.change(unit, { target: { value: "km" } });
-  fireEvent.submit(unit);
-  expect(within(panel).queryByLabelText("New unit")).toBeNull();
-  expect(within(panel).getByRole("button", { name: "km" })).toHaveAttribute("aria-pressed", "true");
-  expect(within(panel).getByLabelText("New exercise")).toHaveValue("Running");
-  tap("Add", panel);
-  await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Running", unit: "km" }]));
-  tap("minutes", panel);
-  expect(within(panel).getByRole("button", { name: "km" })).toBeVisible();
+  const ask = () => {
+    tap("Add an exercise", panel);
+    return within(screen.getByRole("dialog", { name: "New exercise" }));
+  };
+  let asked = ask();
+  const fill = (label: string, value: string) => fireEvent.change(asked.getByLabelText(label), { target: { value } });
+  const add = () => fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  fill("Name", "squat");
+  add();
+  expect(asked.getByRole("alert")).toHaveTextContent("It’s already in the list.");
+  fill("Name", "Running");
+  fill("Unit", "");
+  fill("Your unit", "steps");
+  add();
+  expect(asked.getByRole("alert")).toHaveTextContent("It’s already in Apple Health.");
+  fill("Your unit", "km");
+  add();
+  expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull();
+  await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Squat" }, { name: "Running", unit: "km" }]));
+  asked = ask();
+  expect(asked.getByRole("option", { name: "km" })).toBeInTheDocument();
+  fireEvent.click(asked.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull();
+  expect(far.rows("workout_items")).toHaveLength(2);
 });
 
 it("sorts the exercises A–Z", async () => {

@@ -47,6 +47,25 @@ test.describe("day", () => {
     await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
   });
 
+  test("+ opens a window for a new exercise, and Back closes only that", async ({ page }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Edit workout" }).click();
+    const list = page.getByRole("dialog", { name: "Edit workout" });
+    const asked = page.getByRole("dialog", { name: "New exercise" });
+    await list.getByRole("button", { name: "Add an exercise" }).click();
+    await expect(asked.getByLabel("Name")).toBeFocused();
+    await page.goBack();
+    await expect(asked).toHaveCount(0);
+    await list.getByRole("button", { name: "Add an exercise" }).click();
+    await page.keyboard.type("Running");
+    await asked.getByRole("combobox", { name: "Unit" }).selectOption("Other…");
+    await expect(asked.getByLabel("Your unit")).toBeFocused();
+    await page.keyboard.type("km");
+    await page.keyboard.press("Enter");
+    await expect(asked).toHaveCount(0);
+    await expect(list.getByRole("switch", { name: "Offer Running" })).toBeVisible();
+  });
+
   test("Back closes what is open and stays on Day", async ({ page }) => {
     await page.goto("/help/");
     await page.goto("/day/");

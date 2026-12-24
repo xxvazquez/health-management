@@ -3,28 +3,29 @@
 import { useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Change } from "@/data/store";
-import { AddWord, useAdding } from "../parts/AddWord";
-import { Boxes } from "../parts/Boxes";
+import { useAdding } from "../parts/AddWord";
 import { EditList } from "../parts/EditList";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { ExerciseIcon } from "./ExerciseIcon";
+import { NewExercise } from "./NewExercise";
 import { useWorkout } from "./useWorkout";
-import { addExercise, ANOTHER, heldIn, isSorted, LONGEST_UNIT, saveExerciseOrder, sorted, unitFrom, unitOf, UNITS, unitsOf, unitTaken, type Exercise } from "./workout";
+import { addExercise, heldIn, isSorted, saveExerciseOrder, sorted, unitsOf, type Exercise } from "./workout";
 
 /** The person's exercises: which are on the card, in what order, and new ones. */
 export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => void }) {
   const { rows, read, save } = useData();
   const { exercises, lifts } = useWorkout();
-  const { adding, field, toggle } = useAdding();
-  const ownUnit = useAdding();
-  const [unit, setUnit] = useState(UNITS[0]);
-  const units = [...new Set([...unitsOf(exercises), unit])];
+  const { adding, field, toggle, close } = useAdding();
   const [deleting, setDeleting] = useState<Exercise | null>(null);
   const [failed, setFailed] = useState(false);
   const queue = useRef<Promise<void>>(Promise.resolve());
-  useBackCloses(true, () => (onClose(), true));
+  useBackCloses(true, () => {
+    if (adding) close();
+    else onClose();
+    return !adding;
+  });
 
   // One after the other, each from what the one before left.
   const change = (make: () => Promise<Change[]>) => {
@@ -39,7 +40,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
     return queue.current;
   };
   const order = (ids: string[]) => change(async () => [saveExerciseOrder((await read("user_preferences"))[0], ids)]);
-  const add = (name: string) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, today));
+  const add = (name: string, unit: string) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, today));
   return (
     <>
       <Sheet
@@ -60,39 +61,9 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
         right={<button onClick={onClose}>Done</button>}
       >
         {failed && <NotSaved />}
-        {adding && (
-          <>
-            <AddWord what="New exercise" field={field} taken={(name) => heldIn(rows("workout_items"), name)} onAdd={(name) => void add(name)} />
-            <Boxes
-              heading="Counted in"
-              words={[...units, ANOTHER]}
-              chosen={[ownUnit.adding ? ANOTHER : unit]}
-              name={(word) => (word === ANOTHER ? "Add a unit" : word)}
-              inside={(word) => (word === ANOTHER ? <Icon name="plus" /> : unitOf(word).short)}
-              onPick={(word) => {
-                if (word === ANOTHER) return ownUnit.toggle();
-                setUnit(word);
-                ownUnit.close();
-              }}
-            />
-            {ownUnit.adding && (
-              <AddWord
-                what="New unit"
-                longest={LONGEST_UNIT}
-                field={ownUnit.field}
-                taken={unitTaken}
-                onAdd={(word) => {
-                  setUnit(unitFrom(word, units));
-                  ownUnit.close();
-                }}
-              />
-            )}
-          </>
-        )}
-        {exercises.length === 0 && !adding && <p className="example">No exercises yet. Add one with +.</p>}
+        {exercises.length === 0 && <p className="example">No exercises yet. Add one with +.</p>}
         {exercises.length > 0 && (
           <section>
-            {adding && <h3>Exercises</h3>}
             <EditList
               label="Exercises"
               items={exercises.map((exercise) => ({
@@ -113,6 +84,18 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
           </section>
         )}
       </Sheet>
+      {adding && (
+        <NewExercise
+          field={field}
+          units={unitsOf(exercises)}
+          taken={(name) => heldIn(rows("workout_items"), name)}
+          onAdd={(name, unit) => {
+            void add(name, unit);
+            close();
+          }}
+          onCancel={close}
+        />
+      )}
       {deleting && (
         <Confirm
           question={`Delete “${deleting.name}”?`}

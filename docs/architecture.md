@@ -52,7 +52,7 @@ flowchart LR
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool to fill in, one to read, Edit stool, a stool in words, the drawings |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
-| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, the drawings |
+| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `NewExercise`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its window for a new exercise, the drawings |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 
 ## Saving
@@ -109,13 +109,14 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 
 | Part | For |
 |---|---|
-| `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
+| `Sheet`, `Window`, `Confirm`, `useBackCloses` | A panel over Day, a small window, a question before something is lost, and the phone's Back |
 | `Facts` | What a record holds, to read |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or hide it |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `DayBox` | One record in the week: an icon with a short text below |
 | `Drawing` | The frame for a drawing of our own |
+| `Fields` | Rows to fill in, on the sign-in page and in a window |
 | `EditList` | A list with switches, optionally moved by its grip |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |

@@ -18,8 +18,8 @@ export function useAdding() {
   return { adding, field, toggle, close: () => setAdding(false) };
 }
 
-/** A field for a word of one's own, up to `longest` characters. `taken` says where a word already is. */
-export function AddWord({ what = "New choice", longest = LONGEST, field, taken, onAdd }: { what?: string; longest?: number; field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
+/** A word being typed, up to `longest` characters. */
+export function useWord(longest = LONGEST) {
   const [word, setWord] = useState("");
   const [wrong, setWrong] = useState<string | null>(null);
   const type = (next: string) => {
@@ -28,14 +28,23 @@ export function AddWord({ what = "New choice", longest = LONGEST, field, taken, 
     setWord(!long ? next : word.length === longest ? word : next.slice(0, longest));
     setWrong(long ? "Oops, too long" : null);
   };
+  /** Says where the word already is, if anywhere. */
+  const isIn = (where: string | null) => {
+    setWrong(where && `It’s already in ${where}.`);
+    return where !== null;
+  };
+  return { word, wrong, type, isIn };
+}
+
+/** A field for a word of one's own. `taken` says where a word already is. */
+export function AddWord({ what = "New choice", field, taken, onAdd }: { what?: string; field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
+  const { word, wrong, type, isIn } = useWord();
   const add = (event: FormEvent) => {
     event.preventDefault();
     if (!word.trim()) return;
-    const where = taken(word);
-    setWrong(where && `It’s already in ${where}.`);
-    if (where) return;
+    if (isIn(taken(word))) return;
     onAdd(word);
-    setWord("");
+    type("");
   };
   return (
     <form className="add" onSubmit={add}>

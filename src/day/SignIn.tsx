@@ -2,6 +2,7 @@
 
 import DemoLink from "next/link";
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { Field, Fields } from "./parts/Fields";
 import { Logo, Name } from "./parts/Name";
 import { askForLink, setPassword, signIn, type Link } from "./account";
 
@@ -42,12 +43,13 @@ function Welcome({ title, rows, action, busy, onDone, problem, children }: Props
       <Logo />
       <h1>{title ?? <Name />}</h1>
       <div className="card">
-        {rows.map(({ label, end, ...input }) => (
-          <label key={input.name} data-end={end}>
-            <span>{label}</span>
-            <input {...input} aria-invalid={wrong !== null} required />
-          </label>
-        ))}
+        <Fields>
+          {rows.map(({ label, end, ...input }) => (
+            <Field key={input.name} label={label} end={end}>
+              <input {...input} aria-invalid={wrong !== null} required />
+            </Field>
+          ))}
+        </Fields>
       </div>
       {wrong && <p role="alert">{wrong}</p>}
       <button className="main" disabled={working}>
