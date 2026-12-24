@@ -9,6 +9,13 @@ async function archive(where: Page | Locator, name: string) {
   await expect(question).toHaveCount(0);
 }
 
+/** Chooses something in the week. Not with `click`: when the page still moves,
+ * that forces a scroll, which swipes the strip to another week. */
+async function chooseInWeek(what: Locator) {
+  await expect(what.page().getByRole("dialog")).toHaveCount(0);
+  await what.press("Enter");
+}
+
 // Day runs on sample data and an imitated database, both in the browser.
 test.describe("day", () => {
   test.describe("offline", () => {
@@ -29,7 +36,7 @@ test.describe("day", () => {
       await context.setOffline(false);
       await expect(page.getByText(/not sent yet/)).toHaveCount(0);
       await page.reload();
-      await today.click();
+      await chooseInWeek(today);
       await sheet.getByRole("button", { name: "Edit", exact: true }).click();
       await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
     });
@@ -112,7 +119,7 @@ test.describe("day", () => {
   test("an earlier day saves at once, and the wheels change its time", async ({ page }) => {
     await page.goto("/day/");
     const week = page.getByRole("region", { name: "This week" });
-    await week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2).click();
+    await chooseInWeek(week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2));
     await page.getByRole("button", { name: "Add stool type 6" }).click();
     const sheet = page.getByRole("dialog");
     await sheet.getByRole("button", { name: /^\d\d:\d\d$/ }).click();
@@ -158,7 +165,7 @@ test.describe("day", () => {
     await swipe(1);
     await expect(title).toContainText("Today");
     // A tap on it chooses that very day, whichever day was chosen.
-    await strip.locator(".seven:not([inert]) .date").first().click();
+    await chooseInWeek(strip.locator(".seven:not([inert]) .date").first());
     await page.mouse.click(box.x + 15, box.y + 25);
     await expect.poll(chosen).toBe(`${weekday} ${before}`);
   });
@@ -283,7 +290,7 @@ test.describe("day", () => {
     await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
     await paper.getByRole("button", { name: "Done" }).click();
     await page.reload();
-    await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last().click();
+    await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last());
     await stool.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -441,7 +448,7 @@ test.describe("day", () => {
       await sheet.getByRole("button", { name: "Done" }).click();
       await expect(sheet).toHaveCount(0);
     }
-    await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last().click();
+    await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last());
     await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -628,7 +635,7 @@ test.describe("day", () => {
     for (const name of ["4–6 pellets", "Medium", "Dark brown", "30+"]) await sheet.getByRole("button", { name, exact: true }).click();
     await sheet.getByRole("textbox", { name: "Note" }).fill("After lunch");
     await sheet.getByRole("button", { name: "Done" }).click();
-    await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last().click();
+    await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last());
     await expect(sheet.locator("dt")).toHaveText(["Type", "Time", "Pellets", "Size", "Colour", "Time on toilet", "Note"]);
     await expect(sheet.locator("dd")).toHaveText(["2", /^\d\d:\d\d$/, "4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
     // Every row is as tall as the others, from side to side, right below the one before.
