@@ -21,6 +21,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   }
 }
 .day .c-stool { --s: #e3d6ca; --m: #c6aea2; --k: #544038; }
+.day .c-symptoms { --s: #c9daea; --m: #9cc0e0; --k: #345674; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
@@ -107,6 +108,21 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
 .day .swatch { width: 24px; height: 24px; border-radius: 4px; }
+/* How strong: a deeper blue, and as many dots. */
+.day .tiles .tile:is(.l1, .l2, .l3) { position: relative; }
+.day .tiles .tile:is(.l1, .l2, .l3) svg { transform: translateY(-4px); }
+.day .tiles [aria-pressed] .tile.l1 { background: #c6dcef; color: #345674; }
+.day .tiles [aria-pressed] .tile.l2 { background: #a0c4e4; color: #28486a; }
+.day .tiles [aria-pressed] .tile.l3 { background: #7badd8; color: #17324b; }
+.day .tile s { position: absolute; bottom: 5px; display: flex; gap: 3px; text-decoration: none; }
+.day .tile s i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+.day .card { position: relative; }
+.day .card .more { position: absolute; top: -2px; right: 6px; color: var(--k); }
+.day .card .none { padding: 4px 16px 10px; color: var(--ink2); }
+.day .group h3 { margin: 6px 0 8px; background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
+.day .group h3 button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 16px; border-radius: 0; }
+.day .group h3:only-child { margin-bottom: 0; }
 .day .note { display: block; width: calc(100% - 32px); margin: 10px 16px 14px; padding: 12px; resize: none; field-sizing: content; min-height: 44px; max-height: 30vh; border: 0; border-radius: 10px; outline: none; background: var(--field); font: inherit; color: inherit; }
 .day .note::placeholder { color: var(--ink2); }
 .day .delete { width: 100%; min-height: 44px; padding: 0 16px; border-top: 1px solid var(--grid); border-radius: 0; color: var(--bad); }
