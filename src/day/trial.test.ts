@@ -2,6 +2,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, expect, it, vi } from "vitest";
 import { sync } from "@/data/sync";
+import { TABLE_NAMES } from "@/data/tables";
 import { openTrial } from "./trial";
 
 afterEach(() => void vi.useRealTimers());
@@ -9,10 +10,10 @@ afterEach(() => void vi.useRealTimers());
 async function visit(moment: string, note?: string) {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(moment) });
   const { store, server, owner } = await openTrial();
-  await sync(store, server, owner);
+  await sync(store, server, owner, TABLE_NAMES);
   if (note) {
     await store.save(owner, [{ table: "stool_logs", row: { id: crypto.randomUUID(), date: "2026-12-24", logged_at: new Date().toISOString(), bristol_scores: [4], characteristics: [], hygiene: [], symptoms: [], note } }]);
-    await sync(store, server, owner);
+    await sync(store, server, owner, TABLE_NAMES);
   }
   const stools = await store.rows(owner, "stool_logs");
   store.close();

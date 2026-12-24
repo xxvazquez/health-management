@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Change, Entry, Store } from "./store";
-import { sendWaiting, settle, sync, type Server } from "./sync";
+import { sendWaiting, settle, StuckError, sync, type Server } from "./sync";
 import type { Row, TableName } from "./tables";
 
 export interface Source {
@@ -19,8 +19,11 @@ interface Data {
   read: (table: TableName) => Promise<Row[]>;
   /** Changes the server doesn't have yet, those that need an answer included. */
   waiting: Entry[];
+  /** Whether the person's records have been here. Until then nothing can be said about them, or added. */
+  arrived: boolean;
   /** The last attempt to reach the server failed. */
   unreachable: boolean;
+  tryAgain: () => void;
   /** Resolves once stored on this device and visible in rows(); sending follows by itself. */
   save: (changes: Change[]) => Promise<void>;
   answer: (entry: Entry, answer: Parameters<typeof settle>[2]) => Promise<void>;
@@ -38,37 +41,42 @@ export function useData(): Data {
 /** Keeps the given tables on screen and in step with the server. */
 export function DataProvider({ source, tables, children }: { source: Source; tables: readonly TableName[]; children: ReactNode }) {
   const { store, server, owner } = source;
-  const [loaded, setLoaded] = useState<{ rows: Map<TableName, Row[]>; waiting: Entry[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ rows: Map<TableName, Row[]>; waiting: Entry[]; arrived: boolean } | null>(null);
   const [unreachable, setUnreachable] = useState(false);
+  /** The last loading didn't get through, so it is due again. */
+  const behind = useRef(false);
   const newest = useRef<Promise<void>>(Promise.resolve());
 
   // A slower, older reading never replaces a newer one: it waits for that one instead,
   // so whoever asked for it finds the screen up to date.
   const load = useCallback((): Promise<void> => {
     const read = async () => {
-      const [waiting, ...rows] = await Promise.all([store.waiting(owner), ...tables.map((table) => store.rows(owner, table))]);
+      const [waiting, arrived, ...rows] = await Promise.all([store.waiting(owner), store.arrived(owner, tables), ...tables.map((table) => store.rows(owner, table))]);
       if (newest.current !== reading) return newest.current;
-      setLoaded({ waiting, rows: new Map(tables.map((table, i) => [table, rows[i]])) });
+      setLoaded({ waiting, arrived, rows: new Map(tables.map((table, i) => [table, rows[i]])) });
     };
     const reading: Promise<void> = read();
     newest.current = reading;
     return reading;
   }, [store, owner, tables]);
 
+  /** Sends what waits, and with `whole` loads everything too. */
   const reach = useCallback(
-    async (work: typeof sync) => {
+    async (whole: boolean) => {
       try {
-        await work(store, server, owner);
-        setUnreachable(false);
-      } catch {
+        await (whole ? sync(store, server, owner, tables) : sendWaiting(store, server, owner));
+        if (whole) behind.current = false;
+        setUnreachable(behind.current);
+      } catch (error) {
+        if (whole) behind.current = !(error instanceof StuckError);
         setUnreachable(true);
       }
     },
-    [store, server, owner],
+    [store, server, owner, tables],
   );
 
   useEffect(() => {
-    const everything = () => void reach(sync);
+    const everything = () => void reach(true);
     const visible = () => document.visibilityState === "visible" && everything();
     const stop = store.onChange(() => void load());
     void load();
@@ -76,7 +84,8 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
     window.addEventListener("online", everything);
     document.addEventListener("visibilitychange", visible);
     const retry = window.setInterval(async () => {
-      if ((await store.waiting(owner)).some((entry) => !entry.problem)) void reach(sendWaiting);
+      if (behind.current && document.visibilityState === "visible") everything();
+      else if ((await store.waiting(owner)).some((entry) => !entry.problem)) void reach(false);
     }, RETRY_MS);
     return () => {
       stop();
@@ -91,16 +100,21 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
       rows: (table) => loaded?.rows.get(table) ?? [],
       read: (table) => store.rows(owner, table),
       waiting: loaded?.waiting ?? [],
+      arrived: loaded?.arrived ?? false,
       unreachable,
+      tryAgain() {
+        setUnreachable(false);
+        void reach(true);
+      },
       async save(changes) {
         await store.save(owner, changes);
         await load();
-        void reach(sendWaiting);
+        void reach(false);
       },
       async answer(entry, answer) {
         await settle(store, entry, answer);
         await load();
-        void reach(sendWaiting);
+        void reach(false);
       },
     }),
     [loaded, unreachable, store, owner, load, reach],

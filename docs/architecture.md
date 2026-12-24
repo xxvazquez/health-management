@@ -43,7 +43,7 @@ flowchart LR
 | | `useDragReorder.ts`, `appVersion.ts` | Moving a row by its grip, and the version in Settings |
 | `src/data/` | `tables.ts` | The tables Day can save to, and which columns identify a record |
 | | `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
-| | `sync.ts` | Sends what waits, then loads everything; `settle` applies the person's answer to a problem |
+| | `sync.ts` | Sends what waits, then loads the given tables; `settle` applies the person's answer to a problem |
 | | `merge.ts` | Combines settings changed on two devices |
 | | `server.ts` | The only file that writes to Supabase |
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
@@ -72,11 +72,15 @@ flowchart LR
 | Nothing is overwritten unseen | A record is changed or deleted only if its `updated_at` is the one this device last saw. Otherwise both versions are shown and the person chooses |
 | Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
-| Loading is careful | It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
+| Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records, and what was added to it would clash with them |
+| One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
+| Loading is careful | It asks only for the tables the screen shows. It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 | Only changes are written | Columns Day doesn't show stay as they were |
 
 ## Without a connection
 
+- A phone may cut the connection to the storage on the device while the app is in the background. It is opened again at the next use (`begin` in `store.ts`).
+- A loading that failed is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened.
 - After one visit the service worker (`public/sw.js`) has kept the page and all its files, so the app opens offline. Records and changes are on the device already.
 - With a connection the page always comes from the network, unless that takes over 3 seconds.
 - Every deploy has a cache of its own, named after its commit, and clears the one before.

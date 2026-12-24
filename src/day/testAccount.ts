@@ -12,6 +12,12 @@ export const auth = {
 
 export const session = { user: { id: "me", email: "me@example.com" } };
 
+/** Any way of asking for a list, answered with an empty one. */
+const nothing = () => {
+  const query = { eq: () => query, order: () => query, range: () => query, abortSignal: async () => ({ data: [], error: null, status: 200, count: 0 }) };
+  return query;
+};
+
 export const client = {
   supabaseUrl: "https://project.example",
   supabase: {
@@ -22,8 +28,7 @@ export const client = {
         return { data: { subscription: { unsubscribe: () => undefined } } };
       },
     },
-    from: () => {
-      throw new Error("No connection");
-    },
+    /** An account without records, where nothing can be saved. */
+    from: () => ({ select: nothing }),
   },
 };

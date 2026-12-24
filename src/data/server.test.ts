@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { supabaseServer } from "./server";
-import { RefusedError, UnreachableError } from "./sync";
+import { RefusedError, StuckError, UnreachableError } from "./sync";
 
 const base = { id: "s1", user_id: "me", note: null, updated_at: "2026-12-24T08:00:00.123456+00:00" };
 
@@ -59,7 +59,11 @@ describe("the server", () => {
     const reply = async (status: number, code: string) => connect(() => json({ code, message: "m" }, status)).server.insert("stool_logs", base).catch((error: unknown) => error);
     expect(await reply(409, "23505")).toBeInstanceOf(RefusedError);
     expect(await reply(400, "23514")).toBeInstanceOf(RefusedError);
-    for (const [status, code] of [[401, "PGRST301"], [429, "x"], [500, "XX000"], [503, "PGRST001"]] as const) expect(await reply(status, code)).toBeInstanceOf(UnreachableError);
+    for (const [status, code] of [[401, "PGRST301"], [429, "x"], [503, "PGRST001"]] as const) {
+      expect(await reply(status, code)).toBeInstanceOf(UnreachableError);
+      expect(await reply(status, code)).not.toBeInstanceOf(StuckError);
+    }
+    expect(await reply(500, "XX000")).toBeInstanceOf(StuckError);
   });
 
   it("loads page after page, and refuses a list that isn't complete", async () => {

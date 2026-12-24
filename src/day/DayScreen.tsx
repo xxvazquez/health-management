@@ -92,7 +92,7 @@ function useToday(): string {
 type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
 
 function Day({ account }: { account?: Account }) {
-  const { rows, save, waiting, unreachable } = useData();
+  const { rows, save, waiting, arrived, unreachable, tryAgain } = useData();
   const today = useToday();
   /** Null follows today, also past the turn of the day. */
   const [picked, setPicked] = useState<string | null>(null);
@@ -141,35 +141,43 @@ function Day({ account }: { account?: Account }) {
     <>
       <header className="top">
         <h1>
-          <button onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
+          <button disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
             {title}
             <small>{dayAndMonth(day)}</small>
           </button>
         </h1>
-        <button className="icon" aria-label="Calendar" onClick={() => setOpen({ sheet: "calendar" })}>
+        <button className="icon" aria-label="Calendar" disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })}>
           <Icon name="calendar" />
         </button>
         <Initial email={account?.email} onOpen={() => setOpen({ sheet: "settings" })} />
       </header>
-      <Week day={day} today={today} period={period} onPick={pick}>
-        {(date) => (
-          <>
-            {byDay.get(date)?.map((stool) => (
-              <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
-            ))}
-            {workouts.get(date)?.map((last) => {
-              const exercise = exercises.find((other) => other.id === last.item_id)!;
-              return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
-            })}
-          </>
-        )}
-      </Week>
-      <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
-      <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
-        {failed && <NotSaved hint="Tap the type again." />}
-        <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
-      </Card>
-      <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />
+      {arrived ? (
+        <>
+          <Week day={day} today={today} period={period} onPick={pick}>
+            {(date) => (
+              <>
+                {byDay.get(date)?.map((stool) => (
+                  <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
+                ))}
+                {workouts.get(date)?.map((last) => {
+                  const exercise = exercises.find((other) => other.id === last.item_id)!;
+                  return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
+                })}
+              </>
+            )}
+          </Week>
+          <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
+          <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
+            {failed && <NotSaved hint="Tap the type again." />}
+            <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
+          </Card>
+          <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />
+        </>
+      ) : unreachable ? (
+        <NotSaved what="Couldn’t load your records." onRetry={tryAgain} />
+      ) : (
+        <Quiet>Loading your records…</Quiet>
+      )}
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={period} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}

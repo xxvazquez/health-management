@@ -24,7 +24,11 @@ it("asks to sign in, says when it is wrong, and opens Day without sample data", 
   expect(await screen.findByRole("alert")).toHaveTextContent("don’t match");
   expect(auth.signInWithPassword).toHaveBeenLastCalledWith({ email: "me@example.com", password: "secret" });
 
-  auth.signInWithPassword.mockImplementationOnce(async () => (auth.tell("SIGNED_IN", session), { error: null }));
+  auth.signInWithPassword.mockImplementationOnce(async () => {
+    auth.getSession.mockResolvedValue({ data: { session }, error: null });
+    auth.tell("SIGNED_IN", session);
+    return { error: null };
+  });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await screen.findByRole("heading", { name: "Stool" });
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));

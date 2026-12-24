@@ -12,6 +12,7 @@ it("says stored only once the screen has it, also when another reading overtakes
   let held: (() => void)[] | null = null;
   const store = {
     waiting: async () => [],
+    arrived: async () => true,
     rows: async () => {
       const now = stored;
       if (held) await new Promise<void>((go) => held!.push(go));

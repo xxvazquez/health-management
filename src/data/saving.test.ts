@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { imitateServer } from "./imitation";
 import { NotSavedError, openStore, type Store } from "./store";
-import { send, settle, sync, UnreachableError } from "./sync";
+import { RefusedError, send, settle, StuckError, sync, UnreachableError } from "./sync";
 import { TABLE_NAMES, type Row, type TableName } from "./tables";
 
 const ME = "me";
@@ -25,7 +25,7 @@ afterEach(() => {
 const stool = (more: Row = {}): Row => ({ id: "s1", date: "2026-12-24", bristol_scores: [4], note: null, ...more });
 const put = (row: Row, on = store, table: TableName = "stool_logs") => on.save(ME, [{ table, row }]);
 const drop = (row: Row, on = store) => on.save(ME, [{ table: "stool_logs", remove: row }]);
-const syncAll = (on = store) => sync(on, far.server, ME);
+const syncAll = (on = store) => sync(on, far.server, ME, TABLE_NAMES);
 const notes = async (on: Store) => (await on.rows(ME, "stool_logs")).map((row) => row.note);
 
 /** One valid record of every table, with what it depends on. */
@@ -79,7 +79,81 @@ describe("every kind of record", () => {
   });
 });
 
+describe("one record that can't get through", () => {
+  /** The server fails on this one, every time. */
+  const failOn = (id: string) => {
+    const { insert } = far.server;
+    far.server.insert = async (table, row) => {
+      if (row.id === id) throw new StuckError("Internal error");
+      return insert(table, row);
+    };
+  };
+
+  it("doesn't hold up the others, or loading", async () => {
+    failOn("s1");
+    far.put("checkins", { ...ONE.checkins, user_id: ME });
+    await put(stool());
+    await put(stool({ id: "s2" }));
+    await expect(syncAll()).rejects.toThrow(StuckError);
+    expect(far.rows("stool_logs")).toMatchObject([{ id: "s2" }]);
+    expect(await store.rows(ME, "checkins")).toHaveLength(1);
+    const waiting = await store.waiting(ME);
+    expect(waiting).toMatchObject([{ row: { id: "s1" } }]);
+    expect(waiting[0].problem).toBeUndefined();
+  });
+
+  it("keeps what depends on it waiting, without a question", async () => {
+    failOn("i");
+    far.put("categories", { ...ONE.categories, user_id: ME });
+    await put(ONE.workout_items, store, "workout_items");
+    await put(ONE.workout_logs, store, "workout_logs");
+    await put(stool());
+    await expect(syncAll()).rejects.toThrow(StuckError);
+    expect(far.rows("stool_logs")).toHaveLength(1);
+    expect((await store.waiting(ME)).map((entry) => [entry.table, entry.problem])).toEqual([["workout_items", undefined], ["workout_logs", undefined]]);
+  });
+});
+
+describe("loading", () => {
+  it("asks only for the tables given, and knows which have been here", async () => {
+    const asked: string[] = [];
+    const { all } = far.server;
+    far.server.all = (owner, table) => (asked.push(table), all(owner, table));
+    expect(await store.arrived(ME, ["stool_logs"])).toBe(false);
+    await sync(store, far.server, ME, ["stool_logs", "categories"]);
+    expect(asked).toEqual(["stool_logs", "categories"]);
+    expect(await store.arrived(ME, ["stool_logs", "categories"])).toBe(true);
+    expect(await store.arrived(ME, ["stool_logs", "checkins"])).toBe(false);
+    expect(await store.arrived("someone else", ["stool_logs"])).toBe(false);
+  });
+
+  it("takes in nothing when one list is refused", async () => {
+    far.put("stool_logs", { ...stool(), user_id: ME });
+    const { all } = far.server;
+    far.server.all = async (owner, table) => {
+      if (table === "categories") throw new RefusedError("42501", "permission denied");
+      return all(owner, table);
+    };
+    await expect(syncAll()).rejects.toThrow(UnreachableError);
+    expect(await store.arrived(ME, ["stool_logs"])).toBe(false);
+    expect(await store.rows(ME, "stool_logs")).toEqual([]);
+  });
+});
+
 describe("storing", () => {
+  it("opens the storage again when the phone has cut the connection", async () => {
+    await put(stool());
+    const real = IDBDatabase.prototype.transaction;
+    vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementationOnce(function (this: IDBDatabase, ...args) {
+      this.close();
+      return real.apply(this, args);
+    });
+    await put(stool({ id: "s2" }));
+    expect(await store.rows(ME, "stool_logs")).toHaveLength(2);
+    await put(stool({ id: "s3" }));
+    expect(await store.waiting(ME)).toHaveLength(3);
+  });
+
   it("keeps all of a save or none of it, wherever the storage fails", async () => {
     await put(stool({ id: "before" }));
     for (let failing = 1; ; failing++) {

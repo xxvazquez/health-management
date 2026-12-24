@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { RefusedError, UnreachableError, type Server } from "./sync";
+import { RefusedError, StuckError, UnreachableError, type Server } from "./sync";
 import { sendable, TABLES, type Row, type TableName } from "./tables";
 
 const PAGE = 1000;
@@ -12,12 +12,15 @@ interface Answer<T> {
   count?: number | null;
 }
 
-/** Only a clear no from the database counts as one. Lost connections,
- * expired sign-ins and an overloaded or paused server are tried again. */
+/** Says nothing about this one request: a lost connection, an expired sign-in, a server that is overloaded or paused. */
+const GENERAL = new Set([0, 401, 408, 425, 429, 502, 503, 504]);
+
+/** Only a clear no from the database counts as one. Everything else is tried again. */
 function read<T>({ data, error, status }: Answer<T>): T {
   if (!error) return data as T;
-  if (status >= 400 && status < 500 && ![401, 408, 425, 429].includes(status) && error.code) throw new RefusedError(error.code, error.message);
-  throw new UnreachableError(error.message);
+  if (GENERAL.has(status) || status < 400) throw new UnreachableError(error.message);
+  if (status < 500 && error.code) throw new RefusedError(error.code, error.message);
+  throw new StuckError(error.message);
 }
 
 interface Query {

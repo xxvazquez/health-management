@@ -1,8 +1,11 @@
 import type { Entry, Problem, Store } from "./store";
-import { hasSettings, sameContent, TABLE_NAMES, TABLES, together, type Row, type TableName } from "./tables";
+import { hasSettings, sameContent, TABLES, together, type Row, type TableName } from "./tables";
 
 /** No answer, or none that says anything about the change. It is tried again later. */
 export class UnreachableError extends Error {}
+
+/** The server answered but failed on this one record, so others may still get through. */
+export class StuckError extends UnreachableError {}
 
 /** The server read this change and said no. */
 export class RefusedError extends Error {
@@ -66,7 +69,7 @@ async function deliver(server: Server, entry: Entry): Promise<Outcome> {
     }
     base = theirs;
   }
-  throw new UnreachableError("The record keeps changing");
+  throw new StuckError("The record keeps changing");
 }
 
 function keyRow(entry: Entry): Row {
@@ -75,9 +78,11 @@ function keyRow(entry: Entry): Row {
 }
 
 /** Sends what waits, oldest first. A change leaves the line only when the
- * server confirmed it; anything else stays, with the reason when there is one. */
+ * server confirmed it; anything else stays, with the reason when there is one.
+ * One that the server fails on doesn't hold up the others: it is thrown at the end. */
 export async function send(store: Store, server: Server, owner: string): Promise<void> {
   let line = (await store.waiting(owner)).filter((entry) => !entry.problem);
+  let stuck: StuckError | null = null;
   while (line.length > 0) {
     const linkMissing: [Entry, RefusedError][] = [];
     for (const entry of line) {
@@ -91,18 +96,25 @@ export async function send(store: Store, server: Server, owner: string): Promise
         if ("problem" in outcome) await store.revise(entry, (now) => ({ ...now, problem: outcome.problem }));
         else await store.revise(entry, (now) => confirm(now, entry, outcome.confirmed));
       } catch (error) {
+        if (error instanceof StuckError) {
+          stuck = error;
+          continue;
+        }
         if (!(error instanceof RefusedError)) throw error;
         if (error.code === MISSING_LINK) linkMissing.push([entry, error]);
         else await store.revise(entry, (now) => refuse(now, entry, error));
       }
     }
     // Something it needs may have been sent after it: once more, as long as that helps.
-    if (linkMissing.length === line.length) {
+    if (linkMissing.length === line.length || (stuck && linkMissing.length)) {
+      // What it needs may be the one that is stuck, so it waits along.
+      if (stuck) break;
       for (const [entry, error] of linkMissing) await store.revise(entry, (now) => refuse(now, entry, error));
       return;
     }
     line = linkMissing.map(([entry]) => entry);
   }
+  if (stuck) throw stuck;
 }
 
 function confirm(now: Entry, sent: Entry, server: Row | null): Entry | null {
@@ -121,9 +133,12 @@ function refuse(now: Entry, sent: Entry, error: RefusedError): Entry {
   return now.edit === sent.edit ? { ...now, problem: { kind: "refused", code: error.code, message: error.message } } : now;
 }
 
-/** Loads everything, or changes nothing. */
-export async function receive(store: Store, server: Server, owner: string): Promise<void> {
-  const loaded = await Promise.all(TABLE_NAMES.map(async (table) => [table, await server.all(owner, table)] as const));
+/** Loads all of these tables, or changes nothing. */
+export async function receive(store: Store, server: Server, owner: string, tables: readonly TableName[]): Promise<void> {
+  const loaded = await Promise.all(tables.map(async (table) => [table, await server.all(owner, table)] as const)).catch((error: unknown) => {
+    // Whatever kept one list back, nothing is known yet, and it is tried again.
+    throw new UnreachableError("Not everything could be loaded", { cause: error });
+  });
   await store.takeOver(owner, new Map(loaded));
 }
 
@@ -142,10 +157,17 @@ function oneAtATime(work: () => Promise<void>): Promise<void> {
 
 export const sendWaiting = (store: Store, server: Server, owner: string) => oneAtATime(() => send(store, server, owner));
 
-export const sync = (store: Store, server: Server, owner: string) =>
+export const sync = (store: Store, server: Server, owner: string, tables: readonly TableName[]) =>
   oneAtATime(async () => {
-    await send(store, server, owner);
-    await receive(store, server, owner);
+    let stuck: StuckError | null = null;
+    try {
+      await send(store, server, owner);
+    } catch (error) {
+      if (!(error instanceof StuckError)) throw error;
+      stuck = error;
+    }
+    await receive(store, server, owner, tables);
+    if (stuck) throw stuck;
   });
 
 /** The person's answer to a change that couldn't be sent. */

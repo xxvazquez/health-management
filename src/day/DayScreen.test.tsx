@@ -52,6 +52,39 @@ const change = async () => {
 };
 const stools = () => far.rows("stool_logs");
 
+describe("before the records have been here", () => {
+  it("says so, and offers nothing to add", async () => {
+    far.put("stool_logs", full());
+    far.state.down = true;
+    const opened = async () => source;
+    render(<DayScreen open={opened} />);
+    expect(await screen.findByText(/Couldn’t load your records/)).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Stool" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Calendar" })).toBeDisabled();
+    tap("Try again");
+    expect(screen.getByText("Loading your records…")).toBeVisible();
+    await screen.findByText(/Couldn’t load your records/);
+    far.state.down = false;
+    tap("Try again");
+    expect(await screen.findByRole("heading", { name: "Stool" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /^Type 2 at/ })).toBeVisible();
+  });
+
+  it("tries again without being asked", async () => {
+    const waits: (() => void)[] = [];
+    const real = window.setInterval;
+    vi.spyOn(window, "setInterval").mockImplementation(((work: () => void, ms: number) => (waits.push(work), real(work, ms))) as typeof window.setInterval);
+    far.put("stool_logs", full());
+    far.state.down = true;
+    const opened = async () => source;
+    render(<DayScreen open={opened} />);
+    await screen.findByText(/Couldn’t load your records/);
+    far.state.down = false;
+    waits.forEach((work) => work());
+    expect(await screen.findByRole("button", { name: /^Type 2 at/ })).toBeVisible();
+  });
+});
+
 describe("stool on Day", () => {
   it("is saved by the first tap with the time of that moment, then changed tap by tap", async () => {
     await open();

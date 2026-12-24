@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { openDB, type DBSchema } from "idb";
 import { keyOf, TABLES, type Row, type TableName } from "./tables";
 
 /** Why a change isn't on the server and won't get there by itself. */
@@ -55,8 +55,8 @@ function stamp(): string {
   return new Date().toISOString().replace("Z", `${micros}Z`);
 }
 
-export async function openStore(name = "lauva-day") {
-  const db: IDBPDatabase<Schema> = await openDB<Schema>(name, 1, {
+const connect = (name: string) =>
+  openDB<Schema>(name, 1, {
     upgrade(fresh) {
       const records = fresh.createObjectStore("records", { keyPath: ["owner", "table", "key"] });
       records.createIndex("table", ["owner", "table"]);
@@ -64,6 +64,29 @@ export async function openStore(name = "lauva-day") {
       fresh.createObjectStore("counters");
     },
   });
+
+/** Set once the server's records of this table have been here. */
+const arrivedKey = (owner: string, table: TableName) => `arrived ${owner} ${table}`;
+
+export async function openStore(name = "lauva-day") {
+  let connection = connect(name);
+  await connection;
+  let closed = false;
+  /** Every reading and writing starts here. A phone may cut the connection
+   * while the app is in the background, so a dead one is opened again. */
+  async function begin<Mode extends "readonly" | "readwrite">(mode: Mode) {
+    const used = connection;
+    try {
+      return (await used).transaction(["records", "counters"], mode);
+    } catch (error) {
+      if (closed) throw error;
+      if (connection === used) {
+        used.then((dead) => dead.close(), () => undefined);
+        connection = connect(name);
+      }
+      return (await connection).transaction(["records", "counters"], mode);
+    }
+  }
   const listeners = new Set<() => void>();
   const changed = () => listeners.forEach((listener) => listener());
 
@@ -71,7 +94,7 @@ export async function openStore(name = "lauva-day") {
   async function save(owner: string, changes: Change[]): Promise<void> {
     if (!owner) throw new NotSavedError(new Error("Nobody is signed in"));
     try {
-      const tx = db.transaction(["records", "counters"], "readwrite");
+      const tx = await begin("readwrite");
       // Watched from the start, so a failure below isn't reported twice.
       const finished = tx.done.catch((error: unknown) => Promise.reject(error));
       finished.catch(() => undefined);
@@ -117,12 +140,13 @@ export async function openStore(name = "lauva-day") {
 
   /** Replaces one entry based on how it is now, in one step. Returning null removes it. */
   async function revise(entry: Entry, next: (now: Entry) => Entry | null): Promise<void> {
-    const tx = db.transaction("records", "readwrite");
-    const now = await tx.store.get([entry.owner, entry.table, entry.key]);
+    const tx = await begin("readwrite");
+    const records = tx.objectStore("records");
+    const now = await records.get([entry.owner, entry.table, entry.key]);
     if (now) {
       const then = next(now);
-      if (then) await tx.store.put(then);
-      else await tx.store.delete([entry.owner, entry.table, entry.key]);
+      if (then) await records.put(then);
+      else await records.delete([entry.owner, entry.table, entry.key]);
     }
     await tx.done;
     changed();
@@ -130,20 +154,22 @@ export async function openStore(name = "lauva-day") {
 
   /** Takes over the server's records. Whatever still waits here is left alone. */
   async function takeOver(owner: string, tables: Map<TableName, Row[]>): Promise<void> {
-    const tx = db.transaction("records", "readwrite");
+    const tx = await begin("readwrite");
+    const records = tx.objectStore("records");
     for (const [table, rows] of tables) {
-      const here = new Map((await tx.store.index("table").getAll([owner, table])).map((entry) => [entry.key, entry]));
+      const here = new Map((await records.index("table").getAll([owner, table])).map((entry) => [entry.key, entry]));
       for (const row of rows) {
         const key = keyOf(table, row);
         const now = here.get(key);
         here.delete(key);
         if (now?.order !== undefined) continue;
         if (now && JSON.stringify(now.base) === JSON.stringify(row)) continue;
-        await tx.store.put({ owner, table, key, row, base: row, edit: now?.edit ?? 0, sent: [] });
+        await records.put({ owner, table, key, row, base: row, edit: now?.edit ?? 0, sent: [] });
       }
       for (const gone of here.values()) {
-        if (gone.order === undefined) await tx.store.delete([owner, table, gone.key]);
+        if (gone.order === undefined) await records.delete([owner, table, gone.key]);
       }
+      await tx.objectStore("counters").put(1, arrivedKey(owner, table));
     }
     await tx.done;
     changed();
@@ -154,16 +180,25 @@ export async function openStore(name = "lauva-day") {
     revise,
     takeOver,
     async rows(owner: string, table: TableName): Promise<Row[]> {
-      return (await db.getAllFromIndex("records", "table", [owner, table])).flatMap((entry) => (entry.row ? [entry.row] : []));
+      const tx = await begin("readonly");
+      return (await tx.objectStore("records").index("table").getAll([owner, table])).flatMap((entry) => (entry.row ? [entry.row] : []));
     },
     /** Unsent changes in the order they were made, those with a problem included. */
-    waiting(owner: string): Promise<Entry[]> {
-      return db.getAllFromIndex("records", "waiting", IDBKeyRange.bound([owner, 0], [owner, Infinity]));
+    async waiting(owner: string): Promise<Entry[]> {
+      return (await begin("readonly")).objectStore("records").index("waiting").getAll(IDBKeyRange.bound([owner, 0], [owner, Infinity]));
+    },
+    /** Whether the server's records of all these tables have been here. Until then, an empty list says nothing. */
+    async arrived(owner: string, tables: readonly TableName[]): Promise<boolean> {
+      const counters = (await begin("readonly")).objectStore("counters");
+      return (await Promise.all(tables.map((table) => counters.get(arrivedKey(owner, table))))).every(Boolean);
     },
     onChange(listener: () => void): () => void {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    close: () => db.close(),
+    close() {
+      closed = true;
+      connection.then((db) => db.close(), () => undefined);
+    },
   };
 }
