@@ -112,6 +112,7 @@ test.describe("day", () => {
     await page.keyboard.type("Two sheets");
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("switch", { name: "Offer Two sheets" })).toHaveAttribute("aria-checked", "true");
+    await expect(paper.getByRole("button", { name: /^Delete/ })).toHaveAccessibleName("Delete Two sheets");
     await page.keyboard.type("clean");
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("alert")).toHaveText("It’s already in the list.");
