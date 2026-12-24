@@ -2,6 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { FITS_BESIDE, type Arrangeable } from "../parts/layout";
 import { inOrderOf, saveOrder } from "../parts/preferences";
+import { isSortedBy, sameWord, sortedBy, tidy } from "../parts/words";
 import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, shown, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
@@ -60,9 +61,6 @@ export function saveChoices(section: ListSection, next: Choice[], options: Row[]
   return changes;
 }
 
-const tidy = (word: string) => word.trim().replace(/\s+/g, " ");
-const sameWord = (a: string, b: string) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
-
 /** Kept in one column of a stool, so a word can only be in one of them. */
 const SHARE_A_COLUMN: Partial<Record<OwnSection, OwnSection>> = { paper: "washed", washed: "paper" };
 /** The other section that has this word already. */
@@ -85,9 +83,9 @@ export function withWord(section: OwnSection, choices: Choice[], word: string): 
 export const canDelete = (choice: Choice, stools: Stool[]) =>
   !BUILT_IN[choice.kind].includes(choice.label) && !stools.some((stool) => [...(stool.symptoms ?? []), ...(stool.characteristics ?? []), ...(stool.hygiene ?? []), stool.floatation].includes(choice.label));
 
-const inWords = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
-export const sorted = (choices: Choice[]) => [...choices].sort((a, b) => inWords.compare(shown(a.label), shown(b.label)));
-export const isSorted = (choices: Choice[]) => sorted(choices).every((choice, i) => choice === choices[i]);
+const nameOf = (choice: Choice) => shown(choice.label);
+export const sorted = (choices: Choice[]) => sortedBy(choices, nameOf);
+export const isSorted = (choices: Choice[]) => isSortedBy(choices, nameOf);
 
 /** Puts the choices with these words in this order. All others keep their places. */
 export function reordered(choices: Choice[], words: string[]): Choice[] {

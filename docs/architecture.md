@@ -154,8 +154,9 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |
-| `Icon`, `Line` | The icons, all drawn with the same line |
+| `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and shared rows of any sheet, given its `Arrangeable` |
+| `words.ts` | Whether two typed words are the same, and lists from A to Z |
 | `preferences.ts` | Reading and saving one setting without touching the others |
 
 `reuse.test.ts` fails when something is made a second time instead of taken from here:

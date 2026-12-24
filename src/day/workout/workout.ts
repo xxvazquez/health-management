@@ -1,6 +1,7 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { inOrderOf, saveOrder } from "../parts/preferences";
+import { isSortedBy, sameWord, sortedBy, tidy } from "../parts/words";
 
 export interface Exercise {
   id: string;
@@ -44,16 +45,15 @@ export const LONGEST_UNIT = 6;
 export const unitsOf = (exercises: Exercise[]) => [...new Set([...UNITS, ...exercises.map((exercise) => exercise.unit)])];
 /** The unit meant by a word: one there is already, in either of its names, or the word itself. */
 export function unitFrom(word: string, units: string[]): string {
-  const same = (other: string) => other.toLowerCase() === tidy(word).toLowerCase();
-  return [...units, ...Object.keys(UNIT)].find((unit) => same(unit) || same(unitOf(unit).short)) ?? tidy(word);
+  return [...units, ...Object.keys(UNIT)].find((unit) => sameWord(unit, word) || sameWord(unitOf(unit).short, word)) ?? tidy(word);
 }
 /** Where a word is that can't be a unit here. */
-export const unitTaken = (word: string) => (tidy(word).toLowerCase() === STEPS ? PHONE : null);
+export const unitTaken = (word: string) => (sameWord(word, STEPS) ? PHONE : null);
 const ORDER = "workout";
 
-const inWords = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
-export const sorted = (exercises: Exercise[]) => [...exercises].sort((a, b) => inWords.compare(a.name, b.name));
-export const isSorted = (exercises: Exercise[]) => sorted(exercises).every((exercise, i) => exercise === exercises[i]);
+const nameOf = (exercise: Exercise) => exercise.name;
+export const sorted = (exercises: Exercise[]) => sortedBy(exercises, nameOf);
+export const isSorted = (exercises: Exercise[]) => isSortedBy(exercises, nameOf);
 
 /** Every exercise in the person's order, those switched off included. */
 export function exercisesFrom(items: Row[], preferences: Row | undefined): Exercise[] {
@@ -91,8 +91,7 @@ export function readAmount(text: string): number | null {
   return /^\d+(\.\d*)?$|^\.\d+$/.test(plain) && value > 0 && value < 10_000 ? rounded(value) : null;
 }
 
-const tidy = (name: string) => name.trim().replace(/\s+/g, " ");
-const sameName = (item: Row, name: string) => tidy(String(item.name)).toLowerCase() === tidy(name).toLowerCase();
+const sameName = (item: Row, name: string) => sameWord(String(item.name), name);
 
 /** Where an exercise of this name already is, or null when it can be added. */
 export function heldIn(items: Row[], name: string): string | null {
