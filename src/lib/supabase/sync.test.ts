@@ -33,10 +33,10 @@ const {
 } = vi.hoisted(() => {
   const calls: string[] = [];
   const committed: string[] = [];
-  function delayedRecorder(label: string, idOf: (arg: never) => string) {
+  function delayedRecorder(label: string, idOf: (arg: never) => string, delay = 5) {
     return vi.fn(async (arg: never) => {
       calls.push(label);
-      await new Promise((r) => setTimeout(r, 5));
+      if (delay) await new Promise((r) => setTimeout(r, delay));
       committed.push(`${label}:${idOf(arg)}`);
     });
   }
@@ -46,7 +46,9 @@ const {
     mockClearAllDataInternal: vi.fn(async () => {
       calls.push("clear");
     }),
-    mockPutItemInternal: delayedRecorder("item", (i: { identity: string }) => i.identity),
+    // No delay: a save writes the item and its queued change in one storage
+    // transaction, which the browser ends if anything else is waited for.
+    mockPutItemInternal: delayedRecorder("item", (i: { identity: string }) => i.identity, 0),
     mockPutLogInternal: delayedRecorder("log", (l: { identity: string }) => l.identity),
     mockPutDiaryEntryInternal: delayedRecorder("diary", (d: { identity: string }) => d.identity),
     mockPutCategoryInternal: delayedRecorder("category", (c: { id: string }) => c.id),

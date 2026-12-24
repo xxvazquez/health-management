@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "./client";
+import { currentUserId } from "./currentUser";
 import { fetchPaged } from "./paged";
 import {
   putItemInternal,
@@ -28,10 +29,10 @@ import {
   replaceAllDataInternal,
   enqueueOutboxInternal,
   withDataLock,
-  getAllItems,
-  getAllLogs,
+  saveTogether,
+  readInSave,
   getItem,
-  getItemIdentitiesWithHistory,
+  getItemIdentitiesWithHistoryInSave,
   hasOutboxEntriesSinceInternal,
   getDeadLetterOutboxEntries,
   deleteOutboxEntryById,
@@ -78,14 +79,6 @@ const DIARY_TABLE: Record<ItemType, string> = {
   habit: "habit_diary",
   workout: "workout_diary",
 };
-
-async function currentUserId(): Promise<string | null> {
-  if (!supabase) return null;
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return session?.user.id ?? null;
-}
 
 // ---------------------------------------------------------------------------
 // Supabase row shaping — unchanged from the pre-outbox pushX functions,
@@ -184,7 +177,7 @@ function buildStoolLogRow(log: RawStoolLog, userId: string): Record<string, unkn
  * decision in workoutItemIdByName-style lookups elsewhere) — resolving name
  * -> id is confined to this push boundary so nothing else has to change. */
 async function buildWorkoutLogRow(log: RawWorkoutLog, userId: string): Promise<Record<string, unknown>> {
-  const items = await getAllItems();
+  const items = await readInSave("items");
   const match = items.find((item) => item.itemType === "workout" && normalizeName(item.rawName) === normalizeName(log.exercise));
   if (!match) throw new Error(`No workout item found for exercise "${log.exercise}" — add it in Settings before logging.`);
   return {
@@ -220,22 +213,32 @@ function logEnqueue(log: RawLog, userId: string, op: OutboxOperation): NewOutbox
 }
 
 // ---------------------------------------------------------------------------
-// Mutation + outbox enqueue — each of these is ONE atomic operation under
-// withDataLock: the local IndexedDB write and the outbox entry that
-// represents it to Supabase either both happen, or (if the lock is
-// currently held by a destructive cloud pull) both wait for that pull to
-// finish first. This is what keeps "the record exists locally" and "the
-// record is queued to sync" from ever being separated by a pull — see
-// indexedDb.ts's withDataLock doc comment and pullFromCloud below.
-//
-// No-ops the enqueue (but still performs the local write) when signed out
-// or Supabase isn't configured — same as the old pushX functions' guard.
+// Saving
 // ---------------------------------------------------------------------------
+// Every function here writes a record and the queued change that sends it in
+// one storage step (saveTogether in indexedDb.ts): both are stored or neither,
+// and a cloud pull can't land between them.
+
+/** Nothing was stored, because there is no account to store it for. */
+export class NotSavedError extends Error {
+  constructor() {
+    super("Not saved. Sign in first.");
+    this.name = "NotSavedError";
+  }
+}
+
+/** Settles whose record it is before anything is written, then saves. A
+ * record without an owner could never be sent, so it isn't stored. Without a
+ * cloud project there is nothing to send, and only the record is kept. */
+async function save<T>(write: (userId: string | null) => Promise<T>): Promise<T> {
+  const userId = await currentUserId();
+  if (supabase && !userId) throw new NotSavedError();
+  return saveTogether(() => write(userId));
+}
 
 export function putItemAndSync(item: RawItem): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await putItemInternal(item);
-    const userId = await currentUserId();
     if (!userId) return;
     const table = ITEM_TABLE[item.itemType];
     await enqueueOutboxInternal({ userId, table, op: "upsert", payload: buildItemRow(item, userId), dedupeKey: `${table}:${item.identity}` });
@@ -254,13 +257,12 @@ export function putItemAndSync(item: RawItem): Promise<void> {
  * locally while its logs are silently orphaned until the next pull
  * restores it (and the delete permanently dead-letters server-side). */
 export function deleteItemAndSync(identity: string, itemType: ItemType): Promise<void> {
-  return withDataLock(async () => {
-    const withHistory = await getItemIdentitiesWithHistory();
+  return save(async (userId) => {
+    const withHistory = await getItemIdentitiesWithHistoryInSave();
     if (withHistory.has(identity)) {
       throw new Error("This item has been logged since it was last checked, so it can no longer be deleted — archive it instead.");
     }
     await deleteItemLocalInternal(identity);
-    const userId = await currentUserId();
     if (!userId) return;
     const table = ITEM_TABLE[itemType];
     await enqueueOutboxInternal({ userId, table, op: "delete", payload: { id: identity }, dedupeKey: `${table}:${identity}` });
@@ -277,10 +279,9 @@ export function deleteItemAndSync(identity: string, itemType: ItemType): Promise
  * plan this shipped with for the full reasoning. The drain still sends
  * both in order, since it orders writes per row, not per key (outbox.ts). */
 export function setItemReminderTimeAndSync(item: RawItem, time: string | null): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const updated = { ...item, reminderTime: time };
     await putItemInternal(updated);
-    const userId = await currentUserId();
     if (!userId) return;
     const table = ITEM_TABLE[item.itemType];
     const payload = { ...buildItemRow(updated, userId), reminder_last_sent_date: null };
@@ -295,9 +296,8 @@ export function incrementDailyLogAndSync(
   mealTag: string | null = null,
   productId: string | null = null,
 ): Promise<RawLog> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const log = await incrementDailyLogInternal(itemIdentity, itemType, date, mealTag, productId);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal(logEnqueue(log, userId, "upsert"));
     return log;
   });
@@ -308,9 +308,8 @@ export function toggleDailyLogAndSync(
   itemType: ItemType,
   date: string,
 ): Promise<{ logged: boolean; added: RawLog | null; removed: RawLog[] }> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const result = await toggleDailyLogInternal(itemIdentity, itemType, date);
-    const userId = await currentUserId();
     if (userId) {
       if (result.added) await enqueueOutboxInternal(logEnqueue(result.added, userId, "upsert"));
       for (const removed of result.removed) await enqueueOutboxInternal(logEnqueue(removed, userId, "delete"));
@@ -325,9 +324,8 @@ export function setDailyDurationAndSync(
   date: string,
   totalMinutes: number,
 ): Promise<{ log: RawLog; created: boolean }> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const result = await setDailyDurationInternal(itemIdentity, itemType, date, totalMinutes);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal(logEnqueue(result.log, userId, "upsert"));
     return result;
   });
@@ -343,11 +341,10 @@ export function setDailyDurationAndSync(
  * Returns the doses written.
  */
 export function savePaperLogAndSync(doses: { itemIdentity: string; date: string }[], days: { itemIdentity: string; date: string }[]): Promise<RawLog[]> {
-  return withDataLock(async () => {
-    const userId = await currentUserId();
-    if (!userId) throw new Error("Sign in to save your paper log.");
+  return save(async (userId) => {
+    if (!userId) throw new NotSavedError();
     const existing = new Set(
-      (await getAllLogs()).filter((l) => l.itemType === "supplement").map((l) => `${l.itemIdentity}|${l.date}`),
+      (await readInSave("logs")).filter((l) => l.itemType === "supplement").map((l) => `${l.itemIdentity}|${l.date}`),
     );
     const alreadyLogged = new Set(existing);
     const written: RawLog[] = [];
@@ -385,10 +382,9 @@ export function savePaperLogAndSync(doses: { itemIdentity: string; date: string 
 }
 
 export function decrementDailyLogAndSync(itemIdentity: string, date: string): Promise<RawLog | null> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const removed = await decrementDailyLogInternal(itemIdentity, date);
     if (removed) {
-      const userId = await currentUserId();
       if (userId) await enqueueOutboxInternal(logEnqueue(removed, userId, "delete"));
     }
     return removed;
@@ -396,10 +392,9 @@ export function decrementDailyLogAndSync(itemIdentity: string, date: string): Pr
 }
 
 export function decrementDailyLogForMealAndSync(itemIdentity: string, date: string, mealTag: string | null): Promise<RawLog | null> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const removed = await decrementDailyLogForMealInternal(itemIdentity, date, mealTag);
     if (removed) {
-      const userId = await currentUserId();
       if (userId) await enqueueOutboxInternal(logEnqueue(removed, userId, "delete"));
     }
     return removed;
@@ -417,10 +412,9 @@ export function restoreDayLogsAndSync(
   date: string,
   plan: (current: RawLog[]) => { put: RawLog[]; remove: RawLog[] },
 ): Promise<void> {
-  return withDataLock(async () => {
-    const current = (await getAllLogs()).filter((l) => l.itemType === itemType && l.itemIdentity === itemIdentity && l.date === date);
+  return save(async (userId) => {
+    const current = (await readInSave("logs")).filter((l) => l.itemType === itemType && l.itemIdentity === itemIdentity && l.date === date);
     const { put, remove } = plan(current);
-    const userId = await currentUserId();
     for (const log of put) {
       await putLogInternal(log);
       if (userId) await enqueueOutboxInternal(logEnqueue(log, userId, "upsert"));
@@ -436,9 +430,8 @@ export function restoreDayLogsAndSync(
  * needed (not derivable from the id alone once the row is already gone
  * locally) to know which Supabase table the delete belongs to. */
 export function deleteLogByIdAndSync(identity: string, itemType: ItemType): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await deleteLogByIdInternal(identity);
-    const userId = await currentUserId();
     if (!userId) return;
     const table = LOG_TABLE[itemType];
     await enqueueOutboxInternal({ userId, table, op: "delete", payload: { id: identity }, dedupeKey: `${table}:${identity}` });
@@ -446,10 +439,9 @@ export function deleteLogByIdAndSync(identity: string, itemType: ItemType): Prom
 }
 
 export function updateLogMealTagAndSync(identity: string, mealTag: string | null): Promise<RawLog | null> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const updated = await updateLogMealTagInternal(identity, mealTag);
     if (updated) {
-      const userId = await currentUserId();
       if (userId) await enqueueOutboxInternal(logEnqueue(updated, userId, "upsert"));
     }
     return updated;
@@ -457,10 +449,9 @@ export function updateLogMealTagAndSync(identity: string, mealTag: string | null
 }
 
 export function updateLogTimeAndSync(identity: string, updatedAt: string): Promise<RawLog | null> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const updated = await updateLogTimeInternal(identity, updatedAt);
     if (updated) {
-      const userId = await currentUserId();
       if (userId) await enqueueOutboxInternal(logEnqueue(updated, userId, "upsert"));
     }
     return updated;
@@ -468,9 +459,8 @@ export function updateLogTimeAndSync(identity: string, updatedAt: string): Promi
 }
 
 export function setDiaryNoteAndSync(itemIdentity: string, itemType: ItemType, date: string, content: string | null): Promise<RawDiaryEntry> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const entry = await setDiaryNoteInternal(itemIdentity, itemType, date, content);
-    const userId = await currentUserId();
     if (userId) {
       const table = DIARY_TABLE[itemType];
       await enqueueOutboxInternal({ userId, table, op: "upsert", payload: buildDiaryRow(entry, userId), dedupeKey: `${table}:${entry.identity}` });
@@ -480,42 +470,37 @@ export function setDiaryNoteAndSync(itemIdentity: string, itemType: ItemType, da
 }
 
 export function putCategoryAndSync(entry: RawCategory): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await putCategoryInternal(entry);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "categories", op: "upsert", payload: buildCategoryRow(entry, userId), dedupeKey: `categories:${entry.id}` });
   });
 }
 
 export function deleteCategoryAndSync(id: string): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await deleteCategoryLocalInternal(id);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "categories", op: "delete", payload: { id }, dedupeKey: `categories:${id}` });
   });
 }
 
 export function putStoolLogAndSync(log: RawStoolLog): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await putStoolLogInternal(log);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "stool_logs", op: "upsert", payload: buildStoolLogRow(log, userId), dedupeKey: `stool_logs:${log.id}` });
   });
 }
 
 export function deleteStoolLogByIdAndSync(id: string): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await deleteStoolLogByIdInternal(id);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "stool_logs", op: "delete", payload: { id }, dedupeKey: `stool_logs:${id}` });
   });
 }
 
 export function updateStoolLogTimeAndSync(id: string, loggedAt: string): Promise<RawStoolLog | null> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     const updated = await updateStoolLogTimeInternal(id, loggedAt);
     if (updated) {
-      const userId = await currentUserId();
       if (userId) await enqueueOutboxInternal({ userId, table: "stool_logs", op: "upsert", payload: buildStoolLogRow(updated, userId), dedupeKey: `stool_logs:${id}` });
     }
     return updated;
@@ -523,9 +508,8 @@ export function updateStoolLogTimeAndSync(id: string, loggedAt: string): Promise
 }
 
 export function putWorkoutLogAndSync(log: RawWorkoutLog): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await putWorkoutLogInternal(log);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "workout_logs", op: "upsert", payload: await buildWorkoutLogRow(log, userId), dedupeKey: `workout_logs:${log.id}` });
   });
 }
@@ -533,9 +517,8 @@ export function putWorkoutLogAndSync(log: RawWorkoutLog): Promise<void> {
 /** The single call site for both the local delete and the sync side of
  * removing a workout log. */
 export function deleteWorkoutLogAndSync(id: string): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await deleteWorkoutLogByIdInternal(id);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "workout_logs", op: "delete", payload: { id }, dedupeKey: `workout_logs:${id}` });
   });
 }
@@ -546,17 +529,15 @@ export function deleteWorkoutLogAndSync(id: string): Promise<void> {
  * putStoolLogAndSync/putWorkoutLogAndSync, where the id always comes in
  * already decided. */
 export function putPeriodLogAndSync(log: RawPeriodLog): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await putPeriodLogInternal(log);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "period_logs", op: "upsert", payload: buildPeriodLogRow(log, userId), dedupeKey: `period_logs:${log.id}` });
   });
 }
 
 export function deletePeriodLogAndSync(id: string): Promise<void> {
-  return withDataLock(async () => {
+  return save(async (userId) => {
     await deletePeriodLogByIdInternal(id);
-    const userId = await currentUserId();
     if (userId) await enqueueOutboxInternal({ userId, table: "period_logs", op: "delete", payload: { id }, dedupeKey: `period_logs:${id}` });
   });
 }

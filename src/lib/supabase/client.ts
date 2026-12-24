@@ -1,4 +1,5 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, isAuthRetryableFetchError, type SupabaseClient } from "@supabase/supabase-js";
+import { AUTH_STORAGE_KEY, savedSession } from "./savedSession";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -15,11 +16,22 @@ export const supabaseConfigured = Boolean(url && anonKey);
 export const supabaseUrl = url ?? null;
 export const supabaseAnonKey = anonKey ?? null;
 
-/** Where the session is persisted in localStorage — the same key supabase-js
- * derives by default, set explicitly so `AuthContext` can read the saved
- * session without waiting on the client. */
-export const AUTH_STORAGE_KEY = url ? `sb-${new URL(url).hostname.split(".")[0]}-auth-token` : null;
-
 export const supabase: SupabaseClient | null = supabaseConfigured
-  ? createClient(url as string, anonKey as string, { auth: { storageKey: AUTH_STORAGE_KEY as string } })
+  ? keepSignedIn(createClient(url as string, anonKey as string, { auth: { storageKey: AUTH_STORAGE_KEY as string } }))
   : null;
+
+/** Without a connection an expired sign-in can't be renewed, and getSession()
+ * then answers as if nobody were signed in, though the saved sign-in is still
+ * good. This answers with the saved one, so the app doesn't treat a lost
+ * connection as signing out. Requests sent with it are refused as expired and
+ * tried again after it is renewed. */
+export function keepSignedIn(client: SupabaseClient): SupabaseClient {
+  const getSession = client.auth.getSession.bind(client.auth);
+  client.auth.getSession = async () => {
+    const result = await getSession();
+    if (result.data.session || !isAuthRetryableFetchError(result.error)) return result;
+    const saved = savedSession();
+    return saved ? { data: { session: saved }, error: null } : result;
+  };
+  return client;
+}

@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPObjectStore, type IDBPTransaction } from "idb";
 import type { RawItem, RawLog, RawDiaryEntry, RawWorkoutLog, RawCategory, RawStoolLog, RawPeriodLog } from "@/lib/types";
 import type { ItemType } from "@/taxonomy/categories";
 import { normalizeName } from "@/taxonomy/normalizeName";
@@ -256,10 +256,8 @@ function getDb(): Promise<IDBPDatabase<HealthDbSchema>> {
 // next one begins. Scoped to this one module/tab — it does not coordinate
 // across browser tabs.
 //
-// sync.ts's *AndSync functions also rely on this: a record mutation and its
-// outbox entry are written inside the SAME withDataLock call, so a pull can
-// never land in between "the record was written" and "the outbox entry
-// exists for it".
+// Saves run under the same lock (saveTogether below), so a pull can't land
+// between a record and its queued change.
 let dataLockQueue: Promise<unknown> = Promise.resolve();
 
 export function withDataLock<T>(fn: () => Promise<T>): Promise<T> {
@@ -279,6 +277,70 @@ export function withDataLock<T>(fn: () => Promise<T>): Promise<T> {
   return result;
 }
 
+// ---------------------------------------------------------------------------
+// One storage step per save
+// ---------------------------------------------------------------------------
+// A record and the queued change that sends it are written in one IndexedDB
+// transaction: the device keeps both or neither, also when the app is closed
+// midway or the storage is full. Nothing but IndexedDB may be awaited inside,
+// or the browser ends the transaction early.
+
+const SAVE_STORES = ["items", "logs", "diary", "categories", "stoolLogs", "workoutLogs", "periodLogs", "outbox"] as const;
+type SaveStore = (typeof SAVE_STORES)[number];
+type SaveTransaction = IDBPTransaction<HealthDbSchema, typeof SAVE_STORES, "readwrite">;
+
+let saving: SaveTransaction | null = null;
+let queuedWhileSaving = false;
+
+async function complete<T>(tx: SaveTransaction, write: () => Promise<T>): Promise<T> {
+  // Observed below; this only keeps an early failure from counting as unhandled.
+  tx.done.catch(() => undefined);
+  let result: T;
+  try {
+    result = await write();
+  } catch (err) {
+    try {
+      tx.abort();
+    } catch {
+      // Already ended by the failure itself.
+    }
+    await tx.done.catch(() => undefined);
+    throw err;
+  }
+  await tx.done;
+  return result;
+}
+
+/** Runs `write` as one storage step under the data lock. The `*Internal`
+ * writes called inside it all join that step. */
+export function saveTogether<T>(write: () => Promise<T>): Promise<T> {
+  return withDataLock(async () => {
+    const tx = (await getDb()).transaction(SAVE_STORES, "readwrite");
+    saving = tx;
+    queuedWhileSaving = false;
+    try {
+      const result = await complete(tx, write);
+      if (queuedWhileSaving) enqueueListener?.();
+      return result;
+    } finally {
+      saving = null;
+    }
+  });
+}
+
+/** One write: part of the running save, or a step of its own. */
+async function change<T>(write: (tx: SaveTransaction) => Promise<T>): Promise<T> {
+  if (saving) return write(saving);
+  const tx = (await getDb()).transaction(SAVE_STORES, "readwrite");
+  return complete(tx, () => write(tx));
+}
+
+/** Everything in one store as the running save sees it. */
+export function readInSave<S extends SaveStore>(store: S): Promise<HealthDbSchema[S]["value"][]> {
+  if (!saving) throw new Error("readInSave is only for use inside saveTogether");
+  return saving.objectStore(store).getAll();
+}
+
 export async function getAllItems(): Promise<RawItem[]> {
   return (await getDb()).getAll("items");
 }
@@ -292,8 +354,7 @@ export async function getItem(identity: string): Promise<RawItem | undefined> {
  * operation; re-acquiring here would deadlock). Every other caller should
  * use `putItem`. */
 export async function putItemInternal(item: RawItem): Promise<void> {
-  const db = await getDb();
-  await db.put("items", item);
+  await change((tx) => tx.objectStore("items").put(item));
 }
 
 export function putItem(item: RawItem): Promise<void> {
@@ -313,12 +374,16 @@ export function putItem(item: RawItem): Promise<void> {
  * pull boundary. */
 export async function getItemIdentitiesWithHistory(): Promise<Set<string>> {
   const db = await getDb();
-  const [logs, diary, items, workoutLogs] = await Promise.all([
-    db.getAll("logs"),
-    db.getAll("diary"),
-    db.getAll("items"),
-    db.getAll("workoutLogs"),
-  ]);
+  return identitiesWithHistory(await Promise.all([db.getAll("logs"), db.getAll("diary"), db.getAll("items"), db.getAll("workoutLogs")]));
+}
+
+/** The same check inside a running save, so nothing can be logged between it
+ * and the delete that relies on it. */
+export async function getItemIdentitiesWithHistoryInSave(): Promise<Set<string>> {
+  return identitiesWithHistory(await Promise.all([readInSave("logs"), readInSave("diary"), readInSave("items"), readInSave("workoutLogs")]));
+}
+
+function identitiesWithHistory([logs, diary, items, workoutLogs]: [RawLog[], RawDiaryEntry[], RawItem[], RawWorkoutLog[]]): Set<string> {
   const withHistory = new Set([...logs.map((l) => l.itemIdentity), ...diary.map((d) => d.itemIdentity)]);
   const workoutExerciseNames = new Set(workoutLogs.map((g) => normalizeName(g.exercise)));
   for (const item of items) {
@@ -333,8 +398,7 @@ export async function getItemIdentitiesWithHistory(): Promise<Set<string>> {
  * with no logs/diary history (see `getItemIdentitiesWithHistory`); every
  * caller must check that first. */
 export async function deleteItemLocalInternal(identity: string): Promise<void> {
-  const db = await getDb();
-  await db.delete("items", identity);
+  await change((tx) => tx.objectStore("items").delete(identity));
 }
 
 export async function getAllLogs(): Promise<RawLog[]> {
@@ -343,8 +407,7 @@ export async function getAllLogs(): Promise<RawLog[]> {
 
 /** Raw, unlocked write — see `putItemInternal`. */
 export async function putLogInternal(log: RawLog): Promise<void> {
-  const db = await getDb();
-  await db.put("logs", log);
+  await change((tx) => tx.objectStore("logs").put(log));
 }
 
 /** Deletes one specific log entry by its own identity — used to undo a
@@ -352,8 +415,7 @@ export async function putLogInternal(log: RawLog): Promise<void> {
  *
  * Raw, unlocked delete — see `putItemInternal`. */
 export async function deleteLogByIdInternal(identity: string): Promise<void> {
-  const db = await getDb();
-  await db.delete("logs", identity);
+  await change((tx) => tx.objectStore("logs").delete(identity));
 }
 
 /** Corrects the meal tag on an already-logged entry — for fixing a mistake
@@ -363,12 +425,13 @@ export async function deleteLogByIdInternal(identity: string): Promise<void> {
  *
  * Raw, unlocked write — see `putItemInternal`. */
 export async function updateLogMealTagInternal(identity: string, mealTag: string | null): Promise<RawLog | null> {
-  const db = await getDb();
-  const log = await db.get("logs", identity);
-  if (!log) return null;
-  const updated = { ...log, mealTag };
-  await db.put("logs", updated);
-  return updated;
+  return change(async (tx) => {
+    const log = await tx.objectStore("logs").get(identity);
+    if (!log) return null;
+    const updated = { ...log, mealTag };
+    await tx.objectStore("logs").put(updated);
+    return updated;
+  });
 }
 
 /** Corrects when an entry actually happened — unlike `updateLogMealTagInternal`,
@@ -377,12 +440,13 @@ export async function updateLogMealTagInternal(identity: string, mealTag: string
  *
  * Raw, unlocked write — see `putItemInternal`. */
 export async function updateLogTimeInternal(identity: string, updatedAt: string): Promise<RawLog | null> {
-  const db = await getDb();
-  const log = await db.get("logs", identity);
-  if (!log) return null;
-  const updated = { ...log, updatedAt };
-  await db.put("logs", updated);
-  return updated;
+  return change(async (tx) => {
+    const log = await tx.objectStore("logs").get(identity);
+    if (!log) return null;
+    const updated = { ...log, updatedAt };
+    await tx.objectStore("logs").put(updated);
+    return updated;
+  });
 }
 
 /**
@@ -400,30 +464,29 @@ export async function toggleDailyLogInternal(
   itemType: ItemType,
   date: string,
 ): Promise<{ logged: boolean; added: RawLog | null; removed: RawLog[] }> {
-  const db = await getDb();
-  const tx = db.transaction("logs", "readwrite");
-  const existing = await tx.store.index("itemIdentity").getAll(itemIdentity);
-  const sameDay = existing.filter((l) => l.date === date);
+  return change(async (tx) => {
+    const store = tx.objectStore("logs");
+    const existing = await store.index("itemIdentity").getAll(itemIdentity);
+    const sameDay = existing.filter((l) => l.date === date);
 
-  if (sameDay.length > 0) {
-    await Promise.all(sameDay.map((l) => tx.store.delete(l.identity)));
-    await tx.done;
-    return { logged: false, added: null, removed: sameDay };
-  }
+    if (sameDay.length > 0) {
+      for (const l of sameDay) await store.delete(l.identity);
+      return { logged: false, added: null, removed: sameDay };
+    }
 
-  const log: RawLog = {
-    identity: createTimeOrderedId(),
-    itemIdentity,
-    itemType,
-    date,
-    value: 1,
-    updatedAt: new Date().toISOString(),
-    mealTag: null,
-    productId: null,
-  };
-  await tx.store.put(log);
-  await tx.done;
-  return { logged: true, added: log, removed: [] };
+    const log: RawLog = {
+      identity: createTimeOrderedId(),
+      itemIdentity,
+      itemType,
+      date,
+      value: 1,
+      updatedAt: new Date().toISOString(),
+      mealTag: null,
+      productId: null,
+    };
+    await store.put(log);
+    return { logged: true, added: log, removed: [] };
+  });
 }
 
 /**
@@ -442,7 +505,6 @@ export async function incrementDailyLogInternal(
   mealTag: string | null = null,
   productId: string | null = null,
 ): Promise<RawLog> {
-  const db = await getDb();
   const log: RawLog = {
     identity: createTimeOrderedId(),
     itemIdentity,
@@ -453,7 +515,7 @@ export async function incrementDailyLogInternal(
     mealTag,
     productId,
   };
-  await db.put("logs", log);
+  await change((tx) => tx.objectStore("logs").put(log));
   return log;
 }
 
@@ -473,22 +535,22 @@ export async function setDailyDurationInternal(
   date: string,
   totalMinutes: number,
 ): Promise<{ log: RawLog; created: boolean }> {
-  const db = await getDb();
-  const tx = db.transaction("logs", "readwrite");
-  const existing = (await tx.store.index("itemIdentity").getAll(itemIdentity)).find((l) => l.date === date);
-  const log: RawLog = {
-    identity: existing?.identity ?? createTimeOrderedId(),
-    itemIdentity,
-    itemType,
-    date,
-    value: totalMinutes,
-    updatedAt: existing?.updatedAt ?? new Date().toISOString(),
-    mealTag: null,
-    productId: null,
-  };
-  await tx.store.put(log);
-  await tx.done;
-  return { log, created: !existing };
+  return change(async (tx) => {
+    const store = tx.objectStore("logs");
+    const existing = (await store.index("itemIdentity").getAll(itemIdentity)).find((l) => l.date === date);
+    const log: RawLog = {
+      identity: existing?.identity ?? createTimeOrderedId(),
+      itemIdentity,
+      itemType,
+      date,
+      value: totalMinutes,
+      updatedAt: existing?.updatedAt ?? new Date().toISOString(),
+      mealTag: null,
+      productId: null,
+    };
+    await store.put(log);
+    return { log, created: !existing };
+  });
 }
 
 /**
@@ -500,17 +562,16 @@ export async function setDailyDurationInternal(
  * Raw, unlocked write — see `putItemInternal`.
  */
 export async function decrementDailyLogInternal(itemIdentity: string, date: string): Promise<RawLog | null> {
-  const db = await getDb();
-  const tx = db.transaction("logs", "readwrite");
-  const sameDay = (await tx.store.index("itemIdentity").getAll(itemIdentity)).filter((l) => l.date === date);
-  if (sameDay.length === 0) {
-    await tx.done;
-    return null;
-  }
-  const target = sameDay.reduce((latest, l) => (logTimeKey(l) >= logTimeKey(latest) ? l : latest));
-  await tx.store.delete(target.identity);
-  await tx.done;
-  return target;
+  return change(async (tx) => {
+    const store = tx.objectStore("logs");
+    const sameDay = (await store.index("itemIdentity").getAll(itemIdentity)).filter((l) => l.date === date);
+    if (sameDay.length === 0) {
+      return null;
+    }
+    const target = sameDay.reduce((latest, l) => (logTimeKey(l) >= logTimeKey(latest) ? l : latest));
+    await store.delete(target.identity);
+    return target;
+  });
 }
 
 /** Sort key for "which occurrence came last": its logged time, then its
@@ -534,22 +595,21 @@ export async function decrementDailyLogForMealInternal(
   date: string,
   mealTag: string | null,
 ): Promise<RawLog | null> {
-  const db = await getDb();
-  const tx = db.transaction("logs", "readwrite");
-  const sameDay = (await tx.store.index("itemIdentity").getAll(itemIdentity)).filter((l) => l.date === date);
-  // Prefer an exact tag match; fall back to an untagged (legacy) row — see
-  // loggedCountsForDate's own comment for why an untagged row counts as
-  // "logged" toward every meal. Without this fallback, un-tapping a chip
-  // that's showing as logged only because of that fallback would silently
-  // find nothing to remove.
-  const target = sameDay.find((l) => l.mealTag === mealTag) ?? sameDay.find((l) => l.mealTag == null);
-  if (!target) {
-    await tx.done;
-    return null;
-  }
-  await tx.store.delete(target.identity);
-  await tx.done;
-  return target;
+  return change(async (tx) => {
+    const store = tx.objectStore("logs");
+    const sameDay = (await store.index("itemIdentity").getAll(itemIdentity)).filter((l) => l.date === date);
+    // Prefer an exact tag match; fall back to an untagged (legacy) row — see
+    // loggedCountsForDate's own comment for why an untagged row counts as
+    // "logged" toward every meal. Without this fallback, un-tapping a chip
+    // that's showing as logged only because of that fallback would silently
+    // find nothing to remove.
+    const target = sameDay.find((l) => l.mealTag === mealTag) ?? sameDay.find((l) => l.mealTag == null);
+    if (!target) {
+      return null;
+    }
+    await store.delete(target.identity);
+    return target;
+  });
 }
 
 export async function getAllDiary(): Promise<RawDiaryEntry[]> {
@@ -558,8 +618,7 @@ export async function getAllDiary(): Promise<RawDiaryEntry[]> {
 
 /** Raw, unlocked write — see `putItemInternal`. */
 export async function putDiaryEntryInternal(entry: RawDiaryEntry): Promise<void> {
-  const db = await getDb();
-  await db.put("diary", entry);
+  await change((tx) => tx.objectStore("diary").put(entry));
 }
 
 /**
@@ -575,21 +634,21 @@ export async function setDiaryNoteInternal(
   date: string,
   content: string | null,
 ): Promise<RawDiaryEntry> {
-  const db = await getDb();
-  const tx = db.transaction("diary", "readwrite");
-  const existing = (await tx.store.index("itemIdentity").getAll(itemIdentity)).find((d) => d.date === date);
-  const entry: RawDiaryEntry = {
-    identity: existing?.identity ?? crypto.randomUUID(),
-    itemIdentity,
-    itemType,
-    date,
-    content,
-    title: null,
-    updatedAt: new Date().toISOString(),
-  };
-  await tx.store.put(entry);
-  await tx.done;
-  return entry;
+  return change(async (tx) => {
+    const store = tx.objectStore("diary");
+    const existing = (await store.index("itemIdentity").getAll(itemIdentity)).find((d) => d.date === date);
+    const entry: RawDiaryEntry = {
+      identity: existing?.identity ?? crypto.randomUUID(),
+      itemIdentity,
+      itemType,
+      date,
+      content,
+      title: null,
+      updatedAt: new Date().toISOString(),
+    };
+    await store.put(entry);
+    return entry;
+  });
 }
 
 export async function getAllCategories(): Promise<RawCategory[]> {
@@ -598,14 +657,12 @@ export async function getAllCategories(): Promise<RawCategory[]> {
 
 /** Raw, unlocked write — see `putItemInternal`. */
 export async function putCategoryInternal(entry: RawCategory): Promise<void> {
-  const db = await getDb();
-  await db.put("categories", entry);
+  await change((tx) => tx.objectStore("categories").put(entry));
 }
 
 /** Raw, unlocked delete — see `putItemInternal`. */
 export async function deleteCategoryLocalInternal(id: string): Promise<void> {
-  const db = await getDb();
-  await db.delete("categories", id);
+  await change((tx) => tx.objectStore("categories").delete(id));
 }
 
 export async function getAllStoolLogs(): Promise<RawStoolLog[]> {
@@ -614,14 +671,12 @@ export async function getAllStoolLogs(): Promise<RawStoolLog[]> {
 
 /** Raw, unlocked write — see `putItemInternal`. */
 export async function putStoolLogInternal(log: RawStoolLog): Promise<void> {
-  const db = await getDb();
-  await db.put("stoolLogs", log);
+  await change((tx) => tx.objectStore("stoolLogs").put(log));
 }
 
 /** Raw, unlocked delete — see `putItemInternal`. */
 export async function deleteStoolLogByIdInternal(id: string): Promise<void> {
-  const db = await getDb();
-  await db.delete("stoolLogs", id);
+  await change((tx) => tx.objectStore("stoolLogs").delete(id));
 }
 
 /** Corrects when a bowel movement actually happened — same rationale as
@@ -630,12 +685,13 @@ export async function deleteStoolLogByIdInternal(id: string): Promise<void> {
  *
  * Raw, unlocked write — see `putItemInternal`. */
 export async function updateStoolLogTimeInternal(id: string, loggedAt: string): Promise<RawStoolLog | null> {
-  const db = await getDb();
-  const log = await db.get("stoolLogs", id);
-  if (!log) return null;
-  const updated = { ...log, loggedAt };
-  await db.put("stoolLogs", updated);
-  return updated;
+  return change(async (tx) => {
+    const log = await tx.objectStore("stoolLogs").get(id);
+    if (!log) return null;
+    const updated = { ...log, loggedAt };
+    await tx.objectStore("stoolLogs").put(updated);
+    return updated;
+  });
 }
 
 export async function getAllWorkoutLogs(): Promise<RawWorkoutLog[]> {
@@ -644,14 +700,12 @@ export async function getAllWorkoutLogs(): Promise<RawWorkoutLog[]> {
 
 /** Raw, unlocked write — see `putItemInternal`. */
 export async function putWorkoutLogInternal(log: RawWorkoutLog): Promise<void> {
-  const db = await getDb();
-  await db.put("workoutLogs", log);
+  await change((tx) => tx.objectStore("workoutLogs").put(log));
 }
 
 /** Raw, unlocked delete — see `putItemInternal`. */
 export async function deleteWorkoutLogByIdInternal(id: string): Promise<void> {
-  const db = await getDb();
-  await db.delete("workoutLogs", id);
+  await change((tx) => tx.objectStore("workoutLogs").delete(id));
 }
 
 /** Raw, unlocked write — see `putItemInternal`. Cascades a workout item
@@ -670,14 +724,13 @@ export async function deleteWorkoutLogByIdInternal(id: string): Promise<void> {
  * never contains a name, only `item_id` (resolved fresh at push time by
  * `buildWorkoutLogRow`), so nothing about this needs to reach the server. */
 export async function renameWorkoutLogsExerciseInternal(oldName: string, newName: string): Promise<void> {
-  const db = await getDb();
-  const all = await db.getAll("workoutLogs");
   const oldKey = normalizeName(oldName);
-  for (const log of all) {
-    if (normalizeName(log.exercise) === oldKey) {
-      await db.put("workoutLogs", { ...log, exercise: newName });
+  await change(async (tx) => {
+    const store = tx.objectStore("workoutLogs");
+    for (const log of await store.getAll()) {
+      if (normalizeName(log.exercise) === oldKey) await store.put({ ...log, exercise: newName });
     }
-  }
+  });
 }
 
 export function renameWorkoutLogsExercise(oldName: string, newName: string): Promise<void> {
@@ -693,14 +746,12 @@ export async function getAllPeriodLogs(): Promise<RawPeriodLog[]> {
  * constraint), enforced by the caller reusing an existing day's `id`
  * rather than by this function — see `setPeriodDayAndSync` in sync.ts. */
 export async function putPeriodLogInternal(log: RawPeriodLog): Promise<void> {
-  const db = await getDb();
-  await db.put("periodLogs", log);
+  await change((tx) => tx.objectStore("periodLogs").put(log));
 }
 
 /** Raw, unlocked delete — see `putItemInternal`. */
 export async function deletePeriodLogByIdInternal(id: string): Promise<void> {
-  const db = await getDb();
-  await db.delete("periodLogs", id);
+  await change((tx) => tx.objectStore("periodLogs").delete(id));
 }
 
 export async function hasAnyData(): Promise<boolean> {
@@ -789,15 +840,17 @@ export function clearAllData(): Promise<void> {
  *    what the spec warns against.
  */
 export async function enqueueOutboxInternal(entry: NewOutboxEntry): Promise<void> {
-  await writeOutboxEntry(entry);
-  enqueueListener?.();
+  await change((tx) => writeOutboxEntry(tx.objectStore("outbox"), entry));
+  if (saving) queuedWhileSaving = true;
+  else enqueueListener?.();
 }
 
 let enqueueListener: (() => void) | null = null;
 
 /** Called after every outbox write, so the app can send the change right
  * away instead of at the next full sync. Must not await the data lock — it
- * runs while the writer still holds it. */
+ * runs while the writer still holds it. A save calls it once, after everything
+ * in it is stored. */
 export function setOutboxEnqueueListener(listener: (() => void) | null): void {
   enqueueListener = listener;
 }
@@ -810,14 +863,15 @@ function nextSeq(): number {
   return lastSeq;
 }
 
-async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
-  const db = await getDb();
-  const existing = await db.getAllFromIndex("outbox", "dedupeKey", entry.dedupeKey);
+type OutboxStore = IDBPObjectStore<HealthDbSchema, typeof SAVE_STORES, "outbox", "readwrite">;
+
+async function writeOutboxEntry(outbox: OutboxStore, entry: NewOutboxEntry): Promise<void> {
+  const existing = await outbox.index("dedupeKey").getAll(entry.dedupeKey);
   const pendingUnattempted = existing.find((e) => e.status === "pending" && e.attempts === 0);
 
   if (entry.op === "upsert" && pendingUnattempted?.op === "upsert") {
     const updated: OutboxEntry = { ...pendingUnattempted, payload: entry.payload, touchedAt: Date.now(), nextAttemptAt: Date.now() };
-    await db.put("outbox", updated);
+    await outbox.put(updated);
     return;
   }
   // A new "update" carries a full row, so it merges into a still-unsent
@@ -827,17 +881,17 @@ async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
   // fine; merging into an "update" stays an "update".
   if (entry.op === "update" && (pendingUnattempted?.op === "upsert" || pendingUnattempted?.op === "update")) {
     const merged = { ...(pendingUnattempted.payload as Record<string, unknown>), ...(entry.payload as Record<string, unknown>) };
-    await db.put("outbox", { ...pendingUnattempted, payload: merged, touchedAt: Date.now(), nextAttemptAt: Date.now() });
+    await outbox.put({ ...pendingUnattempted, payload: merged, touchedAt: Date.now(), nextAttemptAt: Date.now() });
     return;
   }
   // "insert" is write-once: a second one for the same key just replaces the
   // still-unsent payload, same as "upsert".
   if (entry.op === "insert" && pendingUnattempted?.op === "insert") {
-    await db.put("outbox", { ...pendingUnattempted, payload: entry.payload, touchedAt: Date.now(), nextAttemptAt: Date.now() });
+    await outbox.put({ ...pendingUnattempted, payload: entry.payload, touchedAt: Date.now(), nextAttemptAt: Date.now() });
     return;
   }
   if (entry.op === "delete" && (pendingUnattempted?.op === "upsert" || pendingUnattempted?.op === "insert")) {
-    await db.delete("outbox", pendingUnattempted.id);
+    await outbox.delete(pendingUnattempted.id);
     return;
   }
   if (entry.op === "delete" && pendingUnattempted?.op === "update") {
@@ -845,7 +899,7 @@ async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
     // (an unsent update for an unsent create would have merged above), so
     // the delete still has to go out — just drop the now-moot edit and
     // fall through to append the delete.
-    await db.delete("outbox", pendingUnattempted.id);
+    await outbox.delete(pendingUnattempted.id);
   }
 
   // A dead-lettered entry is a CONFIRMED terminal failure — unlike
@@ -871,12 +925,12 @@ async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
       lastError: undefined,
       lastErrorCode: undefined,
     };
-    await db.put("outbox", updated);
+    await outbox.put(updated);
     return;
   }
   if (deadLetter && entry.op === "update" && (deadLetter.op === "upsert" || deadLetter.op === "update")) {
     const merged = { ...(deadLetter.payload as Record<string, unknown>), ...(entry.payload as Record<string, unknown>) };
-    await db.put("outbox", {
+    await outbox.put({
       ...deadLetter,
       payload: merged,
       status: "pending",
@@ -890,7 +944,7 @@ async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
     return;
   }
   if (deadLetter && entry.op === "insert" && deadLetter.op === "insert") {
-    await db.put("outbox", {
+    await outbox.put({
       ...deadLetter,
       payload: entry.payload,
       status: "pending",
@@ -904,11 +958,11 @@ async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
     return;
   }
   if (deadLetter && entry.op === "delete" && (deadLetter.op === "upsert" || deadLetter.op === "insert")) {
-    await db.delete("outbox", deadLetter.id);
+    await outbox.delete(deadLetter.id);
     return;
   }
   if (deadLetter && entry.op === "delete" && deadLetter.op === "update") {
-    await db.delete("outbox", deadLetter.id);
+    await outbox.delete(deadLetter.id);
   }
 
   const row: OutboxEntry = {
@@ -924,7 +978,7 @@ async function writeOutboxEntry(entry: NewOutboxEntry): Promise<void> {
     nextAttemptAt: Date.now(),
     status: "pending",
   };
-  await db.put("outbox", row);
+  await outbox.put(row);
 }
 
 export function enqueueOutbox(entry: NewOutboxEntry): Promise<void> {

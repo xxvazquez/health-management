@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { AUTH_STORAGE_KEY, supabase, supabaseConfigured } from "./client";
+import { supabase, supabaseConfigured } from "./client";
+import { savedSession } from "./savedSession";
 
 interface AuthContextValue {
   configured: boolean;
@@ -30,22 +31,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** The session saved on this device, read straight from storage. getSession()
- * refreshes an expired token over the network before it resolves, so this
- * lets the app open on the cached data without waiting for that round trip.
- * Anything unexpected reads as "none" and falls back to getSession(). */
-function readStoredSession(): Session | null {
-  if (!AUTH_STORAGE_KEY) return null;
-  try {
-    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Session> | null;
-    return parsed?.refresh_token && parsed.user?.id ? (parsed as Session) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   // Starts loading even without Supabase so the prerendered HTML is the
@@ -62,7 +47,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     let cancelled = false;
-    const stored = readStoredSession();
+    // getSession() renews an expired sign-in over the network before it
+    // answers; the saved one opens the app on its own records meanwhile.
+    const stored = savedSession();
     if (stored) {
       setSession(stored);
       setLoading(false);
@@ -72,8 +59,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(data.session);
       setLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
+      // Without a connection the first event can come without a session
+      // though nobody signed out.
+      setSession(next ?? (event === "SIGNED_OUT" ? null : savedSession()));
     });
     return () => {
       cancelled = true;
