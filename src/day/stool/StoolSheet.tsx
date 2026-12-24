@@ -10,13 +10,15 @@ import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
+import { StoolRead } from "./StoolRead";
 import { flip, useStoolSetup } from "./useStoolSetup";
 import { clockOf, momentOf, write } from "../time";
 import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
 
-/** One stool: every tap is saved as it is made. */
+/** One stool. A new one can be filled in at once, every tap saved as it is
+ * made. A saved one opens to read, so that no tap changes it by accident. */
 export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: boolean; today: string; onClose: () => void }) {
   const { rows, save } = useData();
   const stored = rows("stool_logs").find((row) => row.id === id) as Stool | undefined;
@@ -29,6 +31,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const [timing, setTiming] = useState(false);
   const [asking, setAsking] = useState(false);
   const [arranging, setArranging] = useState(false);
+  const [editing, setEditing] = useState(fresh);
   const stool = { ...stored, ...edits } as Stool;
 
   const show = (next: Partial<Stool>) => {
@@ -112,53 +115,65 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
             <button onClick={cancel}>Cancel</button>
           ) : (
             <span className="tools">
-              <button aria-label="Delete" onClick={() => setAsking(true)}>
-                <Icon name="bin" />
-              </button>
+              {editing ? (
+                <button aria-label="Delete" onClick={() => setAsking(true)}>
+                  <Icon name="bin" />
+                </button>
+              ) : (
+                <button aria-label="Edit" onClick={() => setEditing(true)}>
+                  <Icon name="pencil" />
+                </button>
+              )}
             </span>
           )
         }
         right={<button onClick={leave}>Done</button>}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
-        <section>
-          <h3>
-            Type
-            <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
-              <Icon name="clock" size={16} />
-              {clockOf(stool.logged_at)}
-            </button>
-          </h3>
-          {timing && (
-            <Wheels
-              clock={clockOf(stool.logged_at)}
-              onChange={(clock) => {
-                const moment = momentOf(stool.date, clock);
-                const ahead = Date.parse(moment) > Date.now();
-                setLater(ahead);
-                if (!ahead) change({ logged_at: moment });
+        {editing ? (
+          <>
+            <section>
+              <h3>
+                Type
+                <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
+                  <Icon name="clock" size={16} />
+                  {clockOf(stool.logged_at)}
+                </button>
+              </h3>
+              {timing && (
+                <Wheels
+                  clock={clockOf(stool.logged_at)}
+                  onChange={(clock) => {
+                    const moment = momentOf(stool.date, clock);
+                    const ahead = Date.parse(moment) > Date.now();
+                    setLater(ahead);
+                    if (!ahead) change({ logged_at: moment });
+                  }}
+                />
+              )}
+              {timing && later && (
+                <p className="hint" role="alert">
+                  That time hasn’t come yet, so it isn’t saved.
+                </p>
+              )}
+              <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
+            </section>
+            <Details
+              stool={stool}
+              change={change}
+              arranging={arranging}
+              onHold={() => setArranging(true)}
+              onNote={(note) => {
+                show({ ...latest.current, note });
+                window.clearTimeout(noteRest.current);
+                noteRest.current = window.setTimeout(() => void store(), NOTE_REST_MS);
               }}
+              onNoteLeft={() => void store()}
             />
-          )}
-          {timing && later && (
-            <p className="hint" role="alert">
-              That time hasn’t come yet, so it isn’t saved.
-            </p>
-          )}
-          <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
-        </section>
-        <Details
-          stool={stool}
-          change={change}
-          arranging={arranging}
-          onHold={() => setArranging(true)}
-          onNote={(note) => {
-            show({ ...latest.current, note });
-            window.clearTimeout(noteRest.current);
-            noteRest.current = window.setTimeout(() => void store(), NOTE_REST_MS);
-          }}
-          onNoteLeft={() => void store()}
-        />
+          </>
+        ) : (
+          <StoolRead stool={stool} />
+        )}
       </Sheet>
       {asking && <Confirm question="Delete this stool?" action="Delete" onYes={() => void remove()} onNo={() => setAsking(false)} />}
     </>

@@ -44,7 +44,7 @@ flowchart LR
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |
 | | `arrange.ts` | The sections of the stool sheet and the person's own words |
-| | `StoolSheet`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool, Edit stool, a stool in words, the drawings |
+| | `StoolSheet`, `StoolRead`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool to fill in, one to read, Edit stool, a stool in words, the drawings |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 
 ## Saving
@@ -64,6 +64,7 @@ flowchart LR
 - A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
 - A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels.
 - A time still to come isn't saved.
+- A saved stool opens to read. Changing or deleting it takes Edit first.
 
 ## Edit stool
 
@@ -90,6 +91,7 @@ In `src/day/parts/`. Nothing here knows about stool.
 | Part | For |
 |---|---|
 | `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
+| `Facts` | What a record holds, to read |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or hide it |
 | `useStored` | Keeps a new order on screen while it is being stored |
