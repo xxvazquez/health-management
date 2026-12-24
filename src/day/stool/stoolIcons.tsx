@@ -40,20 +40,22 @@ const DRAWN: Record<string, string> = {
   "Incomplete evacuation": "M124 76H76A52 52 0 0 0 76 180H124M160 76H180M160 180H180M214 92A52 52 0 0 1 214 164",
   Mucus: "M32 48H224M48 48V112C48 136 84 136 84 112C84 92 112 92 112 112V192C112 218 152 218 152 192V120C152 100 176 100 176 120V136C176 160 208 160 208 136V48",
 };
-/** Where the marks on the paper are: one more each time it is dirtier. */
-const MARKS: Record<string, number[]> = { "Slightly Dirty": [168], Dirty: [148, 188], "Very Dirty": [140, 168, 196] };
+/** How much of the paper has a pale tint: the end of the sheet, all of it, or the roll as well. */
+const TINT: Record<string, string> = {
+  "Slightly Dirty": "M104 168H232V216H104Z",
+  Dirty: "M104 120H232V216H104Z",
+  "Very Dirty": "M64 40H192C212 40 232 74 232 120V216H104V120C104 70 80 40 64 40Z",
+};
 /** The same ball, larger each time. */
 const SIZE: Record<string, number> = { Small: 0.4, Medium: 0.7, Large: 1 };
 
 /** The icon of a word for a stool. The person's own words share one. */
 export function WordIcon({ word }: { word: string }) {
   if (word in SIZE) return <Icon name="ball" share={SIZE[word]} />;
-  if (word in MARKS)
+  if (word in TINT)
     return (
       <Icon name="paper">
-        {MARKS[word].map((x) => (
-          <circle key={x} cx={x} cy="172" r="11" />
-        ))}
+        <path d={TINT[word]} opacity=".35" />
       </Icon>
     );
   if (word in DRAWN)

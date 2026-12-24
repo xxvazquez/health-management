@@ -26,7 +26,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
 - Only what no icon set shows clearly is drawn by hand: the seven stool types and some symptoms, such as cramps and mucus (`stoolIcons.tsx`). A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
-- Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more marks, as on the paper. The balls of Size are filled, because their size is what they say.
+- Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more of a pale tint, as on the paper. The balls of Size are filled, because their size is what they say.
 - An icon is 20px.
 
 ## Assets
