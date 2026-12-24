@@ -1,4 +1,4 @@
-// Writes the licences of everything that ships with the app to
+// Writes Lauva's own licence and those of everything that ships with it to
 // public/licenses.txt. Run after changing a dependency: node scripts/licenses.mjs
 import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,7 +25,7 @@ const line = "=".repeat(72);
 const parts = [...byText].map(([text, names]) => `${line}\n${[...new Set(names)].sort().join(", ")}\n${line}\n\n${text}\n`);
 writeFileSync(
   "public/licenses.txt",
-  `Lauva uses the work of others, with thanks. Their licences follow.\n\nSome of Lauva's icons are Lucide's, or based on them: see lucide-react.\n\n${parts.sort().join("\n")}`,
+  `${readFileSync("LICENSE", "utf8").split("\n\n").slice(0, 2).join("\n\n")}\n\nLauva uses the work of others, with thanks. Their licences follow.\n\nSome of Lauva's icons are Lucide's, or based on them: see lucide-react.\n\n${parts.sort().join("\n")}`,
 );
 console.log(`${byText.size} licences written to ${basename("public/licenses.txt")}`);
 if (missing.length) console.log(`Without a licence file of their own:\n${missing.join("\n")}`);

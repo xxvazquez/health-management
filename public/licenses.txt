@@ -1,3 +1,9 @@
+Copyright (c) 2026 Laura. All rights reserved.
+
+Lauva is source-visible for reference only. No permission is granted to
+use, copy, modify, or distribute any part of it, including its code, design,
+text and images, without prior written permission from the copyright holder.
+
 Lauva uses the work of others, with thanks. Their licences follow.
 
 Some of Lauva's icons are Lucide's, or based on them: see lucide-react.
