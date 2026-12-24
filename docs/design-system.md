@@ -13,8 +13,8 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--field` | Every box to tap or type in, the days of the calendar and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
-| `--box` | 44px: how high every row, field, button and heading is, and the least there is to tap |
-| `--bar` | 52px: the least height of the bar at the top of a window and the one at the bottom of the screen |
+| `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
+| `--bar` | 52px: the bar at the bottom of the screen |
 | `--tile` · `--icon` | An icon's tile, an icon |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |

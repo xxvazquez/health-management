@@ -11,7 +11,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
-  /* How high every row, field, button and heading is, and the least there is to tap; the bar at the top of a window or the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
+  /* How high every row, field, button, heading and top of a window is, and the least there is to tap; the bar at the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
   --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
@@ -161,9 +161,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 @keyframes day-up { from { transform: translateY(100%); } }
 .day .sheet.leaving { z-index: 3; animation: none; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
-.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: var(--gap) var(--side) 4px; touch-action: none; }
-.day :is(.sheet > header, .headed h2) { min-height: var(--bar); background: var(--s); color: var(--head); }
-.day .sheet > header::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
+.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 var(--side); touch-action: none; }
+.day :is(.sheet > header, .headed h2) { min-height: var(--box); background: var(--s); color: var(--head); }
+.day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
 .day .sheet > header h2 { justify-content: center; white-space: nowrap; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
@@ -300,7 +300,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
-.day .headed > .tools { position: absolute; top: calc((var(--bar) - var(--box)) / 2); left: var(--side); color: var(--k); }
+.day .headed > .tools { position: absolute; top: 0; left: var(--side); color: var(--k); }
 .day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
