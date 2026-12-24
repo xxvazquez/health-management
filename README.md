@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, built one part at a time. **So far it has stool.**
+A personal health tracker for the phone, built one part at a time. **So far it has stool and workout.**
 
 It isn't live yet. Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -25,11 +25,13 @@ One screen, `/day`, for whoever signs in. `/demo` is the same screen with sample
 
 | Part | What it does |
 |---|---|
-| **Week** | Seven days with each stool and its hour. Swipe for earlier weeks |
+| **Week** | Seven days with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks |
 | **Calendar** | Stools and period days by month. Tap a day to open it. A period can't be entered yet |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or hide sections, set two side by side, switch choices off, add your own words |
+| **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
+| **Edit workout** | Add exercises in kg, minutes or repetitions, move them, switch them off |
 | **Needs your answer** | Shows a change that couldn't be sent. If two devices changed the same record, you choose which version stays |
 
 ---
@@ -99,6 +101,7 @@ src/
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses
+    workout/          what only workout uses
   data/               saving and loading
 supabase/schema.sql   the database
 e2e/day.spec.ts       browser tests of Day

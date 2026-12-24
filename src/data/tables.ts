@@ -21,6 +21,8 @@ export const TABLES = {
   supplement_paper_days: { key: ["item_id", "date"], versioned: false },
   habit_items: { key: ["id"], versioned: true },
   habit_logs: { key: ["id"], versioned: true },
+  workout_items: { key: ["id"], versioned: true },
+  workout_logs: { key: ["id"], versioned: true },
   food_items: { key: ["id"], versioned: true },
   food_logs: { key: ["id"], versioned: true },
   meals: { key: ["date", "meal_tag"], versioned: true },

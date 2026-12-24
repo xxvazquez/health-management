@@ -38,6 +38,8 @@ const ONE: Record<TableName, Row> = {
   supplement_paper_days: { item_id: "i", date: "2026-12-24" },
   habit_items: { id: "i", category_id: "c", name: "Walk" },
   habit_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 1 },
+  workout_items: { id: "i", category_id: "c", name: "Squat" },
+  workout_logs: { id: "l", item_id: "i", date: "2026-12-24", weight_kg: 62.5 },
   food_items: { id: "i", category_id: "c", name: "Rice" },
   food_logs: { id: "l", item_id: "i", date: "2026-12-24", meal_tag: "Lunch" },
   meals: { date: "2026-12-24", meal_tag: "Lunch", rating: 4 },
@@ -54,6 +56,7 @@ describe("every kind of record", () => {
   it.each(TABLE_NAMES)("%s is added offline, sent, changed and deleted", async (table) => {
     far.put("categories", { ...ONE.categories, user_id: ME });
     if (table === "symptom_logs") far.put("symptom_items", { ...ONE.symptom_items, user_id: ME });
+    if (table === "workout_logs") far.put("workout_items", { ...ONE.workout_items, user_id: ME });
     if (table === "categories") far.drop("categories", { ...ONE.categories, user_id: ME });
     far.state.down = true;
     await put(ONE[table], store, table);

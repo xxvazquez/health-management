@@ -17,7 +17,18 @@ function sample(today: string, owner: string): [string, Row][] {
     const date = addDays(today, -ago);
     return ["period_logs", { id: `00000000-0000-4000-9000-${String(ago).padStart(12, "0")}`, user_id: owner, date, intensity, collection_methods: [], updated_at: momentOf(date, "12:00") }];
   };
+  const id = (kind: string, n: number) => `00000000-0000-4000-${kind}-${String(n).padStart(12, "0")}`;
+  const start = momentOf(addDays(today, -60), "12:00");
+  const category = id("a000", 0);
+  const exercises = ["Squat", "Bench Press", "Deadlift", "Overhead Press", "Row Machine"];
+  const lift = (ago: number, n: number, weight_kg: number, set = 0): [string, Row] => {
+    const date = addDays(today, -ago);
+    return ["workout_logs", { id: id("b000", ago * 100 + n * 10 + set), user_id: owner, item_id: id("a000", n + 1), date, weight_kg, updated_at: momentOf(date, `18:${n}${set}`) }];
+  };
   return [
+    ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
+    ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),
+    ...[2, 5, 9, 12, 16, 19].flatMap((ago, i) => [lift(ago, 0, 60 - i * 2.5), ...(i ? [] : [lift(ago, 0, 62.5, 1)]), i % 2 ? lift(ago, 2, 80 - i * 2.5) : lift(ago, 1, 42.5 - i * 1.25), ...(i % 3 ? [] : [lift(ago, 4, 15)])]),
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
     stool(3, "09:20", [3], {}),

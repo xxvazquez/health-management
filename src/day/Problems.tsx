@@ -12,6 +12,8 @@ import { NotSaved } from "./parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { shown, type Stool } from "./stool/stool";
 import { write } from "./time";
+import { useWorkout } from "./workout/useWorkout";
+import { amount, type Exercise, type Lift } from "./workout/workout";
 
 /** Changes that couldn't be sent by themselves. Both versions are shown, and
  * neither replaces the other before the person has chosen. */
@@ -41,8 +43,8 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
           const problem = entry.problem!;
           const row = entry.row ?? (problem.kind === "clash" ? problem.theirs : entry.base);
           return (
-            <section key={`${entry.table}${entry.key}`} className="problem c-stool">
-              <h3>{entry.table !== "stool_logs" ? "Edit stool" : row ? `Stool, ${write(String(row.date), { weekday: "short", day: "numeric", month: "short" })}` : "Stool"}</h3>
+            <section key={`${entry.table}${entry.key}`} className={`problem c-${isWorkout(entry) ? "workout" : "stool"}`}>
+              <h3>{titleOf(entry, row)}</h3>
               {problem.kind === "clash" ? (
                 <>
                   <p>Changed here and on another device.</p>
@@ -72,17 +74,31 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   );
 }
 
-/** What was arranged or offered, in words. */
-function summary(row: Row): string {
+const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
+
+function titleOf(entry: Entry, row: Row | null): string {
+  const kind = isWorkout(entry) ? "Workout" : "Stool";
+  if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;
+  return row ? `${kind}, ${write(String(row.date), { weekday: "short", day: "numeric", month: "short" })}` : kind;
+}
+
+/** What was arranged, offered or lifted, in words. */
+function summary(row: Row, exercises: Exercise[]): string {
+  if ("weight_kg" in row) {
+    const exercise = exercises.find((other) => other.id === row.item_id);
+    return exercise ? `${exercise.name}, ${amount(row as Lift, exercise)}` : String(row.weight_kg);
+  }
+  if ("name" in row) return "is_archived" in row ? `${String(row.name)}, ${row.is_archived ? "hidden" : "shown"}` : String(row.name);
   if ("label" in row) return `${shown(String(row.label))}, ${row.is_archived ? "hidden" : "shown"}`;
   return layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, row));
 }
 
 function Version({ name, row }: { name: string; row: Row | null }) {
+  const { exercises } = useWorkout();
   return (
     <div className="version">
       <small>{name}</small>
-      <div className="row">{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{summary(row)}</span>}</div>
+      <div className="row">{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{summary(row, exercises)}</span>}</div>
     </div>
   );
 }

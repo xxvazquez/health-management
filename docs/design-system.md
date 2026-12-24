@@ -20,11 +20,11 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Every group of choices begins and ends on those margins: boxes share the width of the row, they never float in it.
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
-- Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
+- Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.
 - An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style, and are never drawn by hand. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
-- The seven stool types are the exception: no icon set has them (`stoolIcons.tsx`).
+- The seven stool types and the lifts are the exception: no icon set has them (`stoolIcons.tsx`, `ExerciseIcon.tsx`). They share the frame `Drawing`. An exercise without a drawing shows two letters of its name.
 - An icon is 20px.
 
 ## Assets

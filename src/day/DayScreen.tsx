@@ -6,21 +6,28 @@ import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink } from "./account";
 import { Calendar } from "./Calendar";
+import { DayBox } from "./parts/DayBox";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
-import { inOrder, type Stool } from "./stool/stool";
+import { band, face, inOrder, typeText, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
 import { StoolSheet, Types } from "./stool/StoolSheet";
 import { addDays, clockOf, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
+import { ExerciseIcon } from "./workout/ExerciseIcon";
+import { useWorkout } from "./workout/useWorkout";
+import { amount, type Exercise, type Lift } from "./workout/workout";
+import { WorkoutCard } from "./workout/WorkoutCard";
+import { WorkoutEdit } from "./workout/WorkoutEdit";
+import { WorkoutSheet } from "./workout/WorkoutSheet";
 import "./day.css";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences"];
+const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs"];
 
 /** With a real project, the records of whoever is signed in. */
 export function DayScreen({ open }: { open?: () => Promise<Source> }) {
@@ -79,7 +86,7 @@ function useToday(): string {
   return today;
 }
 
-type Open = { sheet: "calendar" | "problems" | "edit stool" | "settings" } | { sheet: "stool"; id: string; fresh: boolean };
+type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
 
 function Day({ email }: { email?: string }) {
   const { rows, save, waiting, unreachable } = useData();
@@ -99,6 +106,9 @@ function Day({ email }: { email?: string }) {
   }, [stools]);
   const pick = (date: string) => setPicked(date === today ? null : date);
   const edit = (stool: Stool) => setOpen({ sheet: "stool", id: stool.id, fresh: false });
+
+  const { exercises, byDay: workouts } = useWorkout();
+  const lift = (exercise: Exercise, date: string, saved?: Lift) => setOpen({ sheet: "workout", exercise, day: date, id: saved?.id });
 
   // A second tap before the sheet is open belongs to the first.
   const adding = useRef(false);
@@ -137,7 +147,19 @@ function Day({ email }: { email?: string }) {
         </button>
         <Initial email={email} onOpen={() => setOpen({ sheet: "settings" })} />
       </header>
-      <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
+      <Week day={day} today={today} onPick={pick}>
+        {(date) => (
+          <>
+            {byDay.get(date)?.map((stool) => (
+              <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
+            ))}
+            {workouts.get(date)?.map((last) => {
+              const exercise = exercises.find((other) => other.id === last.item_id)!;
+              return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
+            })}
+          </>
+        )}
+      </Week>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       <section className="card c-stool" aria-labelledby="stool">
         <h2 id="stool">
@@ -150,10 +172,13 @@ function Day({ email }: { email?: string }) {
         {failed && <NotSaved hint="Tap the type again." />}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
       </section>
+      <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings email={email} unsent={waiting.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
+      {open?.sheet === "edit workout" && <WorkoutEdit today={today} onClose={close} />}
+      {open?.sheet === "workout" && <WorkoutSheet key={`${open.exercise.id} ${open.day}`} exercise={open.exercise} day={open.day} today={today} id={open.id} onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}
     </>
   );

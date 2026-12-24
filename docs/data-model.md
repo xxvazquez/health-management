@@ -1,9 +1,10 @@
 # Data model
 
-What Lauva stores. So far that is **stool**.
+What Lauva stores. So far that is **stool** and **workout**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
+- [Workout](#workout)
 - [Settings](#settings)
 - [On the phone](#on-the-phone)
 
@@ -13,7 +14,10 @@ What Lauva stores. So far that is **stool**.
 |---|---|---|
 | `stool_logs` | One stool per row | Added, changed, deleted |
 | `stool_options` | The person's own words for the stool sheet | Added, switched off, deleted |
-| `user_preferences` | How the stool sheet is arranged | Changed |
+| `workout_items` | The person's exercises | Added, switched off, deleted if nothing is recorded |
+| `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
+| `categories` | The group every exercise belongs to in the database | Added when there is none |
+| `user_preferences` | How the stool sheet is arranged, the order of exercises | Changed |
 | `period_logs` | One row per day of a period | Only shown, as marks in the calendar |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
@@ -84,14 +88,45 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | Time on toilet | `time_on_toilet_minutes`, `time_on_toilet_or_more` (30 with it means "30+") | |
 | Note | `note` | |
 
+## Workout
+
+```mermaid
+erDiagram
+    USER ||--o{ WORKOUT_ITEMS : "chooses exercises"
+    CATEGORIES ||--o{ WORKOUT_ITEMS : groups
+    WORKOUT_ITEMS ||--o{ WORKOUT_LOGS : "weights"
+
+    WORKOUT_ITEMS {
+        uuid id PK
+        text name "unique per person"
+        uuid category_id FK
+        text unit "kg / minutes / reps"
+        boolean is_archived "switched off"
+        date created_date
+        timestamptz updated_at
+    }
+    WORKOUT_LOGS {
+        uuid id PK
+        uuid item_id FK
+        date date
+        numeric weight_kg "in the unit of its exercise"
+        timestamptz updated_at
+    }
+```
+
+- An exercise can have several weights on one day. A day without one has no row.
+- **A weight has no hour of its own.** Within a day the one saved last, by `updated_at`, counts as the last. Changing an earlier one makes it the last.
+- An exercise counted in `steps` comes from Apple Health. It stays in the table and isn't shown.
+- The app doesn't show categories. A new exercise goes to "Cardio" if it is counted in minutes and to "Strength Training" otherwise, or to the person's first workout category if that one is missing.
+
 ## Settings
 
-`user_preferences` is one row per person, with every setting in `prefs`. The app uses two of its keys and leaves the rest as they are.
+`user_preferences` is one row per person, with every setting in `prefs`. The app uses these keys and leaves the rest as they are.
 
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden`, `beside` (pairs sharing a row) and `off` (choices left out of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>` |
+| `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
 
 ## On the phone
 

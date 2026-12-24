@@ -24,9 +24,11 @@ export interface BoxGroup {
 
 /** One group of choices. The boxes fill the row, five to
  * a row, or seven to line up with the types of a stool.
+ * Without a heading, `label` says what they are.
  * With `fold` the heading opens and closes it, and says what is chosen. */
 export function Boxes({
   heading,
+  label = heading,
   words,
   chosen,
   name = (word) => word,
@@ -40,7 +42,7 @@ export function Boxes({
   arranging = false,
   onHold,
   fold,
-}: BoxGroup & { heading: string; arranging?: boolean; onHold?: () => void; fold?: { open: boolean; onToggle: () => void } }) {
+}: BoxGroup & { heading?: string; label?: string; arranging?: boolean; onHold?: () => void; fold?: { open: boolean; onToggle: () => void } }) {
   const { order, dragged, group } = useHold({ words, arranging, onHold, onMove });
   return (
     <section>
@@ -53,10 +55,10 @@ export function Boxes({
           </button>
         </h3>
       ) : (
-        <h3>{heading}</h3>
+        heading && <h3>{heading}</h3>
       )}
       {(!fold || fold.open) && (
-        <div className={`tiles row${row}${arranging ? " arranging" : ""}`} role="group" aria-label={heading} {...group}>
+        <div className={`tiles row${row}${inside ? " plain" : ""}${arranging ? " arranging" : ""}`} role="group" aria-label={label} {...group}>
           {order.map((word) => (
             <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
               <button aria-label={name(word)} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>

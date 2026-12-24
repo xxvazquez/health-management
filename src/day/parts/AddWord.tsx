@@ -1,12 +1,25 @@
 "use client";
 
-import { useState, type FormEvent, type RefObject } from "react";
+import { useRef, useState, type FormEvent, type RefObject } from "react";
+import { flushSync } from "react-dom";
 
 /** As much as fits below a box in two or three lines. */
 export const LONGEST = 24;
 
+/** Whether the field is open. It opens and closes with +. */
+export function useAdding() {
+  const [adding, setAdding] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  // An iPhone only brings up the keyboard for a field focused during the tap itself.
+  const toggle = () => {
+    flushSync(() => setAdding(!adding));
+    field.current?.focus();
+  };
+  return { adding, field, toggle, close: () => setAdding(false) };
+}
+
 /** A field for a word of one's own. `taken` says where a word already is. */
-export function AddWord({ field, taken, onAdd }: { field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
+export function AddWord({ what = "New choice", field, taken, onAdd }: { what?: string; field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
   const [word, setWord] = useState("");
   const [wrong, setWrong] = useState<string | null>(null);
   const type = (next: string) => {
@@ -26,7 +39,7 @@ export function AddWord({ field, taken, onAdd }: { field: RefObject<HTMLInputEle
   };
   return (
     <form className="add" onSubmit={add}>
-      <input ref={field} aria-label="New choice" aria-invalid={wrong !== null} placeholder="New choice" value={word} enterKeyHint="done" autoComplete="off" onChange={(event) => type(event.target.value)} />
+      <input ref={field} aria-label={what} aria-invalid={wrong !== null} placeholder={what} value={word} enterKeyHint="done" autoComplete="off" onChange={(event) => type(event.target.value)} />
       <button disabled={!word.trim()}>Add</button>
       {wrong && <p role="alert">{wrong}</p>}
     </form>
