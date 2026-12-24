@@ -11,8 +11,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
-  /* The least there is to tap, a header or a row to fill in, an icon's tile, an icon, the space between things, and corners. */
-  --box: 44px; --row: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
+  /* How high every row, field, button and section heading is, and the least there is to tap; the bar at the top of a window or the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
+  --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
@@ -133,10 +133,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .day :is(.bands span, .legend button)::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
 .day .bands span + span { border-left: 1px solid var(--grid); }
-.day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 10px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
+.day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
 .day .row .logo { width: var(--tile); }
-.day .row > :is(a, button) { margin: -10px 0; }
+.day .row > :is(a, button) { margin: -4px 0; }
 .day .row .when { color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .row > span { overflow-wrap: anywhere; }
 /* With nothing at the right, the text goes on to the margin. */
@@ -162,7 +162,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sheet.leaving { z-index: 3; animation: none; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
 .day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: var(--gap) var(--side) 4px; touch-action: none; }
-.day :is(.sheet > header, .headed h2) { min-height: var(--row); background: var(--s); color: var(--head); }
+.day :is(.sheet > header, .headed h2) { min-height: var(--bar); background: var(--s); color: var(--head); }
 .day .sheet > header::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
 .day .sheet > header h2 { justify-content: center; white-space: nowrap; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
@@ -300,7 +300,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
-.day .headed > .tools { position: absolute; top: calc((var(--row) - var(--box)) / 2); left: var(--side); color: var(--k); }
+.day .headed > .tools { position: absolute; top: calc((var(--bar) - var(--box)) / 2); left: var(--side); color: var(--k); }
 .day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
@@ -316,7 +316,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .edit.plain li { grid-template-columns: minmax(0, 1fr) var(--box); }
 /* The lines of the grip start at the margin. Its tap area reaches the edge, and a little over the icon beside it. */
 .day .edit.movable li { grid-template-columns: var(--tile) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
-.day .edit li + li { border-top: 1px solid var(--grid); }
+.day .edit li + li { box-shadow: inset 0 1px var(--grid); }
 .day .edit .held { position: relative; box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
 .day .edit .name svg { color: var(--ink2); }
@@ -349,10 +349,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .fields label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
 .day .fields :is(label, .hint) + label { box-shadow: inset 0 1px var(--line); }
 /* What is wrong with a field stands below its answer. */
-.day .fields .hint { margin: -12px 0 0; padding: 0 var(--side) var(--gap); font-size: var(--label); text-align: right; }
+.day .fields .hint { margin: calc(-1 * var(--gap)) 0 0; padding: 0 var(--side) var(--gap); font-size: var(--label); text-align: right; }
 /* The arrow has 4px of its own space at the right, and ends at the margin without it. */
 .day .fields svg { margin-right: calc(var(--side) - 4px); color: var(--ink2); }
-.day .fields :is(input, select) { flex: 1; min-width: 0; min-height: var(--row); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
+.day .fields :is(input, select) { flex: 1; min-width: 0; min-height: var(--box); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
 .day .fields select:not(:last-child) { padding-right: 0; }
 .day .fields label:has(select + svg) { gap: var(--gap); }
 .day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
@@ -361,16 +361,16 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sign-in small { justify-self: end; font-size: var(--text); }
 .day .sign-in small .word { margin-top: 0; }
 .day .sign-in small + .press { margin-top: 4px; }
-.day .sign-in .press { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); }
+.day .sign-in .press { width: 100%; min-height: var(--box); margin-top: var(--side); border-radius: var(--round-card); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .fields, .search) input::placeholder { color: var(--ink2); }
 .day .add .word { min-width: 52px; text-align: center; }
 .day .add p { grid-column: 1 / -1; padding-top: var(--gap); color: var(--bad); }
 
 /* The places of the app, over whatever scrolls below them. */
-.day:has(.places) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--row) + 24px); }
+.day:has(.places) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar) + 24px); }
 .day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--card); box-shadow: 0 -.5px var(--line); }
-.day .places button { gap: 2px; width: 110px; min-height: var(--row); }
+.day .places button { gap: 2px; width: 110px; min-height: var(--bar); }
 .day .places [aria-current] { color: var(--tap); }
 
 /* The circles of a sheet of paper, by day, or by week or month. */
@@ -403,10 +403,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .month-who .icon { width: calc(var(--box) - var(--gap)); }
 .day .month-who .slim { margin-left: auto; padding-left: 0; }
 /* A task on paper: its box marks all of it, its name opens it. */
-.day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--row); padding-left: var(--side); }
+.day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }
 .day .row > .all { margin-left: calc(-1 * var(--side)); }
-.day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--row); }
+.day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 .day .many { display: flex; align-items: center; gap: var(--gap); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .day .circles.wide { grid-template-columns: repeat(5, minmax(0, 1fr)); }
