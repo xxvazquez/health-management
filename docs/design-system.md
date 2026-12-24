@@ -11,6 +11,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
+- The margin at both sides is `--side` (16px) everywhere. An icon or a switch ends there itself, not the larger area around it that takes the tap.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
 - An icon is 20px, drawn on a 24px grid with a 1.5px line.
