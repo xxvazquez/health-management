@@ -8,7 +8,8 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--c` | The colour of a band or of the period in the calendar and its legend |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | What the whole app stands on, the sign-in included |
-| `--card` · `--field` · `--line` · `--grid` | Surfaces and dividers |
+| `--card` · `--line` · `--grid` | Surfaces and dividers |
+| `--field` | Every box to tap or type in, the days of the calendar and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` · `--tile` · `--icon` · `--switch` | The least there is to tap, an icon's tile, an icon, a switch |
