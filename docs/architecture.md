@@ -203,6 +203,7 @@ When CI fails, the `smoke-test-results` artifact holds each screenshot and trace
 ## Deployment
 
 - `deploy.yml` publishes to GitHub Pages from `main`, only once every `check.yml` and `check-supabase.yml` job has passed.
+- It stops if the secrets `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` are missing, because a build without them is the demo.
 - GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files and its own Supabase project.
 
 ## Database backups
