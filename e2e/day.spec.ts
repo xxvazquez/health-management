@@ -189,6 +189,9 @@ test.describe("day", () => {
   test("two sections share a row only while both are short", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
+    const edit = page.getByRole("dialog");
+    const across = await edit.getByRole("switch").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
+    expect(new Set(across).size, "every switch in one line").toBe(1);
     await page.getByRole("switch", { name: "Pieces and Size side by side" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
