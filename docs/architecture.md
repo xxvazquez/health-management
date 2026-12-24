@@ -32,6 +32,9 @@ How Lauva stores, syncs and sends data. For the schema itself see [data-model.md
 - It's then queued in the **outbox**, which drains to Supabase oldest-first with retry and backoff. Writes to one row go strictly in order: while an earlier one is backing off, later ones for that row wait. A drain starts about a second after anything is queued (`setOutboxEnqueueListener`, wired in `DataContext`), as well as on every full sync.
 - Sends time out after 30 s (`withSendTimeout` in `outbox.ts`) and are retried rather than left hanging.
 - One write lock (`withDataLock` in `indexedDb.ts`) stops a pull from landing in the middle of a local write.
+- A record and its queued change are stored in one IndexedDB transaction (`saveTogether`): both or neither, also when the app closes midway or the device is full. Only IndexedDB may be awaited inside it.
+- Whose record it is comes from the sign-in saved on the device (`currentUserId`), so saving works offline after the sign-in has expired. With nobody signed in, nothing is stored (`NotSavedError`).
+- Being offline never counts as signing out (`keepSignedIn` in `client.ts`).
 - A pull installs its snapshot in one IndexedDB transaction (`replaceAllDataInternal`), so it holds that lock — and any tap waiting on it — only briefly.
 
 ### When things go wrong
@@ -160,7 +163,7 @@ Schema-level rules for each of these (messages, reminders, health, wishlist) are
 - An open tab picks up a new deploy by reloading the next time it goes to the background, never while it's on screen
 - Pages are network-first, but a slow network gets 3s before the cached page is served; the request carries on and refreshes the cache
 - Offline, a page with a query (`/log/?tab=food`, `/notes/?thread=…`) falls back to any cached copy of that page, then to the home page
-- The loading splash clears as soon as a saved session is found on the device (`readStoredSession` in `AuthContext.tsx`) instead of waiting for `getSession()` to refresh an expired token over the network
+- The loading splash clears as soon as a saved session is found on the device (`savedSession.ts`) instead of waiting for `getSession()` to refresh an expired token over the network
 - Pinch-zoom is off; pages bounce vertically like native iOS lists but never drag sideways or trigger the browser's pull-to-refresh reload
 
 ---
@@ -210,6 +213,8 @@ A static site can't run anything in the background, so Supabase's `pg_cron` / `p
 | Playwright (`e2e/`) | The built site, signed out, on desktop Chrome and a 375px Android phone |
 | RLS (`supabase/tests/`) | One user can't reach another's rows, on a throwaway Postgres in CI |
 | Deno | `deno check --no-lock --node-modules-dir=none supabase/functions/*/index.ts` |
+
+Tests can't reach a server: `vitest.setup.ts` refuses any `fetch` that isn't to this computer.
 
 ### Smoke tests
 

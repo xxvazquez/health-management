@@ -1,4 +1,5 @@
 import { supabase } from "./client";
+import { currentUserId } from "./currentUser";
 import {
   deleteOutboxEntryById,
   getDeadLetterOutboxEntries,
@@ -12,14 +13,6 @@ type SendResult =
   | { outcome: "success" }
   | { outcome: "retryable"; message: string; code?: string }
   | { outcome: "permanent"; message: string; code?: string };
-
-async function currentUserId(): Promise<string | null> {
-  if (!supabase) return null;
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return session?.user.id ?? null;
-}
 
 // Postgres error codes PostgREST/Supabase surface that are deterministic —
 // the exact same payload will fail the exact same way every time, so
