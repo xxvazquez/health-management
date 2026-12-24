@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { signIn } from "./account";
 
+/** The way in: the logo on the picture of its waves, and one card to fill in. */
 export function SignIn() {
   const [wrong, setWrong] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -15,9 +16,13 @@ export function SignIn() {
   };
   return (
     <form className="sign-in" onSubmit={submit}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static export doesn't resize images */}
+      <img src="/logo.webp" alt="" width={88} height={88} />
       <h1>Lauva</h1>
-      <input name="email" type="email" aria-label="Email" placeholder="Email" autoComplete="username" required />
-      <input name="password" type="password" aria-label="Password" placeholder="Password" autoComplete="current-password" required />
+      <div className="card">
+        <input name="email" type="email" aria-label="Email" placeholder="Email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" aria-invalid={wrong !== null} required />
+        <input name="password" type="password" aria-label="Password" placeholder="Password" autoComplete="current-password" enterKeyHint="go" aria-invalid={wrong !== null} required />
+      </div>
       {wrong && <p role="alert">{wrong}</p>}
       <button disabled={busy}>Sign in</button>
     </form>
