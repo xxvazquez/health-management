@@ -1,6 +1,6 @@
-// Emails the account owner a zipped JSON export of their data — the same
-// bundle as Settings → Your data, with the table list read straight from
-// src/lib/exportData.ts so the two never drift apart. Runs from
+// Emails the account owner a zipped JSON export of their data: the same
+// records as Save a copy in Settings, with the table list read straight from
+// src/lib/exportData.ts. Runs from
 // weekly-export.yml. Nothing is written to the job log beyond row counts.
 //
 // Usage: node weekly-export.mjs            builds and emails the export
@@ -36,6 +36,7 @@ function exportSql(tables) {
   parts.push(
     `'household_task_subitems', (select coalesce(json_agg(t), '[]') from public.household_task_subitems t where t.task_id in (select id from public.household_tasks where owner_id = :'uid'))`,
   );
+  parts.push(`'home_task_entries', (select coalesce(json_agg(t), '[]') from public.home_task_entries t where t.task_id in (select id from public.home_tasks where owner_id = :'uid'))`);
   // A Postgres function takes at most 100 arguments, so the object is built
   // in chunks of 40 tables and merged.
   const chunks = [];
@@ -96,7 +97,7 @@ async function main() {
       from: EXPORT_FROM || "Lauva <onboarding@resend.dev>",
       to: [EXPORT_EMAIL],
       subject: `Your Lauva data · ${date}`,
-      text: `Your weekly Lauva export is attached, encrypted with the same passphrase as the database backup — decrypt with "gpg -d ${gpgName} > ${zipName}", then unzip. ${totalRows} records as JSON, the same as Settings → Your data.`,
+      text: `Your weekly Lauva export is attached, encrypted with the same passphrase as the database backup — decrypt with "gpg -d ${gpgName} > ${zipName}", then unzip. ${totalRows} records as JSON, the same as Save a copy in Settings.`,
       attachments: [{ filename: gpgName, content: attachment.toString("base64") }],
     }),
   });
