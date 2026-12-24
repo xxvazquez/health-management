@@ -81,7 +81,8 @@ function keyRow(entry: Entry): Row {
  * server confirmed it; anything else stays, with the reason when there is one.
  * One that the server fails on doesn't hold up the others: it is thrown at the end. */
 export async function send(store: Store, server: Server, owner: string): Promise<void> {
-  const unsent = async () => (await store.waiting(owner)).filter((entry) => !entry.problem);
+  // Settings go last: they name records that may first be joined to others.
+  const unsent = async () => (await store.waiting(owner)).filter((entry) => !entry.problem).sort((a, b) => Number(hasSettings(a.table)) - Number(hasSettings(b.table)));
   let line = await unsent();
   let stuck: StuckError | null = null;
   while (line.length > 0) {

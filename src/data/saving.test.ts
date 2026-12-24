@@ -389,6 +389,21 @@ describe("the same exercise added on two phones", () => {
   });
 });
 
+it("joins a word added to a stool list on two phones, and the order that names it", async () => {
+  const add = (on: Store, id: string, is_archived = false) =>
+    on.save(ME, [
+      { table: "user_preferences", row: { prefs: { orders: { "stool:how": [id] } } } },
+      { table: "stool_options", row: { id, kind: "characteristic", label: "Greasy", is_archived } },
+    ]);
+  await add(other, "theirs", true);
+  await syncAll(other);
+  await add(store, "mine");
+  await syncAll();
+  expect(await store.waiting(ME)).toEqual([]);
+  expect(far.rows("stool_options")).toMatchObject([{ id: "theirs", is_archived: false }]);
+  expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { "stool:how": ["theirs"] } } }]);
+});
+
 describe("a refused change", () => {
   const reading = { id: "b", systolic: 900, diastolic: 80 };
 

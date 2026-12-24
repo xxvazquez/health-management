@@ -45,7 +45,7 @@ export function imitateServer(changed: () => void = () => undefined) {
     insert: (table, row) =>
       change(`insert ${table}`, () => {
         const rows = tables.get(table)!;
-        const taken = [...rows.values()].some((held) => row.name && held.user_id === row.user_id && held.item_type === row.item_type && sameName(held, row));
+        const taken = [...rows.values()].some((held) => row.name && held.user_id === row.user_id && held.item_type === row.item_type && sameName(held, row)) || [...rows.values()].some((held) => row.label && held.user_id === row.user_id && held.kind === row.kind && held.label === row.label);
         if (rows.has(place(table, row)) || taken) throw new RefusedError("23505", "duplicate key");
         const link = LINKS[table];
         if (link && !tables.get(link[1])!.has(place(link[1], { user_id: row.user_id, id: row[link[0]] }))) throw new RefusedError("23503", "missing link");

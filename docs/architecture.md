@@ -72,7 +72,7 @@ flowchart LR
 | Nothing is lost on the way | A change waits until the server confirms it. A refused one stays, with its content and the reason |
 | Nothing is overwritten unseen | A record is changed or deleted only if its `updated_at` is the one this device last saw. Otherwise both versions are shown and the person chooses |
 | Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
-| The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. Its category, which Day doesn't show, is joined the same way. In different units it is asked about |
+| The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. Its category, which Day doesn't show, is joined the same way. In different units it is asked about. A word of a stool list is joined too, and stays in the list if one of the two has it there |
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
 | Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records, and what was added to it would clash with them |
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |

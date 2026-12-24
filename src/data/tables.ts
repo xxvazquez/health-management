@@ -46,8 +46,8 @@ export const LINKS: Partial<Record<TableName, readonly [string, TableName]>> = {
   workout_items: ["category_id", "categories"],
 };
 
-/** Of these, two with the same name are the same thing if this column is the same too. */
-const SAME_BY: Partial<Record<TableName, string>> = { categories: "item_type", workout_items: "unit" };
+/** Two of these are the same thing if these columns are the same, and their name if they have one. */
+const SAME_BY: Partial<Record<TableName, readonly string[]>> = { categories: ["item_type"], workout_items: ["unit"], stool_options: ["kind", "label"] };
 
 /** The same name to the database, which looks at neither capitals nor the spaces around it. */
 export const sameName = (a: Row, b: Row) => String(a.name).trim().toLowerCase() === String(b.name).trim().toLowerCase();
@@ -55,7 +55,7 @@ export const sameName = (a: Row, b: Row) => String(a.name).trim().toLowerCase() 
 /** Whether two records that were added apart are one thing, so that joining them mixes up nothing. */
 export function sameThing(table: TableName, a: Row, b: Row): boolean {
   const by = SAME_BY[table];
-  return by !== undefined && a[by] === b[by] && sameName(a, b);
+  return by !== undefined && by.every((column) => a[column] === b[column]) && sameName(a, b);
 }
 
 /** Filled in by the database, so never sent. */

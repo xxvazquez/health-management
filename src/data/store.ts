@@ -192,6 +192,12 @@ export async function openStore(name = "lauva-day") {
           await records.put({ ...rest, ...(problem?.kind === "clash" && { problem }), row: { ...other.row, [link[0]]: theirs.id } });
         }
       }
+      // The order of a list names it too.
+      for (const settings of await records.index("table").getAll([owner, "user_preferences"])) {
+        const text = JSON.stringify(settings.row);
+        const next = text.replaceAll(JSON.stringify(mine.id), JSON.stringify(theirs.id));
+        if (settings.order !== undefined && next !== text) await records.put({ ...settings, row: JSON.parse(next) as Row | null });
+      }
     }
     await tx.done;
     if (possible) changed();
