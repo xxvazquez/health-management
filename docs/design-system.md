@@ -4,7 +4,8 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 
 | Token | For |
 |---|---|
-| `--s` · `--m` · `--k` | A kind's header, a mark that is on, its icons. Set once per kind, such as `.c-stool` |
+| `--s` · `--k` | A kind's header and what is chosen, its icons. Set once per kind, such as `.c-stool` |
+| `--m` | A chosen type of stool: hard, usual or loose. Nothing else has a colour of its own when chosen |
 | `--c` | The colour of a band or of the period in the calendar and its legend |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | What the whole app stands on, the sign-in included |

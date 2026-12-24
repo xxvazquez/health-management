@@ -1,4 +1,4 @@
-/* One colour per kind: --s its header, --m a mark that is on, --k its icons. */
+/* One colour per kind: --s its header and what is chosen, --k its icons. A type of stool has --m for when it is chosen. */
 /* The whole app stands on this one colour. */
 html:has(.day) { --sky: #e6ecf4; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
@@ -17,7 +17,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
   --off: #c3ccd0; --bad-ink: #6b3331; --cell: #e9eff1; --cell-on: #c9d5d9; --cell-period: #f3dbe1; --cell-period-on: #e6b9c4;
-  --s: #d3dde9; --m: #b7c3c9; --k: #44545f;
+  --s: #d3dde9; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
   font: 400 var(--text) / 1.36 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), Roboto, "Segoe UI", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -29,7 +29,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
     .day { --pt: calc(1rem / 17); }
   }
 }
-.day .c-stool { --s: #e3d6ca; --m: #c6aea2; --k: #544038; }
+.day .c-stool { --s: #e3d6ca; --k: #544038; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
@@ -44,7 +44,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
 .day .icon { width: var(--box); height: var(--box); display: grid; place-items: center; color: var(--tap); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--ink2); }
-.day .tile.on { background: var(--s); color: var(--k); }
+/* What is chosen has the colour of its header. Only the types of a stool have colours of their own. */
+.day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--s); color: var(--k); }
 
 .day .top { display: flex; align-items: center; padding: 0 var(--flush) 10px var(--side); }
 .day .top h1 { flex: 1; font-size: var(--page); font-weight: 500; line-height: 1.12; }
@@ -154,7 +155,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles .tile + span { margin-bottom: -2px; }
 .day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
-.day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
 /* Held for a moment, the boxes can be moved and archived, as the apps on a phone. */
 .day .arranging > div { touch-action: none; }
 .day .arranging .tile { animation: day-loose .26s ease-in-out infinite alternate; }
