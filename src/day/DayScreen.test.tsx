@@ -202,7 +202,7 @@ describe("stool on Day", () => {
 });
 
 describe("the calendar", () => {
-  it("opens a day outside the week, with its stools listed", async () => {
+  it("moves the week to an older day, and Today brings it back", async () => {
     const day = addDays(today, -20);
     far.put("stool_logs", full({ id: "old", date: day, logged_at: momentOf(day, "10:15"), symptoms: ["Mucus"] }));
     await open();
@@ -210,7 +210,14 @@ describe("the calendar", () => {
     const panel = await sheet();
     if (day.slice(0, 7) !== today.slice(0, 7)) tap("Previous month", panel);
     fireEvent.click(within(panel).getByRole("button", { name: /1 stool/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Type 2.*Mucus.*10:15/ }));
-    expect(within(await sheet()).getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(await screen.findByRole("button", { name: "Type 2 at 10:15" }));
+    const opened = await sheet();
+    expect(within(opened).getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
+    tap("Done", opened);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByRole("region", { name: "This week" })).toBeNull();
+    tap("Calendar");
+    tap("Today", await sheet());
+    expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
   });
 });

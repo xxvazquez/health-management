@@ -13,7 +13,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   useBackCloses(true, () => (onClose(), true));
   const { lead, days } = monthDays(month);
   return (
-    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} right={<button onClick={onClose}>Done</button>}>
+    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <button onClick={() => onPick(today)}>Today</button>} right={<button onClick={onClose}>Done</button>}>
       <div className="month">
         <h3>{write(`${month}-01`, { month: "long", year: "numeric" })}</h3>
         <button className="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
