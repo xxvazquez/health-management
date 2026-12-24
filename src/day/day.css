@@ -219,13 +219,18 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .switch[aria-checked="true"] i::before { transform: translateX(16px); }
 .day .add { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--gap); padding: 12px 6px 12px var(--side); }
 .day .example button { min-height: var(--box); padding: 0 var(--gap); color: var(--tap); }
-.day .sign-in { display: grid; gap: 12px; padding: 20dvh var(--side) 0; text-align: center; }
-.day .sign-in h1 { font-size: var(--page); }
-.day .sign-in p { color: var(--bad); }
-.day .sign-in button { min-height: var(--box); background: var(--s); text-align: center; }
 .day :is(.add, .sign-in) input { min-height: var(--box); padding: 0 12px; border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
 /* Smaller text would make an iPhone zoom in on the field. */
 .day .sign-in input { font-size: max(16px, var(--text)); }
+/* The whole screen is the picture, also behind the bars of the phone. */
+.day .sign-in { display: grid; justify-items: center; align-content: start; padding-top: 16dvh; text-align: center; }
+.day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--field) url("/background.webp") center / cover; }
+.day .sign-in h1 { margin: var(--gap) 0 24px; font-size: var(--page); font-weight: 500; color: var(--deep); }
+.day .sign-in .card { width: calc(100% - 2 * var(--side)); padding: 0; }
+.day .sign-in input { display: block; width: 100%; border-radius: 0; background: none; }
+.day .sign-in input + input { box-shadow: inset 0 1px var(--line); }
+.day .sign-in p { padding: var(--gap) var(--side) 0; color: var(--bad-ink); }
+.day .sign-in button { width: calc(100% - 2 * var(--side)); min-height: var(--box); margin-top: 12px; background: var(--tap); text-align: center; color: var(--card); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .sign-in) input::placeholder { color: var(--ink2); }
 .day .add button { min-width: 52px; min-height: var(--box); text-align: center; }
