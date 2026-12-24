@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+
+/** Focus goes to the panel itself: on its first button, a tap would leave a ring there. */
+function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
+  useEffect(() => {
+    dialog.current?.showModal();
+    dialog.current?.focus();
+  }, [dialog]);
+}
 
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. */
@@ -8,13 +16,14 @@ export function Sheet({ title, icon, tone, left, right, onClose, children }: { t
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
-  useEffect(() => dialog.current?.showModal(), []);
+  useOpen(dialog);
   const pull = (by: number) => {
     if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
   };
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       className={`sheet c-${tone}`}
       aria-labelledby={heading}
       onCancel={(event) => {
@@ -57,10 +66,11 @@ export function Sheet({ title, icon, tone, left, right, onClose, children }: { t
 export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
-  useEffect(() => dialog.current?.showModal(), []);
+  useOpen(dialog);
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       className="confirm"
       role="alertdialog"
       aria-labelledby={heading}
