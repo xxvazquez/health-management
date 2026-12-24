@@ -66,7 +66,7 @@ flowchart LR
 - A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
 - A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels.
 - A time still to come isn't saved.
-- A saved stool opens to read. Changing or deleting it takes Edit first.
+- A saved stool opens to read. Changing it takes Edit first, and deleting always asks.
 
 ## Edit stool
 

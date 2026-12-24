@@ -115,11 +115,10 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
             <button onClick={cancel}>Cancel</button>
           ) : (
             <span className="tools">
-              {editing ? (
-                <button aria-label="Delete" onClick={() => setAsking(true)}>
-                  <Icon name="bin" />
-                </button>
-              ) : (
+              <button aria-label="Delete" onClick={() => setAsking(true)}>
+                <Icon name="bin" />
+              </button>
+              {!editing && (
                 <button aria-label="Edit" onClick={() => setEditing(true)}>
                   <Icon name="pencil" />
                 </button>
