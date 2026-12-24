@@ -22,6 +22,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
 - An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
 - In the bar of a sheet, icons stand at the left and Done at the right.
+- Icons are drawn for Lauva or follow [Lucide](https://lucide.dev), which is free to use as long as its licence goes with it (`public/licenses.txt`).
 - An icon is 20px, drawn on a 24px grid with a 1.5px line.
 
 ## Assets
