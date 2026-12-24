@@ -240,6 +240,33 @@ test.describe("day", () => {
     expect(await margins("dialog", ".month h3", ".month button:last-child svg")).toEqual(same);
   });
 
+  test("the words below the boxes keep to the margins and to themselves", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    await expect(sheet).toBeVisible();
+    for (const width of [360, 375, 393, 402, 430, 440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const wrong = await sheet.evaluate((box) => {
+        const edge = box.getBoundingClientRect();
+        const words = [...box.querySelectorAll(".tiles button")].flatMap((button) => {
+          const text = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+          if (!text) return [];
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return [{ word: text.textContent!, at: range.getBoundingClientRect(), lines: new Set([...range.getClientRects()].map((one) => one.top)).size }];
+        });
+        return {
+          count: words.length > 15,
+          outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
+          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 2).map(({ word }) => word),
+          broken: words.filter(({ word, lines }) => lines > word.split(" ").length).map(({ word }) => word),
+        };
+      });
+      expect(wrong, `${width}px`).toEqual({ count: true, outside: [], touching: [], broken: [] });
+    }
+  });
+
   test("a stool shows its sections in the order of Edit", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
