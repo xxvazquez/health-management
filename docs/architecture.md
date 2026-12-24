@@ -90,7 +90,7 @@ In `src/day/parts/`. Nothing here knows about stool.
 | `Boxes` | A group of choices in boxes, 4, 5 or 7 in a row |
 | `EditList` | A list with switches, optionally moved by its grip |
 | `NotSaved` | What is said when a change couldn't be stored |
-| `AddWord` | A field for a word of one's own |
+| `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon`, `Line` | The icons, all drawn with the same line |
 | `layout.ts` | The order, hidden sections and shared rows of any sheet, given its `Arrangeable` |
