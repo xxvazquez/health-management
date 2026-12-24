@@ -1,3 +1,5 @@
+import { equal, merge } from "./merge";
+
 export type Row = Record<string, unknown>;
 
 interface Table {
@@ -5,6 +7,8 @@ interface Table {
   key: readonly string[];
   /** False when the table has no updated_at to tell two versions apart. */
   versioned: boolean;
+  /** A column holding many settings. Different ones changed on two devices go together. */
+  settings?: string;
 }
 
 /** Everything Day keeps. Each table belongs to one person through user_id. */
@@ -26,7 +30,7 @@ export const TABLES = {
   checkins: { key: ["date"], versioned: true },
   blood_pressure: { key: ["id"], versioned: true },
   journal_entries: { key: ["id"], versioned: true },
-  user_preferences: { key: [], versioned: true },
+  user_preferences: { key: [], versioned: true, settings: "prefs" },
 } as const satisfies Record<string, Table>;
 
 export type TableName = keyof typeof TABLES;
@@ -53,11 +57,22 @@ const TIME = /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/;
 
 function sameValue(a: unknown, b: unknown): boolean {
   if (typeof a === "string" && typeof b === "string" && TIME.test(a) && TIME.test(b)) return Date.parse(a) === Date.parse(b);
-  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  return equal(a, b);
 }
 
 /** Whether the server's record holds every value of this one. The time of
  * saving doesn't count. */
 export function sameContent(mine: Row, theirs: Row): boolean {
   return Object.keys(sendable(mine)).every((column) => column === "updated_at" || sameValue(mine[column], theirs[column]));
+}
+
+export const hasSettings = (table: TableName) => "settings" in TABLES[table];
+
+/** My record with their changes to other settings taken in. Null when there
+ * are none to take in this way, or both changed the same one. */
+export function together(table: TableName, base: Row | null, mine: Row, theirs: Row): Row | null {
+  const { settings }: Table = TABLES[table];
+  if (!settings) return null;
+  const both = merge(base?.[settings], mine[settings], theirs[settings]);
+  return both && { ...mine, [settings]: both.value };
 }

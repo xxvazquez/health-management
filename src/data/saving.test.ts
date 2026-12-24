@@ -306,3 +306,58 @@ describe("a refused change", () => {
     expect(await store.waiting(ME)).toEqual([]);
   });
 });
+
+describe("settings, which are one record", () => {
+  const set = (prefs: Row, on = store) => on.save(ME, [{ table: "user_preferences", row: { prefs } }]);
+  const prefs = () => far.rows("user_preferences")[0]?.prefs;
+  const START = { theme: "light", orders: { a: [1, 2], b: [3] } };
+  beforeEach(async () => {
+    await set(START);
+    await syncAll();
+    await syncAll(other);
+  });
+
+  it("take in different changes from two phones without asking", async () => {
+    await set({ theme: "dark", orders: { a: [1, 2], b: [3], c: [4] } }, other);
+    await set({ theme: "light", orders: { a: [2, 1], b: [3] }, own: true });
+    await syncAll(other);
+    await syncAll();
+    await syncAll(other);
+    const both = { theme: "dark", orders: { a: [2, 1], b: [3], c: [4] }, own: true };
+    expect(prefs()).toEqual(both);
+    for (const on of [store, other]) {
+      expect(await on.waiting(ME)).toEqual([]);
+      expect(await on.rows(ME, "user_preferences")).toMatchObject([{ prefs: both }]);
+    }
+  });
+
+  it("ask when both changed the same one", async () => {
+    await set({ ...START, theme: "dark" }, other);
+    await set({ ...START, theme: "blue" });
+    await syncAll(other);
+    await syncAll();
+    expect((await store.waiting(ME))[0].problem?.kind).toBe("clash");
+    expect(prefs()).toEqual({ ...START, theme: "dark" });
+  });
+
+  it("keep one taken away, and one changed while the last was on its way", async () => {
+    await set({ orders: START.orders }, other);
+    await syncAll(other);
+    await set({ ...START, own: 1 });
+    far.state.meanwhile = () => set({ ...START, own: 2 });
+    await syncAll();
+    await syncAll();
+    expect(prefs()).toEqual({ orders: START.orders, own: 2 });
+    expect(await store.waiting(ME)).toEqual([]);
+  });
+
+  it("aren't a change when the database puts them in another order", async () => {
+    await set({ x: 1, y: 2, ...START });
+    far.state.lose = { when: "after", times: 1 };
+    await syncAll().catch(() => undefined);
+    const [row] = far.rows("user_preferences");
+    far.put("user_preferences", { ...row, updated_at: "2026-12-24T09:00:00.000001+00:00", prefs: { ...START, y: 2, x: 1 } });
+    await syncAll();
+    expect(await store.waiting(ME)).toEqual([]);
+  });
+});

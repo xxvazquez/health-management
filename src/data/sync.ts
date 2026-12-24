@@ -1,5 +1,5 @@
 import type { Entry, Problem, Store } from "./store";
-import { sameContent, TABLE_NAMES, TABLES, type Row, type TableName } from "./tables";
+import { hasSettings, sameContent, TABLE_NAMES, TABLES, together, type Row, type TableName } from "./tables";
 
 /** No answer, or none that says anything about the change. It is tried again later. */
 export class UnreachableError extends Error {}
@@ -36,7 +36,8 @@ const moment = (time: unknown) => `${Date.parse(String(time))} ${(/\.(\d+)/.exec
 const isOurs = (entry: Entry, theirs: Row) => entry.sent.some((version) => moment(version) === moment(theirs.updated_at));
 
 async function deliver(server: Server, entry: Entry): Promise<Outcome> {
-  const { table, row } = entry;
+  const { table } = entry;
+  let { row } = entry;
   const like = row ?? entry.base ?? keyRow(entry);
   let base = entry.base;
   // Settled in a few rounds: each one starts from what the server holds now.
@@ -58,7 +59,11 @@ async function deliver(server: Server, entry: Entry): Promise<Outcome> {
     const theirs = await server.find(table, like);
     if (!theirs && !row) return { confirmed: null };
     if (theirs && row && sameContent(row, theirs)) return { confirmed: theirs };
-    if (!theirs || !isOurs(entry, theirs)) return { problem: { kind: "clash", theirs } };
+    if (!theirs || !isOurs(entry, theirs)) {
+      const both = row && theirs && together(table, base, row, theirs);
+      if (!both) return { problem: { kind: "clash", theirs } };
+      row = both;
+    }
     base = theirs;
   }
   throw new UnreachableError("The record keeps changing");
@@ -101,7 +106,13 @@ export async function send(store: Store, server: Server, owner: string): Promise
 }
 
 function confirm(now: Entry, sent: Entry, server: Row | null): Entry | null {
-  if (now.edit !== sent.edit) return { ...now, base: server, sent: now.sent.filter((version) => version === now.row?.updated_at) };
+  if (now.edit !== sent.edit) {
+    const next = { ...now, base: server, sent: now.sent.filter((version) => version === now.row?.updated_at) };
+    // What the server took in from another device belongs in the newer change too.
+    if (!hasSettings(now.table) || !now.row || !sent.row || !server) return next;
+    const row = together(now.table, sent.row, now.row, server);
+    return row ? { ...next, row } : { ...next, problem: { kind: "clash", theirs: server } };
+  }
   if (!server) return null;
   return { owner: now.owner, table: now.table, key: now.key, row: server, base: server, edit: now.edit, sent: [] };
 }
