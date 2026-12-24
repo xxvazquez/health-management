@@ -137,6 +137,7 @@ const count = (section: Section, options: Row[], preferences: Row | undefined) =
 function Beside({ layout, short, arrange }: { layout: StoolLayout; short: (section: Section) => boolean; arrange: Arrange }) {
   const seen = layout.order.filter((section) => !layout.hidden.includes(section));
   const pairs = seen.slice(1).flatMap((right, i): [Section, Section][] => (short(seen[i]) && short(right) ? [[seen[i], right]] : []));
+  if (pairs.length === 0) return null;
   const pairOf = (key: string) => pairs.find((pair) => pair.join() === key)!;
   return (
     <section>
@@ -149,7 +150,6 @@ function Beside({ layout, short, arrange }: { layout: StoolLayout; short: (secti
         })}
         onSwitch={(key, on) => void arrange((now) => setBeside(now, ...pairOf(key), on))}
       />
-      <p className="about">Two sections can share a row when they follow each other and have up to {FITS_BESIDE} choices each.</p>
     </section>
   );
 }
