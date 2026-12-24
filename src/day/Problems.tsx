@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { layoutFrom, SECTIONS } from "./arrange";
 import { StoolLine } from "./DayScreen";
 import { Icon } from "./icons";
 import { Confirm, Sheet, useBackCloses } from "./Sheet";
-import type { Stool } from "./stool";
+import { shown, type Stool } from "./stool";
 import { write } from "./time";
 
 /** Changes that couldn't be sent by themselves. Both versions are shown, and
@@ -43,7 +44,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
           const row = entry.row ?? (problem.kind === "clash" ? problem.theirs : entry.base);
           return (
             <section key={`${entry.table}${entry.key}`} className="problem c-stool">
-              <h3>{row ? `Stool, ${write(String(row.date), { weekday: "short", day: "numeric", month: "short" })}` : "Stool"}</h3>
+              <h3>{entry.table !== "stool_logs" ? "Edit stool" : row ? `Stool, ${write(String(row.date), { weekday: "short", day: "numeric", month: "short" })}` : "Stool"}</h3>
               {problem.kind === "clash" ? (
                 <>
                   <p>Changed here and on another device.</p>
@@ -73,11 +74,18 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   );
 }
 
+/** What was arranged or offered, in words. */
+function summary(row: Row): string {
+  if ("label" in row) return `${shown(String(row.label))}, ${row.is_archived ? "hidden" : "shown"}`;
+  const { order, hidden } = layoutFrom(row);
+  return `Shown in this order: ${order.filter((section) => !hidden.includes(section)).map((section) => SECTIONS[section]).join(", ")}`;
+}
+
 function Version({ name, row }: { name: string; row: Row | null }) {
   return (
     <div className="version">
       <small>{name}</small>
-      <div className="row">{row ? <StoolLine stool={row as Stool} /> : <span>Deleted</span>}</div>
+      <div className="row">{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{summary(row)}</span>}</div>
     </div>
   );
 }

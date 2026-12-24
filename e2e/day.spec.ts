@@ -91,6 +91,74 @@ test.describe("day", () => {
     expect(small).toEqual([]);
   });
 
+  test("Edit stool changes what the sheet offers, and records keep their words", async ({ page }) => {
+    await page.goto("/day/");
+    const stool = page.getByRole("dialog", { name: "Stool" });
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    const edit = page.getByRole("dialog", { name: "Edit stool" });
+    await edit.getByRole("switch", { name: "Show Colour" }).click();
+    await edit.getByRole("button", { name: "Move Note" }).focus();
+    for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
+
+    await edit.getByRole("button", { name: "Edit Paper" }).click();
+    const paper = page.getByRole("dialog", { name: "Paper" });
+    await paper.getByRole("button", { name: "Add to Paper" }).click();
+    await page.keyboard.type("Two sheets");
+    await page.keyboard.press("Enter");
+    await expect(paper.getByRole("switch", { name: "Offer Two sheets" })).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.type("clean");
+    await page.keyboard.press("Enter");
+    await expect(paper.getByRole("alert")).toHaveText("It’s already in the list.");
+    // Two quick taps on different switches both count.
+    await paper.getByRole("switch", { name: "Offer Dirty", exact: true }).click();
+    await paper.getByRole("switch", { name: "Offer Very dirty" }).click();
+    await page.goBack();
+    await edit.getByRole("button", { name: "Edit Pellets" }).click();
+    const pellets = page.getByRole("dialog", { name: "Pellets" });
+    await expect(pellets.getByRole("button", { name: /Add|Move/ })).toHaveCount(0);
+    await pellets.getByRole("switch", { name: "Offer 10+ pellets" }).click();
+    await pellets.getByRole("button", { name: "Done" }).click();
+
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    await expect(stool.getByRole("heading", { level: 3 }).nth(1)).toHaveText("Note");
+    await expect(stool.getByRole("heading", { name: "Colour" })).toHaveCount(0);
+    await expect(stool.getByRole("group", { name: "Paper" }).getByRole("button")).toHaveText(["Clean", "Slightly dirty", "Two sheets"]);
+    await expect(stool.getByRole("button", { name: "10+ pellets" })).toHaveCount(0);
+    await stool.getByRole("button", { name: "Two sheets" }).click();
+    await stool.getByRole("button", { name: "Done" }).click();
+    await expect(stool).toHaveCount(0);
+
+    // A record that has it still shows a word, and a section, switched off since.
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    await edit.getByRole("button", { name: "Edit Paper" }).click();
+    await paper.getByRole("switch", { name: "Offer Two sheets" }).click();
+    await expect(paper.getByRole("switch", { name: "Offer Two sheets" })).toHaveAttribute("aria-checked", "false");
+    await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
+    await paper.getByRole("button", { name: "Done" }).click();
+    await page.reload();
+    await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last().click();
+    await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("two sections share a row only while both are short", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    await page.getByRole("button", { name: "Edit Size" }).click();
+    await page.getByRole("switch", { name: "Beside Pieces" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    const top = async (name: string) => (await sheet.getByRole("heading", { name, exact: true }).boundingBox())!.y;
+    expect(await top("Size")).toBeGreaterThan(await top("Pieces"));
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    await page.getByRole("button", { name: "Edit Size" }).click();
+    await page.getByRole("switch", { name: "Beside Pieces" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    expect(await top("Size")).toBe(await top("Pieces"));
+  });
+
   test("the hour is readable on every stool of the week", async ({ page }) => {
     await page.goto("/day/");
     for (const type of [1, 4, 7]) {

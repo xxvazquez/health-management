@@ -7,7 +7,8 @@ import type { TableName } from "@/data/tables";
 import { Calendar } from "./Calendar";
 import { Icon, TypeIcon } from "./icons";
 import { Problems } from "./Problems";
-import { band, choicesFrom, details, face, inOrder, typeText, type Stool } from "./stool";
+import { band, details, face, inOrder, typeText, type Stool } from "./stool";
+import { StoolEdit } from "./StoolEdit";
 import { StoolSheet, Types } from "./StoolSheet";
 import { addDays, clockOf, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
@@ -54,7 +55,7 @@ function useToday(): string {
   return today;
 }
 
-type Open = { sheet: "calendar" | "problems" } | { sheet: "stool"; id: string; fresh: boolean };
+type Open = { sheet: "calendar" | "problems" | "edit stool" } | { sheet: "stool"; id: string; fresh: boolean };
 
 function Day() {
   const { rows, save, waiting, unreachable } = useData();
@@ -72,7 +73,6 @@ function Day() {
     for (const stool of inOrder(stools)) days.set(stool.date, [...(days.get(stool.date) ?? []), stool]);
     return days;
   }, [stools]);
-  const choices = choicesFrom(rows("stool_options"), rows("user_preferences")[0]);
   const pick = (date: string) => setPicked(date === today ? null : date);
   const edit = (stool: Stool) => setOpen({ sheet: "stool", id: stool.id, fresh: false });
 
@@ -111,6 +111,9 @@ function Day() {
           <TypeIcon type={4} size={20} />
           Stool
         </h2>
+        <button className="icon corner" aria-label="Edit stool" onClick={() => setOpen({ sheet: "edit stool" })}>
+          <Icon name="edit" />
+        </button>
         {failed && (
           <p className="failed" role="alert">
             Not saved. Tap the type again.
@@ -120,7 +123,8 @@ function Day() {
       </section>
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
-      {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} choices={choices} onClose={close} />}
+      {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
+      {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}
     </>
   );
 }
