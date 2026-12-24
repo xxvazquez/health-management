@@ -207,4 +207,5 @@ From `lg` (`useIsDesktop`) these pages show the list beside the open item:
 
 ## Assets
 
-- `public/icons/` are PNG renders of `public/logo-mark.svg`. Regenerate them, don't hand-edit
+- `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
+- The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

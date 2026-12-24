@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     title: "Lauva",
   },
   icons: {
-    icon: "/icon.svg",
+    icon: "/icon.png",
     apple: "/apple-touch-icon.png",
   },
 };
