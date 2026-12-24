@@ -40,13 +40,19 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
   const { store, server, owner } = source;
   const [loaded, setLoaded] = useState<{ rows: Map<TableName, Row[]>; waiting: Entry[] } | null>(null);
   const [unreachable, setUnreachable] = useState(false);
-  const latest = useRef(0);
+  const newest = useRef<Promise<void>>(Promise.resolve());
 
-  const load = useCallback(async () => {
-    const turn = ++latest.current;
-    const [waiting, ...rows] = await Promise.all([store.waiting(owner), ...tables.map((table) => store.rows(owner, table))]);
-    // A slower, older reading never replaces a newer one.
-    if (turn === latest.current) setLoaded({ waiting, rows: new Map(tables.map((table, i) => [table, rows[i]])) });
+  // A slower, older reading never replaces a newer one: it waits for that one instead,
+  // so whoever asked for it finds the screen up to date.
+  const load = useCallback((): Promise<void> => {
+    const read = async () => {
+      const [waiting, ...rows] = await Promise.all([store.waiting(owner), ...tables.map((table) => store.rows(owner, table))]);
+      if (newest.current !== reading) return newest.current;
+      setLoaded({ waiting, rows: new Map(tables.map((table, i) => [table, rows[i]])) });
+    };
+    const reading: Promise<void> = read();
+    newest.current = reading;
+    return reading;
   }, [store, owner, tables]);
 
   const reach = useCallback(
