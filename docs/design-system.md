@@ -24,8 +24,9 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
 - An icon does something to what is on screen: back, add, sort, edit, move, delete. A word finishes or answers: Done, Cancel, Today, Try again.
 - In the bar of a sheet, icons stand at the left and Done at the right.
-- Icons come from [Phosphor](https://phosphoricons.com), in its regular style, and are never drawn by hand. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
-- The seven stool types are the exception: no icon set has them (`stoolIcons.tsx`).
+- Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
+- Only what no icon set shows clearly is drawn by hand: the seven stool types and some symptoms, such as cramps and mucus (`stoolIcons.tsx`). A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
+- Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more marks, as on the paper. The balls of Size are filled, because their size is what they say.
 - An icon is 20px.
 
 ## Assets

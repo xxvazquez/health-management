@@ -14,14 +14,8 @@ const TYPES: Record<number, ReactNode> = {
 
 /** The words Day offers, by their stored name. */
 const WORDS: Record<string, IconName> = {
-  "Abdominal cramps": "cramps",
-  "Anal cramping": "stab",
-  "Anal pressure": "pressure",
   Bleeding: "blood",
   "Burning sensation": "burning",
-  "Incomplete evacuation": "unfinished",
-  Mucus: "mucus",
-  "Tense pelvic floor": "tense",
   Urgency: "urgent",
   "Visible food particles": "food",
   "Excessive flatulence": "gas",
@@ -31,19 +25,44 @@ const WORDS: Record<string, IconName> = {
   Floats: "floats",
   "Partially Floats": "partly",
   Clean: "clean",
-  "Slightly Dirty": "paper",
-  Dirty: "dirty",
-  "Very Dirty": "dirtiest",
   Water: "water",
   "Water and soap": "soap",
   "Wet wipes": "wipes",
 };
+/** The body from behind, for what is felt there. */
+const BEHIND = "M64 24C64 64 32 84 32 132V232M192 24C192 64 224 84 224 132V232M64 144C84 164 120 160 128 132C136 160 172 164 192 144M128 132V84";
+/** Words no icon set has a clear picture for, drawn in lines as thick as Phosphor's, on its square of 256. */
+const DRAWN: Record<string, string> = {
+  "Abdominal cramps": "M60 28C60 76 36 92 36 140C36 176 52 196 52 228M196 28C196 76 220 92 220 140C220 176 204 196 204 228M144 80L108 132H148L112 184",
+  "Anal cramping": `${BEHIND}M80 216L104 188L128 220L152 188L176 216`,
+  "Anal pressure": `${BEHIND}M128 180V232M100 206L128 232L156 206`,
+  "Tense pelvic floor": `${BEHIND}M76 184L104 208L76 232M180 184L152 208L180 232`,
+  "Incomplete evacuation": "M124 76H76A52 52 0 0 0 76 180H124M160 76H180M160 180H180M214 92A52 52 0 0 1 214 164",
+  Mucus: "M32 48H224M48 48V112C48 136 84 136 84 112C84 92 112 92 112 112V192C112 218 152 218 152 192V120C152 100 176 100 176 120V136C176 160 208 160 208 136V48",
+};
+/** Where the marks on the paper are: one more each time it is dirtier. */
+const MARKS: Record<string, number[]> = { "Slightly Dirty": [168], Dirty: [148, 188], "Very Dirty": [140, 168, 196] };
 /** The same ball, larger each time. */
 const SIZE: Record<string, number> = { Small: 0.4, Medium: 0.7, Large: 1 };
 
 /** The icon of a word for a stool. The person's own words share one. */
 export function WordIcon({ word }: { word: string }) {
-  return word in SIZE ? <Icon name="ball" share={SIZE[word]} /> : <Icon name={WORDS[word] ?? "own"} />;
+  if (word in SIZE) return <Icon name="ball" share={SIZE[word]} />;
+  if (word in MARKS)
+    return (
+      <Icon name="paper">
+        {MARKS[word].map((x) => (
+          <circle key={x} cx={x} cy="172" r="11" />
+        ))}
+      </Icon>
+    );
+  if (word in DRAWN)
+    return (
+      <Icon>
+        <path d={DRAWN[word]} fill="none" stroke="currentColor" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
+      </Icon>
+    );
+  return <Icon name={WORDS[word] ?? "own"} />;
 }
 
 export function TypeIcon({ type, size = 24 }: { type: number; size?: number }) {

@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 
 const FROM = "https://unpkg.com/@phosphor-icons/core@2.1.1";
 
-/** What it is for, and its name at Phosphor. A name ends in -fill or -duotone for that style. */
+/** What it is for, and its name at Phosphor. A name ends in -fill for that style. */
 const USED = {
   back: "caret-left",
   next: "caret-right",
@@ -30,14 +30,8 @@ const USED = {
   timer: "timer",
   note: "note",
   own: "tag",
-  cramps: "hand-fist",
-  stab: "lightning",
-  pressure: "gauge",
-  blood: "drop-fill",
+  blood: "drop",
   burning: "fire",
-  unfinished: "hourglass-medium",
-  mucus: "drop-half-bottom",
-  tense: "arrows-in-line-vertical",
   urgent: "person-simple-run",
   food: "carrot",
   gas: "wind",
@@ -47,8 +41,6 @@ const USED = {
   floats: "sailboat",
   partly: "person-simple-swim",
   clean: "sparkle",
-  dirty: "toilet-paper-duotone",
-  dirtiest: "toilet-paper-fill",
   water: "shower",
   soap: "hand-soap",
   wipes: "towel",
@@ -62,7 +54,7 @@ const read = async (path) => {
 };
 const lines = await Promise.all(
   Object.entries(USED).map(async ([use, name]) => {
-    const style = name.match(/-(fill|duotone)$/)?.[1] ?? "regular";
+    const style = name.match(/-(fill)$/)?.[1] ?? "regular";
     const svg = await read(`assets/${style}/${name}.svg`);
     const paths = [...svg.matchAll(/ d="([^"]+)"/g)].map(([, d]) => d);
     if (!paths.length || /<(circle|rect|line|polyline|ellipse)/.test(svg)) throw new Error(`${name} isn't made of paths alone`);
@@ -71,7 +63,7 @@ const lines = await Promise.all(
 );
 writeFileSync(
   "src/day/parts/phosphor.ts",
-  `// Written by scripts/phosphor.mjs. Icons by Phosphor, MIT licence, in public/licenses.txt.\n\n/** The shapes of an icon, on a square of 256. Of two, the first is a paler fill. */\nexport const PHOSPHOR = {\n${lines.join("")}} as const satisfies Record<string, readonly string[]>;\n`,
+  `// Written by scripts/phosphor.mjs. Icons by Phosphor, MIT licence, in public/licenses.txt.\n\n/** The shapes of an icon, on a square of 256. */\nexport const PHOSPHOR = {\n${lines.join("")}} as const satisfies Record<string, readonly string[]>;\n`,
 );
 writeFileSync("src/day/parts/phosphor-LICENSE.txt", await read("LICENSE"));
 console.log(`${lines.length} icons`);
