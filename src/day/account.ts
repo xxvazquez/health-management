@@ -6,7 +6,7 @@ import { supabaseServer } from "@/data/server";
 import { openStore } from "@/data/store";
 import { supabase, supabaseUrl } from "@/lib/supabase/client";
 
-/** Without a real project Day shows invented records. */
+/** Without a real project Day shows sample data. */
 export const connected = Boolean(supabase && supabaseUrl && !new URL(supabaseUrl).hostname.endsWith(".invalid"));
 
 export interface Account {

@@ -6,8 +6,8 @@ import { addDays, dayOf, momentOf } from "./time";
 
 const KEY = "lauva-day-trial";
 
-/** Invented records, dated back from today. */
-function invented(today: string, owner: string): [string, Row][] {
+/** Sample data, dated back from today. */
+function sample(today: string, owner: string): [string, Row][] {
   const stool = (ago: number, clock: string, bristol_scores: number[], more: Row = {}): [string, Row] => {
     const date = addDays(today, -ago);
     const logged_at = momentOf(date, clock);
@@ -29,7 +29,7 @@ function invented(today: string, owner: string): [string, Row][] {
   ];
 }
 
-/** Day with invented records and an imitated database, both kept in this
+/** Day with sample data and an imitated database, both kept in this
  * browser only. It reaches nothing outside it. Each day has an owner of its
  * own, so a new day begins with new records and yesterday's stay out of it. */
 export async function openTrial(): Promise<Source> {
@@ -37,7 +37,7 @@ export async function openTrial(): Promise<Source> {
   const owner = `trial ${today}`;
   const kept = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { day?: string; rows: [string, Row][] } | null;
   const far = imitateServer(() => window.localStorage.setItem(KEY, JSON.stringify({ day: today, rows: TABLE_NAMES.flatMap((table) => far.rows(table).map((row) => [table, row])) })));
-  for (const [table, row] of kept?.day === today ? kept.rows : invented(today, owner)) far.put(table as (typeof TABLE_NAMES)[number], row);
+  for (const [table, row] of kept?.day === today ? kept.rows : sample(today, owner)) far.put(table as (typeof TABLE_NAMES)[number], row);
   const follow = () => (far.state.down = !navigator.onLine);
   follow();
   window.addEventListener("online", follow, true);

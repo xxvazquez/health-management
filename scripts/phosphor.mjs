@@ -17,6 +17,7 @@ const USED = {
   grip: "equals",
   edit: "sliders-horizontal",
   calendar: "calendar-dots",
+  person: "user",
   clock: "clock",
   waiting: "cloud-arrow-up",
   symptoms: "thermometer-simple",

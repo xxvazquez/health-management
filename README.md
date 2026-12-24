@@ -4,7 +4,7 @@
 
 A personal health tracker for the phone, built one part at a time. **So far it has stool.**
 
-It isn't live yet. Built with a Supabase project it asks to sign in; without one it opens with invented records.
+It isn't live yet. Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
 ## Contents
 
@@ -21,7 +21,7 @@ It isn't live yet. Built with a Supabase project it asks to sign in; without one
 
 ## What it has
 
-One screen, `/day`, for whoever signs in. `/demo` is the same screen with invented records, open to anyone.
+One screen, `/day`, for whoever signs in. `/demo` is the same screen with sample data, open to anyone.
 
 | Part | What it does |
 |---|---|
@@ -95,7 +95,7 @@ Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 ```
 src/
   app/day/            the page
-  app/demo/           the page with invented records
+  app/demo/           the page with sample data
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses
