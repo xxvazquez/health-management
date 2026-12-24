@@ -1,0 +1,70 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { TypeIcon } from "./icons";
+import { band, face, typeText, type Stool } from "./stool";
+import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
+
+/** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong week. */
+const WEEKS = 520;
+
+/** Seven days with today last, and the weeks before it a swipe to the right
+ * away. Weeks are counted back from this one, 0. The week on screen always
+ * holds the chosen day: a swipe takes the same weekday of the other week. */
+export function Week({ day, today, stools, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
+  const strip = useRef<HTMLElement>(null);
+  const timer = useRef(0);
+  const chosen = Math.floor(daysBetween(day, today) / 7);
+  const [near, setNear] = useState(chosen);
+
+  // The strip runs right to left, so its start is this week and older weeks count below zero.
+  // Measured with its fraction: rounded, it would be off by more with every week back.
+  const width = () => strip.current?.getBoundingClientRect().width ?? 0;
+  const position = () => (width() ? -strip.current!.scrollLeft / width() : chosen);
+  useLayoutEffect(() => {
+    const box = strip.current;
+    const wide = box?.getBoundingClientRect().width;
+    if (box && wide && Math.round(-box.scrollLeft / wide) !== chosen) box.scrollLeft = -chosen * wide;
+  }, [chosen]);
+  useLayoutEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const settle = () => {
+    window.clearTimeout(timer.current);
+    const at = position();
+    const week = Math.round(at);
+    if (week !== chosen && Math.abs(at - week) < 0.02) onPick(addDays(day, 7 * (chosen - week)));
+  };
+  const moved = () => {
+    setNear(Math.max(0, Math.round(position())));
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(settle, 120);
+  };
+
+  const last = addDays(today, -7 * chosen);
+  const short = (date: string) => write(date, { day: "numeric", month: "long" });
+  return (
+    <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onScroll={moved} onScrollEnd={settle}>
+      {Array.from({ length: Math.max(WEEKS, chosen + 2) }, (_, week) => (
+        <div key={week} className="seven" inert={week !== chosen}>
+          {(week === chosen || Math.abs(week - near) < 2) &&
+            Array.from({ length: 7 }, (_, i) => addDays(today, i - 6 - 7 * week)).map((date) => (
+              <div key={date} data-on={date === day || undefined}>
+                <button className={date === today ? "date now" : "date"} aria-pressed={date === day} aria-label={write(date, { weekday: "long", day: "numeric", month: "long" })} onClick={() => onPick(date)}>
+                  {date === today ? "Today" : write(date, { weekday: "short" })}
+                  <span>{dateOfMonth(date)}</span>
+                </button>
+                {stools.get(date)?.map((stool) => (
+                  <button key={stool.id} className={`box t-${band(face(stool))}`} aria-label={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onClick={() => onOpen(stool)}>
+                    <span>
+                      <TypeIcon type={face(stool)} size={18} />
+                      {clockOf(stool.logged_at)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
+        </div>
+      ))}
+    </section>
+  );
+}

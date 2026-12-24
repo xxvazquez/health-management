@@ -18,6 +18,8 @@ export function addDays(day: string, n: number): string {
   return iso(d);
 }
 
+export const daysBetween = (from: string, to: string) => Math.round((noon(to).getTime() - noon(from).getTime()) / 86_400_000);
+
 /** The moment that clock time had on that day, as it is stored. */
 export function momentOf(day: string, clock: string): string {
   const [h, m] = clock.split(":").map(Number);

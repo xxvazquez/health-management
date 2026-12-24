@@ -36,7 +36,7 @@ test.describe("day", () => {
   test("an earlier day saves once the wheels hold a time", async ({ page }) => {
     await page.goto("/day/");
     const week = page.getByRole("region", { name: "This week" });
-    await week.locator("div").nth(2).getByRole("button").first().click();
+    await week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2).click();
     await page.getByRole("button", { name: "Add stool type 6" }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet.getByRole("button", { name: "Done" })).toBeDisabled();
@@ -48,6 +48,32 @@ test.describe("day", () => {
     }
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(week.getByRole("button", { name: "Type 6 at 09:09" })).toBeVisible();
+  });
+
+  test("a sideways swipe moves the week, with the same weekday chosen", async ({ page }) => {
+    await page.goto("/day/");
+    const title = page.getByRole("heading", { level: 1 });
+    await expect(title).toContainText("Today");
+    const strip = page.locator(".week");
+    const box = (await strip.boundingBox())!;
+    const swipe = async (by: number) => {
+      await page.mouse.move(box.x + box.width / 2, box.y + 40);
+      await page.mouse.wheel(by * box.width * 0.7, 0);
+    };
+    const chosen = () => strip.locator('.date[aria-pressed="true"]').getAttribute("aria-label");
+    const [weekday, date] = (await chosen())!.split(/ (.*)/);
+    await swipe(-1);
+    await expect(title).toContainText(weekday);
+    expect(await chosen()).not.toContain(` ${date}`);
+    await swipe(-1);
+    await expect(page.getByRole("region", { name: / to / })).toBeVisible();
+    await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.clientWidth))).toBe(2);
+    await expect.poll(chosen).toContain(weekday);
+    await swipe(1);
+    await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.clientWidth))).toBe(1);
+    await expect(title).toContainText(weekday);
+    await swipe(1);
+    await expect(title).toContainText("Today");
   });
 
   test("fits the width, with every control big enough to tap", async ({ page }) => {

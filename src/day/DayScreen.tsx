@@ -9,8 +9,9 @@ import { Icon, TypeIcon } from "./icons";
 import { Problems } from "./Problems";
 import { band, choicesFrom, details, face, inOrder, typeText, type Stool } from "./stool";
 import { StoolSheet, Types } from "./StoolSheet";
-import { addDays, clockOf, dateOfMonth, dayOf, write } from "./time";
+import { addDays, clockOf, dayOf, write } from "./time";
 import { openTrial } from "./trial";
+import { Week } from "./Week";
 import "./day.css";
 
 const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences"];
@@ -72,7 +73,7 @@ function Day() {
     return days;
   }, [stools]);
   const choices = choicesFrom(rows("stool_options"), rows("user_preferences")[0]);
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const pick = (date: string) => setPicked(date === today ? null : date);
   const edit = (stool: Stool) => setOpen({ sheet: "stool", id: stool.id, fresh: false });
 
   const add = async (type: number) => {
@@ -102,24 +103,7 @@ function Day() {
           <Icon name="calendar" />
         </button>
       </header>
-      <section className="week" aria-label="This week">
-        {week.map((date) => (
-          <div key={date} data-on={date === day || undefined}>
-            <button className={date === today ? "date now" : "date"} aria-pressed={date === day} aria-label={write(date, { weekday: "long", day: "numeric", month: "long" })} onClick={() => setPicked(date === today ? null : date)}>
-              {date === today ? "Today" : write(date, { weekday: "short" })}
-              <span>{dateOfMonth(date)}</span>
-            </button>
-            {byDay.get(date)?.map((stool) => (
-              <button key={stool.id} className={`box t-${band(face(stool))}`} aria-label={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onClick={() => edit(stool)}>
-                <span>
-                  <TypeIcon type={face(stool)} size={18} />
-                  {clockOf(stool.logged_at)}
-                </span>
-              </button>
-            ))}
-          </div>
-        ))}
-      </section>
+      <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       <section className="card c-stool" aria-labelledby="stool">
         <h2 id="stool">
@@ -132,15 +116,8 @@ function Day() {
           </p>
         )}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
-        {!week.includes(day) &&
-          byDay.get(day)?.map((stool) => (
-            <button key={stool.id} className="row" onClick={() => edit(stool)}>
-              <StoolLine stool={stool} />
-              <Icon name="next" size={16} />
-            </button>
-          ))}
       </section>
-      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (setPicked(date === today ? null : date), close())} onClose={close} />}
+      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} draft={open.draft} fresh={open.fresh} today={today} choices={choices} onClose={close} />}
     </>
