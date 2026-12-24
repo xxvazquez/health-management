@@ -60,9 +60,13 @@ test.describe("day", () => {
       await page.mouse.wheel(by * box.width * 0.7, 0);
     };
     const chosen = () => strip.locator('.date[aria-pressed="true"]').getAttribute("aria-label");
-    // The edge of the week before shows, so there is something to swipe to.
-    const edge = () => strip.evaluate((el) => Math.round(el.children[0].getBoundingClientRect().left - el.getBoundingClientRect().left));
-    expect(await edge()).toBe(34);
+    // The last day of the week before shows whole, its stools included.
+    const cut = await strip.evaluate((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      const shown = [...el.querySelectorAll(".date, .box > span")].map((part) => part.getBoundingClientRect()).filter((part) => part.right > left + 5 && part.left < right - 5);
+      return { days: shown.filter((part) => part.height === 45).length, cut: shown.filter((part) => part.left < left || part.right > right).length };
+    });
+    expect(cut).toEqual({ days: 8, cut: 0 });
     const [weekday, date] = (await chosen())!.split(/ (.*)/);
     await swipe(-1);
     await expect(title).toContainText(weekday);
@@ -77,6 +81,8 @@ test.describe("day", () => {
     await expect(title).toContainText(weekday);
     await swipe(1);
     await expect(title).toContainText("Today");
+    // A tap on it chooses that very day, whichever day was chosen.
+    await strip.locator(".seven:not([inert]) .date").first().click();
     await page.mouse.click(box.x + 15, box.y + 25);
     await expect.poll(chosen).toBe(`${weekday} ${before}`);
   });

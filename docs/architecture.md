@@ -109,7 +109,7 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 ### The Day screen
 
-Being built in `src/day/`; so far the week (swiped sideways to go back, or by a tap on the edge of the week before), the calendar and stool. It can't sign in yet: it opens on invented records and the imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
+Being built in `src/day/`; so far the week (swiped sideways to go back, or by a tap on the day before it, which shows at the left), the calendar and stool. It can't sign in yet: it opens on invented records and the imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
 
 - The earlier pages live in `src/app/(old)/` with their own layout and stylesheet. Day loads neither.
 - A tap saves at once, and only the columns that changed are written, so columns Day doesn't show stay as they were.

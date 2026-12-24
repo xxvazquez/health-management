@@ -9,7 +9,7 @@ import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
 const WEEKS = 520;
 
 /** Seven days with today last, and the weeks before it a swipe to the right
- * away; the edge of the one before shows at the left. Weeks are counted back from this one, 0. The week on screen always
+ * away; the last day of the one before shows at the left. Weeks are counted back from this one, 0. The week on screen always
  * holds the chosen day: a swipe takes the same weekday of the other week. */
 export function Week({ day, today, stools, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
   const strip = useRef<HTMLElement>(null);
@@ -40,12 +40,12 @@ export function Week({ day, today, stools, onPick, onOpen }: { day: string; toda
     timer.current = window.setTimeout(settle, 120);
   };
 
-  // Weeks off screen take no taps themselves, so one on the edge that shows lands on the strip.
+  const last = addDays(today, -7 * chosen);
+  // Weeks off screen take no taps themselves, so one on the day that shows lands on the strip.
   const back = (event: MouseEvent) => {
-    if (event.target === strip.current) strip.current.scrollTo({ left: -(chosen + 1) * width(), behavior: "smooth" });
+    if (event.target === strip.current) onPick(addDays(last, -7));
   };
 
-  const last = addDays(today, -7 * chosen);
   const short = (date: string) => write(date, { day: "numeric", month: "long" });
   return (
     <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
