@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { choicesOf, FIXED, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section } from "./arrange";
+import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
-import { FITS_BESIDE, layoutOf, rowsOf } from "../parts/layout";
+import { rowsOf } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
+import { flip, useStoolSetup } from "./useStoolSetup";
 import { clockOf, momentOf, write } from "../time";
 import { Wheels } from "../parts/Wheels";
 
@@ -27,6 +28,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const [later, setLater] = useState(false);
   const [timing, setTiming] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [arranging, setArranging] = useState(false);
   const stool = { ...stored, ...edits } as Stool;
 
   const show = (next: Partial<Stool>) => {
@@ -89,9 +91,11 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
       setFailed(true);
     }
   };
+  /** Ends the arranging first, then closes. */
+  const leave = () => (arranging ? setArranging(false) : void done());
   const cancel = () => (hasDetails(stool) ? setAsking(true) : void remove());
   useBackCloses(true, () => {
-    void done();
+    leave();
     return false;
   });
 
@@ -102,9 +106,9 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         title={stool.date === today ? "Stool" : `Stool, ${write(stool.date, { day: "numeric", month: "short" })}`}
         icon={<TypeIcon type={4} size={20} />}
         tone="stool"
-        onClose={() => void done()}
+        onClose={leave}
         left={fresh && <button onClick={cancel}>Cancel</button>}
-        right={<button onClick={() => void done()}>Done</button>}
+        right={<button onClick={leave}>Done</button>}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
         <section>
@@ -136,6 +140,8 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         <Details
           stool={stool}
           change={change}
+          arranging={arranging}
+          onHold={() => setArranging(true)}
           onNote={(note) => {
             show({ ...latest.current, note });
             window.clearTimeout(noteRest.current);
@@ -155,10 +161,8 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
 }
 
 /** The sections below the types, as the person arranged them. */
-function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
-  const { rows } = useData();
-  const [options, preferences] = [rows("stool_options"), rows("user_preferences")[0]];
-  const layout = layoutOf(STOOL_SHEET, preferences);
+function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; arranging: boolean; onHold: () => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
+  const { options, preferences, layout, failed, editChoices, offer } = useStoolSetup();
   const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
   const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
   const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
@@ -169,6 +173,8 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
   const chosen = wordsOf(stool, paperWords);
   // What it held when it was opened stays on offer, so a slip can be taken back.
   const [opened] = useState(chosen);
+  const [open, setOpen] = useState(() => (Object.keys(opened) as Section[]).filter((section) => !STOOL_SHEET.folded.includes(section) || opened[section].length > 0));
+  const holds = (section: Section, word: string) => opened[section].includes(word) || chosen[section].includes(word);
   const words = (section: Section, onOffer: string[]) => withStored(onOffer, [...opened[section], ...chosen[section]]);
   const parts: Record<Exclude<Section, "note">, Omit<BoxGroup, "chosen">> = {
     symptom: { words: words("symptom", offered("symptom")), onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
@@ -206,9 +212,22 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
         />
       </section>
     ) : (
-      <Boxes key={section} heading={SECTIONS[section]} name={shown} icon={(word) => <WordIcon word={word} />} chosen={chosen[section]} {...parts[section]} />
+      <Boxes
+        key={section}
+        heading={SECTIONS[section]}
+        name={shown}
+        icon={(word) => <WordIcon word={word} />}
+        chosen={chosen[section]}
+        {...parts[section]}
+        arranging={arranging}
+        onHold={onHold}
+        onHide={(word) => void offer(section, word, false)}
+        canHide={(word) => !holds(section, word)}
+        onMove={isOwn(section) ? (order) => editChoices(section, (now) => reordered(now, order)) : undefined}
+        fold={STOOL_SHEET.folded.includes(section) ? { open: open.includes(section), onToggle: () => setOpen(flip(open, section, !open.includes(section))) } : undefined}
+      />
     );
-  return rowsOf(sections, layout.beside, (section) => section !== "note" && parts[section].words.length <= FITS_BESIDE).map((row) =>
+  const laid = rowsOf(sections, layout.beside, (section) => section !== "note" && isShort(section, parts[section].words.length)).map((row) =>
     row.length === 2 ? (
       <div key={row.join()} className="pair">
         {row.map(part)}
@@ -216,6 +235,12 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
     ) : (
       part(row[0])
     ),
+  );
+  return (
+    <>
+      {failed && <NotSaved />}
+      {laid}
+    </>
   );
 }
 

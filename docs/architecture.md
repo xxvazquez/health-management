@@ -45,6 +45,7 @@ flowchart LR
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |
 | | `arrange.ts` | The sections of the stool sheet and the person's own words |
 | | `StoolSheet`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool, Edit stool, a stool in words, the drawings |
+| | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 
 ## Saving
 
@@ -69,13 +70,15 @@ flowchart LR
 | Section | Choices | Can be |
 |---|---|---|
 | Type | 1–7 | Nothing: it is always first |
-| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, switched off, deleted if no stool has the word |
+| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, sorted A–Z, switched off, deleted if no stool has the word |
 | Colour | Seven colours | Switched off |
 | Pellets, Pieces, Size, Time on toilet | A fixed scale | Switched off |
 | Note | A text | |
 
 - The hour of the stool stands beside Type and is not in Edit.
 - Every section except Type can be moved or hidden. Two that follow each other and have up to three choices each can share a row.
+- Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
+- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to hide any choice that isn't on this stool. Done ends it.
 - A record keeps its words. One that is switched off, or in a hidden section, still shows on the stools that have it.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
 - Where it is stored: [data model → Stool](data-model.md#stool).
@@ -87,7 +90,9 @@ In `src/day/parts/`. Nothing here knows about stool.
 | Part | For |
 |---|---|
 | `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
-| `Boxes` | A group of choices in boxes, 4, 5 or 7 in a row |
+| `Boxes` | A group of choices in boxes, 4, 5 or 7 in a row. Its heading can open and close it |
+| `useHold` | Holding a box to move or hide it |
+| `useStored` | Keeps a new order on screen while it is being stored |
 | `EditList` | A list with switches, optionally moved by its grip |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |

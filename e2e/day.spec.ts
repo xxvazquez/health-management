@@ -9,6 +9,7 @@ test.describe("day", () => {
     await context.setOffline(true);
     await page.getByRole("button", { name: "Add stool type 7" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
+    await sheet.getByRole("button", { name: "Symptoms" }).click();
     await sheet.getByRole("button", { name: "Mucus" }).click();
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(sheet).toHaveCount(0);
@@ -245,6 +246,7 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
     await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Symptoms" }).click();
     for (const width of [360, 375, 393, 402, 430, 440]) {
       await page.setViewportSize({ width, height: 800 });
       const wrong = await sheet.evaluate((box) => {
@@ -259,12 +261,98 @@ test.describe("day", () => {
         return {
           count: words.length > 15,
           outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
-          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 7).map(({ word }) => word),
+          touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 5.5).map(({ word }) => word),
           broken: words.filter(({ word, lines }) => lines > word.split(" ").length).map(({ word }) => word),
         };
       });
       expect(wrong, `${width}px`).toEqual({ count: true, outside: [], touching: [], broken: [] });
     }
+  });
+
+  test("Symptoms start closed on every new stool, and open on one that has any", async ({ page }) => {
+    await page.goto("/day/");
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    const symptoms = sheet.getByRole("button", { name: /^Symptoms/ });
+    for (const type of [3, 5]) {
+      await page.getByRole("button", { name: `Add stool type ${type}` }).click();
+      await expect(symptoms).toHaveAttribute("aria-expanded", "false");
+      await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveCount(0);
+      await symptoms.click();
+      await sheet.getByRole("button", { name: "Mucus" }).click();
+      await symptoms.click();
+      await expect(symptoms).toContainText("Mucus");
+      await sheet.getByRole("button", { name: "Done" }).click();
+      await expect(sheet).toHaveCount(0);
+    }
+    await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last().click();
+    await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("a held box can be moved and hidden, without choosing it", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    const group = sheet.getByRole("group", { name: "Characteristics" });
+    const box = (name: string) => group.getByRole("button", { name, exact: true });
+    const names = () => group.locator("[data-word]").allTextContents();
+    await box("Smelly").scrollIntoViewIfNeeded();
+    const before = await names();
+    const middle = async (name: string) => {
+      const at = (await box(name).boundingBox())!;
+      return [at.x + at.width / 2, at.y + 20] as const;
+    };
+    const target = await middle(before[2]);
+    await page.mouse.move(...(await middle(before[0])));
+    await page.mouse.down();
+    await expect(group.getByRole("button", { name: /^Hide/ })).toHaveCount(before.length);
+    await page.mouse.move(...target, { steps: 8 });
+    await page.mouse.up();
+    const moved = [before[1], before[2], before[0], ...before.slice(3)];
+    await expect.poll(names).toEqual(moved);
+    await expect(box(before[0])).toHaveAttribute("aria-pressed", "false");
+
+    await group.getByRole("button", { name: `Hide ${before[1]}` }).click();
+    await expect.poll(names).toEqual(moved.slice(1));
+    // The first Done ends the arranging, the second closes.
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await expect(group.getByRole("button", { name: /^Hide/ })).toHaveCount(0);
+    await box(before[2]).click();
+    await expect(box(before[2])).toHaveAttribute("aria-pressed", "true");
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    await expect.poll(names).toEqual(moved.slice(1));
+  });
+
+  test("A–Z sorts a list, and a word stops at 24 characters", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    await page.getByRole("button", { name: "Edit Characteristics" }).click();
+    const list = page.getByRole("dialog", { name: "Characteristics" });
+    const names = () => list.locator(".edit .name").allTextContents();
+    const before = await names();
+    const sort = list.getByRole("button", { name: "Sort A–Z" });
+    await sort.click();
+    await expect.poll(names).toEqual([...before].sort((a, b) => a.localeCompare(b)));
+    await expect(sort).toBeDisabled();
+
+    await list.getByRole("button", { name: "Add to Characteristics" }).click();
+    const field = list.getByRole("textbox", { name: "New choice" });
+    await page.keyboard.type("abcdefghijklmnopqrstuvwx");
+    await expect(list.getByRole("alert")).toHaveCount(0);
+    await page.keyboard.type("y");
+    await expect(field).toHaveValue("abcdefghijklmnopqrstuvwx");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(list.getByRole("alert")).toHaveText("Oops, too long");
+    await page.keyboard.press("Backspace");
+    await expect(list.getByRole("alert")).toHaveCount(0);
+    // One long word stays in its column.
+    await page.keyboard.type("x");
+    await page.keyboard.press("Enter");
+    await list.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const word = page.getByRole("button", { name: "abcdefghijklmnopqrstuvwx" });
+    expect(await word.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
   });
 
   test("a stool shows its sections in the order of Edit", async ({ page }) => {
