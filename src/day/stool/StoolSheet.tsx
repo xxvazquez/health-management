@@ -126,7 +126,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
             </span>
           )
         }
-        right={<button onClick={leave}>Done</button>}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
         {editing ? (
@@ -214,7 +213,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
     washed: { words: words("washed", offered("washed")), onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
     time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
   };
-  // A hidden section still shows on a stool that was opened with something in it.
+  // An archived section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
   const part = (section: Section) =>
     section === "note" ? (
@@ -240,8 +239,8 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
         {...parts[section]}
         arranging={arranging}
         onHold={onHold}
-        onHide={(word) => void offer(section, word, false)}
-        canHide={(word) => !holds(section, word)}
+        onArchive={(word) => void offer(section, word, false)}
+        canArchive={(word) => !holds(section, word)}
         onMove={isOwn(section) ? (order) => editChoices(section, (now) => reordered(now, order)) : undefined}
         fold={STOOL_SHEET.folded.includes(section) ? { open: open.includes(section), onToggle: () => setOpen(flip(open, section, !open.includes(section))) } : undefined}
       />
@@ -275,12 +274,15 @@ export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label
         ))}
       </div>
       <div className="bands" aria-hidden="true">
-        {BANDS.map(({ band, name }) => (
-          <span key={band} className={`t-${band}`}>
-            {name}
-          </span>
-        ))}
+        <BandNames />
       </div>
     </>
   );
 }
+
+export const BandNames = () =>
+  BANDS.map(({ band, name }) => (
+    <span key={band} className={`t-${band}`}>
+      {name}
+    </span>
+  ));

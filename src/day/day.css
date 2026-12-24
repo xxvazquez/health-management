@@ -1,4 +1,4 @@
-/* One colour per kind: --s its header, --m a mark that is on, --k its icons. */
+/* One colour per kind: --s its header and what is chosen, --k its icons. A type of stool has --m for when it is chosen. */
 /* The whole app stands on this one colour. */
 html:has(.day) { --sky: #e6ecf4; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
@@ -18,8 +18,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
-  --off: #c3ccd0; --bad-ink: #6b3331;
-  --s: #d3dde9; --m: #b7c3c9; --k: #44545f;
+  --off: #c3ccd0; --bad-ink: #6b3331; --cell: #e9eff1; --cell-on: #c9d5d9; --cell-period: #f3dbe1; --cell-period-on: #e6b9c4;
+  --s: #d3dde9; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
   font: 400 var(--text) / 1.36 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), Roboto, "Segoe UI", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -31,11 +31,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
     .day { --pt: calc(1rem / 17); }
   }
 }
-.day .c-stool { --s: #e3d6ca; --m: #c6aea2; --k: #544038; }
+.day .c-stool { --s: #e3d6ca; --k: #544038; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
-.day .t-period { --c: var(--period); }
+.day .t-period { --c: #efcfd6; }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
@@ -46,7 +46,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
 .day .icon { width: var(--box); height: var(--box); display: grid; place-items: center; color: var(--tap); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--ink2); }
-.day .tile.on { background: var(--s); color: var(--k); }
+/* What is chosen has the colour of its header. Only the types of a stool have colours of their own. */
+.day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--s); color: var(--k); }
 
 .day .top { display: flex; align-items: center; padding: 0 var(--flush) 10px var(--side); }
 .day .top h1 { flex: 1; font-size: var(--page); font-weight: 500; line-height: 1.12; }
@@ -73,10 +74,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day .date.now, .day .date.now span { color: var(--tap); }
 .day .date.now span { font-weight: 600; }
-/* The period, a line as wide as the box under it, in the week and in the calendar. */
-.day .period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
+/* The period in the week, a line as wide as the box under it. */
+.day .date.period::before { content: ""; position: absolute; bottom: 1px; left: 0; right: 0; width: var(--stool); height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
 .day .date.period { position: relative; }
-.day .date.period::before { bottom: 1px; width: var(--stool); }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: calc(10 * var(--pt)); line-height: 11px; font-variant-numeric: tabular-nums; }
 
@@ -98,8 +98,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px var(--side); font-size: var(--label); color: var(--ink2); }
-.day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.day :is(.bands span, .legend button)::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
+.day :is(.bands, .legend) span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.day :is(.bands, .legend) span::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
 .day .bands span + span { border-left: 1px solid var(--grid); }
 .day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 10px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
@@ -167,15 +167,14 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles .tile + span { margin-bottom: -2px; }
 .day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
-.day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
-/* Held for a moment, the boxes can be moved and hidden, as the apps on a phone. */
+/* Held for a moment, the boxes can be moved and archived, as the apps on a phone. */
 .day .arranging > div { touch-action: none; }
 .day .arranging .tile { animation: day-loose .26s ease-in-out infinite alternate; }
 .day .arranging > :nth-child(even) .tile { animation-delay: -.13s; }
 .day .arranging .held { z-index: 1; }
 .day .arranging .held .tile { animation: none; box-shadow: var(--lifted); }
-.day .tiles .hide { position: absolute; top: calc(-1 * var(--gap)); left: calc(-2 * var(--gap)); width: var(--tile); padding: 0; height: var(--tile); place-items: center; align-content: center; }
-.day .hide i { display: grid; place-items: center; width: var(--icon); height: var(--icon); border-radius: 50%; background: var(--k); color: var(--card); }
+.day .tiles .away { position: absolute; top: calc(-1 * var(--gap)); left: calc(-2 * var(--gap)); width: var(--tile); padding: 0; height: var(--tile); place-items: center; align-content: center; }
+.day .away i { display: grid; place-items: center; width: var(--icon); height: var(--icon); border-radius: 50%; background: var(--k); color: var(--card); }
 @keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }
 /* A colour fills its box. The chosen one gets a ring, set off by a white line so it shows on any colour. */
@@ -198,18 +197,14 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .days small { text-align: center; }
 .day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .day .days .now { color: var(--tap); font-weight: 600; }
-/* A day is one box: of its stool's colour, or empty. The period is a line above, so that no colour stands on another. */
-.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; margin-top: 5px; border-radius: var(--round); background: var(--s); color: var(--k); }
-.day .cell.none { --s: var(--field); }
-.day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 78%, var(--k)); }
-.day .cell.period::before { top: -6px; width: 100%; }
+.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; border-radius: var(--round); background: var(--cell); }
+.day .cell.period { background: var(--cell-period); }
+.day [aria-pressed="true"] > .cell { background: var(--cell-on); }
+.day [aria-pressed="true"] > .cell.period { background: var(--cell-period-on); }
+.day .cell i { display: grid; place-items: center; width: 26px; height: 22px; border-radius: var(--round-mark); background: var(--c); color: var(--k); }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
-.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
-.day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }
-.day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
-.day .legend .t-period::before { width: 14px; height: 4px; }
-.day .legend [aria-pressed="true"] { color: var(--ink); }
-.day .legend:has([aria-pressed="true"]) [aria-pressed="false"] { opacity: .4; }
+.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+.day .legend { display: flex; justify-content: space-between; padding: 12px var(--side) 0; font-size: var(--label); color: var(--ink2); }
 
 .day .problem > p { padding: 0 var(--side) var(--gap); }
 .day .version > small { padding: 4px var(--side); }
@@ -231,8 +226,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* Rows carry their own space, so a heading over them adds none. */
 .day .body section > h3:has(+ :is(.edit, .row)) { margin: 0; }
 .day .edit { margin: 0; padding: 0; list-style: none; }
-/* The switch is always last, in the middle of the area that takes the tap. */
+/* The switch, or the icon that archives, is always last, in the middle of the area that takes the tap. */
 .day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 calc(var(--side) - (var(--box) - var(--switch)) / 2) 0 var(--side); background: var(--card); }
+.day .edit.icons li { padding-right: var(--flush); }
 .day .edit.plain li { grid-template-columns: minmax(0, 1fr) var(--box); }
 /* The lines of the grip start at the margin. Its tap area reaches the edge, and a little over the icon beside it. */
 .day .edit.movable li { grid-template-columns: var(--tile) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
@@ -240,7 +236,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .edit .held { position: relative; box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
 .day .edit .name svg { color: var(--ink2); }
-.day .edit .gone { display: grid; place-items: center; flex: none; width: var(--box); height: var(--box); color: var(--ink2); }
+.day .edit .act { display: grid; place-items: center; flex: none; width: var(--box); height: var(--box); color: var(--ink2); }
 .day .grip { position: relative; display: grid; place-items: center; width: var(--box); height: var(--box); color: var(--ink2); }
 .day .switch { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .switch i { width: var(--switch); height: 24px; padding: 2px; border-radius: 50px; background: var(--off); transition: background .15s; }

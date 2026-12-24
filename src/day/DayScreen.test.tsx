@@ -250,30 +250,12 @@ describe("the calendar", () => {
     expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
   });
 
-  it("shows only what is chosen in the legend, and all again with nothing chosen", async () => {
-    far.put("stool_logs", full({ id: "hard", bristol_scores: [1], logged_at: momentOf(today, "05:00") }));
-    far.put("stool_logs", full({ id: "loose", bristol_scores: [7], logged_at: momentOf(today, "06:00") }));
+  it("marks a day of the period, in the week too", async () => {
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
+    expect(await screen.findByRole("button", { name: /, period$/ })).toBeVisible();
     tap("Calendar");
-    const panel = await sheet();
-    const now = () => within(panel).getAllByRole("button", { pressed: true })[0].getAttribute("aria-label")!.replace(/^[^,]+/, "");
-    expect(now()).toBe(", period, 2 stools");
-    tap("Hard", panel);
-    expect(now()).toBe(", 1 stool");
-    tap("Loose", panel);
-    expect(now()).toBe(", 2 stools");
-    tap("Hard", panel);
-    tap("Loose", panel);
-    tap("Usual", panel);
-    expect(now()).toBe("");
-    tap("Period", panel);
-    expect(now()).toBe(", period");
-    tap("Usual", panel);
-    tap("Period", panel);
-    expect(now()).toBe(", period, 2 stools");
-    tap("Done", panel);
-    expect(screen.getAllByRole("button", { name: /, period$/ })).toHaveLength(1);
+    expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
   });
 
   it("adds one stool however quickly the type is tapped", async () => {

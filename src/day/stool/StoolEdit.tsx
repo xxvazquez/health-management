@@ -9,7 +9,7 @@ import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { layoutOf, setBeside, type Layout } from "../parts/layout";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
+import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { canDelete, choicesOf, FIXED, heldBy, isFixed, isList, isOwn, isShort, isSorted, SECTIONS, sorted, STOOL_SHEET, withWord, type OwnSection, type Section } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
@@ -20,7 +20,7 @@ type Arrange = (next: (layout: StoolLayout) => StoolLayout) => Promise<void>;
 
 const PICTURE: Record<Section, IconName> = { symptom: "symptoms", how: "look", pellets: "pellets", pieces: "pieces", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
 
-/** The order of the stool sheet, what it leaves out, and the person's own choices in it. */
+/** The order of the stool sheet, what is archived, and the person's own choices in it. */
 export function StoolEdit({ onClose }: { onClose: () => void }) {
   const { rows } = useData();
   const { options, preferences, layout, failed, arrange, editChoices, offer } = useStoolSetup();
@@ -57,10 +57,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       left={
         section !== null && (
-          <span className="tools">
-            <button aria-label="Back" onClick={leave}>
-              <Icon name="back" />
-            </button>
+          <Tools onBack={leave}>
             {own && (
               <>
                 <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggleAdding}>
@@ -71,17 +68,16 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
                 </button>
               </>
             )}
-          </span>
+          </Tools>
         )
       }
-      right={<button onClick={onClose}>Done</button>}
     >
       {failed && <NotSaved />}
       {section === null ? (
         <>
           <EditList
-            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), says: `Show ${SECTIONS[key]}`, icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
-            onSwitch={(key, on) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, !on) }))}
+            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
+            onArchive={(key, archived) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, archived) }))}
             onOrder={(order) => arrange((now) => ({ ...now, order: order as Section[] }))}
           />
           <Beside layout={layout} short={(key) => isShort(key, count(key, options, preferences))} arrange={arrange} />
@@ -93,15 +89,15 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           {section === "colour" && (
             <EditList
               label={SECTIONS.colour}
-              items={choicesOf("colour", options, preferences).map(({ label, on }) => ({ key: label, name: shown(label), on, says: `Offer ${shown(label)}`, icon: <i className="swatch" style={{ background: colours.swatch(label) }} /> }))}
-              onSwitch={(label, on) => void offer("colour", label, on)}
+              items={choicesOf("colour", options, preferences).map(({ label, on }) => ({ key: label, name: shown(label), on, icon: <i className="swatch" style={{ background: colours.swatch(label) }} /> }))}
+              onArchive={(label, archived) => void offer("colour", label, !archived)}
             />
           )}
           {isFixed(section) && (
             <EditList
               label={SECTIONS[section]}
-              items={FIXED[section].map((word) => ({ key: word, name: said(section, word), on: !layout.off[section]?.includes(word), says: `Offer ${said(section, word)}` }))}
-              onSwitch={(word, on) => void offer(section, word, on)}
+              items={FIXED[section].map((word) => ({ key: word, name: said(section, word), on: !layout.off[section]?.includes(word) }))}
+              onArchive={(word, archived) => void offer(section, word, !archived)}
             />
           )}
         </>
@@ -131,8 +127,7 @@ function Beside({ layout, short, arrange }: { layout: StoolLayout; short: (secti
       <EditList
         label="Side by side"
         items={pairs.map(([left, right]) => {
-          const name = `${SECTIONS[left]} and ${SECTIONS[right]}`;
-          return { key: [left, right].join(), name, on: layout.beside.some(([a, b]) => a === left && b === right), says: `${name} side by side` };
+          return { key: [left, right].join(), name: `${SECTIONS[left]} and ${SECTIONS[right]}`, on: layout.beside.some(([a, b]) => a === left && b === right) };
         })}
         onSwitch={(key, on) => void arrange((now) => setBeside(now, ...pairOf(key), on))}
       />
@@ -149,14 +144,9 @@ function Choices({ section, choices, stools, edit }: { section: OwnSection; choi
         label={SECTIONS[section]}
         items={choices.map((choice) => {
           const name = shown(choice.label);
-          const extra = canDelete(choice, stools) && (
-            <button className="gone" aria-label={`Delete ${name}`} onClick={() => setDeleting(choice)}>
-              <Icon name="bin" />
-            </button>
-          );
-          return { key: keyOf(choice), name, on: choice.on, says: `Offer ${name}`, icon: <WordIcon word={choice.label} />, extra };
+          return { key: keyOf(choice), name, on: choice.on, icon: <WordIcon word={choice.label} />, onDelete: canDelete(choice, stools) ? () => setDeleting(choice) : undefined };
         })}
-        onSwitch={(key, on) => void edit((now) => now.map((choice) => (keyOf(choice) === key ? { ...choice, on } : choice)))}
+        onArchive={(key, archived) => void edit((now) => now.map((choice) => (keyOf(choice) === key ? { ...choice, on: !archived } : choice)))}
         onOrder={(order) => edit((now) => [...now].sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b))))}
       />
       {deleting && (

@@ -74,7 +74,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
 
 /** What was arranged or offered, in words. */
 function summary(row: Row): string {
-  if ("label" in row) return `${shown(String(row.label))}, ${row.is_archived ? "hidden" : "shown"}`;
+  if ("label" in row) return `${shown(String(row.label))}, ${row.is_archived ? "archived" : "in use"}`;
   return layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, row));
 }
 
