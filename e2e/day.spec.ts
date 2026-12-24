@@ -554,6 +554,12 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Settings" }).click();
     const settings = page.getByRole("dialog");
     await settings.getByRole("button", { name: "Help" }).click();
+    // A section that closes leaves the window where it is.
+    const top = async () => (await settings.boundingBox())!.y;
+    const before = await top();
+    await settings.getByRole("button", { name: "Shortcuts" }).click();
+    await expect(settings.getByText("Hold a box")).toBeHidden();
+    expect(await top()).toBe(before);
     const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
     const helping = await height();
     await settings.getByRole("button", { name: "Back" }).click();

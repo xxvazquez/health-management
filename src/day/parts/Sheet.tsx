@@ -29,6 +29,23 @@ function useSlideOut(dialog: RefObject<HTMLDialogElement | null>) {
   }, [dialog]);
 }
 
+/** Keeps a sheet as high as it has been, so its buttons stay where they are when something in it closes. */
+function useSteady(dialog: RefObject<HTMLDialogElement | null>) {
+  useEffect(() => {
+    const sheet = dialog.current;
+    if (!sheet || typeof ResizeObserver === "undefined") return;
+    let highest = 0;
+    const watch = new ResizeObserver(([{ borderBoxSize }]) => {
+      const height = borderBoxSize[0].blockSize;
+      if (height <= highest) return;
+      highest = height;
+      sheet.style.setProperty("--least", `${highest}px`);
+    });
+    watch.observe(sheet);
+    return () => watch.disconnect();
+  }, [dialog]);
+}
+
 /** The icons at the left of a sheet: with `onBack`, on a page inside it, Back comes first. */
 export const Tools = ({ onBack, children }: { onBack?: () => void; children?: ReactNode }) => (
   <span className="tools">
@@ -60,20 +77,14 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
 
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
- * stands at the right unless something else is given. One with pages inside is
- * `steady`: it never gets lower, so its buttons stay where they are. */
-export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick={onClose}>Done</Word>, steady = false, children }: { title: string; icon: ReactNode; tone: string; steady?: boolean; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+ * stands at the right unless something else is given. */
+export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick={onClose}>Done</Word>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
-  const highest = useRef(0);
   useOpen(dialog);
   useSlideOut(dialog);
-  useEffect(() => {
-    if (!steady || !dialog.current) return;
-    highest.current = Math.max(highest.current, dialog.current.offsetHeight);
-    dialog.current.style.setProperty("--least", `${highest.current}px`);
-  });
+  useSteady(dialog);
   const pull = (by: number) => {
     if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
   };

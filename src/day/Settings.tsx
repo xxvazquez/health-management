@@ -32,7 +32,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
     return !leaving && !helping;
   });
   return (
-    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" steady onClose={onClose} left={helping && <Tools onBack={() => setHelping(false)} />}>
+    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" onClose={onClose} left={helping && <Tools onBack={() => setHelping(false)} />}>
       {helping ? (
         <Help signedIn={account !== undefined} />
       ) : (

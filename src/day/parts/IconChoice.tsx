@@ -77,7 +77,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const shapes = new Map(some.map((one) => [one.key, one]));
   const box = { chosen: chosen ? [chosen] : [], row: 7 as const, name: nameOf, onPick };
   return (
-    <Sheet title="Icons" icon={null} tone={tone} steady onClose={onClose} left={<Tools onBack={onClose} />}>
+    <Sheet title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
       <div className="search">
         <input
           type="search"
