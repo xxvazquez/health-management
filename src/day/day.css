@@ -43,8 +43,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .week, .day .card { margin: 0 16px; border-radius: 12px; background: var(--card); box-shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; overflow: hidden; }
 .day .week { display: flex; align-items: flex-start; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .day .week::-webkit-scrollbar { display: none; }
-/* The inset is on the strip, not on each week, so that the lines run on from one week into the next. */
-.day .week { --before: calc(min(8vw, 35px) + 4px); padding-right: 4px; scroll-padding-right: 4px; }
+/* Eight days of the same width: the week and the whole day before it, with 4px to spare on both sides.
+   The inset is on the strip, not on each week, so that the lines run on from one week into the next. */
+.day .week { --before: calc(12.5% + 3.5px); padding-right: 4px; scroll-padding-right: 4px; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
 .day .seven { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 4px 0; }
@@ -60,7 +61,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date.now, .day .date.now span { color: var(--tap); }
 .day .date.now span { font-weight: 600; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
-.day .box > span { display: grid; place-items: center; align-content: center; width: min(38px, 100%); height: 38px; border-radius: 8px; background: var(--s); color: var(--k); font-size: calc(10 * var(--pt)); line-height: 11px; font-variant-numeric: tabular-nums; }
+.day .box > span { display: grid; place-items: center; align-content: center; width: min(38px, 100% - 9px); height: 38px; border-radius: 8px; background: var(--s); color: var(--k); font-size: calc(10 * var(--pt)); line-height: 11px; font-variant-numeric: tabular-nums; }
 
 .day .unsent { margin: 10px 16px 0; font-size: var(--text); }
 .day .unsent p { padding: 4px 0; color: var(--ink2); }
