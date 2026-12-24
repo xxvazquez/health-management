@@ -11,6 +11,7 @@ const used = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
 it.each([
   ["a colour", /#(?!000\b)[0-9a-f]{3,8}\b/i],
   ["the side margin", /^(margin|padding|inset)[^:]*:.*(?<![\d.])16px/],
+  ["the space between things", /(?<![\d.])8px/],
   ["the size of something to tap", /(?<![\d.])44px/],
   ["the corners of a control or a card", /^border-radius:.*(?<![\d.])1[02]px/],
 ])("takes %s from its token, never typed again", (_, typed) => {
