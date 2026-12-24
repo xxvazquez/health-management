@@ -180,7 +180,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* A closed one stands against the next, with a line between them, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
 .day section:has(> h3 > .fold[aria-expanded="false"]) + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--line); }
-.day .card:has(> section:last-child > h3 > .fold[aria-expanded="false"]) { padding-bottom: 0; }
+/* So does a row, which has its own white. */
+.day .card:has(> :is(.row:last-child, section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
 /* What the sort did, and the word that takes it back. */
 .day .sorted { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); border-bottom: 1px solid var(--grid); }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
