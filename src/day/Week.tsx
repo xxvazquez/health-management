@@ -43,7 +43,9 @@ export function Week({ day, today, stools, onPick, onOpen }: { day: string; toda
   const last = addDays(today, -7 * chosen);
   // Weeks off screen take no taps themselves, so one on the day that shows lands on the strip.
   const back = (event: MouseEvent) => {
-    if (event.target === strip.current) onPick(addDays(last, -7));
+    // The few pixels at the right belong to the week after.
+    const { left, width: wide } = event.currentTarget.getBoundingClientRect();
+    if (event.target === event.currentTarget && event.clientX < left + wide / 2) onPick(addDays(last, -7));
   };
 
   const short = (date: string) => write(date, { day: "numeric", month: "long" });
