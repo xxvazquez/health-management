@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
-import { canDelete, choicesOf, layoutFrom, rowsOf, saveChoices, setBeside, withWord } from "./arrange";
+import { canDelete, choicesOf, saveChoices, STOOL_SHEET, withWord } from "./arrange";
+import { layoutOf, layoutText, rowsOf, setBeside } from "../parts/layout";
 import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
@@ -89,7 +90,7 @@ describe("choices", () => {
 
 describe("arranging the stool sheet", () => {
   it("keeps every section, whatever was stored", () => {
-    const layout = layoutFrom({ prefs: { stoolSheet: { order: ["note", "gone", "size"], hidden: ["paper", "gone"] } } });
+    const layout = layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { order: ["note", "gone", "size"], hidden: ["paper", "gone"] } } });
     expect(layout.order.slice(0, 3)).toEqual(["note", "size", "symptom"]);
     expect(layout.order).toHaveLength(10);
     expect(layout.hidden).toEqual(["paper"]);
@@ -100,7 +101,14 @@ describe("arranging the stool sheet", () => {
     expect(rowsOf(["symptom", "pieces", "size"], [["pieces", "size"]], short)).toEqual([["symptom"], ["pieces", "size"]]);
     expect(rowsOf(["pieces", "symptom", "size"], [["pieces", "size"]], short)).toEqual([["pieces"], ["symptom"], ["size"]]);
     expect(rowsOf(["pieces", "size"], [["pieces", "size"]], () => false)).toEqual([["pieces"], ["size"]]);
-    expect(setBeside(layoutFrom(undefined), "size", "washed", true).beside).toEqual([["size", "washed"]]);
+    expect(setBeside(layoutOf(STOOL_SHEET, undefined), "size", "washed", true).beside).toEqual([["size", "washed"]]);
+  });
+
+  it("says in words everything that was arranged", () => {
+    const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], beside: [["paper", "washed"]], off: { size: ["Large"] } } } }));
+    expect(text).toContain("Hidden: Colour");
+    expect(text).toContain("Side by side: Paper and Washed");
+    expect(text).toContain("Size without Large");
   });
 
   it("adds a word once, and turns a hidden one back on", () => {

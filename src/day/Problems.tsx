@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { layoutFrom, SECTIONS } from "./stool/arrange";
+import { layoutOf, layoutText } from "./parts/layout";
+import { STOOL_SHEET } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
 import { Icon } from "./parts/icons";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
@@ -77,8 +78,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
 /** What was arranged or offered, in words. */
 function summary(row: Row): string {
   if ("label" in row) return `${shown(String(row.label))}, ${row.is_archived ? "hidden" : "shown"}`;
-  const { order, hidden } = layoutFrom(row);
-  return `Shown in this order: ${order.filter((section) => !hidden.includes(section)).map((section) => SECTIONS[section]).join(", ")}`;
+  return layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, row));
 }
 
 function Version({ name, row }: { name: string; row: Row | null }) {
