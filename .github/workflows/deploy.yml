@@ -20,6 +20,11 @@ jobs:
     permissions:
       contents: read
 
+  supabase-checks:
+    uses: ./.github/workflows/check-supabase.yml
+    permissions:
+      contents: read
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -79,7 +84,7 @@ jobs:
           path: out
 
   deploy:
-    needs: [checks, build]
+    needs: [checks, supabase-checks, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
