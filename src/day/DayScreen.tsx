@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
@@ -76,7 +76,11 @@ function Day() {
   const pick = (date: string) => setPicked(date === today ? null : date);
   const edit = (stool: Stool) => setOpen({ sheet: "stool", id: stool.id, fresh: false });
 
+  // A second tap before the sheet is open belongs to the first.
+  const adding = useRef(false);
   const add = async (type: number) => {
+    if (adding.current) return;
+    adding.current = true;
     const now = new Date().toISOString();
     // An earlier day gets the same hour, to change if it was another.
     const stool: Stool = { id: crypto.randomUUID(), date: day, logged_at: day === today ? now : momentOf(day, clockOf(now)), bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
@@ -86,6 +90,8 @@ function Day() {
       setOpen({ sheet: "stool", id: stool.id, fresh: true });
     } catch {
       setFailed(true);
+    } finally {
+      adding.current = false;
     }
   };
 
