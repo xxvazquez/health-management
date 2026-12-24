@@ -1,12 +1,12 @@
 /* One colour per kind: --s its header and what is chosen, --k its icons. A type of stool has --m for when it is chosen. */
 /* The whole app stands on this one colour. */
-html:has(.day) { --sky: #e6ecf4; background: var(--sky); -webkit-text-size-adjust: 100%; }
+html:has(.day) { --sky: #ececec; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #487667; --field: var(--sky); --line: #dbe1e4; --grid: #e7eced; --on-day: #d6dfe2; --in-day: #eff2f4;
+  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #dedede; --in-day: #f5f5f5;
   --bad: #955553; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The margin at both sides of everything. An icon or switch ends there itself, not the larger area around it that takes the tap. */
@@ -18,8 +18,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
-  --off: #c3ccd0; --bad-ink: #6b3331; --cell: #e9eff1; --cell-on: #c9d5d9; --cell-period: #f3dbe1; --cell-period-on: #e6b9c4;
-  --s: #d3dde9; --k: #44545f;
+  --off: #c8c8c8; --bad-ink: #6b3331; --cell-on: #d0d0d0; --cell-period: #f3dbe1; --cell-period-on: #e6b9c4;
+  --s: #dedede; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
   font: 400 var(--text) / 1.36 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), Roboto, "Segoe UI", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -203,7 +203,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .days small { text-align: center; }
 .day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .day .days .now { color: var(--tap); font-weight: 600; }
-.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; border-radius: var(--round); background: var(--cell); }
+.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; border-radius: var(--round); background: var(--field); }
 .day .cell.period { background: var(--cell-period); }
 .day [aria-pressed="true"] > .cell { background: var(--cell-on); }
 .day [aria-pressed="true"] > .cell.period { background: var(--cell-period-on); }
