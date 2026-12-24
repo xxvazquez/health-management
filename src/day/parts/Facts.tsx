@@ -1,13 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 
-/** What a record holds, to read: a name at the left, its value at the right. */
-export function Facts({ facts }: { facts: { name: string; value: ReactNode }[] }) {
+/** What a record holds, to read: a name at the left, its value at the right. A `long` one stands below its name. */
+export function Facts({ facts }: { facts: { name: string; value: ReactNode; long?: boolean }[] }) {
   return (
     <dl className="facts">
-      {facts.map(({ name, value }) => (
+      {facts.map(({ name, value, long }) => (
         <Fragment key={name}>
-          <dt>{name}</dt>
-          <dd>{value}</dd>
+          <dt className={long ? "long" : undefined}>{name}</dt>
+          <dd className={long ? "long" : undefined}>{value}</dd>
         </Fragment>
       ))}
     </dl>

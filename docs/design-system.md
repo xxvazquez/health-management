@@ -25,6 +25,8 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
+- With a larger text size fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
+- A sheet with pages inside (`steady`) never gets lower while it is open, and the calendar is always six weeks high, so their buttons stay where they are.
 - Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.
 - There are three kinds of things to tap, and no others. `Press` and `Word` in `parts/Button.tsx` make the first two, and `reuse.test.ts` fails when a button is made in another way:
 
@@ -44,5 +46,5 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
-- Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--tap` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
+- Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

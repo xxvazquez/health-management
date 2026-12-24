@@ -21,7 +21,7 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
 }
 
 /** Without an account nobody is signed in and the records are sample data. */
-export function Settings({ account, unsent, onClose }: { account?: Account; unsent: number; onClose: () => void }) {
+export function Settings({ account, unsent, unanswered, onClose }: { account?: Account; unsent: number; unanswered: number; onClose: () => void }) {
   const [helping, setHelping] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
@@ -32,7 +32,7 @@ export function Settings({ account, unsent, onClose }: { account?: Account; unse
     return !leaving && !helping;
   });
   return (
-    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" onClose={onClose} left={helping && <Tools onBack={() => setHelping(false)} />}>
+    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" steady onClose={onClose} left={helping && <Tools onBack={() => setHelping(false)} />}>
       {helping ? (
         <Help signedIn={account !== undefined} />
       ) : (
@@ -50,7 +50,7 @@ export function Settings({ account, unsent, onClose }: { account?: Account; unse
       {leaving && (
         <Confirm
           question="Sign out?"
-          note={unsent ? "Some changes aren’t sent yet. They stay on this phone and are sent when you sign in again." : "Your records are saved."}
+          note={unanswered ? "Some changes need your answer. They stay on this phone until you sign in again." : unsent ? "Some changes aren’t sent yet. They stay on this phone and are sent when you sign in again." : "Your records are saved."}
           action="Sign out"
           onYes={() => void signOut()}
           onNo={() => setLeaving(false)}

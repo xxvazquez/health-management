@@ -15,6 +15,8 @@ export interface BoxGroup {
   /** Shown in the box instead, with nothing below. */
   inside?: (word: string) => ReactNode;
   row?: 5 | 7;
+  /** What the numbers in the boxes count. */
+  unit?: string;
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
   onMove?: (words: string[]) => Promise<void>;
@@ -39,6 +41,7 @@ export function Boxes({
   icon,
   inside,
   row = 5,
+  unit,
   onPick,
   onMove,
   onArchive,
@@ -64,7 +67,12 @@ export function Boxes({
           </button>
         </h3>
       ) : (
-        heading && <h3>{heading}</h3>
+        heading && (
+          <h3>
+            {heading}
+            {unit && <small>{unit}</small>}
+          </h3>
+        )
       )}
       {(!fold || fold.open) && (
         <BoxRow label={label} row={row} arranging={arranging} {...group}>

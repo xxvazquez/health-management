@@ -47,6 +47,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   return (
     <>
       <Sheet
+        steady
         title={section === null ? "Edit stool" : SECTIONS[section]}
         icon={null}
         tone="stool"

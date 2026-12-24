@@ -63,7 +63,7 @@ function Opened({ open, account }: { open: () => Promise<Source>; account?: Acco
   }, [open]);
   return (
     <main className="day">
-      {blocked && <p className="failed">Lauva can’t store anything on this device, so nothing can be added.</p>}
+      {blocked && <p className="failed">Lauva can’t store anything on this phone, so nothing can be added.</p>}
       {source && (
         <DataProvider source={source} tables={TABLES}>
           <Day account={account} />
@@ -181,7 +181,7 @@ function Day({ account }: { account?: Account }) {
       )}
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={period} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
-      {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}
+      {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "edit workout" && <WorkoutEdit today={today} onClose={close} />}
       {open?.sheet === "workout" && <WorkoutSheet key={`${open.exercise.id} ${open.day}`} exercise={open.exercise} day={open.day} today={today} id={open.id} onClose={close} />}

@@ -10,7 +10,7 @@ import { band, face, furthest, type Stool } from "./stool/stool";
 import { addMonths, dateOfMonth, dayAndMonth, monthDays, write } from "./time";
 
 /** Stool and period by month. With several stools in a day the icon is the
- * type furthest from 4, over a dot for each. */
+ * type furthest from 4, over a dot for each, up to four. */
 export function Calendar({ day, today, stools, period, onPick, onClose }: { day: string; today: string; stools: Map<string, Stool[]>; period: Set<string>; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(day.slice(0, 7));
   useBackCloses(true, () => (onClose(), true));
@@ -45,7 +45,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
                 )}
                 {faces.length > 1 && (
                   <span>
-                    {faces.map((type, k) => (
+                    {faces.slice(0, 4).map((type, k) => (
                       <u key={k} className={`t-${band(type)}`} />
                     ))}
                   </span>

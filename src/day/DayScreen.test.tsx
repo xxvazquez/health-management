@@ -200,10 +200,10 @@ describe("stool on Day", () => {
     tap("Urgency", panel);
     tap("Cancel", panel);
     const question = await screen.findByRole("alertdialog");
-    tap("Cancel", question);
+    tap("Keep editing", question);
     expect(screen.queryByRole("alertdialog")).toBeNull();
     tap("Cancel", panel);
-    tap("Delete", await screen.findByRole("alertdialog"));
+    tap("Discard", await screen.findByRole("alertdialog"));
     await waitFor(async () => expect(await source.store.rows(ME, "stool_logs")).toEqual([]));
     await waitFor(() => expect(stools()).toEqual([]));
   });

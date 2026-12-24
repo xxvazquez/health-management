@@ -112,7 +112,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   const facts = [
     ...(!editing && stored ? [{ name: unit.title, value: amount(stored, exercise) }] : []),
     ...(!editing || day !== today ? [{ name: "Day", value: write(day, { weekday: "long", day: "numeric", month: "long" }) }] : []),
-    ...(before ? [{ name: "Time before", value: `${amount(before, exercise)}, ${write(before.date, { day: "numeric", month: "short" })}` }] : []),
+    ...(before ? [{ name: "Previous", value: `${amount(before, exercise)}, ${write(before.date, { day: "numeric", month: "short" })}` }] : []),
   ];
   const [more, less] = unit.steps;
   const by = (change: number) => (
@@ -147,6 +147,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
                 inputMode="decimal"
                 enterKeyHint="done"
                 autoComplete="off"
+                placeholder="0"
                 value={text}
                 onFocus={(event) => event.target.select()}
                 onChange={(event) => type(event.target.value)}

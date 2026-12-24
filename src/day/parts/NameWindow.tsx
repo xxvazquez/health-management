@@ -37,7 +37,7 @@ export function NameWindow({
   onCancel: () => void;
   children?: ReactNode;
 }) {
-  const full = ready && name.word.trim() !== "";
+  const full = ready && name.fine;
   return (
     <Window
       title={title}

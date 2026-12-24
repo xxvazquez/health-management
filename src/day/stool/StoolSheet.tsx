@@ -132,7 +132,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
           <StoolRead stool={stool} />
         )}
       </Sheet>
-      {asking && <Confirm question="Delete this stool?" action="Delete" onYes={() => void remove()} onNo={() => setAsking(false)} />}
+      {asking && <Confirm {...(fresh ? { question: "Discard this stool?", action: "Discard", refuse: "Keep editing" } : { question: "Delete this stool?", action: "Delete" })} onYes={() => void remove()} onNo={() => setAsking(false)} />}
     </>
   );
 }
@@ -170,7 +170,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
     },
     paper: { words: words("paper", offered("paper")), onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
     washed: { words: words("washed", offered("washed")), onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
-    time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
+    time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, unit: "min", inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
   };
   // An archived section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));

@@ -6,15 +6,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #dedede; --in-day: #f5f5f5;
-  --bad: #955553; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc;
+  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #dedede; --in-day: #f5f5f5;
+  --bad: #7f4341; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
   /* The least there is to tap, a header or a row to fill in, an icon's tile, an icon, the space between things, and corners. */
   --box: 44px; --row: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
   /* In the week: how wide a box is, and how tall a date. */
-  --stool: min(38px, 100% - 9px); --date: 45px;
+  --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
@@ -75,7 +75,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .week::-webkit-scrollbar { display: none; }
 /* Eight days of the same width: the week and the whole day before it, whose own line is just out of sight.
    The margin at both sides is a border, which nothing in the strip can reach. */
-.day .week { --before: calc(12.5% - .875px); border: solid var(--card); border-width: 0 4px; }
+/* The strip has no room for text of any size. */
+.day .week { --tiny: min(calc(11 * var(--pt)), 14px); --text: min(calc(14 * var(--pt)), 18px); --before: calc(12.5% - .875px); border: solid var(--card); border-width: 0 4px; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
 .day .seven { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 4px; border-bottom: 4px solid transparent; overflow: clip; }
@@ -95,7 +96,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date.period::before { content: ""; position: absolute; bottom: 1px; left: 0; right: 0; width: var(--stool); height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
-.day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: calc(10 * var(--pt)); line-height: 11px; font-variant-numeric: tabular-nums; }
+.day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
 
 /* Something to know, as a phone tells it: a small card that drops in. */
 /* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */
@@ -134,6 +135,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 0; }
 .day .facts > * { min-height: var(--box); padding: 12px var(--side) 12px 0; }
 .day .facts > :nth-child(n + 3) { box-shadow: inset 0 1px var(--line); }
+.day .facts .long { grid-column: 1 / -1; }
+.day .facts dt.long { min-height: 0; padding-bottom: 0; }
+.day .facts dd.long { padding: 2px var(--side) 12px; box-shadow: none; text-align: left; }
 .day .facts svg { display: inline-block; margin: -2px 6px -2px 0; vertical-align: middle; }
 .day .facts dt { padding-left: var(--side); color: var(--ink2); }
 .day .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
@@ -141,9 +145,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 .day dialog { border: 0; outline: none; padding: 0; color: var(--ink); background: var(--card); }
 .day dialog::backdrop { background: var(--dim); }
-.day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 48px); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
+.day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; --most: calc(100dvh - env(safe-area-inset-top, 0px) - 48px); min-height: min(var(--least, 0px), var(--most)); max-height: var(--most); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
 .day .sheet[open] { display: flex; flex-direction: column; animation: day-up .42s cubic-bezier(.32, .72, 0, 1); }
 @keyframes day-up { from { transform: translateY(100%); } }
+.day .sheet.leaving { z-index: 3; animation: none; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
 .day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: var(--gap) var(--side) 4px; touch-action: none; }
 .day :is(.sheet > header, .headed h2) { min-height: var(--row); background: var(--s); color: var(--head); }
@@ -166,11 +171,13 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
 /* The boxes fill the row, so every section begins and ends on the same lines, and seven stand below the seven types. */
-.day .tiles { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px var(--between); padding: 0 var(--side); }
+/* With a larger text size fewer fit in a row, so that no word is split. */
+.day .tiles { --in-row: 5; --word: calc(54 * var(--pt)); position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(var(--word), (100% - (var(--in-row) - 1) * var(--between)) / var(--in-row) - .1px), 1fr)); gap: 6px var(--between); padding: 0 var(--side); }
 .day .tiles.row7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.day .tiles:has(.amount) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* Two groups of three share a row, with a line in the middle. */
 .day .pair { display: grid; grid-template-columns: 1fr 1fr; }
-.day .pair .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--gap) 0 var(--side); }
+.day .pair .tiles { --in-row: 3; --word: calc(44 * var(--pt)); padding: 0 var(--gap) 0 var(--side); }
 .day .pair section + section .tiles { padding: 0 var(--side) 0 var(--gap); }
 /* The line between them is as tall as the boxes, clear of the headings. */
 .day .pair section + section .tiles::before { content: ""; position: absolute; top: var(--between); left: 0; width: 1px; height: var(--box); background: var(--line); }
@@ -202,6 +209,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .arranging .held { z-index: 1; }
 .day .arranging .held .tile { animation: none; box-shadow: var(--lifted); }
 .day .tiles .away { position: absolute; top: calc(-1 * var(--gap)); left: calc(-2 * var(--gap)); width: var(--tile); padding: 0; height: var(--tile); place-items: center; align-content: center; }
+.day .away::before { content: ""; position: absolute; inset: -6px 0 0 -6px; }
 .day .away i { display: grid; place-items: center; width: var(--icon); height: var(--icon); border-radius: 50%; background: var(--k); color: var(--card); }
 @keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }
@@ -221,7 +229,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 .day .month { display: flex; align-items: center; padding: 4px var(--flush) 4px var(--side); }
 .day .month h3 { flex: 1; font-size: var(--lead); }
-.day .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 0 var(--side); }
+/* Always as high as a month of six weeks, so the arrows above stay where they are. */
+.day .days { grid-template-rows: auto repeat(6, calc(1.36em + 48px)); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 0 var(--side); }
 .day .days small { text-align: center; }
 .day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .day .days .now { color: var(--tap); font-weight: 600; }
@@ -235,6 +244,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .legend { display: flex; justify-content: space-between; padding: 12px var(--side) 0; font-size: var(--label); color: var(--ink2); }
 
 .day .problem > p { padding: 0 var(--side) var(--gap); }
+.day .version { box-shadow: inset 0 1px var(--line); }
+.day .version .row { box-shadow: none; }
 .day .version > small { padding: 4px var(--side); }
 .day .choose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: var(--gap) var(--side); }
 .day .window { overflow: hidden auto; width: 270px; padding: var(--side); border-radius: var(--round-card); text-align: center; }
@@ -273,7 +284,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .add input { padding: 0 12px; }
 /* Only the width is given, so both keep their own proportions. */
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
-.day .lettering { overflow: visible; color: var(--tap); }
+.day .lettering { overflow: visible; color: var(--name); }
 /* Settings opens from the first letter of the email, or from a person. */
 .day .initial { display: grid; font-style: normal; place-items: center; width: var(--tile); height: var(--tile); border-radius: 50%; background: var(--card); box-shadow: var(--shadow); font-size: var(--text); }
 .day .top .icon:last-child { margin-right: calc((var(--tile) - var(--icon)) / 2); }
