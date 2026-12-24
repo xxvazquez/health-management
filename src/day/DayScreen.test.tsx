@@ -55,7 +55,7 @@ describe("stool on Day", () => {
     tap("Type 2", panel);
     tap("Urgency", panel);
     tap("Colour, Brown", panel);
-    tap("Minutes, 10", panel);
+    tap("Time, 10", panel);
     fireEvent.change(within(panel).getByLabelText("Note"), { target: { value: "żółć 🙂" } });
     tap("Done", panel);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -69,13 +69,29 @@ describe("stool on Day", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
     const panel = await sheet();
     expect(within(panel).getByRole("button", { name: "Own word" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(panel).getByRole("button", { name: "Minutes, 12" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(panel).getByRole("button", { name: "Time, 12" })).toHaveAttribute("aria-pressed", "true");
     tap("Size, Large", panel);
     await waitFor(() => expect(stools()[0].size).toBe("Large"));
     const { updated_at, size, ...rest } = stools()[0];
     const { updated_at: before, size: was, ...same } = full();
     expect([updated_at === before, size, was]).toEqual([false, "Large", "Small"]);
     expect(rest).toEqual(same);
+  });
+
+  it("keeps 30+ apart from exactly 30", async () => {
+    far.put("stool_logs", full());
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    const panel = await sheet();
+    const time = () => [stools()[0].time_on_toilet_minutes, stools()[0].time_on_toilet_or_more];
+    tap("Time, 30+", panel);
+    await waitFor(() => expect(time()).toEqual([30, true]));
+    expect(within(panel).getByRole("button", { name: "Time, 30" })).toHaveAttribute("aria-pressed", "false");
+    tap("Time, 30", panel);
+    await waitFor(() => expect(time()).toEqual([30, false]));
+    tap("Time, 30+", panel);
+    tap("Time, 30+", panel);
+    await waitFor(() => expect(time()).toEqual([null, false]));
   });
 
   it("changes nothing when it is only opened and closed", async () => {

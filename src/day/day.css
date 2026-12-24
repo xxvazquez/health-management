@@ -109,13 +109,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
 .day .strip { display: grid; grid-template-columns: 32px 62px minmax(0, 1fr); align-items: center; gap: 6px; padding: 6px 16px; }
 .day .strip > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 32px; border-radius: 10px; background: var(--field); font-size: var(--label); }
-.day .strip.wide > div { grid-column: 1 / -1; }
 .day .strip button { position: relative; display: grid; place-items: center; min-height: 32px; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .day .strip button::after { content: ""; position: absolute; inset: -6px 0; }
 .day .swatch { width: 18px; height: 18px; border-radius: 4px; }
-.day .note { display: flex; gap: 16px; margin-top: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
-.day .note textarea { flex: 1; resize: none; field-sizing: content; min-height: 1.36em; max-height: 30vh; padding: 0; border: 0; border-radius: 0; outline: none; background: none; font: inherit; color: inherit; text-align: right; }
-.day .note textarea::placeholder { color: var(--ink2); }
+.day .note { display: block; width: calc(100% - 32px); margin: 10px 16px 14px; padding: 12px; resize: none; field-sizing: content; min-height: 44px; max-height: 30vh; border: 0; border-radius: 10px; outline: none; background: var(--field); font: inherit; color: inherit; }
+.day .note::placeholder { color: var(--ink2); }
 .day .delete { width: 100%; min-height: 44px; padding: 0 16px; border-top: 1px solid var(--grid); border-radius: 0; color: var(--bad); }
 
 .day .wheels { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; height: 170px; margin-bottom: 8px; font-size: var(--lead); }
