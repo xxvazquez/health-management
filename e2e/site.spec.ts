@@ -1,9 +1,10 @@
 import { expect, test } from "./fixtures";
 
-test("the address by itself opens Day", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
-});
+for (const address of ["/", "/log/"])
+  test(`${address} opens Day`, async ({ page }) => {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
+  });
 
 test.describe("without a connection", () => {
   // Whatever the page still asks for can't arrive.

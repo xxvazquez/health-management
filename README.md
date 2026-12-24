@@ -97,7 +97,7 @@ Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 
 ```
 src/
-  app/                the pages: Day at / and /day, the demo at /demo
+  app/                the pages: Day at /, /day and /log, the demo at /demo
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses
