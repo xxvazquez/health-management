@@ -271,12 +271,12 @@ describe("stool on Day", () => {
     far.state.down = true;
     tap("Add stool type 3");
     tap("Done", await sheet());
-    expect(await screen.findByText("1 change not sent yet")).toBeVisible();
+    expect(await screen.findByText("No connection: 1 change is only on this phone")).toBeVisible();
     expect(stools()).toEqual([]);
     far.state.down = false;
     window.dispatchEvent(new Event("online"));
     await waitFor(() => expect(stools()).toHaveLength(1));
-    await waitFor(() => expect(screen.queryByText(/not sent yet/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/only on this phone/)).toBeNull());
   });
 
   it("changed on two devices shows both and overwrites neither until answered", async () => {

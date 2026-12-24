@@ -32,9 +32,9 @@ test.describe("day", () => {
       await sheet.getByRole("button", { name: "Mucus" }).click();
       await sheet.getByRole("button", { name: "Done" }).click();
       await expect(sheet).toHaveCount(0);
-      await expect(page.getByText(/not sent yet/)).toBeVisible();
+      await expect(page.getByText(/only on this phone/)).toBeVisible();
       await context.setOffline(false);
-      await expect(page.getByText(/not sent yet/)).toHaveCount(0);
+      await expect(page.getByText(/only on this phone/)).toHaveCount(0);
       await page.reload();
       await chooseInWeek(today);
       await sheet.getByRole("button", { name: "Edit", exact: true }).click();

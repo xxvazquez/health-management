@@ -192,7 +192,7 @@ function Day({ account }: { account?: Account }) {
 
 const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
 
-/** One line along the top edge of the screen. What needs an answer comes first. */
+/** Along the top edge of the screen. What needs an answer comes first. */
 function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; unreachable: boolean; problems: Entry[]; onOpen: () => void }) {
   if (problems.length)
     return (
@@ -204,9 +204,11 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
   if (!waiting || !unreachable) return null;
   return (
     <p className="notice" role="status">
-      <Icon name="waiting" size={16} />
-      <span>{changes(waiting)} not sent yet</span>
-      <small>Saved on this phone</small>
+      <Icon name="waiting" />
+      <span>
+        No connection: {changes(waiting)} {waiting === 1 ? "is" : "are"} only on this phone
+        <small>Lauva sends {waiting === 1 ? "it" : "them"} once you’re connected</small>
+      </span>
     </p>
   );
 }
