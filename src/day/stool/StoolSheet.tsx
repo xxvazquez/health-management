@@ -87,7 +87,8 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         icon={<TypeIcon type={4} size={20} />}
         tone="stool"
         onClose={leave}
-        left={<RecordTools fresh={fresh} editing={editing} onCancel={cancel} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
+        // Done only ends the arranging then, and a Cancel beside it would seem to do the same.
+        left={!arranging && <RecordTools fresh={fresh} editing={editing} onCancel={cancel} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
         {editing ? (

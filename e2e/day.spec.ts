@@ -472,6 +472,8 @@ test.describe("day", () => {
     await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(before.length);
     await page.mouse.move(...target, { steps: 8 });
     await page.mouse.up();
+    // Beside Done, Cancel would throw the new stool away.
+    await expect(sheet.getByRole("button", { name: "Cancel" })).toHaveCount(0);
     const moved = [before[1], before[2], before[0], ...before.slice(3)];
     await expect.poll(names).toEqual(moved);
     await expect(box(before[0])).toHaveAttribute("aria-pressed", "false");
@@ -481,6 +483,7 @@ test.describe("day", () => {
     // The first Done ends the arranging, the second closes.
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(0);
+    await expect(sheet.getByRole("button", { name: "Cancel" })).toBeVisible();
     await box(before[2]).click();
     await expect(box(before[2])).toHaveAttribute("aria-pressed", "true");
     await sheet.getByRole("button", { name: "Done" }).click();

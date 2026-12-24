@@ -117,7 +117,7 @@ A row in Settings. It puts everything the account holds in the database into one
 - The hour of the stool stands beside Type and is not in Edit.
 - Every section except Type can be moved or archived. Two that follow each other and have up to three choices each share a row.
 - Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
-- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool, after asking. Done ends it.
+- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool, after asking. Done ends it, and until then Cancel, Delete and Edit are away.
 - Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
 - A tap on a word opens it, for its name. Every stool that has the word shows the new name, and none of them changes: the stored word stays, and the name is a setting beside it. The first name stays taken, because a new word like it would be the same thing to every stool.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
