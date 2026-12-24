@@ -5,7 +5,7 @@ import { useData } from "@/data/DataProvider";
 import { choicesOf, FITS_BESIDE, FIXED, layoutFrom, rowsOf, SECTIONS, type FixedSection, type OwnSection, type Section } from "./arrange";
 import { Icon, TypeIcon, WordIcon } from "./icons";
 import { Confirm, Sheet, useBackCloses } from "./Sheet";
-import { band, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, pelletsOf, piecesOf, shown, timeOf, timesFor, toggle, togglePaper, toggleType, withStored, type Stool } from "./stool";
+import { band, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shown, timesFor, toggle, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { clockOf, momentOf, write } from "./time";
 import { Wheels } from "./Wheels";
 
@@ -163,39 +163,38 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
   const { rows } = useData();
   const [options, preferences] = [rows("stool_options"), rows("user_preferences")[0]];
   const layout = layoutFrom(preferences);
-  const hygiene = stool.hygiene ?? [];
   const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
   const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
   const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
-  const floats = choicesOf("how", options, preferences).filter((choice) => choice.kind === "floatation").map((choice) => choice.label);
+  const [floated] = useState(stool.floatation);
+  const floats = [floated, ...choicesOf("how", options, preferences).filter((choice) => choice.kind === "floatation").map((choice) => choice.label)];
   const colours = coloursFrom(options, preferences);
   const one = (column: "size" | "color" | "floatation") => (word: string) => change({ [column]: stool[column] === word ? null : word });
-  /** Everything a section offers and whatever this stool holds besides. */
-  const parts: Record<Exclude<Section, "note">, Part> = {
-    symptom: { words: withStored(offered("symptom"), stool.symptoms ?? []), chosen: stool.symptoms ?? [], onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
+  const chosen = wordsOf(stool, paperWords);
+  // What it held when it was opened stays on offer, so a slip can be taken back.
+  const [opened] = useState(chosen);
+  const words = (section: Section, offered: string[]) => withStored(offered, [...opened[section], ...chosen[section]]);
+  const parts: Record<Exclude<Section, "note">, Omit<Part, "chosen">> = {
+    symptom: { words: words("symptom", offered("symptom")), onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
     how: {
-      words: withStored(offered("how"), [...(stool.characteristics ?? []), stool.floatation]),
-      chosen: [...(stool.characteristics ?? []), stool.floatation],
-      onPick: (word) => (floats.includes(word) || stool.floatation === word ? one("floatation")(word) : change({ characteristics: toggle(stool.characteristics, word) })),
+      words: words("how", offered("how")),
+      onPick: (word) => (floats.includes(word) ? one("floatation")(word) : change({ characteristics: toggle(stool.characteristics, word) })),
     },
-    pellets: { words: withStored(fixed("pellets"), [pelletsOf(stool)]), chosen: [pelletsOf(stool)], inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
-    pieces: { words: withStored(fixed("pieces"), [piecesOf(stool)]), chosen: [piecesOf(stool)], inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
-    size: { words: withStored(fixed("size"), [stool.size]), chosen: [stool.size], onPick: one("size") },
+    pellets: { words: words("pellets", fixed("pellets")), inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
+    pieces: { words: words("pieces", fixed("pieces")), inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
+    size: { words: words("size", fixed("size")), onPick: one("size") },
     colour: {
-      words: withStored(colours.words, [stool.color]),
-      chosen: [stool.color],
+      words: words("colour", colours.words),
       row: 7,
       inside: (word) => (colours.swatch(word) ? <i className="swatch" style={{ background: colours.swatch(word) }} /> : shown(word)),
       onPick: one("color"),
     },
-    paper: { words: withStored(offered("paper"), hygiene.filter((word) => paperWords.includes(word))), chosen: hygiene, row: 4, onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
-    washed: { words: withStored(offered("washed"), hygiene.filter((word) => !paperWords.includes(word))), chosen: hygiene, row: 4, onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
-    time: { words: timesFor(stool, fixed("time")), chosen: [timeOf(stool)], row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
+    paper: { words: words("paper", offered("paper")), row: 4, onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
+    washed: { words: words("washed", offered("washed")), row: 4, onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
+    time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
   };
   // A hidden section still shows on a stool that was opened with something in it.
-  const holds = (section: Section) => (section === "note" ? Boolean(stool.note) : parts[section].words.some((word) => parts[section].chosen.includes(word)));
-  const [held] = useState(() => layout.hidden.filter(holds));
-  const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || held.includes(section)) && (section === "note" || parts[section].words.length > 0));
+  const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
   const part = (section: Section) =>
     section === "note" ? (
       <section key="note">
@@ -211,17 +210,17 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
         />
       </section>
     ) : (
-      <Boxes key={section} heading={SECTIONS[section]} {...parts[section]} />
+      <Boxes key={section} heading={SECTIONS[section]} chosen={chosen[section]} {...parts[section]} />
     );
   return rowsOf(sections, layout.beside, (section) => section !== "note" && section in parts && parts[section].words.length <= FITS_BESIDE).map((row) =>
-          row.length === 2 ? (
-            <div key={row.join()} className="pair">
-              {row.map(part)}
-            </div>
-          ) : (
-            part(row[0])
-          ),
-        );
+    row.length === 2 ? (
+      <div key={row.join()} className="pair">
+        {row.map(part)}
+      </div>
+    ) : (
+      part(row[0])
+    ),
+  );
 }
 
 /** One group of choices. Every choice is a box of the same size, with an icon
@@ -229,7 +228,7 @@ function Details({ stool, change, onNote, onNoteLeft }: { stool: Stool; change: 
  * on one line; seven line up with the types. */
 interface Part {
   words: string[];
-  chosen: (string | null | undefined)[];
+  chosen: string[];
   inside?: (word: string) => ReactNode;
   row?: 4 | 5 | 7;
   onPick: (word: string) => void;

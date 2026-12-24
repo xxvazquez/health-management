@@ -73,7 +73,7 @@ export function coloursFrom(options: Row[], preferences: Row | undefined): Colou
 }
 
 /** What can be chosen, and whatever this record holds besides. */
-export const withStored = <T,>(offered: T[], stored: (T | null | undefined)[]): T[] => [...offered, ...stored.filter((value): value is T => value !== null && value !== undefined && !offered.includes(value))];
+export const withStored = (offered: string[], stored: string[]) => [...new Set([...offered, ...stored])];
 
 const SHOWN: Record<string, string> = { "Partially Floats": "Partly floats", "Dark Brown": "Dark brown", "Light Brown": "Light brown", "Slightly Dirty": "Slightly dirty", "Very Dirty": "Very dirty" };
 /** Built-in words in sentence case, the person's own exactly as written. */
@@ -137,14 +137,33 @@ export function choosePellets(stool: Stool, value: string): Partial<Stool> {
 
 export const timeOf = (stool: Stool) => (stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes}${stool.time_on_toilet_or_more ? "+" : ""}` : null);
 /** The times on offer, with an exact one recorded earlier in its place. */
-export const timesFor = (stool: Stool, offered: string[] = TIMES) => {
+export const timesFor = (offered: string[], stored: string[]) => {
   const place = (time: string) => parseInt(time) + (time.endsWith("+") ? 60 : 0);
-  return withStored(offered, [timeOf(stool)]).sort((a, b) => place(a) - place(b));
+  return withStored(offered, stored).sort((a, b) => place(a) - place(b));
 };
 export function chooseTime(stool: Stool, value: string): Partial<Stool> {
   const next = timeOf(stool) === value ? null : value;
   const orMore = Boolean(next?.endsWith("+"));
   return { time_on_toilet_minutes: next ? parseInt(next) : null, ...(orMore !== Boolean(stool.time_on_toilet_or_more) && { time_on_toilet_or_more: orMore }) };
+}
+
+/** What a stool holds, by section of its sheet. Ways of washing and the grade
+ * of the paper share a column. */
+export function wordsOf(stool: Stool, paper: string[]) {
+  const some = (...words: (string | null | undefined)[]) => words.filter((word): word is string => Boolean(word));
+  const hygiene = stool.hygiene ?? [];
+  return {
+    symptom: stool.symptoms ?? [],
+    how: some(...(stool.characteristics ?? []), stool.floatation),
+    pellets: some(pelletsOf(stool)),
+    pieces: some(piecesOf(stool)),
+    size: some(stool.size),
+    colour: some(stool.color),
+    paper: hygiene.filter((word) => paper.includes(word)),
+    washed: hygiene.filter((word) => !paper.includes(word)),
+    time: some(timeOf(stool)),
+    note: some(stool.note),
+  };
 }
 
 export const hasDetails = (stool: Stool) => details(stool) !== "";
