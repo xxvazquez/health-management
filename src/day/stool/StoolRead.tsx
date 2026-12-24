@@ -1,0 +1,36 @@
+import { Facts } from "../parts/Facts";
+import { SECTIONS, type Section } from "./arrange";
+import { coloursFrom, PAPER, shorter, shown, wordsOf, type Stool } from "./stool";
+import { StoolLine } from "./StoolLine";
+import { useStoolSetup } from "./useStoolSetup";
+
+/** A saved stool to read: only what it holds, in the order of its sheet. */
+export function StoolRead({ stool }: { stool: Stool }) {
+  const { options, preferences, layout } = useStoolSetup();
+  const held = wordsOf(stool, [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))]);
+  const { swatch } = coloursFrom(options, preferences);
+  const say = (section: Section, word: string) => {
+    if (section === "note") return word;
+    if (section === "time") return `${word} min`;
+    return shown(section === "pellets" || section === "pieces" ? shorter(word) : word);
+  };
+  const facts = layout.order
+    .filter((section) => held[section].length > 0)
+    .map((section) => ({
+      name: SECTIONS[section],
+      value: (
+        <>
+          {section === "colour" && swatch(held.colour[0]) && <i className="dot" style={{ background: swatch(held.colour[0]) }} />}
+          {held[section].map((word) => say(section, word)).join(", ")}
+        </>
+      ),
+    }));
+  return (
+    <div className="read">
+      <div className="row">
+        <StoolLine stool={stool} brief />
+      </div>
+      {facts.length > 0 && <Facts facts={facts} />}
+    </div>
+  );
+}

@@ -18,6 +18,7 @@ test.describe("day", () => {
     await expect(page.getByText(/not sent yet/)).toHaveCount(0);
     await page.reload();
     await today.click();
+    await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -196,6 +197,7 @@ test.describe("day", () => {
     await paper.getByRole("button", { name: "Done" }).click();
     await page.reload();
     await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last().click();
+    await stool.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -285,6 +287,7 @@ test.describe("day", () => {
       await expect(sheet).toHaveCount(0);
     }
     await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last().click();
+    await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -388,7 +391,11 @@ test.describe("day", () => {
     const count = await old.count();
     await old.first().click();
     const sheet = page.getByRole("dialog", { name: /^Stool/ });
+    // It opens to read: nothing in it can be changed or deleted before Edit.
     const bin = sheet.getByRole("button", { name: "Delete" });
+    await expect(sheet.getByRole("button")).toHaveCount(2);
+    await expect(sheet.getByRole("textbox")).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     const begins = (selector: string) =>
       page.locator("dialog").evaluate((box, one) => box.querySelector(one)!.getBoundingClientRect().left - box.getBoundingClientRect().left, selector);
     await expect(bin).toBeVisible();
@@ -448,6 +455,22 @@ test.describe("day", () => {
     // The circles speak for themselves; a screen reader still hears the size.
     await expect(sheet.getByRole("group", { name: "Size" })).toHaveText("");
     await expect(sheet.getByRole("button", { name: "Medium" })).toBeVisible();
+  });
+
+  test("a saved stool shows only what it holds", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Add stool type 2" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    for (const name of ["4–6 pellets", "Medium", "Dark brown", "30+"]) await sheet.getByRole("button", { name, exact: true }).click();
+    await sheet.getByRole("textbox", { name: "Note" }).fill("After lunch");
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last().click();
+    await expect(sheet.locator(".row")).toContainText("Type 2");
+    await expect(sheet.locator("dt")).toHaveText(["Pellets", "Size", "Colour", "Time on toilet", "Note"]);
+    await expect(sheet.locator("dd")).toHaveText(["4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
+    // The line above a row runs from side to side.
+    const gap = await sheet.locator(".facts").evaluate((list) => list.querySelector("dd")!.getBoundingClientRect().left - list.querySelector("dt")!.getBoundingClientRect().right);
+    expect(gap).toBeLessThan(1);
   });
 
   test("a stool shows its sections in the order of Edit", async ({ page }) => {

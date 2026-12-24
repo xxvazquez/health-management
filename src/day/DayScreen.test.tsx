@@ -43,6 +43,12 @@ const open = async () => {
 };
 const tap = (name: string | RegExp, within1: HTMLElement = document.body) => fireEvent.click(within(within1).getByRole("button", { name }));
 const sheet = () => screen.findByRole("dialog");
+/** The saved stool on screen, opened to change it. */
+const change = async () => {
+  const panel = await sheet();
+  tap("Edit", panel);
+  return panel;
+};
 const stools = () => far.rows("stool_logs");
 
 describe("stool on Day", () => {
@@ -68,7 +74,7 @@ describe("stool on Day", () => {
     far.put("stool_logs", full());
     await open();
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    const panel = await sheet();
+    const panel = await change();
     expect(within(panel).getByRole("button", { name: "Own word" })).toHaveAttribute("aria-pressed", "true");
     expect(within(panel).getByRole("button", { name: "12" })).toHaveAttribute("aria-pressed", "true");
     tap("Large", panel);
@@ -83,7 +89,7 @@ describe("stool on Day", () => {
     far.put("stool_logs", full());
     await open();
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    const panel = await sheet();
+    const panel = await change();
     const time = () => [stools()[0].time_on_toilet_minutes, stools()[0].time_on_toilet_or_more];
     tap("30+", panel);
     await waitFor(() => expect(time()).toEqual([30, true]));
@@ -149,7 +155,7 @@ describe("stool on Day", () => {
     far.put("stool_logs", full());
     await open();
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    tap("Delete", await sheet());
+    tap("Delete", await change());
     expect(stools()).toHaveLength(1);
     tap("Delete", await screen.findByRole("alertdialog"));
     await waitFor(() => expect(stools()).toEqual([]));
@@ -199,7 +205,7 @@ describe("stool on Day", () => {
     await open();
     far.put("stool_logs", full({ note: "Theirs", updated_at: "2026-12-24T09:00:00.000001+00:00" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    const panel = await sheet();
+    const panel = await change();
     tap("Large", panel);
     tap("Done", panel);
     fireEvent.click(await screen.findByRole("button", { name: /1 change needs your answer/ }));
@@ -216,7 +222,7 @@ describe("stool on Day", () => {
     far.put("stool_logs", full());
     await open();
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    await sheet();
+    await change();
     far.drop("stool_logs", full());
     window.dispatchEvent(new Event("online"));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -233,7 +239,7 @@ describe("the calendar", () => {
     if (day.slice(0, 7) !== today.slice(0, 7)) tap("Previous month", panel);
     fireEvent.click(within(panel).getByRole("button", { name: /1 stool/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Type 2 at 10:15" }));
-    const opened = await sheet();
+    const opened = await change();
     expect(within(opened).getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
     tap("Done", opened);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -257,7 +263,7 @@ describe("the calendar", () => {
     far.put("stool_logs", full({ amount: "2–3 pieces", piece_amount: null }));
     await open();
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
-    const panel = await sheet();
+    const panel = await change();
     for (const [name, column, value] of [["Own word", "characteristics", "Smelly"], ["Rust", "color", null], ["12", "time_on_toilet_minutes", null], ["2–3 pieces", "amount", null]] as const) {
       tap(name, panel);
       await waitFor(() => expect(stools()[0][column] ?? null).toEqual(value === "Smelly" ? ["Smelly"] : value));
