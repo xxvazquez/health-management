@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
-import { Heading, OnBand, useFolds, type Fold } from "../parts/Heading";
+import { OnBand, Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
@@ -17,23 +17,21 @@ import { TaskSheet } from "./TaskSheet";
 import { useHome } from "./useHome";
 
 /** The tasks of one frequency, with a sort of their own. */
-function Group({ name, fold, tasks, onOrder, children }: { name: string; fold: Fold; tasks: HomeTask[]; onOrder: (ids: string[]) => void; children: ReactNode }) {
+function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTask[]; onOrder: (ids: string[]) => void; children: ReactNode }) {
   const sort = useSort(tasks.map((task) => ({ key: task.id, name: task.name })), onOrder);
   return (
-    <section aria-label={name}>
-      <Heading
-        fold={fold}
-        end={
-          <OnBand>
-            {sort.back}
-            {sort.button}
-          </OnBand>
-        }
-      >
-        {name}
-      </Heading>
-      {fold.open && children}
-    </section>
+    <Section
+      label={name}
+      heading={name}
+      end={
+        <OnBand>
+          {sort.back}
+          {sort.button}
+        </OnBand>
+      }
+    >
+      {children}
+    </Section>
   );
 }
 
@@ -43,7 +41,6 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { failed, change } = useChanges();
   const { tasks, used } = useHome();
   const [opened, setOpened] = useState<HomeTask | "new" | null>(null);
-  const foldOf = useFolds();
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   useBackCloses(true, () => {
     const inside = opened !== null || deleting !== null;
@@ -89,7 +86,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         {failed && <NotSaved />}
         {tasks.length === 0 && <Quiet>No home tasks yet. Add one with +.</Quiet>}
         {inGroups(tasks.filter((one) => !one.archived)).map((group) => (
-          <Group key={group.name} fold={foldOf(group.name)} name={group.name} tasks={group.tasks} onOrder={(ids) => void order(ids)}>
+          <Group key={group.name} name={group.name} tasks={group.tasks} onOrder={(ids) => void order(ids)}>
             {list(group.name, group.tasks, true)}
           </Group>
         ))}

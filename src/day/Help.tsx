@@ -1,5 +1,6 @@
 import type { IconName } from "./parts/icons";
 import { Row, Tile } from "./parts/Row";
+import { Section } from "./parts/Section";
 
 interface Tip {
   icon: IconName;
@@ -37,13 +38,12 @@ const TIPS: { about: string; tips: Tip[] }[] = [
 
 export function Help({ signedIn }: { signedIn: boolean }) {
   return TIPS.map(({ about, tips }) => (
-    <section key={about}>
-      <h3>{about}</h3>
+    <Section key={about} heading={about}>
       {tips
         .filter((tip) => tip.signedIn === undefined || tip.signedIn === signedIn)
         .map(({ icon, name, note }) => (
           <Row key={name} picture={<Tile icon={icon} />} name={name} note={note} />
         ))}
-    </section>
+    </Section>
   ));
 }

@@ -173,8 +173,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Toggle` | What a heading turns on or off. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
-| `Heading` | The band above a group. With `fold` a tap opens and closes it, and `useFolds` keeps which are open |
-| `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
+| `Section` | A group with a band above it. Every one opens and closes with a tap on its name |
+| `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Month` | The name of a month with the one before and after |
 | `Count`, `Letters` | How many times, inside a box; a name in two letters, for something without a drawing |

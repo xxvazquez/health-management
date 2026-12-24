@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { Icon, type IconName } from "./icons";
+import { Section } from "./Section";
 import { ConfirmArchive } from "./Sheet";
 import { useStored } from "./useStored";
 
@@ -91,14 +92,13 @@ export function EditList({
         })}
       </ul>
       {archived.length > 0 && (
-        <section>
-          <h3>Archived</h3>
+        <Section heading="Archived">
           <ul className={kind(false)} aria-label="Archived">
             {archived.map((item) => (
               <li key={item.key}>{row(item)}</li>
             ))}
           </ul>
-        </section>
+        </Section>
       )}
       {archiving && (
         <ConfirmArchive

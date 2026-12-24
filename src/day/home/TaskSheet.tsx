@@ -10,6 +10,7 @@ import { Note } from "../parts/Note";
 import { IconChoice } from "../parts/IconChoice";
 import { picturesOf } from "../parts/pictures";
 import { OwnChoice } from "../parts/OwnChoice";
+import { Section } from "../parts/Section";
 import { Sheet, Tools } from "../parts/Sheet";
 import { Toggle } from "../parts/Toggle";
 import { sortedBy } from "../parts/words";
@@ -90,12 +91,11 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
           }}
         />
       )}
-      <section>
-        <h3>On paper</h3>
+      <Section heading="On paper">
         <Fields>
           <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
         </Fields>
-      </section>
+      </Section>
       {/* On paper two lines of it fit below the name. */}
       <Note
         note={words.note ?? ""}

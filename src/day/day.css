@@ -168,7 +168,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
+.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
 .day .body > section:first-child > h3 { margin-top: 0; }
 .day .time { position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); font-variant-numeric: tabular-nums; }
 /* An icon on a band does something to what is below it. */
@@ -178,12 +178,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .fold { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 .day :is(.fold, .open) svg { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"], .open[aria-expanded="true"]) svg { transform: rotate(-90deg); }
-/* Between plain headings it is as slim as they are. Several stand against each other, so each is as high as a finger needs. */
-.day .sheet section:not(:has(> h3 > .fold)) + section > h3 > .fold { position: relative; min-height: 32px; }
-.day :is(.time, .sheet section:not(:has(> h3 > .fold)) + section > h3 > .fold)::after { content: ""; position: absolute; inset: -6px 0; }
+.day .time::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, with a line between them, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
-.day section:has(> h3 > .fold[aria-expanded="false"]) + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--line); }
+/* Two side by side are closed when both are. One of them says nothing about the other. */
+.day :not(.pair) > section:has(> h3 > .fold[aria-expanded="false"]) + :is(section, .pair) h3,
+.day .pair:not(:has(> section > h3 > .fold[aria-expanded="true"])) + :is(section, .pair) h3 { margin-top: 0; box-shadow: inset 0 1px var(--line); }
 /* So does a row, which has its own white. */
 .day .card:is(:has(> .row:last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
 /* What the sort did, and the word that takes it back. */

@@ -2,8 +2,8 @@
 
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Count } from "./Count";
-import { Heading, type Fold } from "./Heading";
 import { Icon } from "./icons";
+import { Section } from "./Section";
 import { ConfirmArchive } from "./Sheet";
 import { useHold } from "./useHold";
 
@@ -43,8 +43,7 @@ export const BoxRow = ({ label, row = 5, arranging, ...rest }: { label?: string;
 /** One group of choices. The boxes fill the row, five to
  * a row, or seven to line up with the types of a stool.
  * Without a heading, `label` says what they are.
- * `end` stands at the right of the heading, and only while it is open.
- * With `fold` the heading opens and closes it. */
+ * `end` and `closed` are those of its `Section`. */
 export function Boxes({
   heading,
   label = heading,
@@ -66,47 +65,49 @@ export function Boxes({
   canArchive = () => true,
   arranging = false,
   onHold,
-  fold,
-}: BoxGroup & { heading?: string; end?: ReactNode; label?: string; arranging?: boolean; onHold?: () => void; fold?: Fold }) {
+  closed,
+}: BoxGroup & { heading?: string; end?: ReactNode; label?: string; arranging?: boolean; onHold?: () => void; closed?: boolean }) {
   const [archiving, setArchiving] = useState<string | null>(null);
   const hold = () => {
     setArchiving(null);
     onHold?.();
   };
   const { order, dragged, group } = useHold({ words, arranging, onHold: onHold && hold, onMove });
+  const boxes = (
+    <BoxRow label={label} row={row} arranging={arranging} {...group}>
+      {order.map((word) => (
+        <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
+          <button aria-label={says(word)} className={chosen.includes(word) ? tone?.(word) : undefined} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>
+            <span className="tile">
+              {inside ? inside(word) : icon?.(word)}
+              <Count n={count?.(word)} />
+            </span>
+            {!inside && (
+              <span>
+                <span className="two">{name(word)}</span>
+                {note?.(word) && <i>{note(word)}</i>}
+              </span>
+            )}
+          </button>
+          {arranging && onArchive && canArchive(word) && (
+            <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => setArchiving(word)}>
+              <i>
+                <Icon name="close" size={12} />
+              </i>
+            </button>
+          )}
+        </div>
+      ))}
+    </BoxRow>
+  );
   return (
-    <section>
-      {heading && (
-        <Heading fold={fold} end={unit ? <small>{unit}</small> : end}>
-          {heading}
-        </Heading>
-      )}
-      {(!fold || fold.open) && (
-        <BoxRow label={label} row={row} arranging={arranging} {...group}>
-          {order.map((word) => (
-            <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
-              <button aria-label={says(word)} className={chosen.includes(word) ? tone?.(word) : undefined} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>
-                <span className="tile">
-                  {inside ? inside(word) : icon?.(word)}
-                  <Count n={count?.(word)} />
-                </span>
-                {!inside && (
-                  <span>
-                    <span className="two">{name(word)}</span>
-                    {note?.(word) && <i>{note(word)}</i>}
-                  </span>
-                )}
-              </button>
-              {arranging && onArchive && canArchive(word) && (
-                <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => setArchiving(word)}>
-                  <i>
-                    <Icon name="close" size={12} />
-                  </i>
-                </button>
-              )}
-            </div>
-          ))}
-        </BoxRow>
+    <>
+      {heading ? (
+        <Section heading={heading} closed={closed} end={unit ? <small>{unit}</small> : end}>
+          {boxes}
+        </Section>
+      ) : (
+        <section>{boxes}</section>
       )}
       {arranging && archiving !== null && (
         <ConfirmArchive
@@ -118,6 +119,6 @@ export function Boxes({
           onNo={() => setArchiving(null)}
         />
       )}
-    </section>
+    </>
   );
 }

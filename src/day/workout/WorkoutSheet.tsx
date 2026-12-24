@@ -8,6 +8,7 @@ import { Facts } from "../parts/Facts";
 import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
+import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { write } from "../time";
@@ -132,11 +133,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
       >
         {failed && <NotSaved onRetry={() => void store(true)} />}
         {editing && (
-          <section>
-            <h3>
-              {unit.title}
-              <small>{unit.short}</small>
-            </h3>
+          <Section heading={unit.title} end={<small>{unit.short}</small>}>
             <BoxRow label={unit.title}>
               {by(-more)}
               {by(-less)}
@@ -158,7 +155,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
               {by(more)}
             </BoxRow>
             {wrong && <Hint>Enter a number above 0.</Hint>}
-          </section>
+          </Section>
         )}
         {there.length > 0 && (
           <Boxes

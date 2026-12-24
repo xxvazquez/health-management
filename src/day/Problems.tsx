@@ -11,6 +11,7 @@ import { Press } from "./parts/Button";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Line } from "./parts/Row";
+import { Section } from "./parts/Section";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { namesFrom, type Naming, type Stool } from "./stool/stool";
 import { write } from "./time";
@@ -49,8 +50,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
           const row = entry.row ?? theirs;
           const [mine, other] = entry.table === "user_preferences" ? differences(entry.row, theirs, rows) : [];
           return (
-            <section key={`${entry.table}${entry.key}`} className={`problem c-${isWorkout(entry) ? "workout" : "stool"}`}>
-              <h3>{entry.table === "user_preferences" ? "Your arrangement" : titleOf(entry, row)}</h3>
+            <Section key={`${entry.table}${entry.key}`} className={`problem c-${isWorkout(entry) ? "workout" : "stool"}`} heading={entry.table === "user_preferences" ? "Your arrangement" : titleOf(entry, row)}>
               {problem.kind === "clash" ? (
                 <>
                   <p>Changed here and on another device.</p>
@@ -71,7 +71,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
                   </div>
                 </>
               )}
-            </section>
+            </Section>
           );
         })}
       </Sheet>

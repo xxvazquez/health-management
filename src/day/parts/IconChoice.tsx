@@ -3,9 +3,9 @@
 import { useDeferredValue, useEffect, useState } from "react";
 import { Boxes } from "./Boxes";
 import { Word } from "./Button";
-import { OnBand } from "./Heading";
 import { Quiet } from "./Message";
 import { loadLibrary, nameOf, Picture, search, type Found } from "./pictures";
+import { OnBand } from "./Section";
 import { Sheet, Tools, useBackCloses } from "./Sheet";
 
 /** Two rows, which is enough for the common ones. */
@@ -97,6 +97,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
       {some.length > 0 && (
         <Boxes
           {...box}
+          key={wanted ? "found" : "all"}
           heading={wanted ? "Found" : "All"}
           words={some.map(({ key }) => key)}
           inside={(key) => {

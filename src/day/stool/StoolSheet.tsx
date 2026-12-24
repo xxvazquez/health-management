@@ -2,19 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section } from "./arrange";
+import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
 import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
+import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
-import { flip, useStoolSetup } from "./useStoolSetup";
+import { useStoolSetup } from "./useStoolSetup";
 import { clockOf, momentOf, write } from "../time";
 import { Wheels } from "../parts/Wheels";
 
@@ -94,14 +95,15 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         {failed && <NotSaved onRetry={() => void store()} />}
         {editing ? (
           <>
-            <section>
-              <h3>
-                Type
+            <Section
+              heading="Type"
+              end={
                 <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
                   <Icon name="clock" size={16} />
                   {clockOf(stool.logged_at)}
                 </button>
-              </h3>
+              }
+            >
               {timing && (
                 <Wheels
                   clock={clockOf(stool.logged_at)}
@@ -115,7 +117,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
               )}
               {timing && later && <Hint>That time hasn’t come yet, so it isn’t saved.</Hint>}
               <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
-            </section>
+            </Section>
             <Details
               stool={stool}
               change={change}
@@ -151,10 +153,9 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   const chosen = wordsOf(stool, paperWords);
   // What it held when it was opened stays on offer, so a slip can be taken back.
   const [opened] = useState(chosen);
-  const [open, setOpen] = useState(() => (Object.keys(opened) as Section[]).filter((section) => !STOOL_SHEET.folded.includes(section) || opened[section].length > 0));
-  const holds = (section: Section, word: string) => opened[section].includes(word) || chosen[section].includes(word);
-  const words = (section: Section, onOffer: string[]) => withStored(onOffer, [...opened[section], ...chosen[section]]);
-  const parts: Record<Exclude<Section, "note">, Omit<BoxGroup, "chosen">> = {
+  const holds = (section: Part, word: string) => opened[section].includes(word) || chosen[section].includes(word);
+  const words = (section: Part, onOffer: string[]) => withStored(onOffer, [...opened[section], ...chosen[section]]);
+  const parts: Record<Exclude<Part, "note">, Omit<BoxGroup, "chosen">> = {
     symptom: { words: words("symptom", offered("symptom")), onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
     how: {
       words: words("how", offered("how")),
@@ -175,7 +176,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   };
   // An archived section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
-  const part = (section: Section) =>
+  const part = (section: Part) =>
     section === "note" ? (
       <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />
     ) : (
@@ -191,7 +192,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
         onArchive={(word) => void offer(section, word, false)}
         canArchive={(word) => !holds(section, word)}
         onMove={isOwn(section) ? (order) => editChoices(section, (now) => reordered(now, order)) : undefined}
-        fold={STOOL_SHEET.folded.includes(section) ? { open: open.includes(section), onToggle: () => setOpen(flip(open, section, !open.includes(section))) } : undefined}
+        closed={STOOL_SHEET.folded.includes(section) && opened[section].length === 0}
       />
     );
   const laid = rowsOf(sections, (section) => section !== "note" && isShort(section, parts[section].words.length)).map((row) =>
