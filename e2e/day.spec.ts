@@ -2,24 +2,28 @@ import { expect, test } from "./fixtures";
 
 // Day runs on invented records and an imitated database, both in the browser.
 test.describe("day", () => {
-  test("a stool is saved by the first tap and still there after a reload, also offline", async ({ page, context }) => {
-    await page.goto("/day/");
-    const today = page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ });
-    await expect(today).toHaveCount(0);
-    await context.setOffline(true);
-    await page.getByRole("button", { name: "Add stool type 7" }).click();
-    const sheet = page.getByRole("dialog", { name: "Stool" });
-    await sheet.getByRole("button", { name: "Symptoms" }).click();
-    await sheet.getByRole("button", { name: "Mucus" }).click();
-    await sheet.getByRole("button", { name: "Done" }).click();
-    await expect(sheet).toHaveCount(0);
-    await expect(page.getByText(/not sent yet/)).toBeVisible();
-    await context.setOffline(false);
-    await expect(page.getByText(/not sent yet/)).toHaveCount(0);
-    await page.reload();
-    await today.click();
-    await sheet.getByRole("button", { name: "Edit", exact: true }).click();
-    await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
+  test.describe("offline", () => {
+    // Whatever the page asks for meanwhile can't arrive.
+    test.use({ expectedProblems: /ERR_INTERNET_DISCONNECTED/ });
+    test("a stool is saved by the first tap and still there after a reload, also offline", async ({ page, context }) => {
+      await page.goto("/day/");
+      const today = page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ });
+      await expect(today).toHaveCount(0);
+      await context.setOffline(true);
+      await page.getByRole("button", { name: "Add stool type 7" }).click();
+      const sheet = page.getByRole("dialog", { name: "Stool" });
+      await sheet.getByRole("button", { name: "Symptoms" }).click();
+      await sheet.getByRole("button", { name: "Mucus" }).click();
+      await sheet.getByRole("button", { name: "Done" }).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(page.getByText(/not sent yet/)).toBeVisible();
+      await context.setOffline(false);
+      await expect(page.getByText(/not sent yet/)).toHaveCount(0);
+      await page.reload();
+      await today.click();
+      await sheet.getByRole("button", { name: "Edit", exact: true }).click();
+      await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
+    });
   });
 
   test("Back closes what is open and stays on Day", async ({ page }) => {

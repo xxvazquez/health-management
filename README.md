@@ -108,7 +108,7 @@ docs/                 the detail behind this page
 
 ## Deployment
 
-Each part of the app has its own `feature/` branch, such as `feature/day-stool`. Pushing one runs the checks and publishes nothing. **A push to `main` goes live.**
+The app is on the branch `feature/day`. Each part, such as stool or Settings, has a `feature/` branch of its own that merges into it. Pushing one runs the checks and publishes nothing. **A push to `main` goes live.**
 
 | Workflow | Runs | Does |
 |---|---|---|
