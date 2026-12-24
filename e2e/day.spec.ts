@@ -90,4 +90,27 @@ test.describe("day", () => {
     );
     expect(small).toEqual([]);
   });
+
+  test("the hour is readable on every stool of the week", async ({ page }) => {
+    await page.goto("/day/");
+    for (const type of [1, 4, 7]) {
+      await page.getByRole("button", { name: `Add stool type ${type}` }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    const contrast = await page.evaluate(() => {
+      const light = (colour: string) => {
+        const [r, g, b] = colour.match(/[\d.]+/g)!.map((part) => Number(part) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const all = [...document.querySelectorAll(".day .box")].map((box) => {
+        const style = getComputedStyle(box.firstElementChild!);
+        const [a, b] = [light(style.color), light(style.backgroundColor)].sort((x, y) => y - x);
+        return [box.className, Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10] as const;
+      });
+      return Object.fromEntries(all);
+    });
+    expect(Object.keys(contrast).sort()).toEqual(["box t-hard", "box t-loose", "box t-usual"]);
+    for (const ratio of Object.values(contrast)) expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
 });
