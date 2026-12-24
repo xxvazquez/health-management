@@ -18,7 +18,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
-  --off: #c8c8c8; --bad-ink: #6b3331; --cell-on: #d0d0d0; --cell-period: #f3dbe1; --cell-period-on: #e6b9c4;
+  --off: #c8c8c8; --bad-ink: #6b3331;
   --s: #dedede; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
@@ -36,7 +36,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
-.day .t-period { --c: #efcfd6; }
+.day .t-period { --s: var(--period); --c: var(--period); }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
@@ -92,8 +92,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day .date.now, .day .date.now span { color: var(--tap); }
 .day .date.now span { font-weight: 600; }
-/* The period in the week, a line as wide as the box under it. */
-.day .date.period::before { content: ""; position: absolute; bottom: 1px; left: 0; right: 0; width: var(--stool); height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
+/* The period, a line as wide as the box under it. */
+.day :is(.date, .cell).period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
+.day .date.period::before { bottom: 1px; width: var(--stool); }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
@@ -119,8 +120,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px var(--side); font-size: var(--label); color: var(--ink2); }
-.day :is(.bands, .legend) span { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.day :is(.bands, .legend) span::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
+.day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.day :is(.bands span, .legend button)::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
 .day .bands span + span { border-left: 1px solid var(--grid); }
 .day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 10px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
@@ -230,18 +231,25 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .month { display: flex; align-items: center; padding: 4px var(--flush) 4px var(--side); }
 .day .month h3 { flex: 1; font-size: var(--lead); }
 /* Always as high as a month of six weeks, so the arrows above stay where they are. */
-.day .days { grid-template-rows: auto repeat(6, calc(1.36em + 48px)); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 0 var(--side); }
+.day .days { grid-template-rows: auto repeat(6, calc(1.36em + 54px)); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 0 var(--side); }
 .day .days small { text-align: center; }
 .day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .day .days .now { color: var(--tap); font-weight: 600; }
-.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; border-radius: var(--round); background: var(--field); }
-.day .cell.period { background: var(--cell-period); }
-.day [aria-pressed="true"] > .cell { background: var(--cell-on); }
-.day [aria-pressed="true"] > .cell.period { background: var(--cell-period-on); }
-.day .cell i { display: grid; place-items: center; width: 26px; height: 22px; border-radius: var(--round-mark); background: var(--c); color: var(--k); }
+.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; margin-top: 6px; border-radius: var(--round); background: var(--s); color: var(--k); }
+.day .cell:not([class*="t-"]) { --s: var(--field); }
+.day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 80%, var(--k)); }
+/* A plain grey, so that an empty day never looks like a loose stool. */
+.day [aria-pressed="true"] > .cell:not([class*="t-"]) { background: color-mix(in srgb, var(--s) 88%, #000); }
+.day .cell.period::before { top: -6px; }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
-.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
-.day .legend { display: flex; justify-content: space-between; padding: 12px var(--side) 0; font-size: var(--label); color: var(--ink2); }
+.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
+.day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }
+.day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
+/* The same colours as the days above. */
+.day .legend button::before { background: var(--s); }
+.day .legend .t-period::before { width: 14px; height: 4px; }
+.day .legend [aria-pressed="true"] { color: var(--ink); }
+.day .legend:has([aria-pressed="true"]) [aria-pressed="false"] { opacity: .4; }
 
 .day .problem > p { padding: 0 var(--side) var(--gap); }
 .day .version { box-shadow: inset 0 1px var(--line); }

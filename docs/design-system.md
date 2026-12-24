@@ -6,7 +6,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 |---|---|
 | `--s` · `--k` | A kind's header and what is chosen, its icons. Set once per kind, such as `.c-stool` |
 | `--m` | A chosen type of stool: hard, usual or loose. Nothing else has a colour of its own when chosen |
-| `--c` | The colour of a band or of the period in the calendar and its legend |
+| `--c` | The colour of a band below the types |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on, the sign-in included, so that only the records have colour |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
@@ -27,6 +27,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - A new card gets its colours by adding one `.c-<name>` rule.
 - With a larger text size fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
 - A sheet with pages inside (`steady`) never gets lower while it is open, and the calendar is always six weeks high, so their buttons stay where they are.
+- A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it. The legend filters: tap one or several to see only those, and with none chosen all show.
 - Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.
 - There are three kinds of things to tap, and no others. `Press` and `Word` in `parts/Button.tsx` make the first two, and `reuse.test.ts` fails when a button is made in another way:
 

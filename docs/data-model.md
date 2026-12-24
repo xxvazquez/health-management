@@ -18,7 +18,7 @@ What Lauva stores. So far that is **stool** and **workout**.
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The group every exercise belongs to in the database | Added when there is none |
 | `user_preferences` | How the stool sheet is arranged, the order of exercises | Changed |
-| `period_logs` | One row per day of a period | Only shown, as a line in the week and a pink day in the calendar |
+| `period_logs` | One row per day of a period | Only shown, as a line in the week and in the calendar |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
 - Every row belongs to one person (`user_id`), and the database gives a person only their own rows.

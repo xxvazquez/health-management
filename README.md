@@ -26,7 +26,7 @@ One screen, Day, for whoever signs in. `/demo` is the same screen with sample da
 | Part | What it does |
 |---|---|
 | **Week** | Seven days with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks |
-| **Calendar** | Stools and period days by month. Tap a day to open it. A period can't be entered yet |
+| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them. A period can't be entered yet |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
