@@ -79,6 +79,15 @@ describe("every kind of record", () => {
   });
 });
 
+it("doesn't send a record that was taken away while the ones before it were on their way", async () => {
+  await put(stool({ id: "s1" }));
+  await put(stool({ id: "s2" }));
+  far.state.meanwhile = () => drop({ id: "s2" });
+  await syncAll();
+  expect(far.rows("stool_logs")).toMatchObject([{ id: "s1" }]);
+  expect(await store.rows(ME, "stool_logs")).toHaveLength(1);
+});
+
 describe("one record that can't get through", () => {
   /** The server fails on this one, every time. */
   const failOn = (id: string) => {

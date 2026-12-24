@@ -87,10 +87,10 @@ export async function send(store: Store, server: Server, owner: string): Promise
     const linkMissing: [Entry, RefusedError][] = [];
     for (const entry of line) {
       const version = entry.row?.updated_at;
-      if (typeof version === "string" && !entry.sent.includes(version)) {
-        entry.sent = [...entry.sent, version];
-        await store.revise(entry, (now) => ({ ...now, sent: [...now.sent, version] }));
-      }
+      const marked = typeof version === "string" && !entry.sent.includes(version) ? [version] : [];
+      entry.sent = [...entry.sent, ...marked];
+      // Taken away since the line was read, before it ever left: nothing to send.
+      if (!(await store.revise(entry, (now) => ({ ...now, sent: [...now.sent, ...marked] })))) continue;
       try {
         const outcome = await deliver(server, entry);
         if ("problem" in outcome) await store.revise(entry, (now) => ({ ...now, problem: outcome.problem }));

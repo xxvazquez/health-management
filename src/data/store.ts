@@ -138,8 +138,9 @@ export async function openStore(name = "lauva-day") {
     changed();
   }
 
-  /** Replaces one entry based on how it is now, in one step. Returning null removes it. */
-  async function revise(entry: Entry, next: (now: Entry) => Entry | null): Promise<void> {
+  /** Replaces one entry based on how it is now, in one step. Returning null removes it.
+   * Says whether it was still there. */
+  async function revise(entry: Entry, next: (now: Entry) => Entry | null): Promise<boolean> {
     const tx = await begin("readwrite");
     const records = tx.objectStore("records");
     const now = await records.get([entry.owner, entry.table, entry.key]);
@@ -150,6 +151,7 @@ export async function openStore(name = "lauva-day") {
     }
     await tx.done;
     changed();
+    return now !== undefined;
   }
 
   /** Takes over the server's records. Whatever still waits here is left alone. */
