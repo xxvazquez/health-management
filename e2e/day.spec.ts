@@ -324,6 +324,32 @@ test.describe("day", () => {
     await expect.poll(names).toEqual(moved.slice(1));
   });
 
+  test("a box dragged in a section opened later doesn't scroll the page, and Back ends the arranging", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
+    await sheet.getByRole("button", { name: "Symptoms" }).click();
+    const group = sheet.getByRole("group", { name: "Symptoms" });
+    const scrolls = () => group.evaluate((element) => element.dispatchEvent(new Event("touchmove", { bubbles: true, cancelable: true })));
+    const at = (await group.getByRole("button", { name: "Bleeding" }).boundingBox())!;
+    expect(await scrolls()).toBe(true);
+    await page.mouse.move(at.x + 20, at.y + 20);
+    await page.mouse.down();
+    await expect(group.getByRole("button", { name: "Hide Bleeding" })).toBeVisible();
+    expect(await scrolls()).toBe(false);
+    // Another finger touching the boxes meanwhile changes nothing.
+    await group.getByRole("button", { name: "Mucus", exact: true }).dispatchEvent("pointerdown", { button: 0, pointerId: 77, isPrimary: false, bubbles: true });
+    await expect(group.locator(".held")).toHaveText("Bleeding");
+    await page.mouse.up();
+    await expect(group.locator(".held")).toHaveCount(0);
+    expect(await scrolls()).toBe(true);
+    await page.goBack();
+    await expect(group.getByRole("button", { name: /^Hide/ })).toHaveCount(0);
+    await expect(sheet).toBeVisible();
+    await page.goBack();
+    await expect(sheet).toHaveCount(0);
+  });
+
   test("A–Z sorts a list, and a word stops at 24 characters", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();

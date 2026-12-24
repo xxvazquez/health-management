@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useStored } from "./useStored";
 
 const HOLD_MS = 500;
@@ -17,7 +17,7 @@ interface Held {
 /** Boxes that answer to being held, like the apps on a phone: holding one
  * starts arranging, and from then on each can be dragged to another place. */
 export function useHold({ words, arranging, onHold, onMove }: { words: string[]; arranging: boolean; onHold?: () => void; onMove?: (words: string[]) => Promise<void> }) {
-  const group = useRef<HTMLDivElement>(null);
+  const group = useRef<HTMLDivElement | null>(null);
   const held = useRef<Held | null>(null);
   const timer = useRef(0);
   const [stored, store] = useStored(words, onMove);
@@ -34,16 +34,19 @@ export function useHold({ words, arranging, onHold, onMove }: { words: string[];
   };
   // Its own place in the page changes with the order; it stays under the finger.
   useLayoutEffect(place);
-  // Without this the page scrolls away under the finger, and the drag ends.
-  useEffect(() => {
-    const element = group.current;
+  // The boxes can come and go while a section opens and closes. Without
+  // this the page scrolls away under the finger, and the drag ends.
+  const attach = useCallback((element: HTMLDivElement) => {
     const stay = (event: TouchEvent) => {
       if (held.current?.moving) event.preventDefault();
     };
-    element?.addEventListener("touchmove", stay, { passive: false });
+    group.current = element;
+    element.addEventListener("touchmove", stay, { passive: false });
     return () => {
-      element?.removeEventListener("touchmove", stay);
+      element.removeEventListener("touchmove", stay);
       window.clearTimeout(timer.current);
+      held.current = null;
+      group.current = null;
     };
   }, []);
 
@@ -68,10 +71,10 @@ export function useHold({ words, arranging, onHold, onMove }: { words: string[];
     order,
     dragged,
     group: {
-      ref: group,
+      ref: attach,
       onPointerDown: (event: PointerEvent) => {
         const box = (event.target as Element).closest<HTMLElement>("[data-word]");
-        if (!onHold || !box || event.button !== 0 || (event.target as Element).closest(".hide")) return;
+        if (!onHold || held.current || !box || event.button !== 0 || (event.target as Element).closest(".hide")) return;
         const at = { x: event.clientX, y: event.clientY };
         held.current = { word: box.dataset.word!, box, from: { ...at, left: box.offsetLeft, top: box.offsetTop }, at, moving: false };
         const pointer = event.pointerId;
