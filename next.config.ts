@@ -23,6 +23,18 @@ const appVersion = commitCount ? `${packageVersion.split(".").slice(0, 2).join("
 // to a plain GitHub Pages *project* page (https://user.github.io/repo-name/).
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+// This release is built apart from the live project. It only accepts a
+// project on this computer, a placeholder, or the test project named in
+// LAUVA_TEST_PROJECT, so it can't be pointed at real records by mistake.
+const project = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (project) {
+  const { hostname } = new URL(project);
+  const allowed = ["localhost", "127.0.0.1", process.env.LAUVA_TEST_PROJECT];
+  if (!allowed.includes(hostname) && !hostname.endsWith(".invalid")) {
+    throw new Error(`${hostname} isn't the test project. Set LAUVA_TEST_PROJECT to use it.`);
+  }
+}
+
 const nextConfig: NextConfig = {
   // Fully static site: no server, no API routes, no image optimization
   // service — everything ships as plain files servable by GitHub Pages.

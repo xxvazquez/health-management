@@ -68,6 +68,7 @@ Open [localhost:3000](http://localhost:3000). It runs on example data with no se
 | Variable | Enables |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sign-in and sync |
+| `LAUVA_TEST_PROJECT` | Host of the Supabase test project. On this branch the build refuses any other remote project |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Push notifications (also needs the `VAPID_PRIVATE_KEY` secret in Supabase) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google Drive ([setup](docs/architecture.md#google-drive)) |
 
