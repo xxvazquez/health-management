@@ -214,7 +214,7 @@ test.describe("day", () => {
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("Settings opens from the letter and closes with Back", async ({ page }) => {
+  test("Settings opens at the top right and closes with Back", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Settings" }).click();
     const sheet = page.getByRole("dialog", { name: "Settings" });

@@ -1,15 +1,17 @@
+import Link from "next/link";
 import { useState } from "react";
 import { appVersion } from "@/lib/appVersion";
-import { signOut } from "./account";
+import { connected, signOut } from "./account";
 import { Facts } from "./parts/Facts";
+import { Icon } from "./parts/icons";
 import { Logo, Name } from "./parts/Name";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 
-/** The letter Settings opens from. */
+/** Settings opens from the first letter of the email, or from a person when nobody is signed in. */
 export function Initial({ email, onOpen }: { email?: string; onOpen: () => void }) {
   return (
     <button className="icon" aria-label="Settings" onClick={onOpen}>
-      <i className="initial">{(email ?? "Lauva").charAt(0).toUpperCase()}</i>
+      <i className="initial">{email ? email.charAt(0).toUpperCase() : <Icon name="person" />}</i>
     </button>
   );
 }
@@ -30,6 +32,11 @@ export function Settings({ email, unsent, onClose }: { email?: string; unsent: n
         <button className="leave" onClick={() => setLeaving(true)}>
           Sign out
         </button>
+      )}
+      {!email && connected && (
+        <Link className="enter" href="/day" replace>
+          Sign in
+        </Link>
       )}
       <footer className="about">
         <Logo />
