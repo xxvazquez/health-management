@@ -19,6 +19,8 @@ export interface Arrangeable<S extends string> {
   /** Every section with its heading, in the order anyone starts with. */
   sections: Record<S, string>;
   beside: [S, S][];
+  /** Sections that can be moved but never hidden. */
+  always?: S[];
 }
 
 export function layoutOf<S extends string>(sheet: Arrangeable<S>, preferences: Row | undefined): Layout<S> {
@@ -27,7 +29,7 @@ export function layoutOf<S extends string>(sheet: Arrangeable<S>, preferences: R
   const order = [...new Set((stored.order ?? []).filter(known))];
   return {
     order: [...order, ...(Object.keys(sheet.sections) as S[]).filter((section) => !order.includes(section))],
-    hidden: (stored.hidden ?? []).filter(known),
+    hidden: (stored.hidden ?? []).filter(known).filter((section) => !sheet.always?.includes(section)),
     beside: stored.beside ? stored.beside.filter((pair): pair is [S, S] => pair.length === 2 && pair.every(known)) : sheet.beside,
     off: stored.off ?? {},
   };

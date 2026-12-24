@@ -141,6 +141,9 @@ test.describe("day", () => {
     const stool = page.getByRole("dialog", { name: "Stool" });
     await page.getByRole("button", { name: "Edit stool" }).click();
     const edit = page.getByRole("dialog", { name: "Edit stool" });
+    // Time is always there, so it can only be moved.
+    await expect(edit.getByRole("switch", { name: "Show Time" })).toHaveCount(0);
+    await expect(edit.getByRole("button", { name: "Edit Time" })).toHaveCount(0);
     await edit.getByRole("switch", { name: "Show Colour" }).click();
     await edit.getByRole("button", { name: "Move Note" }).focus();
     for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");

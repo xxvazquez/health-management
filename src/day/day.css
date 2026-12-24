@@ -174,7 +174,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: 44px; overflow-wrap: anywhere; }
 .day .edit .name svg { color: var(--ink2); }
 .day .edit .gone { min-height: 44px; padding: 0 8px; color: var(--bad); }
-.day .grip { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink2); }
+.day .grip { grid-column: 4; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink2); }
 .day .switch { display: grid; place-items: center; width: 44px; height: 44px; }
 .day .switch i { width: 40px; height: 24px; padding: 2px; border-radius: 12px; background: #c3ccd0; transition: background .15s; }
 .day .switch i::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #33454b40; transition: transform .15s; }

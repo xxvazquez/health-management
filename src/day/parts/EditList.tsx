@@ -7,7 +7,8 @@ import { Icon } from "./icons";
 export interface EditItem {
   key: string;
   name: string;
-  on: boolean;
+  /** Without it there is no switch: this one is always there. */
+  on?: boolean;
   /** What the switch does, said to a screen reader. */
   says: string;
   icon?: ReactNode;
@@ -42,9 +43,11 @@ export function EditList({ label, items, onSwitch, onOrder }: { label?: string; 
                 {item.extra}
               </span>
             )}
-            <button className="switch" role="switch" aria-checked={item.on} aria-label={item.says} onClick={() => onSwitch(key, !item.on)}>
-              <i />
-            </button>
+            {item.on !== undefined && (
+              <button className="switch" role="switch" aria-checked={item.on} aria-label={item.says} onClick={() => onSwitch(key, !item.on)}>
+                <i />
+              </button>
+            )}
             {onOrder && (
               <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
                 <Icon name="grip" />
