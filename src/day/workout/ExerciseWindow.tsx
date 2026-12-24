@@ -21,7 +21,7 @@ export function ExerciseWindow({
   exercise?: Exercise;
   field?: RefObject<HTMLInputElement | null>;
   units: string[];
-  taken: (name: string) => string | null;
+  taken: (name: string, unit: string) => string | null;
   onDelete?: () => void;
   onSave: (name: string, unit: string) => void;
   onCancel: () => void;
@@ -37,8 +37,9 @@ export function ExerciseWindow({
     close();
   };
   const save = () => {
-    if (name.isIn(taken(name.word)) || (typing && own.isIn(unitTaken(own.word)))) return;
-    onSave(name.word, typing ? unitFrom(own.word, units) : unit);
+    const chosen = typing ? unitFrom(own.word, units) : unit;
+    if (name.isIn(taken(name.word, chosen)) || (typing && own.isIn(unitTaken(own.word)))) return;
+    onSave(name.word, chosen);
   };
   return (
     <NameWindow

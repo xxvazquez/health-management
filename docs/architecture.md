@@ -120,12 +120,13 @@ A row in Settings. It puts everything the account holds in the database into one
 ## Workout
 
 - An exercise not done that day opens with the last weight recorded for it, that day or before. Without one the field is empty: no weight is made up.
-- Done, a swipe or Back keeps the weight on screen. Cancel takes a new one away.
+- Done keeps the weight on screen. A swipe, Back, a tap beside the sheet or leaving the app keeps a new one only if it was changed, so looking records nothing. Cancel takes a new one away.
 - An exercise already done that day is marked, and a tap opens what is recorded, with + for another weight. So no tap adds the same thing twice.
 - The boxes beside the weight take away or add 2.5 and 1.25 kg, or 5 and 1 minutes or repetitions. Any other number is typed, with a point or a comma.
 - The week shows one box per exercise a day, with its last weight. Archived exercises stay on the days they were done.
 - Beside kg, minutes and repetitions a unit can be typed, up to 6 characters. It stays on offer while an exercise has it.
 - A tap on an exercise in Edit workout opens it. It can always be renamed, because its records point to it and not to its name. Two exercises can't share a name, also when one is archived.
+- Adding an exercise with the name of an archived one brings that one back, in the unit asked for. If it has numbers in another unit it stays archived, and the window says so.
 - Its unit can change, and it can be deleted, only while nothing is recorded for it, so old numbers keep their meaning.
 - Where it is stored: [data model → Workout](data-model.md#workout).
 

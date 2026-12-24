@@ -13,7 +13,7 @@ import { useSort } from "../parts/useSort";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { ExerciseWindow } from "./ExerciseWindow";
 import { useWorkout } from "./useWorkout";
-import { addExercise, changeExercise, heldIn, nameTaken, saveExerciseOrder, unitsOf, type Exercise } from "./workout";
+import { addExercise, changeExercise, heldIn, heldInUnit, nameTaken, saveExerciseOrder, unitsOf, type Exercise } from "./workout";
 
 /** The person's exercises: which are on the card, in what order, those archived, and new ones. A tap on one opens it. */
 export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => void }) {
@@ -76,7 +76,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
         <ExerciseWindow
           field={field}
           units={unitsOf(exercises)}
-          taken={(name) => heldIn(rows("workout_items"), name)}
+          taken={(name, unit) => heldIn(rows("workout_items"), name) ?? heldInUnit(exercises, lifts, name, unit)}
           onSave={(name, unit) => {
             void add(name, unit);
             close();

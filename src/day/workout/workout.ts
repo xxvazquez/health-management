@@ -97,6 +97,14 @@ export function heldIn(items: Row[], name: string): string | null {
   return isSteps(there) ? PHONE : "the list";
 }
 
+/** Where an archived exercise of this name is, when it can't come back in this
+ * unit: numbers recorded in one unit would mean something else in another. */
+export function heldInUnit(exercises: Exercise[], lifts: Lift[], name: string, unit: string): string | null {
+  const there = exercises.find((exercise) => sameWord(exercise.name, name));
+  if (!there || there.unit === unit || !lifts.some((lift) => lift.item_id === there.id)) return null;
+  return `Archived, in ${unitOf(there.unit).short}`;
+}
+
 /** Where another exercise already has this name. An archived one counts too, because two can't share a name. */
 export function nameTaken(items: Row[], id: string, name: string): string | null {
   const others = items.filter((item) => item.id !== id);
@@ -106,11 +114,11 @@ export function nameTaken(items: Row[], id: string, name: string): string | null
 /** Gives an exercise another name and unit. Its records point to it, not to its name. */
 export const changeExercise = (id: string, name: string, unit: string): Change => ({ table: "workout_items", edit: { id, name: tidy(name), unit } });
 
-/** Adds an exercise, or brings back one of that name. The database wants
+/** Adds an exercise, or brings back one of that name in the unit asked for. The database wants
  * every exercise in a category, which Day doesn't show. */
 export function addExercise(items: Row[], categories: Row[], name: string, unit: string, today: string): Change[] {
   const there = items.find((item) => sameName(item, name));
-  if (there) return [{ table: "workout_items", edit: { id: there.id, is_archived: false } }];
+  if (there) return [{ table: "workout_items", edit: { id: there.id, is_archived: false, ...(unit !== (there.unit ?? UNITS[0]) && { unit }) } }];
   const wanted = unit === "minutes" ? "Cardio" : "Strength Training";
   const mine = categories.filter((category) => category.item_type === "workout");
   const category = mine.find((other) => sameName(other, wanted)) ?? mine[0];

@@ -31,7 +31,8 @@ afterEach(async () => {
   source.store.close();
 });
 
-const log = (id: string, date: string, weight_kg: number, clock: string): Row => ({ id, user_id: ME, item_id: "sq", date, weight_kg, updated_at: `${date}T${clock}:00.123456+00:00` });
+/** A weight saved so many minutes ago, whatever the time is now. */
+const log = (id: string, date: string, weight_kg: number, ago: number): Row => ({ id, user_id: ME, item_id: "sq", date, weight_kg, updated_at: new Date(Date.now() - ago * 60_000).toISOString().replace("Z", "456+00:00") });
 const known = () => {
   far.put("categories", { id: "c", user_id: ME, item_type: "workout", name: "Strength Training" });
   far.put("workout_items", { id: "sq", user_id: ME, name: "Squat", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
@@ -49,7 +50,7 @@ const weights = () => far.rows("workout_logs").map((row) => [row.date, row.weigh
 
 it("starts from the last weight, takes another and shows it in the week", async () => {
   known();
-  far.put("workout_logs", log("a", before, 60, "10:00"));
+  far.put("workout_logs", log("a", before, 60, 60));
   await open();
   fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
   const panel = await sheet();
@@ -66,7 +67,7 @@ it("starts from the last weight, takes another and shows it in the week", async 
 
 it("saves the last weight unchanged with Done, and nothing with Cancel", async () => {
   known();
-  far.put("workout_logs", log("a", before, 60, "10:00"));
+  far.put("workout_logs", log("a", before, 60, 60));
   await open();
   fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
   const panel = await sheet();
@@ -79,6 +80,52 @@ it("saves the last weight unchanged with Done, and nothing with Cancel", async (
   tap("Done", await sheet());
   await closed();
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 60]]));
+});
+
+it("records nothing when an exercise is only looked at", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, 60));
+  await open();
+  const look = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+    return sheet();
+  };
+  fireEvent.click(await look());
+  await closed();
+  const panel = await look();
+  const field = within(panel).getByLabelText("Weight in kg");
+  fireEvent.focus(field);
+  fireEvent.blur(field);
+  Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+  fireEvent(document, new Event("visibilitychange"));
+  Reflect.deleteProperty(document, "visibilityState");
+  fireEvent(panel, new Event("cancel", { cancelable: true }));
+  await closed();
+  expect(await source.store.rows(ME, "workout_logs")).toHaveLength(1);
+  const changed = await look();
+  tap("2.5 kg more", changed);
+  fireEvent.click(changed);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 62.5]]));
+});
+
+it("brings an archived exercise back in the unit asked for, unless it has numbers in another", async () => {
+  known();
+  for (const [id, name] of [["pl", "Plank"], ["ro", "Row"]]) far.put("workout_items", { id, user_id: ME, name, category_id: "c", unit: "kg", is_archived: true, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("workout_logs", { ...log("a", before, 60, 60), item_id: "ro" });
+  await open();
+  tap("Edit workout");
+  const panel = await sheet();
+  tap("Add an exercise", panel);
+  const asked = within(screen.getByRole("dialog", { name: "New exercise" }));
+  fireEvent.change(asked.getByLabelText("Unit"), { target: { value: "minutes" } });
+  fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Row" } });
+  fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  expect(asked.getByRole("alert")).toHaveTextContent("It’s already in Archived, in kg.");
+  fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Plank" } });
+  fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  await waitFor(() => expect(far.rows("workout_items").find((row) => row.id === "pl")).toMatchObject({ unit: "minutes", is_archived: false }));
+  expect(far.rows("workout_items").find((row) => row.id === "ro")).toMatchObject({ unit: "kg", is_archived: true });
 });
 
 it("makes up no weight for an exercise without one", async () => {
@@ -104,7 +151,7 @@ it("makes up no weight for an exercise without one", async () => {
 
 it("opens what is already done instead of adding it again, and takes another weight", async () => {
   known();
-  far.put("workout_logs", log("a", today, 60, "10:00"));
+  far.put("workout_logs", log("a", today, 60, 60));
   await open();
   const box = await screen.findByRole("button", { name: "Squat" });
   await waitFor(() => expect(box).toHaveAttribute("aria-pressed", "true"));
@@ -122,8 +169,8 @@ it("opens what is already done instead of adding it again, and takes another wei
 
 it("deletes only the weight that is chosen, after asking", async () => {
   known();
-  far.put("workout_logs", log("a", today, 60, "10:00"));
-  far.put("workout_logs", log("b", today, 65, "10:10"));
+  far.put("workout_logs", log("a", today, 60, 60));
+  far.put("workout_logs", log("b", today, 65, 50));
   await open();
   fireEvent.click(await screen.findByRole("button", { name: "Squat, 65 kg" }));
   const panel = await sheet();
@@ -139,7 +186,7 @@ it("deletes only the weight that is chosen, after asking", async () => {
 
 it("changes nothing when it is only opened and closed", async () => {
   known();
-  far.put("workout_logs", log("a", today, 60, "10:00"));
+  far.put("workout_logs", log("a", today, 60, 60));
   await open();
   fireEvent.click(await screen.findByRole("button", { name: "Squat, 60 kg" }));
   tap("Done", await sheet());
@@ -225,7 +272,7 @@ it("opens an exercise to rename it, and changes its unit or deletes it only whil
   known();
   far.put("workout_items", { id: "ro", user_id: ME, name: "Row", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
   far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: true, updated_at: "2026-12-01T08:00:00Z" });
-  far.put("workout_logs", log("a", before, 60, "10:00"));
+  far.put("workout_logs", log("a", before, 60, 60));
   await open();
   tap("Edit workout");
   const panel = await sheet();

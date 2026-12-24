@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { Boxes, BoxRow } from "../parts/Boxes";
+import { Word } from "../parts/Button";
 import { Facts } from "../parts/Facts";
 import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
@@ -20,8 +21,9 @@ interface At {
   fresh: boolean;
 }
 
-/** One exercise on one day. A new weight starts from the last one and is kept
- * on every way out but Cancel. A saved one opens to read, so that no tap
+/** One exercise on one day. A new weight starts from the last one. Done keeps
+ * it as it stands; every other way out keeps it only if it was changed, so that
+ * looking records nothing. Cancel takes it away. A saved one opens to read, so that no tap
  * changes it by accident. */
 export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: Exercise; day: string; today: string; id?: string; onClose: () => void }) {
   const { save } = useData();
@@ -45,15 +47,16 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   const start = stored ?? that.at(-1) ?? before;
   const text = typed ?? (start ? String(start.weight_kg) : "");
 
-  const latest = useRef({ at, text });
+  const latest = useRef({ at, text, touched: false });
   useEffect(() => {
-    latest.current = { at, text };
+    latest.current = { ...latest.current, at, text };
   });
-  /** Saves the weight on screen if it isn't yet. False when it couldn't be, or isn't a weight. */
-  const store = (next = latest.current.text) =>
+  /** Saves the weight on screen if it isn't yet. One that was only looked at is saved when `asked`.
+   * False when it couldn't be, or isn't a weight. */
+  const store = (asked = false) =>
     inTurn(async () => {
-      const now = latest.current.at;
-      if (now.kept === undefined && !next.trim()) return true;
+      const { at: now, text: next, touched } = latest.current;
+      if (now.kept === undefined && (!next.trim() || !(asked || touched))) return true;
       const value = readAmount(next);
       setWrong(value === null);
       if (value === null) return false;
@@ -64,7 +67,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
       return true;
     });
   const type = (next: string) => {
-    latest.current = { ...latest.current, text: next };
+    latest.current = { ...latest.current, text: next, touched: true };
     setTyped(next);
     setWrong(false);
   };
@@ -83,14 +86,14 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   const go = async (other?: string) => {
     if (!(await store())) return;
     const next: At = { id: other ?? crypto.randomUUID(), kept: that.find((lift) => lift.id === other)?.weight_kg, fresh: other === undefined };
-    latest.current = { at: next, text: next.kept === undefined ? latest.current.text : String(next.kept) };
+    latest.current = { at: next, text: next.kept === undefined ? latest.current.text : String(next.kept), touched: false };
     setPlaces(there.includes(at.id) ? there : [...there, at.id]);
     setAt(next);
     setTyped(latest.current.text);
     if (!other) setEditing(true);
   };
-  const leave = async () => {
-    if (await store()) onClose();
+  const leave = async (asked = false) => {
+    if (await store(asked)) onClose();
   };
   const remove = async () => {
     setAsking(false);
@@ -125,8 +128,9 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         tone="workout"
         onClose={() => void leave()}
         left={<RecordTools fresh={at.fresh} editing={editing} onCancel={() => void remove()} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
+        right={<Word onClick={() => void leave(true)}>Done</Word>}
       >
-        {failed && <NotSaved onRetry={() => void store()} />}
+        {failed && <NotSaved onRetry={() => void store(true)} />}
         {editing && (
           <section>
             <h3>
