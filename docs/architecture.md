@@ -98,7 +98,7 @@ A row in Settings. It puts everything the account holds in the database into one
 - The hour of the stool stands beside Type and is not in Edit.
 - Every section except Type can be moved or archived. Two that follow each other and have up to three choices each can share a row.
 - Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
-- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool. Done ends it.
+- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool, after asking. Done ends it.
 - Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
 - Where it is stored: [data model → Stool](data-model.md#stool).
@@ -122,7 +122,8 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 |---|---|
 | `Card` | One kind of record on Day: its header, the icon that edits what it offers, and its contents |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
-| `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks before something is lost |
+| `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks first |
+| `ConfirmArchive` | The question before anything is archived, in `EditList` and `Boxes` |
 | `useBackCloses` | The phone's Back closes what is open |
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |

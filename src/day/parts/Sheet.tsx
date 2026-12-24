@@ -132,14 +132,20 @@ export function Answers({ action, danger, disabled, onYes, onNo }: { action: str
   );
 }
 
-export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
+/** Asks before something happens. In red, unless it can be undone. */
+export function Confirm({ question, note = "This can’t be undone.", action, undoable, onYes, onNo }: { question: string; note?: string; action: string; undoable?: boolean; onYes: () => void; onNo: () => void }) {
   return (
     <Window title={question} role="alertdialog" onCancel={onNo}>
       <p>{note}</p>
-      <Answers action={action} danger onYes={onYes} onNo={onNo} />
+      <Answers action={action} danger={!undoable} onYes={onYes} onNo={onNo} />
     </Window>
   );
 }
+
+/** Asks before something is archived, wherever that is done. */
+export const ConfirmArchive = ({ name, onYes, onNo }: { name: string; onYes: () => void; onNo: () => void }) => (
+  <Confirm question={`Archive “${name}”?`} note="Your records keep it, and you can bring it back." action="Archive" undoable onYes={onYes} onNo={onNo} />
+);
 
 /** Steps back that a closing sheet asked for itself, still on their way. */
 let stepping = 0;

@@ -1,4 +1,13 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+
+/** Taps Archive on something, and says yes to the question. */
+async function archive(where: Page | Locator, name: string) {
+  await where.getByRole("button", { name, exact: true }).click();
+  const question = where.getByRole("alertdialog");
+  await question.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(question).toHaveCount(0);
+}
 
 // Day runs on sample data and an imitated database, both in the browser.
 test.describe("day", () => {
@@ -188,9 +197,9 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Edit stool" }).click();
     const edit = page.getByRole("dialog", { name: "Edit stool" });
     await edit.getByRole("button", { name: "Edit Time on toilet" }).click();
-    await page.getByRole("button", { name: "Archive 25 minutes" }).click();
+    await archive(page, "Archive 25 minutes");
     await page.goBack();
-    await edit.getByRole("button", { name: "Archive Paper" }).click();
+    await archive(edit, "Archive Paper");
     await expect(edit.getByRole("list", { name: "Archived" })).toHaveText("Paper");
     await edit.getByRole("button", { name: "Move Note" }).focus();
     for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowUp");
@@ -202,7 +211,7 @@ test.describe("day", () => {
     await edit.getByRole("button", { name: "Edit Colour" }).click();
     const colour = page.getByRole("dialog", { name: "Colour" });
     await expect(colour.getByRole("button", { name: /Add|Move|Delete/ })).toHaveCount(0);
-    await colour.getByRole("button", { name: "Archive Green" }).click();
+    await archive(colour, "Archive Green");
     await page.goBack();
 
     await edit.getByRole("button", { name: "Edit Paper" }).click();
@@ -215,14 +224,13 @@ test.describe("day", () => {
     await page.keyboard.type("clean");
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("alert")).toHaveText("It’s already in the list.");
-    // Two quick taps on different rows both count.
-    await paper.getByRole("button", { name: "Archive Dirty", exact: true }).click();
-    await paper.getByRole("button", { name: "Archive Very dirty" }).click();
+    await archive(paper, "Archive Dirty");
+    await archive(paper, "Archive Very dirty");
     await page.goBack();
     await edit.getByRole("button", { name: "Edit Pellets" }).click();
     const pellets = page.getByRole("dialog", { name: "Pellets" });
     await expect(pellets.getByRole("button", { name: /Add|Move/ })).toHaveCount(0);
-    await pellets.getByRole("button", { name: "Archive 10+ pellets" }).click();
+    await archive(pellets, "Archive 10+ pellets");
     await pellets.getByRole("button", { name: "Done" }).click();
 
     await page.getByRole("button", { name: "Add stool type 4" }).click();
@@ -239,7 +247,7 @@ test.describe("day", () => {
     // A record that has it still shows a word that was archived since.
     await page.getByRole("button", { name: "Edit stool" }).click();
     await edit.getByRole("button", { name: "Edit Paper" }).click();
-    await paper.getByRole("button", { name: "Archive Two sheets" }).click();
+    await archive(paper, "Archive Two sheets");
     await expect(paper.getByRole("button", { name: "Bring back Two sheets" })).toBeVisible();
     await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
     await paper.getByRole("button", { name: "Done" }).click();
@@ -431,7 +439,7 @@ test.describe("day", () => {
     await expect.poll(names).toEqual(moved);
     await expect(box(before[0])).toHaveAttribute("aria-pressed", "false");
 
-    await group.getByRole("button", { name: `Archive ${before[1]}` }).click();
+    await archive(sheet, `Archive ${before[1]}`);
     await expect.poll(names).toEqual(moved.slice(1));
     // The first Done ends the arranging, the second closes.
     await sheet.getByRole("button", { name: "Done" }).click();

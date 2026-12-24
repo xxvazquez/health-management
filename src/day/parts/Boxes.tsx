@@ -1,7 +1,8 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Icon } from "./icons";
+import { ConfirmArchive } from "./Sheet";
 import { useHold } from "./useHold";
 
 export interface BoxGroup {
@@ -46,7 +47,12 @@ export function Boxes({
   onHold,
   fold,
 }: BoxGroup & { heading?: string; label?: string; arranging?: boolean; onHold?: () => void; fold?: { open: boolean; onToggle: () => void } }) {
-  const { order, dragged, group } = useHold({ words, arranging, onHold, onMove });
+  const [archiving, setArchiving] = useState<string | null>(null);
+  const hold = () => {
+    setArchiving(null);
+    onHold?.();
+  };
+  const { order, dragged, group } = useHold({ words, arranging, onHold: onHold && hold, onMove });
   return (
     <section>
       {fold ? (
@@ -69,7 +75,7 @@ export function Boxes({
                 {!inside && <span>{name(word)}</span>}
               </button>
               {arranging && onArchive && canArchive(word) && (
-                <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => onArchive(word)}>
+                <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => setArchiving(word)}>
                   <i>
                     <Icon name="close" size={12} />
                   </i>
@@ -78,6 +84,16 @@ export function Boxes({
             </div>
           ))}
         </BoxRow>
+      )}
+      {arranging && archiving !== null && (
+        <ConfirmArchive
+          name={name(archiving)}
+          onYes={() => {
+            onArchive?.(archiving);
+            setArchiving(null);
+          }}
+          onNo={() => setArchiving(null)}
+        />
       )}
     </section>
   );

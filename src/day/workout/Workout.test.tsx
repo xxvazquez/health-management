@@ -159,6 +159,10 @@ it("adds the first exercise, with the category the database wants", async () => 
   fireEvent.click(asked.getByRole("button", { name: "Add" }));
   await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Running", unit: "minutes", category_id: far.rows("categories")[0]?.id }]));
   fireEvent.click(within(panel).getByRole("button", { name: "Archive Running" }));
+  tap("Cancel", await screen.findByRole("alertdialog"));
+  expect(far.rows("workout_items")[0].is_archived).toBe(false);
+  tap("Archive Running", panel);
+  tap("Archive", await screen.findByRole("alertdialog"));
   await waitFor(() => expect(far.rows("workout_items")[0].is_archived).toBe(true));
   tap("Delete Running", panel);
   tap("Delete", await screen.findByRole("alertdialog"));
