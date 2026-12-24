@@ -197,6 +197,36 @@ test.describe("day", () => {
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("everything keeps the same margin at both sides", async ({ page }) => {
+    await page.goto("/day/");
+    /** How far the outermost of these stands from the sides of what holds it. */
+    const margins = (holder: string, left: string, right: string) =>
+      page.locator(holder).last().evaluate((box, [a, b]) => {
+        const edge = box.getBoundingClientRect();
+        const text = (one: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(one);
+          return range.getBoundingClientRect();
+        };
+        const side = (find: string) => [...box.querySelectorAll(find)].map((one) => (one.matches("svg, i, .tile") ? one.getBoundingClientRect() : text(one)));
+        return { left: [...new Set(side(a).map((one) => Math.round(one.left - edge.left)))], right: [...new Set(side(b).map((one) => Math.round(edge.right - one.right)))] };
+      }, [left, right]);
+    const same = { left: [16], right: [16] };
+    expect(await margins("main", ".top h1 small", ".top .icon svg")).toEqual(same);
+    expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    expect(await margins("dialog", ".edit .tile", ".grip svg")).toEqual(same);
+    expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
+    for (const name of ["Colour", "Size"]) {
+      await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
+      expect(await margins("dialog", name === "Size" ? ".edit .name" : ".edit .tile", ".edit .switch i"), name).toEqual(same);
+      await page.getByRole("button", { name: "Back" }).click();
+    }
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Calendar" }).click();
+    expect(await margins("dialog", ".month h3", ".month button:last-child svg")).toEqual(same);
+  });
+
   test("a stool shows its sections in the order of Edit", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
@@ -216,9 +246,6 @@ test.describe("day", () => {
   test("two sections share a row only while both are short", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
-    const edit = page.getByRole("dialog");
-    const across = await edit.getByRole("switch").evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));
-    expect(new Set(across).size, "every switch in one line").toBe(1);
     await page.getByRole("switch", { name: "Pieces and Size side by side" }).click();
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
