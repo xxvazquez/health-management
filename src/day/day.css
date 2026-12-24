@@ -59,7 +59,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .failed { margin: 0 16px 8px; padding: 8px 0; color: var(--bad); }
 .day .failed button { min-height: 44px; margin: -12px 0; padding: 0 4px; text-decoration: underline; color: inherit; }
 
-.day .foot { display: grid; justify-items: center; gap: 2px; padding: 24px 16px 0; text-align: center; font-size: var(--label); color: var(--ink2); }
+.day .example { padding: 16px; text-align: center; font-size: var(--label); color: var(--ink2); }
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
 .day .card h2 { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 8px; padding: 0 16px; background: var(--s); color: var(--head); font-size: var(--title); font-weight: 500; }
