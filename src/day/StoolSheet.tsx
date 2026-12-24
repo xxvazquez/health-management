@@ -10,22 +10,19 @@ import { Wheels } from "./Wheels";
 
 const NOTE_REST_MS = 700;
 
-/** One stool: every tap is saved as it is made. `draft` is one on an earlier
- * day that has no time yet, which is saved as soon as it does. */
-export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: string; draft?: Stool; fresh: boolean; today: string; choices: Choices; onClose: () => void }) {
+/** One stool: every tap is saved as it is made. */
+export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string; fresh: boolean; today: string; choices: Choices; onClose: () => void }) {
   const { rows, save } = useData();
   const stored = rows("stool_logs").find((row) => row.id === id) as Stool | undefined;
-  const [edits, setEdits] = useState<Partial<Stool>>(draft ?? {});
+  const [edits, setEdits] = useState<Partial<Stool>>({});
   const latest = useRef(edits);
   const queue = useRef<Promise<boolean>>(Promise.resolve(true));
-  const kept = useRef(Boolean(stored));
   const noteRest = useRef(0);
   const [failed, setFailed] = useState(false);
   const [later, setLater] = useState(false);
-  const [timing, setTiming] = useState(Boolean(draft));
+  const [timing, setTiming] = useState(false);
   const [asking, setAsking] = useState(false);
   const stool = { ...stored, ...edits } as Stool;
-  const timed = Boolean(stool.logged_at);
 
   const show = (next: Partial<Stool>) => {
     latest.current = next;
@@ -36,11 +33,9 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
     queue.current = queue.current.then(async () => {
       const now = latest.current;
       if (Object.keys(now).length === 0) return true;
-      if (!kept.current && !now.logged_at) return false;
       const values = "note" in now ? { ...now, note: now.note?.trim() ? now.note : null } : now;
       try {
-        await save([kept.current ? { table: "stool_logs", edit: { ...values, id } } : { table: "stool_logs", row: values }]);
-        kept.current = true;
+        await save([{ table: "stool_logs", edit: { ...values, id } }]);
         setFailed(false);
         show(Object.fromEntries(Object.entries(latest.current).filter(([column, value]) => value !== now[column])));
         return true;
@@ -69,7 +64,7 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
   }, []);
 
   // Deleted elsewhere while it was open here.
-  const gone = !stored && !edits.id;
+  const gone = !stored;
   useEffect(() => {
     if (gone) onClose();
   }, [gone, onClose]);
@@ -82,7 +77,6 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
     setAsking(false);
     window.clearTimeout(noteRest.current);
     await queue.current;
-    if (!kept.current) return onClose();
     try {
       await save([{ table: "stool_logs", remove: { id } }]);
       onClose();
@@ -91,10 +85,8 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
     }
   };
   const cancel = () => (hasDetails(stool) ? setAsking(true) : void remove());
-  /** A swipe or Back keeps what was saved; without a time there is nothing saved to keep. */
-  const leave = () => (timed ? void done() : cancel());
   useBackCloses(true, () => {
-    leave();
+    void done();
     return false;
   });
 
@@ -106,10 +98,10 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
         title={stool.date === today ? "Stool" : `Stool, ${write(stool.date, { day: "numeric", month: "short" })}`}
         icon={<TypeIcon type={4} size={20} />}
         tone="stool"
-        onClose={leave}
+        onClose={() => void done()}
         left={fresh && <button onClick={cancel}>Cancel</button>}
         right={
-          <button onClick={() => void done()} disabled={!timed}>
+          <button onClick={() => void done()}>
             Done
           </button>
         }
@@ -124,7 +116,7 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
             Type
             <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
               <Icon name="clock" size={16} />
-              {clockOf(stool.logged_at) || "Add time"}
+              {clockOf(stool.logged_at)}
             </button>
           </h3>
           {timing && (
@@ -143,7 +135,6 @@ export function StoolSheet({ id, draft, fresh, today, choices, onClose }: { id: 
               That time hasn’t come yet, so it isn’t saved.
             </p>
           )}
-          {!timed && !later && <p className="hint">Set the time to save it.</p>}
           <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
         </section>
         <Tiles heading="With it" words={withStored(choices.symptom, stool.symptoms ?? [])} chosen={stool.symptoms ?? []} onPick={(word) => change({ symptoms: toggle(stool.symptoms, word) })} />

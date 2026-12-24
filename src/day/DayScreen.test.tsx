@@ -7,7 +7,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "./DayScreen";
-import { addDays, dayOf, momentOf } from "./time";
+import { addDays, clockOf, dayOf, momentOf, write } from "./time";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -103,21 +103,24 @@ describe("stool on Day", () => {
     expect(far.calls).toEqual([]);
   });
 
-  it("on an earlier day waits for its time, and never makes one up", async () => {
+  it("on an earlier day starts at the hour it is now, and takes another from the wheels", async () => {
     await open();
     const day = addDays(today, -2);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${new Date(`${day}T12:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}$`) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${write(day, { weekday: "long", day: "numeric", month: "long" })}$`) }));
+    const before = momentOf(day, clockOf(new Date()));
     tap("Add stool type 5");
     const panel = await sheet();
+    await waitFor(() => expect(stools()).toMatchObject([{ date: day, bristol_scores: [5] }]));
+    expect([before, momentOf(day, clockOf(new Date()))]).toContain(stools()[0].logged_at);
     tap("Mucus", panel);
-    expect(within(panel).getByRole("button", { name: "Done" })).toBeDisabled();
-    expect(await source.store.rows(ME, "stool_logs")).toEqual([]);
-    for (const [name, index] of [["Hours", 8], ["Minutes", 6]] as const) {
+    fireEvent.click(within(panel).getByRole("button", { name: /^\d\d:\d\d$/ }));
+    for (const [name, index] of [["Hours", 7], ["Minutes", 5]] as const) {
       const wheel = within(panel).getByRole("spinbutton", { name });
       wheel.scrollTop = index * 34;
       fireEvent.scroll(wheel);
     }
     await waitFor(() => expect(stools()).toMatchObject([{ date: day, logged_at: momentOf(day, "07:05"), bristol_scores: [5], symptoms: ["Mucus"] }]));
+    expect(stools()).toHaveLength(1);
   });
 
   it("just added goes away with Cancel, and asks first once it holds something", async () => {

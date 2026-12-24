@@ -6,8 +6,7 @@ import { clockOf, throughDay } from "./time";
 export interface Stool extends Row {
   id: string;
   date: string;
-  /** Missing only while a stool on an earlier day waits for its time. */
-  logged_at?: string;
+  logged_at: string;
   bristol_scores: number[];
   color?: string | null;
   floatation?: string | null;

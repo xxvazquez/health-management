@@ -9,7 +9,7 @@ import { Icon, TypeIcon } from "./icons";
 import { Problems } from "./Problems";
 import { band, choicesFrom, details, face, inOrder, typeText, type Stool } from "./stool";
 import { StoolSheet, Types } from "./StoolSheet";
-import { addDays, clockOf, dayOf, write } from "./time";
+import { addDays, clockOf, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
 import "./day.css";
@@ -54,7 +54,7 @@ function useToday(): string {
   return today;
 }
 
-type Open = { sheet: "calendar" | "problems" } | { sheet: "stool"; id: string; fresh: boolean; draft?: Stool };
+type Open = { sheet: "calendar" | "problems" } | { sheet: "stool"; id: string; fresh: boolean };
 
 function Day() {
   const { rows, save, waiting, unreachable } = useData();
@@ -77,11 +77,12 @@ function Day() {
   const edit = (stool: Stool) => setOpen({ sheet: "stool", id: stool.id, fresh: false });
 
   const add = async (type: number) => {
-    const stool: Stool = { id: crypto.randomUUID(), date: day, bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
+    const now = new Date().toISOString();
+    // An earlier day gets the same hour, to change if it was another.
+    const stool: Stool = { id: crypto.randomUUID(), date: day, logged_at: day === today ? now : momentOf(day, clockOf(now)), bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
     setFailed(false);
-    if (day !== today) return setOpen({ sheet: "stool", id: stool.id, fresh: true, draft: stool });
     try {
-      await save([{ table: "stool_logs", row: { ...stool, logged_at: new Date().toISOString() } }]);
+      await save([{ table: "stool_logs", row: stool }]);
       setOpen({ sheet: "stool", id: stool.id, fresh: true });
     } catch {
       setFailed(true);
@@ -119,7 +120,7 @@ function Day() {
       </section>
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
-      {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} draft={open.draft} fresh={open.fresh} today={today} choices={choices} onClose={close} />}
+      {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} choices={choices} onClose={close} />}
     </>
   );
 }

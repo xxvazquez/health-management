@@ -33,17 +33,16 @@ test.describe("day", () => {
     await expect(page).toHaveURL(/\/help\/$/);
   });
 
-  test("an earlier day saves once the wheels hold a time", async ({ page }) => {
+  test("an earlier day saves at once, and the wheels change its time", async ({ page }) => {
     await page.goto("/day/");
     const week = page.getByRole("region", { name: "This week" });
     await week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2).click();
     await page.getByRole("button", { name: "Add stool type 6" }).click();
     const sheet = page.getByRole("dialog");
-    await expect(sheet.getByRole("button", { name: "Done" })).toBeDisabled();
+    await sheet.getByRole("button", { name: /^\d\d:\d\d$/ }).click();
     for (const name of ["Hours", "Minutes"]) {
       const wheel = sheet.getByRole("spinbutton", { name });
-      await wheel.focus();
-      await wheel.press("PageDown");
+      await wheel.getByText("09", { exact: true }).click();
       await expect(wheel).toHaveAttribute("aria-valuenow", "9");
     }
     await sheet.getByRole("button", { name: "Done" }).click();
