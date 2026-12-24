@@ -32,7 +32,7 @@ One screen, Day, for whoever signs in. `/demo` is the same screen with sample da
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
-| **Needs your answer** | Shows a change that couldn't be sent. If two devices changed the same record, you choose which version stays |
+| **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |
 | **Settings** | Your account, a copy of all your records in one file, Help, and Sign out |
 
 ---
