@@ -6,7 +6,7 @@ import { useData } from "@/data/DataProvider";
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { useDragReorder } from "@/lib/useDragReorder";
-import { canDelete, choicesOf, FITS_BESIDE, FIXED, isFixed, isOwn, layoutFrom, saveChoices, saveLayout, SECTIONS, setBeside, withWord, type Choice, type FixedSection, type Layout, type OwnSection, type Section } from "./arrange";
+import { canDelete, choicesOf, FITS_BESIDE, FIXED, heldBy, isFixed, isOwn, layoutFrom, saveChoices, saveLayout, SECTIONS, setBeside, withWord, type Choice, type FixedSection, type Layout, type OwnSection, type Section } from "./arrange";
 import { Icon, WordIcon, type IconName } from "./icons";
 import { Confirm, Sheet, useBackCloses } from "./Sheet";
 import { shown, type Stool } from "./stool";
@@ -90,7 +90,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         </>
       ) : (
         <>
-          {own && adding && <Add key={own} field={field} section={own} choices={choicesOf(own, options, preferences)} onAdd={(word) => change((o, p) => saveChoices(own, withWord(own, choicesOf(own, o, p), word) ?? choicesOf(own, o, p), o, p))} />}
+          {own && adding && <Add key={own} field={field} section={own} choices={choicesOf(own, options, preferences)} elsewhere={(word) => heldBy(own, word, options, preferences)} onAdd={(word) => change((o, p) => saveChoices(own, withWord(own, choicesOf(own, o, p), word) ?? choicesOf(own, o, p), o, p))} />}
           {own && <Choices section={own} choices={choicesOf(own, options, preferences)} stools={rows("stool_logs") as Stool[]} edit={(next) => change((o, p) => saveChoices(own, next(choicesOf(own, o, p)), o, p))} />}
           {isFixed(section) && <Scale section={section} off={layoutFrom(preferences).off[section] ?? []} arrange={arrange} />}
         </>
@@ -224,13 +224,15 @@ function Scale({ section, off, arrange }: { section: FixedSection; off: string[]
   );
 }
 
-function Add({ field, section, choices, onAdd }: { field: RefObject<HTMLInputElement | null>; section: OwnSection; choices: Choice[]; onAdd: (word: string) => void }) {
+function Add({ field, section, choices, elsewhere, onAdd }: { field: RefObject<HTMLInputElement | null>; section: OwnSection; choices: Choice[]; elsewhere: (word: string) => Section | null; onAdd: (word: string) => void }) {
   const [word, setWord] = useState("");
-  const [there, setThere] = useState(false);
+  const [there, setThere] = useState<string | null>(null);
   const add = (event: FormEvent) => {
     event.preventDefault();
     if (!word.trim()) return;
-    if (!withWord(section, choices, word)) return setThere(true);
+    const other = elsewhere(word);
+    if (other) return setThere(SECTIONS[other]);
+    if (!withWord(section, choices, word)) return setThere("the list");
     onAdd(word);
     setWord("");
   };
@@ -245,11 +247,11 @@ function Add({ field, section, choices, onAdd }: { field: RefObject<HTMLInputEle
         autoComplete="off"
         onChange={(event) => {
           setWord(event.target.value);
-          setThere(false);
+          setThere(null);
         }}
       />
       <button disabled={!word.trim()}>Add</button>
-      {there && <p role="alert">It’s already in the list.</p>}
+      {there && <p role="alert">It’s already in {there}.</p>}
     </form>
   );
 }

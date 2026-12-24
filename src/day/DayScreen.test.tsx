@@ -263,4 +263,16 @@ describe("the calendar", () => {
     }
     await waitFor(() => expect(stools()).toMatchObject([{ characteristics: ["Smelly", "Own word"], color: "Rust", time_on_toilet_minutes: 12 }]));
   });
+
+  it("keeps Paper and Washed apart, which are stored together", async () => {
+    await open();
+    tap("Edit stool");
+    tap("Edit Washed", await sheet());
+    tap("Add to Washed");
+    const field = screen.getByLabelText("New choice");
+    fireEvent.change(field, { target: { value: "dirty" } });
+    fireEvent.submit(field.closest("form")!);
+    expect(await screen.findByRole("alert")).toHaveTextContent("It’s already in Paper.");
+    expect(far.rows("stool_options")).toHaveLength(0);
+  });
 });
