@@ -192,7 +192,7 @@ describe("stool on Day", () => {
     far.state.down = true;
     tap("Add stool type 3");
     tap("Done", await sheet());
-    expect(await screen.findByText("1 change saved on this phone, not sent yet")).toBeVisible();
+    expect(await screen.findByText("1 change not sent yet")).toBeVisible();
     expect(stools()).toEqual([]);
     far.state.down = false;
     window.dispatchEvent(new Event("online"));
