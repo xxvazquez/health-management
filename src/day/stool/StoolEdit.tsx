@@ -9,6 +9,7 @@ import { AddWord } from "../parts/AddWord";
 import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { FITS_BESIDE, layoutOf, saveLayout, setBeside, type Layout } from "../parts/layout";
+import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
 import { canDelete, choicesOf, FIXED, heldBy, isFixed, isList, isOwn, saveChoices, SECTIONS, STOOL_SHEET, withWord, type ListSection, type OwnSection, type Section } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
@@ -92,11 +93,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
       }
       right={<button onClick={onClose}>Done</button>}
     >
-      {failed && (
-        <p className="failed" role="alert">
-          Not saved. Try again.
-        </p>
-      )}
+      {failed && <NotSaved />}
       {section === null ? (
         <>
           <EditList

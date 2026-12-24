@@ -8,6 +8,7 @@ import { layoutOf, layoutText } from "./parts/layout";
 import { STOOL_SHEET } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
 import { Icon } from "./parts/icons";
+import { NotSaved } from "./parts/NotSaved";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { shown, type Stool } from "./stool/stool";
 import { write } from "./time";
@@ -35,11 +36,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   return (
     <>
       <Sheet title="Needs your answer" icon={<Icon name="clock" />} tone="app" onClose={onClose} right={<button onClick={onClose}>Done</button>}>
-        {failed && (
-          <p className="failed" role="alert">
-            Not saved. Try again.
-          </p>
-        )}
+        {failed && <NotSaved />}
         {problems.map((entry) => {
           const problem = entry.problem!;
           const row = entry.row ?? (problem.kind === "clash" ? problem.theirs : entry.base);

@@ -89,6 +89,7 @@ In `src/day/parts/`. Nothing here knows about stool.
 | `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
 | `Boxes` | A group of choices in boxes, 4, 5 or 7 in a row |
 | `EditList` | A list with switches, optionally moved by its grip |
+| `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon`, `Line` | The icons, all drawn with the same line |
