@@ -51,6 +51,7 @@ describe("a stool", () => {
     expect(choosePellets(older, "1 pellet")).toEqual({ amount: "1 pellet", piece_amount: "2–3 pieces" });
     expect(choosePieces(older, "1–2 pieces")).toEqual({ amount: null, piece_amount: "1–2 pieces" });
     expect(choosePieces(older, "2–3 pieces")).toEqual({ amount: null, piece_amount: null });
+    expect(choosePieces(older, "4+ pieces")).toEqual({ amount: null, piece_amount: "4+ pieces" });
     expect(choosePieces(stool({ amount: "1 pellet" }), "1–2 pieces")).toEqual({ piece_amount: "1–2 pieces" });
   });
 

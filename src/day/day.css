@@ -68,12 +68,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
 .day .card h2 { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 8px; padding: 0 16px; background: var(--s); color: var(--head); font-size: var(--title); font-weight: 500; }
-.day .types { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 16px; border-radius: 10px; background: var(--field); }
-.day .types button { position: relative; display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; font-size: var(--label); color: var(--ink2); }
-.day :is(.types, .strip div) button + button::before { content: ""; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px; background: var(--line); }
-.day :is(.types, .strip div) [aria-pressed="true"] { background: var(--m); color: var(--k); }
-.day :is(.types, .strip div) :is([aria-pressed="true"], [aria-pressed="true"] + button)::before { content: none; }
-.day .types button:active { background: var(--m); color: var(--k); }
+.day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 0 16px; }
+.day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
+.day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px 16px; font-size: var(--label); color: var(--ink2); }
 .day :is(.bands, .legend) span { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .day :is(.bands, .legend) span::before { content: ""; width: 9px; height: 9px; border-radius: 4px; background: var(--c); }
@@ -101,16 +98,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 .day .hint { padding: 0 16px 8px; text-align: center; color: var(--bad); }
 
-.day .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 4px; padding: 0 12px; }
-.day .tiles button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }
-.day .tiles .tile { width: 44px; height: 44px; }
+/* The first and last box stand at the page's margins, whether a row holds five
+ * or seven. The word below may be wider than its box. */
+.day .tiles { --box: 44px; --word: min(70px, calc((100vw - 76px) / 4)); display: grid; grid-template-columns: repeat(5, var(--box)); justify-content: space-between; row-gap: 2px; padding: 0 16px; }
+.day .tiles.narrow { --word: var(--box); grid-template-columns: repeat(7, var(--box)); }
+.day .tiles button { width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); display: grid; justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }
+.day .tiles .tile { width: var(--box); height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
-.day .strip { display: grid; grid-template-columns: 32px 62px minmax(0, 1fr); align-items: center; gap: 6px; padding: 6px 16px; }
-.day .strip > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 32px; border-radius: 10px; background: var(--field); font-size: var(--label); }
-.day .strip button { position: relative; display: grid; place-items: center; min-height: 32px; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.day .strip button::after { content: ""; position: absolute; inset: -6px 0; }
-.day .swatch { width: 18px; height: 18px; border-radius: 4px; }
+.day .swatch { width: 24px; height: 24px; border-radius: 4px; }
 .day .note { display: block; width: calc(100% - 32px); margin: 10px 16px 14px; padding: 12px; resize: none; field-sizing: content; min-height: 44px; max-height: 30vh; border: 0; border-radius: 10px; outline: none; background: var(--field); font: inherit; color: inherit; }
 .day .note::placeholder { color: var(--ink2); }
 .day .delete { width: 100%; min-height: 44px; padding: 0 16px; border-top: 1px solid var(--grid); border-radius: 0; color: var(--bad); }

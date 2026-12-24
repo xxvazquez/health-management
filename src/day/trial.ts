@@ -21,11 +21,11 @@ function invented(): [string, Row][] {
   };
   return [
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
-    stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "3–6 pellets" }),
+    stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
     stool(3, "09:20", [3], {}),
     stool(3, "19:05", [6], { symptoms: ["Urgency", "Mucus"], hygiene: ["Dirty", "Water and soap"] }),
     stool(5, "08:30", [4], { floatation: "Partially Floats", note: "After breakfast" }),
-    stool(6, "10:15", [2], { amount: "2–3 pieces" }),
+    stool(6, "10:15", [2], { amount: "3 pieces" }),
     ...[8, 9, 11, 12, 14, 15, 17, 20, 22, 23, 25, 28, 30, 33, 36, 39].map((ago, i) => stool(ago, i % 3 ? "08:40" : "17:25", [[4], [3], [2, 3], [5], [7], [1]][i % 6])),
     ...["Light", "Medium", "Heavy", "Medium", "Light"].flatMap((intensity, i) => [period(13 - i, intensity), period(41 - i, intensity)]),
   ];

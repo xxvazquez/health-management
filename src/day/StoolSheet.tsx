@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
-import { Icon, TypeIcon, WordIcon, type IconName } from "./icons";
+import { Icon, TypeIcon, WordIcon } from "./icons";
 import { Confirm, Sheet, useBackCloses } from "./Sheet";
 import { band, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, PELLETS, PIECES, pelletsOf, piecesOf, shown, SIZES, timeOf, timesFor, toggle, togglePaper, toggleType, WASHED, withStored, type Choices, type Stool } from "./stool";
 import { clockOf, momentOf, write } from "./time";
@@ -137,42 +137,29 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
           )}
           <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
         </section>
-        <Tiles heading="With it" words={withStored(choices.symptom, stool.symptoms ?? [])} chosen={stool.symptoms ?? []} onPick={(word) => change({ symptoms: toggle(stool.symptoms, word) })} />
-        <Tiles
+        <Boxes heading="With it" words={withStored(choices.symptom, stool.symptoms ?? [])} chosen={stool.symptoms ?? []} onPick={(word) => change({ symptoms: toggle(stool.symptoms, word) })} />
+        <Boxes
           heading="How it was"
           words={[...withStored(choices.characteristic, stool.characteristics ?? []), ...withStored(choices.floatation, [stool.floatation])]}
-          chosen={[...(stool.characteristics ?? []), ...(stool.floatation ? [stool.floatation] : [])]}
+          chosen={[...(stool.characteristics ?? []), stool.floatation]}
           onPick={(word) =>
             choices.floatation.includes(word) || stool.floatation === word ? change({ floatation: stool.floatation === word ? null : word }) : change({ characteristics: toggle(stool.characteristics, word) })
           }
         />
-        <section>
-          <h3>Amount</h3>
-          <Strip name="Pellets" icon="pellets" options={withStored(PELLETS, [pelletsOf(stool)])} chosen={[pelletsOf(stool)]} text={shorter} onPick={(value) => change(choosePellets(stool, value))} />
-          <Strip name="Pieces" icon="pieces" options={withStored(PIECES, [piecesOf(stool)])} chosen={[piecesOf(stool)]} text={shorter} onPick={(value) => change(choosePieces(stool, value))} />
-          <Strip name="Size" icon="size" options={withStored(SIZES, [stool.size])} chosen={[stool.size]} onPick={(value) => change({ size: stool.size === value ? null : value })} />
-          <Strip
-            name="Colour"
-            icon="colour"
-            options={withStored(choices.color, [stool.color])}
-            chosen={[stool.color]}
-            text={(value) => (choices.swatch(value) ? <i className="swatch" style={{ background: choices.swatch(value) }} /> : shown(value))}
-            onPick={(value) => change({ color: stool.color === value ? null : value })}
-          />
-        </section>
-        <section>
-          <h3>After</h3>
-          <Strip name="Paper" icon="roll" options={PAPER} chosen={hygiene} text={(value) => value.replace(/^(Slightly|Very) .*/, "$1")} onPick={(value) => change({ hygiene: togglePaper(stool.hygiene, value) })} />
-          <Strip
-            name="Washed"
-            icon="water"
-            options={withStored(WASHED, hygiene.filter((word) => !PAPER.includes(word)))}
-            chosen={hygiene}
-            text={(value) => ({ "Water and soap": "Soap", "Wet wipes": "Wipes" })[value] ?? value}
-            onPick={(value) => change({ hygiene: toggle(stool.hygiene, value) })}
-          />
-          <Strip name="Time" icon="clock" options={timesFor(stool)} chosen={[timeOf(stool)]} onPick={(value) => change(chooseTime(stool, value))} />
-        </section>
+        <Boxes heading="Pellets" words={withStored(PELLETS, [pelletsOf(stool)])} chosen={[pelletsOf(stool)]} inside={shorter} onPick={(word) => change(choosePellets(stool, word))} />
+        <Boxes heading="Pieces" words={withStored(PIECES, [piecesOf(stool)])} chosen={[piecesOf(stool)]} inside={shorter} onPick={(word) => change(choosePieces(stool, word))} />
+        <Boxes heading="Size" words={withStored(SIZES, [stool.size])} chosen={[stool.size]} onPick={(word) => change({ size: stool.size === word ? null : word })} />
+        <Boxes
+          heading="Colour"
+          narrow
+          words={withStored(choices.color, [stool.color])}
+          chosen={[stool.color]}
+          inside={(word) => (choices.swatch(word) ? <i className="swatch" style={{ background: choices.swatch(word) }} /> : shown(word))}
+          onPick={(word) => change({ color: stool.color === word ? null : word })}
+        />
+        <Boxes heading="Paper" words={PAPER} chosen={hygiene} onPick={(word) => change({ hygiene: togglePaper(stool.hygiene, word) })} />
+        <Boxes heading="Washed" words={withStored(WASHED, hygiene.filter((word) => !PAPER.includes(word)))} chosen={hygiene} onPick={(word) => change({ hygiene: toggle(stool.hygiene, word) })} />
+        <Boxes heading="Time" narrow words={timesFor(stool)} chosen={[timeOf(stool)]} inside={(time) => time} onPick={(time) => change(chooseTime(stool, time))} />
         <section>
           <h3>Note</h3>
           <textarea
@@ -200,17 +187,18 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
   );
 }
 
-function Tiles({ heading, words, chosen, onPick }: { heading: string; words: string[]; chosen: string[]; onPick: (word: string) => void }) {
+/** One group of choices. Every choice is a box of the same size, with an icon
+ * and its word below, or with `inside` in it. Narrow groups fit seven in a row
+ * like the types, the others five. */
+function Boxes({ heading, words, chosen, inside, narrow, onPick }: { heading: string; words: string[]; chosen: (string | null | undefined)[]; inside?: (word: string) => ReactNode; narrow?: boolean; onPick: (word: string) => void }) {
   return (
     <section>
       <h3>{heading}</h3>
-      <div className="tiles">
+      <div className={narrow ? "tiles narrow" : "tiles"} role="group" aria-label={heading}>
         {words.map((word) => (
-          <button key={word} aria-pressed={chosen.includes(word)} onClick={() => onPick(word)}>
-            <span className="tile">
-              <WordIcon word={word} />
-            </span>
-            {shown(word)}
+          <button key={word} aria-label={shown(word)} aria-pressed={chosen.includes(word)} onClick={() => onPick(word)}>
+            <span className="tile">{inside ? inside(word) : <WordIcon word={word} />}</span>
+            {!inside && shown(word)}
           </button>
         ))}
       </div>
@@ -218,7 +206,7 @@ function Tiles({ heading, words, chosen, onPick }: { heading: string; words: str
   );
 }
 
-const shorter = (value: string) => value.replace(/^More than (\d+).*/, "$1+").replace(/ (pellets?|pieces)$/, "");
+const shorter = (value: string) => value.replace(/^More than /, ">").replace(/ (pellets?|pieces)$/, "");
 
 export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label: (type: number) => string; onPick: (type: number) => void }) {
   return (
@@ -237,23 +225,5 @@ export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label
         <span className="t-loose">Loose</span>
       </div>
     </>
-  );
-}
-
-function Strip<T extends string>({ name, icon, options, chosen, text = (value) => value, onPick }: { name: string; icon: IconName; options: T[]; chosen: (T | string | null | undefined)[]; text?: (value: T) => ReactNode; onPick: (value: T) => void }) {
-  return (
-    <div className="strip" role="group" aria-label={name}>
-      <span className={options.some((value) => chosen.includes(value)) ? "tile on" : "tile"}>
-        <Icon name={icon} />
-      </span>
-      <span>{name}</span>
-      <div>
-        {options.map((value) => (
-          <button key={value} aria-pressed={chosen.includes(value)} aria-label={`${name}, ${shown(value)}`} onClick={() => onPick(value)}>
-            {text(value)}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

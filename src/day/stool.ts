@@ -22,8 +22,10 @@ export interface Stool extends Row {
   note?: string | null;
 }
 
-export const PELLETS = ["1 pellet", "2–3 pellets", "3–6 pellets", "6–10 pellets", "More than 10 pellets"];
-export const PIECES = ["1–2 pieces", "2–3 pieces", "More than 3 pieces"];
+export const PELLETS = ["1 pellet", "2–3 pellets", "4–6 pellets", "7–9 pellets", "10+ pellets"];
+export const PIECES = ["1–2 pieces", "3 pieces", "4+ pieces"];
+/** Records from before can hold "2–3 pieces" and "More than 3 pieces". */
+const inPieces = (amount: string | null | undefined) => Boolean(amount?.endsWith("pieces"));
 export const SIZES = ["Small", "Medium", "Large"];
 export const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
 export const WASHED = ["Water", "Water and soap", "Wet wipes"];
@@ -123,16 +125,16 @@ export function togglePaper(hygiene: string[] | undefined, grade: string): strin
 
 /** A number of pieces can be stored in either column: together with pellets
  * in its own, and in many older records in `amount`. */
-export const piecesOf = (stool: Stool) => stool.piece_amount ?? (PIECES.includes(stool.amount ?? "") ? stool.amount! : null);
-export const pelletsOf = (stool: Stool) => (PIECES.includes(stool.amount ?? "") ? null : (stool.amount ?? null));
+export const piecesOf = (stool: Stool) => stool.piece_amount ?? (inPieces(stool.amount) ? stool.amount! : null);
+export const pelletsOf = (stool: Stool) => (inPieces(stool.amount) ? null : (stool.amount ?? null));
 
 export function choosePieces(stool: Stool, value: string): Partial<Stool> {
   const next = piecesOf(stool) === value ? null : value;
-  return PIECES.includes(stool.amount ?? "") ? { amount: null, piece_amount: next } : { piece_amount: next };
+  return inPieces(stool.amount) ? { amount: null, piece_amount: next } : { piece_amount: next };
 }
 export function choosePellets(stool: Stool, value: string): Partial<Stool> {
   const next = pelletsOf(stool) === value ? null : value;
-  return PIECES.includes(stool.amount ?? "") ? { amount: next, piece_amount: piecesOf(stool) } : { amount: next };
+  return inPieces(stool.amount) ? { amount: next, piece_amount: piecesOf(stool) } : { amount: next };
 }
 
 export const timeOf = (stool: Stool) => (stool.time_on_toilet_minutes ? `${stool.time_on_toilet_minutes}${stool.time_on_toilet_or_more ? "+" : ""}` : null);
