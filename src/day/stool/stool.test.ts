@@ -104,6 +104,16 @@ describe("arranging the stool sheet", () => {
     expect(setBeside(layoutOf(STOOL_SHEET, undefined), "size", "washed", true).beside).toEqual([["size", "washed"]]);
   });
 
+  it("hides a colour without losing how any of them looks", () => {
+    const now = choicesOf("colour", [], undefined);
+    const changes = saveChoices("colour", now.map((choice) => ({ ...choice, on: choice.label !== "Green" })), [], undefined);
+    const own = changes.flatMap((change) => ("row" in change ? [change.row] : []));
+    expect(changes).toHaveLength(now.length);
+    const colours = coloursFrom(own, undefined);
+    expect(colours.words).toEqual(now.map((choice) => choice.label).filter((label) => label !== "Green"));
+    for (const { label } of now) expect(colours.swatch(label)).toBe(coloursFrom([], undefined).swatch(label));
+  });
+
   it("says in words everything that was arranged", () => {
     const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], beside: [["paper", "washed"]], off: { size: ["Large"] } } } }));
     expect(text).toContain("Hidden: Colour");

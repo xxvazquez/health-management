@@ -2,7 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import type { Arrangeable } from "../parts/layout";
 import { inOrderOf, saveOrder } from "../parts/preferences";
-import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, type Choice, type Kind, type Stool } from "./stool";
+import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
@@ -25,6 +25,11 @@ export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"]
 export type OwnSection = keyof typeof OWN;
 export const isOwn = (section: Section): section is OwnSection => section in OWN;
 
+/** Sections whose choices are records. Colours are too, but can only be switched off. */
+const LISTS = { ...OWN, colour: ["color"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
+export type ListSection = keyof typeof LISTS;
+export const isList = (section: Section): section is ListSection => section in LISTS;
+
 /** Sections on a scale. Their choices can be left out, never added or moved,
  * so that every record keeps its place on the same scale. */
 export const FIXED = { pellets: PELLETS, pieces: PIECES, size: SIZES } as const satisfies Partial<Record<Section, readonly string[]>>;
@@ -32,8 +37,8 @@ export type FixedSection = keyof typeof FIXED;
 export const isFixed = (section: Section): section is FixedSection => section in FIXED;
 
 /** Every choice of a section in the person's order, those switched off included. */
-export function choicesOf(section: OwnSection, options: Row[], preferences: Row | undefined): Choice[] {
-  const all = (OWN[section] as readonly Kind[]).flatMap((kind) => listOf(kind, options, preferences));
+export function choicesOf(section: ListSection, options: Row[], preferences: Row | undefined): Choice[] {
+  const all = (LISTS[section] as readonly Kind[]).flatMap((kind) => listOf(kind, options, preferences));
   return inOrderOf(preferences, orderName(section), all, (choice) => choice.id);
 }
 
@@ -41,11 +46,11 @@ const same = (a: Choice, b: Choice) => a.kind === b.kind && a.label === b.label;
 
 /** Saves a section's choices as given. The built-in list becomes records of
  * the person's own with the first change. */
-export function saveChoices(section: OwnSection, next: Choice[], options: Row[], preferences: Row | undefined): Change[] {
+export function saveChoices(section: ListSection, next: Choice[], options: Row[], preferences: Row | undefined): Change[] {
   const now = choicesOf(section, options, preferences);
   const mine = next.map((choice) => ({ ...choice, id: choice.id ?? crypto.randomUUID() }));
   const changes: Change[] = mine.flatMap((choice, i): Change[] => {
-    if (next[i].id === null) return [{ table: "stool_options", row: { id: choice.id, kind: choice.kind, label: choice.label, swatch: null, sort_order: i, is_archived: !choice.on } }];
+    if (next[i].id === null) return [{ table: "stool_options", row: { id: choice.id, kind: choice.kind, label: choice.label, swatch: choice.kind === "color" ? (SWATCHES[choice.label] ?? null) : null, sort_order: i, is_archived: !choice.on } }];
     const before = now.find((other) => same(other, choice));
     return before?.on === choice.on ? [] : [{ table: "stool_options", edit: { id: choice.id, is_archived: !choice.on } }];
   });

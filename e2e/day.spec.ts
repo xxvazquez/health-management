@@ -148,6 +148,13 @@ test.describe("day", () => {
     await edit.getByRole("button", { name: "Move Note" }).focus();
     for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
 
+    await edit.getByRole("button", { name: "Edit Colour" }).click();
+    const colour = page.getByRole("dialog", { name: "Colour" });
+    await expect(colour.getByRole("button", { name: /Add|Move|Delete/ })).toHaveCount(0);
+    await colour.getByRole("switch", { name: "Offer Green" }).click();
+    await page.goBack();
+    await edit.getByRole("switch", { name: "Show Colour" }).click();
+
     await edit.getByRole("button", { name: "Edit Paper" }).click();
     const paper = page.getByRole("dialog", { name: "Paper" });
     await paper.getByRole("button", { name: "Add to Paper" }).click();
@@ -170,7 +177,8 @@ test.describe("day", () => {
 
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     await expect(stool.getByRole("heading", { level: 3 }).nth(1)).toHaveText("Note");
-    await expect(stool.getByRole("heading", { name: "Colour" })).toHaveCount(0);
+    await expect(stool.getByRole("group", { name: "Colour" }).getByRole("button")).toHaveCount(6);
+    await expect(stool.getByRole("button", { name: "Green" })).toHaveCount(0);
     await expect(stool.getByRole("group", { name: "Paper" }).getByRole("button")).toHaveText(["Clean", "Slightly dirty", "Two sheets"]);
     await expect(stool.getByRole("button", { name: "10+ pellets" })).toHaveCount(0);
     await stool.getByRole("button", { name: "Two sheets" }).click();
