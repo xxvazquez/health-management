@@ -48,21 +48,31 @@ const start = async (paper = false) => {
   await waitFor(async () => expect(await source.store.rows(ME, "home_tasks")).toHaveLength(far.rows("home_tasks").length));
 };
 
-it("marks a task for whoever is chosen, as often as it is planned, and takes it back", async () => {
+it("marks a task for whoever is chosen, never more often than it is planned, and takes it back", async () => {
+  put("di", { name: "Dishes", per_period: 3 });
   await start();
+  const people = (all: string[]) => waitFor(() => expect(entries().map((row) => row.person_id)).toEqual(all));
   await press("Bed");
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
+  // Already done as often as planned, so whoever taps takes it away.
   await press("Partner");
   await press("Bed, done by you");
-  await waitFor(() => expect(entries().map((row) => row.person_id)).toEqual([ME, "partner"]));
-  await press("Bed, done by Both");
-  await waitFor(() => expect(entries().map((row) => row.person_id)).toEqual([ME]));
+  await people([]);
   await press("You");
-  await press("Bed, done by you");
-  await waitFor(() => expect(entries()).toEqual([]));
-  for (const count of [1, 2, 0]) {
-    await press(/^Dishes/);
-    await waitFor(() => expect(entries()).toHaveLength(count));
+  await press("Dishes");
+  await people([ME]);
+  await press("Partner");
+  await press("Dishes, done by you");
+  await people([ME, "partner"]);
+  await press("Dishes, done by Both");
+  await people([ME, "partner", "partner"]);
+  await waitFor(() => expect(screen.getByRole("button", { name: "Dishes, done by Both" })).toHaveTextContent("3×"));
+  await press("Dishes, done by Both");
+  await people([ME]);
+  await press("You");
+  for (const count of [2, 3, 0]) {
+    await press("Dishes, done by you");
+    await people(Array(count).fill(ME));
   }
 });
 

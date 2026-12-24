@@ -158,12 +158,15 @@ export const addDone = (taskId: string, who: Who, date: string, covers: Covers, 
 });
 export const removeDone = (one: Done): Change => ({ table: "home_task_entries", remove: { id: one.id } });
 
-/** A tap on a task: done once by that person, once more if it is planned more often, and then not done by them.
+/** A tap on a task: done once more by that person, until it is done as often as it is planned, by everyone together.
+ * The next tap takes away what that person did, or all of it when others did it.
  * One that was already filled in from paper for that time isn't added again. */
 export function tap(done: Done[], task: HomeTask, day: string, who: Who, me: string): Change[] {
   if (onSheet(done, task, day)) return [];
-  const theirs = done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day && one.who === who);
-  return times(theirs) < mostADay(task) ? [addDone(task.id, who, day, "day", 1, me)] : theirs.map(removeDone);
+  const all = done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day);
+  if (times(all) < mostADay(task)) return [addDone(task.id, who, day, "day", 1, me)];
+  const theirs = all.filter((one) => one.who === who);
+  return (theirs.length ? theirs : all).map(removeDone);
 }
 
 /** How many times each did something on each day. Together counts for both. */
