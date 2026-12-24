@@ -205,6 +205,25 @@ From `lg` (`useIsDesktop`) these pages show the list beside the open item:
 
 ---
 
+## Day, the new app
+
+[Day](architecture.md#day-the-new-app) has its own stylesheet, `src/day/day.css`, and uses none of the classes above. Its pieces are listed under [Shared parts](architecture.md#shared-parts).
+
+| Token | For |
+|---|---|
+| `--s` · `--m` · `--k` | A kind's header, a mark that is on, its icons. Set once per kind, such as `.c-stool` |
+| `--c` | The colour of a band or of the period in the calendar and its legend |
+| `--ink` · `--ink2` | Text, quieter text |
+| `--card` · `--field` · `--line` · `--grid` | Surfaces and dividers |
+| `--tap` · `--bad` | Something to tap, something wrong |
+| `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
+
+- A new card gets its colours by adding one `.c-<name>` rule.
+- Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
+- An icon is 20px, drawn on a 24px grid with a 1.5px line.
+
+---
+
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
