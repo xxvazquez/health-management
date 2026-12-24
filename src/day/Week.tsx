@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { TypeIcon } from "./icons";
 import { band, face, typeText, type Stool } from "./stool";
 import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
@@ -9,7 +9,7 @@ import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
 const WEEKS = 520;
 
 /** Seven days with today last, and the weeks before it a swipe to the right
- * away. Weeks are counted back from this one, 0. The week on screen always
+ * away; the edge of the one before shows at the left. Weeks are counted back from this one, 0. The week on screen always
  * holds the chosen day: a swipe takes the same weekday of the other week. */
 export function Week({ day, today, stools, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
   const strip = useRef<HTMLElement>(null);
@@ -19,11 +19,11 @@ export function Week({ day, today, stools, onPick, onOpen }: { day: string; toda
 
   // The strip runs right to left, so its start is this week and older weeks count below zero.
   // Measured with its fraction: rounded, it would be off by more with every week back.
-  const width = () => strip.current?.getBoundingClientRect().width ?? 0;
+  const width = () => strip.current?.firstElementChild?.getBoundingClientRect().width ?? 0;
   const position = () => (width() ? -strip.current!.scrollLeft / width() : chosen);
   useLayoutEffect(() => {
     const box = strip.current;
-    const wide = box?.getBoundingClientRect().width;
+    const wide = width();
     if (box && wide && Math.round(-box.scrollLeft / wide) !== chosen) box.scrollLeft = -chosen * wide;
   }, [chosen]);
   useLayoutEffect(() => () => window.clearTimeout(timer.current), []);
@@ -40,10 +40,15 @@ export function Week({ day, today, stools, onPick, onOpen }: { day: string; toda
     timer.current = window.setTimeout(settle, 120);
   };
 
+  // Weeks off screen take no taps themselves, so one on the edge that shows lands on the strip.
+  const back = (event: MouseEvent) => {
+    if (event.target === strip.current) strip.current.scrollTo({ left: -(chosen + 1) * width(), behavior: "smooth" });
+  };
+
   const last = addDays(today, -7 * chosen);
   const short = (date: string) => write(date, { day: "numeric", month: "long" });
   return (
-    <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onScroll={moved} onScrollEnd={settle}>
+    <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(WEEKS, chosen + 2) }, (_, week) => (
         <div key={week} className="seven" inert={week !== chosen}>
           {(week === chosen || Math.abs(week - near) < 2) &&
