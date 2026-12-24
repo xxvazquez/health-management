@@ -98,10 +98,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: calc(10 * var(--pt)); line-height: 11px; font-variant-numeric: tabular-nums; }
 
 /* Something to know, as a phone tells it: a small card that drops in. */
-.day .unsent { display: grid; gap: var(--gap); margin: 10px var(--side) 0; }
-.day .notice { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: var(--gap) 12px; border-radius: var(--round-card); background: var(--card); box-shadow: var(--lifted); animation: day-drop .3s ease-out; }
-.day .notice .tile { background: var(--on-day); color: var(--tap); }
-.day .notice.wrong .tile { background: var(--bad-soft); color: var(--bad-ink); }
+/* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */
+.day .notice { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: calc(env(safe-area-inset-top, 0px) + var(--tile)); margin: calc(-1 * (env(safe-area-inset-top, 0px) + var(--gap))) 0 var(--gap); padding: calc(env(safe-area-inset-top, 0px) + 6px) var(--side) 6px; border-radius: 0; background: var(--on-day); font-size: var(--label); animation: day-drop .25s ease-out; }
+.day .notice.wrong { min-height: calc(env(safe-area-inset-top, 0px) + var(--box)); background: var(--bad-soft); color: var(--bad-ink); font-size: var(--text); }
 @keyframes day-drop { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .day .notice { animation: none; } }
 .day .quiet { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }

@@ -11,7 +11,6 @@ import { DayBox } from "./parts/DayBox";
 import { Icon } from "./parts/icons";
 import { Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
-import { Tile } from "./parts/Row";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
@@ -141,6 +140,7 @@ function Day({ account }: { account?: Account }) {
   const title = day === today ? "Today" : day === addDays(today, -1) ? "Yesterday" : write(day, { weekday: "long" });
   return (
     <>
+      <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       <header className="top">
         <h1>
           <button disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
@@ -168,7 +168,6 @@ function Day({ account }: { account?: Account }) {
               </>
             )}
           </Week>
-          <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
           <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
             {failed && <NotSaved hint="Tap the type again." />}
             <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
@@ -193,28 +192,21 @@ function Day({ account }: { account?: Account }) {
 
 const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
 
+/** One line along the top edge of the screen. What needs an answer comes first. */
 function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; unreachable: boolean; problems: Entry[]; onOpen: () => void }) {
-  if (!problems.length && !(waiting && unreachable)) return null;
+  if (problems.length)
+    return (
+      <button className="notice wrong" onClick={onOpen}>
+        {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
+        <Icon name="next" size={16} />
+      </button>
+    );
+  if (!waiting || !unreachable) return null;
   return (
-    <div className="unsent" role="status">
-      {waiting > 0 && unreachable && (
-        <p className="notice">
-          <Tile icon="waiting" />
-          <span>
-            {changes(waiting)} not sent yet
-            <small>Saved on this phone</small>
-          </span>
-        </p>
-      )}
-      {problems.length > 0 && (
-        <button className="notice wrong" onClick={onOpen}>
-          <Tile icon="clock" />
-          <span>
-            {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
-          </span>
-          <Icon name="next" size={16} />
-        </button>
-      )}
-    </div>
+    <p className="notice" role="status">
+      <Icon name="waiting" size={16} />
+      <span>{changes(waiting)} not sent yet</span>
+      <small>Saved on this phone</small>
+    </p>
   );
 }
