@@ -43,14 +43,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .week, .day .card { margin: 0 16px; border-radius: 12px; background: var(--card); box-shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; overflow: hidden; }
 .day .week { display: flex; align-items: flex-start; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .day .week::-webkit-scrollbar { display: none; }
-.day .week { --before: calc(min(8vw, 35px) + 4px); }
+/* The inset is on the strip, not on each week, so that the lines run on from one week into the next. */
+.day .week { --before: calc(min(8vw, 35px) + 4px); padding-right: 4px; scroll-padding-right: 4px; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
-.day .seven { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 4px; }
+.day .seven { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 4px 0; }
 /* Only the week on screen gives the strip its height. */
 .day .seven[inert] { height: 0; }
 .day .seven > div { position: relative; min-height: 88px; padding-bottom: 5px; border-radius: 8px; }
-.day .seven > div + div::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: var(--grid); }
+.day .seven > div::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: var(--grid); }
 .day .seven > div[data-on] { background: linear-gradient(var(--on-day) 45px, var(--in-day) 45px); }
 .day .seven > :is(div[data-on], div[data-on] + div)::before { content: none; }
 .day button.date { display: grid; justify-items: center; align-content: center; width: 100%; height: 45px; margin-bottom: 3px; border-radius: 8px 8px 0 0; box-shadow: inset 0 -1px var(--grid); font-size: var(--tiny); line-height: 1.3; color: var(--ink2); }
