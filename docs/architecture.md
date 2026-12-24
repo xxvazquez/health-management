@@ -37,6 +37,7 @@ flowchart LR
 | Folder | File | What it does |
 |---|---|---|
 | `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
+| | `error.tsx`, `not-found.tsx` | What stands in for a page that crashed or doesn't exist. Both use `Alone` |
 | | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
 | | `exportData.ts` | Every table of a person, for Save a copy |
@@ -160,6 +161,7 @@ In `src/day/parts/`. Nothing here knows about stool or workout.
 | `Drawing` | The frame for a drawing of our own |
 | `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
 | `Fields` | Rows to fill in, on the sign-in page and in a window |
+| `Alone` | A page with only a message and the way on |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |

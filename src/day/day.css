@@ -105,6 +105,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 @keyframes day-drop { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .day .notice { animation: none; } }
 .day .quiet { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
+/* A page with only a message. */
+.day.alone { display: grid; place-content: center; justify-items: center; gap: var(--gap); text-align: center; }
+.day.alone h1 { font-size: var(--page); font-weight: 500; }
+.day.alone .press { margin-top: var(--gap); padding: 0 var(--side); }
 .day .failed { margin: 0 var(--side) var(--gap); padding: var(--gap) 0; color: var(--bad); }
 .day .failed .word { margin: -12px 0; padding: 0 4px; }
 

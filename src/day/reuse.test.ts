@@ -59,8 +59,8 @@ it("has three kinds of buttons: a box, a word and an icon", () => {
 it("gives a look to one file only", () => {
   // The smallest pieces, made to stand anywhere, and the states and colours of a thing.
   const anywhere = /^(icon|tile|swatch|failed|on|now|held|[ct]-.*)$/;
-  // The white behind the fields of the sign-in, which has no header.
-  const own = ["SignIn.tsx card"];
+  // The white behind the fields of the sign-in, which has no header, and the ground of a page with only a message.
+  const own = ["SignIn.tsx card", "parts/Alone.tsx day"];
   const found = code.flatMap(({ file, text }) =>
     [...text.matchAll(/className=(?:"([^"]*)"|\{([^\n]*?)\}(?=[\s>]))/g)]
       .flatMap(([, plain, worked]) => (plain !== undefined ? [plain] : [...worked.matchAll(/"([^"]*)"|`([^`]*)`/g)].map(([, a, b]) => a ?? b.replace(/\S*\$\{.*?\}\S*/g, " "))))
