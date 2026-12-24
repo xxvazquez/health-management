@@ -5,7 +5,7 @@ import { Icon } from "./parts/icons";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Sheet, useBackCloses } from "./parts/Sheet";
 import { band, BANDS, face, furthest, type Stool } from "./stool/stool";
-import { addMonths, dateOfMonth, monthDays, write } from "./time";
+import { addMonths, dateOfMonth, dayAndMonth, monthDays, write } from "./time";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 type Kind = (typeof KINDS)[number]["band"];
@@ -19,7 +19,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   const shows = (kind: Kind) => only.length === 0 || only.includes(kind);
   const { lead, days } = monthDays(month);
   return (
-    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <button onClick={() => onPick(today)}>Today</button>} right={<button onClick={onClose}>Done</button>}>
+    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <button onClick={() => onPick(today)}>Today</button>}>
       <div className="month">
         <h3>{write(`${month}-01`, { month: "long", year: "numeric" })}</h3>
         <button className="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
@@ -37,7 +37,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
           const faces = stools.get(date)?.map(face).filter((type) => shows(band(type))) ?? [];
           const bleeding = period.has(date) && shows("period");
           const top = faces.length ? furthest(faces) : null;
-          const said = [write(date, { day: "numeric", month: "long" }), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"}`].filter(Boolean).join(", ");
+          const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"}`].filter(Boolean).join(", ");
           return (
             <button key={date} style={i === 0 ? { gridColumnStart: lead + 1 } : undefined} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => onPick(date)}>
               {dateOfMonth(date)}

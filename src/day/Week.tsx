@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { TypeIcon } from "./stool/stoolIcons";
 import { band, face, typeText, type Stool } from "./stool/stool";
-import { addDays, clockOf, dateOfMonth, daysBetween, write } from "./time";
+import { addDays, clockOf, dateOfMonth, dayAndMonth, daysBetween, write } from "./time";
 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong week. */
 const WEEKS = 520;
@@ -49,9 +49,8 @@ export function Week({ day, today, stools, period, onPick, onOpen }: { day: stri
     if (event.target === event.currentTarget && event.clientX < left + wide / 2) onPick(addDays(last, -7));
   };
 
-  const short = (date: string) => write(date, { day: "numeric", month: "long" });
   return (
-    <section className="week" aria-label={chosen === 0 ? "This week" : `${short(addDays(last, -6))} to ${short(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
+    <section className="week" aria-label={chosen === 0 ? "This week" : `${dayAndMonth(addDays(last, -6))} to ${dayAndMonth(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(WEEKS, chosen + 2) }, (_, week) => (
         <div key={week} className={week === chosen + 1 ? "seven beside" : "seven"} inert={week !== chosen}>
           {(week === chosen || Math.abs(week - near) < 2) &&

@@ -105,9 +105,9 @@ In `src/day/parts/`. Nothing here knows about stool.
 
 | Part | For |
 |---|---|
-| `Sheet`, `Confirm`, `useBackCloses` | A panel over Day, a question before something is lost, and the phone's Back |
+| `Sheet`, `Tools`, `Confirm`, `useBackCloses` | A panel over Day with Done at the right, Back on a page inside it, a question before something is lost, and the phone's Back |
 | `Facts` | What a record holds, to read |
-| `Row` | One line of a list: a picture, a name with a note under it, and something at the right. Settings and Help are made of these |
+| `Row`, `Tile` | One line of a list: a picture, a name with a note under it, and something at the right. Settings and Help are made of these |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or hide it |
 | `useStored` | Keeps a new order on screen while it is being stored |

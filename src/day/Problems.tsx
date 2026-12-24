@@ -35,7 +35,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   };
   return (
     <>
-      <Sheet title="Needs your answer" icon={<Icon name="clock" />} tone="app" onClose={onClose} right={<button onClick={onClose}>Done</button>}>
+      <Sheet title="Needs your answer" icon={<Icon name="clock" />} tone="app" onClose={onClose}>
         {failed && <NotSaved />}
         {problems.map((entry) => {
           const problem = entry.problem!;

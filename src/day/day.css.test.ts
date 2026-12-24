@@ -13,7 +13,7 @@ it.each([
   ["the side margin", /^(margin|padding|inset)[^:]*:.*(?<![\d.])16px/],
   ["the space between things", /(?<![\d.])8px/],
   ["the size of something to tap", /(?<![\d.])44px/],
-  ["the corners of a control or a card", /^border-radius:.*(?<![\d.])1[02]px/],
+  ["the corners of a control, a card or a mark", /^border-radius:.*(?<![\d.])(1[02]|4)px/],
 ])("takes %s from its token, never typed again", (_, typed) => {
   expect(used.length).toBeGreaterThan(300);
   expect(used.filter(([, line]) => typed.test(line)).map(([selector, line]) => `${selector} { ${line} }`)).toEqual([]);

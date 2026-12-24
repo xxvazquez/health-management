@@ -6,7 +6,7 @@ import { Help } from "./Help";
 import { Icon } from "./parts/icons";
 import { Logo } from "./parts/Name";
 import { Row, Tile } from "./parts/Row";
-import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
+import { Confirm, Sheet, Tools, useBackCloses } from "./parts/Sheet";
 import { SaveCopy } from "./SaveCopy";
 
 const Letter = ({ email }: { email?: string }) => <i className="initial">{email ? email.charAt(0).toUpperCase() : <Icon name="person" />}</i>;
@@ -31,15 +31,8 @@ export function Settings({ account, unsent, onClose }: { account?: Account; unse
     else onClose();
     return !leaving && !helping;
   });
-  const left = helping && (
-    <span className="tools">
-      <button aria-label="Back" onClick={() => setHelping(false)}>
-        <Icon name="back" />
-      </button>
-    </span>
-  );
   return (
-    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" onClose={onClose} left={left} right={<button onClick={onClose}>Done</button>}>
+    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" onClose={onClose} left={helping && <Tools onBack={() => setHelping(false)} />}>
       {helping ? (
         <Help signedIn={account !== undefined} />
       ) : (

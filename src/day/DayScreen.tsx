@@ -8,6 +8,7 @@ import { connected, openAccount, useAccount, useLink, type Account } from "./acc
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
+import { Tile } from "./parts/Row";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
@@ -15,7 +16,7 @@ import { NewPassword, SignIn } from "./SignIn";
 import { inOrder, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
 import { StoolSheet, Types } from "./stool/StoolSheet";
-import { addDays, clockOf, dayOf, momentOf, write } from "./time";
+import { addDays, clockOf, dayAndMonth, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
 import "./day.css";
@@ -128,9 +129,9 @@ function Day({ account }: { account?: Account }) {
     <>
       <header className="top">
         <h1>
-          <button onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${write(day, { day: "numeric", month: "long" })}. Choose a day`}>
+          <button onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
             {title}
-            <small>{write(day, { day: "numeric", month: "long" })}</small>
+            <small>{dayAndMonth(day)}</small>
           </button>
         </h1>
         <button className="icon" aria-label="Calendar" onClick={() => setOpen({ sheet: "calendar" })}>
@@ -168,9 +169,7 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
     <div className="unsent" role="status">
       {waiting > 0 && unreachable && (
         <p className="notice">
-          <span className="tile">
-            <Icon name="waiting" />
-          </span>
+          <Tile icon="waiting" />
           <span>
             {changes(waiting)} not sent yet
             <small>Saved on this phone</small>
@@ -179,9 +178,7 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
       )}
       {problems.length > 0 && (
         <button className="notice wrong" onClick={onOpen}>
-          <span className="tile">
-            <Icon name="clock" />
-          </span>
+          <Tile icon="clock" />
           <span>
             {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
           </span>
