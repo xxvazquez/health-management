@@ -1,7 +1,6 @@
 /**
- * The Lauva mark — leaf, wave, dot. Sourced directly from the brand SVG
- * (public/logo-mark.svg, also used as-is for the favicon at
- * src/app/icon.svg); the paths below are that same file's, not redrawn.
+ * The mark the earlier screens show. Day and the app's icons use
+ * public/logo.webp.
  */
 export function Logo({ size = 28 }: { size?: number }) {
   return (

@@ -1,4 +1,4 @@
-<img src="public/logo-mark.svg" alt="" width="56">
+<img src="public/logo.webp" alt="" width="64">
 
 # Lauva
 
@@ -181,7 +181,7 @@ Schema changes aren't deployed: run them in Supabase's SQL editor **before** pus
 ## Good to know
 
 - **Styling:** use the design tokens and the shared components in `src/components/ui/`.
-- **App icons** in `public/icons/` are rendered from `public/logo-mark.svg`. Regenerate them, don't edit by hand.
+- **The logo and app icons** are made from `docs/images/logo.webp` by `node scripts/icons.mjs`. Run it again instead of editing them by hand.
 - **Password reset** needs `https://lauva.pl/reset/` and `http://localhost:3000/reset/` in Supabase → Auth → Redirect URLs.
 - **Email** needs a verified Resend domain ([details](docs/architecture.md#email)).
 - **One partner per account,** by design. There's no in-app unlink yet.
