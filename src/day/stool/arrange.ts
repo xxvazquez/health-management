@@ -1,8 +1,8 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import type { Arrangeable } from "../parts/layout";
+import { FITS_BESIDE, type Arrangeable } from "../parts/layout";
 import { inOrderOf, saveOrder } from "../parts/preferences";
-import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
+import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, shown, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
@@ -18,7 +18,7 @@ export const SECTIONS = {
   note: "Note",
 } as const;
 export type Section = keyof typeof SECTIONS;
-export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, beside: [["pieces", "size"]] };
+export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, beside: [["pieces", "size"]], folded: ["symptom"] };
 
 /** Sections whose choices are the person's own to add and remove. */
 export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"], paper: ["paper"], washed: ["washed"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
@@ -84,3 +84,16 @@ export function withWord(section: OwnSection, choices: Choice[], word: string): 
  * them holds can go for good. */
 export const canDelete = (choice: Choice, stools: Stool[]) =>
   !BUILT_IN[choice.kind].includes(choice.label) && !stools.some((stool) => [...(stool.symptoms ?? []), ...(stool.characteristics ?? []), ...(stool.hygiene ?? []), stool.floatation].includes(choice.label));
+
+const inWords = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+export const sorted = (choices: Choice[]) => [...choices].sort((a, b) => inWords.compare(shown(a.label), shown(b.label)));
+export const isSorted = (choices: Choice[]) => sorted(choices).every((choice, i) => choice === choices[i]);
+
+/** Puts the choices with these words in this order. All others keep their places. */
+export function reordered(choices: Choice[], words: string[]): Choice[] {
+  const next = words.flatMap((word) => choices.filter((choice) => choice.label === word));
+  return choices.map((choice) => (words.includes(choice.label) ? next.shift()! : choice));
+}
+
+/** Two sections can share a row while both have few choices and neither can be closed. */
+export const isShort = (section: Section, choices: number) => choices <= FITS_BESIDE && !STOOL_SHEET.folded.includes(section);

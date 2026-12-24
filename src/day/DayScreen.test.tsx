@@ -53,6 +53,7 @@ describe("stool on Day", () => {
     await waitFor(() => expect(stools()).toMatchObject([{ user_id: ME, date: today, bristol_scores: [1] }]));
     expect(Math.abs(Date.parse(String(stools()[0].logged_at)) - Date.now())).toBeLessThan(5000);
     tap("Type 2", panel);
+    tap("Symptoms", panel);
     tap("Urgency", panel);
     tap("Brown", panel);
     tap("10", panel);
@@ -112,6 +113,7 @@ describe("stool on Day", () => {
     const panel = await sheet();
     await waitFor(() => expect(stools()).toMatchObject([{ date: day, bristol_scores: [5] }]));
     expect([before, momentOf(day, clockOf(new Date()))]).toContain(stools()[0].logged_at);
+    tap("Symptoms", panel);
     tap("Mucus", panel);
     fireEvent.click(within(panel).getByRole("button", { name: /^\d\d:\d\d$/ }));
     for (const [name, index] of [["Hours", 7], ["Minutes", 5]] as const) {
@@ -131,6 +133,7 @@ describe("stool on Day", () => {
     await waitFor(() => expect(stools()).toEqual([]));
     tap("Add stool type 4");
     const panel = await sheet();
+    tap("Symptoms", panel);
     tap("Urgency", panel);
     tap("Cancel", panel);
     const question = await screen.findByRole("alertdialog");

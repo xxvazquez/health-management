@@ -19,6 +19,8 @@ export interface Arrangeable<S extends string> {
   /** Every section with its heading, in the order anyone starts with. */
   sections: Record<S, string>;
   beside: [S, S][];
+  /** Sections that start closed, unless there is something in them. */
+  folded: S[];
 }
 
 export function layoutOf<S extends string>(sheet: Arrangeable<S>, preferences: Row | undefined): Layout<S> {

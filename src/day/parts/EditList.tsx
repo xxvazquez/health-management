@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { Icon } from "./icons";
+import { useStored } from "./useStored";
 
 export interface EditItem {
   key: string;
@@ -18,10 +19,11 @@ export interface EditItem {
 
 /** Things to switch on and off, and to move by a grip at the left when `onOrder` is given. */
 export function EditList({ label, items, onSwitch, onOrder }: { label?: string; items: EditItem[]; onSwitch: (key: string, on: boolean) => void; onOrder?: (keys: string[]) => Promise<void> }) {
-  const { order, dragging, handleProps, rowRef } = useStoredOrder(
+  const [stored, store] = useStored(
     items.map((item) => item.key),
     onOrder,
   );
+  const { order, dragging, handleProps, rowRef } = useDragReorder(stored, store);
   const kind = ["edit", !items.some((item) => item.icon) && "plain", onOrder && "movable"].filter(Boolean).join(" ");
   return (
     <ul className={kind} aria-label={label}>
@@ -55,14 +57,4 @@ export function EditList({ label, items, onSwitch, onOrder }: { label?: string; 
       })}
     </ul>
   );
-}
-
-/** Keeps the newest order on screen until it is stored, so that the storing of
- * an earlier move can't put a row back while it is being moved on. */
-function useStoredOrder(stored: string[], store?: (next: string[]) => Promise<void>) {
-  const [wanted, setWanted] = useState<string[] | null>(null);
-  return useDragReorder(wanted ?? stored, (next) => {
-    setWanted(next);
-    void store?.(next).then(() => setWanted((now) => (now === next ? null : now)));
-  });
 }

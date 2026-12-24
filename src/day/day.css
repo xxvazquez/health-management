@@ -100,20 +100,26 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sheet[open] { display: flex; flex-direction: column; animation: day-up .42s cubic-bezier(.32, .72, 0, 1); }
 @keyframes day-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
-.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; min-height: 52px; padding: var(--gap) var(--side) 4px; background: var(--s); color: var(--head); touch-action: none; }
+.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: 52px; padding: var(--gap) var(--side) 4px; background: var(--s); color: var(--head); touch-action: none; }
 .day .sheet > header::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 4px; background: color-mix(in srgb, var(--k) 38%, var(--s)); }
 .day .sheet > header h2 { display: flex; align-items: center; justify-content: center; gap: var(--gap); font-size: var(--title); font-weight: 500; white-space: nowrap; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
-.day .sheet > header div:last-child { text-align: right; }
+.day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
+.day .sheet > header button + button { margin-left: 2px; }
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .day .body section > h3 { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
 .day .body > section:first-child > h3 { margin-top: 0; }
 .day .time { position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); font-variant-numeric: tabular-nums; }
-.day .time::after { content: ""; position: absolute; inset: -6px 0; }
+/* The name of a section that opens and closes, with what is chosen while it is closed. */
+.day .fold { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: 32px; }
+.day .fold small { overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.day .fold svg { transform: rotate(90deg); }
+.day .fold[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.day :is(.time, .fold)::after { content: ""; position: absolute; inset: -6px 0; }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
 /* Every choice has an equal part of the width between the margins, with its box and word in the middle. */
-.day .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px var(--gap); padding: 0 var(--side); }
+.day .tiles { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 6px; padding: 0 var(--side); }
 .day .tiles.row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Seven have no word below, so the first and last box stand at the margins, like the types. */
 .day .tiles.row7 { grid-template-columns: repeat(7, var(--box)); justify-content: space-between; column-gap: 0; }
@@ -122,14 +128,26 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .pair .tiles { grid-template-columns: repeat(3, var(--box)); justify-content: space-between; column-gap: 0; padding: 0 var(--inner) 0 var(--side); }
 .day .pair section + section .tiles { padding: 0 var(--side) 0 var(--inner); }
 /* The line between them is as tall as the boxes, clear of the headings. */
-.day .pair section + section .tiles { position: relative; }
 .day .pair section + section .tiles::before { content: ""; position: absolute; top: 5px; left: 0; width: 1px; height: var(--box); background: var(--line); }
 .day .pair section + section h3 { padding-left: var(--inner); }
-.day .pair .tiles button { --word: 50px; width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); }
-.day .tiles button { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }
+.day .pair .tiles > div { --word: 50px; width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); }
+.day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; }
+/* On the narrowest phones the longest usual words need this to stay whole. */
+@media (max-width: 374px) { .day .tiles button { letter-spacing: -.02em; } }
 .day .tiles .tile { width: var(--box); height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
+/* Held for a moment, the boxes can be moved and hidden, as the apps on a phone. */
+.day .arranging > div { touch-action: none; }
+.day .arranging .tile { animation: day-loose .26s ease-in-out infinite alternate; }
+.day .arranging > :nth-child(even) .tile { animation-delay: -.13s; }
+.day .arranging .held { z-index: 1; }
+.day .arranging .held .tile { animation: none; box-shadow: var(--lifted); }
+.day .tiles .hide { position: absolute; top: calc(-1 * var(--gap)); left: calc(50% - var(--box) / 2 - var(--gap) * 2); width: var(--tile); padding: 0; height: var(--tile); place-items: center; align-content: center; }
+.day .hide i { display: grid; place-items: center; width: var(--icon); height: var(--icon); border-radius: 50%; background: var(--k); color: var(--card); }
+@keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }
 /* A colour fills its box. The chosen one gets a ring, set off by a white line so it shows on any colour. */
 .day .swatch { width: 100%; height: 100%; border-radius: inherit; }
 .day [aria-pressed="true"] .swatch { box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 5px var(--card); }
