@@ -2,9 +2,9 @@
 
 # Lauva
 
-A personal health tracker for the phone, being built anew one part at a time. **So far it has stool.**
+A personal health tracker for the phone, built one part at a time. **So far it has stool.**
 
-It isn't live yet: it opens with invented records and is connected to no database. The app at [lauva.pl](https://lauva.pl) is the [earlier one](docs/old/README.md), which this one will replace.
+It isn't live yet: it opens with invented records and is connected to no database.
 
 ## Contents
 
@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser. The other addresses open the earlier app.
+Open [localhost:3000/day](http://localhost:3000/day). It needs no setup and no account; what you add stays in that browser.
 
 ### Commands
 
@@ -86,7 +86,7 @@ flowchart LR
 - **A change is stored on the phone first,** together with its record, and waits there until the database confirms it.
 - **Nothing is overwritten unseen.** The database here is still an imitation in the browser.
 
-Full detail: **[docs/architecture.md](docs/architecture.md#day-the-new-app)**.
+Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 
 ---
 
@@ -102,16 +102,13 @@ src/
 supabase/schema.sql   the database
 e2e/day.spec.ts       browser tests of Day
 docs/                 the detail behind this page
-  old/                the earlier app
 ```
-
-The rest of `src/` and `supabase/functions/` belong to the earlier app.
 
 ---
 
 ## Deployment
 
-The new app is on the branch `feature/day-first-app`. Pushing that branch runs the checks and publishes nothing. **A push to `main` goes live.**
+The app is on the branch `feature/day-first-app`. Pushing that branch runs the checks and publishes nothing. **A push to `main` goes live.**
 
 | Workflow | Runs | Does |
 |---|---|---|
@@ -137,10 +134,9 @@ Schema changes aren't deployed: run them in Supabase's SQL editor **before** pus
 
 | Doc | Read it for |
 |---|---|
-| [Architecture](docs/architecture.md#day-the-new-app) | Files, saving, days and times, Edit stool |
+| [Architecture](docs/architecture.md) | Files, saving, days and times, Edit stool, testing, backups |
 | [Data model](docs/data-model.md) | What is stored, and where |
-| [Design system](docs/design-system.md#day-the-new-app) | Colours, sizes and icons |
-| [The earlier app](docs/old/README.md) | Its screens, tables and setup |
+| [Design system](docs/design-system.md) | Colours, sizes and icons |
 
 ---
 
