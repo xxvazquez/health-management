@@ -3,7 +3,7 @@ name: Check
 # On main, deploy.yml runs these checks itself and publishes only if they pass.
 on:
   push:
-    branches-ignore: [main]
+    branches: [feature/day-first-app]
   pull_request:
   workflow_call:
 
