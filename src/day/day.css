@@ -205,9 +205,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; }
 /* The longest words need the smaller size on a narrow phone, and on Android,
  * whose letters are wider than an iPhone's, a little sooner. */
-@media (max-width: 374px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
+@media (max-width: 374px) { .day .tiles button { --lines: 3; font-size: var(--tiny); letter-spacing: -.02em; } }
 @supports not (font: -apple-system-body) {
-  @media (max-width: 392px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
+  @media (max-width: 392px) { .day .tiles button { --lines: 3; font-size: var(--tiny); letter-spacing: -.02em; } }
 }
 /* A line of text brings its own space below, so the word gives some back: as much white below it as above the box. */
 .day .tiles .tile + span { margin-bottom: -2px; }
@@ -221,8 +221,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .count { display: block; font-size: var(--tiny); font-weight: 500; line-height: 1; }
 .day .tiles i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 /* A name has two lines, and a third only where a narrow phone with wide letters would cut it. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
-.day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.day .fits { position: fixed; visibility: hidden; width: calc(62 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; }
+.day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
+.day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; }
 /* A number between the boxes that make it less or more. */
 .day .tiles .amount { margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--s); color: var(--k); font-size: var(--lead); text-align: center; }
 .day .amount[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
