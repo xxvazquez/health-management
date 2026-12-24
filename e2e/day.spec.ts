@@ -391,11 +391,10 @@ test.describe("day", () => {
     const count = await old.count();
     await old.first().click();
     const sheet = page.getByRole("dialog", { name: /^Stool/ });
-    // It opens to read: nothing in it can be changed or deleted before Edit.
+    // It opens to read: only the bin, the pencil and Done can be tapped.
     const bin = sheet.getByRole("button", { name: "Delete" });
-    await expect(sheet.getByRole("button")).toHaveCount(2);
+    await expect(sheet.getByRole("button")).toHaveCount(3);
     await expect(sheet.getByRole("textbox")).toHaveCount(0);
-    await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     const begins = (selector: string) =>
       page.locator("dialog").evaluate((box, one) => box.querySelector(one)!.getBoundingClientRect().left - box.getBoundingClientRect().left, selector);
     await expect(bin).toBeVisible();
@@ -405,6 +404,11 @@ test.describe("day", () => {
     const question = page.getByRole("alertdialog");
     await question.getByRole("button", { name: "Cancel" }).click();
     await expect(sheet).toBeVisible();
+    // The bin stays where it is while editing.
+    const before = await bin.boundingBox();
+    await sheet.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(sheet.getByRole("button", { name: "Type 1" })).toBeVisible();
+    expect((await bin.boundingBox())!.x).toBe(before!.x);
     await bin.click();
     await question.getByRole("button", { name: "Delete" }).click();
     await expect(sheet).toHaveCount(0);
@@ -478,7 +482,7 @@ test.describe("day", () => {
       };
     });
     expect(rows).toEqual({ tall: [44], gaps: [], ends: [0, 0] });
-    // The pencil and Done stand as far from the edge as the words below them.
+    // The bin and Done stand as far from the edge as the words below them.
     const bar = await sheet.evaluate((box) => {
       const text = (one: Element) => {
         const range = document.createRange();
@@ -486,7 +490,7 @@ test.describe("day", () => {
         return range.getBoundingClientRect();
       };
       const edge = box.getBoundingClientRect();
-      return { pencil: box.querySelector("header svg path")!.getBoundingClientRect().left - edge.left, name: text(box.querySelector("dt")!).left - edge.left, done: edge.right - text([...box.querySelectorAll("header button")].at(-1)!).right };
+      return { bin: box.querySelector("header svg path")!.getBoundingClientRect().left - edge.left, name: text(box.querySelector("dt")!).left - edge.left, done: edge.right - text([...box.querySelectorAll("header button")].at(-1)!).right };
     });
     for (const side of Object.values(bar)) expect(Math.abs(side - 16)).toBeLessThan(1);
   });
