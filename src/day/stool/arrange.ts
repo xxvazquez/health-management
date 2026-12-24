@@ -6,8 +6,8 @@ import { BUILT_IN, listOf, orderName, PELLETS, PIECES, SIZES, SWATCHES, TIMES, t
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
-  symptom: "With it",
-  how: "How it was",
+  symptom: "Symptoms",
+  how: "Characteristics",
   pellets: "Pellets",
   pieces: "Pieces",
   size: "Size",

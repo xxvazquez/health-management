@@ -69,7 +69,7 @@ flowchart LR
 | Section | Choices | Can be |
 |---|---|---|
 | Type | 1–7 | Nothing: it is always first |
-| With it, How it was, Paper, Cleaned with | The person's own words | Added, moved, switched off, deleted if no stool has the word |
+| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, moved, switched off, deleted if no stool has the word |
 | Colour | Seven colours | Switched off |
 | Pellets, Pieces, Size, Time on toilet | A fixed scale | Switched off |
 | Note | A text | |
