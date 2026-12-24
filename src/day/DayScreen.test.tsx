@@ -249,4 +249,18 @@ describe("the calendar", () => {
     await new Promise((later) => setTimeout(later, 50));
     expect(stools()).toHaveLength(1);
   });
+
+  it("gives a word that isn't offered any more back after a slip", async () => {
+    far.put("stool_logs", full({ amount: "2–3 pieces", piece_amount: null }));
+    await open();
+    fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
+    const panel = await sheet();
+    for (const [name, column, value] of [["Own word", "characteristics", "Smelly"], ["Rust", "color", null], ["12", "time_on_toilet_minutes", null], ["2–3 pieces", "amount", null]] as const) {
+      tap(name, panel);
+      await waitFor(() => expect(stools()[0][column] ?? null).toEqual(value === "Smelly" ? ["Smelly"] : value));
+      tap(name, panel);
+      await waitFor(() => expect(within(panel).getByRole("button", { name })).toHaveAttribute("aria-pressed", "true"));
+    }
+    await waitFor(() => expect(stools()).toMatchObject([{ characteristics: ["Smelly", "Own word"], color: "Rust", time_on_toilet_minutes: 12 }]));
+  });
 });

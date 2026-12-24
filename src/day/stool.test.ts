@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, layoutFrom, rowsOf, saveChoices, setBeside, withWord } from "./arrange";
-import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, type Stool } from "./stool";
+import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "./time";
 
 const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
@@ -76,7 +76,8 @@ describe("choices", () => {
   });
 
   it("still show a word this record holds but the list doesn't", () => {
-    expect(withStored(["Mucus"], ["Old", null])).toEqual(["Mucus", "Old"]);
+    expect(withStored(["Mucus"], ["Old", "Mucus", "Old"])).toEqual(["Mucus", "Old"]);
+    expect(wordsOf(stool({ characteristics: ["Own"], floatation: null, hygiene: ["Water", "Clean"] }), ["Clean"])).toMatchObject({ how: ["Own"], paper: ["Clean"], washed: ["Water"], size: [] });
   });
 
   it("use the softer colours for the built-in names, and a colour of one's own as chosen", () => {
