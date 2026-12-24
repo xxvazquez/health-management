@@ -108,13 +108,13 @@ docs/                 the detail behind this page
 
 ## Deployment
 
-The app is on the branch `feature/day-first-app`. Pushing that branch runs the checks and publishes nothing. **A push to `main` goes live.**
+Each part of the app has its own `feature/` branch, such as `feature/day-stool`. Pushing one runs the checks and publishes nothing. **A push to `main` goes live.**
 
 | Workflow | Runs | Does |
 |---|---|---|
 | `deploy.yml` | Push to `main` | Runs the `check.yml` and `check-supabase.yml` checks and, only if they all pass, publishes to GitHub Pages at `lauva.pl` |
-| `check.yml` | Pushes to `feature/day-first-app`, pull requests, and every deploy | Lint, types, tests, build and smoke tests |
-| `check-supabase.yml` | `supabase/` changes on `feature/day-first-app` or a pull request, and every deploy | Edge Function and RLS checks |
+| `check.yml` | Pushes to a `feature/` branch, pull requests, and every deploy | Lint, types, tests, build and smoke tests |
+| `check-supabase.yml` | `supabase/` changes on a `feature/` branch or a pull request, and every deploy | Edge Function and RLS checks |
 | `deploy-functions.yml` | `supabase/functions/` changes | Deploys the Edge Functions and their secrets |
 | `weekly-export.yml` | Sundays | Emails your data as encrypted JSON ([setup](docs/architecture.md#weekly-email-export)) |
 | `backup.yml` | Sundays | Emails an encrypted dump of the whole database ([restoring](docs/architecture.md#database-backups)) |

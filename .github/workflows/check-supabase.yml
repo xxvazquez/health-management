@@ -3,7 +3,7 @@ name: Check Supabase
 # On main, deploy.yml runs these checks itself and publishes only if they pass.
 on:
   push:
-    branches: [feature/day-first-app]
+    branches: ["feature/**"]
     paths: ["supabase/**", ".github/workflows/check-supabase.yml"]
   pull_request:
     paths: ["supabase/**", ".github/workflows/check-supabase.yml"]
