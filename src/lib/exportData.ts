@@ -80,10 +80,11 @@ export const RELATED_TABLES = ["notes", "household_task_subitems", "home_task_en
 
 /** Primary keys of the tables that have no `id` column, so paging can
  * order by something unique. */
-const KEY_COLUMNS: Record<string, string[]> = {
+export const KEY_COLUMNS: Record<string, string[]> = {
   food_product_ingredients: ["product_id", "item_id"],
   recipe_ingredients: ["recipe_id", "item_id"],
   meals: ["date", "meal_tag"],
+  supplement_paper_days: ["item_id", "date"],
   checkins: ["date"],
   coffee_settings: ["user_id"],
   color_palette: ["user_id"],

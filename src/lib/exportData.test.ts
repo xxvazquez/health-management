@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildExport, RELATED_TABLES, TABLES as entries } from "./exportData";
+import { buildExport, KEY_COLUMNS, RELATED_TABLES, TABLES as entries } from "./exportData";
 
 const schema = readFileSync(join(__dirname, "../../supabase/schema.sql"), "utf8");
 
@@ -16,6 +16,13 @@ describe("export table list", () => {
       const block = schema.match(new RegExp(`create table public\\.${table} \\(([\\s\\S]*?)\\n\\);`));
       expect(block, `table ${table} missing from schema.sql`).toBeTruthy();
       expect(block![1], `${table} has no ${owner} column`).toContain(`${owner} uuid`);
+    }
+  });
+
+  it("orders every table by columns it has", () => {
+    for (const table of [...entries.map((entry) => entry.table), ...RELATED_TABLES]) {
+      const block = schema.match(new RegExp(`create table public\\.${table} \\(([\\s\\S]*?)\\n\\);`))![1];
+      for (const column of KEY_COLUMNS[table] ?? ["id"]) expect(block, `${table} has no ${column} column`).toMatch(new RegExp(`^\\s*${column} `, "m"));
     }
   });
 

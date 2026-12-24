@@ -84,7 +84,7 @@ flowchart LR
 
 ## Save a copy
 
-A row in Settings. It puts everything the account holds in the database into one JSON file, `lauva-<day>.json`, table by table. The tables are listed in `src/lib/exportData.ts`, and a test fails if one in `schema.sql` is left out.
+A row in Settings. It puts everything the account holds in the database into one JSON file, `lauva-<day>.json`, table by table. The tables are listed in `src/lib/exportData.ts`, and a test fails if one in `schema.sql` is left out or is ordered by a column it doesn't have.
 
 - Changes this device hasn't sent yet are in the file too, under `notSent`.
 - No file is made if a table can't be read, the sign-in ends meanwhile or it takes over two minutes.
