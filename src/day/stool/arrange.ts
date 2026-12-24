@@ -13,7 +13,7 @@ export const SECTIONS = {
   size: "Size",
   colour: "Colour",
   paper: "Paper",
-  washed: "Washed",
+  washed: "Cleaned with",
   time: "Time",
   note: "Note",
 } as const;
