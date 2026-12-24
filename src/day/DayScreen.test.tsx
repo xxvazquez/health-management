@@ -165,6 +165,29 @@ describe("stool on Day", () => {
     expect(stools()).toHaveLength(1);
   });
 
+  it("goes back to today once the day has turned, and keeps an earlier day until then", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${today}T20:00`) });
+    try {
+      await open();
+      const long = (day: string) => new RegExp(`^${write(day, { weekday: "long", day: "numeric", month: "long" })}$`);
+      const title = () => screen.getByRole("heading", { level: 1 });
+      fireEvent.click(screen.getByRole("button", { name: long(addDays(today, -2)) }));
+      const chosen = title().textContent;
+      expect(chosen).not.toMatch(/^Today/);
+      vi.setSystemTime(new Date(`${addDays(today, 1)}T02:30`));
+      fireEvent(document, new Event("visibilitychange"));
+      expect(title()).toHaveTextContent(chosen!);
+      vi.setSystemTime(new Date(`${addDays(today, 1)}T08:00`));
+      fireEvent(document, new Event("visibilitychange"));
+      expect(title()).toHaveTextContent(/^Today/);
+      tap("Add stool type 4");
+      await sheet();
+      await waitFor(() => expect(stools()).toMatchObject([{ date: addDays(today, 1) }]));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("just added goes away with Cancel, and asks first once it holds something", async () => {
     await open();
     tap("Add stool type 4");

@@ -94,8 +94,10 @@ type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "
 function Day({ account }: { account?: Account }) {
   const { rows, save, waiting, arrived, unreachable, tryAgain } = useData();
   const today = useToday();
-  /** Null follows today, also past the turn of the day. */
-  const [picked, setPicked] = useState<string | null>(null);
+  /** Null follows today. An earlier day stays chosen only until the day ends,
+   * so that nothing is added to it by mistake the next morning. */
+  const [choice, setChoice] = useState<{ day: string; on: string } | null>(null);
+  const picked = choice?.on === today ? choice.day : null;
   const day = picked ?? today;
   const [open, setOpen] = useState<Open | null>(null);
   const [failed, setFailed] = useState(false);
@@ -108,7 +110,7 @@ function Day({ account }: { account?: Account }) {
     for (const stool of inOrder(stools)) days.set(stool.date, [...(days.get(stool.date) ?? []), stool]);
     return days;
   }, [stools]);
-  const pick = (date: string) => setPicked(date === today ? null : date);
+  const pick = (date: string) => setChoice(date === today ? null : { day: date, on: today });
   const edit = (stool: Stool) => setOpen({ sheet: "stool", id: stool.id, fresh: false });
 
   const { exercises, byDay: workouts } = useWorkout();
