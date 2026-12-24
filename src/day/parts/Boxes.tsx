@@ -61,7 +61,7 @@ export function Boxes({
             <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
               <button aria-label={name(word)} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>
                 <span className="tile">{inside ? inside(word) : icon?.(word)}</span>
-                {!inside && name(word)}
+                {!inside && <span>{name(word)}</span>}
               </button>
               {arranging && onHide && canHide(word) && (
                 <button className="hide" aria-label={`Hide ${name(word)}`} onClick={() => onHide(word)}>
