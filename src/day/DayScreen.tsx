@@ -178,7 +178,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
                 (["me", "partner"] as const).map((who) => {
                   const n = counts.get(date)?.[who];
                   const other = counts.get(date)?.[who === "me" ? "partner" : "me"] ?? 0;
-                  return n ? <DayBox key={who} tone={`c-${who}${n > other ? " more" : n < other ? " less" : ""}`} icon={<Animals who={who} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
+                  return n ? <DayBox key={who} tone={`c-${who}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<Animals who={who} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
                 })
               ) : (
                 <>

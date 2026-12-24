@@ -104,9 +104,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
-/* Whoever did more that day stands out. */
-.day .box.more > span { background: color-mix(in srgb, var(--s) 84%, var(--k)); color: var(--deep); }
-.day .box.less > span { background: color-mix(in srgb, var(--s) 50%, var(--card)); }
+/* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
+.day .box.more > span { background: var(--s); }
+.day .box.same > span { background: color-mix(in srgb, var(--s) 65%, var(--card)); }
+.day .box.less > span { background: color-mix(in srgb, var(--s) 35%, var(--card)); }
 
 /* Something to know, as a phone tells it: a small card that drops in. */
 /* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */

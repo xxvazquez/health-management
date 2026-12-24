@@ -5,6 +5,7 @@ interface Tip {
   icon: IconName;
   name: string;
   note: string;
+  /** Only with an account, or only in the demo. */
   signedIn?: boolean;
 }
 
@@ -22,6 +23,7 @@ const TIPS: { about: string; tips: Tip[] }[] = [
     tips: [
       { icon: "night", name: "The day ends at 3 AM", note: "1 at night still counts as the evening before" },
       { icon: "calendar", name: "Adding to an earlier day", note: "It gets the time it is now, so check the hour" },
+      { icon: "onPaper", name: "A task from paper and phone", note: "It counts once. Tap one from paper to take it away", signedIn: false },
     ],
   },
   {
@@ -38,7 +40,7 @@ export function Help({ signedIn }: { signedIn: boolean }) {
     <section key={about}>
       <h3>{about}</h3>
       {tips
-        .filter((tip) => signedIn || !tip.signedIn)
+        .filter((tip) => tip.signedIn === undefined || tip.signedIn === signedIn)
         .map(({ icon, name, note }) => (
           <Row key={name} picture={<Tile icon={icon} />} name={name} note={note} />
         ))}
