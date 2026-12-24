@@ -114,11 +114,22 @@ export function saveChoices(section: OwnSection, next: Choice[], options: Row[],
   return changes;
 }
 
+/** Kept in one column of a stool, so a word can only be in one of them. */
+const SHARE_A_COLUMN: Partial<Record<OwnSection, OwnSection>> = { paper: "washed", washed: "paper" };
+/** The other section that has this word already. */
+export function heldBy(section: OwnSection, word: string, options: Row[], preferences: Row | undefined): OwnSection | null {
+  const other = SHARE_A_COLUMN[section];
+  return other && choicesOf(other, options, preferences).some((choice) => sameWord(choice.label, word)) ? other : null;
+}
+
+const tidy = (word: string) => word.trim().replace(/\s+/g, " ");
+const sameWord = (a: string, b: string) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
+
 /** Adds a word, or switches it back on. Null when it is there already. */
 export function withWord(section: OwnSection, choices: Choice[], word: string): Choice[] | null {
-  const label = word.trim().replace(/\s+/g, " ");
+  const label = tidy(word);
   if (!label) return null;
-  const there = choices.find((choice) => choice.label.toLowerCase() === label.toLowerCase());
+  const there = choices.find((choice) => sameWord(choice.label, label));
   if (there) return there.on ? null : choices.map((choice) => (choice === there ? { ...choice, on: true } : choice));
   return [...choices, { id: null, kind: OWN[section][0], label, on: true }];
 }
