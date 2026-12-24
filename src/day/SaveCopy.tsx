@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { keep, makeCopy, type Copy } from "./copy";
-import { Icon } from "./parts/icons";
-import { Row } from "./parts/Row";
+import { Row, Tile } from "./parts/Row";
 
 type State = "start" | "collecting" | "failed" | "kept" | Copy;
 
 const NOTE = {
-  start: "All your records in one file",
+  start: "One file that anyone who has it can read",
   collecting: "Collecting your records…",
   failed: "Couldn’t collect everything, so no copy was made. Try again.",
   kept: "Your copy is made",
@@ -33,11 +32,7 @@ export function SaveCopy({ owner }: { owner: string }) {
   };
   return (
     <Row
-      picture={
-        <span className="tile">
-          <Icon name="records" />
-        </span>
-      }
+      picture={<Tile icon="records" />}
       name="Save a copy"
       note={<span role="status">{typeof state === "object" ? `Ready. Records in it: ${state.records.toLocaleString("en-GB")}` : NOTE[state]}</span>}
       end={ready && <span className="do">Save the file</span>}

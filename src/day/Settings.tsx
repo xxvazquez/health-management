@@ -3,9 +3,9 @@ import { useState } from "react";
 import { appVersion } from "@/lib/appVersion";
 import { connected, signOut, type Account } from "./account";
 import { Help } from "./Help";
-import { Icon, type IconName } from "./parts/icons";
+import { Icon } from "./parts/icons";
 import { Logo } from "./parts/Name";
-import { Row } from "./parts/Row";
+import { Row, Tile } from "./parts/Row";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { SaveCopy } from "./SaveCopy";
 
@@ -19,12 +19,6 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
     </button>
   );
 }
-
-const tile = (name: IconName) => (
-  <span className="tile">
-    <Icon name={name} />
-  </span>
-);
 
 /** Without an account nobody is signed in and the records are invented. */
 export function Settings({ account, unsent, onClose }: { account?: Account; unsent: number; onClose: () => void }) {
@@ -51,13 +45,12 @@ export function Settings({ account, unsent, onClose }: { account?: Account; unse
       ) : (
         <>
           {account ? (
-            <Row picture={<Letter email={account.email} />} name={account.email} />
+            <Row picture={<Letter email={account.email} />} name={account.email} end={<button className="do bad" onClick={() => setLeaving(true)}>Sign out</button>} />
           ) : (
             <Row picture={<Letter />} name="Demo" note="Invented records" end={connected && <Link className="do" href="/day">Sign in</Link>} />
           )}
           {account && <SaveCopy owner={account.id} />}
-          <Row picture={tile("help")} name="Help" end={<Icon name="next" size={16} />} onClick={() => setHelping(true)} />
-          {account && <Row picture={tile("leave")} name="Sign out" tone="bad" onClick={() => setLeaving(true)} />}
+          <Row picture={<Tile icon="help" />} name="Help" end={<Icon name="next" size={16} />} onClick={() => setHelping(true)} />
           <Row picture={<Logo />} name={version} note={date} />
         </>
       )}

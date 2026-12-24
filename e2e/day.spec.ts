@@ -222,8 +222,7 @@ test.describe("day", () => {
     await expect(sheet.getByRole("button", { name: "Sign out" })).toHaveCount(0);
     await sheet.getByRole("button", { name: "Help" }).click();
     await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
-    await page.getByText("How do I add a stool?").click();
-    await expect(page.getByText(/^Tap its type/)).toBeVisible();
+    await expect(page.getByText("The day ends at 3 AM")).toBeVisible();
     await page.goBack();
     await expect(sheet).toBeVisible();
     await page.goBack();

@@ -92,18 +92,18 @@ it("goes back to Settings from Help", async () => {
   expect(screen.getByText("me@example.com")).toBeInTheDocument();
 });
 
-it("answers questions in Help, with those about an account only for who has one", async () => {
+it("shows the tips in Help, with the one about a password only for who has an account", async () => {
   const { unmount } = render(<DayScreen />);
   await screen.findByRole("heading", { name: "Stool" });
   tap("Settings");
   tap("Help");
-  expect(screen.getByText("How do I add a stool?")).toBeInTheDocument();
-  expect(screen.getByText("Your account")).toBeInTheDocument();
+  expect(screen.getByText("The day ends at 3 AM")).toBeInTheDocument();
+  expect(screen.getByText("New password")).toBeInTheDocument();
   unmount();
   render(<DemoScreen />);
   await screen.findByRole("heading", { name: "Stool" });
   tap("Settings");
   expect(screen.queryByRole("button", { name: /^Save a copy/ })).toBeNull();
   tap("Help");
-  expect(screen.queryByText("Your account")).toBeNull();
+  expect(screen.queryByText("New password")).toBeNull();
 });
