@@ -108,7 +108,7 @@ export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPage
     const band = task.section?.trim() ?? "";
     let section = page.sections.find((s) => s.band === band);
     if (!section) page.sections.push((section = { band, rows: [] }));
-    section.rows.push(task);
+    section.rows.push(task.noteInApp ? { ...task, note: "" } : task);
   }
   for (const page of pages.values()) {
     const own = (page.shared ? shared : settings)[page.key];

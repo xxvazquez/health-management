@@ -9,6 +9,7 @@ import { Icon } from "../parts/icons";
 import { Note } from "../parts/Note";
 import { OwnChoice } from "../parts/OwnChoice";
 import { Sheet, Tools } from "../parts/Sheet";
+import { Switch } from "../parts/Switch";
 import { sortedBy } from "../parts/words";
 import { isDaily, REPEATS, type HomeTask, type Repeat, type TaskWords } from "./home";
 import { Picture, PICTURES } from "./pictures";
@@ -93,8 +94,9 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
           <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
         </Fields>
       </section>
-      {/* Printed below the name, where two lines fit. */}
+      {/* On paper two lines of it fit below the name. */}
       <Note note={words.note ?? ""} most={90} onNote={(note) => set({ note: note.replace(/\n/g, " ") })} />
+      {words.note?.trim() && <Switch label="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })} />}
       <Boxes
         heading="Icon"
         words={pictures}

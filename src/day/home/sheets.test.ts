@@ -33,6 +33,11 @@ describe("sheetPages", () => {
     expect(pages[0].others).toBe(2);
   });
 
+  it("leaves a note that is only for the app off the paper", () => {
+    const [{ sections }] = sheetPages([task({ note: "Blue cloth" }), task({ note: "Blue cloth", noteInApp: true })]);
+    expect(sections[0].rows.map((row) => row.note)).toEqual(["Blue cloth", ""]);
+  });
+
   it("keeps a task on the page it was given before its category named it", () => {
     const row = { id: "a", name: "A", category: "Kitchen", page: "Evening", repeat: "daily", is_shared: true };
     const [old] = tasksFrom([row]);

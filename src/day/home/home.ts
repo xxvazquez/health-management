@@ -30,6 +30,8 @@ export interface HomeTask {
   archived: boolean;
   /** The small line under it on paper. */
   note?: string;
+  /** Whether the note is only for the app, and left off the paper. */
+  noteInApp?: boolean;
   /** The weekdays it is on, 0 is Monday. None means all. */
   days?: number[];
   /** The heading over it on that page. */
@@ -70,6 +72,7 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
       sortOrder: Number(row.sort_order) || 0,
       archived: row.is_archived === true,
       note: text(row.note),
+      noteInApp: row.print_note === false,
       days: Array.isArray(row.days) ? (row.days as number[]) : [],
       section: text(row.section),
       icon: text(row.icon) || null,
@@ -178,8 +181,8 @@ export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: 
 }
 
 /** What can be changed about a task. */
-export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "perPeriod" | "note" | "days" | "section" | "icon">;
-const columns = ({ name, category, repeat, perPeriod, note = "", days = [], section = "", icon = null }: TaskWords): Row => ({
+export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon">;
+const columns = ({ name, category, repeat, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
   // A page of its own would win over the category.
@@ -187,6 +190,7 @@ const columns = ({ name, category, repeat, perPeriod, note = "", days = [], sect
   repeat,
   per_period: perPeriod,
   note: tidy(note),
+  print_note: !noteInApp,
   days: days.length < 7 ? days : [],
   section: tidy(section),
   icon,
