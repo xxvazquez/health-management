@@ -5,12 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
-import { connected, openAccount, signOut, useAccount, useLink } from "./account";
+import { connected, openAccount, useAccount, useLink } from "./account";
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
+import { Initial, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { inOrder, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
@@ -57,15 +58,10 @@ function Opened({ open, email }: { open: () => Promise<Source>; email?: string }
       {blocked && <p className="failed">Lauva can’t store anything on this device, so nothing can be added.</p>}
       {source && (
         <DataProvider source={source} tables={TABLES}>
-          <Day />
+          <Day email={email} />
           {source.example && (
             <p className="example">
               Demo with invented records {connected && <Link href="/day">Sign in</Link>}
-            </p>
-          )}
-          {email && (
-            <p className="example">
-              {email} <button onClick={() => void signOut()}>Sign out</button>
             </p>
           )}
         </DataProvider>
@@ -88,9 +84,9 @@ function useToday(): string {
   return today;
 }
 
-type Open = { sheet: "calendar" | "problems" | "edit stool" } | { sheet: "stool"; id: string; fresh: boolean };
+type Open = { sheet: "calendar" | "problems" | "edit stool" | "settings" } | { sheet: "stool"; id: string; fresh: boolean };
 
-function Day() {
+function Day({ email }: { email?: string }) {
   const { rows, save, waiting, unreachable } = useData();
   const today = useToday();
   /** Null follows today, also past the turn of the day. */
@@ -144,6 +140,7 @@ function Day() {
         <button className="icon" aria-label="Calendar" onClick={() => setOpen({ sheet: "calendar" })}>
           <Icon name="calendar" />
         </button>
+        <Initial email={email} onOpen={() => setOpen({ sheet: "settings" })} />
       </header>
       <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
@@ -160,6 +157,7 @@ function Day() {
       </section>
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
+      {open?.sheet === "settings" && <Settings email={email} unsent={waiting.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}
     </>

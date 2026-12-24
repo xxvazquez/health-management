@@ -214,6 +214,17 @@ test.describe("day", () => {
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("Settings opens from the letter and closes with Back", async ({ page }) => {
+    await page.goto("/day/");
+    await page.getByRole("button", { name: "Settings" }).click();
+    const sheet = page.getByRole("dialog", { name: "Settings" });
+    await expect(sheet.getByText("Invented, to try Lauva")).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/day\/$/);
+  });
+
   test("everything keeps the same margin at both sides", async ({ page }) => {
     await page.goto("/day/");
     /** How far the outermost of these stands from the sides of what holds it. */
@@ -229,7 +240,7 @@ test.describe("day", () => {
         return { left: [...new Set(side(a).map((one) => Math.round(one.left - edge.left)))], right: [...new Set(side(b).map((one) => Math.round(edge.right - one.right)))] };
       }, [left, right]);
     const same = { left: [16], right: [16] };
-    expect(await margins("main", ".top h1 small", ".top .icon svg")).toEqual(same);
+    expect(await margins("main", ".top h1 small", ".top .initial")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
     expect(await margins("dialog", ".edit .grip path", ".edit .switch i")).toEqual(same);
@@ -242,7 +253,7 @@ test.describe("day", () => {
     const row = await page.locator(".edit li").first().evaluate((one) => {
       const at = (find: string) => one.querySelector(find)!.getBoundingClientRect();
       const [grip, tile, area] = [at(".grip path"), at(".tile"), at(".grip")];
-      return { gap: Math.round(tile.left - grip.right), tap: [area.width, area.height], onTop: document.elementFromPoint(area.right - 1, area.top + area.height / 2)?.closest(".grip") !== null };
+      return { gap: Math.round(tile.left - grip.right), tap: [area.width, area.height].map(Math.round), onTop: document.elementFromPoint(area.right - 1, area.top + area.height / 2)?.closest(".grip") !== null };
     });
     expect(row).toEqual({ gap: 12, tap: [44, 44], onTop: true });
     expect(await margins("dialog", "section h3, section .name", "section .switch i")).toEqual(same);
