@@ -19,7 +19,24 @@ function invented(): [string, Row][] {
     const date = addDays(today, -ago);
     return ["period_logs", { id: `00000000-0000-4000-9000-${String(ago).padStart(12, "0")}`, user_id: OWNER, date, intensity, collection_methods: [], updated_at: momentOf(date, "12:00") }];
   };
+  const id = (kind: string, n: number) => `00000000-0000-4000-${kind}-${String(n).padStart(12, "0")}`;
+  const lists: [string, string[], number[][]][] = [
+    ["Head", ["Headache", "Dizziness", "Neck pain"], [[1, 2, 4, 9, 16, 24], [12], [35]]],
+    ["Belly", ["Bloating", "Nausea", "Stomach ache"], [[1, 3, 4, 8, 10, 11, 19, 26], [6, 21], [3, 14, 27]]],
+    ["Body", ["Tiredness", "Back pain", "Sore throat", "Joint pain"], [[2, 3, 5, 9, 13, 17, 22], [7, 20], [], [40]]],
+  ];
+  const symptoms = lists.flatMap(([name, names, days], section): [string, Row][] => [
+    ["categories", { id: id("a000", section), user_id: OWNER, item_type: "symptom", name, icon: null, color: null, sort_order: section }],
+    ...names.flatMap((symptom, i): [string, Row][] => {
+      const item = section * 10 + i;
+      return [
+        ["symptom_items", { id: id("a001", item), user_id: OWNER, name: symptom, item_type: "symptom", category_id: id("a000", section), is_archived: false, created_date: null, updated_at: momentOf(addDays(today, -60), "12:00") }],
+        ...days[i].map((ago): [string, Row] => ["symptom_logs", { id: id("a002", item * 1000 + ago), user_id: OWNER, item_id: id("a001", item), date: addDays(today, -ago), value: (ago % 3) + 1, updated_at: momentOf(addDays(today, -ago), "12:00") }]),
+      ];
+    }),
+  ]);
   return [
+    ...symptoms,
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
     stool(3, "09:20", [3], {}),
@@ -36,7 +53,12 @@ function invented(): [string, Row][] {
 export async function openTrial(): Promise<Source> {
   const saved = window.localStorage.getItem(KEY);
   const far = imitateServer(() => window.localStorage.setItem(KEY, JSON.stringify(TABLE_NAMES.flatMap((table) => far.rows(table).map((row) => [table, row])))));
-  for (const [table, row] of saved ? (JSON.parse(saved) as [string, Row][]) : invented()) far.put(table as (typeof TABLE_NAMES)[number], row);
+  const kept = saved ? (JSON.parse(saved) as [string, Row][]) : [];
+  // A browser that tried Day before a part was built gets that part's example too.
+  const has = new Set(kept.map(([table]) => table));
+  const symptoms = new Set(["categories", "symptom_items", "symptom_logs"]);
+  const added = invented().filter(([table]) => !saved || (symptoms.has(table) && !has.has("symptom_items")));
+  for (const [table, row] of [...kept, ...added]) far.put(table as (typeof TABLE_NAMES)[number], row);
   const follow = () => (far.state.down = !navigator.onLine);
   follow();
   window.addEventListener("online", follow, true);

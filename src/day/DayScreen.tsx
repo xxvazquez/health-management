@@ -9,12 +9,13 @@ import { Icon, TypeIcon } from "./icons";
 import { Problems } from "./Problems";
 import { band, choicesFrom, details, face, inOrder, typeText, type Stool } from "./stool";
 import { StoolSheet, Types } from "./StoolSheet";
+import { SymptomsCard } from "./SymptomsCard";
 import { addDays, clockOf, dayOf, momentOf, write } from "./time";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
 import "./day.css";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences"];
+const TABLES: readonly TableName[] = ["categories", "symptom_items", "symptom_logs", "stool_logs", "stool_options", "period_logs", "user_preferences"];
 
 export function DayScreen({ open = openTrial }: { open?: () => Promise<Source> }) {
   const [source, setSource] = useState<Source | null>(null);
@@ -106,6 +107,7 @@ function Day() {
       </header>
       <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
+      <SymptomsCard day={day} today={today} />
       <section className="card c-stool" aria-labelledby="stool">
         <h2 id="stool">
           <TypeIcon type={4} size={20} />

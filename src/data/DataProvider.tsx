@@ -15,6 +15,8 @@ export interface Source {
 
 interface Data {
   rows: (table: TableName) => Row[];
+  /** What is stored at this moment, also when the screen hasn't caught up yet. */
+  read: (table: TableName) => Promise<Row[]>;
   /** Changes the server doesn't have yet, those that need an answer included. */
   waiting: Entry[];
   /** The last attempt to reach the server failed. */
@@ -81,6 +83,7 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
   const data = useMemo<Data>(
     () => ({
       rows: (table) => loaded?.rows.get(table) ?? [],
+      read: (table) => store.rows(owner, table),
       waiting: loaded?.waiting ?? [],
       unreachable,
       async save(changes) {
