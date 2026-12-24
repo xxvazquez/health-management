@@ -419,6 +419,9 @@ test.describe("day", () => {
       expect(colours).toEqual(types);
       expect(middle).toBeLessThan(17);
     }
+    // The circles speak for themselves; a screen reader still hears the size.
+    await expect(sheet.getByRole("group", { name: "Size" })).toHaveText("");
+    await expect(sheet.getByRole("button", { name: "Medium" })).toBeVisible();
   });
 
   test("a stool shows its sections in the order of Edit", async ({ page }) => {

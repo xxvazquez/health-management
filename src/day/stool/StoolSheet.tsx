@@ -189,7 +189,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
     },
     pellets: { words: words("pellets", fixed("pellets")), inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
     pieces: { words: words("pieces", fixed("pieces")), inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
-    size: { words: words("size", fixed("size")), onPick: one("size") },
+    size: { words: words("size", fixed("size")), inside: (word) => <WordIcon word={word} />, onPick: one("size") },
     colour: {
       words: words("colour", colours.words),
       row: 7,
