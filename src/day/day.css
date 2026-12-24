@@ -231,11 +231,10 @@ html:has(.sign-in) { --sky: #dbe4f0; background: var(--sky); }
 .day .sign-in { -webkit-user-select: none; user-select: none; }
 .day .sign-in input { -webkit-user-select: text; user-select: text; }
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
-/* Only its width is given, so it keeps its own proportions. */
-.day .sign-in img { width: 116px; height: auto; }
+/* Only the width is given, so both keep their own proportions. */
+.day .sign-in :is(img, .lettering) { width: 116px; height: auto; }
+.day .lettering { margin-top: calc(12px + var(--gap)); color: var(--tap); }
 .day .sign-in h1 { margin: 12px 0 36px; font-size: var(--page); font-weight: 500; color: var(--deep); }
-/* The name is written in capitals set apart. The space after the last one is evened out in front. */
-.day .sign-in .name { padding-left: .2em; letter-spacing: .2em; text-transform: uppercase; }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 .day .sign-in label { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; margin-left: var(--side); }
 .day .sign-in label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
