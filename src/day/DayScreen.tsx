@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
-import { connected, openAccount, signOut, useAccount } from "./account";
+import { connected, openAccount, signOut, useAccount, useLink } from "./account";
 import { Calendar } from "./Calendar";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
-import { SignIn } from "./SignIn";
+import { NewPassword, SignIn } from "./SignIn";
 import { inOrder, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
 import { StoolSheet, Types } from "./stool/StoolSheet";
@@ -29,14 +29,13 @@ export function DayScreen({ open }: { open?: () => Promise<Source> }) {
 
 function Signed() {
   const account = useAccount();
+  const [link, clearLink] = useLink();
   const id = account?.id;
   const open = useCallback(() => openAccount(id!), [id]);
   if (account === undefined) return <main className="day" />;
-  if (account === null)
+  if (account === null || link === "new password")
     return (
-      <main className="day">
-        <SignIn />
-      </main>
+      <main className="day">{account ? <NewPassword onDone={clearLink} /> : <SignIn link={link} />}</main>
     );
   return <Opened key={account.id} open={open} email={account.email} />;
 }

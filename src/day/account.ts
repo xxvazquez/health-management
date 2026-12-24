@@ -14,6 +14,21 @@ export interface Account {
   email: string;
 }
 
+/** What the link in a password email brought: a new password to set, a link too old to use, or nothing. */
+export type Link = "new password" | "expired" | null;
+
+/** Read as soon as the app loads, because signing in with the link clears it from the address. */
+const arrived: Link = (() => {
+  if (typeof window === "undefined") return null;
+  const given = new URLSearchParams(window.location.hash.slice(1));
+  if (given.get("type") === "recovery") return "new password";
+  return given.has("error_code") ? "expired" : null;
+})();
+export function useLink(): [Link, () => void] {
+  const [link, setLink] = useState(arrived);
+  return [link, () => setLink(null)];
+}
+
 /** Who is signed in: undefined until known, null when nobody is. */
 export function useAccount(): Account | null | undefined {
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
@@ -37,11 +52,31 @@ export function useAccount(): Account | null | undefined {
   return account;
 }
 
-/** What went wrong in words, or null once signed in. */
+const WRONG: Record<string, string> = {
+  invalid_credentials: "That email and password don’t match.",
+  over_email_send_rate_limit: "Too many emails. Try again later.",
+  over_request_rate_limit: "Too many tries. Try again later.",
+  weak_password: "That password is too easy to guess. Try a longer one.",
+  same_password: "That’s the password you already have.",
+};
+/** What went wrong in words, or null when nothing did. */
+const inWords = (error: { code?: string } | null, otherwise: string) => (error ? (WRONG[error.code ?? ""] ?? `${otherwise} Try again in a moment.`) : null);
+
 export async function signIn(email: string, password: string): Promise<string | null> {
   const { error } = await supabase!.auth.signInWithPassword({ email, password });
-  if (!error) return null;
-  return error.code === "invalid_credentials" ? "That email and password don’t match." : "Couldn’t sign in. Try again in a moment.";
+  return inWords(error, "Couldn’t sign in.");
+}
+
+/** Emails a link that comes back to this page. Doesn't say whether the email has an account. */
+export async function askForLink(email: string): Promise<string | null> {
+  const { origin, pathname } = window.location;
+  const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: origin + pathname });
+  return inWords(error, "Couldn’t send the link.");
+}
+
+export async function setPassword(password: string): Promise<string | null> {
+  const { error } = await supabase!.auth.updateUser({ password });
+  return inWords(error, "Couldn’t save the password.");
 }
 
 /** Only on this device. What wasn't sent yet stays here for the next time. */

@@ -3,30 +3,10 @@ import "fake-indexeddb/auto";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const auth = vi.hoisted(() => ({
-  getSession: vi.fn(),
-  signInWithPassword: vi.fn(),
-  signOut: vi.fn(),
-  tell: (() => undefined) as (event: string, session: unknown) => void,
-}));
-vi.mock("@/lib/supabase/client", () => ({
-  supabaseUrl: "https://project.example",
-  supabase: {
-    auth: {
-      ...auth,
-      onAuthStateChange: (tell: typeof auth.tell) => {
-        auth.tell = tell;
-        return { data: { subscription: { unsubscribe: () => undefined } } };
-      },
-    },
-    from: () => {
-      throw new Error("No connection");
-    },
-  },
-}));
+vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
+const { auth, session } = await import("./testAccount");
 const { DayScreen } = await import("./DayScreen");
 
-const session = { user: { id: "me", email: "me@example.com" } };
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal ??= () => undefined;
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
@@ -40,6 +20,7 @@ it("asks to sign in, says when it is wrong, and opens Day without invented recor
   auth.signInWithPassword.mockResolvedValueOnce({ error: { code: "invalid_credentials" } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("don’t match");
+  expect(auth.signInWithPassword).toHaveBeenLastCalledWith({ email: "me@example.com", password: "secret" });
 
   auth.signInWithPassword.mockImplementationOnce(async () => (auth.tell("SIGNED_IN", session), { error: null }));
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
@@ -59,4 +40,23 @@ it("stays signed in when it opens without a connection", async () => {
   await screen.findByRole("heading", { name: "Stool" });
   auth.tell("INITIAL_SESSION", null);
   await waitFor(() => expect(screen.getByRole("heading", { name: "Stool" })).toBeInTheDocument());
+});
+
+it("emails a link for a forgotten password and fills in the end of the email", async () => {
+  auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+  render(<DayScreen />);
+  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "me@example.com" } });
+  fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+  expect(screen.getByLabelText("Email")).toHaveValue("me@example.com");
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "me" } });
+  auth.resetPasswordForEmail.mockResolvedValueOnce({ error: { code: "over_email_send_rate_limit" } });
+  fireEvent.click(screen.getByRole("button", { name: "Email me a link" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Too many emails");
+  auth.resetPasswordForEmail.mockResolvedValueOnce({ error: null });
+  fireEvent.click(screen.getByRole("button", { name: "Email me a link" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("on its way");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(auth.resetPasswordForEmail).toHaveBeenLastCalledWith("me@gmail.com", { redirectTo: window.location.origin + window.location.pathname });
+  fireEvent.click(screen.getByRole("button", { name: "Back to sign in" }));
+  expect(screen.getByLabelText("Password")).toBeInTheDocument();
 });

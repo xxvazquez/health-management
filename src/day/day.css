@@ -220,20 +220,25 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .add { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--gap); padding: 12px 6px 12px var(--side); }
 .day .example button { min-height: var(--box); padding: 0 var(--gap); color: var(--tap); }
 .day .add input { min-height: var(--box); padding: 0 12px; border: 0; border-radius: var(--round); outline: none; background: var(--field); font: inherit; color: inherit; }
-/* The whole screen is the picture, white at the top like the bar of the phone above it. */
-html:has(.sign-in) { background: #fff; }
-.day .sign-in { --row: 52px; display: grid; justify-items: center; padding: 14dvh var(--side) 0; font-size: max(16px, var(--title)); }
-.day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--card) 20%, transparent 60%), url("/background.webp") center / cover; }
+/* The whole screen is the picture. Its top is nearly white, so a pale blue covers it: the white card stands out, and the bars of the phone match. */
+html:has(.sign-in) { --sky: #dbe4f0; background: var(--sky); }
+.day .sign-in { --row: 52px; display: grid; justify-items: center; padding: 12dvh var(--side) 0; font-size: max(16px, var(--title)); }
+.day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
 /* Only its width is given, so it keeps its own proportions. */
 .day .sign-in img { width: 116px; height: auto; }
 .day .sign-in h1 { margin: 12px 0 36px; font-size: var(--page); font-weight: 500; color: var(--deep); }
-.day .sign-in .card { width: 100%; margin: 0; padding: 0; }
-.day .sign-in label { display: grid; grid-template-columns: 6em 1fr; align-items: center; margin-left: var(--side); }
+/* The name is written in capitals set apart. The space after the last one is evened out in front. */
+.day .sign-in .name { padding-left: .2em; letter-spacing: .2em; text-transform: uppercase; }
+.day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
+.day .sign-in label { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; margin-left: var(--side); }
+.day .sign-in label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
 .day .sign-in label + label { box-shadow: inset 0 1px var(--line); }
 /* Smaller text than this would make an iPhone zoom in on the field. */
 .day .sign-in input { width: 100%; min-height: var(--row); padding: 0 var(--side) 0 0; border: 0; outline: none; background: none; font: inherit; color: inherit; }
-.day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); color: var(--bad); }
-.day .sign-in button { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 26%, var(--card)); text-align: center; color: var(--deep); }
+.day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
+.day .sign-in [role="alert"] { color: var(--bad-ink); }
+.day .sign-in button { min-height: var(--box); margin-top: var(--gap); padding: 0 var(--side); color: var(--deep); }
+.day .sign-in .main { width: 100%; min-height: var(--row); margin-top: var(--side); border-radius: var(--round-card); background: color-mix(in srgb, var(--tap) 40%, var(--card)); text-align: center; box-shadow: var(--lifted); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .sign-in) input::placeholder { color: var(--ink2); }
 .day .add button { min-width: 52px; min-height: var(--box); text-align: center; }
