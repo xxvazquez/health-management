@@ -55,7 +55,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
                 </>
               ) : (
                 <>
-                  <p>It is still on this phone, but the database didn’t accept it: {problem.message}</p>
+                  <p>It is still on this phone, but the database didn’t accept it ({problem.code}).</p>
                   <Version name="Here" row={entry.row} />
                   <div className="choose">
                     <button onClick={() => void give(entry, "try again")}>Try again</button>
