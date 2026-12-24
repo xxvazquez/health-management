@@ -147,19 +147,21 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
           }
         />
         <Boxes heading="Pellets" words={withStored(PELLETS, [pelletsOf(stool)])} chosen={[pelletsOf(stool)]} inside={shorter} onPick={(word) => change(choosePellets(stool, word))} />
-        <Boxes heading="Pieces" words={withStored(PIECES, [piecesOf(stool)])} chosen={[piecesOf(stool)]} inside={shorter} onPick={(word) => change(choosePieces(stool, word))} />
-        <Boxes heading="Size" words={withStored(SIZES, [stool.size])} chosen={[stool.size]} onPick={(word) => change({ size: stool.size === word ? null : word })} />
+        <div className="pair">
+          <Boxes heading="Pieces" words={withStored(PIECES, [piecesOf(stool)])} chosen={[piecesOf(stool)]} inside={shorter} onPick={(word) => change(choosePieces(stool, word))} />
+          <Boxes heading="Size" words={withStored(SIZES, [stool.size])} chosen={[stool.size]} onPick={(word) => change({ size: stool.size === word ? null : word })} />
+        </div>
         <Boxes
           heading="Colour"
-          narrow
+          row={7}
           words={withStored(choices.color, [stool.color])}
           chosen={[stool.color]}
           inside={(word) => (choices.swatch(word) ? <i className="swatch" style={{ background: choices.swatch(word) }} /> : shown(word))}
           onPick={(word) => change({ color: stool.color === word ? null : word })}
         />
-        <Boxes heading="Paper" words={PAPER} chosen={hygiene} onPick={(word) => change({ hygiene: togglePaper(stool.hygiene, word) })} />
-        <Boxes heading="Washed" words={withStored(WASHED, hygiene.filter((word) => !PAPER.includes(word)))} chosen={hygiene} onPick={(word) => change({ hygiene: toggle(stool.hygiene, word) })} />
-        <Boxes heading="Time" narrow words={timesFor(stool)} chosen={[timeOf(stool)]} inside={(time) => time} onPick={(time) => change(chooseTime(stool, time))} />
+        <Boxes heading="Paper" row={4} words={PAPER} chosen={hygiene} onPick={(word) => change({ hygiene: togglePaper(stool.hygiene, word) })} />
+        <Boxes heading="Washed" row={4} words={withStored(WASHED, hygiene.filter((word) => !PAPER.includes(word)))} chosen={hygiene} onPick={(word) => change({ hygiene: toggle(stool.hygiene, word) })} />
+        <Boxes heading="Time" row={7} words={timesFor(stool)} chosen={[timeOf(stool)]} inside={(time) => time} onPick={(time) => change(chooseTime(stool, time))} />
         <section>
           <h3>Note</h3>
           <textarea
@@ -188,13 +190,13 @@ export function StoolSheet({ id, fresh, today, choices, onClose }: { id: string;
 }
 
 /** One group of choices. Every choice is a box of the same size, with an icon
- * and its word below, or with `inside` in it. Narrow groups fit seven in a row
- * like the types, the others five. */
-function Boxes({ heading, words, chosen, inside, narrow, onPick }: { heading: string; words: string[]; chosen: (string | null | undefined)[]; inside?: (word: string) => ReactNode; narrow?: boolean; onPick: (word: string) => void }) {
+ * and its word below, or with `inside` in it. Four in a row leave longer words
+ * on one line; seven line up with the types. */
+function Boxes({ heading, words, chosen, inside, row = 5, onPick }: { heading: string; words: string[]; chosen: (string | null | undefined)[]; inside?: (word: string) => ReactNode; row?: 4 | 5 | 7; onPick: (word: string) => void }) {
   return (
     <section>
       <h3>{heading}</h3>
-      <div className={narrow ? "tiles narrow" : "tiles"} role="group" aria-label={heading}>
+      <div className={`tiles row${row}`} role="group" aria-label={heading}>
         {words.map((word) => (
           <button key={word} aria-label={shown(word)} aria-pressed={chosen.includes(word)} onClick={() => onPick(word)}>
             <span className="tile">{inside ? inside(word) : <WordIcon word={word} />}</span>

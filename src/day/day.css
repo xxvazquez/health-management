@@ -98,15 +98,27 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 .day .hint { padding: 0 16px 8px; text-align: center; color: var(--bad); }
 
-/* The first and last box stand at the page's margins, whether a row holds five
- * or seven. The word below may be wider than its box. */
+/* The first and last box stand at the page's margins, however many
+ * a row holds. The word below may be wider than its box. */
 .day .tiles { --box: 44px; --word: min(70px, calc((100vw - 76px) / 4)); display: grid; grid-template-columns: repeat(5, var(--box)); justify-content: space-between; row-gap: 2px; padding: 0 16px; }
-.day .tiles.narrow { --word: var(--box); grid-template-columns: repeat(7, var(--box)); }
+.day .tiles.row4 { --word: min(92px, calc((100vw - 76px) / 3)); grid-template-columns: repeat(4, var(--box)); }
+.day .row4 button:is(:nth-child(4n), :nth-child(4n + 1)) { --word: 76px; }
+.day .tiles.row7 { --word: var(--box); grid-template-columns: repeat(7, var(--box)); }
+/* Two groups of three share a row, in line with the first and last three of a row of seven. */
+.day .pair { display: grid; grid-template-columns: 1fr 1fr; --inner: calc((200% - 340px) / 6 + 22px); }
+.day .pair .tiles { --word: 50px; grid-template-columns: repeat(3, var(--box)); padding: 0 var(--inner) 0 16px; }
+.day .pair section + section .tiles { padding: 0 16px 0 var(--inner); }
+/* The line between them is as tall as the boxes, clear of the headings. */
+.day .pair section + section .tiles { position: relative; }
+.day .pair section + section .tiles::before { content: ""; position: absolute; top: 5px; left: 0; width: 1px; height: var(--box); background: var(--line); }
+.day .pair section + section h3 { padding-left: var(--inner); }
 .day .tiles button { width: var(--word); margin-inline: calc((var(--box) - var(--word)) / 2); display: grid; justify-items: center; align-content: start; gap: 5px; padding: 5px 0 7px; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: break-word; }
 .day .tiles .tile { width: var(--box); height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 .day .tiles [aria-pressed="true"] .tile { background: var(--m); color: var(--k); }
-.day .swatch { width: 24px; height: 24px; border-radius: 4px; }
+/* A colour fills its box. The chosen one gets a ring, set off by a white line so it shows on any colour. */
+.day .swatch { width: 100%; height: 100%; border-radius: inherit; }
+.day [aria-pressed="true"] .swatch { box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 5px var(--card); }
 .day .note { display: block; width: calc(100% - 32px); margin: 10px 16px 14px; padding: 12px; resize: none; field-sizing: content; min-height: 44px; max-height: 30vh; border: 0; border-radius: 10px; outline: none; background: var(--field); font: inherit; color: inherit; }
 .day .note::placeholder { color: var(--ink2); }
 .day .delete { width: 100%; min-height: 44px; padding: 0 16px; border-top: 1px solid var(--grid); border-radius: 0; color: var(--bad); }
