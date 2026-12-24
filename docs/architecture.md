@@ -90,7 +90,7 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 ## Day's data layer
 
-`src/data/` is the saving and loading of the new Day app. No screen uses it yet; it replaces the cache, outbox and direct writes above when Day does.
+`src/data/` is the saving and loading of the new Day app, at `/day`. It replaces the cache, outbox and direct writes above; the earlier screens don't use it.
 
 | File | What it does |
 |---|---|
@@ -98,12 +98,24 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 | `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
 | `sync.ts` | Sends what waits, then loads everything; `settle` applies the person's answer to a problem |
 | `server.ts` | The only file that writes to Supabase |
+| `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
+| `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 
 - A record and its unsent change are one stored value, so one can't exist without the other. A save of several records stores all or none.
 - A change waits until the server confirms it. A refused one stays, with its content and the reason.
 - An existing record is changed or deleted only if its `updated_at` is still the one this device last saw. Otherwise it becomes a clash with both versions, and nothing is overwritten until the person chooses.
 - A change that arrived without an answer is recognised by its own `updated_at`, so sending it again doesn't make a second record.
 - Loading never touches a record that still waits. An incomplete list, or an answer given while signed out, is not used.
+
+### The Day screen
+
+Being built in `src/day/`; so far the week, the calendar and stool. It can't sign in yet: it opens on invented records and the imitated database (`trial.ts`), both kept in the browser, and reaches nothing outside it.
+
+- The earlier pages live in `src/app/(old)/` with their own layout and stylesheet. Day loads neither.
+- A tap saves at once, and only the columns that changed are written, so columns Day doesn't show stay as they were.
+- A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
+- A stool added today gets the time of that moment. One added on an earlier day isn't saved until its time is set, and a time still to come isn't saved.
+- `toggleType`, `choosePieces` and the other rules for a stool are in `stool.ts`, apart from the screen.
 
 ## Data shapes
 
@@ -244,9 +256,10 @@ npm run test:smoke
 ```
 
 - They cover every page's demo content at both sizes, redirects, the 404 page, navigation, Log's sections and the main sheets and discard prompts
+- `day.spec.ts` does save, on Day's invented records: offline, after a reload, on an earlier day, and with the phone's Back
 - Any console error, failed request or call to another origin fails the test (`e2e/fixtures.ts`)
 - When CI fails, the `smoke-test-results` artifact holds each screenshot and trace for 7 days. Open one with `npx playwright show-trace <trace.zip>`
-- Demo data is read-only, so writes and sync are left to Vitest
+- The earlier screens' demo data is read-only, so their writes and sync are left to Vitest
 - Each section of the demo data (`src/lib/demoData.ts`) has its own seeded stream, so changing one never reshuffles another. Today's lunch is fixed (`DEMO_TODAY_LUNCH`) for tests to assert on
 
 ---

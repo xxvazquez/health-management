@@ -35,6 +35,8 @@ interface Schema extends DBSchema {
 export type Change =
   /** Adds a record, or changes the given columns of an existing one. */
   | { table: TableName; row: Row }
+  /** Changes the given columns of a record that is still there; if it is gone, nothing is saved. */
+  | { table: TableName; edit: Row }
   | { table: TableName; remove: Row };
 
 /** Nothing of this save was stored. What was typed must stay on screen. */
@@ -78,9 +80,10 @@ export async function openStore(name = "lauva-day") {
         let count = (await tx.objectStore("counters").get("edit")) ?? 0;
         for (const change of changes) {
           count += 1;
-          const given = "row" in change ? change.row : change.remove;
+          const given = "row" in change ? change.row : "edit" in change ? change.edit : change.remove;
           const key = keyOf(change.table, given);
           const now = await records.get([owner, change.table, key]);
+          if ("edit" in change && !now?.row) throw new Error("The record is gone");
           if ("remove" in change) {
             if (!now) continue;
             // Never left this device, so there is nothing to delete elsewhere.
@@ -89,7 +92,7 @@ export async function openStore(name = "lauva-day") {
               continue;
             }
           }
-          const row = "remove" in change ? null : { ...now?.row, ...change.row, user_id: owner, ...(TABLES[change.table].versioned ? { updated_at: stamp() } : {}) };
+          const row = "remove" in change ? null : { ...now?.row, ...given, user_id: owner, ...(TABLES[change.table].versioned ? { updated_at: stamp() } : {}) };
           const entry: Entry = { owner, table: change.table, key, row, base: now?.base ?? null, order: now?.order ?? count, edit: count, sent: now?.sent ?? [] };
           // A clash stays open until it is answered; a refused change gets another try.
           if (now?.problem?.kind === "clash") entry.problem = now.problem;

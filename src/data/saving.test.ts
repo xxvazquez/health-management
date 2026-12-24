@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeServer } from "./fakeServer";
+import { imitateServer } from "./imitation";
 import { NotSavedError, openStore, type Store } from "./store";
 import { send, settle, sync, UnreachableError } from "./sync";
 import { TABLE_NAMES, type Row, type TableName } from "./tables";
@@ -7,14 +7,14 @@ import { TABLE_NAMES, type Row, type TableName } from "./tables";
 const ME = "me";
 let store: Store;
 let other: Store;
-let far: ReturnType<typeof fakeServer>;
+let far: ReturnType<typeof imitateServer>;
 let n = 0;
 
 beforeEach(async () => {
   n += 1;
   store = await openStore(`phone-${n}`);
   other = await openStore(`second-${n}`);
-  far = fakeServer();
+  far = imitateServer();
 });
 afterEach(() => {
   vi.restoreAllMocks();
