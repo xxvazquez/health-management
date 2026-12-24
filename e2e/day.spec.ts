@@ -35,6 +35,37 @@ test.describe("day", () => {
     await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ })).toBeVisible();
   });
 
+  test("a workout starts from the last weight and shows in the week", async ({ page }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Squat", exact: true }).click();
+    const sheet = page.getByRole("dialog", { name: "Squat" });
+    await expect(sheet.getByLabel("Weight in kg")).toHaveValue("62.5");
+    await sheet.getByRole("button", { name: "2.5 kg more", exact: true }).click();
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await expect(sheet).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
+  });
+
+  test("+ opens a window for a new exercise, and Back closes only that", async ({ page }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Edit workout" }).click();
+    const list = page.getByRole("dialog", { name: "Edit workout" });
+    const asked = page.getByRole("dialog", { name: "New exercise" });
+    await list.getByRole("button", { name: "Add an exercise" }).click();
+    await expect(asked.getByLabel("Name")).toBeFocused();
+    await page.goBack();
+    await expect(asked).toHaveCount(0);
+    await list.getByRole("button", { name: "Add an exercise" }).click();
+    await page.keyboard.type("Running");
+    await asked.getByRole("combobox", { name: "Unit" }).selectOption("Other…");
+    await expect(asked.getByLabel("Your unit")).toBeFocused();
+    await page.keyboard.type("km");
+    await page.keyboard.press("Enter");
+    await expect(asked).toHaveCount(0);
+    await expect(list.getByRole("button", { name: "Archive Running" })).toBeVisible();
+  });
+
   test("Back closes what is open and stays on Day", async ({ page }) => {
     await page.goto("/help/");
     await page.goto("/day/");
@@ -619,7 +650,7 @@ test.describe("day", () => {
     expect(await below()).toBe(0);
   });
 
-  test("the hour is readable on every stool of the week", async ({ page }) => {
+  test("the text is readable on every box of the week", async ({ page }) => {
     await page.goto("/day/");
     for (const type of [1, 4, 7]) {
       await page.getByRole("button", { name: `Add stool type ${type}` }).click();
@@ -638,7 +669,7 @@ test.describe("day", () => {
       });
       return Object.fromEntries(all);
     });
-    expect(Object.keys(contrast).sort()).toEqual(["box t-hard", "box t-loose", "box t-usual"]);
+    expect(Object.keys(contrast).sort()).toEqual(["box c-workout", "box t-hard", "box t-loose", "box t-usual"]);
     for (const ratio of Object.values(contrast)) expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 });

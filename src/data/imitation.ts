@@ -13,7 +13,7 @@ export function imitateServer(changed: () => void = () => undefined) {
     /** Runs while a change is on its way. */
     meanwhile: null as null | (() => Promise<unknown>),
   };
-  const LINKS: Partial<Record<TableName, [string, TableName]>> = { symptom_logs: ["item_id", "symptom_items"], symptom_items: ["category_id", "categories"] };
+  const LINKS: Partial<Record<TableName, [string, TableName]>> = { symptom_logs: ["item_id", "symptom_items"], symptom_items: ["category_id", "categories"], workout_logs: ["item_id", "workout_items"], workout_items: ["category_id", "categories"] };
   const place = (table: TableName, row: Row) => `${String(row.user_id)} ${keyOf(table, row)}`;
   const copy = (row: Row): Row => ({ ...row, ...(row.updated_at ? { updated_at: String(row.updated_at).replace("Z", "+00:00") } : {}) });
 

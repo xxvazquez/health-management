@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Drawing } from "../parts/Drawing";
 import { Icon, type IconName } from "../parts/icons";
 
 /** The seven Bristol types, each drawn as it looks. No icon set has them. */
@@ -67,10 +68,4 @@ export function WordIcon({ word }: { word: string }) {
   return <Icon name={WORDS[word] ?? "own"} />;
 }
 
-export function TypeIcon({ type, size = 24 }: { type: number; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-      {TYPES[type]}
-    </svg>
-  );
-}
+export const TypeIcon = ({ type, size }: { type: number; size?: number }) => <Drawing size={size}>{TYPES[type]}</Drawing>;

@@ -25,7 +25,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
-- Everything to tap is at least 44px high. Only a stool in the week strip is less, 42px.
+- Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.
 - There are three kinds of things to tap, and no others. `Press` and `Word` in `parts/Button.tsx` make the first two, and `reuse.test.ts` fails when a button is made in another way:
 
 | Kind | For | Such as |
@@ -37,7 +37,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
-- Only what no icon set shows clearly is drawn by hand: the seven stool types and some symptoms, such as cramps and mucus (`stoolIcons.tsx`). A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
+- Only what no icon set shows clearly is drawn by hand: the seven stool types, some symptoms, such as cramps and mucus (`stoolIcons.tsx`), and the lifts (`ExerciseIcon.tsx`). An exercise without a drawing shows two letters of its name. A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
 - Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more of a pale tint, as on the paper. The balls of Size are filled, because their size is what they say.
 - An icon is 20px.
 

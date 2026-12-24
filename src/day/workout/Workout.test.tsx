@@ -1,0 +1,211 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { leaveScreen } from "@/lib/leaveScreen";
+import type { Source } from "@/data/DataProvider";
+import { imitateServer } from "@/data/imitation";
+import { openStore } from "@/data/store";
+import type { Row } from "@/data/tables";
+import { DayScreen } from "../DayScreen";
+import { addDays, dayOf } from "../time";
+
+const ME = "me";
+const today = dayOf(new Date());
+const before = addDays(today, -2);
+let far: ReturnType<typeof imitateServer>;
+let source: Source;
+let n = 0;
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+});
+beforeEach(async () => {
+  far = imitateServer();
+  source = { store: await openStore(`workout-${++n}`), server: far.server, owner: ME };
+});
+afterEach(async () => {
+  await leaveScreen();
+  source.store.close();
+});
+
+const log = (id: string, date: string, weight_kg: number, clock: string): Row => ({ id, user_id: ME, item_id: "sq", date, weight_kg, updated_at: `${date}T${clock}:00.123456+00:00` });
+const known = () => {
+  far.put("categories", { id: "c", user_id: ME, item_type: "workout", name: "Strength Training" });
+  far.put("workout_items", { id: "sq", user_id: ME, name: "Squat", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+};
+const open = async () => {
+  const opened = async () => source;
+  render(<DayScreen open={opened} />);
+  await screen.findByRole("heading", { name: "Workout" });
+  await waitFor(async () => expect(await source.store.rows(ME, "workout_logs")).toHaveLength(far.rows("workout_logs").length));
+};
+const tap = (name: string | RegExp, inside: HTMLElement = document.body) => fireEvent.click(within(inside).getByRole("button", { name }));
+const sheet = () => screen.findByRole("dialog");
+const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+const weights = () => far.rows("workout_logs").map((row) => [row.date, row.weight_kg]);
+
+it("starts from the last weight, takes another and shows it in the week", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, "10:00"));
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+  const panel = await sheet();
+  const field = within(panel).getByLabelText("Weight in kg");
+  expect(field).toHaveValue("60");
+  tap("2.5 kg more", panel);
+  expect(field).toHaveValue("62.5");
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 62.5]]));
+  expect(screen.getByRole("button", { name: "Squat, 62.5 kg" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Squat, 60 kg" })).toBeVisible();
+});
+
+it("saves the last weight unchanged with Done, and nothing with Cancel", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, "10:00"));
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+  const panel = await sheet();
+  tap("1.25 kg more", panel);
+  await waitFor(() => expect(weights()).toHaveLength(2));
+  tap("Cancel", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60]]));
+  tap("Squat");
+  tap("Done", await sheet());
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 60]]));
+});
+
+it("makes up no weight for an exercise without one", async () => {
+  known();
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+  let panel = await sheet();
+  expect(within(panel).getByLabelText("Weight in kg")).toHaveValue("");
+  tap("Done", panel);
+  await closed();
+  expect(weights()).toEqual([]);
+  tap("Squat");
+  panel = await sheet();
+  const field = within(panel).getByLabelText("Weight in kg");
+  fireEvent.change(field, { target: { value: "abc" } });
+  tap("Done", panel);
+  expect(await within(panel).findByRole("alert")).toHaveTextContent("Enter a number above 0.");
+  fireEvent.change(field, { target: { value: "61,25" } });
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[today, 61.25]]));
+});
+
+it("opens what is already done instead of adding it again, and takes another weight", async () => {
+  known();
+  far.put("workout_logs", log("a", today, 60, "10:00"));
+  await open();
+  const box = await screen.findByRole("button", { name: "Squat" });
+  await waitFor(() => expect(box).toHaveAttribute("aria-pressed", "true"));
+  fireEvent.click(box);
+  const panel = await sheet();
+  expect(within(panel).queryByLabelText("Weight in kg")).toBeNull();
+  tap("Add another", panel);
+  fireEvent.change(await within(panel).findByLabelText("Weight in kg"), { target: { value: "65" } });
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[today, 60], [today, 65]]));
+  expect(screen.getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Squat, 60 kg" })).toBeNull();
+});
+
+it("deletes only the weight that is chosen, after asking", async () => {
+  known();
+  far.put("workout_logs", log("a", today, 60, "10:00"));
+  far.put("workout_logs", log("b", today, 65, "10:10"));
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat, 65 kg" }));
+  const panel = await sheet();
+  tap("60 kg", panel);
+  await waitFor(() => expect(within(panel).getByRole("button", { name: "60 kg" })).toHaveAttribute("aria-pressed", "true"));
+  tap("Delete", panel);
+  const question = await screen.findByRole("alertdialog");
+  expect(question).toHaveTextContent("Delete 60 kg?");
+  tap("Delete", question);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[today, 65]]));
+});
+
+it("changes nothing when it is only opened and closed", async () => {
+  known();
+  far.put("workout_logs", log("a", today, 60, "10:00"));
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat, 60 kg" }));
+  tap("Done", await sheet());
+  await closed();
+  expect(far.calls).toEqual([]);
+});
+
+it("adds the first exercise, with the category the database wants", async () => {
+  await open();
+  tap("Add your exercises");
+  const panel = await sheet();
+  tap("Add an exercise", panel);
+  const asked = within(screen.getByRole("dialog", { name: "New exercise" }));
+  expect(asked.getByRole("button", { name: "Add" })).toBeDisabled();
+  fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Running" } });
+  fireEvent.change(asked.getByLabelText("Unit"), { target: { value: "minutes" } });
+  fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Running", unit: "minutes", category_id: far.rows("categories")[0]?.id }]));
+  fireEvent.click(within(panel).getByRole("button", { name: "Archive Running" }));
+  await waitFor(() => expect(far.rows("workout_items")[0].is_archived).toBe(true));
+  tap("Delete Running", panel);
+  tap("Delete", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(far.rows("workout_items")).toEqual([]));
+});
+
+it("counts a new exercise in a unit of one's own, and offers it again", async () => {
+  known();
+  await open();
+  tap("Edit workout");
+  const panel = await sheet();
+  const ask = () => {
+    tap("Add an exercise", panel);
+    return within(screen.getByRole("dialog", { name: "New exercise" }));
+  };
+  let asked = ask();
+  const fill = (label: string, value: string) => fireEvent.change(asked.getByLabelText(label), { target: { value } });
+  const add = () => fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  fill("Name", "squat");
+  add();
+  expect(asked.getByRole("alert")).toHaveTextContent("It’s already in the list.");
+  fill("Name", "Running");
+  fill("Unit", "");
+  fill("Your unit", "steps");
+  add();
+  expect(asked.getByRole("alert")).toHaveTextContent("It’s already in Apple Health.");
+  fill("Your unit", "km");
+  add();
+  expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull();
+  await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Squat" }, { name: "Running", unit: "km" }]));
+  asked = ask();
+  expect(asked.getByRole("option", { name: "km" })).toBeInTheDocument();
+  fireEvent.click(asked.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull();
+  expect(far.rows("workout_items")).toHaveLength(2);
+});
+
+it("sorts the exercises A–Z", async () => {
+  known();
+  far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("user_preferences", { user_id: ME, prefs: { orders: { workout: ["sq", "be"] } } });
+  await open();
+  tap("Edit workout");
+  const panel = await sheet();
+  const sort = within(panel).getByRole("button", { name: "Sort A–Z" });
+  await waitFor(() => expect(sort).toBeEnabled());
+  fireEvent.click(sort);
+  await waitFor(() => expect(far.rows("user_preferences")).toMatchObject([{ prefs: { orders: { workout: ["be", "sq"] } } }]));
+  expect(sort).toBeDisabled();
+});

@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Row } from "@/data/tables";
-import { AddWord } from "../parts/AddWord";
+import { AddWord, useAdding } from "../parts/AddWord";
 import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { layoutOf, setBeside, type Layout } from "../parts/layout";
@@ -25,22 +24,16 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   const { rows } = useData();
   const { options, preferences, layout, failed, arrange, editChoices, offer } = useStoolSetup();
   const [section, setSection] = useState<Section | null>(null);
-  const [adding, setAdding] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
+  const { adding, field, toggle, close } = useAdding();
   const colours = coloursFrom(options, preferences);
   const taken = (own: OwnSection, word: string) => {
     const other = heldBy(own, word, options, preferences);
     if (other) return SECTIONS[other];
     return withWord(own, choicesOf(own, options, preferences), word) ? null : "the list";
   };
-  // An iPhone only brings up the keyboard for a field focused during the tap itself.
-  const toggleAdding = () => {
-    flushSync(() => setAdding(!adding));
-    field.current?.focus();
-  };
   const leave = () => {
     setSection(null);
-    setAdding(false);
+    close();
   };
   useBackCloses(true, () => {
     if (section === null) onClose();
@@ -60,7 +53,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           <Tools onBack={leave}>
             {own && (
               <>
-                <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggleAdding}>
+                <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggle}>
                   <Icon name="plus" />
                 </button>
                 <button aria-label="Sort A–Z" disabled={isSorted(choicesOf(own, options, preferences))} onClick={() => void editChoices(own, sorted)}>

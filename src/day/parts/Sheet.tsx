@@ -24,6 +24,23 @@ export const Tools = ({ onBack, children }: { onBack?: () => void; children?: Re
   </span>
 );
 
+/** The left of the sheet of one record: Cancel while it is new, then Delete, and Edit while it is only read. */
+export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fresh: boolean; editing: boolean; onCancel: () => void; onDelete: () => void; onEdit: () => void }) =>
+  fresh ? (
+    <Word onClick={onCancel}>Cancel</Word>
+  ) : (
+    <Tools>
+      <button aria-label="Delete" onClick={onDelete}>
+        <Icon name="bin" />
+      </button>
+      {!editing && (
+        <button aria-label="Edit" onClick={onEdit}>
+          <Icon name="pencil" />
+        </button>
+      )}
+    </Tools>
+  );
+
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given. */
@@ -78,7 +95,9 @@ export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick=
   );
 }
 
-export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
+/** A small window over everything, with a question or something to fill in.
+ * With a `tone` its title stands on a band of that colour, as on a sheet. */
+export function Window({ title, tone, role, onCancel, children }: { title: string; tone?: string; role?: "alertdialog"; onCancel: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useOpen(dialog);
@@ -86,24 +105,39 @@ export function Confirm({ question, note = "This can’t be undone.", action, on
     <dialog
       ref={dialog}
       tabIndex={-1}
-      className="confirm"
-      role="alertdialog"
+      className={`window${tone ? ` headed c-${tone}` : ""}`}
+      role={role}
       aria-labelledby={heading}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        onNo();
+        onCancel();
       }}
     >
-      <h2 id={heading}>{question}</h2>
-      <p>{note}</p>
-      <div>
-        <Press onClick={onNo}>Cancel</Press>
-        <Press bad onClick={onYes}>
-          {action}
-        </Press>
-      </div>
+      <h2 id={heading}>{title}</h2>
+      {children}
     </dialog>
+  );
+}
+
+/** The two buttons that end a window. Without `onYes` the second sends its form. */
+export function Answers({ action, danger, disabled, onYes, onNo }: { action: string; danger?: boolean; disabled?: boolean; onYes?: () => void; onNo: () => void }) {
+  return (
+    <div className="answers">
+      <Press onClick={onNo}>Cancel</Press>
+      <Press main={!danger} bad={danger} submit={!onYes} disabled={disabled} onClick={onYes}>
+        {action}
+      </Press>
+    </div>
+  );
+}
+
+export function Confirm({ question, note = "This can’t be undone.", action, onYes, onNo }: { question: string; note?: string; action: string; onYes: () => void; onNo: () => void }) {
+  return (
+    <Window title={question} role="alertdialog" onCancel={onNo}>
+      <p>{note}</p>
+      <Answers action={action} danger onYes={onYes} onNo={onNo} />
+    </Window>
   );
 }
 

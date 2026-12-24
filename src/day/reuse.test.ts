@@ -102,7 +102,7 @@ it("gives every heading of a kind the same size", () => {
 
 it("takes every text size from the six there are", () => {
   // The hour under a stool, the smallest there is, and the sign-in, where less than 16px makes an iPhone zoom in.
-  const own = [".day .box > span", ".day .sign-in"];
+  const own = [".day .box > span", ".day :is(.fields, .sign-in)"];
   const found = rules
     .filter(({ selector }) => selector.startsWith(".day") && !own.includes(selector))
     .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|text|title|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));

@@ -1,0 +1,93 @@
+"use client";
+
+import { useState } from "react";
+import { useData } from "@/data/DataProvider";
+import { useAdding } from "../parts/AddWord";
+import { EditList } from "../parts/EditList";
+import { Icon } from "../parts/icons";
+import { Quiet } from "../parts/Message";
+import { NotSaved } from "../parts/NotSaved";
+import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
+import { useChanges } from "../parts/useSaving";
+import { ExerciseIcon } from "./ExerciseIcon";
+import { NewExercise } from "./NewExercise";
+import { useWorkout } from "./useWorkout";
+import { addExercise, heldIn, isSorted, saveExerciseOrder, sorted, unitsOf, type Exercise } from "./workout";
+
+/** The person's exercises: which are on the card, in what order, those archived, and new ones. */
+export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => void }) {
+  const { rows, read } = useData();
+  const { failed, change } = useChanges();
+  const { exercises, lifts } = useWorkout();
+  const { adding, field, toggle, close } = useAdding();
+  const [deleting, setDeleting] = useState<Exercise | null>(null);
+  useBackCloses(true, () => {
+    if (adding) close();
+    else onClose();
+    return !adding;
+  });
+
+  const order = (ids: string[]) => change(async () => [saveExerciseOrder((await read("user_preferences"))[0], ids)]);
+  const add = (name: string, unit: string) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, today));
+  return (
+    <>
+      <Sheet
+        title="Edit workout"
+        icon={null}
+        tone="workout"
+        onClose={onClose}
+        left={
+          <Tools>
+            <button aria-label="Add an exercise" aria-expanded={adding} onClick={toggle}>
+              <Icon name="plus" />
+            </button>
+            <button aria-label="Sort A–Z" disabled={isSorted(exercises)} onClick={() => void order(sorted(exercises).map((exercise) => exercise.id))}>
+              <Icon name="sort" />
+            </button>
+          </Tools>
+        }
+      >
+        {failed && <NotSaved />}
+        {exercises.length === 0 && <Quiet>No exercises yet. Add one with +.</Quiet>}
+        {exercises.length > 0 && (
+          <EditList
+              label="Exercises"
+              items={exercises.map((exercise) => ({
+                key: exercise.id,
+                name: exercise.name,
+                on: exercise.on,
+                icon: <ExerciseIcon name={exercise.name} size={20} />,
+                onDelete: lifts.some((lift) => lift.item_id === exercise.id) ? undefined : () => setDeleting(exercise),
+              }))}
+              onArchive={(id, archived) => void change(async () => [{ table: "workout_items", edit: { id, is_archived: archived } }])}
+              onOrder={order}
+            />
+        )}
+      </Sheet>
+      {adding && (
+        <NewExercise
+          field={field}
+          units={unitsOf(exercises)}
+          taken={(name) => heldIn(rows("workout_items"), name)}
+          onAdd={(name, unit) => {
+            void add(name, unit);
+            close();
+          }}
+          onCancel={close}
+        />
+      )}
+      {deleting && (
+        <Confirm
+          question={`Delete “${deleting.name}”?`}
+          note="Nothing is recorded for it."
+          action="Delete"
+          onYes={() => {
+            void change(async () => [{ table: "workout_items", remove: { id: deleting.id } }]);
+            setDeleting(null);
+          }}
+          onNo={() => setDeleting(null)}
+        />
+      )}
+    </>
+  );
+}

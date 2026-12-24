@@ -7,6 +7,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Saving](#saving)
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
+- [Workout](#workout)
 - [Shared parts](#shared-parts)
 - [Testing](#testing)
 - [Deployment](#deployment)
@@ -52,6 +53,9 @@ flowchart LR
 | | `arrange.ts` | The sections of the stool sheet and the person's own words |
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool to fill in, one to read, Edit stool, a stool in words, the drawings |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
+| `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
+| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `NewExercise`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its window for a new exercise, the drawings |
+| | `useWorkout.ts` | The exercises and everything recorded for them |
 
 ## Saving
 
@@ -99,21 +103,38 @@ A row in Settings. It puts everything the account holds in the database into one
 - Paper and Cleaned with share a column, so a word can only be in one of them.
 - Where it is stored: [data model → Stool](data-model.md#stool).
 
+## Workout
+
+- An exercise not done that day opens with the last weight recorded for it, that day or before. Without one the field is empty: no weight is made up.
+- Done, a swipe or Back keeps the weight on screen. Cancel takes a new one away.
+- An exercise already done that day is marked, and a tap opens what is recorded, with + for another weight. So no tap adds the same thing twice.
+- The boxes beside the weight take away or add 2.5 and 1.25 kg, or 5 and 1 minutes or repetitions. Any other number is typed, with a point or a comma.
+- The week shows one box per exercise a day, with its last weight. Exercises that are switched off stay on the days they were done.
+- Beside kg, minutes and repetitions a unit can be typed, up to 6 characters. It stays on offer while an exercise has it.
+- An exercise can be deleted only while nothing is recorded for it. Its unit is chosen when it is added and stays, so old numbers keep their meaning.
+- Where it is stored: [data model → Workout](data-model.md#workout).
+
 ## Shared parts
 
-In `src/day/parts/`. Nothing here knows about stool.
+In `src/day/parts/`. Nothing here knows about stool or workout.
 
 | Part | For |
 |---|---|
 | `Card` | One kind of record on Day: its header, the icon that edits what it offers, and its contents |
-| `Sheet`, `Tools`, `Confirm`, `useBackCloses` | A panel over Day with Done at the right, the icons at its left with Back on a page inside it, a question before something is lost, and the phone's Back |
+| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
+| `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks before something is lost |
+| `useBackCloses` | The phone's Back closes what is open |
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each. Its heading can open and close it |
 | `useHold` | Holding a box to move or archive it |
 | `useStored` | Keeps a new order on screen while it is being stored |
+| `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, or have switches, optionally moved by a grip |
+| `DayBox` | One record in the week: an icon with a short text below |
+| `Drawing` | The frame for a drawing of our own |
+| `Fields` | Rows to fill in, on the sign-in page and in a window |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own, up to 24 characters |
 | `Wheels` | Hours and minutes to scroll |
@@ -137,7 +158,7 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 
 | Layer | Covers |
 |---|---|
-| Vitest (`src/data/`, `src/day/`) | Saving, clashes, the rules for a stool, and the screen. IndexedDB is faked |
+| Vitest (`src/data/`, `src/day/`) | Saving, clashes, the rules for a stool and a workout, and the screen. IndexedDB is faked |
 | Playwright (`e2e/day.spec.ts`) | The built site: saving offline, after a reload, on another day, and with the phone's Back |
 | RLS (`supabase/tests/`) | One person can't reach another's rows, on a throwaway Postgres in CI |
 

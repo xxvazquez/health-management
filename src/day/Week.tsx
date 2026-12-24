@@ -1,9 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { TypeIcon } from "./stool/stoolIcons";
-import { band, face, typeText, type Stool } from "./stool/stool";
-import { addDays, clockOf, dateOfMonth, dayAndMonth, daysBetween, write } from "./time";
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { addDays, dateOfMonth, dayAndMonth, daysBetween, write } from "./time";
 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong week. */
 const WEEKS = 520;
@@ -11,8 +9,9 @@ const WEEKS = 520;
 /** Seven days with today last, and the weeks before it a swipe to the right
  * away; the last day of the one before shows at the left. Weeks are counted
  * back from this one, 0. The week on screen always holds the chosen day: a
- * swipe takes the same weekday of the other week. */
-export function Week({ day, today, stools, period, onPick, onOpen }: { day: string; today: string; stools: Map<string, Stool[]>; period: Set<string>; onPick: (day: string) => void; onOpen: (stool: Stool) => void }) {
+ * swipe takes the same weekday of the other week. `children` gives what a
+ * day holds, in boxes. */
+export function Week({ day, today, period, onPick, children }: { day: string; today: string; period: Set<string>; onPick: (day: string) => void; children: (day: string) => ReactNode }) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const chosen = Math.floor(daysBetween(day, today) / 7);
@@ -60,14 +59,7 @@ export function Week({ day, today, stools, period, onPick, onOpen }: { day: stri
                   {date === today ? "Today" : write(date, { weekday: "short" })}
                   <span>{dateOfMonth(date)}</span>
                 </button>
-                {stools.get(date)?.map((stool) => (
-                  <button key={stool.id} className={`box t-${band(face(stool))}`} aria-label={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onClick={() => onOpen(stool)}>
-                    <span>
-                      <TypeIcon type={face(stool)} size={18} />
-                      {clockOf(stool.logged_at)}
-                    </span>
-                  </button>
-                ))}
+                {children(date)}
               </div>
             ))}
         </div>

@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
-import { Word } from "../parts/Button";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
+import { Hint } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
+import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
+import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
@@ -25,9 +26,8 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const stored = rows("stool_logs").find((row) => row.id === id) as Stool | undefined;
   const [edits, setEdits] = useState<Partial<Stool>>({});
   const latest = useRef(edits);
-  const queue = useRef<Promise<boolean>>(Promise.resolve(true));
   const noteRest = useRef(0);
-  const [failed, setFailed] = useState(false);
+  const { failed, inTurn } = useInTurn();
   const [later, setLater] = useState(false);
   const [timing, setTiming] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -40,45 +40,23 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
     setEdits(next);
   };
   /** Saves what isn't yet. Whatever fails stays on screen for the next try. */
-  const store = (): Promise<boolean> => {
-    queue.current = queue.current.then(async () => {
+  const store = () =>
+    inTurn(async () => {
       const now = latest.current;
       if (Object.keys(now).length === 0) return true;
       const values = "note" in now ? { ...now, note: now.note?.trim() ? now.note : null } : now;
-      try {
-        await save([{ table: "stool_logs", edit: { ...values, id } }]);
-        setFailed(false);
-        show(Object.fromEntries(Object.entries(latest.current).filter(([column, value]) => value !== now[column])));
-        return true;
-      } catch {
-        setFailed(true);
-        return false;
-      }
+      await save([{ table: "stool_logs", edit: { ...values, id } }]);
+      show(Object.fromEntries(Object.entries(latest.current).filter(([column, value]) => value !== now[column])));
+      return true;
     });
-    return queue.current;
-  };
   const change = (patch: Partial<Stool>) => {
     show({ ...latest.current, ...patch });
     void store();
   };
-  const latestStore = useRef(store);
-  useEffect(() => {
-    latestStore.current = store;
-  });
-  useEffect(() => {
-    const leaving = () => document.visibilityState === "hidden" && void latestStore.current();
-    document.addEventListener("visibilitychange", leaving);
-    return () => {
-      document.removeEventListener("visibilitychange", leaving);
-      window.clearTimeout(noteRest.current);
-    };
-  }, []);
-
-  // Deleted elsewhere while it was open here.
+  useStoreWhenHidden(store);
+  useEffect(() => () => window.clearTimeout(noteRest.current), []);
   const gone = !stored;
-  useEffect(() => {
-    if (gone) onClose();
-  }, [gone, onClose]);
+  useCloseWhenGone(gone, onClose);
 
   const done = async () => {
     window.clearTimeout(noteRest.current);
@@ -87,13 +65,11 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const remove = async () => {
     setAsking(false);
     window.clearTimeout(noteRest.current);
-    await queue.current;
-    try {
+    const removed = await inTurn(async () => {
       await save([{ table: "stool_logs", remove: { id } }]);
-      onClose();
-    } catch {
-      setFailed(true);
-    }
+      return true;
+    });
+    if (removed) onClose();
   };
   /** Ends the arranging first, then closes. */
   const leave = () => (arranging ? setArranging(false) : void done());
@@ -111,22 +87,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         icon={<TypeIcon type={4} size={20} />}
         tone="stool"
         onClose={leave}
-        left={
-          fresh ? (
-            <Word onClick={cancel}>Cancel</Word>
-          ) : (
-            <Tools>
-              <button aria-label="Delete" onClick={() => setAsking(true)}>
-                <Icon name="bin" />
-              </button>
-              {!editing && (
-                <button aria-label="Edit" onClick={() => setEditing(true)}>
-                  <Icon name="pencil" />
-                </button>
-              )}
-            </Tools>
-          )
-        }
+        left={<RecordTools fresh={fresh} editing={editing} onCancel={cancel} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
         {editing ? (
@@ -150,11 +111,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
                   }}
                 />
               )}
-              {timing && later && (
-                <p className="hint" role="alert">
-                  That time hasn’t come yet, so it isn’t saved.
-                </p>
-              )}
+              {timing && later && <Hint>That time hasn’t come yet, so it isn’t saved.</Hint>}
               <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
             </section>
             <Details
