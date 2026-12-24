@@ -145,9 +145,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* On the narrowest phones the longest usual words need this to stay whole. */
 /* The longest words need the smaller size on a narrow phone, and on Android,
  * whose letters are wider than an iPhone's, a little sooner. */
-@media (max-width: 374px) { .day .tiles button { font-size: var(--tiny); } }
+@media (max-width: 374px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
 @supports not (font: -apple-system-body) {
-  @media (max-width: 392px) { .day .tiles button { font-size: var(--tiny); } }
+  @media (max-width: 392px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
 }
 .day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
