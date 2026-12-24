@@ -26,6 +26,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - In the bar of a sheet, icons stand at the left and Done at the right.
 - Icons come from [Phosphor](https://phosphoricons.com), in its regular style, and are never drawn by hand. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
 - A stool looks the same in the week and in the calendar: one box in its own soft colour, with the icon on it. The period is a line above the day, so no colour stands on another.
+- The calendar's legend is also its filter: one or more kinds can be chosen, and with none chosen everything shows. Its marks look like what they stand for: a line for the period, a dot for a stool.
 - The seven stool types are the exception: no icon set has them (`stoolIcons.tsx`).
 - An icon is 20px.
 

@@ -270,6 +270,7 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Calendar" }).click();
     expect(await margins("dialog", ".month h3", ".month button:last-child svg")).toEqual(same);
+    expect((await margins("dialog", ".legend button", ".legend button:last-child")).right).toEqual(same.right);
   });
 
   test("the words below the boxes keep to the margins and to themselves", async ({ page }) => {

@@ -93,8 +93,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px var(--side); font-size: var(--label); color: var(--ink2); }
-.day :is(.bands, .legend) span { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.day :is(.bands, .legend) span::before { content: ""; width: 9px; height: 9px; border-radius: 4px; background: var(--c); }
+.day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.day :is(.bands span, .legend button)::before { content: ""; width: 9px; height: 9px; border-radius: 4px; background: var(--c); }
 .day .bands span + span { border-left: 1px solid var(--grid); }
 .day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 10px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
@@ -195,7 +195,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .cell.period::before { content: ""; position: absolute; top: -6px; left: 0; width: 100%; height: 4px; border-radius: 4px; background: var(--period); }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
-.day .legend { display: flex; justify-content: space-between; padding: 12px var(--side) 0; font-size: var(--label); color: var(--ink2); }
+.day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }
+.day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
+.day .legend .t-period::before { width: 14px; height: 4px; }
+.day .legend [aria-pressed="true"] { color: var(--ink); }
+.day .legend:has([aria-pressed="true"]) [aria-pressed="false"] { opacity: .4; }
 
 .day .problem > p { padding: 0 var(--side) var(--gap); }
 .day .version > small { padding: 4px var(--side); }

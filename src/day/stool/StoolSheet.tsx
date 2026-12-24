@@ -275,15 +275,12 @@ export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label
         ))}
       </div>
       <div className="bands" aria-hidden="true">
-        <BandNames />
+        {BANDS.map(({ band, name }) => (
+          <span key={band} className={`t-${band}`}>
+            {name}
+          </span>
+        ))}
       </div>
     </>
   );
 }
-
-export const BandNames = () =>
-  BANDS.map(({ band, name }) => (
-    <span key={band} className={`t-${band}`}>
-      {name}
-    </span>
-  ));
