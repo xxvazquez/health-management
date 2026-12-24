@@ -24,11 +24,13 @@ const ICONS = {
   water: <><path d="M8 4s4 4.5 4 7.5a4 4 0 0 1-8 0C4 8.5 8 4 8 4zM17 11s3 3.5 3 6a3 3 0 0 1-6 0c0-2.5 3-6 3-6z"/></>,
   soap: <><rect x="4" y="12" width="16" height="8" rx="3"/><circle cx="8" cy="7" r="2"/><circle cx="14" cy="5" r="1.5"/><path d="M8 16h5"/></>,
   wipes: <><path d="M5 4h10l4 4v12H5zM15 4v4h4M9 13c2-2 4 2 6 0"/></>,
-  pellets: <><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="9" r="2.5"/><circle cx="9" cy="16" r="2.5"/><circle cx="16.5" cy="16.5" r="2"/></>,
-  pieces: <><rect x="4" y="5" width="12" height="5.5" rx="2.7"/><rect x="8" y="13.5" width="12" height="5.5" rx="2.7"/></>,
-  size: <><path d="M4 14v6h6M20 10V4h-6M4 20 20 4"/></>,
-  colour: <><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></>,
-  roll: <><ellipse cx="8" cy="8" rx="4" ry="4"/><circle cx="8" cy="8" r="1"/><path d="M8 4h9c2 0 3 2 3 4v11h-8V8"/></>,
+  small: <circle cx="12" cy="12" r="3"/>,
+  medium: <circle cx="12" cy="12" r="6"/>,
+  large: <circle cx="12" cy="12" r="9.5"/>,
+  paper0: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></>,
+  paper1: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><circle cx="12" cy="11" r="1" fill="currentColor"/></>,
+  paper2: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><circle cx="10" cy="9" r="1" fill="currentColor"/><circle cx="14" cy="13" r="1" fill="currentColor"/></>,
+  paper3: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><circle cx="10" cy="8" r="1" fill="currentColor"/><circle cx="14" cy="8" r="1" fill="currentColor"/><circle cx="10" cy="13" r="1" fill="currentColor"/><circle cx="14" cy="13" r="1" fill="currentColor"/></>,
   other: <circle cx="12" cy="12" r="4"/>,
 };
 export type IconName = keyof typeof ICONS;
@@ -47,7 +49,7 @@ const WITH: Record<string, ReactNode> = {
   "Visible food particles": <><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></>,
   "Excessive flatulence": <path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>,
 };
-const HOW: Record<string, IconName> = { Smelly: "smelly", Sticky: "sticky", Straining: "straining", Floats: "floats", "Partially Floats": "partly" };
+const HOW: Record<string, IconName> = { Smelly: "smelly", Sticky: "sticky", Straining: "straining", Floats: "floats", "Partially Floats": "partly", Small: "small", Medium: "medium", Large: "large", Clean: "paper0", "Slightly Dirty": "paper1", Dirty: "paper2", "Very Dirty": "paper3", Water: "water", "Water and soap": "soap", "Wet wipes": "wipes" };
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return <Line size={size}>{ICONS[name]}</Line>;

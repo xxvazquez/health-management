@@ -54,8 +54,8 @@ describe("stool on Day", () => {
     expect(Math.abs(Date.parse(String(stools()[0].logged_at)) - Date.now())).toBeLessThan(5000);
     tap("Type 2", panel);
     tap("Urgency", panel);
-    tap("Colour, Brown", panel);
-    tap("Time, 10", panel);
+    tap("Brown", panel);
+    tap("10", panel);
     fireEvent.change(within(panel).getByLabelText("Note"), { target: { value: "żółć 🙂" } });
     tap("Done", panel);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -69,8 +69,8 @@ describe("stool on Day", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
     const panel = await sheet();
     expect(within(panel).getByRole("button", { name: "Own word" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(panel).getByRole("button", { name: "Time, 12" })).toHaveAttribute("aria-pressed", "true");
-    tap("Size, Large", panel);
+    expect(within(panel).getByRole("button", { name: "12" })).toHaveAttribute("aria-pressed", "true");
+    tap("Large", panel);
     await waitFor(() => expect(stools()[0].size).toBe("Large"));
     const { updated_at, size, ...rest } = stools()[0];
     const { updated_at: before, size: was, ...same } = full();
@@ -84,13 +84,13 @@ describe("stool on Day", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
     const panel = await sheet();
     const time = () => [stools()[0].time_on_toilet_minutes, stools()[0].time_on_toilet_or_more];
-    tap("Time, 30+", panel);
+    tap("30+", panel);
     await waitFor(() => expect(time()).toEqual([30, true]));
-    expect(within(panel).getByRole("button", { name: "Time, 30" })).toHaveAttribute("aria-pressed", "false");
-    tap("Time, 30", panel);
+    expect(within(panel).getByRole("button", { name: "30" })).toHaveAttribute("aria-pressed", "false");
+    tap("30", panel);
     await waitFor(() => expect(time()).toEqual([30, false]));
-    tap("Time, 30+", panel);
-    tap("Time, 30+", panel);
+    tap("30+", panel);
+    tap("30+", panel);
     await waitFor(() => expect(time()).toEqual([null, false]));
   });
 
@@ -197,7 +197,7 @@ describe("stool on Day", () => {
     far.put("stool_logs", full({ note: "Theirs", updated_at: "2026-12-24T09:00:00.000001+00:00" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Type 2 at/ }));
     const panel = await sheet();
-    tap("Size, Large", panel);
+    tap("Large", panel);
     tap("Done", panel);
     fireEvent.click(await screen.findByRole("button", { name: /1 change needs your answer/ }));
     expect(stools()).toMatchObject([{ note: "Theirs", size: "Small" }]);
