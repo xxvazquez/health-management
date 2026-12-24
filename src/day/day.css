@@ -71,6 +71,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day .date.now, .day .date.now span { color: var(--tap); }
 .day .date.now span { font-weight: 600; }
+/* The period, a line as wide as the box under it, in the week and in the calendar. */
+.day .period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: 4px; background: var(--period); }
+.day .date.period { position: relative; }
+.day .date.period::before { bottom: -3px; width: min(38px, 100% - 9px); }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: min(38px, 100% - 9px); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: calc(10 * var(--pt)); line-height: 11px; font-variant-numeric: tabular-nums; }
 
@@ -188,11 +192,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .days small { text-align: center; }
 .day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .day .days .now { color: var(--tap); font-weight: 600; }
-/* A day is one box: of its stool's colour, or empty. The period is a line above it, so that no colour stands on another. */
+/* A day is one box: of its stool's colour, or empty. The period is a line above, so that no colour stands on another. */
 .day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; margin-top: 5px; border-radius: var(--round); background: var(--s); color: var(--k); }
 .day .cell.none { --s: var(--field); }
 .day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 78%, var(--k)); }
-.day .cell.period::before { content: ""; position: absolute; top: -6px; left: 0; width: 100%; height: 4px; border-radius: 4px; background: var(--period); }
+.day .cell.period::before { top: -6px; width: 100%; }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
 .day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }

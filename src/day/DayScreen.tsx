@@ -97,6 +97,7 @@ function Day({ account }: { account?: Account }) {
   const close = useCallback(() => setOpen(null), []);
 
   const stools = rows("stool_logs") as Stool[];
+  const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
   const byDay = useMemo(() => {
     const days = new Map<string, Stool[]>();
     for (const stool of inOrder(stools)) days.set(stool.date, [...(days.get(stool.date) ?? []), stool]);
@@ -142,7 +143,7 @@ function Day({ account }: { account?: Account }) {
         </button>
         <Initial email={account?.email} onOpen={() => setOpen({ sheet: "settings" })} />
       </header>
-      <Week day={day} today={today} stools={byDay} onPick={pick} onOpen={edit} />
+      <Week day={day} today={today} stools={byDay} period={period} onPick={pick} onOpen={edit} />
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       <section className="card c-stool" aria-labelledby="stool">
         <h2 id="stool">
@@ -155,7 +156,7 @@ function Day({ account }: { account?: Account }) {
         {failed && <NotSaved hint="Tap the type again." />}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
       </section>
-      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={new Set(rows("period_logs").map((row) => String(row.date)))} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={byDay} period={period} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}

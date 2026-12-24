@@ -272,6 +272,8 @@ describe("the calendar", () => {
     tap("Usual", panel);
     tap("Period", panel);
     expect(now()).toBe(", period, 2 stools");
+    tap("Done", panel);
+    expect(screen.getAllByRole("button", { name: /, period$/ })).toHaveLength(1);
   });
 
   it("adds one stool however quickly the type is tapped", async () => {
