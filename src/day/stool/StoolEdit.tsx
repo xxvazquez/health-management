@@ -10,8 +10,8 @@ import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { FITS_BESIDE, layoutOf, saveLayout, setBeside, type Layout } from "../parts/layout";
 import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
-import { canDelete, choicesOf, FIXED, heldBy, isFixed, isOwn, saveChoices, SECTIONS, STOOL_SHEET, withWord, type OwnSection, type Section } from "./arrange";
-import { shown, type Choice, type Stool } from "./stool";
+import { canDelete, choicesOf, FIXED, heldBy, isFixed, isList, isOwn, saveChoices, SECTIONS, STOOL_SHEET, withWord, type ListSection, type OwnSection, type Section } from "./arrange";
+import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
 
 type StoolLayout = Layout<Section>;
@@ -45,9 +45,10 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
     },
     [read, save],
   );
+  const colours = coloursFrom(options, preferences);
   const layout = layoutOf(STOOL_SHEET, preferences);
   const arrange: Arrange = (next) => change((_, now) => saveLayout(STOOL_SHEET, now, next(layoutOf(STOOL_SHEET, now))));
-  const editChoices = (own: OwnSection, next: (choices: Choice[]) => Choice[]) => change((o, p) => saveChoices(own, next(choicesOf(own, o, p)), o, p));
+  const editChoices = (list: ListSection, next: (choices: Choice[]) => Choice[]) => change((o, p) => saveChoices(list, next(choicesOf(list, o, p)), o, p));
   const taken = (own: OwnSection, word: string) => {
     const other = heldBy(own, word, options, preferences);
     if (other) return SECTIONS[other];
@@ -99,7 +100,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
       {section === null ? (
         <>
           <EditList
-            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: STOOL_SHEET.always?.includes(key) ? undefined : !layout.hidden.includes(key), says: `Show ${SECTIONS[key]}`, icon: <Icon name={PICTURE[key]} />, onOpen: isOwn(key) || isFixed(key) ? () => setSection(key) : undefined }))}
+            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: STOOL_SHEET.always?.includes(key) ? undefined : !layout.hidden.includes(key), says: `Show ${SECTIONS[key]}`, icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
             onSwitch={(key, on) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, !on) }))}
             onOrder={(order) => arrange((now) => ({ ...now, order: order as Section[] }))}
           />
@@ -109,6 +110,13 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         <>
           {own && adding && <AddWord key={own} field={field} taken={(word) => taken(own, word)} onAdd={(word) => void editChoices(own, (now) => withWord(own, now, word) ?? now)} />}
           {own && <Choices section={own} choices={choicesOf(own, options, preferences)} stools={rows("stool_logs") as Stool[]} edit={(next) => editChoices(own, next)} />}
+          {section === "colour" && (
+            <EditList
+              label={SECTIONS.colour}
+              items={choicesOf("colour", options, preferences).map(({ label, on }) => ({ key: label, name: shown(label), on, says: `Offer ${shown(label)}`, icon: <i className="swatch" style={{ background: colours.swatch(label) }} /> }))}
+              onSwitch={(label, on) => void editChoices("colour", (now) => now.map((choice) => (choice.label === label ? { ...choice, on } : choice)))}
+            />
+          )}
           {isFixed(section) && (
             <EditList
               label={SECTIONS[section]}
@@ -126,7 +134,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
 const flip = <T,>(list: T[] = [], item: T, there: boolean): T[] => [...list.filter((other) => other !== item), ...(there ? [item] : [])];
 
 const count = (section: Section, options: Row[], preferences: Row | undefined) =>
-  isOwn(section)
+  isList(section)
     ? choicesOf(section, options, preferences).filter((choice) => choice.on).length
     : isFixed(section)
       ? FIXED[section].length - (layoutOf(STOOL_SHEET, preferences).off[section]?.length ?? 0)

@@ -44,7 +44,7 @@ export const BUILT_IN: Record<Kind, string[]> = {
   paper: PAPER,
   washed: WASHED,
 };
-const SWATCHES: Record<string, string> = { Brown: "#7d5230", "Dark Brown": "#4a3020", "Light Brown": "#ab8056", Green: "#66682f", Yellow: "#c09a45", Black: "#292423", Pale: "#cfc2a6" };
+export const SWATCHES: Record<string, string> = { Brown: "#7d5230", "Dark Brown": "#4a3020", "Light Brown": "#ab8056", Green: "#66682f", Yellow: "#c09a45", Black: "#292423", Pale: "#cfc2a6" };
 /** A list of one's own can hold these built-in colours as they used to be. */
 const EARLIER_SWATCHES = new Set(["#8a5a34", "#4f3420", "#b98a58", "#4a7a5c", "#d1ab3e", "#2b2b2b", "#cabfa8"]);
 
