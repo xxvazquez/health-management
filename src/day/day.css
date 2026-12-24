@@ -178,13 +178,14 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The switch is always last, in the middle of the area that takes the tap. */
 .day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 calc(var(--side) - (var(--box) - var(--switch)) / 2) 0 var(--side); background: var(--card); }
 .day .edit.plain li { grid-template-columns: minmax(0, 1fr) var(--box); }
-.day .edit.movable li { grid-template-columns: calc(var(--box) - var(--gap)) var(--tile) minmax(0, 1fr) var(--box); padding-left: var(--flush); }
+/* The lines of the grip start at the margin. Its tap area reaches the edge, and a little over the icon beside it. */
+.day .edit.movable li { grid-template-columns: var(--tile) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
 .day .edit li + li { border-top: 1px solid var(--grid); }
 .day .edit .held { position: relative; box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
 .day .edit .name svg { color: var(--ink2); }
 .day .edit .gone { min-height: var(--box); padding: 0 var(--gap); color: var(--bad); }
-.day .grip { display: grid; place-items: center; width: var(--box); height: var(--box); color: var(--ink2); }
+.day .grip { position: relative; display: grid; place-items: center; width: var(--box); height: var(--box); color: var(--ink2); }
 .day .switch { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .switch i { width: var(--switch); height: 24px; padding: 2px; border-radius: 50px; background: var(--off); transition: background .15s; }
 .day .switch i::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px var(--dim); transition: transform .15s; }
