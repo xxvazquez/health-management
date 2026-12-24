@@ -13,8 +13,8 @@ const TIPS: { about: string; tips: Tip[] }[] = [
   {
     about: "Shortcuts",
     tips: [
-      { icon: "hold", name: "Hold a box", note: "Move or hide it while filling in a stool" },
-      { icon: "beside", name: "Two sections side by side", note: "For short ones, in Edit stool under Side by side" },
+      { icon: "hold", name: "Hold a box", note: "Move or hide it while you add or change a record" },
+      { icon: "beside", name: "Two sections side by side", note: "For short ones, in Edit under Side by side" },
     ],
   },
   {
@@ -27,7 +27,7 @@ const TIPS: { about: string; tips: Tip[] }[] = [
   {
     about: "If something happens",
     tips: [
-      { icon: "devices", name: "A stool changed on two devices", note: "Lauva asks which version to keep" },
+      { icon: "devices", name: "A record changed on two devices", note: "Lauva asks which version to keep" },
       { icon: "password", name: "New password", note: "Sign out, then tap Forgot password?", signedIn: true },
     ],
   },
