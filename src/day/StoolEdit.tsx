@@ -33,6 +33,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           setFailed(true);
         }
       });
+      return queue.current;
     },
     [read, save],
   );
@@ -94,8 +95,18 @@ const count = (section: Section, options: Row[], preferences: Row | undefined) =
 /** Only these have something to set besides their place. */
 const opens = (section: Section) => isOwn(section) || isFixed(section);
 
-function Sections({ layout, arrange, onOpen }: { layout: Layout; arrange: (next: (layout: Layout) => Layout) => void; onOpen: (section: Section) => void }) {
-  const { order, dragging, handleProps, rowRef } = useDragReorder(layout.order, (next) => arrange((now) => ({ ...now, order: next as Section[] })));
+/** Keeps the newest order on screen until it is stored, so that the storing of
+ * an earlier move can't put a row back while it is being moved on. */
+function useOrder(stored: string[], store: (next: string[]) => Promise<void>) {
+  const [wanted, setWanted] = useState<string[] | null>(null);
+  return useDragReorder(wanted ?? stored, (next) => {
+    setWanted(next);
+    void store(next).then(() => setWanted((now) => (now === next ? null : now)));
+  });
+}
+
+function Sections({ layout, arrange, onOpen }: { layout: Layout; arrange: (next: (layout: Layout) => Layout) => Promise<void>; onOpen: (section: Section) => void }) {
+  const { order, dragging, handleProps, rowRef } = useOrder(layout.order, (next) => arrange((now) => ({ ...now, order: next as Section[] })));
   return (
     <ul className="edit">
       {(order as Section[]).map((section) => {
@@ -130,10 +141,10 @@ function Sections({ layout, arrange, onOpen }: { layout: Layout; arrange: (next:
   );
 }
 
-function Choices({ section, choices, stools, edit }: { section: OwnSection; choices: Choice[]; stools: Stool[]; edit: (next: (choices: Choice[]) => Choice[]) => void }) {
+function Choices({ section, choices, stools, edit }: { section: OwnSection; choices: Choice[]; stools: Stool[]; edit: (next: (choices: Choice[]) => Choice[]) => Promise<void> }) {
   const [deleting, setDeleting] = useState<Choice | null>(null);
   const key = (choice: Choice) => `${choice.kind} ${choice.label}`;
-  const { order, dragging, handleProps, rowRef } = useDragReorder(choices.map(key), (next) => edit((now) => [...now].sort((a, b) => next.indexOf(key(a)) - next.indexOf(key(b)))));
+  const { order, dragging, handleProps, rowRef } = useOrder(choices.map(key), (next) => edit((now) => [...now].sort((a, b) => next.indexOf(key(a)) - next.indexOf(key(b)))));
   return (
     <>
       <ul className="edit" aria-label={SECTIONS[section]}>
@@ -178,7 +189,7 @@ function Choices({ section, choices, stools, edit }: { section: OwnSection; choi
   );
 }
 
-function Scale({ section, off, arrange }: { section: FixedSection; off: string[]; arrange: (next: (layout: Layout) => Layout) => void }) {
+function Scale({ section, off, arrange }: { section: FixedSection; off: string[]; arrange: (next: (layout: Layout) => Layout) => Promise<void> }) {
   return (
     <ul className="edit scale" aria-label={SECTIONS[section]}>
       {FIXED[section].map((word) => {
@@ -235,7 +246,7 @@ function Add({ section, choices, onAdd }: { section: OwnSection; choices: Choice
 }
 
 /** A switch for each neighbour this section could share its row with. */
-function Beside({ section, layout, short, arrange }: { section: Section; layout: Layout; short: (section: Section) => boolean; arrange: (next: (layout: Layout) => Layout) => void }) {
+function Beside({ section, layout, short, arrange }: { section: Section; layout: Layout; short: (section: Section) => boolean; arrange: (next: (layout: Layout) => Layout) => Promise<void> }) {
   const seen = layout.order.filter((other) => !layout.hidden.includes(other));
   const at = seen.indexOf(section);
   const pairs = at < 0 ? [] : ([[seen[at - 1], section], [section, seen[at + 1]]] as [Section | undefined, Section | undefined][]).filter((pair): pair is [Section, Section] => pair.every((other) => other !== undefined && short(other)));
