@@ -113,17 +113,13 @@ it("sorts one frequency by itself, and takes it back", async () => {
   await waitFor(() => expect(order()).toEqual([0, 1, 2]));
 });
 
-it("switches to paper and back without losing anything", async () => {
+it("switches to paper and back on the card without losing anything", async () => {
   did("x", "be", today);
   await start();
-  await press("Edit home tasks");
   await press("On paper");
-  await press("Done");
-  await screen.findByRole("button", { name: /Fill in from paper/ });
+  await screen.findByRole("button", { name: "Fill in from paper" });
   expect(screen.queryByRole("button", { name: /^Bed/ })).toBeNull();
-  await press("Edit home tasks");
-  await press("On the phone");
-  await press("Done");
+  await press("In the app");
   await screen.findByRole("button", { name: "Bed, done by you" });
   expect(entries()).toHaveLength(1);
 });

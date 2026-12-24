@@ -8,14 +8,18 @@ import { Card } from "../parts/Card";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Row, Tile } from "../parts/Row";
+import { Slim } from "../parts/Slim";
 import { useChanges } from "../parts/useSaving";
 import { write } from "../time";
-import { coversOf, doneFrom, inGroups, isDaily, mostADay, startOf, tap, times, whoDid, within, type HomeTask, type Who } from "./home";
+import { coversOf, doneFrom, inGroups, isDaily, mostADay, startOf, tap, times, track, whoDid, within, type HomeTask, type Who } from "./home";
 import { Picture } from "./pictures";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
 
-/** The home tasks two people share. On the phone a tap marks one as done on
+const PLACES = { phone: "In the app", paper: "On paper" };
+const places = Object.keys(PLACES) as (keyof typeof PLACES)[];
+
+/** The home tasks two people share, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day by whoever is chosen; on paper they are filled in afterwards. */
 export function HomeCard({ day, today, onEdit, onPrint, onFill }: { day: string; today: string; onEdit: () => void; onPrint: () => void; onFill: () => void }) {
   const { owner, read } = useData();
@@ -56,11 +60,15 @@ export function HomeCard({ day, today, onEdit, onPrint, onFill }: { day: string;
       {failed && <NotSaved />}
       {offered.length === 0 ? (
         <Word onClick={onEdit}>Add your home tasks</Word>
-      ) : paper ? (
-        <Row picture={<Tile icon="onPaper" />} name="Fill in from paper" note="Tracked on paper" end={<Icon name="next" size={16} />} onClick={onFill} />
       ) : (
+        <div className="slims">
+          <Slim label="Tracked" words={places} chosen={paper ? "paper" : "phone"} name={(place) => PLACES[place]} icon={(place) => <Icon name={place === "paper" ? "onPaper" : "onPhone"} />} onPick={(place) => void change(async () => [track((await read("user_preferences"))[0], place === "paper")])} />
+          {!paper && <WhoBoxes names={names} who={who} onPick={setWho} />}
+        </div>
+      )}
+      {offered.length > 0 && paper && <Row picture={<Tile icon="calendar" />} name="Fill in from paper" end={<Icon name="next" size={16} />} onClick={onFill} />}
+      {!paper && (
         <>
-          <WhoBoxes names={names} who={who} onPick={setWho} />
           {inGroups(offered).map((group) => (
             <Boxes
               key={group.name}

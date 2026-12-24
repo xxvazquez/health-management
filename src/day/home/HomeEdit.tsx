@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
-import { Boxes } from "../parts/Boxes";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
 import { Icon } from "../parts/icons";
@@ -11,12 +10,10 @@ import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools, useBackCloses } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
-import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, track, type HomeTask } from "./home";
+import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask } from "./home";
 import { Picture } from "./pictures";
 import { TaskSheet } from "./TaskSheet";
 import { useHome } from "./useHome";
-
-const PLACES = { phone: "On the phone", paper: "On paper" };
 
 /** The tasks of one frequency, with a sort of their own. */
 function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTask[]; onOrder: (ids: string[]) => void; children: ReactNode }) {
@@ -35,11 +32,11 @@ function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTa
   );
 }
 
-/** Where the home tasks are tracked, which there are, in what order, and new ones. A tap on one opens it. */
+/** Which home tasks there are, in what order, and new ones. A tap on one opens it. */
 export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { tasks, paper, used } = useHome();
+  const { tasks, used } = useHome();
   const [opened, setOpened] = useState<HomeTask | "new" | null>(null);
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   useBackCloses(true, () => {
@@ -84,14 +81,6 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         }
       >
         {failed && <NotSaved />}
-        <Boxes
-          heading="Tracked"
-          words={Object.keys(PLACES)}
-          chosen={[paper ? "paper" : "phone"]}
-          name={(place) => PLACES[place as keyof typeof PLACES]}
-          icon={(place) => <Icon name={place === "paper" ? "onPaper" : "onPhone"} />}
-          onPick={(place) => void change(async () => [track((await read("user_preferences"))[0], place === "paper")])}
-        />
         {tasks.length === 0 && <Quiet>No home tasks yet. Add one with +.</Quiet>}
         {inGroups(tasks.filter((one) => !one.archived)).map((group) => (
           <Group key={group.name} name={group.name} tasks={group.tasks} onOrder={(ids) => void order(ids)}>
