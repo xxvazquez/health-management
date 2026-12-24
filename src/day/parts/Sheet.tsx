@@ -92,6 +92,14 @@ export function Confirm({ question, note = "This can’t be undone.", action, on
   );
 }
 
+/** Steps back that a closing sheet asked for itself, still on their way. */
+let stepping = 0;
+const stepBack = () => {
+  stepping++;
+  window.addEventListener("popstate", () => window.setTimeout(() => stepping--), { once: true });
+  window.history.back();
+};
+
 /** Lets the phone's Back close what is open, instead of leaving Day. */
 export function useBackCloses(open: boolean, close: () => boolean) {
   const latest = useRef(close);
@@ -101,15 +109,20 @@ export function useBackCloses(open: boolean, close: () => boolean) {
   useEffect(() => {
     if (!open) return;
     const mark = () => window.history.pushState({ ...window.history.state, daySheet: true }, "");
-    const back = () => {
-      if (!latest.current()) mark();
-    };
     const marking = window.setTimeout(mark);
+    const back = () => {
+      if (stepping) {
+        // The sheet before this one closed, and may have taken this one's mark along.
+        if (window.history.state?.daySheet) return;
+        window.clearTimeout(marking);
+        mark();
+      } else if (!latest.current()) mark();
+    };
     window.addEventListener("popstate", back);
     return () => {
       window.clearTimeout(marking);
       window.removeEventListener("popstate", back);
-      if (window.history.state?.daySheet) window.history.back();
+      if (window.history.state?.daySheet) stepBack();
     };
   }, [open]);
 }
