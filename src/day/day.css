@@ -121,7 +121,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day [aria-pressed="true"] .swatch { box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 5px var(--card); }
 .day .note { display: block; width: calc(100% - 32px); margin: 10px 16px 14px; padding: 12px; resize: none; field-sizing: content; min-height: 44px; max-height: 30vh; border: 0; border-radius: 10px; outline: none; background: var(--field); font: inherit; color: inherit; }
 .day .note::placeholder { color: var(--ink2); }
-.day .delete { width: 100%; min-height: 44px; padding: 0 16px; border-top: 1px solid var(--grid); border-radius: 0; color: var(--bad); }
+.day .delete { display: block; width: calc(100% - 32px); min-height: 44px; margin: 0 16px; border-radius: 10px; background: var(--field); text-align: center; color: var(--bad); }
 
 .day .wheels { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; height: 170px; margin-bottom: 8px; font-size: var(--lead); }
 .day .wheels::before { content: ""; position: absolute; inset: 68px 16px; border-radius: 10px; background: var(--field); }
