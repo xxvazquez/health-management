@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
-import { appVersionLabel } from "@/lib/appVersion";
 import { Calendar } from "./Calendar";
 import { Icon, TypeIcon } from "./icons";
 import { Problems } from "./Problems";
@@ -33,12 +32,7 @@ export function DayScreen({ open = openTrial }: { open?: () => Promise<Source> }
       {source && (
         <DataProvider source={source} tables={TABLES}>
           <Day />
-          <footer className="foot">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.webp" alt="" width={36} height={27} />
-            {source.example && <p>Example with invented records</p>}
-            <p>{appVersionLabel()}</p>
-          </footer>
+          {source.example && <p className="example">Example with invented records</p>}
         </DataProvider>
       )}
     </main>

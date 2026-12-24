@@ -1,6 +1,7 @@
 /**
- * The mark the earlier screens show. Day and the app's icons use
- * public/logo.webp.
+ * The mark the earlier screens show. The app icons use the newer one, from
+ * docs/images/logo.webp.
+
  */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
