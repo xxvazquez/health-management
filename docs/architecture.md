@@ -88,6 +88,23 @@ Settings → "Your data" exports straight from Supabase (`src/lib/exportData.ts`
 
 ---
 
+## Day's data layer
+
+`src/data/` is the saving and loading of the new Day app. No screen uses it yet; it replaces the cache, outbox and direct writes above when Day does.
+
+| File | What it does |
+|---|---|
+| `tables.ts` | The 18 tables Day keeps, and which columns identify a record |
+| `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
+| `sync.ts` | Sends what waits, then loads everything; `settle` applies the person's answer to a problem |
+| `server.ts` | The only file that writes to Supabase |
+
+- A record and its unsent change are one stored value, so one can't exist without the other. A save of several records stores all or none.
+- A change waits until the server confirms it. A refused one stays, with its content and the reason.
+- An existing record is changed or deleted only if its `updated_at` is still the one this device last saw. Otherwise it becomes a clash with both versions, and nothing is overwritten until the person chooses.
+- A change that arrived without an answer is recognised by its own `updated_at`, so sending it again doesn't make a second record.
+- Loading never touches a record that still waits. An incomplete list, or an answer given while signed out, is not used.
+
 ## Data shapes
 
 Tables, relationships, ownership and access rules: [data-model.md](data-model.md). Two things it doesn't cover:
