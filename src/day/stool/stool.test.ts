@@ -44,7 +44,7 @@ describe("a stool", () => {
     expect(toggleType(stool({ bristol_scores: [3, 4] }), 4)).toEqual([3]);
   });
 
-  it("has one grade of paper, and leaves the washing alone", () => {
+  it("has one grade of paper, and leaves the rest alone", () => {
     expect(togglePaper(["Clean", "Water"], "Dirty")).toEqual(["Dirty", "Water"]);
     expect(togglePaper(["Dirty", "Water"], "Dirty")).toEqual(["Water"]);
   });
@@ -59,7 +59,7 @@ describe("a stool", () => {
   });
 
   it("puts everything recorded in words", () => {
-    expect(details(stool({ symptoms: ["Urgency"], floatation: "Partially Floats", hygiene: ["Slightly Dirty", "Water"], time_on_toilet_minutes: 12, note: "After lunch" }))).toBe("Urgency, Partly floats, paper slightly dirty, washed with water, 12 min, After lunch");
+    expect(details(stool({ symptoms: ["Urgency"], floatation: "Partially Floats", hygiene: ["Slightly Dirty", "Water"], time_on_toilet_minutes: 12, note: "After lunch" }))).toBe("Urgency, Partly floats, paper slightly dirty, cleaned with water, 12 min, After lunch");
     expect(details(stool({ color: "Brown" }))).toBe("Brown");
     expect(details(stool())).toBe("");
   });
@@ -107,7 +107,7 @@ describe("arranging the stool sheet", () => {
   it("says in words everything that was arranged", () => {
     const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], beside: [["paper", "washed"]], off: { size: ["Large"] } } } }));
     expect(text).toContain("Hidden: Colour");
-    expect(text).toContain("Side by side: Paper and Washed");
+    expect(text).toContain("Side by side: Paper and Cleaned with");
     expect(text).toContain("Size without Large");
   });
 

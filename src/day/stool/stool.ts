@@ -114,7 +114,7 @@ export function details(stool: Stool): string {
     stool.color,
     stool.floatation,
     ...(stool.characteristics ?? []),
-    ...hygiene.map((word) => (PAPER.includes(word) ? `paper ${shown(word).toLowerCase()}` : WASHED.includes(word) ? `washed with ${word.toLowerCase()}` : word)),
+    ...hygiene.map((word) => (PAPER.includes(word) ? `paper ${shown(word).toLowerCase()}` : WASHED.includes(word) ? `cleaned with ${word.toLowerCase()}` : word)),
     timeOf(stool) ? `${timeOf(stool)} min` : null,
     stool.note,
   ]
@@ -135,7 +135,7 @@ export function toggleType(stool: Stool, type: number): number[] {
 
 export const toggle = <T,>(list: T[] | undefined, value: T): T[] => (list?.includes(value) ? list.filter((other) => other !== value) : [...(list ?? []), value]);
 
-/** One grade at a time for the paper; ways of washing stay as they are. */
+/** One grade at a time for the paper; what else it was cleaned with stays. */
 export function togglePaper(hygiene: string[] | undefined, grade: string, grades: string[] = PAPER): string[] {
   const rest = (hygiene ?? []).filter((word) => !grades.includes(word));
   return hygiene?.includes(grade) ? rest : [grade, ...rest];
@@ -167,7 +167,7 @@ export function chooseTime(stool: Stool, value: string): Partial<Stool> {
   return { time_on_toilet_minutes: next ? parseInt(next) : null, ...(orMore !== Boolean(stool.time_on_toilet_or_more) && { time_on_toilet_or_more: orMore }) };
 }
 
-/** What a stool holds, by section of its sheet. Ways of washing and the grade
+/** What a stool holds, by section of its sheet. What it was cleaned with and the grade
  * of the paper share a column. */
 export function wordsOf(stool: Stool, paper: string[]) {
   const some = (...words: (string | null | undefined)[]) => words.filter((word): word is string => Boolean(word));

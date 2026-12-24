@@ -214,7 +214,7 @@ erDiagram
         text piece_amount "pieces"
         text size "Small / Medium / Large"
         text characteristics "array"
-        text hygiene "array: paper and washed"
+        text hygiene "array: paper and cleaned with"
         text symptoms "array"
         smallint time_on_toilet_minutes "1-60"
         text note
@@ -250,7 +250,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | Size | `size` | |
 | Colour | `color` | `color` |
 | Paper | `hygiene` | `paper` (new) |
-| Washed | `hygiene` | `washed` (new) |
+| Cleaned with | `hygiene` | `washed` (new) |
 | Time | `time_on_toilet_minutes`, `time_on_toilet_or_more` (new) | |
 | Note | `note` | |
 
