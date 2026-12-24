@@ -405,12 +405,13 @@ test.describe("day", () => {
         });
         return {
           count: words.length > 15,
+          cut: [...box.querySelectorAll(".two")].filter((name) => name.scrollHeight > name.clientHeight + 1).map((name) => name.textContent),
           outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
           touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 4.5).map(({ word }) => word),
           broken: words.filter(({ word, lines }) => lines > word.split(" ").length).map(({ word }) => word),
         };
       });
-      expect(wrong, `${width}px`).toEqual({ count: true, outside: [], touching: [], broken: [] });
+      expect(wrong, `${width}px`).toEqual({ count: true, cut: [], outside: [], touching: [], broken: [] });
     }
   });
 

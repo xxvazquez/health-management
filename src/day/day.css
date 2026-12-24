@@ -217,8 +217,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.tiles .tile, .circles button) { position: relative; }
 .day .count { position: absolute; top: 1px; right: 4px; font-size: var(--tiny); font-weight: 400; }
 .day .tiles i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
-/* A name has two lines. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
-.day .two { display: -webkit-box; margin: 0 -2px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* A name has two lines, and a third only where a narrow phone with wide letters would cut it. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
+.day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .day .fits { position: fixed; visibility: hidden; width: calc(62 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; }
 /* A number between the boxes that make it less or more. */
 .day .tiles .amount { margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--s); color: var(--k); font-size: var(--lead); text-align: center; }
