@@ -129,6 +129,7 @@ erDiagram
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
+| `homeSheets` | For the printed sheets: `started` (the day the weekly and yearly ones count from), `country` (for the bank holidays, such as `PL`) and `holidaysOff` (the categories that have them crossed out). Absent = none crossed out |
 
 ## On the phone
 

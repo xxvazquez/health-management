@@ -336,7 +336,7 @@ async function fontBytes(name: string): Promise<ArrayBuffer> {
 }
 
 /** The PDF for these paper pages. */
-export async function buildHomeSheetsPdf(papers: PaperPage[], isHoliday: (iso: string) => boolean): Promise<Uint8Array> {
+export async function buildHomeSheetsPdf(papers: PaperPage[], isOff: (iso: string, category: string) => boolean): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const [regular, light, bold] = await Promise.all(["Inter-Regular.ttf", "Inter-Light.ttf", "Inter-Bold.ttf"].map(async (f) => doc.embedFont(await fontBytes(f), { subset: false })));
@@ -347,7 +347,7 @@ export async function buildHomeSheetsPdf(papers: PaperPage[], isHoliday: (iso: s
   }
   const icons = new Map<string, IconShape | null>();
   await Promise.all([...keys].map(async (k) => icons.set(k, await iconShape(k).catch(() => null))));
-  for (const paper of papers) drawPaper(doc, paper, { regular, light, bold }, icons, isHoliday);
+  for (const paper of papers) drawPaper(doc, paper, { regular, light, bold }, icons, (iso) => isOff(iso, paper.page.name));
   doc.setTitle("Home sheets");
   return doc.save();
 }

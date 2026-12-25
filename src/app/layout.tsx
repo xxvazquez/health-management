@@ -3,8 +3,10 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat_Alternates } from "next/font/google";
 import { supabaseUrl } from "@/lib/supabase/client";
 import { ServiceWorker } from "./ServiceWorker";
+import { HOLIDAYS } from "@/day/home/holidays";
 
-// The page may only load its own files and talk to its own Supabase project.
+// The page may only load its own files, talk to its own Supabase project and
+// look up bank holidays.
 // Next puts scripts into the page itself, different ones in every build, so
 // those have to be allowed. Development needs eval too. GitHub Pages can't
 // send this as a header, so it is a tag.
@@ -14,7 +16,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self'${supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ""}`,
+  `connect-src 'self'${supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ""} ${HOLIDAYS}`,
   "manifest-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",

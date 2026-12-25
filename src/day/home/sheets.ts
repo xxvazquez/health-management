@@ -207,11 +207,12 @@ export function isOn({ repeat, every = 1, starts }: HomeTask, date: string): boo
   return passed % every === 0;
 }
 
-/** Is the task due in this column? Otherwise its circle is crossed out. */
+/** Is the task due in this column? Otherwise its circle is crossed out. `isHoliday` knows only the holidays its category has off. */
 export function hasCircle(task: HomeTask, column: SheetColumn, index: number, isHoliday: (iso: string) => boolean): boolean {
   if (!isOn(task, column.date)) return false;
+  if (column.day && isHoliday(column.date)) return false;
   if (column.day && !taskDays(task).includes(weekday(column.date))) return false;
-  if (task.repeat === "weekdays") return weekday(column.date) < 5 && !isHoliday(column.date);
+  if (task.repeat === "weekdays") return weekday(column.date) < 5;
   if (task.repeat === "twice-yearly") return index % 2 === 0;
   return true;
 }

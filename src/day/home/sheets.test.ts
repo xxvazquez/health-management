@@ -109,11 +109,14 @@ describe("hasCircle", () => {
     expect(hasCircle(t, mon, 0, none)).toBe(true);
     expect(hasCircle(t, sat, 5, none)).toBe(false);
   });
-  it("crosses out weekends and bank holidays on workday tasks", () => {
+  it("crosses out weekends on workday tasks, and bank holidays on every daily one", () => {
     const t = task({ repeat: "weekdays" });
+    const holiday = (d: string) => d === "2027-01-04";
     expect(hasCircle(t, sat, 5, none)).toBe(false);
-    expect(hasCircle(t, mon, 0, (d) => d === "2027-01-04")).toBe(false);
+    expect(hasCircle(t, mon, 0, holiday)).toBe(false);
     expect(hasCircle(t, mon, 0, none)).toBe(true);
+    expect(hasCircle(task({}), mon, 0, holiday)).toBe(false);
+    expect(hasCircle(task({ repeat: "weekly" }), weekColumns("2027-01-04")[0], 0, holiday)).toBe(true);
   });
   it("crosses out the weeks, days and months between, before the first one too", () => {
     const circles = (over: Partial<HomeTask>, cols: ReturnType<typeof dayColumns>) => cols.map((c, i) => (hasCircle(task(over), c, i, none) ? "o" : "x")).join("");

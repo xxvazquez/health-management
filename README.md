@@ -34,7 +34,7 @@ One screen, Day, for whoever signs in. `/demo` has the same with sample data, op
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Our home** (demo) | The home tasks, on Shared. Choose app or paper on the card. In the app, tap a task to mark it as done by you, your partner or both. From paper, fill in a month with a tap for each task |
 | **Edit home tasks** (demo) | Add tasks, say how often they come and how they stand on paper, sort or archive them |
-| **Print** (demo) | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly |
+| **Print** (demo) | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly. Bank holidays can be crossed out for the categories chosen |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |
 | **Settings** | Your account, a copy of all your records in one file, Help, and Sign out |
 

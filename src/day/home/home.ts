@@ -277,6 +277,8 @@ interface SheetSettings {
   started?: string;
   /** For the bank holidays, such as PL. */
   country?: string;
+  /** The categories whose daily sheets have the bank holidays crossed out. */
+  holidaysOff?: string[];
 }
 export const sheetSettings = (preferences: Row | undefined) => (prefsOf(preferences).homeSheets ?? {}) as SheetSettings;
 export const partnerName = (preferences: Row | undefined) => text(((prefsOf(preferences).homeNames ?? {}) as Row).partner) || "Partner";

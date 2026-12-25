@@ -158,6 +158,7 @@ Only in the demo so far. Signed in, there is no Shared and none of its tables ar
 - A task can be deleted only while nothing is recorded for it.
 - A task's category names its printed page, and its heading groups it there. Its note is printed below its name, unless **Print** on that heading of the task is off.
 - The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `styles/`. The first weekly or yearly sheet printed sets the date that later ones count from.
+- Bank holidays are crossed out on the daily sheets of the categories chosen in Print, for the country chosen there. They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen. A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
 
 ## Shared parts
 
@@ -246,7 +247,7 @@ When CI fails, the `smoke-test-results` artifact holds each screenshot and trace
 
 - `deploy.yml` publishes to GitHub Pages from `main`, only once every `check.yml` and `check-supabase.yml` job has passed.
 - It stops if the secrets `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` are missing, because a build without them is the demo.
-- GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files and its own Supabase project.
+- GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files, its own Supabase project and date.nager.at, for the bank holidays.
 
 ## Database backups
 
