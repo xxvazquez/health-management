@@ -50,6 +50,7 @@ jobs:
         # Both values are public by design: what protects the records is
         # Row Level Security.
         env:
+          LAUVA_LIVE: "yes"
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         # Without them the site would be built as the demo.

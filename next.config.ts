@@ -23,11 +23,11 @@ const appVersion = commitCount ? `${packageVersion.split(".").slice(0, 2).join("
 // to a plain GitHub Pages *project* page (https://user.github.io/repo-name/).
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-// This release is built apart from the live project. It only accepts a
-// project on this computer, a placeholder, or the test project named in
-// LAUVA_TEST_PROJECT, so it can't be pointed at real records by mistake.
+// Only deploy.yml builds with the live project, and says so in LAUVA_LIVE.
+// Every other build accepts a project on this computer, a placeholder, or the
+// test project named in LAUVA_TEST_PROJECT, so it can't reach real records.
 const project = process.env.NEXT_PUBLIC_SUPABASE_URL;
-if (project) {
+if (project && !process.env.LAUVA_LIVE) {
   const { hostname } = new URL(project);
   const allowed = ["localhost", "127.0.0.1", process.env.LAUVA_TEST_PROJECT];
   if (!allowed.includes(hostname) && !hostname.endsWith(".invalid")) {

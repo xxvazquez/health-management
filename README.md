@@ -72,7 +72,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 | Styling | Plain CSS in `src/day/styles/`, one file for each area |
 | Printed sheets | pdf-lib, Inter, Lucide pictures |
 | On the device | IndexedDB: the records and the changes still to send |
-| Database | Supabase (Postgres), not the live project yet |
+| Database | Supabase (Postgres) |
 | Tests | Vitest, Playwright |
 
 ---
@@ -119,7 +119,7 @@ docs/                 the detail behind this page
 
 ## Deployment
 
-The app is on the branch `feature/day`. Each part, such as stool or Settings, has a `feature/` branch of its own that merges into it. Pushing one runs the checks and publishes nothing. **A push to `main` goes live.**
+The app is on `main`. **A push to `main` goes live** once the checks pass. Pushing a `feature/` branch runs the checks and publishes nothing.
 
 | Workflow | Runs | Does |
 |---|---|---|
@@ -135,7 +135,7 @@ Schema changes aren't deployed: run them in Supabase's SQL editor **before** pus
 
 ## Good to know
 
-- **It can't reach the live project.** The build refuses any Supabase project except one on this computer, a placeholder, or the test project named in `LAUVA_TEST_PROJECT`.
+- **Only the deploy reaches the live project.** Any other build refuses a Supabase project that isn't on this computer, a placeholder, or the test project named in `LAUVA_TEST_PROJECT`.
 - **The logo and app icons** are made from `docs/images/logo.webp` by `node scripts/icons.mjs`. Run it again instead of editing them by hand.
 
 ---
