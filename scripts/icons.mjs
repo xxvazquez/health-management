@@ -1,4 +1,5 @@
 // Makes every icon from docs/images/logo.webp: node scripts/icons.mjs
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
 
 const { data, info } = await sharp("docs/images/logo.webp").toColourspace("srgb").removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -54,6 +55,10 @@ const WHITE = "#fff";
 await sharp(mark).resize({ width: 384 }).webp({ quality: 92 }).toFile("public/logo.webp");
 // Some email apps can't show a webp.
 await sharp(mark).resize({ height: 84 }).png({ compressionLevel: 9 }).toFile("public/icons/email-logo.png");
+// An email app shows no drawing either, so the name is a picture there.
+const [box, name] = readFileSync("src/day/parts/nameShape.ts", "utf8").match(/"[^"]+"/g).map((one) => one.slice(1, -1));
+const green = readFileSync("src/day/styles/day.css", "utf8").match(/--name: (#\w+)/)[1];
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="159" height="42"><path fill="${green}" d="${name}"/></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-name.png");
 await (await square(96, 1, CLEAR)).toFile("src/app/icon.png");
 await (await square(180, 0.78, WHITE)).removeAlpha().toFile("public/apple-touch-icon.png");
 for (const size of [192, 512]) {
