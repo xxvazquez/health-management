@@ -1,18 +1,13 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, writeDone as written, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
+import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
 import { addDays, namedDay, shortDay } from "../time";
 import { isOn, WEEKDAYS, weekday, weekStart, yearBlock } from "./sheets";
 
-export { after, canRemind, isDaily, nextEmail, REMIND_AT, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
+export { after, canRemind, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 
-/** How often a task comes, as stored, and in words. */
-export const REPEATS = { daily: "Every day", weekdays: "Working days", weekly: "Every week", monthly: "Every month", quarterly: "Every 3 months", "twice-yearly": "Twice a year" } as const satisfies Record<Repeat, string>;
-
-/** Those that can also come once in so many. The longest that still shows on its sheet. */
-export const UNITS: Partial<Record<Repeat, { name: string; most: number }>> = { daily: { name: "days", most: 30 }, weekly: { name: "weeks", most: 12 }, monthly: { name: "months", most: 12 } };
 /** With more circles a task would be higher than a sheet. */
 export const MOST_TIMES = 15;
 
@@ -265,7 +260,7 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
 export function taskInWords(row: Row): string[] {
   const [task] = tasksFrom([row]);
   if (!task) return [];
-  const often = (task.every ?? 1) > 1 ? `Every ${task.every} ${UNITS[task.repeat]?.name}, from ${task.starts && namedDay(task.starts)}` : REPEATS[task.repeat];
+  const often = `${writeOften(task)}${(task.every ?? 1) > 1 ? `, from ${task.starts && namedDay(task.starts)}` : ""}`;
   return [
     `${often}${task.perPeriod > 1 ? `, ${task.perPeriod} times` : ""}`,
     `Category: ${task.category || "none"}`,

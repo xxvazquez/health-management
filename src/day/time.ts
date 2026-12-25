@@ -1,6 +1,6 @@
 import { addDays, dayAndMonth, iso, noon, two, write } from "../../supabase/functions/_shared/days";
 
-export { addDays, addMonths, dateOfMonth, dayAndMonth, daysBetween, namedDay, two, write } from "../../supabase/functions/_shared/days";
+export { addDays, addMonths, dateOfMonth, dayAndMonth, daysBetween, namedDay, two, wholeDay, write } from "../../supabase/functions/_shared/days";
 
 /** Days are "2026-12-24" throughout. A day runs from 3 in the morning to 3
  * the next: what happens at one at night still belongs to the evening. */
@@ -30,7 +30,6 @@ export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_ST
 
 /** "Tu 22 Dec", only for the small last dates in a row of boxes. Two letters, so that Tuesday and Thursday differ. */
 export const shortDay = (day: string) => `${write(day, { weekday: "short" }).slice(0, 2)} ${dayAndMonth(day)}`;
-export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });
 
 /** Every day of the month, with how many empty places come before a Monday start. */

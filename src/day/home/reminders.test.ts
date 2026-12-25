@@ -21,8 +21,9 @@ it("knows the day and hour where they live, in summer and winter", () => {
   expect(localNow("Europe/Warsaw", new Date("2026-07-01T07:00:00Z"))).toEqual({ day: "2026-07-01", clock: "09:00" });
 });
 
-it("puts everything due in one email, with names as they were typed", () => {
-  const { text, html } = emailOf([{ task: task(), last: { date: "2027-01-10", covers: "day" } }, { task: task({ name: "Clean <b>\"the\" & car" }) }], "2027-04-10");
-  expect(text).toBe('Rotate the mattress\nLast done Sun 10 Jan\n\nClean <b>"the" & car');
+it("puts everything due in one email, what is overdue first, with names as they were typed", () => {
+  const { subject, text, html } = emailOf([{ task: task(), last: { date: "2027-01-10", covers: "day" } }, { task: task({ name: "Clean <b>\"the\" & car", repeat: "monthly", every: 2, remind_from: "2027-04-03" }) }], "2027-04-10");
+  expect(subject).toBe('Clean <b>"the" & car and 1 more');
+  expect(text).toContain('Clean <b>"the" & car\nOverdue · Every 2 months\n\nRotate the mattress\nDue today · Every 3 months · Last done Sun 10 Jan\n');
   expect(html).toContain("Clean &#60;b&#62;&#34;the&#34; &#38; car");
 });

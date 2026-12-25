@@ -23,3 +23,4 @@ export const writeSpan = (start: string, end: string, options: Intl.DateTimeForm
 /** Dates are written in these ways, always with the short month: "24 Dec", "Thursday 24 Dec", "Thu 24 Dec" in a row to fill in, and "Dec 2026". */
 export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "short" });
 export const namedDay = (day: string) => `${write(day, { weekday: "short" })} ${dayAndMonth(day)}`;
+export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });

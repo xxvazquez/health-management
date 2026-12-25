@@ -20,6 +20,12 @@ export interface Span {
   covers: Covers;
 }
 
+/** How often a task comes, as stored, and in words. */
+export const REPEATS = { daily: "Every day", weekdays: "Working days", weekly: "Every week", monthly: "Every month", quarterly: "Every 3 months", "twice-yearly": "Twice a year" } as const satisfies Record<Repeat, string>;
+/** Those that can also come once in so many. The longest that still shows on its sheet. */
+export const UNITS: Partial<Record<Repeat, { name: string; most: number }>> = { daily: { name: "days", most: 30 }, weekly: { name: "weeks", most: 12 }, monthly: { name: "months", most: 12 } };
+export const writeOften = ({ repeat, every = 1 }: Comes) => (every > 1 ? `Every ${every} ${UNITS[repeat]?.name}` : REPEATS[repeat]);
+
 /** The first day of the next one. */
 export function after(covers: Covers, start: string): string {
   if (covers === "day") return addDays(start, 1);

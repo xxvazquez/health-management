@@ -52,6 +52,8 @@ async function square(size, share, background) {
 const CLEAR = "#0000";
 const WHITE = "#fff";
 await sharp(mark).resize({ width: 384 }).webp({ quality: 92 }).toFile("public/logo.webp");
+// Some email apps can't show a webp.
+await sharp(mark).resize({ height: 84 }).png({ compressionLevel: 9 }).toFile("public/icons/email-logo.png");
 await (await square(96, 1, CLEAR)).toFile("src/app/icon.png");
 await (await square(180, 0.78, WHITE)).removeAlpha().toFile("public/apple-touch-icon.png");
 for (const size of [192, 512]) {
