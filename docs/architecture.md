@@ -194,7 +194,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Fields` | Rows to fill in, on the sign-in page and in a window. What is wrong with one stands right below it |
 | `Alone` | A page with only a message and the way on |
 | `Earlier` | The warning that names the day while an earlier one is added to or edited |
-| `Hint` | Every warning: an icon and one short line, beside what it is about |
+| `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `AddWord` | A field for a word of one's own. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels` | Hours and minutes to scroll |
@@ -207,7 +207,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 
 - a header, a panel, a list or a drawing outside `parts/`
 - a button with a word that isn't a `Press` or a `Word`
-- the same class in two files, or four lines of code copied to another file
+- the same class in two files, or four lines of code copied to another file, anywhere in `src/`
 - five declarations that two rules in `styles/` share
 - a colour, size or space typed into a component, or a text size that isn't one of the six
 

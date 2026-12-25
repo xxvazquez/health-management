@@ -51,6 +51,7 @@ erDiagram
         text hygiene "array: paper and cleaned with"
         text symptoms "array"
         smallint time_on_toilet_minutes "1-60"
+        boolean time_on_toilet_or_more "with 30: 30+"
         text note
         text import_source
         timestamptz updated_at
@@ -58,7 +59,7 @@ erDiagram
     STOOL_OPTIONS {
         uuid id PK
         uuid user_id FK
-        text kind "color / symptom / floatation / characteristic"
+        text kind "color / symptom / floatation / characteristic / paper / washed"
         text label "unique per kind"
         text swatch "color only"
         int sort_order

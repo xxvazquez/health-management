@@ -72,7 +72,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 | Styling | Plain CSS in `src/day/styles/`, one file for each area |
 | Printed sheets | pdf-lib, Inter, Lucide pictures |
 | On the device | IndexedDB: the records and the changes still to send |
-| Database | Supabase (Postgres), not connected yet |
+| Database | Supabase (Postgres), not the live project yet |
 | Tests | Vitest, Playwright |
 
 ---
@@ -91,7 +91,7 @@ flowchart LR
 ```
 
 - **A change is stored on the phone first,** together with its record, and waits there until the database confirms it.
-- **Nothing is overwritten unseen.** The database here is still an imitation in the browser.
+- **Nothing is overwritten unseen.** In the demo the database is an imitation in the browser.
 
 Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 
