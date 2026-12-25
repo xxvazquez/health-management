@@ -9,7 +9,7 @@ import { Calendar } from "./Calendar";
 import { Animals } from "./home/Animals";
 import { HomeCard } from "./home/HomeCard";
 import { HomeEdit } from "./home/HomeEdit";
-import { HomePaper } from "./home/HomePaper";
+import type { Marks } from "./home/HomePaper";
 import { HomePrint } from "./home/HomePrint";
 import { useHome } from "./home/useHome";
 import { Card } from "./parts/Card";
@@ -99,7 +99,7 @@ function useToday(): string {
   return today;
 }
 
-type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" | "edit home" | "print" | "from paper" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
+type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" | "edit home" | "print" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
 
 function Day({ account, shared }: { account?: Account; shared?: boolean }) {
   const { rows, save, waiting, arrived, unreachable, tryAgain } = useData();
@@ -113,6 +113,8 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
   const [failed, setFailed] = useState(false);
   const close = useCallback(() => setOpen(null), []);
   const [place, setPlace] = useState<Place>("day");
+  /** Marked from paper and not saved yet. Kept here, so a look at Day doesn't lose them. */
+  const [marks, setMarks] = useState<Marks>({});
   const { counts, names } = useHome();
   const go = (next: Place) => {
     setPlace(next);
@@ -199,7 +201,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
             }
           </Week>
           {place === "shared" ? (
-            <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} onFill={() => setOpen({ sheet: "from paper" })} />
+            <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} today={today} marks={marks} onMark={setMarks} covered={open !== null} />
           ) : (
             <>
               <Card title="Stool" icon={<StoolIcon />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
@@ -222,7 +224,6 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}
       {open?.sheet === "edit home" && <HomeEdit onClose={close} />}
       {open?.sheet === "print" && <HomePrint today={today} onClose={close} />}
-      {open?.sheet === "from paper" && <HomePaper today={today} onClose={close} />}
       {open?.sheet === "edit workout" && <WorkoutEdit today={today} onClose={close} />}
       {open?.sheet === "workout" && <WorkoutSheet key={`${open.exercise.id} ${open.day}`} exercise={open.exercise} day={open.day} today={today} id={open.id} onClose={close} />}
       {open?.sheet === "stool" && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />}

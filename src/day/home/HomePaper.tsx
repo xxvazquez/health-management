@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useState, type Dispatch, type SetStateAction } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
 import { Section } from "../parts/Section";
@@ -8,7 +8,7 @@ import { Icon } from "../parts/icons";
 import { Month } from "../parts/Month";
 import { NotSaved } from "../parts/NotSaved";
 import { Line } from "../parts/Row";
-import { Confirm, Sheet, useBackCloses } from "../parts/Sheet";
+import { Confirm, useBackCloses } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
 import { addDays, dateOfMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
@@ -16,32 +16,28 @@ import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, 
 import { Picture } from "../parts/pictures";
 import { circlesOf } from "./sheets";
 import { useHome } from "./useHome";
-import { WhoBoxes } from "./WhoBoxes";
 
 /** Who did it, with one for each time. */
-type Mark = { task: HomeTask; date: string; by: Who[] };
+export type Marks = Record<string, { task: HomeTask; date: string; by: Who[] }>;
 const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
 
 /** A month of the paper sheets. A tap on the box of a task marks all its
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
  * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
- * What was recorded before stays, unless Both is given to a circle that one person had. */
-export function HomePaper({ today, onClose }: { today: string; onClose: () => void }) {
+ * What was recorded before stays, unless Both is given to a circle that one person had.
+ * The marks are kept by whoever shows this, so that they outlast it. While something is `covered` by a sheet, Back is for that. */
+export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { today: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>>; covered: boolean }) {
   const { owner, read, save } = useData();
-  const { tasks, done, names, settings } = useHome();
+  const { tasks, done, settings } = useHome();
   const { failed, inTurn } = useInTurn();
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [who, setWho] = useState<Who>("me");
-  const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [opened, setOpened] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const count = Object.keys(marks).length;
-  const leave = () => {
-    if (count && !leaving) setLeaving(true);
-    else onClose();
-    return !count || leaving;
-  };
-  useBackCloses(true, leave);
+  useBackCloses(count > 0 && !covered, () => {
+    setClearing(!clearing);
+    return false;
+  });
 
   const started = settings.started ?? today;
   const { days, lead } = monthDays(month);
@@ -154,31 +150,38 @@ export function HomePaper({ today, onClose }: { today: string; onClose: () => vo
 
   return (
     <>
-      <Sheet
-        title="From paper"
-        icon={<Icon name="onPaper" />}
-        tone="home"
-        onClose={leave}
-        left={count > 0 ? <Word onClick={leave}>Cancel</Word> : undefined}
-        right={count > 0 ? <Word disabled={saving} onClick={() => void finish()}>Save</Word> : undefined}
-      >
-        {failed && <NotSaved />}
-        <div className="month-who">
-          <Month short month={month} last={today.slice(0, 7)} onPick={(next) => (setMonth(next), setOpened(null))} />
-          <WhoBoxes names={names} who={who} onPick={setWho} />
-        </div>
-        {inGroups(tasks.filter((task) => !task.archived)).map((group) => {
-          const some = group.tasks.filter((task) => circles(task).length);
-          return (
-            some.length > 0 && (
-              <Section key={group.name} heading={group.name}>
-                {some.map(row)}
-              </Section>
-            )
-          );
-        })}
-      </Sheet>
-      {leaving && <Confirm question="Leave without saving?" note="What you marked will be lost." action="Leave" onYes={onClose} onNo={() => setLeaving(false)} />}
+      {failed && <NotSaved />}
+      <div className="month-save">
+        <Month short month={month} last={today.slice(0, 7)} onPick={(next) => (setMonth(next), setOpened(null))} />
+        {count > 0 && (
+          <>
+            <Word onClick={() => setClearing(true)}>Cancel</Word>
+            <Word disabled={saving} onClick={() => void finish()}>Save</Word>
+          </>
+        )}
+      </div>
+      {inGroups(tasks.filter((task) => !task.archived)).map((group) => {
+        const some = group.tasks.filter((task) => circles(task).length);
+        return (
+          some.length > 0 && (
+            <Section key={group.name} heading={group.name} closed={group.name !== "Daily"}>
+              {some.map(row)}
+            </Section>
+          )
+        );
+      })}
+      {clearing && (
+        <Confirm
+          question="Clear what you marked?"
+          note="Nothing of it is saved yet."
+          action="Clear"
+          onYes={() => {
+            setMarks({});
+            setClearing(false);
+          }}
+          onNo={() => setClearing(false)}
+        />
+      )}
     </>
   );
 }

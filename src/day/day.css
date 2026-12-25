@@ -71,7 +71,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* What is typed into. */
 .day :is(.note, .add input, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 /* The title in the header of a card or a sheet. */
-.day :is(.card, .sheet > header) h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); }
+.day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--ink2); }
 /* What is chosen has the colour of its header. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--s); color: var(--k); }
@@ -130,7 +130,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 
 
 .day .card { margin-top: 10px; padding-bottom: 6px; }
-.day .card h2 { min-height: var(--box); margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); }
+.day .card > h2 { min-height: var(--box); margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); }
 .day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); margin: 0 var(--side); }
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
@@ -311,8 +311,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */
 /* Rows have their white inside, so a band beside them adds none. */
-.day .body section > h3:has(+ :is(.edit, .row, .fields)) { margin-bottom: 0; }
-.day .body :is(.edit, .row, .fields, .month-who, section:has(> :is(.edit, .row, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
+.day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .fields)) { margin-bottom: 0; }
+.day :is(.body, .card) :is(.edit, .row, .fields, .month-save, section:has(> :is(.edit, .row, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
 .day .edit { margin: 0; padding: 0; list-style: none; }
 /* Icons stand as far from what is above and below the list as boxes do from a band. */
 .day .edit:not(.plain):has(li) { padding-block: calc(var(--gap) + var(--between) - (var(--box) - var(--tile)) / 2); }
@@ -396,17 +396,16 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); transition: translate .15s; }
 .day .toggle input:checked { background: color-mix(in srgb, var(--k) 50%, var(--s)); }
 .day .toggle input:checked::after { translate: 12px; }
-.day .slims:has(+ .row) { padding-bottom: var(--between); }
 /* As much white above as below it, whatever follows. */
 .day .slims { display: flex; justify-content: space-between; margin-top: -3px; }
 .day .slims + section > h3 { margin-top: var(--between); }
 .day .slims .slim + .slim { padding-left: 0; }
 .day .slims .slim:first-child { flex: 0 0 auto; }
-.day .month-who { display: flex; align-items: center; }
-.day .month-who .month { flex: none; padding: 0 0 0 var(--side); }
-.day .month-who h3 { font-size: var(--text); }
-.day .month-who .icon { width: calc(var(--box) - var(--gap)); }
-.day .month-who .slim { margin-left: auto; padding-left: 0; }
+.day .month-save { display: flex; align-items: center; padding-right: var(--side); }
+.day .month-save .month { flex: 1; padding: 0 0 0 var(--side); }
+.day .month-save h3 { flex: none; font-size: var(--text); }
+.day .month-save .icon { width: calc(var(--box) - var(--gap)); }
+.day .month-save .word { padding-left: var(--side); }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }

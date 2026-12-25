@@ -85,7 +85,6 @@ it("gives a day of one person to both from paper, but never to the other person,
   try {
     did("x", "be", "2026-12-03", { person_id: "partner" });
     await start(true);
-    await press(/Fill in from paper/);
     await press(/^Bed/);
     const circles = within(await screen.findByRole("group", { name: "Bed" }));
     const tapDay = (day: number) => fireEvent.click(circles.getByRole("button", { name: `${day} December` }), { detail: 0 });
@@ -207,8 +206,7 @@ it("switches to paper and back on the card without losing anything", async () =>
   did("x", "be", today);
   await start();
   await press("On paper");
-  await screen.findByRole("button", { name: "Fill in from paper" });
-  expect(screen.queryByRole("button", { name: /^Bed/ })).toBeNull();
+  await screen.findByRole("button", { name: "All of Bed" });
   await press("In the app");
   await screen.findByRole("button", { name: "Bed, done by you" });
   expect(entries()).toHaveLength(1);
@@ -219,7 +217,6 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
   try {
     did("x", "be", "2026-12-03", { person_id: "partner" });
     await start(true);
-    await press(/Fill in from paper/);
     await press("All of Bed");
     expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: /^Bed/ })).toHaveTextContent("24 days");
@@ -231,6 +228,7 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
     expect(circles.getByRole("button", { name: "3 December" })).toBeDisabled();
     expect(circles.getByRole("button", { name: "25 December" })).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(circles.getByRole("button", { name: "10 December" }), { detail: 0 });
+    await press("Weekly");
     await press("All of Bathroom");
     expect(entries()).toHaveLength(1);
     await press("All of Dishes");
@@ -246,18 +244,24 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
     expect(entries().some((row) => row.task_id === "be" && row.date === "2026-12-10")).toBe(false);
     expect(entries().filter((row) => row.task_id === "ba").map((row) => [row.date, row.covers])).toEqual([["2026-12-07", "week"], ["2026-12-14", "week"], ["2026-12-21", "week"]]);
     expect(entries().filter((row) => row.task_id === "di").map((row) => row.amount).sort()).toEqual([...Array(22).fill(1), 2]);
-    await screen.findByRole("button", { name: "Done" });
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Save" })).toBeNull());
   } finally {
     vi.useRealTimers();
   }
 });
 
-it("asks before what was marked on paper is lost", async () => {
+it("keeps what was marked on paper while looking at Day, and asks before it is lost", async () => {
   await start(true);
-  await press(/Fill in from paper/);
   await press("All of Bed");
+  await press("Day");
+  await press("Shared");
+  expect(await screen.findByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
   await press("Cancel");
-  await press("Leave", await screen.findByRole("alertdialog"));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await press("Cancel", await screen.findByRole("alertdialog"));
+  expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
+  await press("Cancel");
+  await press("Clear", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "false"));
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   expect(entries()).toEqual([]);
 });

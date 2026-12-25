@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useData } from "@/data/DataProvider";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Card } from "../parts/Card";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
-import { Row, Tile } from "../parts/Row";
 import { Confirm } from "../parts/Sheet";
 import { Slim } from "../parts/Slim";
 import { Toggle } from "../parts/Toggle";
 import { useChanges } from "../parts/useSaving";
 import { dateThem, doneFrom, inGroups, lastDone, mostADay, onSheet, removeDone, tap, times, track, whoDid, writeDone, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
+import { HomePaper } from "./HomePaper";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
 
@@ -21,8 +21,8 @@ const PLACES = { phone: "In the app", paper: "On paper" };
 const places = Object.keys(PLACES) as (keyof typeof PLACES)[];
 
 /** The home tasks two people share, tracked in the app or on paper. On the phone a tap marks one as done on
- * this day by whoever is chosen; on paper they are filled in afterwards. */
-export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit: () => void; onPrint: () => void; onFill: () => void }) {
+ * this day by whoever is chosen; on paper a month is filled in afterwards. */
+export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void } & Omit<ComponentProps<typeof HomePaper>, "who">) {
   const { owner, read } = useData();
   const { tasks, done, names, paper, dated } = useHome();
   const { failed, change } = useChanges();
@@ -66,10 +66,10 @@ export function HomeCard({ day, onEdit, onPrint, onFill }: { day: string; onEdit
       ) : (
         <div className="slims">
           <Slim label="Tracked" words={places} chosen={paper ? "paper" : "phone"} name={(place) => PLACES[place]} icon={(place) => <Icon name={place === "paper" ? "onPaper" : "onPhone"} />} onPick={(place) => void change(async () => [track((await read("user_preferences"))[0], place === "paper")])} />
-          {!paper && <WhoBoxes names={names} who={who} onPick={setWho} />}
+          <WhoBoxes names={names} who={who} onPick={setWho} />
         </div>
       )}
-      {offered.length > 0 && paper && <Row picture={<Tile icon="calendar" />} name="Fill in from paper" end={<Icon name="next" size={16} />} onClick={onFill} />}
+      {offered.length > 0 && paper && <HomePaper {...sheets} who={who} />}
       {filled && (
         <Confirm
           question="Take it away?"
