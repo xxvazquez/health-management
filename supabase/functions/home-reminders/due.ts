@@ -1,4 +1,4 @@
-import { wholeDay } from "../_shared/days.ts";
+import { addDays, wholeDay } from "../_shared/days.ts";
 import { canRemind, dueAfter, endOf, lastOf, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
 
 export interface TaskRow {
@@ -77,4 +77,10 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
     text: [`${HEADING}, ${wholeDay(day)}`, ...tasks.map(({ name, state, note }) => `${name}\n${state.says} · ${note}`), "Open Lauva: https://lauva.pl", WHY].join("\n\n"),
     html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${HEADING}</title></head><body style="margin:0;background:#ffffff;">${TABLE}><tr><td align="center" style="padding:20px;">${TABLE} style="max-width:520px;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;"><tr><td>${top}${heading}${TABLE} style="margin-top:8px;">${rows.join("")}</table>${open}${end}</td></tr></table></td></tr></table></body></html>`,
   };
+}
+
+/** The email with made-up tasks, to see how it looks in an inbox. */
+export function exampleOf(day: string) {
+  const task = (name: string, repeat: Repeat): TaskRow => ({ id: name, owner_id: "", name, repeat, every: 1, remind_from: day, remind_at: null, reminded_on: null });
+  return emailOf([{ task: task("Change the towels", "weekly"), last: { date: addDays(day, -15), covers: "day" } }, { task: task("Rotate the mattress", "quarterly") }], day);
 }

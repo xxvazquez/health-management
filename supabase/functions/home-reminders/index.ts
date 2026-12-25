@@ -5,10 +5,13 @@
 // A task is marked as reminded only once everyone's email was accepted. If one
 // fails, the next run sends again, and Resend drops what someone already got:
 // the same email to the same person has the same Idempotency-Key.
+//
+// Called with {"example": "<address>"}, it only sends that address the email
+// with made-up tasks. It needs the same key as the scheduled call.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isScheduledCall, secretKey } from "../_shared/keys.ts";
-import { dueNow, emailOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
+import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 const timeZone = Deno.env.get("DIGEST_TIMEZONE") || "Europe/Warsaw";
@@ -77,6 +80,11 @@ Deno.serve(async (request) => {
   if (!isScheduledCall(request)) return new Response("Unauthorized", { status: 401 });
   if (!Deno.env.get("RESEND_API_KEY")) return new Response("RESEND_API_KEY is missing", { status: 500 });
   try {
+    const { example } = await request.json().catch(() => ({}));
+    if (example) {
+      const { day } = localNow(timeZone);
+      return Response.json({ sent: Number(await send(example, day, exampleOf(day))) });
+    }
     return Response.json({ sent: await remind() });
   } catch (error) {
     console.error("home-reminders failed", error);
