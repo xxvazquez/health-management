@@ -2,7 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, addMonths, writeSpan } from "../time";
+import { addDays, addMonths, dateOfMonth, monthDays, writeSpan } from "../time";
 import { weekday, weekStart, yearBlock } from "./sheets";
 
 /** How often a task comes, as stored, and in words. */
@@ -136,11 +136,24 @@ export function writeDone(one: Done, day: string): string {
   const inDays = one.covers === "day" || one.covers === "week";
   return writeSpan(one.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
 }
-/** When a task was last done, up to that day. */
-export function lastDone(done: Done[], task: HomeTask, day: string): string | null {
-  const last = done.filter((one) => one.taskId === task.id && one.date <= day).sort((a, b) => (endOf(a) < endOf(b) ? -1 : 1)).at(-1);
-  return last ? writeDone(last, day) : null;
+/** The last time a task was done, up to that day. */
+export const lastDone = (done: Done[], task: HomeTask, day: string) => done.filter((one) => one.taskId === task.id && one.date <= day).sort((a, b) => (endOf(a) < endOf(b) ? -1 : 1)).at(-1);
+
+const MONTHS: Partial<Record<Repeat, number>> = { monthly: 1, quarterly: 3, "twice-yearly": 6 };
+/** The last day a task can wait after it was done: the next one it is planned on, or a week or so many months later. */
+function dueAfter(task: HomeTask, last: string): string {
+  if (isDaily(task)) {
+    const next = Array.from({ length: 7 }, (_, i) => addDays(last, i + 1));
+    return next.find((day) => plannedOn(task, day)) ?? next[6];
+  }
+  const months = MONTHS[task.repeat];
+  if (!months) return addDays(last, 7);
+  // A month without that day ends sooner.
+  const { days } = monthDays(addMonths(last.slice(0, 7), months));
+  return days[Math.min(dateOfMonth(last), days.length) - 1];
 }
+/** Whether a task has waited longer than planned. One from a sheet counts from the end of its time. */
+export const isLate = (task: HomeTask, last: Done, day: string) => day > dueAfter(task, endOf(last));
 
 /** Who did these, all taken together. Null when nobody did. */
 export const whoOf = (by: Who[]): Who | null => (by.length ? (by.every((one) => one === by[0]) ? by[0] : "both") : null);

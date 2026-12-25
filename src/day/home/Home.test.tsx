@@ -9,6 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { dayOf } from "../time";
+import { isLate, type Covers, type HomeTask, type Repeat } from "./home";
 import { weekStart } from "./sheets";
 
 const ME = "me";
@@ -146,15 +147,31 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     did("z", "ba", "2026-12-07", { covers: "week" });
     await start();
     fireEvent.click(screen.getByRole("switch", { name: "Last time" }));
-    expect(await screen.findByRole("button", { name: "Bed, last 20 Dec" })).toHaveTextContent("20 Dec");
+    expect(await screen.findByRole("button", { name: "Bed, last 20 Dec, late" })).toHaveTextContent("20 Dec");
     screen.getByRole("button", { name: "Dishes" });
     await press(/^Weekly/);
-    screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec$/ });
+    screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec, late$/ });
     await press(/^Bed/);
     expect(await screen.findByRole("button", { name: "Bed, done by you" })).not.toHaveTextContent("Dec");
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("calls a task late once it has waited longer than planned", () => {
+  const late = (repeat: Repeat, last: string, day: string, more: Partial<HomeTask> = {}, covers: Covers = "day") =>
+    isLate({ id: "t", name: "Vacuum", category: "", shared: true, repeat, perPeriod: 1, sortOrder: 0, archived: false, ...more }, { id: "d", taskId: "t", who: "me", date: last, covers, amount: 1 }, day);
+  // The last day it can wait, and the first on which it is late.
+  const from = (repeat: Repeat, last: string, wait: string, first: string, more?: Partial<HomeTask>, covers?: Covers) => expect([late(repeat, last, wait, more, covers), late(repeat, last, first, more, covers)]).toEqual([false, true]);
+  from("weekly", "2026-12-18", "2026-12-25", "2026-12-26");
+  from("weekly", "2026-12-07", "2026-12-20", "2026-12-21", {}, "week");
+  from("daily", "2026-12-23", "2026-12-24", "2026-12-25");
+  // Days off don't count: from Friday to Monday, or from Monday to Thursday.
+  from("weekdays", "2026-12-18", "2026-12-21", "2026-12-22");
+  from("daily", "2026-12-21", "2026-12-24", "2026-12-25", { days: [0, 3] });
+  from("monthly", "2027-01-31", "2027-02-28", "2027-03-01");
+  from("quarterly", "2026-11-30", "2027-02-28", "2027-03-01");
+  from("twice-yearly", "2026-06-10", "2026-12-10", "2026-12-11");
 });
 
 it("doesn't show the month totals of earlier as done on a day", async () => {

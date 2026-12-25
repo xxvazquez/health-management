@@ -20,6 +20,8 @@ export interface BoxGroup {
   tone?: (word: string) => string | undefined;
   /** A small line below its name. */
   note?: (word: string) => string | null;
+  /** Whether that line stands in red. */
+  late?: (word: string) => boolean;
   /** How many times, below its icon. */
   count?: (word: string) => number | null;
   /** What a screen reader says, when that is more than the name. */
@@ -49,6 +51,7 @@ export function Boxes({
   inside,
   tone,
   note,
+  late,
   count,
   says = name,
   end,
@@ -73,7 +76,7 @@ export function Boxes({
             {!inside && (
               <span>
                 <span className="two">{name(word)}</span>
-                {note?.(word) && <i>{note(word)}</i>}
+                {note?.(word) && <i className={late?.(word) ? "late" : undefined}>{note(word)}</i>}
               </span>
             )}
           </button>

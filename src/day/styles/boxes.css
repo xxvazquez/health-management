@@ -33,6 +33,7 @@
 .day :is(.tiles .tile, .circles button) { position: relative; }
 .day .count { display: block; font-size: var(--tiny); font-weight: 500; line-height: 1; }
 .day .tiles .tile + span i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
+.day .tiles .tile + span i.late { background: var(--late-soft); color: var(--late); }
 /* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
 .day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }

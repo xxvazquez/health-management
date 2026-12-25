@@ -11,7 +11,7 @@ import { Confirm } from "../parts/Sheet";
 import { Slim } from "../parts/Slim";
 import { Toggle } from "../parts/Toggle";
 import { useChanges } from "../parts/useSaving";
-import { dateThem, doneFrom, inGroups, lastDone, mostADay, onSheet, removeDone, tap, times, track, whoDid, writeDone, type HomeTask, type Who } from "./home";
+import { dateThem, doneFrom, inGroups, isLate, lastDone, mostADay, onSheet, removeDone, tap, times, track, whoDid, writeDone, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
 import { HomePaper } from "./HomePaper";
 import { useHome } from "./useHome";
@@ -35,17 +35,23 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
   const [asked, setAsked] = useState<HomeTask | null>(null);
   const filled = asked && sheet(asked);
 
+  const waited = (task: HomeTask) => (!dated || that(task).length ? undefined : lastDone(done, task, day));
   /** When one that isn't done on this day was done last, if that is shown. Nothing for one never recorded. */
   const earlier = (task: HomeTask) => {
     const paper = sheet(task);
     if (paper) return writeDone(paper, day);
-    return !dated || that(task).length ? null : lastDone(done, task, day);
+    const last = waited(task);
+    return last ? writeDone(last, day) : null;
+  };
+  const late = (task: HomeTask) => {
+    const last = waited(task);
+    return last !== undefined && isLate(task, last, day);
   };
   const says = (task: HomeTask) => {
     const by = whoDid(that(task));
     if (by) return `${task.name}, done by ${by === "me" ? "you" : names[by]}${sheet(task) ? `, ${earlier(task)}, from paper` : ""}`;
     const last = earlier(task);
-    return last ? `${task.name}, last ${last}` : task.name;
+    return last ? `${task.name}, last ${last}${late(task) ? ", late" : ""}` : task.name;
   };
 
   return (
@@ -101,6 +107,7 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
               icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />}
               tone={(id) => `c-${whoDid(that(byId(id)))}`}
               note={(id) => earlier(byId(id))}
+              late={(id) => late(byId(id))}
               count={(id) => (mostADay(byId(id)) > 1 ? times(that(byId(id))) : null)}
               onPick={(id) => sheet(byId(id)) ? setAsked(byId(id)) : void change(async () => tap(doneFrom(await read("home_task_entries"), owner), byId(id), day, who, owner))}
             />
