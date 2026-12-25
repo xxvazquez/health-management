@@ -56,6 +56,7 @@ flowchart LR
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
 | | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |
 | | `time.ts` | When a day starts and ends, and dates in words |
+| `src/day/styles/` | | [How everything looks](design-system.md), one file for each area |
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |
 | | `arrange.ts` | The sections of the stool sheet and the person's own words |
@@ -155,7 +156,7 @@ Only in the demo so far. Signed in, there is no Shared and none of its tables ar
 - Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
 - A task can be deleted only while nothing is recorded for it.
 - A task's category names its printed page, and its heading groups it there. Its note is printed below its name, unless **Print** on that heading of the task is off.
-- The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `day.css`. The first weekly or yearly sheet printed sets the date that later ones count from.
+- The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `styles/`. The first weekly or yearly sheet printed sets the date that later ones count from.
 
 ## Shared parts
 
@@ -205,7 +206,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 - a header, a panel, a list or a drawing outside `parts/`
 - a button with a word that isn't a `Press` or a `Word`
 - the same class in two files, or four lines of code copied to another file
-- five declarations that two rules in `day.css` share
+- five declarations that two rules in `styles/` share
 - a colour, size or space typed into a component, or a text size that isn't one of the six
 
 What may stand in two places is listed in the test, with the reason. A browser test compares the headers and margins as they appear on screen. A new card is compared by itself; a new sheet has to be added to that test.

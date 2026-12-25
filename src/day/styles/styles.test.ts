@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readStyles } from "./read";
 
-const css = readFileSync("src/day/day.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = readStyles();
 /** Every declaration but those that give a token its value. The page around Day can't reach the tokens. */
 const used = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter(([, selector]) => !selector.trim().startsWith("html"))

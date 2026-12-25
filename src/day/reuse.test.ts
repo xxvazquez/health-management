@@ -1,18 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { readStyles } from "./styles/read";
 
-/** What several places share is made once: a part in `parts/`, a rule in `day.css`.
+/** What several places share is made once: a part in `parts/`, a rule in `styles/`.
  * Each check names what was made twice, and where. */
 
 const HOME = "src/day/";
 const code = (readdirSync(HOME, { recursive: true }) as string[])
   .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
   .map((file) => ({ file, text: readFileSync(HOME + file, "utf8") }));
-const rules = [
-  ...readFileSync(`${HOME}day.css`, "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .matchAll(/([^{}]+)\{([^{}]*)\}/g),
-].map(([, selector, body]) => ({
+const rules = [...readStyles().matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
   selector: selector.trim(),
   lines: body
     .split(";")
@@ -76,7 +73,7 @@ it("types no colour, size or space into a component", () => {
   const found = code.flatMap(({ file, text }) =>
     [...text.matchAll(/style=\{([^\n]*?\})\}?/g)].filter(([, style]) => /["'`]|\b(margin|padding|font|width|height|color)\w*:/.test(style)).map(([style]) => `${file} ${style}`),
   );
-  expect(found, "give it a class in day.css").toEqual([]);
+  expect(found, "give it a class in src/day/styles/").toEqual([]);
 });
 
 it("writes the same look once", () => {

@@ -1,0 +1,11 @@
+/* The look of Day, by area. Values shared by all are at the top of day.css. */
+@import "./day.css";
+@import "./cards.css";
+@import "./lists.css";
+@import "./boxes.css";
+@import "./windows.css";
+@import "./week.css";
+@import "./stool.css";
+@import "./calendar.css";
+@import "./home.css";
+@import "./sign-in.css";

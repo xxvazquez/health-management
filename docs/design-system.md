@@ -1,6 +1,6 @@
 # Design system
 
-Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are made of are listed under [Shared parts](architecture.md#shared-parts).
+Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, then one file for each area. A new area gets a file of its own, listed in `index.css`. The pieces the screens are made of are listed under [Shared parts](architecture.md#shared-parts).
 
 | Token | For |
 |---|---|
@@ -25,8 +25,8 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - The margin at both sides is `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap.
 - Every group of choices begins and ends on those margins: boxes share the width of the row, they never float in it.
 - The white above a group of boxes and below it, or below its words, looks the same. `Boxes` sets it for every group.
-- A band stands 8px from boxes, and right against rows, which have their white inside. One rule in `day.css` sets it for every sheet. A closed one stands against the next, with a line between them.
-- None of these values is typed a second time: `day.css.test.ts` fails if one is.
+- A band stands 8px from boxes, and right against rows, which have their white inside. One rule in `windows.css` sets it for every sheet. A closed one stands against the next, with a line between them.
+- None of these values is typed a second time: `styles.test.ts` fails if one is.
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - There are two typefaces. Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. A new one gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything to read or tap, the headings of sections included, has the phone's own letters.

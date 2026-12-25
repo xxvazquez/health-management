@@ -1,0 +1,49 @@
+/* Sheets, the small windows over them, and the headings inside. */
+.day dialog { border: 0; outline: none; padding: 0; color: var(--ink); background: var(--card); }
+.day dialog::backdrop { background: var(--dim); }
+.day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; --most: calc(100dvh - env(safe-area-inset-top, 0px) - 48px); min-height: min(var(--least, 0px), var(--most)); max-height: var(--most); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
+.day .sheet[open] { display: flex; flex-direction: column; animation: day-up .42s cubic-bezier(.32, .72, 0, 1); }
+@keyframes day-up { from { transform: translateY(100%); } }
+.day .sheet.leaving { z-index: 3; animation: none; }
+@media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
+.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 var(--side); touch-action: none; }
+.day :is(.sheet > header, .headed h2) { min-height: var(--box); background: var(--s); color: var(--head); }
+.day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
+.day .sheet > header h2 { justify-content: center; white-space: nowrap; }
+.day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
+.day .sheet > header .word + .word { margin-left: var(--gap); }
+.day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
+.day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
+.day .body > section:first-child > h3 { margin-top: 0; }
+.day .time { position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); font-variant-numeric: tabular-nums; }
+/* An icon on a band does something to what is below it. */
+.day .on-band { display: flex; align-items: center; margin-block: -6px; }
+.day .on-band > button:not([class]) { display: grid; place-items: center; width: var(--box); height: var(--box); margin-right: calc((var(--icon) - var(--box)) / 2); color: var(--k); }
+/* The name of a section that opens and closes. */
+.day .fold { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
+.day :is(.fold, .open) svg { transform: rotate(90deg); }
+.day :is(.fold[aria-expanded="true"], .open[aria-expanded="true"]) svg { transform: rotate(-90deg); }
+.day .time::after { content: ""; position: absolute; inset: -6px 0; }
+/* A closed one stands against the next, with a line between them, and ends the card when it is the last. */
+.day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
+.day .window { overflow: hidden auto; width: 270px; padding: var(--side); border-radius: var(--round-card); text-align: center; }
+.day .window h2 { font-size: var(--title); }
+.day .headed h2 { display: grid; place-items: center; margin: calc(-1 * var(--side)) calc(-1 * var(--side)) 0; }
+.day .window p { margin: 4px 0 var(--side); font-size: var(--label); color: var(--ink2); }
+.day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.day .window [role="alert"] { color: var(--bad-ink); }
+/* The drawing of the first one begins at the margin, not the area that takes the tap. */
+/* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
+.day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
+.day .headed > .tools { position: absolute; top: 0; left: var(--side); color: var(--k); }
+.day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
+/* The arrow is narrower than the other icons. */
+.day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
+/* Rows carry their own space, so a heading over them adds none. */
+/* Rows have their white inside, so a band beside them adds none. */
+.day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .fields)) { margin-bottom: 0; }
+.day :is(.body, .card) :is(.edit, .row, .fields, .month-save, section:has(> :is(.edit, .row, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
+/* On a heading that opens, left of its arrow. */
+.day h3:has(> .fold) { position: relative; }
+.day .fold + * { position: absolute; right: calc(var(--side) + 16px + var(--gap)); }

@@ -1,0 +1,21 @@
+/* The month in the calendar. */
+/* Always as high as a month of six weeks, so the arrows above stay where they are. */
+.day .days { grid-template-rows: auto repeat(6, calc(1.36em + 54px)); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 0 var(--side); }
+.day .days small { text-align: center; }
+.day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.day .days .now { color: var(--tap); font-weight: 600; }
+.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; margin-top: 6px; border-radius: var(--round); background: var(--s); color: var(--k); }
+.day .cell:not([class*="t-"]) { --s: var(--field); }
+.day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 80%, var(--k)); }
+/* A plain grey, so that an empty day never looks like a loose stool. */
+.day [aria-pressed="true"] > .cell:not([class*="t-"]) { background: color-mix(in srgb, var(--s) 88%, #000); }
+.day .cell.period::before { top: -6px; }
+.day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
+.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
+.day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }
+.day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
+/* The same colours as the days above. */
+.day .legend button::before { background: var(--s); }
+.day .legend .t-period::before { width: 14px; height: 4px; }
+.day .legend [aria-pressed="true"] { color: var(--ink); }
+.day .legend:has([aria-pressed="true"]) [aria-pressed="false"] { opacity: .4; }

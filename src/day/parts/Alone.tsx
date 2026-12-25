@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "../day.css";
+import "../styles/index.css";
 
 /** A page with nothing on it but one message and the way on. */
 export const Alone = ({ title, note, children }: { title: string; note: string; children: ReactNode }) => (

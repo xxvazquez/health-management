@@ -34,7 +34,7 @@ import { amount, type Exercise, type Lift } from "./workout/workout";
 import { WorkoutCard } from "./workout/WorkoutCard";
 import { WorkoutEdit } from "./workout/WorkoutEdit";
 import { WorkoutSheet } from "./workout/WorkoutSheet";
-import "./day.css";
+import "./styles/index.css";
 
 const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs"];
 /** Shared is only in the demo so far: the database can't keep its days yet. */
