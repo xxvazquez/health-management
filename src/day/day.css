@@ -9,6 +9,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #cdcdcd; --days: #dedede; --in-day: #f5f5f5;
   --bad: #7f4341; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc; --me: #dcc3d6; --partner: #c7cdd3;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
+  /* The letters to read, and those of the logo, for titles. */
+  --reading: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), Roboto, "Segoe UI", sans-serif; --titles: var(--font-title), var(--reading);
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
   /* How high every row, field, button, heading and top of a window is, and the least there is to tap; the bar at the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
@@ -22,7 +24,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --s: #dedede; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
-  font: 400 var(--text) / 1.36 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body), Roboto, "Segoe UI", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  font: 400 var(--text) / 1.36 var(--reading); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
 /* An iPhone's own text size setting, whose normal is 17. */
 @supports (font: -apple-system-body) {
@@ -44,6 +46,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .t-period { --s: var(--period); --c: var(--period); }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
+/* Every title, of a page, a card or a window, a new one too. The headings of sections are to read.
+ * These letters are wide, so they stand a little closer, and the longest title keeps clear of the icons beside it. */
+.day :is(h1, h2) { font-family: var(--titles); letter-spacing: -.02em; }
+.day h1 small { font-family: var(--reading); letter-spacing: normal; }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
@@ -66,14 +72,14 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* What is typed into. */
 .day :is(.note, .add input, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 /* The title in the header of a card or a sheet. */
-.day :is(.card, .sheet > header) h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); font-weight: 500; }
+.day :is(.card, .sheet > header) h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--ink2); }
 /* What is chosen has the colour of its header. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--s); color: var(--k); }
 
 .day .top { display: flex; align-items: center; padding: 0 var(--flush) 10px var(--side); }
-.day .top h1 { flex: 1; font-size: var(--page); font-weight: 500; line-height: 1.12; }
-.day .top h1 small { font-size: var(--text); font-weight: 400; line-height: 1.3; }
+.day .top h1 { flex: 1; font-size: var(--page); line-height: 1.12; }
+.day .top h1 small { font-size: var(--text); line-height: 1.3; }
 
 .day .week, .day .card { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .day .week { display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -118,7 +124,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .quiet { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
 /* A page with only a message. */
 .day.alone { display: grid; place-content: center; justify-items: center; gap: var(--gap); text-align: center; }
-.day.alone h1 { font-size: var(--page); font-weight: 500; }
+.day.alone h1 { font-size: var(--page); }
 .day.alone .press { margin-top: var(--gap); padding: 0 var(--side); }
 .day .failed { margin: 0 var(--side) var(--gap); padding: var(--gap) 0; color: var(--bad); }
 .day .failed .word { margin: -12px 0; padding: 0 4px; }
@@ -285,7 +291,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .choose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: var(--gap) var(--side); }
 .day .window { overflow: hidden auto; width: 270px; padding: var(--side); border-radius: var(--round-card); text-align: center; }
 .day .window h2 { font-size: var(--title); }
-.day .headed h2 { display: grid; place-items: center; margin: calc(-1 * var(--side)) calc(-1 * var(--side)) 0; font-weight: 500; }
+.day .headed h2 { display: grid; place-items: center; margin: calc(-1 * var(--side)) calc(-1 * var(--side)) 0; }
 .day .window p { margin: 4px 0 var(--side); font-size: var(--label); color: var(--ink2); }
 .day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .day .window .fields { position: relative; margin: 0 calc(-1 * var(--side)) var(--side); text-align: left; }
@@ -339,7 +345,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sign-in { -webkit-user-select: none; user-select: none; }
 .day .sign-in input { -webkit-user-select: text; user-select: text; }
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
-.day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--title); font-weight: 400; color: var(--ink2); }
+.day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--title); color: var(--ink2); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 /* Rows to fill in, and the sign-in, large enough that an iPhone doesn't zoom in on them. */
 .day :is(.fields, .sign-in, .search) { --typed: max(16px, var(--title)); font-size: var(--typed); }

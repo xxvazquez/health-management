@@ -16,6 +16,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
 | `--bar` | 52px: the bar at the bottom of the screen |
 | `--tile` · `--icon` | An icon's tile, an icon |
+| `--titles` · `--reading` | The letters of titles, and of everything else |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
 | `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
@@ -28,6 +29,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - None of these values is typed a second time: `day.css.test.ts` fails if one is.
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
+- There are two typefaces. Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. A new one gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything to read or tap, the headings of sections included, has the phone's own letters.
 - With a larger text size fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
 - A sheet never gets lower while it is open, also when a section in it closes, and the calendar is always six weeks high, so their buttons stay where they are.
 - A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it. The legend filters: tap one or several to see only those, and with none chosen all show.

@@ -21,7 +21,7 @@ for (const folder of new Set(folders)) {
 const font = "src/app/Inter-LICENSE.txt";
 byText.set(readFileSync(font, "utf8").trim(), ["Inter, the typeface"]);
 byText.set(readFileSync("src/day/parts/phosphor-LICENSE.txt", "utf8").trim(), ["Phosphor, the icons"]);
-byText.set(readFileSync("src/day/parts/name-LICENSE.txt", "utf8").trim(), ["Montserrat Alternates, the lettering of the name"]);
+byText.set(readFileSync("src/day/parts/name-LICENSE.txt", "utf8").trim(), ["Montserrat Alternates, the lettering of the name and the titles"]);
 
 const line = "=".repeat(72);
 const parts = [...byText].map(([text, names]) => `${line}\n${[...new Set(names)].sort().join(", ")}\n${line}\n\n${text}\n`);

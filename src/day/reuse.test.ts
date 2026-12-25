@@ -100,6 +100,11 @@ it("gives every heading of a kind the same size", () => {
   expect(sizes("h2").filter(({ line }) => line !== "font-size: var(--title)")).toEqual([]);
 });
 
+it("gives every title the letters of the logo from one rule", () => {
+  const titled = rules.filter(({ selector, lines }) => /\bh[12]\b/.test(selector) && lines.some((line) => /^font-(family|weight):/.test(line)));
+  expect(titled.map(({ selector }) => selector)).toEqual([".day :is(h1, h2, h3, p)", ".day :is(h1, h2)", ".day h1 small"]);
+});
+
 it("takes every text size from the six there are", () => {
   // The hour under a stool, the smallest there is, and the sign-in, where less than 16px makes an iPhone zoom in.
   const own = [".day .box > span", ".day :is(.fields, .sign-in, .search)"];
