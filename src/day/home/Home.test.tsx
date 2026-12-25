@@ -231,16 +231,17 @@ it("calls a task late once it has waited longer than planned", () => {
   from("twice-yearly", "2026-06-10", "2026-12-10", "2026-12-11");
 });
 
-it("emails when a task is due, and every week after that until it is done", () => {
+it("emails on the first day a task is overdue, and every week after that until it is done", () => {
   const task = { id: "t", name: "Mattress", repeat: "quarterly", perPeriod: 1, remindFrom: "2027-01-05" } as HomeTask;
   const done = (date: string): Done => ({ id: "d", taskId: "t", who: "both", date, covers: "day", amount: 1 });
   const next = (last: string | null, day: string, more: Partial<HomeTask> = {}) => nextEmail({ ...task, ...more }, last ? done(last) : undefined, day);
-  expect(next("2027-01-10", "2027-01-11")).toBe("2027-04-10");
-  expect(next("2027-01-10", "2027-04-10")).toBe("2027-04-10");
-  expect(next("2027-01-10", "2027-04-11")).toBe("2027-04-17");
-  expect(next("2027-01-10", "2027-04-18")).toBe("2027-04-24");
-  expect(next("2027-01-10", "2027-08-07")).toBe("2027-08-07");
-  expect(next("2027-08-07", "2027-08-08")).toBe("2027-11-07");
+  expect(next("2027-01-10", "2027-01-11")).toBe("2027-04-11");
+  expect(next("2027-01-10", "2027-04-11")).toBe("2027-04-11");
+  expect(next("2027-01-10", "2027-04-12")).toBe("2027-04-18");
+  expect(next("2027-01-10", "2027-04-19")).toBe("2027-04-25");
+  expect(next("2027-01-10", "2027-08-08")).toBe("2027-08-08");
+  expect(next("2027-08-07", "2027-08-08")).toBe("2027-11-08");
+  expect(next("2026-12-18", "2026-12-19", { repeat: "weekly", remindFrom: "2026-12-19" })).toBe("2026-12-26");
   // Late already when it is turned on, and never recorded: from the first day it may.
   expect(next("2026-05-01", "2027-01-04")).toBe("2027-01-05");
   expect(next(null, "2027-01-04")).toBe("2027-01-05");

@@ -11,14 +11,12 @@ export const LOOK = {
   "bad-ink": "#6b3331",
   label: 12,
   text: 14,
-  title: 16,
+  lead: 18,
   side: 16,
   gap: 8,
   round: 10,
   "round-mark": 4,
 };
-/** The colours of what is shared at home. */
-export const HOME = { s: "#e3d6e0", k: "#5f4358" };
 /** The green of a main button: 40% of `--tap` on the card. Its words are `ink`, a step lighter than in the app:
  * most email apps on a computer draw letters thicker, and the app's own colour looks almost black there. */
 export const MAIN = "#b0c1bb";
@@ -29,11 +27,13 @@ export const READING = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial
 /** The letters of the app's titles. Some email apps, Gmail too, only use the letters of the device. */
 const TITLES = `'Montserrat Alternates',${READING}`;
 
-export const letters = (size: "label" | "text" | "title", color: string) => `font-size:${LOOK[size]}px;line-height:${LINES};color:${color};`;
+export const letters = (size: "label" | "text" | "lead", color: string) => `font-size:${LOOK[size]}px;line-height:${LINES};color:${color};`;
 export const TABLE = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"';
 const LINE = `1px solid ${LOOK.line}`;
 export const underLine = `border-bottom:${LINE};`;
-export const heading = (says: string) => `<h1 style="margin:20px 0 0;font-family:${TITLES};font-weight:400;${letters("title", LOOK.ink)}">${says}</h1>`;
+/** How an email begins: its title and a sentence, with clear space before what it is about. */
+export const opening = (title: string, sentence: string) =>
+  `<h1 style="margin:24px 0 0;font-family:${TITLES};font-weight:400;${letters("lead", LOOK.ink)}">${title}</h1><p style="margin:4px 0 20px;${letters("text", LOOK.ink)}">${sentence}</p>`;
 export const mark = (says: string, back: string, ink: string) => `<span style="display:inline-block;padding:2px 6px;border-radius:${LOOK["round-mark"]}px;background:${back};${letters("label", ink)}">${says}</span>`;
 
 /** A whole email: the logo with what it is about, its content, the way to its place in the app, and why someone gets it. */

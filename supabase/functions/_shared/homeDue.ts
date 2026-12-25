@@ -1,4 +1,4 @@
-// When a home task is due and when an email reminds of it. The app shows the
+// When a home task is overdue and when an email reminds of it. The app shows the
 // next email by these rules, and home-reminders sends it by the same ones.
 
 import { addDays, addMonths, dateOfMonth, daysBetween, namedDay, writeSpan } from "./days.ts";
@@ -64,10 +64,10 @@ export const REMIND_AT = "09:00";
 /** A task of every day has no reminder: it would be an email a day. */
 export const canRemind = (task: Comes) => !isDaily(task) || (task.repeat === "daily" && (task.every ?? 1) > 1);
 const AGAIN = 7;
-/** The next day, from `day` on, that an email reminds of a task: when it is due, and every week after that until it is done. */
+/** The next day, from `day` on, that an email reminds of a task: the first day it is overdue, and every week after that until it is done. */
 export function nextEmail(task: Comes, last: Span | undefined, day: string): string | null {
   if (!task.remindFrom || !canRemind(task)) return null;
-  const due = last ? dueAfter(task, endOf(last)) : "";
-  const first = due > task.remindFrom ? due : task.remindFrom;
+  const late = last ? addDays(dueAfter(task, endOf(last)), 1) : "";
+  const first = late > task.remindFrom ? late : task.remindFrom;
   return addDays(first, AGAIN * Math.max(0, Math.ceil(daysBetween(first, day) / AGAIN)));
 }

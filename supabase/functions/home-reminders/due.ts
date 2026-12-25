@@ -1,6 +1,6 @@
-import { addDays, wholeDay } from "../_shared/days.ts";
-import { canRemind, dueAfter, endOf, lastOf, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
-import { emailPage, heading, HOME, letters, LOOK, mark, SITE, TABLE, underLine } from "../_shared/look.ts";
+import { addDays } from "../_shared/days.ts";
+import { canRemind, lastOf, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
+import { emailPage, letters, LOOK, mark, opening, SITE, TABLE, underLine } from "../_shared/look.ts";
 
 export interface TaskRow {
   id: string;
@@ -43,32 +43,32 @@ export function dueNow(tasks: TaskRow[], entries: EntryRow[], now: Now): Due[] {
 
 const safe = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
-const LATE = { says: "Overdue", back: LOOK.late, ink: LOOK["bad-ink"] };
-const TODAY = { says: "Due today", back: HOME.s, ink: HOME.k };
+const OVERDUE = "Overdue";
 const SHARED = `${SITE}/#shared`;
 const HEADING = "Today at home";
 const WHY = "You get these reminders for the home you share in Lauva.";
 const SMALL = letters("label", LOOK.ink2);
 
-/** One email for everything due, what is overdue first. */
+/** One email for everything due. A task never recorded comes last: nothing says that it is overdue. */
 export function emailOf(due: Due[], day: string): { subject: string; text: string; html: string } {
   const tasks = due
     .map(({ task, last }) => ({
       name: task.name,
-      state: (last ? dueAfter(task, endOf(last)) : task.remind_from!) < day ? LATE : TODAY,
+      late: !!last,
       note: `${writeOften(task)}${last ? ` · Last done ${writeDone(last, day)}` : ""}`,
     }))
-    .sort((a, b) => Number(b.state === LATE) - Number(a.state === LATE));
-  const rows = tasks.map(({ name, state, note }, i) => {
+    .sort((a, b) => Number(b.late) - Number(a.late));
+  const rows = tasks.map(({ name, late, note }, i) => {
     const cell = `valign="top" style="padding:12px 0;${i < tasks.length - 1 ? underLine : ""}`;
     // The day it was done stays on one line.
     const small = note.replace(/(?<=· ).*/, '<span style="white-space:nowrap;">$&</span>');
-    return `<tr><td ${cell}"><div style="${letters("text", LOOK.ink)}">${safe(name)}</div><div style="${SMALL}">${small}</div></td><td align="right" ${cell}padding-left:12px;white-space:nowrap;">${mark(state.says, state.back, state.ink)}</td></tr>`;
+    return `<tr><td ${cell}"><div style="${letters("text", LOOK.ink)}">${safe(name)}</div><div style="${SMALL}">${small}</div></td><td align="right" ${cell}padding-left:12px;white-space:nowrap;">${late ? mark(OVERDUE, LOOK.late, LOOK["bad-ink"]) : ""}</td></tr>`;
   });
-  const content = `${heading(HEADING)}<div style="${SMALL}">${wholeDay(day)}</div>${TABLE} style="margin-top:${LOOK.gap}px;">${rows.join("")}</table>`;
+  const sentence = `It’s time for ${tasks.length > 1 ? "these" : "this"}, when you have a moment.`;
+  const content = `${opening(HEADING, sentence)}${TABLE}>${rows.join("")}</table>`;
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
-    text: [`${HEADING}, ${wholeDay(day)}`, ...tasks.map(({ name, state, note }) => `${name}\n${state.says} · ${note}`), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
+    text: [`${HEADING}\n${sentence}`, ...tasks.map(({ name, late, note }) => `${name}\n${late ? `${OVERDUE} · ` : ""}${note}`), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
     html: emailPage(HEADING, "Home reminders", content, SHARED, WHY),
   };
 }
@@ -76,5 +76,5 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
 /** The email with made-up tasks, to see how it looks in an inbox. */
 export function exampleOf(day: string) {
   const task = (name: string, repeat: Repeat): TaskRow => ({ id: name, owner_id: "", name, repeat, every: 1, remind_from: day, remind_at: null, reminded_on: null });
-  return emailOf([{ task: task("Change the towels", "weekly"), last: { date: addDays(day, -15), covers: "day" } }, { task: task("Rotate the mattress", "quarterly") }], day);
+  return emailOf([{ task: task("Change the towels", "weekly"), last: { date: addDays(day, -15), covers: "day" } }, { task: task("Rotate the mattress", "quarterly"), last: { date: addDays(day, -122), covers: "day" } }], day);
 }

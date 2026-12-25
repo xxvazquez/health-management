@@ -19,7 +19,7 @@ export function Reminder({ task, last, today, onPick }: { task: HomeTask; last?:
       <Field label="Email reminder">
         <select value={from ? "on" : ""} onChange={({ target }) => onPick({ remindFrom: target.value && addDays(today, 1) })}>
           <option value="">Off</option>
-          <option value="on">When it’s due</option>
+          <option value="on">When it’s overdue</option>
         </select>
         <Icon name="choose" size={16} />
       </Field>

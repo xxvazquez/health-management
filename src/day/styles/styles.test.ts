@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { HOME, LINES, LOOK, MAIN } from "../../../supabase/functions/_shared/look";
+import { LINES, LOOK, MAIN } from "../../../supabase/functions/_shared/look";
 import { readStyles } from "./read";
 
 const css = readStyles();
@@ -24,8 +24,6 @@ it("gives the emails the app's own colours and sizes", () => {
   const token = (name: string, from = css) => from.match(new RegExp(`--${name}: ([^;]+);`))![1];
   const sizeOf = (value: string) => Number(value.match(/[\d.]+(?=px| \*)/)![0]);
   for (const [name, value] of Object.entries(LOOK)) expect([name, typeof value === "number" ? sizeOf(token(name)) : token(name)]).toEqual([name, value]);
-  const home = css.match(/\.c-home \{[^}]+/)![0];
-  expect(home).toContain(`--s: ${HOME.s}; --k: ${HOME.k};`);
   expect(css).toContain(`font: 400 var(--text) / ${LINES} `);
   expect(css).toContain(".press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card));");
   const tap = token("tap").slice(1).match(/../g)!.map((part) => parseInt(part, 16));
