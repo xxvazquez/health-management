@@ -43,6 +43,16 @@ describe("the server", () => {
     expect(requests[0].body).toEqual({ id: "c", user_id: "me", name: "Skin", icon: null });
   });
 
+  it("asks for shared records without saying whose, and keeps its own user_id to itself", async () => {
+    const task = { id: "h", owner_id: "partner", name: "Vacuum", reminded_on: null, updated_at: base.updated_at };
+    const { server, requests } = connect(({ method }) => (method === "GET" ? json([task], 200, { "content-range": "0-0/1" }) : json([task])));
+    const [mine] = await server.all("me", "home_tasks");
+    expect(mine).toEqual({ ...task, user_id: "me" });
+    expect(await server.update("home_tasks", mine, { ...mine, name: "Hoover" })).toEqual(mine);
+    for (const { url } of requests) expect(url.search).not.toContain("user_id");
+    expect(requests[1].body).toEqual({ id: "h", owner_id: "partner", name: "Hoover", updated_at: base.updated_at });
+  });
+
   it("asks nothing when someone else, or nobody, is signed in", async () => {
     for (const owner of [null, "you"]) {
       const { server, requests } = connect(() => json([]), owner);

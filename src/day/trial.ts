@@ -58,7 +58,8 @@ function sample(today: string, owner: string): [string, Row][] {
     ...(i % 4 === 1 ? [did(ago, 6 + (i % 5), "both"), did(ago, 8, "partner")] : []),
   ]).concat([did(15, 11, "me"), did(80, 15, "both")]);
   return [
-    ["user_preferences", { user_id: owner, prefs: { homeSheets: { started: addDays(today, -60) } }, updated_at: start }],
+    ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
+    ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],
     ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
     ...home,
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { doneFrom, settingsInWords, taskInWords, writeDone } from "./home/home";
+import { useHome } from "./home/useHome";
 import { layoutOf, layoutText } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
 import { StoolLine } from "./stool/StoolLine";
@@ -48,9 +50,9 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
           const problem = entry.problem!;
           const theirs = problem.kind === "clash" ? problem.theirs : entry.base;
           const row = entry.row ?? theirs;
-          const [mine, other] = entry.table === "user_preferences" ? differences(entry.row, theirs, rows) : [];
+          const [mine, other] = differences(entry, theirs, rows);
           return (
-            <Section key={`${entry.table}${entry.key}`} className={`problem c-${isWorkout(entry) ? "workout" : "stool"}`} heading={entry.table === "user_preferences" ? "Your arrangement" : titleOf(entry, row)}>
+            <Section key={`${entry.table}${entry.key}`} className={`problem c-${toneOf(entry)}`} heading={titleOf(entry, row)}>
               {problem.kind === "clash" ? (
                 <>
                   <p>Changed here and on another device.</p>
@@ -82,7 +84,13 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
 
 const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
 
+const isHome = ({ table }: Entry) => table.startsWith("home_");
+const toneOf = (entry: Entry) => (isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
+
 function titleOf(entry: Entry, row: Row | null): string {
+  if (entry.table === "user_preferences") return "Your arrangement";
+  if (entry.table === "home_tasks") return `Our home, ${String(row?.name ?? "a task")}`;
+  if (isHome(entry)) return "Our home";
   const kind = isWorkout(entry) ? "Workout" : "Stool";
   if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
@@ -99,9 +107,11 @@ function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
   ];
 }
 
-/** Two arrangements in words, each with only what isn't the same in the other. */
-function differences(mine: Row | null, theirs: Row | null, rows: Data["rows"]): [string, string] {
-  const [a, b] = [arranged(mine, rows), arranged(theirs, rows)];
+/** Two versions in words, each with only what isn't the same in the other. Nothing where a record is short enough to show whole. */
+function differences({ table, row: mine }: Entry, theirs: Row | null, rows: Data["rows"]): [string?, string?] {
+  const words = table === "user_preferences" ? (row: Row | null) => arranged(row, rows) : table === "home_settings" ? settingsInWords : table === "home_tasks" ? (row: Row | null) => (row ? [`Name: ${String(row.name)}`, ...taskInWords(row)] : []) : null;
+  if (!words) return [];
+  const [a, b] = [words(mine), words(theirs)];
   const only = (these: string[], those: string[]) => these.filter((line, i) => line !== those[i]).join(". ") || "A setting that this version doesn’t show";
   return [only(a, b), only(b, a)];
 }
@@ -120,10 +130,13 @@ function summary(row: Row, exercises: Exercise[], nameOf: Naming): string {
 function Version({ name, row, text }: { name: string; row: Row | null; text?: string }) {
   const { exercises } = useWorkout();
   const { rows } = useData();
+  const { us, tasks, names } = useHome();
+  const [did] = row && "covers" in row ? doneFrom([row], us) : [];
+  const done = did && `${tasks.find((task) => task.id === did.taskId)?.name ?? "A task"}, ${names[did.who]}, ${writeDone(did, did.date)}`;
   return (
     <div className="version">
       <small>{name}</small>
-      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{text ?? summary(row, exercises, namesFrom(rows("user_preferences")[0]))}</span>}</Line>
+      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{text ?? done ?? summary(row, exercises, namesFrom(rows("user_preferences")[0]))}</span>}</Line>
     </div>
   );
 }

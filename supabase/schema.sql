@@ -1303,7 +1303,10 @@ create table public.home_tasks (
   category text not null default '',
   is_shared boolean not null default true,
   repeat text not null default 'daily' check (repeat in ('daily', 'weekdays', 'weekly', 'monthly', 'quarterly', 'twice-yearly')),
-  per_period smallint not null default 1 check (per_period between 1 and 9),
+  -- Once in so many days, weeks or months, from the one `starts_on` is in.
+  every smallint not null default 1 check (every between 1 and 30),
+  starts_on date,
+  per_period smallint not null default 1 check (per_period between 1 and 15),
   sort_order int not null default 0,
   is_archived boolean not null default false,
   note text not null default '',
@@ -1313,6 +1316,13 @@ create table public.home_tasks (
   icon text,
   -- On the printed sheet only, never counted in Home (supplements are logged in Log → Supplements).
   print_only boolean not null default false,
+  -- Whether the note stands on the printed sheet too.
+  print_note boolean not null default true,
+  -- An email reminds of it when it is due, from this day on and at this hour,
+  -- every week until it is done. home-reminders notes the last day it did.
+  remind_from date,
+  remind_at text not null default '09:00' check (remind_at ~ '^([01][0-9]|2[0-3]):00$'),
+  reminded_on date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -1322,15 +1332,31 @@ create table public.home_tasks (
 -- together (shared tasks only): once for each of you, once as done. `added_by` is whoever logged it, which may be
 -- the partner. Entries are never edited, only deleted; a month's count is
 -- the sum of its entries, and a month with none wasn't counted, which the
--- stats keep apart from a logged 0.
+-- stats keep apart from a logged 0. `date` is the first day of what the entry
+-- `covers`: a day, or the week, month or quarter one circle of a printed sheet
+-- stands for. Month totals from before have neither.
 create table public.home_task_entries (
   id uuid primary key,
-  task_id uuid not null references public.home_tasks(id) on delete cascade,
+  -- A task with entries can't be deleted, only archived.
+  task_id uuid not null references public.home_tasks(id) on delete restrict,
   person_id uuid references auth.users(id),
   month date not null check (extract(day from month) = 1),
   amount numeric(5, 1) not null check (amount >= 0 and amount * 2 = floor(amount * 2)),
+  date date,
+  covers text check (covers in ('day', 'week', 'month', 'quarter')),
   added_by uuid not null default auth.uid() references auth.users(id),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint home_task_entries_date_covers check ((date is null) = (covers is null))
+);
+
+-- What two linked people set for their home together: where the tasks are
+-- tracked, and the start date, country and bank holidays of the printed sheets.
+-- If both have a row, the older one counts.
+create table public.home_settings (
+  owner_id uuid primary key default auth.uid() references auth.users(id),
+  prefs jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 -- A shared printed page's picture and write-in rows (a page is shared when
@@ -1510,6 +1536,7 @@ alter table public.household_codes enable row level security;
 alter table public.home_tasks enable row level security;
 alter table public.home_task_entries enable row level security;
 alter table public.home_sheet_pages enable row level security;
+alter table public.home_settings enable row level security;
 alter table public.wishlist_categories enable row level security;
 alter table public.wishlist_items enable row level security;
 alter table public.wishlist_share_tokens enable row level security;
@@ -1701,6 +1728,11 @@ create policy "home_sheet_pages_insert_own" on public.home_sheet_pages for inser
 create policy "home_sheet_pages_update_pair" on public.home_sheet_pages for update using (auth.uid() = owner_id or public.is_household_member(owner_id)) with check (auth.uid() = owner_id or public.is_household_member(owner_id));
 create policy "home_sheet_pages_delete_pair" on public.home_sheet_pages for delete using (auth.uid() = owner_id or public.is_household_member(owner_id));
 
+-- home_settings: both read and change either row. Nobody deletes one.
+create policy "home_settings_select_pair" on public.home_settings for select using (auth.uid() = owner_id or public.is_household_member(owner_id));
+create policy "home_settings_insert_own" on public.home_settings for insert with check (auth.uid() = owner_id);
+create policy "home_settings_update_pair" on public.home_settings for update using (auth.uid() = owner_id or public.is_household_member(owner_id)) with check (auth.uid() = owner_id or public.is_household_member(owner_id));
+
 -- wishlist_categories / wishlist_items: same pair shape as household_* above.
 -- An item's INSERT additionally checks that its category is one the caller
 -- can actually see, so a client can't attach items to an arbitrary
@@ -1784,6 +1816,9 @@ create policy "household_task_completions_delete_pair" on public.household_task_
 --
 -- A run takes over a minute, so the request timeout sits at the Edge
 -- Function's own 150s limit; pg_net's 5s default logs a timeout every run.
+--
+-- Home reminders: the same job as above, under the name 'home-reminders' and
+-- with the url ending in /functions/v1/home-reminders. It uses the same key.
 --
 -- pg_cron appends a row to cron.job_run_details on every job run and never
 -- prunes it, so it grows without bound. This second, independent job trims it

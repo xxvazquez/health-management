@@ -8,14 +8,13 @@ import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
 import { Hint, Quiet } from "../parts/Message";
-import { savePrefs } from "../parts/preferences";
 import { Sheet, useBackCloses } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { addMonths, monthName } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
 import { Picture } from "../parts/pictures";
 import { kindSpan, paperPages, sheetFileName, sheetPages, startsIn, type SheetKind, type SheetPage } from "./sheets";
-import { sheetSettings } from "./home";
+import { homeSettings, setHome } from "./home";
 import { useHome } from "./useHome";
 
 const KINDS: { name: string; kinds: SheetKind[] }[] = [
@@ -47,7 +46,7 @@ async function deliver(file: File): Promise<boolean> {
 export function HomePrint({ today, onClose }: { today: string; onClose: () => void }) {
   const { read } = useData();
   const { change } = useChanges();
-  const { tasks, settings } = useHome();
+  const { us, tasks, settings } = useHome();
   const now = today.slice(0, 7);
   const [month, setMonth] = useState(now);
   const [half, setHalf] = useState(false);
@@ -71,9 +70,8 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
     setWrong("");
     setReady(null);
     void change(async () => {
-      const preferences = (await read("user_preferences"))[0];
-      const now = sheetSettings(preferences);
-      return [savePrefs(preferences, { homeSheets: { ...now, ...changed(now) } })];
+      const stored = await read("home_settings");
+      return [setHome(stored, us, changed(homeSettings(stored)))];
     });
   };
   const pick = (keys: string[], on: boolean) => {
@@ -99,10 +97,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       }
       // The next weekly and yearly sheets follow on from the first ones printed.
       if (!settings.started && chosen.some((page) => page.kind !== "daily"))
-        await change(async () => {
-          const preferences = (await read("user_preferences"))[0];
-          return [savePrefs(preferences, { homeSheets: { ...sheetSettings(preferences), started } })];
-        });
+        await change(async () => [setHome(await read("home_settings"), us, { started })]);
       if (await deliver(file)) onClose();
       else setReady(file);
     } catch {
@@ -146,7 +141,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
         {daily.length > 0 && (
           <Field label="Bank holidays">
             <select value={country} onChange={(event) => {
-                const picked = event.target.value || undefined;
+                const picked = event.target.value;
                 store(() => ({ country: picked }));
               }}>
               <option value="">None</option>

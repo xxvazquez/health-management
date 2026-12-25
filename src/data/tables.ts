@@ -9,9 +9,14 @@ interface Table {
   versioned: boolean;
   /** A column holding many settings. Different ones changed on two devices go together. */
   settings?: string;
+  /** Belongs to two linked people, and the database gives it to both. Its user_id
+   * is only on the device: whoever is signed in there. */
+  shared?: boolean;
+  /** Different columns changed on two devices go together. */
+  columns?: boolean;
 }
 
-/** Everything Day keeps. Each table belongs to one person through user_id. */
+/** Everything Day keeps. A table belongs to one person through user_id, unless it is shared. */
 export const TABLES = {
   categories: { key: ["id"], versioned: false },
   symptom_items: { key: ["id"], versioned: true },
@@ -32,8 +37,10 @@ export const TABLES = {
   checkins: { key: ["date"], versioned: true },
   blood_pressure: { key: ["id"], versioned: true },
   journal_entries: { key: ["id"], versioned: true },
-  home_tasks: { key: ["id"], versioned: true },
-  home_task_entries: { key: ["id"], versioned: false },
+  home_tasks: { key: ["id"], versioned: true, shared: true, columns: true },
+  home_task_entries: { key: ["id"], versioned: false, shared: true },
+  home_settings: { key: ["owner_id"], versioned: true, shared: true, settings: "prefs" },
+  partner_links: { key: ["id"], versioned: false, shared: true },
   user_preferences: { key: [], versioned: true, settings: "prefs" },
 } as const satisfies Record<string, Table>;
 
@@ -61,8 +68,8 @@ export function sameThing(table: TableName, a: Row, b: Row): boolean {
   return by !== undefined && by.every((column) => a[column] === b[column]) && sameName(a, b);
 }
 
-/** Filled in by the database, so never sent. */
-const GENERATED = new Set(["name_key"]);
+/** Filled in by the database or by the emails, so never sent. */
+const GENERATED = new Set(["name_key", "reminded_on"]);
 
 export function keyOf(table: TableName, row: Row): string {
   return JSON.stringify(
@@ -92,11 +99,22 @@ export function sameContent(mine: Row, theirs: Row): boolean {
 }
 
 export const hasSettings = (table: TableName) => "settings" in TABLES[table];
+export const isShared = (table: TableName) => "shared" in TABLES[table];
+/** Whether changes from two devices can go together in one record. */
+export const canMerge = (table: TableName) => hasSettings(table) || "columns" in TABLES[table];
 
-/** My record with their changes to other settings taken in. Null when there
+/** The place in a list isn't worth a question: the latest one counts. */
+const PLACE = "sort_order";
+const compared = (row: Row | null): Row => Object.fromEntries(Object.entries(sendable(row ?? {})).filter(([column]) => column !== "updated_at" && column !== PLACE));
+
+/** My record with their changes to other settings, or other columns, taken in. Null when there
  * are none to take in this way, or both changed the same one. */
 export function together(table: TableName, base: Row | null, mine: Row, theirs: Row): Row | null {
-  const { settings }: Table = TABLES[table];
+  const { settings, columns }: Table = TABLES[table];
+  if (columns) {
+    const both = merge(compared(base), compared(mine), compared(theirs));
+    return both && { ...theirs, ...(both.value as Row), [PLACE]: mine[PLACE] === base?.[PLACE] ? theirs[PLACE] : mine[PLACE], updated_at: mine.updated_at };
+  }
   if (!settings) return null;
   const both = merge(base?.[settings], mine[settings], theirs[settings]);
   return both && { ...mine, [settings]: both.value };

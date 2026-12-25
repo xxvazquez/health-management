@@ -40,9 +40,9 @@ jobs:
             fn="$(basename "$dir")"
             # _shared holds modules the functions import, not a function.
             case "$fn" in _*) continue ;; esac
-            # reminder-cron checks the scheduler's key itself (see isScheduledCall).
+            # These check the scheduler's key themselves (see isScheduledCall).
             flags=""
-            if [ "$fn" = "reminder-cron" ]; then flags="--no-verify-jwt"; fi
+            case "$fn" in reminder-cron|home-reminders) flags="--no-verify-jwt" ;; esac
             supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" $flags
           done
 

@@ -20,6 +20,12 @@ export function secretKey(): string | undefined {
   return defaultKey("SUPABASE_SECRET_KEYS") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 }
 
+/** Whether pg_cron sent this: only it has the project's secret key, on the `apikey` header. */
+export function isScheduledCall(request: Request): boolean {
+  const secret = secretKey();
+  return !!secret && request.headers.get("apikey") === secret;
+}
+
 /** Public key, for a client acting as the calling user. */
 export function publishableKey(): string | undefined {
   return defaultKey("SUPABASE_PUBLISHABLE_KEYS") ?? Deno.env.get("SUPABASE_ANON_KEY");

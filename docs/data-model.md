@@ -1,10 +1,11 @@
 # Data model
 
-What Lauva stores. So far that is **stool** and **workout**.
+What Lauva stores. So far that is **stool**, **workout** and **home tasks**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
 - [Workout](#workout)
+- [Our home](#our-home)
 - [Settings](#settings)
 - [On the phone](#on-the-phone)
 
@@ -18,10 +19,14 @@ What Lauva stores. So far that is **stool** and **workout**.
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The group every exercise belongs to in the database | Added when there is none |
 | `user_preferences` | How the stool sheet is arranged, the order of exercises | Changed |
+| `home_tasks` | The home tasks two people share | Added, changed, archived. Deleted only if nothing is recorded |
+| `home_task_entries` | One time a task was done, or several at once | Added, deleted |
+| `home_settings` | What the two set for their home | Changed |
+| `partner_links` | Which two people are linked | Only read |
 | `period_logs` | One row per day of a period | Only shown, as a line in the week and in the calendar |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
-- Every row belongs to one person (`user_id`), and the database gives a person only their own rows.
+- Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it.
 - `updated_at` tells two versions of a record apart ([saving](architecture.md#saving)).
 
 ## Stool
@@ -120,6 +125,55 @@ erDiagram
 - An exercise counted in `steps` comes from Apple Health. It stays in the table and isn't shown.
 - The app doesn't show categories. A new exercise goes to "Cardio" if it is counted in minutes and to "Strength Training" otherwise, or to the person's first workout category if that one is missing.
 
+## Our home
+
+```mermaid
+erDiagram
+    PARTNER_LINKS ||--o{ HOME_TASKS : "two people share"
+    HOME_TASKS ||--o{ HOME_TASK_ENTRIES : "times done"
+    PARTNER_LINKS ||--o| HOME_SETTINGS : "set together"
+
+    HOME_TASKS {
+        uuid id PK
+        uuid owner_id FK "who added it"
+        text name
+        text category "its printed page"
+        text repeat "daily / weekdays / weekly / monthly / quarterly / twice-yearly"
+        smallint every "once in so many, 1-30"
+        date starts_on "with every: a day in the first one"
+        smallint per_period "how many times each, 1-15"
+        smallint days "array, 0 is Monday, empty is all"
+        text section "heading on its page"
+        text note
+        boolean print_note
+        text icon
+        date remind_from "the first day of an email, empty is none"
+        text remind_at "09:00"
+        date reminded_on "the last email, only written by home-reminders"
+        int sort_order
+        boolean is_archived
+        timestamptz updated_at
+    }
+    HOME_TASK_ENTRIES {
+        uuid id PK
+        uuid task_id FK
+        uuid person_id FK "empty is both together"
+        date date "the first day of what it covers"
+        text covers "day / week / month / quarter"
+        date month
+        numeric amount
+        uuid added_by FK
+    }
+    HOME_SETTINGS {
+        uuid owner_id PK
+        jsonb prefs "tracking, started, country, holidaysOff"
+    }
+```
+
+- **A day without an entry isn't recorded as not done.** Entries without a date are totals of a month and aren't shown.
+- An entry is never changed: it is taken away and another added.
+- `prefs` of the home: `tracking` (`paper` or `phone`), `started` (the day the weekly and yearly sheets count from), `country` (for the bank holidays, such as `PL`) and `holidaysOff` (the categories that have them crossed out). If both people have a row, the older one counts.
+
 ## Settings
 
 `user_preferences` is one row per person, with every setting in `prefs`. The app uses these keys and leaves the rest as they are.
@@ -129,7 +183,8 @@ erDiagram
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
-| `homeSheets` | For the printed sheets: `started` (the day the weekly and yearly ones count from), `country` (for the bank holidays, such as `PL`) and `holidaysOff` (the categories that have them crossed out). Absent = none crossed out |
+| `homeDates` | Whether each home task shows when it was last done |
+| `homeNames` | `partner`: what the person calls the other one. Absent = "Partner" |
 
 ## On the phone
 

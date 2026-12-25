@@ -27,6 +27,7 @@ beforeAll(() => {
 beforeEach(async () => {
   far = imitateServer();
   source = { store: await openStore(`home-${++n}`), server: far.server, owner: ME, example: true };
+  far.put("partner_links", { id: "k", user_id: ME, user_a_id: ME, user_b_id: "partner" });
   put("di", { name: "Dishes", per_period: 2 });
   put("be", { name: "Bed", sort_order: 1 });
   put("ba", { name: "Bathroom", repeat: "weekly", sort_order: 2 });
@@ -42,7 +43,7 @@ const did = (id: string, task_id: string, date: string, more: Row = {}) => far.p
 const press = async (name: string | RegExp, inside?: HTMLElement) => fireEvent.click(await (inside ? within(inside) : screen).findByRole("button", { name }));
 const entries = () => far.rows("home_task_entries");
 const start = async (paper = false) => {
-  if (paper) far.put("user_preferences", { user_id: ME, prefs: { homeTracking: "paper" }, updated_at: "2026-12-01T08:00:00Z" });
+  if (paper) far.put("home_settings", { owner_id: ME, user_id: ME, prefs: { tracking: "paper" }, updated_at: "2026-12-01T08:00:00Z" });
   render(<DayScreen open={async () => source} />);
   await press("Shared");
   await screen.findByRole("heading", { name: "Our home" });
@@ -108,6 +109,45 @@ it("gives a day of one person to both from paper, but never to the other person,
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("shows the same records, settings and colours to the partner", async () => {
+  far.put("home_settings", { owner_id: ME, user_id: ME, prefs: { tracking: "phone" }, updated_at: "2026-12-01T08:00:00Z" });
+  did("x", "be", today);
+  source = { ...source, owner: "partner" };
+  render(<DayScreen open={async () => source} />);
+  await press("Shared");
+  const bed = await screen.findByRole("button", { name: "Bed, done by Partner" });
+  expect(bed).toHaveClass("c-me");
+  await press("Dishes");
+  await waitFor(() => expect(entries().at(-1)).toMatchObject({ task_id: "di", person_id: "partner", added_by: "partner" }));
+  await press("On paper");
+  await waitFor(() => expect(far.rows("home_settings")).toMatchObject([{ owner_id: ME, prefs: { tracking: "paper" } }]));
+});
+
+it("says in words what the two changed differently", async () => {
+  await start();
+  const { update } = far.server;
+  far.server.update = async (...given) => {
+    far.server.update = update;
+    put("be", { name: "Beds", sort_order: 1, updated_at: "2026-12-02T08:00:00Z" });
+    return update(...given);
+  };
+  await source.store.save(ME, [{ table: "home_tasks", edit: { id: "be", name: "Make the bed" } }]);
+  window.dispatchEvent(new Event("online"));
+  await press(/needs your answer/);
+  const question = await screen.findByRole("dialog", { name: "Needs your answer" });
+  expect(question).toHaveTextContent("Name: Make the bed");
+  expect(question).toHaveTextContent("Name: Beds");
+  expect(question).not.toHaveTextContent("Category");
+});
+
+it("asks nothing about a partner when there is none", async () => {
+  far.drop("partner_links", { id: "k", user_id: ME });
+  await start();
+  expect(screen.queryByRole("button", { name: "Both" })).toBeNull();
+  await press("Bed");
+  await waitFor(() => expect(entries()).toMatchObject([{ person_id: ME }]));
 });
 
 it("finds an icon in the library, by its name or an everyday word", async () => {

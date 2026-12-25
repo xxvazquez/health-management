@@ -1,0 +1,85 @@
+// Emails two linked people the home tasks that are due, at the hour chosen in
+// each task. Runs every 15 minutes through pg_cron: see "Home reminders" at the
+// end of supabase/schema.sql. When a task is due: ../_shared/homeDue.ts.
+//
+// A task is marked as reminded only once everyone's email was accepted. If one
+// fails, the next run sends again, and Resend drops what someone already got:
+// the same email to the same person has the same Idempotency-Key.
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { isScheduledCall, secretKey } from "../_shared/keys.ts";
+import { dueNow, emailOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
+
+const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
+const timeZone = Deno.env.get("DIGEST_TIMEZONE") || "Europe/Warsaw";
+
+function read<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+async function hash(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function send(to: string, day: string, email: ReturnType<typeof emailOf>): Promise<boolean> {
+  const from = Deno.env.get("REMINDERS_FROM") ?? Deno.env.get("NOTES_FROM") ?? "Lauva <onboarding@resend.dev>";
+  const answer = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": await hash([to, day, email.html].join("\n")) },
+    body: JSON.stringify({ from, to, ...email }),
+  });
+  if (!answer.ok) console.error("home-reminders: an email was refused", answer.status, await answer.text());
+  return answer.ok;
+}
+
+async function remind(): Promise<number> {
+  const now = localNow(timeZone);
+  const tasks = read(await supabase.from("home_tasks").select("id, owner_id, name, repeat, every, remind_from, remind_at, reminded_on").eq("is_shared", true).eq("is_archived", false).eq("print_only", false).lte("remind_from", now.day).order("sort_order")) as TaskRow[];
+  const entries = await Promise.all(
+    possible(tasks, now).map(async ({ id }) => read(await supabase.from("home_task_entries").select("task_id, date, covers").eq("task_id", id).lte("date", now.day).order("date", { ascending: false }).limit(20)) as EntryRow[]),
+  );
+  const due = dueNow(tasks, entries.flat(), now);
+  if (!due.length) return 0;
+
+  // Those of two linked people go out together, whoever added them.
+  const links = read(await supabase.from("partner_links").select("user_a_id, user_b_id"));
+  const homes = new Map<string, { people: string[]; due: Due[] }>();
+  for (const one of due) {
+    const owner = one.task.owner_id;
+    const link = links.find(({ user_a_id, user_b_id }) => user_a_id === owner || user_b_id === owner);
+    const people = link ? [link.user_a_id, link.user_b_id] : [owner];
+    const home = homes.get(people.join()) ?? { people, due: [] as Due[] };
+    home.due.push(one);
+    homes.set(people.join(), home);
+  }
+
+  let sent = 0;
+  for (const home of homes.values()) {
+    const email = emailOf(home.due, now.day);
+    const accepted = await Promise.all(
+      home.people.map(async (person) => {
+        const { data, error } = await supabase.auth.admin.getUserById(person);
+        if (error || !data.user?.email) return false;
+        return send(data.user.email, now.day, email);
+      }),
+    );
+    if (!accepted.every(Boolean)) continue;
+    read(await supabase.from("home_tasks").update({ reminded_on: now.day }).in("id", home.due.map(({ task }) => task.id)).select("id"));
+    sent += accepted.length;
+  }
+  return sent;
+}
+
+Deno.serve(async (request) => {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (!isScheduledCall(request)) return new Response("Unauthorized", { status: 401 });
+  if (!Deno.env.get("RESEND_API_KEY")) return new Response("RESEND_API_KEY is missing", { status: 500 });
+  try {
+    return Response.json({ sent: await remind() });
+  } catch (error) {
+    console.error("home-reminders failed", error);
+    return new Response("Failed", { status: 500 });
+  }
+});

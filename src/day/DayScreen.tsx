@@ -36,9 +36,7 @@ import { WorkoutEdit } from "./workout/WorkoutEdit";
 import { WorkoutSheet } from "./workout/WorkoutSheet";
 import "./styles/index.css";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs"];
-/** Shared is only in the demo so far: the database can't keep its days yet. */
-const WITH_SHARED: readonly TableName[] = [...TABLES, "home_tasks", "home_task_entries"];
+const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links"];
 
 /** With a real project, the records of whoever is signed in. */
 export function DayScreen({ open }: { open?: () => Promise<Source> }) {
@@ -74,8 +72,8 @@ function Opened({ open, account }: { open: () => Promise<Source>; account?: Acco
     <main className="day">
       {blocked && <Hint>Lauva can’t save anything on this phone.</Hint>}
       {source && (
-        <DataProvider source={source} tables={source.example ? WITH_SHARED : TABLES}>
-          <Day account={account} shared={source.example} />
+        <DataProvider source={source} tables={TABLES}>
+          <Day account={account} />
           {source.example && <Quiet>Demo · Sample data</Quiet>}
         </DataProvider>
       )}
@@ -101,7 +99,7 @@ function useToday(): string {
 
 type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" | "edit home" | "print" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
 
-function Day({ account, shared }: { account?: Account; shared?: boolean }) {
+function Day({ account }: { account?: Account }) {
   const { rows, save, waiting, arrived, unreachable, tryAgain } = useData();
   const today = useToday();
   /** Null follows today. An earlier day stays chosen only until the day ends,
@@ -115,7 +113,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
   const [place, setPlace] = useState<Place>("day");
   /** Marked from paper and not saved yet. Kept here, so a look at Day doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
-  const { counts, names } = useHome();
+  const { counts, names, looks } = useHome();
   const go = (next: Place) => {
     setPlace(next);
     window.scrollTo(0, 0);
@@ -185,7 +183,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
                 (["me", "partner"] as const).map((who) => {
                   const n = counts.get(date)?.[who];
                   const other = counts.get(date)?.[who === "me" ? "partner" : "me"] ?? 0;
-                  return n ? <DayBox key={who} tone={`c-${who}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<Animals who={who} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
+                  return n ? <DayBox key={who} tone={`c-${looks[who]}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<Animals who={looks[who]} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
                 })
               ) : (
                 <>
@@ -217,7 +215,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
       ) : (
         <Quiet>Loading your records…</Quiet>
       )}
-      {shared && <Places now={place} onGo={go} />}
+      <Places now={place} onGo={go} />
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={place === "day" ? byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}

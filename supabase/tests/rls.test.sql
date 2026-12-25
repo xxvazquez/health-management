@@ -598,6 +598,52 @@ select public.test_assert_raises_any(
 );
 
 -- ============================================================================
+-- home_tasks / home_task_entries / home_settings
+-- ============================================================================
+-- A and B are linked, so both change everything in their home; C, a stranger, nothing.
+set local role postgres;
+grant select, insert, update, delete on public.home_tasks, public.home_task_entries, public.home_settings to authenticated;
+set local role authenticated;
+select public.test_switch_user('11111111-1111-1111-1111-111111111111');
+insert into public.home_tasks (id, name, every, starts_on, remind_from) values ('a1000000-0000-0000-0000-0000000000a1', 'Vacuum', 2, '2026-12-21', '2026-12-26');
+insert into public.home_settings (prefs) values ('{"tracking": "paper"}');
+
+select public.test_switch_user('22222222-2222-2222-2222-222222222222');
+with changed as (update public.home_tasks set name = 'Hoover', is_archived = true where id = 'a1000000-0000-0000-0000-0000000000a1' returning 1)
+select public.test_assert((select count(*) from changed) = 1, 'home_tasks: the partner can change a task');
+with changed as (update public.home_settings set prefs = '{"tracking": "phone"}' returning 1)
+select public.test_assert((select count(*) from changed) = 1, 'home_settings: the partner can change them');
+insert into public.home_task_entries (id, task_id, person_id, month, amount, date, covers) values
+  ('a2000000-0000-0000-0000-0000000000a2', 'a1000000-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', '2026-12-01', 1, '2026-12-24', 'day'),
+  ('a3000000-0000-0000-0000-0000000000a3', 'a1000000-0000-0000-0000-0000000000a1', null, '2026-12-01', 1, '2026-12-21', 'week');
+select public.test_assert_raises(
+  $sql$insert into public.home_task_entries (id, task_id, month, amount, date) values (gen_random_uuid(), 'a1000000-0000-0000-0000-0000000000a1', '2026-12-01', 1, '2026-12-24')$sql$,
+  'home_task_entries: a date needs what it covers'
+);
+select public.test_assert_raises(
+  $sql$insert into public.home_task_entries (id, task_id, person_id, month, amount, date, covers) values (gen_random_uuid(), 'a1000000-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', '2026-12-01', 1, '2026-12-24', 'day')$sql$,
+  'home_task_entries: nothing can be recorded for a stranger'
+);
+select public.test_assert_raises(
+  $sql$delete from public.home_tasks where id = 'a1000000-0000-0000-0000-0000000000a1'$sql$,
+  'home_tasks: one with entries cannot be deleted'
+);
+
+select public.test_switch_user('33333333-3333-3333-3333-333333333333');
+with changed as (update public.home_tasks set name = 'x' returning 1)
+select public.test_assert((select count(*) from changed) = 0, 'home_tasks: a stranger can change none');
+with changed as (update public.home_settings set prefs = '{}' returning 1)
+select public.test_assert((select count(*) from changed) = 0, 'home_settings: a stranger can change none');
+select public.test_assert_raises(
+  $sql$insert into public.home_task_entries (id, task_id, month, amount, date, covers) values (gen_random_uuid(), 'a1000000-0000-0000-0000-0000000000a1', '2026-12-01', 1, '2026-12-24', 'day')$sql$,
+  'home_task_entries: a stranger can record nothing'
+);
+
+select public.test_switch_user('11111111-1111-1111-1111-111111111111');
+with gone as (delete from public.home_task_entries returning 1)
+select public.test_assert((select count(*) from gone) = 2, 'home_task_entries: either person can take away what the other recorded');
+
+-- ============================================================================
 -- notes
 -- ============================================================================
 -- A (linked to B) sends B a note.

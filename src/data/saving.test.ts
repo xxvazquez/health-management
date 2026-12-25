@@ -51,6 +51,8 @@ const ONE: Record<TableName, Row> = {
   journal_entries: { id: "j", date: "2026-12-24", body: "żółć 🙂" },
   home_tasks: { id: "h", name: "Vacuum", repeat: "weekly" },
   home_task_entries: { id: "e", task_id: "h", date: "2026-12-24", covers: "day", amount: 1 },
+  home_settings: { owner_id: ME, prefs: { tracking: "paper" } },
+  partner_links: { id: "k", user_a_id: ME, user_b_id: "partner" },
   user_preferences: { prefs: { sections: ["stool"] } },
 };
 
@@ -501,5 +503,72 @@ describe("settings, which are one record", () => {
     far.put("user_preferences", { ...row, updated_at: "2026-12-24T09:00:00.000001+00:00", prefs: { ...START, y: 2, x: 1 } });
     await syncAll();
     expect(await store.waiting(ME)).toEqual([]);
+  });
+});
+
+describe("what two people share", () => {
+  const task = (more: Row = {}): Row => ({ id: "h", name: "Vacuum", repeat: "weekly", note: "", sort_order: 0, ...more });
+  const both = async () => {
+    await sync(store, far.server, ME, TABLE_NAMES);
+    await sync(other, far.server, "partner", TABLE_NAMES);
+  };
+  const hers = async () => (await store.rows(ME, "home_tasks"))[0];
+  const his = async () => (await other.rows("partner", "home_tasks"))[0];
+
+  it("is seen, changed and deleted by both, and nothing else is", async () => {
+    await store.save(ME, [{ table: "home_tasks", row: task() }, { table: "stool_logs", row: stool() }]);
+    await both();
+    expect(await his()).toMatchObject({ name: "Vacuum" });
+    expect(await other.rows("partner", "stool_logs")).toEqual([]);
+    await other.save("partner", [{ table: "home_tasks", edit: { id: "h", name: "Hoover" } }, { table: "home_task_entries", row: { id: "e", task_id: "h", date: "2026-12-24", covers: "day", amount: 1 } }]);
+    await both();
+    await both();
+    expect(await hers()).toMatchObject({ name: "Hoover" });
+    await store.save(ME, [{ table: "home_task_entries", remove: { id: "e" } }]);
+    await both();
+    expect(await other.rows("partner", "home_task_entries")).toEqual([]);
+  });
+
+  it("takes different changes of both together, and asks only about the same one", async () => {
+    await store.save(ME, [{ table: "home_tasks", row: task() }]);
+    await both();
+    await store.save(ME, [{ table: "home_tasks", edit: { id: "h", note: "under the bed", sort_order: 2 } }]);
+    await other.save("partner", [{ table: "home_tasks", edit: { id: "h", name: "Hoover", sort_order: 1 } }]);
+    await both();
+    await both();
+    for (const seen of [await hers(), await his()]) expect(seen).toMatchObject({ name: "Hoover", note: "under the bed" });
+    expect([...(await store.waiting(ME)), ...(await other.waiting("partner"))]).toEqual([]);
+    await store.save(ME, [{ table: "home_tasks", edit: { id: "h", name: "Dust" } }]);
+    await other.save("partner", [{ table: "home_tasks", edit: { id: "h", name: "Mop" } }]);
+    await both();
+    expect((await other.waiting("partner"))[0].problem).toMatchObject({ kind: "clash", theirs: { name: "Dust" } });
+  });
+
+  it("keeps the other's change when edited again while the first is on its way", async () => {
+    await store.save(ME, [{ table: "home_tasks", row: task() }]);
+    await both();
+    await other.save("partner", [{ table: "home_tasks", edit: { id: "h", name: "Hoover" } }]);
+    await sync(other, far.server, "partner", TABLE_NAMES);
+    await store.save(ME, [{ table: "home_tasks", edit: { id: "h", note: "a" } }]);
+    const { update } = far.server;
+    let times = 0;
+    far.server.update = async (...given) => {
+      if (++times === 2) await store.save(ME, [{ table: "home_tasks", edit: { id: "h", note: "b" } }]);
+      return update(...given);
+    };
+    await both();
+    await both();
+    expect(far.rows("home_tasks")).toMatchObject([{ name: "Hoover", note: "b" }]);
+  });
+
+  it("shows a record that was refused because the other deleted its task", async () => {
+    const { insert } = far.server;
+    far.server.insert = async (table, row) => {
+      if (table === "home_task_entries") throw new RefusedError("42501", "not allowed");
+      return insert(table, row);
+    };
+    await store.save(ME, [{ table: "home_task_entries", row: { id: "e", task_id: "gone", date: "2026-12-24", covers: "day", amount: 1 } }]);
+    await syncAll();
+    expect((await store.waiting(ME))[0]).toMatchObject({ row: { task_id: "gone" }, problem: { kind: "refused", code: "42501" } });
   });
 });

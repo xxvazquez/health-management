@@ -1,5 +1,5 @@
 import type { Entry, Problem, Store } from "./store";
-import { hasSettings, sameContent, sameThing, TABLES, together, type Row, type TableName } from "./tables";
+import { canMerge, hasSettings, isShared, LINKS, sameContent, sameThing, TABLES, together, type Row, type TableName } from "./tables";
 
 /** No answer, or none that says anything about the change. It is tried again later. */
 export class UnreachableError extends Error {}
@@ -29,6 +29,9 @@ export interface Server {
 
 const DUPLICATE = "23505";
 const MISSING_LINK = "23503";
+const NOT_ALLOWED = "42501";
+/** What a record belongs to isn't there. For a shared one the database only says that it isn't allowed. */
+const lacksLink = ({ table }: Entry, { code }: RefusedError) => code === MISSING_LINK || (code === NOT_ALLOWED && isShared(table) && table in LINKS);
 
 type Outcome = { confirmed: Row | null } | { problem: Problem };
 
@@ -110,7 +113,7 @@ export async function send(store: Store, server: Server, owner: string): Promise
           again = true;
           continue;
         }
-        if (error.code === MISSING_LINK) linkMissing.push([entry, error]);
+        if (lacksLink(entry, error)) linkMissing.push([entry, error]);
         else await store.revise(entry, (now) => refuse(now, entry, error));
       }
     }
@@ -143,7 +146,7 @@ function confirm(now: Entry, sent: Entry, server: Row | null): Entry | null {
   if (now.edit !== sent.edit) {
     const next = { ...now, base: server, sent: now.sent.filter((version) => version === now.row?.updated_at) };
     // What the server took in from another device belongs in the newer change too.
-    if (!hasSettings(now.table) || !now.row || !sent.row || !server) return next;
+    if (!canMerge(now.table) || !now.row || !sent.row || !server) return next;
     const row = together(now.table, sent.row, now.row, server);
     return row ? { ...next, row } : { ...next, problem: { kind: "clash", theirs: server } };
   }

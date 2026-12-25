@@ -39,7 +39,7 @@
 
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { secretKey } from "../_shared/keys.ts";
+import { isScheduledCall, secretKey } from "../_shared/keys.ts";
 import { type ItemSchedule, wantsReminderToday, weekdayIndex } from "./schedule.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
@@ -307,13 +307,6 @@ async function markDomainReminderResolved(userId: string, domain: string, date: 
 function describeServiceKey(): Record<string, unknown> {
   const key = secretKey() ?? "";
   return { format: key ? `starts with ${key.slice(0, 9)}` : "missing", now: new Date().toISOString() };
-}
-
-/** The pg_cron job sends the project's secret key on the `apikey` header
- * (read from Supabase Vault). That's the only accepted proof of origin. */
-function isScheduledCall(req: Request): boolean {
-  const secret = secretKey();
-  return !!secret && req.headers.get("apikey") === secret;
 }
 
 Deno.serve(async (req) => {

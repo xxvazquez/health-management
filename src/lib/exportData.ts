@@ -71,6 +71,7 @@ export const TABLES: { table: string; owner: string }[] = [
   { table: "household_codes", owner: "owner_id" },
   { table: "home_tasks", owner: "owner_id" },
   { table: "home_sheet_pages", owner: "owner_id" },
+  { table: "home_settings", owner: "owner_id" },
 ];
 
 /** Tables scoped some other way: messages you sent or received, the
@@ -93,6 +94,7 @@ export const KEY_COLUMNS: Record<string, string[]> = {
   care_entry_specialties: ["entry_id", "specialty_id"],
   care_entry_files: ["entry_id", "drive_file_id"],
   weight_target: ["user_id"],
+  home_settings: ["owner_id"],
   food_nutrition_groups: ["item"],
 };
 

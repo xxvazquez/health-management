@@ -1,13 +1,15 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, writeDone as written, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, addMonths, dateOfMonth, daysBetween, monthDays, shortDay, writeSpan } from "../time";
-import { isOn, weekday, weekStart, yearBlock } from "./sheets";
+import { addDays, namedDay, shortDay } from "../time";
+import { isOn, WEEKDAYS, weekday, weekStart, yearBlock } from "./sheets";
+
+export { after, canRemind, isDaily, nextEmail, REMIND_AT, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 
 /** How often a task comes, as stored, and in words. */
-export const REPEATS = { daily: "Every day", weekdays: "Working days", weekly: "Every week", monthly: "Every month", quarterly: "Every 3 months", "twice-yearly": "Twice a year" } as const;
-export type Repeat = keyof typeof REPEATS;
+export const REPEATS = { daily: "Every day", weekdays: "Working days", weekly: "Every week", monthly: "Every month", quarterly: "Every 3 months", "twice-yearly": "Twice a year" } as const satisfies Record<Repeat, string>;
 
 /** Those that can also come once in so many. The longest that still shows on its sheet. */
 export const UNITS: Partial<Record<Repeat, { name: string; most: number }>> = { daily: { name: "days", most: 30 }, weekly: { name: "weeks", most: 12 }, monthly: { name: "months", most: 12 } };
@@ -56,9 +58,6 @@ export interface HomeTask {
 export type Who = "me" | "partner" | "both";
 export const WHO: Who[] = ["me", "partner", "both"];
 
-/** How long a time one record stands for. A weekly sheet of paper only says in which week something was done. */
-export type Covers = "day" | "week" | "month" | "quarter";
-
 export interface Done {
   id: string;
   taskId: string;
@@ -68,9 +67,6 @@ export interface Done {
   covers: Covers;
   amount: number;
 }
-
-/** The hour of an email reminder until another is chosen. */
-export const REMIND_AT = "09:00";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -100,8 +96,18 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
     .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : 1));
 }
 
+/** The two who share the home, by their accounts. Without a partner there is only one. */
+export interface Us {
+  me: string;
+  partner?: string;
+}
+export function usFrom(links: Row[], me: string): Us {
+  const link = links.find((one) => one.user_a_id === me || one.user_b_id === me);
+  return { me, partner: link && String(link.user_a_id === me ? link.user_b_id : link.user_a_id) };
+}
+
 /** What was done, without the month totals of earlier: those have no day. */
-export function doneFrom(rows: Row[], me: string): Done[] {
+export function doneFrom(rows: Row[], { me }: Us): Done[] {
   return rows
     .filter((row) => text(row.date) && text(row.covers))
     .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0 }));
@@ -110,7 +116,6 @@ export function doneFrom(rows: Row[], me: string): Done[] {
 export const groupOf = (task: HomeTask) => GROUPS.find((group) => group.repeats.includes(task.repeat))!;
 export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => group.repeats.includes(task.repeat)) })).filter((group) => group.tasks.length > 0);
 
-export const isDaily = (task: HomeTask) => task.repeat === "daily" || task.repeat === "weekdays";
 const COVERS: Record<Repeat, Covers> = { daily: "day", weekdays: "day", weekly: "week", monthly: "month", quarterly: "quarter", "twice-yearly": "quarter" };
 /** What one circle on the sheet of this task stands for. */
 export const coversOf = (task: HomeTask) => COVERS[task.repeat];
@@ -133,62 +138,29 @@ export function startOf(covers: Covers, day: string, started: string): string {
   for (let next = after("quarter", start); next <= day; next = after("quarter", start)) start = next;
   return start;
 }
-/** The first day of the next one. */
-export function after(covers: Covers, start: string): string {
-  if (covers === "day") return addDays(start, 1);
-  if (covers === "week") return addDays(start, 7);
-  return `${addMonths(start.slice(0, 7), covers === "month" ? 1 : 3)}-01`;
-}
-
 /** Those of a task in the time from `start`, however they were recorded. */
 export const within = (done: Done[], task: HomeTask, covers: Covers, start: string) => {
   const end = after(covers, start);
   return done.filter((one) => one.taskId === task.id && one.date >= start && one.date < end);
 };
 
-const endOf = (one: Done) => addDays(after(one.covers, one.date), -1);
 /** What was filled in from a weekly or longer sheet for the time around this day. */
 export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
 
-/** The day one was done: "Tu 22 Dec", without the weekday once it is of another year. From paper it can be a week, "7–13 Dec",
- * or months, "Sept – Nov", because the sheet doesn't say on which day. */
-export function writeDone(one: Done, day: string): string {
-  const end = endOf(one);
-  if (one.covers === "day" && end.slice(0, 4) === day.slice(0, 4)) return shortDay(end);
-  const inDays = one.covers === "day" || one.covers === "week";
-  return writeSpan(one.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
-}
+/** The day one was done, for a small box: "Tu 22 Dec". */
+export const writeDone = (one: Done, day: string) => written(one, day, shortDay);
 /** The last time a task was done, up to that day. */
-export const lastDone = (done: Done[], task: HomeTask, day: string) => done.filter((one) => one.taskId === task.id && one.date <= day).sort((a, b) => (endOf(a) < endOf(b) ? -1 : 1)).at(-1);
+export const lastDone = (done: Done[], task: HomeTask, day: string) => lastOf(done.filter((one) => one.taskId === task.id), day);
 
-const MONTHS: Partial<Record<Repeat, number>> = { monthly: 1, quarterly: 3, "twice-yearly": 6 };
-/** The last day a task can wait after it was done: the next one it is planned on, or a week or so many months later. */
-function dueAfter(task: HomeTask, last: string): string {
-  const every = task.every ?? 1;
-  if (every > 1 && task.repeat === "daily") return addDays(last, every);
-  if (isDaily(task)) {
-    const next = Array.from({ length: 7 }, (_, i) => addDays(last, i + 1));
-    return next.find((day) => plannedOn(task, day)) ?? next[6];
-  }
-  const months = MONTHS[task.repeat];
-  if (!months) return addDays(last, 7 * every);
-  // A month without that day ends sooner.
-  const { days } = monthDays(addMonths(last.slice(0, 7), months * every));
-  return days[Math.min(dateOfMonth(last), days.length) - 1];
+/** One of every day is due on the next day it is planned on. */
+function dueOf(task: HomeTask, last: string): string {
+  if (!isDaily(task) || (task.repeat === "daily" && (task.every ?? 1) > 1)) return dueAfter(task, last);
+  const next = Array.from({ length: 7 }, (_, i) => addDays(last, i + 1));
+  return next.find((day) => plannedOn(task, day)) ?? next[6];
 }
 /** Whether a task has waited longer than planned. One from a sheet counts from the end of its time. */
-export const isLate = (task: HomeTask, last: Done, day: string) => day > dueAfter(task, endOf(last));
+export const isLate = (task: HomeTask, last: Done, day: string) => day > dueOf(task, endOf(last));
 
-/** A task of every day has no reminder: it would be an email a day. */
-export const canRemind = (task: HomeTask) => !isDaily(task) || (task.every ?? 1) > 1;
-const AGAIN = 7;
-/** The next day, from `day` on, that an email reminds of a task: when it is due, and every week after that until it is done. */
-export function nextEmail(task: HomeTask, last: Done | undefined, day: string): string | null {
-  if (!task.remindFrom || !canRemind(task)) return null;
-  const due = last ? dueAfter(task, endOf(last)) : "";
-  const first = due > task.remindFrom ? due : task.remindFrom;
-  return addDays(first, AGAIN * Math.max(0, Math.ceil(daysBetween(first, day) / AGAIN)));
-}
 /** The days the first email of a task never recorded can come: tomorrow, or a week later each time, for as long as it takes to come again. */
 export function firstEmails(task: HomeTask, today: string): string[] {
   const days = [addDays(today, 1)];
@@ -201,11 +173,14 @@ export const whoOf = (by: Who[]): Who | null => (by.length ? (by.every((one) => 
 export const whoDid = (done: Done[]) => whoOf(done.map((one) => one.who));
 export const times = (done: Done[]) => done.reduce((sum, one) => sum + one.amount, 0);
 
-const PARTNER = "partner";
-const personOf = (who: Who, me: string, partner = PARTNER) => (who === "both" ? null : who === "me" ? me : partner);
-export const addDone = (taskId: string, who: Who, date: string, covers: Covers, amount: number, me: string): Change => ({
+function personOf(who: Who, { me, partner }: Us): string | null {
+  if (who === "me") return me;
+  if (!partner) throw new Error("There is no partner");
+  return who === "both" ? null : partner;
+}
+export const addDone = (taskId: string, who: Who, date: string, covers: Covers, amount: number, us: Us): Change => ({
   table: "home_task_entries",
-  row: { id: crypto.randomUUID(), task_id: taskId, person_id: personOf(who, me), month: `${date.slice(0, 7)}-01`, date, covers, amount, added_by: me, created_at: new Date().toISOString() },
+  row: { id: crypto.randomUUID(), task_id: taskId, person_id: personOf(who, us), month: `${date.slice(0, 7)}-01`, date, covers, amount, added_by: us.me, created_at: new Date().toISOString() },
 });
 export const removeDone = (one: Done): Change => ({ table: "home_task_entries", remove: { id: one.id } });
 
@@ -213,7 +188,7 @@ export const removeDone = (one: Done): Change => ({ table: "home_task_entries", 
  * One person never changes what another did. Both together take the place of one. */
 export function give(by: Who[], who: Who, most: number, amount: number): Who[] {
   const others = by.filter((one) => one !== who);
-  if (who !== "both") return [...others, ...Array<Who>(Math.min(amount, most - others.length)).fill(who)];
+  if (who !== "both") return [...others, ...Array<Who>(Math.max(0, Math.min(amount, most - others.length))).fill(who)];
   if (whoOf(by) === "both" && others.length) return by;
   return Array<Who>(others.length || amount).fill(who);
 }
@@ -226,17 +201,17 @@ export function nextOf(by: Who[], who: Who, most: number): number {
 
 /** A tap on a task: done once more by that person, until it is done as often as it is planned, by everyone together.
  * The next tap takes away what that person did. One already filled in from paper for that time isn't added again. */
-export function tap(done: Done[], task: HomeTask, day: string, who: Who, me: string): Change[] {
+export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us): Change[] {
   if (onSheet(done, task, day)) return [];
   const all = done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day);
   const by = all.flatMap((one) => Array<Who>(one.amount).fill(one.who));
   const next = give(by, who, mostADay(task), nextOf(by, who, mostADay(task)));
-  if (next.length > by.length) return [addDone(task.id, who, day, "day", 1, me)];
+  if (next.length > by.length) return [addDone(task.id, who, day, "day", 1, us)];
   if (next.length < by.length) return all.filter((one) => one.who === who).map(removeDone);
-  return whoOf(next) === whoOf(by) ? [] : together(all, me);
+  return whoOf(next) === whoOf(by) ? [] : together(all, us);
 }
 /** The same records, for the same days, as done by both. */
-export const together = (done: Done[], me: string): Change[] => done.flatMap((one) => [removeDone(one), addDone(one.taskId, "both", one.date, one.covers, one.amount, me)]);
+export const together = (done: Done[], us: Us): Change[] => done.flatMap((one) => [removeDone(one), addDone(one.taskId, "both", one.date, one.covers, one.amount, us)]);
 
 /** How many times each did something on each day. Together counts for both. */
 export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: number; partner: number }> {
@@ -286,21 +261,37 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
     .flatMap((task, place) => (task.sortOrder === place ? [] : [{ table: "home_tasks" as const, edit: { id: task.id, sort_order: place } }]));
 }
 
+/** Everything about a task, in words, to compare two versions of it. */
+export function taskInWords(row: Row): string[] {
+  const [task] = tasksFrom([row]);
+  if (!task) return [];
+  const often = (task.every ?? 1) > 1 ? `Every ${task.every} ${UNITS[task.repeat]?.name}, from ${task.starts && namedDay(task.starts)}` : REPEATS[task.repeat];
+  return [
+    `${often}${task.perPeriod > 1 ? `, ${task.perPeriod} times` : ""}`,
+    `Category: ${task.category || "none"}`,
+    `Days: ${task.days?.length ? task.days.map((day) => WEEKDAYS[day]).join(", ") : "all"}`,
+    `Heading: ${task.section || "none"}`,
+    `Note: ${task.note || "none"}${task.noteInApp ? ", not printed" : ""}`,
+    `Icon: ${task.icon?.replace(/^lucide:/, "") ?? "none"}`,
+    task.remindFrom ? `Email reminder at ${task.remindAt}, from ${namedDay(task.remindFrom)}` : "No email reminder",
+    task.archived ? "Archived" : "In use",
+  ];
+}
+export const settingsInWords = (row: Row | null): string[] => {
+  const { tracking, started, country, holidaysOff } = homeSettings(row ? [row] : []);
+  return [tracking === "paper" ? "Tracked on paper" : "Tracked in the app", `Sheets from ${started ? namedDay(started) : "the first one printed"}`, `Bank holidays: ${country || "none"}`, `Crossed out for ${holidaysOff?.join(", ") || "none"}`];
+};
+
 /** Where a task of this name already is, or null. The same name may stand once for each frequency. */
 export function nameTaken(tasks: HomeTask[], name: string, repeat: Repeat, id?: string): string | null {
   const there = tasks.find((task) => task.id !== id && task.repeat === repeat && sameWord(task.name, name));
   return there ? (there.archived ? "Archived" : groupOf(there).name) : null;
 }
 
-/** Tracked on paper or on the phone, never both at once. */
-export const onPaper = (preferences: Row | undefined) => prefsOf(preferences).homeTracking === "paper";
-export const track = (preferences: Row | undefined, paper: boolean): Change => savePrefs(preferences, { homeTracking: paper ? "paper" : "phone" });
-
-/** Whether each task shows when it was last done. */
-export const isDated = (preferences: Row | undefined) => prefsOf(preferences).homeDates === true;
-export const dateThem = (preferences: Row | undefined, dated: boolean): Change => savePrefs(preferences, { homeDates: dated });
-
-interface SheetSettings {
+/** What belongs to the home and not to one person. */
+interface HomeSettings {
+  /** Where the tasks are tracked: on paper or in the app, never both at once. */
+  tracking?: "paper" | "phone";
   /** The first day the sheets were used. Weekly ones hold 15 weeks from there, yearly ones 12 months. */
   started?: string;
   /** For the bank holidays, such as PL. */
@@ -308,5 +299,18 @@ interface SheetSettings {
   /** The categories whose daily sheets have the bank holidays crossed out. */
   holidaysOff?: string[];
 }
-export const sheetSettings = (preferences: Row | undefined) => (prefsOf(preferences).homeSheets ?? {}) as SheetSettings;
+/** If both ever made one, before seeing the other's, the older counts for both. One not sent yet is the newest. */
+const homeRow = (rows: Row[]) => [...rows].sort((a, b) => (`${text(a.created_at) || "9"} ${String(a.owner_id)}` < `${text(b.created_at) || "9"} ${String(b.owner_id)}` ? -1 : 1))[0] as Row | undefined;
+export const homeSettings = (rows: Row[]) => prefsOf(homeRow(rows)) as HomeSettings;
+export function setHome(rows: Row[], { me }: Us, changed: Partial<HomeSettings>): Change {
+  const row = homeRow(rows);
+  return { table: "home_settings", row: { owner_id: row?.owner_id ?? me, prefs: { ...prefsOf(row), ...changed } } };
+}
+
+/** Each person has the same animal and colour on both phones: the first pair is of whoever's settings the home has. */
+export const looksOf = (rows: Row[], { partner }: Us): Record<Who, Who> => (partner && homeRow(rows)?.owner_id === partner ? { me: "partner", partner: "me", both: "both" } : { me: "me", partner: "partner", both: "both" });
+
+/** Whether each task shows when it was last done. */
+export const isDated = (preferences: Row | undefined) => prefsOf(preferences).homeDates === true;
+export const dateThem = (preferences: Row | undefined, dated: boolean): Change => savePrefs(preferences, { homeDates: dated });
 export const partnerName = (preferences: Row | undefined) => text(((prefsOf(preferences).homeNames ?? {}) as Row).partner) || "Partner";

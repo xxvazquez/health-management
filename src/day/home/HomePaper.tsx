@@ -27,8 +27,8 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * What was recorded before stays, unless Both is given to a circle that one person had.
  * The marks are kept by whoever shows this, so that they outlast it. While something is `covered` by a sheet, Back is for that. */
 export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { today: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>>; covered: boolean }) {
-  const { owner, read, save } = useData();
-  const { tasks, done, settings } = useHome();
+  const { read, save } = useData();
+  const { us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [opened, setOpened] = useState<string | null>(null);
@@ -76,14 +76,14 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
     if (saving) return;
     setSaving(true);
     const saved = await inTurn(async () => {
-      const stored = doneFrom(await read("home_task_entries"), owner);
+      const stored = doneFrom(await read("home_task_entries"), us);
       await save(
         Object.values(marks).flatMap(({ task, date, by }) => {
           const before = within(stored, task, coversOf(task), date);
-          if (before.length) return whoOf(by) === "both" && whoDid(before) !== "both" ? together(before, owner) : [];
+          if (before.length) return whoOf(by) === "both" && whoDid(before) !== "both" ? together(before, us) : [];
           return WHO.flatMap((one) => {
             const amount = by.filter((other) => other === one).length;
-            return amount ? [addDone(task.id, one, date, coversOf(task), amount, owner)] : [];
+            return amount ? [addDone(task.id, one, date, coversOf(task), amount, us)] : [];
           });
         }),
       );
@@ -124,7 +124,7 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
       <Fragment key={task.id}>
         <Line>
           <button className="all" aria-label={`All of ${task.name}`} aria-pressed={by.length > 0} disabled={!free.length} onClick={pickAll}>
-            <span className={by.length ? `tile on c-${whoOf(by)}` : "tile"}>
+            <span className={by.length ? `tile on c-${looks[whoOf(by)!]}` : "tile"}>
               <Picture icon={task.icon ?? null} name={task.name} size={20} />
             </span>
           </button>
@@ -141,6 +141,7 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
             label={task.name}
             most={circlesOf(task)}
             who={who}
+            looks={looks}
             lead={coversOf(task) === "day" ? lead : undefined}
             circles={all.map((date) => ({ date, label: label(task, date), says: spoken(task, date), by: byOf(task, date), off: off(task, date), free: open(task, date) || shareable(task, date) }))}
             onPut={(date, amount) => put(task, [date], amount)}

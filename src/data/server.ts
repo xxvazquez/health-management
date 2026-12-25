@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PAGE_SIZE } from "@/lib/supabase/paged";
 import { RefusedError, StuckError, UnreachableError, type Server } from "./sync";
-import { sendable, TABLES, type Row, type TableName } from "./tables";
+import { isShared, sendable, TABLES, type Row, type TableName } from "./tables";
 
 const TIMEOUT_MS = 20_000;
 
@@ -34,10 +34,18 @@ function where<Q>(query: Q, columns: Row): Q {
   return narrowed as unknown as Q;
 }
 
-const identity = (table: TableName, row: Row): Row => Object.fromEntries(["user_id", ...TABLES[table].key].map((column) => [column, row[column]]));
+const keys = (table: TableName) => (isShared(table) ? TABLES[table].key : ["user_id", ...TABLES[table].key]);
+const identity = (table: TableName, row: Row): Row => Object.fromEntries(keys(table).map((column) => [column, row[column]]));
+
+/** A shared record leaves without the user_id it has on this device, and gets it on arrival. */
+function outgoing(table: TableName, row: Row): Row {
+  const { user_id, ...rest } = sendable(row);
+  return isShared(table) ? rest : { user_id, ...rest };
+}
+const arriving = <R extends Row | null>(table: TableName, owner: unknown, row: R): R => (row && isShared(table) ? { ...row, user_id: owner } : row);
 
 /** The exact version last seen: its time of saving, or every value where the table has none. */
-const version = (table: TableName, base: Row): Row => (TABLES[table].versioned ? { ...identity(table, base), updated_at: base.updated_at } : sendable(base));
+const version = (table: TableName, base: Row): Row => (TABLES[table].versioned ? { ...identity(table, base), updated_at: base.updated_at } : outgoing(table, base));
 
 /** The only place that writes to the database. */
 export function supabaseServer(client: SupabaseClient): Server {
@@ -54,12 +62,13 @@ export function supabaseServer(client: SupabaseClient): Server {
       const rows: Row[] = [];
       let total = 0;
       do {
-        let query = client.from(table).select("*", { count: "exact" }).eq("user_id", owner);
-        for (const column of ["user_id", ...TABLES[table].key]) query = query.order(column);
+        let query = client.from(table).select("*", { count: "exact" });
+        if (!isShared(table)) query = query.eq("user_id", owner);
+        for (const column of keys(table)) query = query.order(column);
         const answer = (await query.range(rows.length, rows.length + PAGE_SIZE - 1).abortSignal(signal())) as Answer<Row[]>;
         const page = read(answer);
         total = answer.count ?? 0;
-        rows.push(...page);
+        rows.push(...page.map((row) => arriving(table, owner, row)));
         if (page.length === 0) break;
       } while (rows.length < total);
       if (rows.length !== total) throw new UnreachableError(`${table} changed while loading`);
@@ -67,17 +76,17 @@ export function supabaseServer(client: SupabaseClient): Server {
     },
     async find(table, like) {
       await as(like.user_id);
-      return read((await where(client.from(table).select("*"), identity(table, like)).abortSignal(signal()).maybeSingle()) as Answer<Row | null>);
+      return arriving(table, like.user_id, read((await where(client.from(table).select("*"), identity(table, like)).abortSignal(signal()).maybeSingle()) as Answer<Row | null>));
     },
     async insert(table, row) {
       await as(row.user_id);
-      return read((await client.from(table).insert(sendable(row)).select().abortSignal(signal()).single()) as Answer<Row>);
+      return arriving(table, row.user_id, read((await client.from(table).insert(outgoing(table, row)).select().abortSignal(signal()).single()) as Answer<Row>));
     },
     async update(table, base, row) {
       await as(base.user_id);
-      const { id, ...columns } = sendable(row);
+      const { id, ...columns } = outgoing(table, row);
       const values = TABLES[table].key.some((column) => column === "id") ? { id, ...columns } : columns;
-      return read((await where(client.from(table).update(values), version(table, base)).select().abortSignal(signal())) as Answer<Row[]>)[0] ?? null;
+      return arriving(table, base.user_id, read((await where(client.from(table).update(values), version(table, base)).select().abortSignal(signal())) as Answer<Row[]>)[0] ?? null);
     },
     async remove(table, base) {
       await as(base.user_id);
