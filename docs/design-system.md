@@ -14,6 +14,7 @@ Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, t
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
+| `--top` | What the phone keeps for itself at the top of the screen. In the installed iPhone app 24px more, because iOS blurs the first 35px of the page |
 | `--bar` | 52px: the bar at the bottom of the screen |
 | `--tile` · `--icon` | An icon's tile, an icon |
 | `--titles` · `--reading` | The letters of titles, and of everything else |

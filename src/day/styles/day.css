@@ -14,6 +14,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --side: 16px;
   /* How high every row, field, button, heading and top of a window is, and the least there is to tap; the bar at the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
   --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
+  /* The top of the screen that the phone keeps for itself. */
+  --top: env(safe-area-inset-top, 0px);
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
@@ -22,7 +24,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --off: #c8c8c8; --bad-ink: #6b3331; --late: #e0bdb3;
   --s: #dedede; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
-  box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
+  box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
   font: 400 var(--text) / 1.36 var(--reading); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
 /* An iPhone's own text size setting, whose normal is 17. */
@@ -30,6 +32,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   @media (hover: none) {
     html:has(.day) { font: -apple-system-body; }
     .day { --pt: calc(1rem / 17); }
+  }
+}
+/* The installed app on an iPhone: iOS blurs the first 35px of the page and a page can't turn that off, so everything starts below it. */
+@supports (font: -apple-system-body) {
+  @media (display-mode: standalone) and (hover: none) {
+    .day { --top: calc(env(safe-area-inset-top, 0px) + 24px); }
   }
 }
 .day .c-stool { --s: #e3d6ca; --k: #544038; }
@@ -78,7 +86,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--tiny); color: var(--ink2); }
 /* Something to know, as a phone tells it: a small card that drops in. */
 /* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */
-.day .notice { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: calc(env(safe-area-inset-top, 0px) + var(--box)); margin: calc(-1 * (env(safe-area-inset-top, 0px) + var(--gap))) 0 var(--gap); padding: calc(env(safe-area-inset-top, 0px) + 6px) var(--side) 6px; border-radius: 0; background: var(--days); animation: day-drop .25s ease-out; }
+.day .notice { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: calc(var(--top) + var(--box)); margin: calc(-1 * (var(--top) + var(--gap))) 0 var(--gap); padding: calc(var(--top) + 6px) var(--side) 6px; border-radius: 0; background: var(--days); animation: day-drop .25s ease-out; }
 .day .notice.wrong { gap: 6px; background: var(--bad-soft); color: var(--bad-ink); }
 @keyframes day-drop { from { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .day .notice { animation: none; } }
