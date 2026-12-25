@@ -35,7 +35,7 @@
 /* The dates of a row stand on one line, however many lines a name has, and are as wide as the boxes. */
 .day .tiles button:has(.tile + span i) { height: 100%; grid-template-rows: auto 1fr; }
 .day .tiles .tile + span:has(i) { display: flex; flex-direction: column; justify-content: space-between; width: 100%; }
-.day .tiles .tile + span i { margin-top: 4px; padding: 1px 0; letter-spacing: -.03em; white-space: nowrap; border-radius: var(--round-mark); font-size: var(--tiny); font-style: normal; color: var(--ink2); }
+.day .tiles .tile + span i { margin-top: 4px; padding: 2px 0 1px; letter-spacing: -.03em; white-space: nowrap; border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 .day .tiles .tile + span i.late { background: var(--late); color: var(--bad-ink); }
 /* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
