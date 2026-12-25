@@ -1,6 +1,6 @@
-import { addDays } from "../_shared/days.ts";
+import { addDays, dayAndMonth } from "../_shared/days.ts";
 import { canRemind, lastOf, lateFrom, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
-import { emailPage, item, SITE } from "../_shared/look.ts";
+import { emailPage, HOME, SITE } from "../_shared/look.ts";
 
 export interface TaskRow {
   id: string;
@@ -51,17 +51,18 @@ const SHARED = `${SITE}/#shared`;
 /** One email for everything due. A task never recorded comes last: nothing says that it is overdue. */
 export function emailOf(due: Due[], day: string): { subject: string; text: string; html: string } {
   const tasks = due
-    .map(({ task, last }) => ({
-      name: task.name,
-      state: last ? `Overdue since ${writeDone({ date: lateFrom(task, last), covers: "day" }, day)}` : "",
-      note: `${writeOften(task)}${last ? ` · Last done ${writeDone(last, day)}` : ""}`,
-    }))
+    .map(({ task, last }) => {
+      const from = last && ({ date: lateFrom(task, last), covers: "day" } as const);
+      const words = (name?: typeof dayAndMonth) => ({ state: from ? `${OVERDUE} since ${writeDone(from, day, name)}` : "", last: last ? `Last done ${writeDone(last, day, name)}` : "" });
+      // The list is narrow on a phone, so its dates have no weekday.
+      return { name: task.name, often: writeOften(task), ...words(), short: words(dayAndMonth) };
+    })
     .sort((a, b) => Number(!a.state) - Number(!b.state));
   const sentence = `It’s time for ${tasks.length > 1 ? "these" : "this"}, when you have a moment.`;
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
-    text: [`${TITLE}\n${sentence}`, ...tasks.map(({ name, state, note }) => [name, state, note].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
-    html: emailPage({ title: TITLE, sentence, content: tasks.map(({ name, state, note }) => item(safe(name), state, note)).join(""), link: SHARED, why: WHY }),
+    text: [`${TITLE}\n${sentence}`, ...tasks.map(({ name, state, often, last }) => [name, state, [often, last].filter(Boolean).join(" · ")].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
+    html: emailPage({ title: TITLE, sentence, area: HOME, items: tasks.map(({ name, often, short }) => ({ name: safe(name), often, ...short })), link: SHARED, why: WHY }),
   };
 }
 
