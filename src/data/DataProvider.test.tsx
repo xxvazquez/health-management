@@ -18,7 +18,10 @@ it("says stored only once the screen has it, also when another reading overtakes
       if (held) await new Promise<void>((go) => held!.push(go));
       return now;
     },
-    save: async () => void (stored = [{ id: "a", label: "after" }]),
+    save: async () => {
+      stored = [{ id: "a", label: "after" }];
+      changed();
+    },
     onChange: (listener: () => void) => ((changed = listener), () => {}),
   };
   const never = { reach: () => new Promise(() => {}) };

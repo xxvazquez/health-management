@@ -151,13 +151,14 @@ export async function openStore(name = "lauva-day") {
     const tx = await begin("readwrite");
     const records = tx.objectStore("records");
     const now = await records.get([entry.owner, entry.table, entry.key]);
+    const then = now && next(now);
     if (now) {
-      const then = next(now);
       if (then) await records.put(then);
       else await records.delete([entry.owner, entry.table, entry.key]);
     }
     await tx.done;
-    changed();
+    // Which versions were sent isn't shown anywhere, so nothing has to be read again for it.
+    if (now && !(then && JSON.stringify({ ...now, sent: [] }) === JSON.stringify({ ...then, sent: [] }))) changed();
     return now !== undefined;
   }
 

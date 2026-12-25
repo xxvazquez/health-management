@@ -2,7 +2,7 @@
 // deploy.yml puts the commit in place of __BUILD_ID__, so every version has a
 // cache of its own and the one before is cleared.
 const CACHE = "lauva-shell-__BUILD_ID__";
-const SLOW_MS = 3000;
+const SLOW_MS = 1000;
 
 /** Keeps the page and every file it names, so that it opens offline after one visit. */
 async function keepPage() {

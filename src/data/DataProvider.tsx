@@ -47,6 +47,7 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
   const [unreachable, setUnreachable] = useState(false);
   /** The last loading didn't get through, so it is due again. */
   const behind = useRef(false);
+  /** The latest reading. Every change in the store starts one, so whoever made the change waits for this. */
   const newest = useRef<Promise<void>>(Promise.resolve());
 
   // A slower, older reading never replaces a newer one: it waits for that one instead,
@@ -111,16 +112,16 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
       },
       async save(changes) {
         await store.save(owner, changes);
-        await load();
+        await newest.current;
         void reach(false);
       },
       async answer(entry, answer) {
         await settle(store, entry, answer);
-        await load();
+        await newest.current;
         void reach(false);
       },
     }),
-    [loaded, unreachable, store, owner, load, reach],
+    [loaded, unreachable, store, owner, reach],
   );
   return <Context.Provider value={data}>{loaded && children}</Context.Provider>;
 }
