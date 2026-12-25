@@ -144,7 +144,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
 
 /** The sections below the types, as the person arranged them. */
 function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; arranging: boolean; onHold: () => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
-  const { options, preferences, nameOf, layout, failed, editChoices, offer } = useStoolSetup();
+  const { options, preferences, nameOf, layout, failed, editChoices } = useStoolSetup();
   const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
   const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
   const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
@@ -155,7 +155,6 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   const chosen = wordsOf(stool, paperWords);
   // What it held when it was opened stays on offer, so a slip can be taken back.
   const [opened] = useState(chosen);
-  const holds = (section: Part, word: string) => opened[section].includes(word) || chosen[section].includes(word);
   const words = (section: Part, onOffer: string[]) => withStored(onOffer, [...opened[section], ...chosen[section]]);
   const parts: Record<Exclude<Part, "note">, Omit<BoxGroup, "chosen">> = {
     symptom: { words: words("symptom", offered("symptom")), onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
@@ -191,8 +190,6 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
         {...parts[section]}
         arranging={arranging}
         onHold={onHold}
-        onArchive={(word) => void offer(section, word, false)}
-        canArchive={(word) => !holds(section, word)}
         onMove={isOwn(section) ? (order) => editChoices(section, (now) => reordered(now, order)) : undefined}
         closed={STOOL_SHEET.folded.includes(section) && opened[section].length === 0}
       />

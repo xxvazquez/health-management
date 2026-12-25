@@ -435,7 +435,7 @@ test.describe("day", () => {
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("a held box can be moved and archived, without choosing it", { tag: "@computer" }, async ({ page }) => {
+  test("a held box can be moved, without choosing it, and one on a scale stays", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
@@ -451,7 +451,8 @@ test.describe("day", () => {
     const target = await middle(before[2]);
     await page.mouse.move(...(await middle(before[0])));
     await page.mouse.down();
-    await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(before.length);
+    await expect(group).toHaveClass(/arranging/);
+    await expect(sheet.locator(".tiles.arranging").filter({ has: page.getByRole("button", { name: "Brown", exact: true }) })).toHaveCount(0);
     await page.mouse.move(...target, { steps: 8 });
     await page.mouse.up();
     // Beside Done, Cancel would throw the new stool away.
@@ -460,18 +461,16 @@ test.describe("day", () => {
     await expect.poll(names).toEqual(moved);
     await expect(box(before[0])).toHaveAttribute("aria-pressed", "false");
 
-    await archive(sheet, `Archive ${before[1]}`);
-    await expect.poll(names).toEqual(moved.slice(1));
     // The first Done ends the arranging, the second closes.
     await sheet.getByRole("button", { name: "Done" }).click();
-    await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(0);
+    await expect(group).not.toHaveClass(/arranging/);
     await expect(sheet.getByRole("button", { name: "Cancel" })).toBeVisible();
     await box(before[2]).click();
     await expect(box(before[2])).toHaveAttribute("aria-pressed", "true");
     await sheet.getByRole("button", { name: "Done" }).click();
     await page.reload();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
-    await expect.poll(names).toEqual(moved.slice(1));
+    await expect.poll(names).toEqual(moved);
   });
 
   test("a box dragged in a section opened later doesn't scroll the page, and Back ends the arranging", async ({ page }) => {
@@ -485,7 +484,7 @@ test.describe("day", () => {
     expect(await scrolls()).toBe(true);
     await page.mouse.move(at.x + 20, at.y + 20);
     await page.mouse.down();
-    await expect(group.getByRole("button", { name: "Archive Bleeding" })).toBeVisible();
+    await expect(group.locator(".held")).toHaveText("Bleeding");
     expect(await scrolls()).toBe(false);
     // Another finger touching the boxes meanwhile changes nothing.
     await group.getByRole("button", { name: "Mucus", exact: true }).dispatchEvent("pointerdown", { button: 0, pointerId: 77, isPrimary: false, bubbles: true });
@@ -494,7 +493,7 @@ test.describe("day", () => {
     await expect(group.locator(".held")).toHaveCount(0);
     expect(await scrolls()).toBe(true);
     await page.goBack();
-    await expect(group.getByRole("button", { name: /^Archive/ })).toHaveCount(0);
+    await expect(group).not.toHaveClass(/arranging/);
     await expect(sheet).toBeVisible();
     await page.goBack();
     await expect(sheet).toHaveCount(0);

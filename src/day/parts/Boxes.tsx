@@ -1,10 +1,8 @@
 "use client";
 
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { Count } from "./Count";
-import { Icon } from "./icons";
 import { Section } from "./Section";
-import { ConfirmArchive } from "./Sheet";
 import { useHold } from "./useHold";
 
 type Columns = 5 | 7;
@@ -32,9 +30,6 @@ export interface BoxGroup {
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
   onMove?: (words: string[]) => Promise<void>;
-  onArchive?: (word: string) => void;
-  /** Whether a word can be archived now. */
-  canArchive?: (word: string) => boolean;
 }
 
 /** Boxes side by side, filling the row. */
@@ -61,20 +56,13 @@ export function Boxes({
   unit,
   onPick,
   onMove,
-  onArchive,
-  canArchive = () => true,
   arranging = false,
   onHold,
   closed,
 }: BoxGroup & { heading?: string; end?: ReactNode; label?: string; arranging?: boolean; onHold?: () => void; closed?: boolean }) {
-  const [archiving, setArchiving] = useState<string | null>(null);
-  const hold = () => {
-    setArchiving(null);
-    onHold?.();
-  };
-  const { order, dragged, group } = useHold({ words, arranging, onHold: onHold && hold, onMove });
+  const { order, dragged, group } = useHold({ words, arranging, onHold: onMove && onHold, onMove });
   const boxes = (
-    <BoxRow label={label} row={row} arranging={arranging} {...group}>
+    <BoxRow label={label} row={row} arranging={arranging && !!onMove} {...group}>
       {order.map((word) => (
         <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
           <button aria-label={says(word)} className={chosen.includes(word) ? tone?.(word) : undefined} aria-pressed={chosen.includes(word)} onClick={() => !arranging && onPick(word)}>
@@ -89,36 +77,15 @@ export function Boxes({
               </span>
             )}
           </button>
-          {arranging && onArchive && canArchive(word) && (
-            <button className="away" aria-label={`Archive ${name(word)}`} onClick={() => setArchiving(word)}>
-              <i>
-                <Icon name="close" size={12} />
-              </i>
-            </button>
-          )}
         </div>
       ))}
     </BoxRow>
   );
-  return (
-    <>
-      {heading ? (
-        <Section heading={heading} closed={closed} end={unit ? <small>{unit}</small> : end}>
-          {boxes}
-        </Section>
-      ) : (
-        <section>{boxes}</section>
-      )}
-      {arranging && archiving !== null && (
-        <ConfirmArchive
-          name={name(archiving)}
-          onYes={() => {
-            onArchive?.(archiving);
-            setArchiving(null);
-          }}
-          onNo={() => setArchiving(null)}
-        />
-      )}
-    </>
+  return heading ? (
+    <Section heading={heading} closed={closed} end={unit ? <small>{unit}</small> : end}>
+      {boxes}
+    </Section>
+  ) : (
+    <section>{boxes}</section>
   );
 }

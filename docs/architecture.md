@@ -125,7 +125,7 @@ A row in Settings. It puts everything the account holds in the database into one
 - The hour of the stool stands beside Type and is not in Edit.
 - Every section except Type can be moved or archived. Two that follow each other and have up to three choices each share a row.
 - Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
-- On a stool, holding a box starts arranging: drag to move one of the person's own words, × to archive any choice that isn't on this stool, after asking. Done ends it, and until then Cancel, Delete and Edit are away.
+- On a stool, holding one of the person's own words starts arranging: drag it to another place. Holding a box does nothing else, and archiving is only in Edit. Done ends it, and until then Cancel, Delete and Edit are away.
 - Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
 - A tap on a word opens it, for its name. Every stool that has the word shows the new name, and none of them changes: the stored word stays, and the name is a setting beside it. The first name stays taken, because a new word like it would be the same thing to every stool.
 - Paper and Cleaned with share a column, so a word can only be in one of them.
@@ -167,7 +167,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Card` | One kind of record on Day: its header, the icon that edits what it offers with any others before it, and its contents |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
 | `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks first |
-| `ConfirmArchive` | The question before anything is archived, in `EditList` and `Boxes` |
+| `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses` | The phone's Back closes what is open |
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
@@ -183,7 +183,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Note` | A note, the same for every record |
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |
-| `useHold` | Holding a box to move or archive it |
+| `useHold` | Holding a box to move it |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
