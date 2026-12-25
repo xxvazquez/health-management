@@ -1,3 +1,4 @@
+import { openDB } from "idb";
 import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
@@ -74,12 +75,23 @@ function sample(today: string, owner: string): [string, Row][] {
   ];
 }
 
+const ownerOn = (day: string) => `trial ${day}`;
+/** Takes the records of earlier days off the device. */
+async function clearBefore(today: string) {
+  const db = await openDB(KEY);
+  const tx = db.transaction(["records", "counters"], "readwrite");
+  await tx.objectStore("records").delete(IDBKeyRange.upperBound([ownerOn(today)], true));
+  await tx.objectStore("counters").delete(IDBKeyRange.bound(`arrived ${ownerOn("")}`, `arrived ${ownerOn(today)}`, false, true));
+  await tx.done;
+  db.close();
+}
+
 /** Day with sample data and an imitated database, both kept in this
  * browser only. It reaches nothing outside it. Each day has an owner of its
- * own, so a new day begins with new records and yesterday's stay out of it. */
+ * own, so a new day begins with new records. */
 export async function openTrial(): Promise<Source> {
   const today = dayOf(new Date());
-  const owner = `trial ${today}`;
+  const owner = ownerOn(today);
   const kept = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { day?: string; rows: [string, Row][] } | null;
   const far = imitateServer(() => window.localStorage.setItem(KEY, JSON.stringify({ day: today, rows: TABLE_NAMES.flatMap((table) => far.rows(table).map((row) => [table, row])) })));
   for (const [table, row] of kept?.day === today ? kept.rows : sample(today, owner)) far.put(table as (typeof TABLE_NAMES)[number], row);
@@ -87,5 +99,7 @@ export async function openTrial(): Promise<Source> {
   follow();
   window.addEventListener("online", follow, true);
   window.addEventListener("offline", follow, true);
-  return { store: await openStore(KEY), server: far.server, owner, example: true };
+  const store = await openStore(KEY);
+  await clearBefore(today).catch(() => undefined);
+  return { store, server: far.server, owner, example: true };
 }

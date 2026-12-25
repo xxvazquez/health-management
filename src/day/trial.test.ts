@@ -25,6 +25,11 @@ it("keeps what was added until the day ends, then starts again with recent recor
   expect(await visit("2026-12-24T22:00")).toEqual({ mine: true, newest: "2026-12-24" });
   expect(await visit("2026-12-25T01:30")).toEqual({ mine: true, newest: "2026-12-24" });
   expect(await visit("2027-01-24T10:00")).toEqual({ mine: false, newest: "2027-01-23" });
+  // Those of the earlier day are off the device.
+  const { store } = await openTrial();
+  expect([await store.rows("trial 2026-12-24", "stool_logs"), await store.arrived("trial 2026-12-24", ["stool_logs"])]).toEqual([[], false]);
+  expect(await store.rows("trial 2027-01-24", "stool_logs")).not.toHaveLength(0);
+  store.close();
 });
 
 it("starts again when it can't tell which day the kept records are from", async () => {
