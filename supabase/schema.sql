@@ -1420,11 +1420,8 @@ create table public.wishlist_share_tokens (
   unique (owner_id)
 );
 
--- Log -> Workout: a personal token so an iOS Shortcut reading Apple Health
--- can POST a day's walking, steps, weight and blood pressure to the health-import Edge Function
--- without a Supabase session. Separate from the wishlist token so each
--- shortcut can only do its one job. Same shape: one per person, rotated by
--- delete + insert, read by the function with the service-role key.
+-- A personal token for sending health records from a phone. The same shape as
+-- wishlist_share_tokens.
 create table public.health_import_tokens (
   token text primary key,
   owner_id uuid not null default auth.uid() references auth.users(id),
