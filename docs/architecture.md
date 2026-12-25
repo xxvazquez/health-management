@@ -220,7 +220,7 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 |---|---|
 | Vitest (`src/`) | Saving, clashes, the rules for a stool, a workout and the printed sheets, the screen, and that the copy of all records leaves no table out. IndexedDB is faked |
 | Playwright (`e2e/`) | The built site: opening and saving offline, after a reload, on another day, with the phone's Back, and how things line up |
-| RLS (`supabase/tests/`) | One person can't reach another's rows, on a throwaway Postgres in CI |
+| RLS (`supabase/tests/`) | Every table has its rules on, and one person can't reach another's rows, on a throwaway Postgres in CI |
 
 A test stays only while it guards something that could really break, and each thing is guarded in one place:
 

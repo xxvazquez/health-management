@@ -727,6 +727,45 @@ select public.test_assert_raises(
   'doctor_appointment_tasks: an appointment_id belonging to another user is rejected by the composite FK'
 );
 
+-- ---- Every table -----------------------------------------------------
+-- Tables without a test of their own above are held to the rules all of
+-- them follow: RLS is on, there is a policy, and every policy looks at who
+-- is asking. A new table that forgets one of these fails here.
+select public.test_assert(
+  (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r') >= 73,
+  'every table: the schema is loaded'
+);
+select public.test_assert(c.relrowsecurity, c.relname || ': RLS is on')
+from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r';
+select public.test_assert(
+  exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname),
+  c.relname || ': has a policy'
+)
+from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r';
+select public.test_assert(
+  p.permissive = 'PERMISSIVE'
+  and (p.cmd = 'INSERT' or p.qual like '%auth.uid()%')
+  and (p.cmd in ('SELECT', 'DELETE') or coalesce(p.with_check, p.qual) like '%auth.uid()%'),
+  p.tablename || ': "' || p.policyname || '" asks who it is'
+)
+from pg_policies p where p.schemaname = 'public';
+
+-- A stranger to all of it sees nothing in any table, whatever it holds.
+set local role postgres;
+grant select on all tables in schema public to authenticated;
+set local role authenticated;
+select public.test_switch_user('99999999-9999-9999-9999-999999999999');
+do $$
+declare
+  name text;
+  seen bigint;
+begin
+  for name in select tablename from pg_tables where schemaname = 'public' loop
+    execute format('select count(*) from public.%I', name) into seen;
+    perform public.test_assert(seen = 0, name || ': a stranger sees no rows');
+  end loop;
+end $$;
+
 do $$ begin raise notice '=== all RLS tests passed ==='; end $$;
 
 rollback;
