@@ -23,7 +23,7 @@ What Lauva stores for **stool**, **workout** and **home tasks**.
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
 | `home_settings` | What the two set for their home | Changed |
 | `partner_links` | Which two people are linked | Only read |
-| `period_logs` | One row per day of a period | Only shown, as a line in the week and in the calendar |
+| `period_logs` | One row per day of a period | Shown as a line in the week and in the calendar |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
 - Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it.
@@ -49,7 +49,7 @@ erDiagram
         smallint bristol_scores "array 1-7, never empty"
         text color
         text floatation
-        text amount "pellets, in older rows also pieces"
+        text amount "pellets"
         text piece_amount "pieces"
         text size "Small / Medium / Large"
         text characteristics "array"
@@ -58,7 +58,6 @@ erDiagram
         smallint time_on_toilet_minutes "1-60"
         boolean time_on_toilet_or_more "with 30: 30+"
         text note
-        text import_source
         timestamptz updated_at
     }
     STOOL_OPTIONS {
@@ -86,7 +85,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | Symptoms | `symptoms` | `symptom` |
 | Details | `characteristics`, `floatation` | `characteristic`, `floatation` |
 | Pellets | `amount` | |
-| Pieces | `piece_amount`, or `amount` in older rows | |
+| Pieces | `piece_amount` | |
 | Size | `size` | |
 | Colour | `color` | `color` |
 | Paper | `hygiene` | `paper` |
@@ -122,7 +121,6 @@ erDiagram
 
 - An exercise can have several weights on one day. A day without one has no row.
 - **A weight has no hour of its own.** Within a day the one saved last, by `updated_at`, counts as the last. Changing an earlier one makes it the last.
-- An exercise counted in `steps` comes from Apple Health. It stays in the table and isn't shown.
 - The app doesn't show categories. A new exercise goes to "Cardio" if it is counted in minutes and to "Strength Training" otherwise, or to the person's first workout category if that one is missing.
 
 ## Our home
@@ -170,14 +168,14 @@ erDiagram
     }
 ```
 
-- **A day without an entry isn't recorded as not done.** Entries without a date are totals of a month and aren't shown.
+- **A day without an entry isn't recorded as not done.**
 - An entry is never changed: it is taken away and another added.
 - `icon` is a Lucide picture, such as `lucide:sofa`, or one of the short names in `pictures.tsx`, such as `bed`.
 - `prefs` of the home: `tracking` (`paper` or `phone`), `started` (the day the weekly and yearly sheets count from), `country` (for the bank holidays, such as `PL`) and `holidaysOff` (the categories that have them crossed out). If both people have a row, the older one counts.
 
 ## Settings
 
-`user_preferences` is one row per person, with every setting in `prefs`. The app uses these keys and leaves the rest as they are.
+`user_preferences` is one row per person, with every setting in `prefs`.
 
 | Key | Meaning |
 |---|---|
