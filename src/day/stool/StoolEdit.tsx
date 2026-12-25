@@ -51,6 +51,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         icon={null}
         tone="stool"
         onClose={onClose}
+        also={sort.back}
         left={
           section !== null && (
             <Tools onBack={leave}>
@@ -76,7 +77,6 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             {own && adding && <AddWord key={own} field={field} taken={(word) => taken(own, word)} onAdd={(word) => void editChoices(own, (now) => withWord(own, now, word) ?? now)} />}
-            {sort.undo}
             {own && (
               <EditList
                 label={SECTIONS[own]}

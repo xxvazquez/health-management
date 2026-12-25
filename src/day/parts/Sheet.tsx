@@ -77,8 +77,8 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
 
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
- * stands at the right unless something else is given. */
-export function Sheet({ title, icon, tone, onClose, left, right = <Word onClick={onClose}>Done</Word>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+ * stands at the right unless something else is given, with `also` before it. */
+export function Sheet({ title, icon, tone, onClose, left, also, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();

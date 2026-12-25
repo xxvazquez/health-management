@@ -171,6 +171,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
 .day .sheet > header h2 { justify-content: center; white-space: nowrap; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
+.day .sheet > header .word + .word { margin-left: var(--gap); }
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 45%, var(--card)); color: var(--head); }
@@ -191,8 +192,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .pair:not(:has(> section > h3 > .fold[aria-expanded="true"])) + :is(section, .pair) h3 { margin-top: 0; box-shadow: inset 0 1px var(--line); }
 /* So does a row, which has its own white. */
 .day .card:is(:has(> .row:last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
-/* What the sort did, and the word that takes it back. */
-.day .sorted { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); border-bottom: 1px solid var(--grid); }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 
 /* The boxes fill the row, so every section begins and ends on the same lines, and seven stand below the seven types. */

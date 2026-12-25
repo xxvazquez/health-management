@@ -44,6 +44,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
         icon={null}
         tone="workout"
         onClose={onClose}
+        also={sort.back}
         left={
           <Tools>
             <button aria-label="Add an exercise" aria-expanded={adding} onClick={toggle}>
@@ -54,7 +55,6 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
         }
       >
         {failed && <NotSaved />}
-        {sort.undo}
         {exercises.length === 0 && <Quiet>No exercises yet. Add one with +.</Quiet>}
         {exercises.length > 0 && (
           <EditList
