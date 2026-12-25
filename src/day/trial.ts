@@ -42,6 +42,7 @@ function sample(today: string, owner: string): [string, Row][] {
     ["Clean the fridge", "Kitchen", "monthly", 1, "refrigerator"],
     ["Wash the windows", "Living room", "quarterly", 1, "droplets"],
     ["Service the car", "Car", "twice-yearly", 1, "car"],
+    ["Rotate the mattress", "Bedroom", "quarterly", 1, "bed-double"],
   ];
   const did = (ago: number, n: number, who: "me" | "partner" | "both", set = 0): [string, Row] => {
     const date = addDays(today, -ago);
@@ -54,10 +55,10 @@ function sample(today: string, owner: string): [string, Row][] {
     did(ago, 2, i % 4 ? "me" : "both"),
     ...(i % 2 ? [did(ago, 3, "partner")] : []),
     ...(i % 4 === 1 ? [did(ago, 6 + (i % 5), "both"), did(ago, 8, "partner")] : []),
-  ]).concat([did(15, 11, "me")]);
+  ]).concat([did(15, 11, "me"), did(80, 15, "both")]);
   return [
     ["user_preferences", { user_id: owner, prefs: { homeSheets: { started: addDays(today, -60) } }, updated_at: start }],
-    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
+    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
     ...home,
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
     ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),

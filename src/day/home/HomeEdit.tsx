@@ -39,7 +39,7 @@ function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTa
 export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { tasks, used } = useHome();
+  const { tasks, done, used } = useHome();
   const [opened, setOpened] = useState<HomeTask | "new" | null>(null);
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   useBackCloses(true, () => {
@@ -97,6 +97,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           key={task?.id}
           task={task}
           tasks={tasks}
+          done={done}
           taken={(name, repeat) => nameTaken(tasks, name, repeat, task?.id)}
           onDelete={task && !used.has(task.id) ? () => (setOpened(null), setDeleting(task)) : undefined}
           onSave={(words) => {

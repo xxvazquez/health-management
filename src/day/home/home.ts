@@ -46,6 +46,8 @@ export interface HomeTask {
   /** The heading over it on that page. */
   section?: string;
   icon?: string | null;
+  /** The first day an email may remind of it. None is no reminder. */
+  remindFrom?: string;
 }
 
 /** Who did something: the person here, the other one, or both together. */
@@ -87,6 +89,7 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
       days: Array.isArray(row.days) ? (row.days as number[]) : [],
       section: text(row.section),
       icon: text(row.icon) || null,
+      remindFrom: text(row.remind_from),
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : 1));
 }
@@ -170,6 +173,23 @@ function dueAfter(task: HomeTask, last: string): string {
 /** Whether a task has waited longer than planned. One from a sheet counts from the end of its time. */
 export const isLate = (task: HomeTask, last: Done, day: string) => day > dueAfter(task, endOf(last));
 
+/** A task of every day has no reminder: it would be an email a day. */
+export const canRemind = (task: HomeTask) => !isDaily(task) || (task.every ?? 1) > 1;
+const AGAIN = 7;
+/** The next day an email reminds of a task: when it is due, and once more a week later if it still isn't done. Null after that. */
+export function nextEmail(task: HomeTask, last: Done | undefined, today: string): string | null {
+  if (!task.remindFrom || !canRemind(task)) return null;
+  const due = last ? dueAfter(task, endOf(last)) : "";
+  const first = due > task.remindFrom ? due : task.remindFrom;
+  return [first, addDays(first, AGAIN)].find((day) => day >= today) ?? null;
+}
+/** The days the first email of a task never recorded can come: tomorrow, or a week later each time, for as long as it takes to come again. */
+export function firstEmails(task: HomeTask, today: string): string[] {
+  const days = [addDays(today, 1)];
+  for (let next = addDays(days[0], 7); next <= dueAfter(task, days[0]); next = addDays(next, 7)) days.push(next);
+  return days;
+}
+
 /** Who did these, all taken together. Null when nobody did. */
 export const whoOf = (by: Who[]): Who | null => (by.length ? (by.every((one) => one === by[0]) ? by[0] : "both") : null);
 export const whoDid = (done: Done[]) => whoOf(done.map((one) => one.who));
@@ -227,8 +247,8 @@ export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: 
 }
 
 /** What can be changed about a task. */
-export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon">;
-const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null }: TaskWords): Row => ({
+export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon" | "remindFrom">;
+const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null, remindFrom = "" }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
   // A page of its own would win over the category.
@@ -242,6 +262,7 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
   days: days.length < 7 ? days : [],
   section: tidy(section),
   icon,
+  remind_from: remindFrom || null,
 });
 export const changeTask = (id: string, words: TaskWords): Change => ({ table: "home_tasks", edit: { id, ...columns(words) } });
 export const addTask = (tasks: HomeTask[], words: TaskWords): Change => ({

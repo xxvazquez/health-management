@@ -9,7 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { addDays, dayOf } from "../time";
-import { isLate, type Covers, type HomeTask, type Repeat } from "./home";
+import { isLate, nextEmail, type Covers, type Done, type HomeTask, type Repeat } from "./home";
 import { weekStart } from "./sheets";
 
 const ME = "me";
@@ -174,6 +174,40 @@ it("calls a task late once it has waited longer than planned", () => {
   from("monthly", "2027-01-31", "2027-02-28", "2027-03-01");
   from("quarterly", "2026-11-30", "2027-02-28", "2027-03-01");
   from("twice-yearly", "2026-06-10", "2026-12-10", "2026-12-11");
+});
+
+it("emails when a task is due, once more a week later, and then no more", () => {
+  const task = { id: "t", name: "Mattress", repeat: "quarterly", perPeriod: 1, remindFrom: "2027-01-05" } as HomeTask;
+  const done = (date: string): Done => ({ id: "d", taskId: "t", who: "both", date, covers: "day", amount: 1 });
+  const next = (last: string | null, day: string, more: Partial<HomeTask> = {}) => nextEmail({ ...task, ...more }, last ? done(last) : undefined, day);
+  expect(next("2027-01-10", "2027-01-11")).toBe("2027-04-10");
+  expect(next("2027-01-10", "2027-04-10")).toBe("2027-04-10");
+  expect(next("2027-01-10", "2027-04-11")).toBe("2027-04-17");
+  expect(next("2027-01-10", "2027-04-18")).toBeNull();
+  // Late already when it is turned on, and never recorded: from the first day it may.
+  expect(next("2026-05-01", "2027-01-04")).toBe("2027-01-05");
+  expect(next(null, "2027-01-04")).toBe("2027-01-05");
+  expect(next("2027-01-10", "2027-01-11", { remindFrom: "" })).toBeNull();
+  expect(next("2027-01-10", "2027-01-11", { repeat: "daily" })).toBeNull();
+});
+
+it("turns an email reminder on, and drops it with a task that becomes daily", async () => {
+  await start();
+  await press("Edit our home");
+  await press("Add a home task");
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Toothbrush" } });
+  expect(screen.queryByLabelText("Email reminder")).toBeNull();
+  fireEvent.change(screen.getByLabelText("How often"), { target: { value: "quarterly" } });
+  fireEvent.change(screen.getByLabelText("Email reminder"), { target: { value: "on" } });
+  expect(screen.getByLabelText("First email")).toHaveValue(addDays(today, 1));
+  fireEvent.change(screen.getByLabelText("First email"), { target: { value: addDays(today, 8) } });
+  await press("Save");
+  const stored = () => far.rows("home_tasks").find((row) => row.name === "Toothbrush");
+  await waitFor(() => expect(stored()).toMatchObject({ remind_from: addDays(today, 8) }));
+  await press("Edit Toothbrush");
+  fireEvent.change(screen.getByLabelText("How often"), { target: { value: "daily" } });
+  await press("Save");
+  await waitFor(() => expect(stored()).toMatchObject({ repeat: "daily", remind_from: null }));
 });
 
 it("doesn't show the month totals of earlier as done on a day", async () => {

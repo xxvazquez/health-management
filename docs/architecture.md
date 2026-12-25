@@ -66,7 +66,7 @@ flowchart LR
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseWindow`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its window for a new exercise or an existing one, the drawings |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
-| | `HomeCard`, `HomeEdit`, `TaskSheet` | The card on Shared, Edit home tasks, one task |
+| | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card on Shared, Edit home tasks, one task, a frequency of one's own, its email |
 | | `HomePaper`, `Circles`, `WhoBoxes` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
 
@@ -154,6 +154,7 @@ Only in the demo so far. Signed in, there is no Shared and none of its tables ar
 - **On paper** a month is filled in at once, on the card itself. What is marked stays while looking at Day, and asks before it is cleared. A tap on a task's box marks all its circles up to today. For a task planned twice the next tap counts it twice, and the one after takes the marks away. The box has a colour once all those circles are filled in. Its name opens them, and the ones without a sticker are taken out by a tap or by sliding. What was already recorded stays as it is, unless Both is given to a day of one person; another tap gives it back. Nothing is stored before Save, and a circle left empty isn't recorded: it doesn't mean "not done".
 - A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
 - A task can also come once in so many days, weeks or months (**Other…** under How often), from a day, week or month of the person's choice (`every` and `starts_on`). It stays on the daily, weekly or monthly sheet, where the circles in between are crossed out (`isOn`). In the month from paper those are only marked by a tap of their own, for a task done outside its turn. Doing it late doesn't move the next ones. Times goes up to 15, because more circles are higher than a sheet.
+- **Email reminder** on a task, off at first, sets the first day one may come (`remind_from`). The next is on the day the task is due, counted from when it was last done, and once more a week later if it still isn't done (`nextEmail`). A task of every day can't have one. Nothing sends them yet.
 - Each frequency is sorted by itself in Edit home tasks. The order is the same on the card and in the month from paper.
 - A task can be deleted only while nothing is recorded for it.
 - A task's category names its printed page, and its heading groups it there. Its note is printed below its name, unless **Print** on that heading of the task is off.

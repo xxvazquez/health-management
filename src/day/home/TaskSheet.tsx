@@ -15,8 +15,9 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { Toggle } from "../parts/Toggle";
 import { sortedBy } from "../parts/words";
 import { dayOf } from "../time";
+import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
-import { isDaily, MOST_TIMES, REPEATS, UNITS, type HomeTask, type Repeat, type TaskWords } from "./home";
+import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type Repeat, type TaskWords } from "./home";
 import { WEEKDAYS } from "./sheets";
 
 /** The first ones stand on the page itself. */
@@ -25,7 +26,7 @@ const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, note: "", days: [], section: "", icon: null };
 
 /** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
-export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
+export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
   const [words, setWords] = useState<TaskWords>(task ?? NEW);
   const name = useWord(undefined, task?.name, "Too long. Put the rest in the note.");
   const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
@@ -35,9 +36,10 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
   const every = words.every ?? 1;
   const own = every > 1;
   const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts });
+  const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
     if (!name.fine || name.isIn(taken(name.word, words.repeat))) return;
-    onSave({ ...words, name: name.word, days: isDaily({ ...NEW, ...words } as HomeTask) && !own ? words.days : [] });
+    onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: canRemind(now) ? words.remindFrom : "" });
   };
   return (
     <Sheet
@@ -84,6 +86,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
           </select>
           <Icon name="choose" size={16} />
         </Field>
+        {canRemind(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={(remindFrom) => set({ remindFrom })} />}
         <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
       </Fields>
       {words.repeat === "daily" && !own && (
