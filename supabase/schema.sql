@@ -59,8 +59,7 @@ create table public.supplement_items (
   is_archived boolean not null default false,
   created_date date,
   updated_at timestamptz not null default now(),
-  -- Local wall-clock time-of-day; null means no reminder is set. Read by
-  -- reminder-cron, written by the app whenever this changes.
+  -- Local wall-clock time-of-day; null means no reminder is set.
   reminder_time time,
   -- Local date this item's reminder last sent or resolved (already logged)
   -- — the per-item dedupe guard, reset to null whenever reminder_time
@@ -765,9 +764,8 @@ create index symptom_logs_user_date_idx on public.symptom_logs (user_id, date);
 -- Row presence = enabled; the Manage page deletes it to disable. This is
 -- purely the delivery mechanism (endpoint/keys/timezone) — the schedule
 -- itself is per-item (see reminder_time/reminder_last_sent_date on
--- supplement_items/habit_items above). Read by the reminder-cron
--- Edge Function using the service role key, not by the browser client, so
--- RLS below only ever needs to cover the user's own read/write from the app.
+-- supplement_items/habit_items above).
+-- RLS below covers the user's own read/write from the app.
 -- One row per device: a user can have push enabled on several devices
 -- (phone, laptop) and every one of theirs gets sent to, never a partner's.
 create table public.push_subscriptions (
@@ -790,10 +788,7 @@ create table public.push_subscriptions (
 -- TrackedDomain in src/lib/visibleDomains.tsx). Row absence means no
 -- reminder set for that domain. Mirrors supplement_items'/habit_items'
 -- reminder_time + reminder_last_sent_date pair above, but scoped to a
--- whole domain instead of one item: reminder-cron skips sending once the
--- user has logged anything at all in that domain today (checked against
--- food_logs/symptom_logs/supplement_logs/habit_logs/stool_logs/
--- workout_logs/period_logs/coffee_logs by domain, not any specific item).
+-- whole domain instead of one item.
 create table public.habit_reminders (
   user_id uuid not null default auth.uid() references auth.users(id),
   domain text not null check (domain in ('food', 'outcome', 'supplement', 'habit', 'stool', 'workout', 'cycle', 'coffee')),
@@ -823,10 +818,7 @@ create table public.journal_entries (
 create index journal_entries_user_date_idx on public.journal_entries (user_id, date desc, created_at desc);
 
 -- One row per user: the last date they were sent their daily unread-notes
--- digest email (see reminder-cron's notes-digest phase). Notes
--- no longer email on every message — instead this cron sends at most one
--- "you have N unread notes" summary per day. Written only by that Edge
--- Function with the service role; a client only ever reads its own row.
+-- digest email. A client only ever reads its own row.
 create table public.notes_digest_state (
   user_id uuid primary key default auth.uid() references auth.users(id),
   last_sent_date date,
@@ -1011,7 +1003,7 @@ create table public.doctor_appointment_tasks (
   appointment_id uuid not null,
   description text not null check (char_length(trim(description)) > 0),
   due_date date,
-  -- Optional one-off push/email, sent by reminder-cron once reminder_at passes.
+  -- When a one-off reminder is wanted.
   reminder_at timestamptz,
   reminder_sent_at timestamptz,
   completed_at timestamptz,
@@ -1377,8 +1369,7 @@ create table public.home_sheet_pages (
 
 -- Home -> Wishlist: shared lists of saved links both partners can add to,
 -- grouped into user-named categories. An item is one URL plus a title
--- (fetched from the page by the fetch-link-metadata Edge Function, or
--- typed by hand) and an optional note. Newest item first within a
+-- and an optional note. Newest item first within a
 -- category; deleting a category takes its items with it. `owner_id` is
 -- whoever added the row — either partner — with pair visibility via
 -- is_household_member, same "shared, not just visible" rule as the tables
@@ -1418,14 +1409,9 @@ create index household_items_owner_expires_idx on public.household_items (owner_
 create index household_codes_owner_created_idx on public.household_codes (owner_id, created_at desc);
 create index home_tasks_owner_idx on public.home_tasks (owner_id, sort_order);
 create index home_task_entries_task_idx on public.home_task_entries (task_id, month);
--- Home -> Wishlist: a personal capture token so a phone Share Sheet
--- shortcut can POST a link to the wishlist-share Edge Function without a
--- Supabase session. One token per person (the app shows it in the Wishlist
--- tab's "Add from your phone" panel and can regenerate it — rotation is a
--- delete + insert, so there's no update policy). The Edge Function reads it
--- with the service-role key, so a token stays private to its owner and
--- authenticates as exactly that one account. Android adds links through the
--- PWA share target instead and never needs this.
+-- A personal token for adding wishlist links from a phone. One per person,
+-- private to its owner. Rotation is a delete + insert, so there's no update
+-- policy.
 create table public.wishlist_share_tokens (
   token text primary key,
   owner_id uuid not null default auth.uid() references auth.users(id),
@@ -1756,7 +1742,7 @@ create policy "wishlist_items_delete_pair" on public.wishlist_items for delete u
 
 -- wishlist_share_tokens: strictly personal, never pair-visible — a token
 -- authenticates as one account, so only its owner can read, create or
--- regenerate it. The Edge Function looks it up with the service-role key.
+-- regenerate it.
 create policy "wishlist_share_tokens_select_own" on public.wishlist_share_tokens for select using (auth.uid() = owner_id);
 create policy "wishlist_share_tokens_insert_own" on public.wishlist_share_tokens for insert with check (auth.uid() = owner_id);
 create policy "wishlist_share_tokens_delete_own" on public.wishlist_share_tokens for delete using (auth.uid() = owner_id);
@@ -1782,14 +1768,12 @@ create policy "household_task_completions_delete_pair" on public.household_task_
   exists (select 1 from public.household_tasks t where t.id = task_id and (auth.uid() = t.owner_id or public.is_household_member(t.owner_id)))
 );
 
--- Schedule the reminder-cron Edge Function: it walks every supplement/
--- habit item's reminder_time, plus personal_tasks/household_tasks (due_at)
--- and personal_items/household_items (expires_on - remind_days_before) for
--- anything due, and sends the daily unread-notes digest.
+-- Home reminders: schedule the home-reminders Edge Function, which emails two
+-- linked people the home tasks that are due.
 -- Run this once, filling in your own project ref. The job authenticates
 -- with the project's secret key (Dashboard -> Project Settings -> API Keys ->
 -- Secret keys), kept in Supabase Vault rather than typed into the job, and
--- sent on the `apikey` header — reminder-cron is deployed without the JWT
+-- sent on the `apikey` header — home-reminders is deployed without the JWT
 -- gate and checks that key itself. Needs the pg_cron and pg_net extensions,
 -- enabled below (Database -> Extensions in the dashboard works too).
 --
@@ -1799,11 +1783,11 @@ create policy "household_task_completions_delete_pair" on public.household_task_
 -- select vault.create_secret('YOUR_SB_SECRET_KEY', 'reminder_cron_key');
 --
 -- select cron.schedule(
---   'reminder-cron',
+--   'home-reminders',
 --   '*/15 * * * *',
 --   $$
 --   select net.http_post(
---     url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/reminder-cron',
+--     url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/home-reminders',
 --     headers := jsonb_build_object(
 --       'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'reminder_cron_key'),
 --       'Content-Type', 'application/json'
@@ -1814,17 +1798,14 @@ create policy "household_task_completions_delete_pair" on public.household_task_
 --   $$
 -- );
 --
--- A run takes over a minute, so the request timeout sits at the Edge
--- Function's own 150s limit; pg_net's 5s default logs a timeout every run.
---
--- Home reminders: the same job as above, under the name 'home-reminders' and
--- with the url ending in /functions/v1/home-reminders. It uses the same key.
+-- The request timeout sits at the Edge Function's own 150s limit, because
+-- pg_net's default is only 5s.
 --
 -- pg_cron appends a row to cron.job_run_details on every job run and never
 -- prunes it, so it grows without bound. This second, independent job trims it
 -- to the last 7 days. It only ever deletes old diagnostic rows — it never
 -- touches scheduled jobs or any application data, and is completely separate
--- from reminder-cron and its schedule. cron.schedule() upserts by job name, so
+-- from home-reminders and its schedule. cron.schedule() upserts by job name, so
 -- re-running this is idempotent and updates any existing job of that name
 -- rather than creating a duplicate.
 --
@@ -1834,6 +1815,6 @@ create policy "household_task_completions_delete_pair" on public.household_task_
 --   $$ delete from cron.job_run_details where end_time < now() - interval '7 days' $$
 -- );
 --
--- After running, confirm reminder-cron is untouched — exactly one row, still
+-- After running, confirm home-reminders is untouched — exactly one row, still
 -- every 15 minutes:
 --   select jobname, schedule from cron.job order by jobname;

@@ -9,19 +9,17 @@ on:
   workflow_dispatch: {}
 
 # Changing a secret's value in GitHub does NOT re-run this workflow —
-# there's no such trigger event. If you add/rotate BUG_EMAIL,
-# RESEND_API_KEY, NOTES_FROM, REMINDERS_FROM, or any of the VAPID secrets
-# without also touching a file under supabase/functions/, the live Edge
+# there's no such trigger event. If you add/rotate RESEND_API_KEY,
+# NOTES_FROM, REMINDERS_FROM or DIGEST_TIMEZONE without also touching a file under supabase/functions/, the live Edge
 # Functions keep running with whatever they last had (or nothing, if this
 # has never run) until you manually run this workflow from the Actions tab.
 #
 # NOTES_FROM / REMINDERS_FROM must be an address on a domain verified in
-# Resend (e.g. "Lauva <notes@lauva.pl>"). Left unset, the cron falls back
-# to Resend's shared onboarding@resend.dev sender, which only delivers to
-# the Resend account's own address — so partner/reminder emails to anyone
-# else are rejected. report-bug is unaffected (it mails BUG_EMAIL, the
-# account owner). DIGEST_TIMEZONE (optional) sets when the daily notes
-# digest goes out; the function defaults to 09:00 Europe/Warsaw.
+# Resend (e.g. "Lauva <notes@lauva.pl>"). Left unset, home-reminders falls
+# back to Resend's shared onboarding@resend.dev sender, which only delivers to
+# the Resend account's own address, so emails to anyone else are rejected.
+# DIGEST_TIMEZONE (optional) is the time zone of the reminder hours;
+# home-reminders defaults to Europe/Warsaw.
 
 jobs:
   deploy:
@@ -43,9 +41,9 @@ jobs:
             fn="$(basename "$dir")"
             # _shared holds modules the functions import, not a function.
             case "$fn" in _*) continue ;; esac
-            # These check the scheduler's key themselves (see isScheduledCall).
+            # It checks the scheduler's key itself (see isScheduledCall).
             flags=""
-            case "$fn" in reminder-cron|home-reminders) flags="--no-verify-jwt" ;; esac
+            case "$fn" in home-reminders) flags="--no-verify-jwt" ;; esac
             supabase functions deploy "$fn" --remote="${{ secrets.SUPABASE_PROJECT_REF }}" --yes $flags
           done
 
@@ -61,18 +59,13 @@ jobs:
       # Actions secrets, THEN run this workflow.
       - name: Sync function secrets
         env:
-          BUG_EMAIL: ${{ secrets.BUG_EMAIL }}
-          BUG_REPORT_FROM: ${{ secrets.BUG_REPORT_FROM }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NOTES_FROM: ${{ secrets.NOTES_FROM }}
           REMINDERS_FROM: ${{ secrets.REMINDERS_FROM }}
           DIGEST_TIMEZONE: ${{ secrets.DIGEST_TIMEZONE }}
-          VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: |
           args=()
-          for key in BUG_EMAIL BUG_REPORT_FROM RESEND_API_KEY NOTES_FROM REMINDERS_FROM DIGEST_TIMEZONE VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT; do
+          for key in RESEND_API_KEY NOTES_FROM REMINDERS_FROM DIGEST_TIMEZONE; do
             val="${!key}"
             [ -n "$val" ] && args+=("$key=$val")
           done

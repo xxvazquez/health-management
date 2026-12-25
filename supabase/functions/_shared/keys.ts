@@ -1,8 +1,6 @@
-// The project's API keys, as injected into every Edge Function. The new
-// `sb_secret_` / `sb_publishable_` keys arrive as JSON dictionaries
-// (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, "default" entry);
-// the legacy JWT keys are only a fallback for a runtime that doesn't
-// provide them.
+// The project's secret key, as injected into every Edge Function. It arrives
+// in a JSON dictionary (SUPABASE_SECRET_KEYS, "default" entry); the legacy
+// JWT key is only a fallback for a runtime that doesn't provide it.
 
 function defaultKey(envName: string): string | undefined {
   const raw = Deno.env.get(envName);
@@ -24,9 +22,4 @@ export function secretKey(): string | undefined {
 export function isScheduledCall(request: Request): boolean {
   const secret = secretKey();
   return !!secret && request.headers.get("apikey") === secret;
-}
-
-/** Public key, for a client acting as the calling user. */
-export function publishableKey(): string | undefined {
-  return defaultKey("SUPABASE_PUBLISHABLE_KEYS") ?? Deno.env.get("SUPABASE_ANON_KEY");
 }
