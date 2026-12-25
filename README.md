@@ -33,7 +33,7 @@ One screen, Day, for whoever signs in. Shared, at the bottom, is for what two pe
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Our home** | The home tasks, on Shared. Choose app or paper in Edit. In the app, tap a task to mark it as done by you, your partner or both. From paper, fill in a month with a tap for each task |
-| **Edit home tasks** | Add tasks, say how often they come and how they stand on paper, ask for an email when one is overdue, sort or archive them |
+| **Edit our home** | Add tasks, say how often they come and how they stand on paper, ask for an email when one is overdue, sort or archive them |
 | **Print** | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly. Bank holidays can be crossed out for the categories chosen |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |
 | **Settings** | Your account, which areas Day shows, a copy of all your records in one file, Help, and Sign out |

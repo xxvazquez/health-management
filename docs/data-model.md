@@ -1,6 +1,6 @@
 # Data model
 
-What Lauva stores. So far that is **stool**, **workout** and **home tasks**.
+What Lauva stores for **stool**, **workout** and **home tasks**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
@@ -18,7 +18,7 @@ What Lauva stores. So far that is **stool**, **workout** and **home tasks**.
 | `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The group every exercise belongs to in the database | Added when there is none |
-| `user_preferences` | How the stool sheet is arranged, the order of exercises | Changed |
+| `user_preferences` | The person's [settings](#settings), such as how the stool sheet is arranged | Changed |
 | `home_tasks` | The home tasks two people share | Added, changed, archived. Deleted only if nothing is recorded |
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
 | `home_settings` | What the two set for their home | Changed |
