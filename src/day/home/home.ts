@@ -141,7 +141,7 @@ const endOf = (one: Done) => addDays(after(one.covers, one.date), -1);
 /** What was filled in from a weekly or longer sheet for the time around this day. */
 export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
 
-/** The day one was done: "22 Dec". From paper it can be a week, "7–13 Dec",
+/** The day one was done: "Tu 22 Dec", without the weekday once it is of another year. From paper it can be a week, "7–13 Dec",
  * or months, "Sept – Nov", because the sheet doesn't say on which day. */
 export function writeDone(one: Done, day: string): string {
   const end = endOf(one);

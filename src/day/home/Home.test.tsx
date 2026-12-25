@@ -8,7 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
-import { dayOf } from "../time";
+import { addDays, dayOf } from "../time";
 import { isLate, type Covers, type HomeTask, type Repeat } from "./home";
 import { weekStart } from "./sheets";
 
@@ -169,6 +169,8 @@ it("calls a task late once it has waited longer than planned", () => {
   // Days off don't count: from Friday to Monday, or from Monday to Thursday.
   from("weekdays", "2026-12-18", "2026-12-21", "2026-12-22");
   from("daily", "2026-12-21", "2026-12-24", "2026-12-25", { days: [0, 3] });
+  from("weekly", "2026-12-23", "2027-01-06", "2027-01-07", { every: 2 });
+  from("daily", "2026-12-15", "2026-12-25", "2026-12-26", { every: 10 });
   from("monthly", "2027-01-31", "2027-02-28", "2027-03-01");
   from("quarterly", "2026-11-30", "2027-02-28", "2027-03-01");
   from("twice-yearly", "2026-06-10", "2026-12-10", "2026-12-11");
@@ -206,6 +208,22 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
   await press("Archive Bed");
   await press("Archive", await screen.findByRole("alertdialog"));
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ is_archived: true }));
+});
+
+it("takes a frequency of one's own, and which week it starts", async () => {
+  await start();
+  await press("Edit our home");
+  await press("Add a home task");
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Sheets" } });
+  fireEvent.change(screen.getByLabelText("How often"), { target: { value: "other" } });
+  fireEvent.change(screen.getByLabelText("Every how many"), { target: { value: "3" } });
+  fireEvent.change(screen.getByLabelText("Days, weeks or months"), { target: { value: "weekly" } });
+  const starting = screen.getByLabelText("Starting") as HTMLSelectElement;
+  expect(starting.options).toHaveLength(3);
+  fireEvent.change(starting, { target: { value: starting.options[1].value } });
+  expect(starting.value).toBe(addDays(weekStart(today), 7));
+  await press("Save");
+  await waitFor(() => expect(far.rows("home_tasks").find((row) => row.name === "Sheets")).toMatchObject({ repeat: "weekly", every: 3, starts_on: addDays(weekStart(today), 7) }));
 });
 
 it("sorts one frequency by itself, and takes it back", async () => {

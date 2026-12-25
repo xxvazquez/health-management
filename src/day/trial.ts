@@ -38,7 +38,7 @@ function sample(today: string, owner: string): [string, Row][] {
     ["Vacuum", "Living room", "weekly", 2, "wind"],
     ["Do the laundry", "Bathroom", "weekly", 2, "washing-machine"],
     ["Buy groceries", "Kitchen", "weekly", 1, "shopping-cart"],
-    ["Change the sheets", "Bedroom", "monthly", 2, "bed-double"],
+    ["Change the sheets", "Bedroom", "weekly", 1, "bed-double"],
     ["Clean the fridge", "Kitchen", "monthly", 1, "refrigerator"],
     ["Wash the windows", "Living room", "quarterly", 1, "droplets"],
     ["Service the car", "Car", "twice-yearly", 1, "car"],
@@ -54,10 +54,10 @@ function sample(today: string, owner: string): [string, Row][] {
     did(ago, 2, i % 4 ? "me" : "both"),
     ...(i % 2 ? [did(ago, 3, "partner")] : []),
     ...(i % 4 === 1 ? [did(ago, 6 + (i % 5), "both"), did(ago, 8, "partner")] : []),
-  ]);
+  ]).concat([did(15, 11, "me")]);
   return [
     ["user_preferences", { user_id: owner, prefs: { homeSheets: { started: addDays(today, -60) } }, updated_at: start }],
-    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
+    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
     ...home,
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
     ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),

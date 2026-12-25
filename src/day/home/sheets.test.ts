@@ -115,6 +115,12 @@ describe("hasCircle", () => {
     expect(hasCircle(t, mon, 0, (d) => d === "2027-01-04")).toBe(false);
     expect(hasCircle(t, mon, 0, none)).toBe(true);
   });
+  it("crosses out the weeks, days and months between, before the first one too", () => {
+    const circles = (over: Partial<HomeTask>, cols: ReturnType<typeof dayColumns>) => cols.map((c, i) => (hasCircle(task(over), c, i, none) ? "o" : "x")).join("");
+    expect(circles({ repeat: "weekly", every: 2, starts: "2027-01-06" }, weekColumns("2026-12-14")).slice(0, 6)).toBe("xoxoxo");
+    expect(circles({ every: 3, starts: "2027-01-02" }, dayColumns(["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05"]))).toBe("xoxxo");
+    expect(circles({ repeat: "monthly", every: 2, starts: "2027-01-01" }, monthColumns("2026-12-01", 1, 4))).toBe("xoxo");
+  });
   it("keeps every other quarter for twice-yearly tasks", () => {
     const cols = monthColumns("2026-12-01", 3, 4);
     expect(cols.map((c, i) => hasCircle(task({ repeat: "twice-yearly" }), c, i, none))).toEqual([true, false, true, false]);
