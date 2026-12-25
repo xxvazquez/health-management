@@ -14,7 +14,7 @@ import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
 import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, startOf, together, WHO, whoDid, whoOf, within, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
-import { circlesOf } from "./sheets";
+import { circlesOf, isOn } from "./sheets";
 import { useHome } from "./useHome";
 
 /** Who did it, with one for each time. */
@@ -51,7 +51,9 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
   const there = (task: HomeTask, date: string) => within(done, task, coversOf(task), date);
   const recorded = (task: HomeTask, date: string) => whoDid(there(task, date));
   const byOf = (task: HomeTask, date: string) => marks[keyOf(task, date)]?.by ?? there(task, date).flatMap((one) => Array<Who>(one.amount).fill(one.who));
-  const open = (task: HomeTask, date: string) => date <= today && !recorded(task, date) && (coversOf(task) !== "day" || plannedOn(task, date));
+  const open = (task: HomeTask, date: string) => date <= today && !recorded(task, date) && (coversOf(task) !== "day" || !isOn(task, date) || plannedOn(task, date));
+  /** Crossed out on paper: only marked by a tap of its own, for a task done outside its turn. */
+  const off = (task: HomeTask, date: string) => !isOn(task, date) && !byOf(task, date).length;
 
   /** Whether Both can take the place of the one person it was recorded for. */
   const shareable = (task: HomeTask, date: string) => who === "both" && ["me", "partner"].includes(recorded(task, date) ?? "");
@@ -106,7 +108,7 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
   const row = (task: HomeTask) => {
     const all = circles(task);
     const own = all.filter((date) => byOf(task, date).length).length;
-    const free = all.filter((date) => open(task, date));
+    const free = all.filter((date) => open(task, date) && isOn(task, date));
     const empty = free.filter((date) => !byOf(task, date).length);
     /** Everyone who did it, once every circle up to today is filled in. */
     const by = empty.length ? [] : all.flatMap((date) => byOf(task, date));
@@ -140,7 +142,7 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
             most={circlesOf(task)}
             who={who}
             lead={coversOf(task) === "day" ? lead : undefined}
-            circles={all.map((date) => ({ date, label: label(task, date), says: spoken(task, date), by: byOf(task, date), free: open(task, date) || shareable(task, date) }))}
+            circles={all.map((date) => ({ date, label: label(task, date), says: spoken(task, date), by: byOf(task, date), off: off(task, date), free: open(task, date) || shareable(task, date) }))}
             onPut={(date, amount) => put(task, [date], amount)}
           />
         )}

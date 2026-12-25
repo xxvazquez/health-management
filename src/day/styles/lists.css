@@ -76,6 +76,9 @@
 .day .fields label svg { margin-right: calc(var(--side) - 4px); color: var(--ink2); }
 .day .fields :is(input, select) { flex: 1; min-width: 0; min-height: var(--box); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
 .day .fields select:not(:last-child) { padding-right: 0; }
+/* Two choices in one row: the first takes the room, and only the last arrow ends at the margin. */
+.day .fields select + svg + select { flex: none; }
+.day .fields label svg:not(:last-child) { margin-right: 0; }
 .day .fields label:has(select + svg) { gap: var(--gap); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .fields, .search) input::placeholder { color: var(--ink2); }

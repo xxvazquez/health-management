@@ -1,14 +1,14 @@
 import { Facts } from "../parts/Facts";
 import { clockOf } from "../time";
 import { SECTIONS, type Section } from "./arrange";
-import { coloursFrom, face, PAPER, shorter, typesOf, wordsOf, type Stool } from "./stool";
+import { coloursFrom, face, paperWordsOf, shorter, typesOf, wordsOf, type Stool } from "./stool";
 import { TypeIcon } from "./stoolIcons";
 import { useStoolSetup } from "./useStoolSetup";
 
 /** A saved stool to read: only what it holds, in the order of its sheet. */
 export function StoolRead({ stool }: { stool: Stool }) {
   const { options, preferences, nameOf, layout } = useStoolSetup();
-  const held = wordsOf(stool, [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))]);
+  const held = wordsOf(stool, paperWordsOf(options));
   const { swatch } = coloursFrom(options, preferences);
   const say = (section: Section, word: string) => {
     if (section === "note") return word;

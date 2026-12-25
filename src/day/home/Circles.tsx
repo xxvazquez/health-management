@@ -12,6 +12,8 @@ interface Circle {
   by: Who[];
   /** Whether a tap can change it. */
   free: boolean;
+  /** Crossed out: it isn't planned then, and a sliding finger leaves it out. */
+  off: boolean;
 }
 
 const at = (event: PointerEvent) => document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-circle]")?.dataset.circle;
@@ -42,7 +44,7 @@ export function Circles({ label, circles, most, lead, who, onPut }: { label: str
         if (!date || date === now.last) return;
         // A quick finger jumps over some, so all from the last one on are given it.
         const [from, to] = [now.last, date].sort();
-        for (const circle of circles) if (circle.free && circle.date !== now.last && circle.date >= from && circle.date <= to) onPut(circle.date, now.amount);
+        for (const circle of circles) if (circle.free && !circle.off && circle.date !== now.last && circle.date >= from && circle.date <= to) onPut(circle.date, now.amount);
         now.last = date;
       }}
       onPointerUp={stop}
@@ -51,7 +53,7 @@ export function Circles({ label, circles, most, lead, who, onPut }: { label: str
     >
       {circles.map((circle, i) => (
         // A finger is followed above. The click of a keyboard has no detail.
-        <button key={circle.date} aria-label={most > 1 && circle.by.length ? `${circle.says}, ${circle.by.length} of ${most}` : circle.says} aria-pressed={circle.by.length > 0} data-circle={circle.date} className={circle.by.length ? `c-${whoOf(circle.by)}` : undefined} style={i === 0 && lead ? { gridColumnStart: lead + 1 } : undefined} disabled={!circle.free} onClick={(event) => event.detail === 0 && onPut(circle.date, next(circle))}>
+        <button key={circle.date} aria-label={`${circle.says}${most > 1 && circle.by.length ? `, ${circle.by.length} of ${most}` : ""}${circle.off ? ", not planned" : ""}`} aria-pressed={circle.by.length > 0} data-circle={circle.date} className={circle.by.length ? `c-${whoOf(circle.by)}` : circle.off ? "off" : undefined} style={i === 0 && lead ? { gridColumnStart: lead + 1 } : undefined} disabled={!circle.free} onClick={(event) => event.detail === 0 && onPut(circle.date, next(circle))}>
           {circle.label}
           <Count n={most > 1 && circle.by.length ? circle.by.length : null} />
         </button>

@@ -2,7 +2,7 @@
  * the next: what happens at one at night still belongs to the evening. */
 const DAY_STARTS = 3;
 
-const two = (n: number) => String(n).padStart(2, "0");
+export const two = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 const noon = (day: string) => new Date(`${day}T12:00`);
 

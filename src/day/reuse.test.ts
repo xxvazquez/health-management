@@ -5,10 +5,10 @@ import { readStyles } from "./styles/read";
 /** What several places share is made once: a part in `parts/`, a rule in `styles/`.
  * Each check names what was made twice, and where. */
 
-const HOME = "src/day/";
-const code = (readdirSync(HOME, { recursive: true }) as string[])
-  .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
-  .map((file) => ({ file, text: readFileSync(HOME + file, "utf8") }));
+const written = (readdirSync("src", { recursive: true, encoding: "utf8" }))
+  .filter((file) => /\.tsx?$/.test(file) && !/\.test\./.test(file))
+  .map((file) => ({ file, text: readFileSync(`src/${file}`, "utf8") }));
+const code = written.filter(({ file }) => file.startsWith("day/") && file.endsWith(".tsx")).map(({ file, text }) => ({ file: file.slice("day/".length), text }));
 const rules = [...readStyles().matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
   selector: selector.trim(),
   lines: body
@@ -26,6 +26,7 @@ function twice(found: { what: string; where: string }[]) {
 
 it("reads the whole of Day", () => {
   expect(code.length).toBeGreaterThan(15);
+  expect(written.length).toBeGreaterThan(code.length);
   expect(rules.length).toBeGreaterThan(150);
 });
 
@@ -113,7 +114,7 @@ it("takes every text size from the six there are", () => {
 
 it("has no lines of code copied from one file to another", () => {
   const LONG = 4;
-  const found = code.flatMap(({ file, text }) => {
+  const found = written.flatMap(({ file, text }) => {
     const lines = text
       .split("\n")
       .map((line) => line.trim())

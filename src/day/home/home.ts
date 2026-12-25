@@ -3,11 +3,16 @@ import type { Row } from "@/data/tables";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
 import { addDays, addMonths, dateOfMonth, monthDays, writeSpan } from "../time";
-import { weekday, weekStart, yearBlock } from "./sheets";
+import { isOn, weekday, weekStart, yearBlock } from "./sheets";
 
 /** How often a task comes, as stored, and in words. */
 export const REPEATS = { daily: "Every day", weekdays: "Working days", weekly: "Every week", monthly: "Every month", quarterly: "Every 3 months", "twice-yearly": "Twice a year" } as const;
 export type Repeat = keyof typeof REPEATS;
+
+/** Those that can also come once in so many. The longest that still shows on its sheet. */
+export const UNITS: Partial<Record<Repeat, { name: string; most: number }>> = { daily: { name: "days", most: 30 }, weekly: { name: "weeks", most: 12 }, monthly: { name: "months", most: 12 } };
+/** With more circles a task would be higher than a sheet. */
+export const MOST_TIMES = 15;
 
 /** The headings on the card, in Edit and when filling in from paper. */
 export const GROUPS: { name: string; repeats: Repeat[] }[] = [
@@ -24,6 +29,10 @@ export interface HomeTask {
   category: string;
   shared: boolean;
   repeat: Repeat;
+  /** Comes once in so many days, weeks or months. None is every one. */
+  every?: number;
+  /** A day in the first one it comes in, when that isn't every one. */
+  starts?: string;
   /** How many times each period: 2 is twice a day. */
   perPeriod: number;
   sortOrder: number;
@@ -68,6 +77,8 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
       category: text(row.page) || text(row.category),
       shared: true,
       repeat: row.repeat as Repeat,
+      every: Number(row.every) || 1,
+      starts: text(row.starts_on),
       perPeriod: Number(row.per_period) || 1,
       sortOrder: Number(row.sort_order) || 0,
       archived: row.is_archived === true,
@@ -99,6 +110,7 @@ export const mostADay = (task: HomeTask) => (isDaily(task) ? task.perPeriod : 1)
 
 /** Whether the task is planned on that day. */
 export function plannedOn(task: HomeTask, day: string): boolean {
+  if (!isOn(task, day)) return false;
   if (task.days?.length && !task.days.includes(weekday(day))) return false;
   return task.repeat !== "weekdays" || weekday(day) < 5;
 }
@@ -142,14 +154,16 @@ export const lastDone = (done: Done[], task: HomeTask, day: string) => done.filt
 const MONTHS: Partial<Record<Repeat, number>> = { monthly: 1, quarterly: 3, "twice-yearly": 6 };
 /** The last day a task can wait after it was done: the next one it is planned on, or a week or so many months later. */
 function dueAfter(task: HomeTask, last: string): string {
+  const every = task.every ?? 1;
+  if (every > 1 && task.repeat === "daily") return addDays(last, every);
   if (isDaily(task)) {
     const next = Array.from({ length: 7 }, (_, i) => addDays(last, i + 1));
     return next.find((day) => plannedOn(task, day)) ?? next[6];
   }
   const months = MONTHS[task.repeat];
-  if (!months) return addDays(last, 7);
+  if (!months) return addDays(last, 7 * every);
   // A month without that day ends sooner.
-  const { days } = monthDays(addMonths(last.slice(0, 7), months));
+  const { days } = monthDays(addMonths(last.slice(0, 7), months * every));
   return days[Math.min(dateOfMonth(last), days.length) - 1];
 }
 /** Whether a task has waited longer than planned. One from a sheet counts from the end of its time. */
@@ -212,13 +226,15 @@ export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: 
 }
 
 /** What can be changed about a task. */
-export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon">;
-const columns = ({ name, category, repeat, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null }: TaskWords): Row => ({
+export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon">;
+const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
   // A page of its own would win over the category.
   page: "",
   repeat,
+  every,
+  starts_on: every > 1 ? starts : null,
   per_period: perPeriod,
   note: tidy(note),
   print_note: !noteInApp,

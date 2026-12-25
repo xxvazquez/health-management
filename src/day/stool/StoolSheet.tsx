@@ -14,7 +14,7 @@ import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
-import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
+import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, paperWordsOf, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
 import { clockOf, dayAndMonth, momentOf } from "../time";
@@ -146,7 +146,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
 function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { stool: Stool; change: (patch: Partial<Stool>) => void; arranging: boolean; onHold: () => void; onNote: (note: string) => void; onNoteLeft: () => void }) {
   const { options, preferences, nameOf, layout, failed, editChoices } = useStoolSetup();
   const fixed = (section: FixedSection) => FIXED[section].filter((word) => !layout.off[section]?.includes(word));
-  const paperWords = [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
+  const paperWords = paperWordsOf(options);
   const offered = (section: OwnSection) => choicesOf(section, options, preferences).filter((choice) => choice.on).map((choice) => choice.label);
   const [floated] = useState(stool.floatation);
   const floats = [floated, ...choicesOf("how", options, preferences).filter((choice) => choice.kind === "floatation").map((choice) => choice.label)];

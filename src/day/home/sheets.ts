@@ -1,3 +1,4 @@
+import { addDays, daysBetween } from "../time";
 import type { HomeTask, Repeat } from "./home";
 
 // The printed sheets: A4 landscape, 9 mm circles for 8 mm stickers.
@@ -47,11 +48,6 @@ export const WEEKS = 15;
 const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const toIso = (d: Date) => d.toISOString().slice(0, 10);
 
-export function addDays(iso: string, n: number): string {
-  const d = toDate(iso);
-  d.setUTCDate(d.getUTCDate() + n);
-  return toIso(d);
-}
 /** First day of the month n months away. */
 export function addMonthsIso(iso: string, n: number): string {
   const d = toDate(iso);
@@ -61,10 +57,9 @@ export const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
 /** 0 = Monday … 6 = Sunday. */
 export const weekday = (iso: string) => (toDate(iso).getUTCDay() + 6) % 7;
 export const weekStart = (iso: string) => addDays(iso, -weekday(iso));
-const daysBetween = (a: string, b: string) => Math.round((toDate(b).getTime() - toDate(a).getTime()) / 86400000);
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const monthName = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
 /** "Jan", "Sep": always three letters, as on the printed sheets. */
 const shortMonth = (iso: string) => monthName(iso).slice(0, 3);
@@ -204,8 +199,17 @@ export function monthColumns(first: string, step: number, count: number): SheetC
   return days.map((date, i) => ({ small: date.slice(0, 4), bold: shortMonth(date), line: i > 0 && date.slice(0, 4) !== days[i - 1].slice(0, 4), date, day: false }));
 }
 
+/** Whether a task that comes every so many days, weeks or months is on in the one around `date`. */
+export function isOn({ repeat, every = 1, starts }: HomeTask, date: string): boolean {
+  if (every < 2 || !starts) return true;
+  const months = (iso: string) => 12 * Number(iso.slice(0, 4)) + Number(iso.slice(5, 7));
+  const passed = repeat === "monthly" ? months(date) - months(starts) : repeat === "weekly" ? daysBetween(weekStart(starts), weekStart(date)) / 7 : daysBetween(starts, date);
+  return passed % every === 0;
+}
+
 /** Is the task due in this column? Otherwise its circle is crossed out. */
 export function hasCircle(task: HomeTask, column: SheetColumn, index: number, isHoliday: (iso: string) => boolean): boolean {
+  if (!isOn(task, column.date)) return false;
   if (column.day && !taskDays(task).includes(weekday(column.date))) return false;
   if (task.repeat === "weekdays") return weekday(column.date) < 5 && !isHoliday(column.date);
   if (task.repeat === "twice-yearly") return index % 2 === 0;

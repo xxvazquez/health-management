@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useData } from "@/data/DataProvider";
+import { downloadFile } from "@/lib/exportData";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
@@ -36,10 +37,7 @@ async function deliver(file: File): Promise<boolean> {
       if (name === "NotAllowedError") return false;
     }
   }
-  const url = URL.createObjectURL(file);
-  const link = Object.assign(document.createElement("a"), { href: url, download: file.name });
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  downloadFile(file.name, file);
   return true;
 }
 

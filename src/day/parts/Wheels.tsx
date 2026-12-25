@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { two } from "../time";
 
 const ROW = 34;
-const two = (n: number) => String(n).padStart(2, "0");
 
 /** Hours and minutes to scroll. */
 export function Wheels({ clock, onChange }: { clock: string; onChange: (clock: string) => void }) {

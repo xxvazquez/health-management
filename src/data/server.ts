@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PAGE_SIZE } from "@/lib/supabase/paged";
 import { RefusedError, StuckError, UnreachableError, type Server } from "./sync";
 import { sendable, TABLES, type Row, type TableName } from "./tables";
 
-const PAGE = 1000;
 const TIMEOUT_MS = 20_000;
 
 interface Answer<T> {
@@ -56,7 +56,7 @@ export function supabaseServer(client: SupabaseClient): Server {
       do {
         let query = client.from(table).select("*", { count: "exact" }).eq("user_id", owner);
         for (const column of ["user_id", ...TABLES[table].key]) query = query.order(column);
-        const answer = (await query.range(rows.length, rows.length + PAGE - 1).abortSignal(signal())) as Answer<Row[]>;
+        const answer = (await query.range(rows.length, rows.length + PAGE_SIZE - 1).abortSignal(signal())) as Answer<Row[]>;
         const page = read(answer);
         total = answer.count ?? 0;
         rows.push(...page);

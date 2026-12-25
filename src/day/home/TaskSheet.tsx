@@ -14,11 +14,14 @@ import { Section } from "../parts/Section";
 import { Sheet, Tools } from "../parts/Sheet";
 import { Toggle } from "../parts/Toggle";
 import { sortedBy } from "../parts/words";
-import { isDaily, REPEATS, type HomeTask, type Repeat, type TaskWords } from "./home";
+import { dayOf } from "../time";
+import { Turns } from "./Turns";
+import { isDaily, MOST_TIMES, REPEATS, UNITS, type HomeTask, type Repeat, type TaskWords } from "./home";
+import { WEEKDAYS } from "./sheets";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** The first ones stand on the page itself. */
 const COMMON = picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]);
+const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, note: "", days: [], section: "", icon: null };
 
 /** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
@@ -28,9 +31,13 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
   const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
   const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
   const days = words.days?.length ? words.days : [0, 1, 2, 3, 4, 5, 6];
+  const [today] = useState(() => dayOf(new Date()));
+  const every = words.every ?? 1;
+  const own = every > 1;
+  const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts });
   const save = () => {
     if (!name.fine || name.isIn(taken(name.word, words.repeat))) return;
-    onSave({ ...words, name: name.word, days: isDaily({ ...NEW, ...words } as HomeTask) ? words.days : [] });
+    onSave({ ...words, name: name.word, days: isDaily({ ...NEW, ...words } as HomeTask) && !own ? words.days : [] });
   };
   return (
     <Sheet
@@ -56,18 +63,20 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
           <input aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
         </Field>
         <Field label="How often">
-          <select value={words.repeat} onChange={(event) => set({ repeat: event.target.value as Repeat })}>
+          <select value={own ? OTHER : words.repeat} onChange={({ target }) => (target.value === OTHER ? come(words.repeat in UNITS ? words.repeat : "weekly", 2) : come(target.value as Repeat, 1))}>
             {Object.entries(REPEATS).map(([repeat, says]) => (
               <option key={repeat} value={repeat}>
                 {says}
               </option>
             ))}
+            <option value={OTHER}>Other…</option>
           </select>
           <Icon name="choose" size={16} />
         </Field>
+        {own && <Turns repeat={words.repeat} every={every} starts={words.starts || today} today={today} onPick={come} />}
         <Field label="Times">
           <select value={words.perPeriod} onChange={(event) => set({ perPeriod: Number(event.target.value) })}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+            {Array.from({ length: MOST_TIMES }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
                 {n === 1 ? "Once" : `${n} times`}
               </option>
@@ -77,7 +86,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
         </Field>
         <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
       </Fields>
-      {words.repeat === "daily" && (
+      {words.repeat === "daily" && !own && (
         <Boxes
           heading="Days"
           words={WEEKDAYS}
