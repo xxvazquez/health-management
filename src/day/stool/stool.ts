@@ -28,7 +28,7 @@ export const PIECES = ["1–2 pieces", "3 pieces", "4+ pieces"];
 /** Records from before can hold "2–3 pieces" and "More than 3 pieces". */
 const inPieces = (amount: string | null | undefined) => Boolean(amount?.endsWith("pieces"));
 export const SIZES = ["Small", "Medium", "Large"];
-export const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
+const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
 /** Every grade of paper, the person's own included. */
 export const paperWordsOf = (options: Row[]) => [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
 const WASHED = ["Water", "Water and soap", "Wet wipes"];

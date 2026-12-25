@@ -229,7 +229,7 @@ export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label
   );
 }
 
-export const BandNames = () =>
+const BandNames = () =>
   BANDS.map(({ band, name }) => (
     <span key={band} className={`t-${band}`}>
       {name}

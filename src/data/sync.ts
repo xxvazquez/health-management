@@ -159,7 +159,7 @@ function refuse(now: Entry, sent: Entry, error: RefusedError): Entry {
 }
 
 /** Loads all of these tables, or changes nothing. */
-export async function receive(store: Store, server: Server, owner: string, tables: readonly TableName[]): Promise<void> {
+async function receive(store: Store, server: Server, owner: string, tables: readonly TableName[]): Promise<void> {
   const loaded = await Promise.all(tables.map(async (table) => [table, await server.all(owner, table)] as const)).catch((error: unknown) => {
     // Whatever kept one list back, nothing is known yet, and it is tried again.
     throw new UnreachableError("Not everything could be loaded", { cause: error });

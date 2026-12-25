@@ -17,7 +17,7 @@ export const UNITS: Partial<Record<Repeat, { name: string; most: number }>> = { 
 export const MOST_TIMES = 15;
 
 /** The headings on the card, in Edit and when filling in from paper. */
-export const GROUPS: { name: string; repeats: Repeat[] }[] = [
+const GROUPS: { name: string; repeats: Repeat[] }[] = [
   { name: "Daily", repeats: ["daily", "weekdays"] },
   { name: "Weekly", repeats: ["weekly"] },
   { name: "Monthly", repeats: ["monthly"] },
@@ -113,7 +113,7 @@ export function doneFrom(rows: Row[], { me }: Us): Done[] {
     .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0 }));
 }
 
-export const groupOf = (task: HomeTask) => GROUPS.find((group) => group.repeats.includes(task.repeat))!;
+const groupOf = (task: HomeTask) => GROUPS.find((group) => group.repeats.includes(task.repeat))!;
 export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => group.repeats.includes(task.repeat)) })).filter((group) => group.tasks.length > 0);
 
 const COVERS: Record<Repeat, Covers> = { daily: "day", weekdays: "day", weekly: "week", monthly: "month", quarterly: "quarter", "twice-yearly": "quarter" };

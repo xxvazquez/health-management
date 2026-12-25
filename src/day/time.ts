@@ -1,6 +1,6 @@
 import { addDays, dayAndMonth, iso, noon, two, write } from "../../supabase/functions/_shared/days";
 
-export { addDays, addMonths, dateOfMonth, dayAndMonth, daysBetween, namedDay, two, write, writeSpan } from "../../supabase/functions/_shared/days";
+export { addDays, addMonths, dateOfMonth, dayAndMonth, daysBetween, namedDay, two, write } from "../../supabase/functions/_shared/days";
 
 /** Days are "2026-12-24" throughout. A day runs from 3 in the morning to 3
  * the next: what happens at one at night still belongs to the evening. */

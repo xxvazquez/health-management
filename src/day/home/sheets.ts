@@ -6,8 +6,8 @@ import type { HomeTask, Repeat } from "./home";
 // them never shrink: a page that gets too full goes on to another one.
 
 export type SheetKind = "daily" | "weekly" | "monthly" | "seasonal";
-export const SHEET_KINDS: SheetKind[] = ["daily", "weekly", "monthly", "seasonal"];
-export const KIND_OF: Record<Repeat, SheetKind> = {
+const SHEET_KINDS: SheetKind[] = ["daily", "weekly", "monthly", "seasonal"];
+const KIND_OF: Record<Repeat, SheetKind> = {
   daily: "daily",
   weekdays: "daily",
   weekly: "weekly",
@@ -16,8 +16,8 @@ export const KIND_OF: Record<Repeat, SheetKind> = {
   "twice-yearly": "seasonal",
 };
 
-export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
-export const DAY_LETTERS = "MTWTFSS";
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+const DAY_LETTERS = "MTWTFSS";
 
 export interface SheetSection {
   band: string;
@@ -36,12 +36,12 @@ export interface SheetPage {
 }
 
 export const CIRCLE = (9 * 72) / 25.4;
-export const ROOM = 584.25 - 53.25 - 10;
+const ROOM = 584.25 - 53.25 - 10;
 export const HEADING = 23;
 const PAD = 4.5;
 export const PAIR = 5;
 export const OTHER = 51;
-export const WEEKS = 15;
+const WEEKS = 15;
 
 // ---- dates: ISO strings, so time zones never shift a day ----
 
@@ -49,11 +49,11 @@ const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const toIso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** First day of the month n months away. */
-export function addMonthsIso(iso: string, n: number): string {
+function addMonthsIso(iso: string, n: number): string {
   const d = toDate(iso);
   return toIso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)));
 }
-export const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
+const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
 /** 0 = Monday … 6 = Sunday. */
 export const weekday = (iso: string) => (toDate(iso).getUTCDay() + 6) % 7;
 export const weekStart = (iso: string) => addDays(iso, -weekday(iso));
@@ -66,7 +66,7 @@ const shortMonth = (iso: string) => monthName(iso).slice(0, 3);
 
 // ---- pages ----
 
-export const taskDays = (task: HomeTask) => (task.days && task.days.length ? task.days : ALL_DAYS);
+const taskDays = (task: HomeTask) => (task.days && task.days.length ? task.days : ALL_DAYS);
 
 /** A printed page's own settings: its tab picture and write-in rows. */
 export interface SheetPageSettings {
@@ -219,7 +219,7 @@ export function hasCircle(task: HomeTask, column: SheetColumn, index: number, is
 
 // ---- blocks: weekly sheets hold 15 weeks, yearly ones 12 months, from the start date ----
 
-export function weekBlock(iso: string, started: string): string {
+function weekBlock(iso: string, started: string): string {
   const first = weekStart(started);
   return addDays(first, 7 * WEEKS * Math.max(0, Math.floor(daysBetween(first, iso) / (7 * WEEKS))));
 }
