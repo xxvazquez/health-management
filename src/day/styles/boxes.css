@@ -32,7 +32,7 @@
 /* How many times, in the corner of a box, and when it was done, below its name. */
 .day :is(.tiles .tile, .circles button) { position: relative; }
 .day .count { display: block; font-size: var(--tiny); font-weight: 500; line-height: 1; }
-.day .tiles i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
+.day .tiles .tile + span i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 /* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
 .day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
@@ -50,8 +50,7 @@
 .day .arranging .held .tile { animation: none; box-shadow: var(--lifted); }
 @keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }
-/* A colour fills its box. The chosen one gets a ring, set off by a white line so it shows on any colour. */
-.day .swatch { width: 100%; height: 100%; border-radius: inherit; }
-.day [aria-pressed="true"] .swatch { box-shadow: inset 0 0 0 2px var(--k), inset 0 0 0 5px var(--card); }
+/* A colour stands in its box as an icon does. */
+.day .swatch { width: 24px; height: 24px; border-radius: var(--round-mark); }
 /* How many times stands inside, below the icon or the date. */
 .day .tile:has(.count) { align-content: center; gap: 2px; }
