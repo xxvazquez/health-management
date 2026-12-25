@@ -19,7 +19,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   --shadow: 0 1px 2px #33454b12, 0 0 0 .5px #33454b14; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
-  --off: #c8c8c8; --bad-ink: #6b3331; --late: #a3271f; --late-soft: #f6d9d5;
+  --off: #c8c8c8; --bad-ink: #6b3331; --late: #e0bdb3;
   --s: #dedede; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
