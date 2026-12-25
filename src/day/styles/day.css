@@ -65,7 +65,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .press.bad { background: var(--bad-soft); color: var(--bad); }
 .day .word { color: var(--tap); }
 .day .word.bad { color: var(--bad); }
-.day .sheet > header .word { color: inherit; }
+.day :is(.sheet > header, .corner) .word { color: inherit; }
 .day :is(.grip, .act) { color: var(--ink2); }
 /* The title in the header of a card or a sheet. */
 .day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); }

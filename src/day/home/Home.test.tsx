@@ -50,6 +50,12 @@ const start = async (paper = false) => {
   await waitFor(async () => expect(await source.store.rows(ME, "home_tasks")).toHaveLength(far.rows("home_tasks").length));
 };
 
+const track = async (place: string) => {
+  await press("Edit our home");
+  fireEvent.change(await screen.findByLabelText("Track"), { target: { value: place } });
+  await press("Done");
+};
+
 it("marks a task for whoever is chosen, never more often than it is planned, and takes it back", async () => {
   put("di", { name: "Dishes", per_period: 3 });
   await start();
@@ -121,7 +127,7 @@ it("shows the same records, settings and colours to the partner", async () => {
   expect(bed).toHaveClass("c-me");
   await press("Dishes");
   await waitFor(() => expect(entries().at(-1)).toMatchObject({ task_id: "di", person_id: "partner", added_by: "partner" }));
-  await press("On paper");
+  await track("paper");
   await waitFor(() => expect(far.rows("home_settings")).toMatchObject([{ owner_id: ME, prefs: { tracking: "paper" } }]));
 });
 
@@ -315,12 +321,12 @@ it("sorts one frequency by itself, and takes it back", async () => {
   await waitFor(() => expect(order()).toEqual([0, 1, 2]));
 });
 
-it("switches to paper and back on the card without losing anything", async () => {
+it("switches to paper and back without losing anything", async () => {
   did("x", "be", today);
   await start();
-  await press("On paper");
+  await track("paper");
   await screen.findByRole("button", { name: "All of Bed" });
-  await press("In the app");
+  await track("phone");
   await screen.findByRole("button", { name: "Bed, done by you" });
   expect(entries()).toHaveLength(1);
 });

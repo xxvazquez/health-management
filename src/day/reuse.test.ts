@@ -49,7 +49,7 @@ it("has three kinds of buttons: a box, a word and an icon", () => {
     .flatMap(({ file, text }) => [...text.matchAll(/<(button|a)\b[^\n]*|"next\/link"/g)].filter(([what]) => !other.test(what)).map(([what]) => `${file} ${what}`));
   expect(found, "use Press or Word").toEqual([]);
 
-  const kinds = [".day .press", ".day .press.main", ".day .press.bad", ".day .word", ".day .word.bad", ".day .sheet > header .word"];
+  const kinds = [".day .press", ".day .press.main", ".day .press.bad", ".day .word", ".day .word.bad", ".day :is(.sheet > header, .corner) .word"];
   const looks = rules.filter(({ selector, lines }) => /\.(press|word)\b/.test(selector) && lines.some((line) => /^(color|background|border|box-shadow|text-decoration|font-size|font-weight):/.test(line)));
   expect(looks.map(({ selector }) => selector)).toEqual(kinds);
 });

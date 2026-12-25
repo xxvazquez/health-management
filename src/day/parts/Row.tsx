@@ -30,3 +30,6 @@ export function Row({ picture, name, note, end, onClick }: { picture: ReactNode;
     </Line>
   );
 }
+
+/** What a row says at its right: a time or a count, smaller and quieter than its name. */
+export const When = ({ children }: { children: ReactNode }) => <span className="when">{children}</span>;

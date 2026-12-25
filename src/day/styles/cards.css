@@ -5,4 +5,6 @@
 .day .card > .word { display: block; margin: 0 var(--side); }
 .day .card { position: relative; }
 .day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
+.day .corner { color: var(--k); }
+.day .corner .word { padding: 0 var(--gap); }
 .day .corner .icon { width: calc(var(--box) - var(--gap)); color: var(--k); }

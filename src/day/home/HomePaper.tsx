@@ -3,11 +3,11 @@
 import { Fragment, useState, type Dispatch, type SetStateAction } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
+import { Corner } from "../parts/Card";
 import { Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
-import { Month } from "../parts/Month";
 import { NotSaved } from "../parts/NotSaved";
-import { Line } from "../parts/Row";
+import { Line, When } from "../parts/Row";
 import { Confirm, useBackCloses } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
@@ -25,12 +25,12 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
  * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
  * What was recorded before stays, unless Both is given to a circle that one person had.
+ * Until then Save and Cancel take the place of the icons in the header.
  * The marks are kept by whoever shows this, so that they outlast it. While something is `covered` by a sheet, Back is for that. */
-export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { today: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>>; covered: boolean }) {
+export function HomePaper({ today, month, who, marks, onMark: setMarks, covered }: { today: string; month: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>>; covered: boolean }) {
   const { read, save } = useData();
   const { us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
-  const [month, setMonth] = useState(today.slice(0, 7));
   const [opened, setOpened] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const count = Object.keys(marks).length;
@@ -128,15 +128,15 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
               <Picture icon={task.icon ?? null} name={task.name} size={20} />
             </span>
           </button>
-          <button className="open" aria-expanded={opened === task.id} onClick={() => setOpened(opened === task.id ? null : task.id)}>
+          <button className="open" aria-expanded={opened === keyOf(task, month)} onClick={() => setOpened(opened === keyOf(task, month) ? null : keyOf(task, month))}>
             {task.name}
-            <span className="many">
+            <When>
               {own > 0 && `${own} ${coversOf(task) === "quarter" ? "season" : coversOf(task)}${own > 1 ? "s" : ""}`}
               <Icon name="next" size={16} />
-            </span>
+            </When>
           </button>
         </Line>
-        {opened === task.id && (
+        {opened === keyOf(task, month) && (
           <Circles
             label={task.name}
             most={circlesOf(task)}
@@ -154,15 +154,12 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
   return (
     <>
       {failed && <NotSaved />}
-      <div className="month-save">
-        <Month month={month} last={today.slice(0, 7)} onPick={(next) => (setMonth(next), setOpened(null))} />
-        {count > 0 && (
-          <>
-            <Word onClick={() => setClearing(true)}>Cancel</Word>
-            <Word disabled={saving} onClick={() => void finish()}>Save</Word>
-          </>
-        )}
-      </div>
+      {count > 0 && (
+        <Corner>
+          <Word onClick={() => setClearing(true)}>Cancel</Word>
+          <Word disabled={saving} onClick={() => void finish()}>Save</Word>
+        </Corner>
+      )}
       {inGroups(tasks.filter((task) => !task.archived)).map((group) => {
         const some = group.tasks.filter((task) => circles(task).length);
         return (

@@ -42,7 +42,7 @@
 /* Rows carry their own space, so a heading over them adds none. */
 /* Rows have their white inside, so a band beside them adds none. */
 .day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .fields)) { margin-bottom: 0; }
-.day :is(.body, .card) :is(.edit, .row, .fields, .month-save, section:has(> :is(.edit, .row, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
+.day :is(.body, .card) :is(.edit, .row, .fields, .slims, section:has(> :is(.edit, .row, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
 /* On a heading that opens, left of its arrow. */
 .day h3:has(> .fold) { position: relative; }
 .day .fold + * { position: absolute; right: calc(var(--side) + 16px + var(--gap)); }

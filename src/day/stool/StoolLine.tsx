@@ -1,5 +1,6 @@
 import { useData } from "@/data/DataProvider";
 import { TypeIcon } from "./stoolIcons";
+import { When } from "../parts/Row";
 import { clockOf } from "../time";
 import { band, details, face, namesFrom, typeText, type Stool } from "./stool";
 
@@ -16,7 +17,7 @@ export function StoolLine({ stool }: { stool: Stool }) {
         {typeText(stool)}
         {held && <small>{held}</small>}
       </span>
-      <span className="when">{clockOf(stool.logged_at)}</span>
+      <When>{clockOf(stool.logged_at)}</When>
     </>
   );
 }

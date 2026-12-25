@@ -8,25 +8,24 @@ import { Card } from "../parts/Card";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm } from "../parts/Sheet";
-import { Slim } from "../parts/Slim";
+import { Month } from "../parts/Month";
 import { Toggle } from "../parts/Toggle";
 import { useChanges } from "../parts/useSaving";
-import { dateThem, doneFrom, inGroups, isLate, lastDone, mostADay, onSheet, removeDone, setHome, tap, times, whoDid, writeDone, type HomeTask, type Who } from "./home";
+import { dateThem, doneFrom, inGroups, isLate, lastDone, mostADay, onSheet, removeDone, tap, times, whoDid, writeDone, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
 import { HomePaper } from "./HomePaper";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
 
-const PLACES = { phone: "In the app", paper: "On paper" };
-const places = Object.keys(PLACES) as (keyof typeof PLACES)[];
-
 /** The home tasks two people share, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day by whoever is chosen; on paper a month is filled in afterwards. */
-export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void } & Omit<ComponentProps<typeof HomePaper>, "who">) {
+export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void } & Omit<ComponentProps<typeof HomePaper>, "who" | "month">) {
   const { read } = useData();
   const { us, tasks, done, names, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
+  const [month, setMonth] = useState(sheets.today.slice(0, 7));
+  const marked = Object.keys(sheets.marks).length > 0;
   const offered = tasks.filter((task) => !task.archived);
   const byId = (id: string) => offered.find((task) => task.id === id)!;
   const sheet = (task: HomeTask) => onSheet(done, task, day);
@@ -59,6 +58,7 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
       title="Our home"
       icon={<Icon name="home" />}
       tone="home"
+      busy={paper && marked}
       onEdit={onEdit}
       tools={
         <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
@@ -70,12 +70,14 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
       {offered.length === 0 ? (
         <Word onClick={onEdit}>Add your home tasks</Word>
       ) : (
-        <div className="slims">
-          <Slim label="Tracked" words={places} chosen={paper ? "paper" : "phone"} name={(place) => PLACES[place]} icon={(place) => <Icon name={place === "paper" ? "onPaper" : "onPhone"} />} onPick={(place) => void change(async () => [setHome(await read("home_settings"), us, { tracking: place })])} />
-          {us.partner && <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />}
-        </div>
+        (paper || us.partner) && (
+          <div className="slims">
+            {paper ? <Month month={month} last={sheets.today.slice(0, 7)} onPick={setMonth} /> : <p>Done by</p>}
+            {us.partner && <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />}
+          </div>
+        )
       )}
-      {offered.length > 0 && paper && <HomePaper {...sheets} who={who} />}
+      {offered.length > 0 && paper && <HomePaper {...sheets} month={month} who={who} />}
       {filled && (
         <Confirm
           question="Take it away?"

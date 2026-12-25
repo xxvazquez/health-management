@@ -1,20 +1,20 @@
 /* The home tasks, and a month from paper. */
 /* As much white above as below it, whatever follows. */
-.day .slims { display: flex; justify-content: space-between; margin-top: -3px; }
+/* On a narrow phone, or with larger text, the animals go below the month. */
+.day .slims { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
 .day .slims + section > h3 { margin-top: var(--between); }
-.day .slims .slim + .slim { padding-left: 0; }
-.day .slims .slim:first-child { flex: 0 0 auto; }
-.day .month-save { display: flex; align-items: center; padding-right: var(--side); }
-.day .month-save .month { flex: 1; padding: 0 0 0 var(--side); }
-.day .month-save h3 { flex: none; font-size: var(--text); }
-.day .month-save .icon { width: calc(var(--box) - var(--gap)); }
-.day .month-save .word { padding-left: var(--side); }
+.day .slims > * { flex: none; }
+.day .slims p { padding-left: var(--side); }
+.day .slims .slim { margin-left: auto; }
+.day .slims .month { padding-block: 0; padding-right: 0; }
+.day .slims .month h3 { white-space: nowrap; }
+.day .slims .month .icon { width: calc(var(--box) - var(--gap)); }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }
 .day .row > .all { margin-left: calc(-1 * var(--side)); }
 .day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
-.day .many { display: flex; align-items: center; gap: var(--gap); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.day .open .when { display: flex; align-items: center; gap: var(--gap); }
 .day .circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .day .circles.wide { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .day .circles button { min-height: var(--box); background: var(--field); text-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; touch-action: pan-y; }
