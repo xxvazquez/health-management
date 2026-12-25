@@ -7,8 +7,7 @@
 .day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
 .day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--title); color: var(--ink2); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
-.day .sign-in p { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
-.day .sign-in [role="alert"] { color: var(--bad-ink); }
+.day .sign-in p:not(.hint) { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
 .day .sign-in .word { margin-top: var(--gap); padding: 0 var(--side); }
 .day .sign-in small { justify-self: end; font-size: var(--text); }
 .day .sign-in small .word { margin-top: 0; }

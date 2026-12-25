@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Press, Word } from "./parts/Button";
 import { Field, Fields } from "./parts/Fields";
+import { Hint } from "./parts/Message";
 import { Logo, Name } from "./parts/Name";
 import { askForLink, setPassword, signIn, type Link } from "./account";
 
@@ -53,7 +54,7 @@ function Welcome({ title, rows, help, action, busy, onDone, problem, children }:
           ))}
         </Fields>
       </div>
-      {wrong && <p role="alert">{wrong}</p>}
+      {wrong && <Hint>{wrong}</Hint>}
       {help && <small>{help}</small>}
       <Press main submit disabled={working}>
         {working ? busy : action}

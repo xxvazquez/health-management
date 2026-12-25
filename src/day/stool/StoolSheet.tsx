@@ -117,7 +117,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
                   }}
                 />
               )}
-              {timing && later && <Hint>That time hasn’t come yet, so it isn’t saved.</Hint>}
+              {timing && later && <Hint>Not saved: that time hasn’t come yet.</Hint>}
               <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
             </Section>
             <Details

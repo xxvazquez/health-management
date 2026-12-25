@@ -24,7 +24,7 @@ const NEW: TaskWords = { name: "", category: "", repeat: "daily", perPeriod: 1, 
 /** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
 export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
   const [words, setWords] = useState<TaskWords>(task ?? NEW);
-  const name = useWord(undefined, task?.name, "Oops, too long. Use the note.");
+  const name = useWord(undefined, task?.name, "Too long. Put the rest in the note.");
   const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
   const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
   const days = words.days?.length ? words.days : [0, 1, 2, 3, 4, 5, 6];

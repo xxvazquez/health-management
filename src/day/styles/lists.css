@@ -23,9 +23,7 @@
 .day .facts .dot { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
 /* So does a row, which has its own white. */
 .day .card:is(:has(> .row:last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
-.day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
 /* Along the top of a sheet, where it is seen before anything is tapped. */
-.day .body > .hint { padding-top: var(--gap); }
 .day .body > .hint + section > h3 { margin-top: 0; }
 .day .note { display: block; width: calc(100% - 2 * var(--side)); margin: 10px var(--side) 14px; padding: 12px; resize: none; field-sizing: content; max-height: 30vh; }
 .day .wheels { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--gap); height: 170px; margin-bottom: var(--gap); font-size: var(--lead); }
@@ -73,16 +71,16 @@
 .day .fields label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
 .day .fields :is(label, .hint) + label { box-shadow: inset 0 1px var(--line); }
 /* What is wrong with a field stands below its answer. */
-.day .fields .hint { margin: calc(-1 * var(--gap)) 0 0; padding: 0 var(--side) var(--gap); font-size: var(--label); text-align: right; }
+.day .fields .hint { margin: calc(-1 * var(--gap)) 0 0; padding-top: 0; justify-content: end; }
 /* The arrow has 4px of its own space at the right, and ends at the margin without it. */
-.day .fields svg { margin-right: calc(var(--side) - 4px); color: var(--ink2); }
+.day .fields label svg { margin-right: calc(var(--side) - 4px); color: var(--ink2); }
 .day .fields :is(input, select) { flex: 1; min-width: 0; min-height: var(--box); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
 .day .fields select:not(:last-child) { padding-right: 0; }
 .day .fields label:has(select + svg) { gap: var(--gap); }
 .day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 .day :is(.add, .fields, .search) input::placeholder { color: var(--ink2); }
 .day .add .word { min-width: 52px; text-align: center; }
-.day .add p { grid-column: 1 / -1; padding-top: var(--gap); color: var(--bad); }
+.day .add .hint { grid-column: 1 / -1; padding: var(--gap) 0 0; }
 /* The circles of a sheet of paper, by day, or by week or month. */
 /* A choice in a slim line: as high to tap as anything, but slim to look at. */
 .day .slim { display: flex; gap: var(--between); padding: 0 var(--side); }

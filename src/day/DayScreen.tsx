@@ -15,7 +15,7 @@ import { useHome } from "./home/useHome";
 import { Card } from "./parts/Card";
 import { DayBox } from "./parts/DayBox";
 import { Icon } from "./parts/icons";
-import { Quiet } from "./parts/Message";
+import { Hint, Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
 import { Places, type Place } from "./parts/Places";
 import { StoolIcon, TypeIcon } from "./stool/stoolIcons";
@@ -72,7 +72,7 @@ function Opened({ open, account }: { open: () => Promise<Source>; account?: Acco
   }, [open]);
   return (
     <main className="day">
-      {blocked && <p className="failed">Lauva can’t store anything on this phone, so nothing can be added.</p>}
+      {blocked && <Hint>Lauva can’t save anything on this phone.</Hint>}
       {source && (
         <DataProvider source={source} tables={source.example ? WITH_SHARED : TABLES}>
           <Day account={account} shared={source.example} />

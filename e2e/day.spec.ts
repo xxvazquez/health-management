@@ -527,7 +527,7 @@ test.describe("day", () => {
     await page.keyboard.press("Enter");
     await expect(field).toHaveValue(`${kept}${"w".repeat(10)}`);
     await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(list.getByRole("alert")).toHaveText("Oops, too long");
+    await expect(list.getByRole("alert")).toHaveText("Too long");
     for (let i = 0; i < 10; i++) await page.keyboard.press("Backspace");
     await expect(list.getByRole("alert")).toHaveCount(0);
     // One long word stays in its column.

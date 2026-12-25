@@ -30,9 +30,8 @@
 .day .window { overflow: hidden auto; width: 270px; padding: var(--side); border-radius: var(--round-card); text-align: center; }
 .day .window h2 { font-size: var(--title); }
 .day .headed h2 { display: grid; place-items: center; margin: calc(-1 * var(--side)) calc(-1 * var(--side)) 0; }
-.day .window p { margin: 4px 0 var(--side); font-size: var(--label); color: var(--ink2); }
+.day .window p:not(.hint) { margin: 4px 0 var(--side); font-size: var(--label); color: var(--ink2); }
 .day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.day .window [role="alert"] { color: var(--bad-ink); }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }

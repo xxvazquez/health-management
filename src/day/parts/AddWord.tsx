@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { Word } from "./Button";
 import { fits } from "./fits";
+import { Hint } from "./Message";
 
 /** Whether the field is open. It opens and closes with +. */
 export function useAdding() {
@@ -21,7 +22,7 @@ export function useAdding() {
  * for one that never stands there. One that was longer already can only get shorter.
  * A longer one stays as typed, but isn't `fine` until it is shorter: it is never saved cut off.
  * `tooLong` can say where the rest goes. */
-export function useWord(most?: number, start = "", tooLong = "Oops, too long") {
+export function useWord(most?: number, start = "", tooLong = "Too long") {
   const fitting = (text: string) => text.length <= start.length || (most ? text.length <= most : fits(text));
   const [word, setWord] = useState(start);
   const [wrong, setWrong] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function AddWord({ field, taken, onAdd }: { field: RefObject<HTMLInputEle
       <Word submit disabled={!fine}>
         Add
       </Word>
-      {wrong && <p role="alert">{wrong}</p>}
+      {wrong && <Hint>{wrong}</Hint>}
     </form>
   );
 }

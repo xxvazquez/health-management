@@ -87,8 +87,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day.alone { display: grid; place-content: center; justify-items: center; gap: var(--gap); text-align: center; }
 .day.alone h1 { font-size: var(--page); }
 .day.alone .press { margin-top: var(--gap); padding: 0 var(--side); }
-.day .failed { margin: 0 var(--side) var(--gap); padding: var(--gap) 0; color: var(--bad); }
-.day .failed .word { margin: -12px 0; padding: 0 4px; }
+/* Every warning. */
+.day .hint { display: flex; align-items: center; justify-content: center; gap: 6px; padding: var(--gap) var(--side); color: var(--bad); }
+.day .hint svg { flex: none; }
+.day .hint .word { margin: -12px 0; padding: 0 4px; }
 /* Only the width is given, so both keep their own proportions. */
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
 .day .lettering { overflow: visible; color: var(--name); }
