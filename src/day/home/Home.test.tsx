@@ -56,6 +56,15 @@ const track = async (place: string) => {
   await press("Done");
 };
 
+it("opens on Shared from the link in an email, until one goes to Day", async () => {
+  window.history.replaceState(null, "", "/#shared");
+  render(<DayScreen open={async () => source} />);
+  await screen.findByRole("heading", { name: "Our home" });
+  await press("Day");
+  expect(window.location.hash).toBe("");
+  expect(screen.queryByRole("heading", { name: "Our home" })).not.toBeInTheDocument();
+});
+
 it("marks a task for whoever is chosen, never more often than it is planned, and takes it back", async () => {
   put("di", { name: "Dishes", per_period: 3 });
   await start();

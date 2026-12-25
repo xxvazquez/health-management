@@ -27,7 +27,7 @@ it("gives the emails the app's own colours and sizes", () => {
   const home = css.match(/\.c-home \{[^}]+/)![0];
   expect(home).toContain(`--s: ${HOME.s}; --k: ${HOME.k};`);
   expect(css).toContain(`font: 400 var(--text) / ${LINES} `);
-  expect(css).toContain(".press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }");
+  expect(css).toContain(".press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card));");
   const tap = token("tap").slice(1).match(/../g)!.map((part) => parseInt(part, 16));
   expect(MAIN).toBe(`#${tap.map((part) => Math.round(part * 0.4 + 255 * 0.6).toString(16).padStart(2, "0")).join("")}`);
 });

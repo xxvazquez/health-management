@@ -1,6 +1,6 @@
 import { addDays, wholeDay } from "../_shared/days.ts";
 import { canRemind, dueAfter, endOf, lastOf, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
-import { emailPage, heading, HOME, letters, LOOK, mark, TABLE, underLine } from "../_shared/look.ts";
+import { emailPage, heading, HOME, letters, LOOK, mark, SITE, TABLE, underLine } from "../_shared/look.ts";
 
 export interface TaskRow {
   id: string;
@@ -45,6 +45,7 @@ const safe = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charC
 
 const LATE = { says: "Overdue", back: LOOK.late, ink: LOOK["bad-ink"] };
 const TODAY = { says: "Due today", back: HOME.s, ink: HOME.k };
+const SHARED = `${SITE}/#shared`;
 const HEADING = "Today at home";
 const WHY = "You get these reminders for the home you share in Lauva.";
 const SMALL = letters("label", LOOK.ink2);
@@ -67,8 +68,8 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
   const content = `${heading(HEADING)}<div style="${SMALL}">${wholeDay(day)}</div>${TABLE} style="margin-top:${LOOK.gap}px;">${rows.join("")}</table>`;
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
-    text: [`${HEADING}, ${wholeDay(day)}`, ...tasks.map(({ name, state, note }) => `${name}\n${state.says} · ${note}`), "Open Lauva: https://lauva.pl/", WHY].join("\n\n"),
-    html: emailPage(HEADING, "Home reminders", content, WHY),
+    text: [`${HEADING}, ${wholeDay(day)}`, ...tasks.map(({ name, state, note }) => `${name}\n${state.says} · ${note}`), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
+    html: emailPage(HEADING, "Home reminders", content, SHARED, WHY),
   };
 }
 

@@ -111,7 +111,8 @@ function Day({ account }: { account?: Account }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [failed, setFailed] = useState(false);
   const close = useCallback(() => setOpen(null), []);
-  const [place, setPlace] = useState<Place>("day");
+  // The link in an email of home reminders ends in #shared.
+  const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" ? "shared" : "day"));
   /** Marked from paper and not saved yet. Kept here, so a look at Day doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
   const { counts, names, looks } = useHome();
@@ -119,6 +120,8 @@ function Day({ account }: { account?: Account }) {
   const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
   const go = (next: Place) => {
     setPlace(next);
+    // Loading again then stays where one went.
+    if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname);
     window.scrollTo(0, 0);
   };
 
