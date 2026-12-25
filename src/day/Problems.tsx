@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
+import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { doneFrom, settingsInWords, taskInWords, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
@@ -65,7 +66,11 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
                 </>
               ) : (
                 <>
-                  <p>It is still on this phone, but the database didn’t accept it ({problem.code}).</p>
+                  <p>
+                    {!entry.row && problem.code === MISSING_LINK
+                      ? "It has records from another phone by now, so it can’t be deleted."
+                      : `It is still on this phone, but the database didn’t accept it (${problem.code}).`}
+                  </p>
                   <Version name="Here" row={entry.row} text={mine} />
                   <div className="choose">
                     <Press onClick={() => void give(entry, "try again")}>Try again</Press>

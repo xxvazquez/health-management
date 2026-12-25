@@ -28,7 +28,7 @@ export interface Server {
 }
 
 const DUPLICATE = "23505";
-const MISSING_LINK = "23503";
+export const MISSING_LINK = "23503";
 const NOT_ALLOWED = "42501";
 /** What a record belongs to isn't there. For a shared one the database only says that it isn't allowed. */
 const lacksLink = ({ table }: Entry, { code }: RefusedError) => code === MISSING_LINK || (code === NOT_ALLOWED && isShared(table) && table in LINKS);
