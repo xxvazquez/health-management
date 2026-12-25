@@ -70,7 +70,7 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
   });
   const top = `${TABLE} style="border-bottom:${LINE};"><tr><td width="38" style="padding-bottom:16px;"><img src="https://lauva.pl/icons/email-logo.png" width="38" height="28" alt="" style="display:block;"></td><td style="padding:0 0 16px 8px;${letters(16, 22, "#487667")}font-weight:500;">Lauva</td><td align="right" style="padding-bottom:16px;${SMALL}">Home reminders</td></tr></table>`;
   const heading = `<div style="margin-top:20px;${letters(18, 24, INK)}font-weight:500;">${HEADING}</div><div style="margin-top:2px;${DETAIL}">${wholeDay(day)}</div>`;
-  const open = `<a href="https://lauva.pl" style="display:block;margin-top:8px;padding:12px 16px;border-radius:10px;background:#5f736c;text-align:center;text-decoration:none;${letters(14, 20, "#ffffff")}">Open Lauva</a>`;
+  const open = `<a href="https://lauva.pl" style="display:block;margin-top:8px;padding:12px 16px;border-radius:10px;background:#b0c1bb;text-align:center;text-decoration:none;${letters(14, 20, INK)}">Open Lauva</a>`;
   const end = `<div style="margin-top:20px;padding-top:16px;border-top:${LINE};text-align:center;${SMALL}">${WHY}</div>`;
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
