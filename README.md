@@ -26,18 +26,18 @@ One screen, Day, for whoever signs in. Shared, at the bottom, is for what two pe
 | Part | What it does |
 |---|---|
 | **Week** | Seven days with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks; an arrow at the top goes back to today |
-| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them. |
+| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
-| **Our home** | The home tasks, on Shared. Choose app or paper in Edit. In the app, tap a task to mark it as done by you, your partner or both. From paper, fill in a month with a tap for each task |
-| **Edit our home** | Add tasks, say how often they come and how they stand on paper, sort or archive them |
+| **Our home** | The home tasks, on Shared. In the app, tap one to mark it as done by you, your partner or both. On paper, fill in a whole month at once |
+| **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Print** | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Shared |
 | **No connection** | A line at the top says how many changes are only on this phone. They are sent once it is connected |
-| **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |
+| **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, both versions are shown and you keep one |
 | **Settings** | Your account, which areas Day shows, a copy of all your records in one file, Help, and Sign out |
 
 ---

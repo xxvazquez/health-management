@@ -18,9 +18,34 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen, Day, at `/` and `/day`. It opens on the records of whoever signs in (`account.ts`, `SignIn.tsx`). An email typed without its end gets `@gmail.com`. "Forgot password?" emails a link that comes back to `/` and asks for a new password first; Supabase only follows it to addresses on its list (Authentication → URL Configuration → Redirect URLs). "Try the demo" on the sign-in page opens `/demo` (`DemoScreen.tsx`): the same screen on sample data and an imitated database (`trial.ts`), both kept in the browser until the day ends. Opened on a new day, it starts again with records dated back from that day, and takes the earlier ones off the device. It reaches nothing outside it, says that it shows sample data, and its Settings lead to sign in. Built without a real Supabase project, or with a `.invalid` one, `/day` shows the demo too. An address ending in `#shared` opens on Shared, also after signing in.
+One phone screen with two places at the bottom: Day, and Shared for what two people do together.
 
-`deploy.yml` sets `LAUVA_LIVE`, which lets its build use the live project. Any other build refuses a project that isn't on this computer or a placeholder, unless `LAUVA_TEST_PROJECT` holds its host name.
+| Address | Opens |
+|---|---|
+| `/`, `/day` | The records of whoever signs in (`account.ts`, `SignIn.tsx`). Without a real Supabase project, or with a `.invalid` one, the demo |
+| `/demo` | The [demo](#the-demo), open to anyone |
+| Any of them ending in `#shared` | The same, on Shared, also after signing in |
+
+### Signing in
+
+- An email typed without its end gets `@gmail.com`.
+- **Forgot password?** emails a link that comes back to `/` and asks for a new password first.
+- Supabase only follows that link to addresses on its list: Authentication → URL Configuration → Redirect URLs.
+
+### The demo
+
+- The same screen on sample data and an imitated database (`DemoScreen.tsx`, `trial.ts`). It says that it shows sample data, and reaches nothing outside the browser.
+- What is added stays in the browser until the day ends. On a new day it starts again, with records dated back from that day.
+- **Try the demo** on the sign-in page opens it, and its Settings lead back to sign in.
+
+### Which project a build may use
+
+| Build | Supabase project |
+|---|---|
+| `deploy.yml`, which sets `LAUVA_LIVE` | The live one |
+| Any other | One on this computer, a placeholder, or the one whose host name is in `LAUVA_TEST_PROJECT`. Anything else is refused |
+
+### From a tap to the database
 
 ```mermaid
 flowchart LR
@@ -81,26 +106,30 @@ flowchart LR
 | Nothing is lost on the way | A change waits until the server confirms it. A refused one stays, with its content and the reason |
 | Nothing is overwritten unseen | A record is changed or deleted only if its `updated_at` is the one this device last saw. Otherwise both versions are shown and the person chooses |
 | Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
-| The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. Its category, which Day doesn't show, is joined the same way. In different units it is asked about. A word of a stool list is joined too, and stays in the list if one of the two has it there |
+| The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. So does its category. In different units it is asked about |
+| The same word is one | A word of a stool list added on two devices is joined, and stays in the list if one of the two has it there |
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
-| Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records, and what was added to it would clash with them |
+| Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records |
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
 | Loading is careful | It asks only for the tables the screen shows. It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 
 ## Without a connection
 
-- Whoever is signed in on the device sees their records at once, also when the sign-in is over an hour old and can't be renewed. Only a no from the server leads to the sign-in page.
-- A phone may cut the connection to the storage on the device while the app is in the background. It is opened again at the next use (`begin` in `store.ts`).
-- A loading that failed is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened.
-- After one visit the service worker (`public/sw.js`) has kept the page and all its files, so the app opens offline. Records and changes are on the device already.
-- With a connection the page always comes from the network, never from what the browser kept of it, unless that takes over a second. So a new version shows the first time it is opened.
-- Every deploy has a cache of its own, named after its commit, and clears the one before.
-- While changes wait and the server can't be reached, a line at the top says how many are only on this phone.
+| When | What happens |
+|---|---|
+| The app is opened offline | It opens after one earlier visit: the service worker (`public/sw.js`) has kept the page and its files, and the records are on the device |
+| The sign-in is too old and can't be renewed | The person still sees their records. Only a no from the server leads to the sign-in page |
+| Changes wait and the server can't be reached | A line at the top says how many are only on this phone |
+| A loading failed | It is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened |
+| The phone cut the connection to the storage in the background | It is opened again at the next use (`begin` in `store.ts`) |
+
+**New versions:** with a connection the page comes from the network, unless that takes over a second, so a new version shows the first time it is opened. Every deploy has a cache named after its commit and clears the one before.
 
 ## Save a copy
 
-A row in Settings. It puts everything the account holds in the database into one JSON file, `lauva-<day>.json`, table by table. The tables are listed in `src/lib/exportData.ts`, and a test fails if one in `schema.sql` is left out or is ordered by a column it doesn't have.
+A row in Settings. It puts everything the account holds in the database into one JSON file, `lauva-<day>.json`, table by table.
 
+- The tables are listed in `src/lib/exportData.ts`. A test fails if one in `schema.sql` is left out or is ordered by a column it doesn't have.
 - Changes this device hasn't sent yet are in the file too, under `notSent`.
 - No file is made if a table can't be read, the sign-in ends meanwhile or it takes over two minutes.
 - It takes two taps, because a phone opens its share sheet only right after one. Where a file can't be shared, it is downloaded.
@@ -108,65 +137,164 @@ A row in Settings. It puts everything the account holds in the database into one
 
 ## Days and times
 
-- A day runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment.
-- A stool added today gets the time of that moment. One added on an earlier day starts at the same hour of that day, to change with the wheels.
-- An earlier day stays chosen until the day ends. After that Day shows today again.
-- A time still to come isn't saved.
-- A saved stool opens to read. Changing it takes Edit first, and deleting always asks.
+| What | Rule |
+|---|---|
+| A day | Runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment |
+| A stool added today | Gets the time of that moment |
+| A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
+| An earlier day | Stays chosen until the day ends. After that Day shows today again |
+| A time still to come | Isn't saved |
+| A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
 
 ## Edit stool
 
 | Section | Choices | Can be |
 |---|---|---|
-| Type | 1–7 | Nothing: it is always first |
-| Symptoms, Details, Paper, Cleaned with | The person's own words | Added, renamed, moved, sorted A–Z or Z–A, archived, deleted if no stool has the word |
-| Colour | Seven colours | Archived |
-| Pellets, Pieces, Size, Time on toilet | A fixed scale | Archived |
-| Note | A text | |
+| Type | 1–7 | Not changed: it is always first |
+| Symptoms, Details, Paper, Cleaned with | The person's own words | Moved. Words added, renamed, moved, sorted A–Z or Z–A, archived, or deleted if no stool has them |
+| Colour | Seven colours | Moved, choices archived |
+| Pellets, Pieces, Size, Time on toilet | A fixed scale | Moved, choices archived |
+| Note | A text | Moved |
 
-- The hour of the stool stands beside Type and is not in Edit.
-- Every section except Type can be moved or archived. Two that follow each other and have up to three choices each share a row.
-- Symptoms are closed on every new stool (`folded` in `STOOL_SHEET`). A stool that has any opens with them showing.
-- On a stool, holding one of the person's own words starts arranging: drag it to another place. Holding a box does nothing else, and archiving is only in Edit. Done ends it, and until then Cancel, Delete and Edit are away.
-- Archived choices and sections stand under Archived at the end of their list, each with a way back to its own place. A record keeps its words, so they still show on the stools that have them.
-- A tap on a word opens it, for its name. Every stool that has the word shows the new name, and none of them changes: the stored word stays, and the name is a setting beside it. The first name stays taken, because a new word like it would be the same thing to every stool.
-- Paper and Cleaned with share a column, so a word can only be in one of them.
-- Where it is stored: [data model → Stool](data-model.md#stool).
+Every section except Type can also be archived as a whole.
+
+- **Hour:** stands beside Type and is not in Edit.
+- **Rows:** two sections that follow each other and have up to three choices each share a row.
+- **Symptoms:** closed on every new stool (`folded` in `STOOL_SHEET`), open on one that has any.
+- **Arranging on a stool:** hold one of the person's own words, then drag it. Done ends it, and until then Cancel, Delete and Edit are away.
+- **Archived:** choices and sections stand at the end of their list, each with a way back to its own place. Stools that have an archived word still show it.
+- **Renaming:** a tap on a word opens it. Every stool that has it shows the new name, but none is changed: the stored word stays, and the name is a setting beside it. So the first name stays taken.
+- **Paper and Cleaned with** share a column, so a word can only be in one of them.
+- **Stored in:** [data model → Stool](data-model.md#stool).
 
 ## Workout
 
-- An exercise not done that day opens with the last weight recorded for it, that day or before. Without one the field is empty: no weight is made up.
-- Done keeps the weight on screen. A swipe, Back, a tap beside the sheet or leaving the app keeps a new one only if it was changed, so looking records nothing. Cancel takes a new one away.
-- An exercise already done that day is marked, and a tap opens what is recorded, with + for another weight. So no tap adds the same thing twice.
-- The boxes beside the weight take away or add 2.5 and 1.25 kg, 1 and 0.25 hours, or 5 and 1 of anything else. Any other number is typed, with a point or a comma.
-- The week shows one box per exercise a day, with its last weight. Archived exercises stay on the days they were done.
-- Beside kg, minutes and repetitions a unit can be typed, up to 6 characters. It stays on offer while an exercise has it.
-- A tap on an exercise in Edit workout opens it. It can always be renamed, because its records point to it and not to its name. Two exercises can't share a name, also when one is archived.
-- Adding an exercise with the name of an archived one brings that one back, in the unit asked for. If it has numbers in another unit it stays archived, and the window says so.
-- Its unit can change, and it can be deleted, only while nothing is recorded for it, so old numbers keep their meaning.
-- Where it is stored: [data model → Workout](data-model.md#workout).
+### Adding a weight
+
+| What | Rule |
+|---|---|
+| Opening an exercise | It starts from the last weight recorded, that day or before. Without one the field is empty: no weight is made up |
+| Done | Keeps the weight on screen |
+| Swipe, Back, a tap beside the sheet, leaving the app | Keeps a new weight only if it was changed, so looking records nothing |
+| Cancel | Takes a new weight away |
+| An exercise already done that day | Is marked. A tap opens what is recorded, with + for another weight, so nothing is added twice by mistake |
+| The week | One box per exercise a day, with its last weight. Archived exercises stay on the days they were done |
+
+| Unit | The boxes take away or add |
+|---|---|
+| kg | 2.5 and 1.25 |
+| Hours | 1 and 0.25 |
+| Anything else | 5 and 1 |
+
+Any other number is typed, with a point or a comma.
+
+### Edit workout
+
+- **Units:** kg, minutes, repetitions, or one typed, up to 6 characters. A typed one stays on offer while an exercise has it.
+- **Renaming:** always possible, because records point to the exercise and not to its name.
+- **Names:** two exercises can't share one, also when one is archived. Adding the name of an archived one brings that one back, unless it has numbers in another unit. The window then says so.
+- **Unit and deleting:** only while nothing is recorded, so numbers keep their meaning.
+- **Stored in:** [data model → Workout](data-model.md#workout).
 
 ## Home tasks
 
 Two linked people (`partner_links`) have one list. Both see, change and record everything in it: [data model → Our home](data-model.md#our-home). Without a link there is only one person to choose.
 
-- Different changes of the two to one task go together; only the same thing changed twice is asked about. The other one's changes arrive when the app is opened or the connection returns.
-- An animal and its colour belong to a person, not to "you", so they are the same on both phones (`looksOf`).
-- Shared has the same date and week as Day. The week shows how many each person did a day; what both did together counts for each. Whoever did more has the stronger colour.
-- They are tracked in the app or on paper, never both, and that is one setting for both people. **Track** in Edit our home changes it, which keeps everything recorded.
-- **In the app** a tap marks a task for the person chosen above. One planned twice a day counts to two, by everyone together, in the colours of who did it. The next tap takes away what the person chosen did. One person never changes what the other did, but Both takes the place of one (`give`), here and on paper. **Last** on any heading shows below every task not done that day when it last was, "Sat 12 Dec" (`homeDates` in the preferences). One filled in from a weekly sheet gives its week, and one never recorded says nothing. The date is red once the task is late (`isLate`): a weekly one when more than 7 days have passed since it was done, longer ones after the same date 1, 3 or 6 months on, and a daily one when a day it is planned on was missed. One filled in from a sheet for that week or month counts as done and can't be added again; a tap asks whether to take it away.
-- **On paper** a month is filled in at once, on the card itself. While something is marked, Cancel and Save stand in the header instead of its icons. What is marked stays while looking at Day, and asks before it is cleared. A tap on a task's box marks all its circles up to today. For a task planned twice the next tap counts it twice, and the one after takes the marks away. The box has a colour once all those circles are filled in. Its name opens them, and the ones without a sticker are taken out by a tap or by sliding. What was already recorded stays as it is, unless Both is given to a day of one person; another tap gives it back. Nothing is stored before Save, and a circle left empty isn't recorded: it doesn't mean "not done".
-- A circle of a weekly or monthly sheet says in which week or month something was done, not on which day. So an entry keeps what it `covers`, and no day is made up. These entries aren't in the week at the top.
-- A task can also come once in so many days, weeks or months (**Other…** under How often), from a day, week or month of the person's choice (`every` and `starts_on`). It stays on the daily, weekly or monthly sheet, where the circles in between are crossed out (`isOn`). In the month from paper those are only marked by a tap of their own, for a task done outside its turn. Doing it late doesn't move the next ones. Times goes up to 15, because more circles are higher than a sheet.
-- **Email reminder** on a task, off at first, sets the first day one may come (`remind_from`). The next is on the first day the task is overdue, when its date turns red, and then every week until it is done (`nextEmail`), at the hour chosen in the task (`remind_at`, 9:00 at first), to both people. Everything due at the same hour comes in one email (`emailOf`). A task of every day can't have one. `home-reminders` sends them, by the same rules (`supabase/functions/_shared/homeDue.ts`). Called with `{"example": "<address>"}` and the key of the scheduled call, it sends only that address the email with made-up tasks.
-- The reminder emails go out through Resend. A job in the database (pg_cron) calls `home-reminders` every 15 minutes; how to set it up stands at the end of `supabase/schema.sql`. The hour is that of `DIGEST_TIMEZONE`, or Warsaw without it, and the sender is `REMINDERS_FROM`. The email says since when each task is overdue and when it was last done, and its link opens Shared. A task counts as reminded only once the emails to both were accepted.
+### Two people
+
+- Different changes of the two to one task go together. Only the same thing changed twice is asked about.
+- The other one's changes arrive when the app is opened or the connection returns.
+- An animal and its colour belong to a person, so they are the same on both phones (`looksOf`).
+- Shared has the same date and week as Day. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
+
+### In the app or on paper
+
+**Track** in Edit our home chooses one of the two for both people. Changing it keeps everything recorded.
+
+| | In the app | On paper |
+|---|---|---|
+| Records | One day at a time | A whole month at once, on the card |
+| A tap on a task | Marks it for the person chosen above | Marks all its circles up to today |
+| Planned twice a day | Counts to two, by everyone together | The next tap counts it twice |
+| The tap after that | Takes away what the person chosen did | Takes the marks away |
+| Saved | With every tap | With Save |
+
+In both, one person never changes what the other did, but Both takes the place of one (`give`).
+
+**On paper:**
+
+- While something is marked, Cancel and Save stand in the header instead of its icons.
+- What is marked stays while looking at Day, and the app asks before clearing it.
+- A box has a colour once all its circles up to today are filled in.
+- The name of a task opens its circles. Those without a sticker are taken out by a tap or by sliding.
+- What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back.
+- A circle left empty isn't recorded: it doesn't mean "not done".
+- A circle of a weekly or monthly sheet doesn't say on which day. So an entry keeps what it `covers`, no day is made up, and it isn't in the week at the top.
+
+**A task filled in from a sheet, seen in the app:** it counts as done for that week or month and can't be added again. A tap asks whether to take it away.
+
+### Last done, and late
+
+**Last** on any heading shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
+
+The date is red once the task is late (`isLate`):
+
+| Task | Late when |
+|---|---|
+| Every day, working days | A day it is planned on was missed |
+| Every week | More than 7 days have passed |
+| Every month, every 3 months, twice a year | The same date 1, 3 or 6 months on has passed |
+| Once in so many days, weeks or months | That many have passed |
+
+### How often
+
 - A task of every day can be planned on some weekdays only (**Days**).
-- Each frequency is sorted by itself in Edit our home. The order is the same on the card and in the month from paper.
+- **Other…** makes a task come once in so many days, weeks or months, from one of the person's choice (`every`, `starts_on`). Doing it late doesn't move the next ones.
+- Such a task stays on its daily, weekly or monthly sheet, with the circles in between crossed out (`isOn`). In the month from paper those are only marked by a tap of their own.
+- Times goes up to 15, because more circles are higher than a sheet.
+
+### Email reminder
+
+```mermaid
+flowchart LR
+  on["Reminder on"] --> due{"Overdue?"}
+  due -->|no| wait["No email"] --> due
+  due -->|yes| mail["Email to both,<br/>at the hour chosen"] --> done{"Done?"}
+  done -->|"not after 7 days"| mail
+  done -->|yes| due
+```
+
+| | |
+|---|---|
+| Off or on | Set for each task, off at first. A task planned every day can't have one |
+| Never recorded | Nothing says when it is overdue, so the person chooses the day of the first email (`remind_from`) |
+| Hour | Chosen in the task (`remind_at`), 9:00 at first. In the time zone of `DIGEST_TIMEZONE`, or Warsaw without it |
+| Contents | Everything due at that hour in one email (`emailOf`): since when each is overdue and when it was last done. Its link opens Shared |
+| Rules | `nextEmail` in `supabase/functions/_shared/homeDue.ts`, the same for the app and the email |
+
+- **Sending:** a job in the database (pg_cron) calls `home-reminders` every 15 minutes, and the emails go out through Resend from `REMINDERS_FROM`. How to set the job up stands at the end of `supabase/schema.sql`.
+- **If one fails:** a task counts as reminded only once the emails to both were accepted. Until then it is tried again.
+- **To try it:** called with `{"example": "<address>"}` and the key of the scheduled call, it sends only that address an email with made-up tasks.
+
+### Edit our home
+
+- Each frequency is sorted by itself. The order is the same on the card and in the month from paper.
 - A task can be deleted only while nothing is recorded for it. The database refuses it too, in case the other person just recorded something. The phone then says so, and Discard keeps the task.
-- A task's category names its printed page, and its heading groups it there. Its note is printed below its name, unless **Print** on that heading of the task is off.
-- The printed sheets are A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws them has its own measures, apart from `styles/`. The first weekly or yearly sheet printed sets the date that later ones count from.
-- Print offers last month, this one and the 12 after it, whole or from the 17th. Daily pages are chosen from the start, and longer ones in a month when a new sheet of theirs begins. Where the phone doesn't share the PDF after the first tap, Share asks for another.
-- Bank holidays are crossed out on the daily sheets of the categories chosen in Print, for the country chosen there. They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen. A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
+
+### Print
+
+| | |
+|---|---|
+| Paper | A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws it has its own measures, apart from `styles/` |
+| Months | Last month, this one and the 12 after it, whole or from the 17th |
+| Pages | A task's category names its page, and its heading groups it there. Its note is printed below its name, unless **Print** on the note is off |
+| Chosen from the start | Daily pages always. Longer ones in a month when a new sheet of theirs begins |
+| Weekly and yearly sheets | The first one printed sets the date that later ones count from |
+
+- Where the phone doesn't share the PDF after the first tap, Share asks for another.
+- **Bank holidays** are crossed out on the daily sheets of the categories chosen, for the country chosen.
+  - They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen.
+  - A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
 
 ## Shared parts
 

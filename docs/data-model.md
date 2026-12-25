@@ -171,7 +171,14 @@ erDiagram
 - **A day without an entry isn't recorded as not done.**
 - An entry is never changed: it is taken away and another added.
 - `icon` is a Lucide picture, such as `lucide:sofa`, or one of the short names in `pictures.tsx`, such as `bed`.
-- `prefs` of the home: `tracking` (`paper` or `phone`), `started` (the day the weekly and yearly sheets count from), `country` (for the bank holidays, such as `PL`) and `holidaysOff` (the categories that have them crossed out). If both people have a row, the older one counts.
+- If both people have a row of settings, the older one counts.
+
+| Key in `home_settings.prefs` | Meaning |
+|---|---|
+| `tracking` | `paper` or `phone` |
+| `started` | The day the weekly and yearly sheets count from |
+| `country` | For the bank holidays, such as `PL` |
+| `holidaysOff` | The categories that have the holidays crossed out |
 
 ## Settings
 

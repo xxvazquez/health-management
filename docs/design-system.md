@@ -1,6 +1,18 @@
 # Design system
 
-Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, then one file for each area. A new area gets a file of its own, listed in `index.css`. The pieces the screens are made of are listed under [Shared parts](architecture.md#shared-parts).
+How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, then one file for each area, listed in `index.css`. The pieces the screens are made of are listed under [Shared parts](architecture.md#shared-parts).
+
+- [Shared values](#shared-values)
+- [Layout](#layout)
+- [Text](#text)
+- [Colour](#colour)
+- [What can be tapped](#what-can-be-tapped)
+- [Warnings](#warnings)
+- [Icons](#icons)
+- [What the tests guard](#what-the-tests-guard)
+- [Assets](#assets)
+
+## Shared values
 
 | Token | For |
 |---|---|
@@ -23,24 +35,53 @@ Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, t
 | `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
 | `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
-- The margin at both sides is `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap.
-- Every group of choices begins and ends on those margins: boxes share the width of the row, they never float in it.
-- The white above a group of boxes and below it, or below its words, looks the same. `Boxes` sets it for every group.
-- A band stands 8px from boxes, and right against rows, which have their white inside. One rule in `windows.css` sets it for every sheet. A closed one stands against the next, with a line between them.
-- None of these values is typed a second time: `styles.test.ts` fails if one is.
-- Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
-- A new card gets its colours by adding one `.c-<name>` rule.
-- Dates are written in three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026" (`time.ts`). A date that stands alone below a box has two letters for the weekday, "Tu 22 Dec", so that Tuesday and Thursday differ.
-- Rank comes from place and colour before size: `--page` for the title of the page, `--title` for a card or window, `--text` for everything to read or tap (headings of sections, months, names), and `--label` in grey for what is said about it (a count, a time, a date). `--tiny` is only for inside a box, the week and the bar at the bottom, and `--lead` only for the wheels. Only the printed sheets write the month in full.
-- While a record of an earlier day is added or changed, a warning at the top of its sheet names that day (`Earlier`).
-- Every warning is the same `Hint`: a circle with an exclamation mark and one short, plain line in red, right beside what it is about. It says what is happening and, if it helps, what to do. No "Oops" and no blame.
+## Layout
+
+| What | Rule |
+|---|---|
+| Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
+| Groups of choices | Begin and end on those margins. Boxes share the width of the row, they never float in it |
+| White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
+| Bands | 8px from boxes, and right against rows, which have their white inside. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
+| Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
+| Bar of a sheet | Icons at the left, Done at the right |
+| Height | A sheet never gets lower while it is open, and the calendar is always six weeks high, so their buttons stay where they are |
+
+## Text
+
+| Size | For |
+|---|---|
+| `--page` | The title of the page |
+| `--title` | A card or a window |
+| `--text` | Everything to read or tap: headings of sections, months, names |
+| `--label` | In grey, what is said about it: a count, a time, a date |
+| `--tiny` | Only inside a box, the week and the bar at the bottom |
+| `--lead` | Only the wheels |
+
+- Rank comes from place and colour before size.
+- **Two typefaces.** Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. It gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything else has the phone's own letters.
+- **Larger text on the phone:** fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
+- **Long names** break between their words, "Tidy the / living room". Only a word too long for its box at any size gets a hyphen, where the phone knows the language.
+
+| Date | Such as |
+|---|---|
+| Day | "24 Dec" |
+| Day with its weekday | "Thursday 24 Dec" |
+| Month | "Dec 2026" |
+| Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
+
+The month is always short (`time.ts`). Only the printed sheets write it in full.
+
+## Colour
+
 - A chosen box fills with the colour of its section, also one with a colour in it. Nothing chosen gets an outline.
-- There are two typefaces. Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. A new one gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything to read or tap, the headings of sections included, has the phone's own letters.
-- With a larger text size fewer boxes share a row, so no word is split. A name breaks between its words, "Tidy the / living room". Only a word too long for its box at any size gets a hyphen where the phone knows the language. Text in the week strip stops growing where it would no longer fit.
-- A sheet never gets lower while it is open, also when a section in it closes, and the calendar is always six weeks high, so their buttons stay where they are.
-- A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it. The legend filters: tap one or several to see only those, and with none chosen all show.
-- Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.
-- There are three kinds of things to tap, and no others. `Press` and `Word` in `parts/Button.tsx` make the first two, and `reuse.test.ts` fails when a button is made in another way:
+- A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it.
+- The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
+- What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
+
+## What can be tapped
+
+Everything to tap is at least 44px high. Only a box in the week strip is less, 42px. There are three kinds, and no others:
 
 | Kind | For | Such as |
 |---|---|---|
@@ -48,17 +89,37 @@ Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, t
 | Word | Everything else that is said in a word | Done, Cancel, Today, Forgot password?, Try the demo, Sign out |
 | Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
 
-- A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
-- In the bar of a sheet, icons stand at the left and Done at the right.
-- Icons come from [Phosphor](https://phosphoricons.com), in its regular style. The one that is easiest to recognise wins. The list is in `scripts/phosphor.mjs`, which writes `src/day/parts/phosphor.ts`.
-- Phosphor has no icon for stool, so its heading has a swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`).
-- Only what no icon set shows clearly is drawn by hand: the seven stool types, some symptoms, such as cramps and mucus (`stoolIcons.tsx`), and the lifts (`ExerciseIcon.tsx`). An exercise without a drawing shows two letters of its name. A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
-- The picture of a home task comes from [Lucide](https://lucide.dev), because the printed sheets have those (`parts/pictures.tsx`). So does the panda that stands for one person; the zebra for the other is our own (`home/Animals.tsx`).
-- What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
-- A line with a note under its name has 8px above and below, so it is a little higher than the 44px of the others.
-- Lines of a list have a divider between them. One that opens has an arrow at the right that turns.
-- Icons are outlines. A dark, filled one stands out from the rest, so more of something is shown with more of a pale tint, as on the paper. The balls of Size are filled, because their size is what they say.
-- An icon is 20px.
+- `Press` and `Word` in `parts/Button.tsx` make the first two.
+- A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves.
+- On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
+
+## Warnings
+
+- Every warning is the same `Hint`: a circle with an exclamation mark and one short, plain line in red, right beside what it is about.
+- It says what is happening and, if it helps, what to do. No "Oops" and no blame.
+- While a record of an earlier day is added or changed, a warning at the top of its sheet names that day (`Earlier`).
+
+## Icons
+
+An icon is 20px and an outline.
+
+| For | Comes from |
+|---|---|
+| Almost everything | [Phosphor](https://phosphoricons.com), regular. The one that is easiest to recognise wins. `scripts/phosphor.mjs` has the list and writes `src/day/parts/phosphor.ts` |
+| The heading of stool | A swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`) |
+| The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
+| The lifts | Our own drawings (`ExerciseIcon.tsx`). An exercise without one shows two letters of its name |
+| Home tasks | [Lucide](https://lucide.dev), because the printed sheets have those (`parts/pictures.tsx`) |
+| The two people | Lucide's panda and our own zebra (`home/Animals.tsx`) |
+
+- Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
+- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest. The balls of Size are filled, because their size is what they say.
+
+## What the tests guard
+
+- `styles.test.ts` fails when one of the values above is typed a second time.
+- [`reuse.test.ts`](architecture.md#shared-parts) fails when a header, a panel, a list or a button is made in another way.
+- A new card gets its colours by adding one `.c-<name>` rule.
 
 ## Assets
 
