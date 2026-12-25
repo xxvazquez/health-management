@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/**"
+      - ".github/workflows/deploy-functions.yml"
   workflow_dispatch: {}
 
 # Changing a secret's value in GitHub does NOT re-run this workflow —
@@ -32,7 +33,9 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Named, because looking up the latest one can hit GitHub's limit,
+          # and a new major version can change how the commands below work.
+          version: 3.8.0
 
       - name: Deploy every function under supabase/functions
         run: |
@@ -43,7 +46,7 @@ jobs:
             # These check the scheduler's key themselves (see isScheduledCall).
             flags=""
             case "$fn" in reminder-cron|home-reminders) flags="--no-verify-jwt" ;; esac
-            supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" $flags
+            supabase functions deploy "$fn" --remote="${{ secrets.SUPABASE_PROJECT_REF }}" --yes $flags
           done
 
       # Every secret an Edge Function needs is pushed into Supabase's own
@@ -74,5 +77,5 @@ jobs:
             [ -n "$val" ] && args+=("$key=$val")
           done
           if [ ${#args[@]} -gt 0 ]; then
-            supabase secrets set --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" "${args[@]}"
+            supabase secrets set --remote="${{ secrets.SUPABASE_PROJECT_REF }}" --yes "${args[@]}"
           fi
