@@ -9,6 +9,12 @@ export type IconNode = [string, Record<string, string | number>, IconNode?][];
 
 /** A task keeps the name of its Lucide picture after this. */
 const PREFIX = "lucide:";
+/** A short name without it, and the Lucide picture for it. */
+const SHORT: Record<string, string> = {
+  square: "square", heart: "heart", home: "house", gift: "gift", travel: "send", cart: "shopping-cart", book: "book-open", star: "star", sparkle: "sparkles", tag: "tag", shirt: "shirt", tools: "wrench", leaf: "leaf", mug: "coffee", camera: "camera", music: "music", pill: "pill", flask: "flask-conical", clipboard: "clipboard-list",
+  calendar: "calendar", bell: "bell", clock: "clock", drop: "droplet", activity: "activity", dumbbell: "dumbbell", bed: "bed", car: "car", sun: "sun", moon: "moon", key: "key", bag: "shopping-bag", eye: "eye", bottle: "milk", folder: "folder", flag: "flag", bookmark: "bookmark", sprout: "sprout", apple: "apple",
+  bean: "bean", grain: "wheat", milk: "milk", carton: "milk", meat: "beef", fish: "fish", nut: "nut", oil: "droplet", jar: "soup", tin: "cylinder", stomach: "activity", gem: "gem", cross: "cross", tube: "test-tube", fork: "utensils",
+};
 const known = new Map<string, Promise<IconNode | null>>();
 
 /** One picture, the same for the screen and for paper. Null when there is none of that name. */
@@ -16,9 +22,10 @@ export function loadPicture(key: string): Promise<IconNode | null> {
   const loading =
     known.get(key) ??
     (async () => {
-      if (!key.startsWith(PREFIX)) return null;
+      const name = key.startsWith(PREFIX) ? key.slice(PREFIX.length) : SHORT[key];
+      if (!name) return null;
       const { default: all } = await import("lucide-react/dynamicIconImports");
-      const load = (all as unknown as Record<string, () => Promise<{ __iconData?: { node: IconNode } }>>)[key.slice(PREFIX.length)];
+      const load = (all as unknown as Record<string, () => Promise<{ __iconData?: { node: IconNode } }>>)[name];
       return (load && (await load()).__iconData?.node) ?? null;
     })();
   known.set(key, loading);

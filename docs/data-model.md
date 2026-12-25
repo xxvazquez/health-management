@@ -172,6 +172,7 @@ erDiagram
 
 - **A day without an entry isn't recorded as not done.** Entries without a date are totals of a month and aren't shown.
 - An entry is never changed: it is taken away and another added.
+- `icon` is a Lucide picture, such as `lucide:sofa`, or one of the short names in `pictures.tsx`, such as `bed`.
 - `prefs` of the home: `tracking` (`paper` or `phone`), `started` (the day the weekly and yearly sheets count from), `country` (for the bank holidays, such as `PL`) and `holidaysOff` (the categories that have them crossed out). If both people have a row, the older one counts.
 
 ## Settings
