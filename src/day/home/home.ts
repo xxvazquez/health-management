@@ -2,7 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, addMonths, dateOfMonth, monthDays, writeSpan } from "../time";
+import { addDays, addMonths, dateOfMonth, monthDays, shortDay, writeSpan } from "../time";
 import { isOn, weekday, weekStart, yearBlock } from "./sheets";
 
 /** How often a task comes, as stored, and in words. */
@@ -145,6 +145,7 @@ export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find(
  * or months, "Sept – Nov", because the sheet doesn't say on which day. */
 export function writeDone(one: Done, day: string): string {
   const end = endOf(one);
+  if (one.covers === "day" && end.slice(0, 4) === day.slice(0, 4)) return shortDay(end);
   const inDays = one.covers === "day" || one.covers === "week";
   return writeSpan(one.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
 }

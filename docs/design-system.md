@@ -29,7 +29,7 @@ Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, t
 - None of these values is typed a second time: `styles.test.ts` fails if one is.
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
-- Dates are written in three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026" (`time.ts`). Only the printed sheets write the month in full.
+- Dates are written in three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026" (`time.ts`). A date that stands alone below a box has two letters for the weekday, "Tu 22 Dec", so that Tuesday and Thursday differ. Only the printed sheets write the month in full.
 - While a record of an earlier day is added or changed, a warning at the top of its sheet names that day (`Earlier`).
 - Every warning is the same `Hint`: a circle with an exclamation mark and one short, plain line in red, right beside what it is about. It says what is happening and, if it helps, what to do. No "Oops" and no blame.
 - A chosen box fills with the colour of its section, also one with a colour in it. Nothing chosen gets an outline.

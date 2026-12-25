@@ -41,6 +41,8 @@ export const write = (day: string, options: Intl.DateTimeFormatOptions) => noon(
 export const writeSpan = (start: string, end: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", options).formatRange(noon(start), noon(end));
 /** Dates are written in these three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026". */
 export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "short" });
+/** "Tu 22 Dec": two letters, so that Tuesday and Thursday differ also where a day stands alone. */
+export const shortDay = (day: string) => `${write(day, { weekday: "short" }).slice(0, 2)} ${dayAndMonth(day)}`;
 export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });
 export const dateOfMonth = (day: string) => Number(day.slice(8));

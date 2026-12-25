@@ -147,7 +147,7 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     did("z", "ba", "2026-12-07", { covers: "week" });
     await start();
     fireEvent.click(screen.getByRole("switch", { name: "Last time" }));
-    expect(await screen.findByRole("button", { name: "Bed, last 20 Dec, late" })).toHaveTextContent("20 Dec");
+    expect(await screen.findByRole("button", { name: "Bed, last Su 20 Dec, late" })).toHaveTextContent("Su 20 Dec");
     screen.getByRole("button", { name: "Dishes" });
     await press(/^Weekly/);
     screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec, late$/ });
