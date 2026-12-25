@@ -1,6 +1,6 @@
 import { addDays } from "../_shared/days.ts";
 import { canRemind, lastOf, lateFrom, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
-import { block, emailPage, HOME_SOFT, SITE } from "../_shared/look.ts";
+import { emailPage, item, SITE } from "../_shared/look.ts";
 
 export interface TaskRow {
   id: string;
@@ -61,7 +61,7 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
     text: [`${TITLE}\n${sentence}`, ...tasks.map(({ name, state, note }) => [name, state, note].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
-    html: emailPage({ about: "Home reminders", title: TITLE, sentence, content: tasks.map(({ name, state, note }) => block(safe(name), state, note, HOME_SOFT)).join(""), link: SHARED, why: WHY }),
+    html: emailPage({ title: TITLE, sentence, content: tasks.map(({ name, state, note }) => item(safe(name), state, note)).join(""), link: SHARED, why: WHY }),
   };
 }
 
