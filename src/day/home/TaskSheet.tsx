@@ -86,7 +86,7 @@ export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose 
           </select>
           <Icon name="choose" size={16} />
         </Field>
-        {canRemind(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={(remindFrom) => set({ remindFrom })} />}
+        {canRemind(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
         <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
       </Fields>
       {words.repeat === "daily" && !own && (

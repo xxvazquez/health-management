@@ -2,7 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, addMonths, dateOfMonth, monthDays, shortDay, writeSpan } from "../time";
+import { addDays, addMonths, dateOfMonth, daysBetween, monthDays, shortDay, writeSpan } from "../time";
 import { isOn, weekday, weekStart, yearBlock } from "./sheets";
 
 /** How often a task comes, as stored, and in words. */
@@ -48,6 +48,8 @@ export interface HomeTask {
   icon?: string | null;
   /** The first day an email may remind of it. None is no reminder. */
   remindFrom?: string;
+  /** The hour it comes at, "09:00". */
+  remindAt?: string;
 }
 
 /** Who did something: the person here, the other one, or both together. */
@@ -66,6 +68,9 @@ export interface Done {
   covers: Covers;
   amount: number;
 }
+
+/** The hour of an email reminder until another is chosen. */
+export const REMIND_AT = "09:00";
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -90,6 +95,7 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
       section: text(row.section),
       icon: text(row.icon) || null,
       remindFrom: text(row.remind_from),
+      remindAt: text(row.remind_at).slice(0, 5) || REMIND_AT,
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : 1));
 }
@@ -176,12 +182,12 @@ export const isLate = (task: HomeTask, last: Done, day: string) => day > dueAfte
 /** A task of every day has no reminder: it would be an email a day. */
 export const canRemind = (task: HomeTask) => !isDaily(task) || (task.every ?? 1) > 1;
 const AGAIN = 7;
-/** The next day an email reminds of a task: when it is due, and once more a week later if it still isn't done. Null after that. */
-export function nextEmail(task: HomeTask, last: Done | undefined, today: string): string | null {
+/** The next day, from `day` on, that an email reminds of a task: when it is due, and every week after that until it is done. */
+export function nextEmail(task: HomeTask, last: Done | undefined, day: string): string | null {
   if (!task.remindFrom || !canRemind(task)) return null;
   const due = last ? dueAfter(task, endOf(last)) : "";
   const first = due > task.remindFrom ? due : task.remindFrom;
-  return [first, addDays(first, AGAIN)].find((day) => day >= today) ?? null;
+  return addDays(first, AGAIN * Math.max(0, Math.ceil(daysBetween(first, day) / AGAIN)));
 }
 /** The days the first email of a task never recorded can come: tomorrow, or a week later each time, for as long as it takes to come again. */
 export function firstEmails(task: HomeTask, today: string): string[] {
@@ -247,8 +253,8 @@ export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: 
 }
 
 /** What can be changed about a task. */
-export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon" | "remindFrom">;
-const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null, remindFrom = "" }: TaskWords): Row => ({
+export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon" | "remindFrom" | "remindAt">;
+const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null, remindFrom = "", remindAt = REMIND_AT }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
   // A page of its own would win over the category.
@@ -263,6 +269,7 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
   section: tidy(section),
   icon,
   remind_from: remindFrom || null,
+  remind_at: remindAt,
 });
 export const changeTask = (id: string, words: TaskWords): Change => ({ table: "home_tasks", edit: { id, ...columns(words) } });
 export const addTask = (tasks: HomeTask[], words: TaskWords): Change => ({

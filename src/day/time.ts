@@ -39,9 +39,11 @@ export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_ST
 export const write = (day: string, options: Intl.DateTimeFormatOptions) => noon(day).toLocaleDateString("en-GB", options);
 /** "7–13 Dec", or one date when both are the same. */
 export const writeSpan = (start: string, end: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", options).formatRange(noon(start), noon(end));
-/** Dates are written in these three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026". */
+/** Dates are written in these ways, always with the short month: "24 Dec", "Thursday 24 Dec", "Thu 24 Dec" in a row to fill in, and "Dec 2026". */
 export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "short" });
-/** "Tu 22 Dec": two letters, so that Tuesday and Thursday differ also where a day stands alone. */
+/** "Tue 22 Dec". */
+export const namedDay = (day: string) => `${write(day, { weekday: "short" })} ${dayAndMonth(day)}`;
+/** "Tu 22 Dec", only for the small last dates in a row of boxes. Two letters, so that Tuesday and Thursday differ. */
 export const shortDay = (day: string) => `${write(day, { weekday: "short" }).slice(0, 2)} ${dayAndMonth(day)}`;
 export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });

@@ -176,14 +176,16 @@ it("calls a task late once it has waited longer than planned", () => {
   from("twice-yearly", "2026-06-10", "2026-12-10", "2026-12-11");
 });
 
-it("emails when a task is due, once more a week later, and then no more", () => {
+it("emails when a task is due, and every week after that until it is done", () => {
   const task = { id: "t", name: "Mattress", repeat: "quarterly", perPeriod: 1, remindFrom: "2027-01-05" } as HomeTask;
   const done = (date: string): Done => ({ id: "d", taskId: "t", who: "both", date, covers: "day", amount: 1 });
   const next = (last: string | null, day: string, more: Partial<HomeTask> = {}) => nextEmail({ ...task, ...more }, last ? done(last) : undefined, day);
   expect(next("2027-01-10", "2027-01-11")).toBe("2027-04-10");
   expect(next("2027-01-10", "2027-04-10")).toBe("2027-04-10");
   expect(next("2027-01-10", "2027-04-11")).toBe("2027-04-17");
-  expect(next("2027-01-10", "2027-04-18")).toBeNull();
+  expect(next("2027-01-10", "2027-04-18")).toBe("2027-04-24");
+  expect(next("2027-01-10", "2027-08-07")).toBe("2027-08-07");
+  expect(next("2027-08-07", "2027-08-08")).toBe("2027-11-07");
   // Late already when it is turned on, and never recorded: from the first day it may.
   expect(next("2026-05-01", "2027-01-04")).toBe("2027-01-05");
   expect(next(null, "2027-01-04")).toBe("2027-01-05");
@@ -201,9 +203,11 @@ it("turns an email reminder on, and drops it with a task that becomes daily", as
   fireEvent.change(screen.getByLabelText("Email reminder"), { target: { value: "on" } });
   expect(screen.getByLabelText("First email")).toHaveValue(addDays(today, 1));
   fireEvent.change(screen.getByLabelText("First email"), { target: { value: addDays(today, 8) } });
+  expect(screen.getByLabelText("Time")).toHaveValue("09:00");
+  fireEvent.change(screen.getByLabelText("Time"), { target: { value: "18:00" } });
   await press("Save");
   const stored = () => far.rows("home_tasks").find((row) => row.name === "Toothbrush");
-  await waitFor(() => expect(stored()).toMatchObject({ remind_from: addDays(today, 8) }));
+  await waitFor(() => expect(stored()).toMatchObject({ remind_from: addDays(today, 8), remind_at: "18:00" }));
   await press("Edit Toothbrush");
   fireEvent.change(screen.getByLabelText("How often"), { target: { value: "daily" } });
   await press("Save");
