@@ -18,7 +18,7 @@ import { Icon } from "./parts/icons";
 import { Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
 import { Places, type Place } from "./parts/Places";
-import { TypeIcon } from "./stool/stoolIcons";
+import { StoolIcon, TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
@@ -202,7 +202,7 @@ function Day({ account, shared }: { account?: Account; shared?: boolean }) {
             <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} onFill={() => setOpen({ sheet: "from paper" })} />
           ) : (
             <>
-              <Card title="Stool" icon={<TypeIcon type={4} size={20} />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
+              <Card title="Stool" icon={<StoolIcon />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
                 {failed && <NotSaved hint="Tap the type again." />}
                 <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
               </Card>

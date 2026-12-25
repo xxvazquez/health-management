@@ -12,7 +12,7 @@ import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
-import { TypeIcon, WordIcon } from "./stoolIcons";
+import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
@@ -86,7 +86,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
     <>
       <Sheet
         title={stool.date === today ? "Stool" : `Stool, ${write(stool.date, { day: "numeric", month: "short" })}`}
-        icon={<TypeIcon type={4} size={20} />}
+        icon={<StoolIcon />}
         tone="stool"
         onClose={leave}
         // Done only ends the arranging then, and a Cancel beside it would seem to do the same.
