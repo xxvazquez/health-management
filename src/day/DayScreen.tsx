@@ -5,6 +5,7 @@ import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
+import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { Calendar } from "./Calendar";
 import { Animals } from "./home/Animals";
 import { HomeCard } from "./home/HomeCard";
@@ -18,7 +19,7 @@ import { Icon } from "./parts/icons";
 import { Hint, Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
 import { Places, type Place } from "./parts/Places";
-import { StoolIcon, TypeIcon } from "./stool/stoolIcons";
+import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
@@ -114,6 +115,8 @@ function Day({ account }: { account?: Account }) {
   /** Marked from paper and not saved yet. Kept here, so a look at Day doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
   const { counts, names, looks } = useHome();
+  const preferences = rows("user_preferences")[0];
+  const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
   const go = (next: Place) => {
     setPlace(next);
     window.scrollTo(0, 0);
@@ -187,10 +190,10 @@ function Day({ account }: { account?: Account }) {
                 })
               ) : (
                 <>
-                  {byDay.get(date)?.map((stool) => (
+                  {stoolShown && byDay.get(date)?.map((stool) => (
                     <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
                   ))}
-                  {workouts.get(date)?.map((last) => {
+                  {workoutShown && workouts.get(date)?.map((last) => {
                     const exercise = exercises.find((other) => other.id === last.item_id)!;
                     return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
                   })}
@@ -202,11 +205,14 @@ function Day({ account }: { account?: Account }) {
             <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} today={today} marks={marks} onMark={setMarks} covered={open !== null} />
           ) : (
             <>
-              <Card title="Stool" icon={<StoolIcon />} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
-                {failed && <NotSaved hint="Tap the type again." />}
-                <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
-              </Card>
-              <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />
+              {stoolShown && (
+                <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
+                  {failed && <NotSaved hint="Tap the type again." />}
+                  <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
+                </Card>
+              )}
+              {workoutShown && <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />}
+              {!AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
             </>
           )}
         </>
@@ -216,7 +222,7 @@ function Day({ account }: { account?: Account }) {
         <Quiet>Loading your records…</Quiet>
       )}
       <Places now={place} onGo={go} />
-      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={place === "day" ? byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={place === "day" && stoolShown ? byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open?.sheet === "problems" && <Problems problems={problems} onClose={close} />}
       {open?.sheet === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {open?.sheet === "edit stool" && <StoolEdit onClose={close} />}

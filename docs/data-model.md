@@ -184,6 +184,7 @@ erDiagram
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
+| `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
 | `homeDates` | Whether each home task shows when it was last done |
 | `homeNames` | `partner`: what the person calls the other one. Absent = "Partner" |
 

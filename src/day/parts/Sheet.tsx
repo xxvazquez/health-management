@@ -29,8 +29,8 @@ function useSlideOut(dialog: RefObject<HTMLDialogElement | null>) {
   }, [dialog]);
 }
 
-/** Keeps a sheet as high as it has been, so its buttons stay where they are when something in it closes. */
-function useSteady(dialog: RefObject<HTMLDialogElement | null>) {
+/** Keeps a sheet as high as it has been, so its buttons stay where they are when something in it closes. Another `page` starts afresh. */
+function useSteady(dialog: RefObject<HTMLDialogElement | null>, page?: string) {
   useEffect(() => {
     const sheet = dialog.current;
     if (!sheet || typeof ResizeObserver === "undefined") return;
@@ -42,8 +42,11 @@ function useSteady(dialog: RefObject<HTMLDialogElement | null>) {
       sheet.style.setProperty("--least", `${highest}px`);
     });
     watch.observe(sheet);
-    return () => watch.disconnect();
-  }, [dialog]);
+    return () => {
+      watch.disconnect();
+      sheet.style.removeProperty("--least");
+    };
+  }, [dialog, page]);
 }
 
 /** The icons at the left of a sheet: with `onBack`, on a page inside it, Back comes first. */
@@ -77,14 +80,15 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
 
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
- * stands at the right unless something else is given, with `also` before it. */
-export function Sheet({ title, icon, tone, onClose, left, also, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+ * stands at the right unless something else is given, with `also` before it.
+ * One that shows a page of its own in the same sheet names it in `page`, and gets the height of each. */
+export function Sheet({ page, title, icon, tone, onClose, left, also, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
   useOpen(dialog);
   useSlideOut(dialog);
-  useSteady(dialog);
+  useSteady(dialog, page);
   const pull = (by: number) => {
     if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
   };

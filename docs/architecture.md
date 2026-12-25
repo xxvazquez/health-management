@@ -51,7 +51,8 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
-| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Manage Day screen, Save a copy, Help, the version |
+| | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
 | | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |

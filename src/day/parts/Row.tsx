@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 
-export const Tile = ({ icon }: { icon: IconName }) => (
+/** An icon in a box: one of the shared ones by its name, or a drawing. */
+export const Tile = ({ icon }: { icon: IconName | Exclude<ReactNode, string> }) => (
   <span className="tile">
-    <Icon name={icon} />
+    {typeof icon === "string" ? <Icon name={icon as IconName} /> : icon}
   </span>
 );
 

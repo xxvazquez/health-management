@@ -307,7 +307,7 @@ test.describe("day", () => {
         return { left: [...new Set(side(a).map((one) => Math.round(one.left - edge.left)))], right: [...new Set(side(b).map((one) => Math.round(edge.right - one.right)))] };
       }, [left, right]);
     const same = { left: [16], right: [16] };
-    expect(await margins("main", ".top h1 small", ".top .initial")).toEqual(same);
+    expect(await margins("main", ".top h1 small", ".top .tile")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
     expect(await margins("dialog", ".edit .grip path", ".edit .act:last-child svg")).toEqual(same);
@@ -543,7 +543,7 @@ test.describe("day", () => {
     expect(await word.locator(".two").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
-  test("the arrows of the calendar and Done in Settings stay where they are", async ({ page }) => {
+  test("the arrows of the calendar stay where they are, and Help as high as it was, but Settings after it has no empty space", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Calendar" }).click();
     const back = page.getByRole("button", { name: "Previous month" });
@@ -557,18 +557,19 @@ test.describe("day", () => {
 
     await page.getByRole("button", { name: "Settings" }).click();
     const settings = page.getByRole("dialog");
+    const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
+    const own = await height();
     await settings.getByRole("button", { name: "Help" }).click();
+    await expect(settings.getByText("Hold a box")).toBeVisible();
     // A section that closes leaves the window where it is.
     const top = async () => (await settings.boundingBox())!.y;
     const before = await top();
     await settings.getByRole("button", { name: "Shortcuts" }).click();
     await expect(settings.getByText("Hold a box")).toBeHidden();
     expect(await top()).toBe(before);
-    const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
-    const helping = await height();
     await settings.getByRole("button", { name: "Back" }).click();
     await expect(settings.getByRole("button", { name: "Help" })).toBeVisible();
-    expect(await height()).toBe(helping);
+    await expect.poll(height).toBe(own);
   });
 
   test("no word is split when the phone's text is larger", async ({ page }) => {

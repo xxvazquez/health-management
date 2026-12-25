@@ -3,6 +3,8 @@
 .day :is(.note, .add input, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 .day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
+/* A name with a note under it needs more white than one line does. */
+.day .row:has(> span > small) { padding-block: var(--gap); }
 .day .row .logo { width: var(--tile); }
 .day .row > :is(a, button) { margin: -4px 0; }
 .day .row .when { font-size: var(--label); color: var(--ink2); font-variant-numeric: tabular-nums; }

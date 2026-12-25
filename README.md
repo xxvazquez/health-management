@@ -36,7 +36,7 @@ One screen, Day, for whoever signs in. Shared, at the bottom, is for what two pe
 | **Edit home tasks** | Add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Print** | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly. Bank holidays can be crossed out for the categories chosen |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. Example: one phone sets a stool's size to large while another, offline, sets it to small. Both versions are shown and you keep one |
-| **Settings** | Your account, a copy of all your records in one file, Help, and Sign out |
+| **Settings** | Your account, which areas Day shows, a copy of all your records in one file, Help, and Sign out |
 
 ---
 

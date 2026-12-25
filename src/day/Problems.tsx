@@ -5,6 +5,7 @@ import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
+import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { doneFrom, settingsInWords, taskInWords, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
 import { layoutOf, layoutText } from "./parts/layout";
@@ -109,6 +110,7 @@ function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
     layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, now)),
     ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => choice.name))),
     order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
+    ...AREA_NAMES.map((area) => `${AREAS[area].name}: ${isShown(now, area) ? "on Day" : "hidden"}`),
   ];
 }
 

@@ -1,7 +1,7 @@
+import { AREAS } from "../areas";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Card } from "../parts/Card";
-import { Icon } from "../parts/icons";
 import { ExerciseIcon } from "./ExerciseIcon";
 import type { Exercise, Lift } from "./workout";
 
@@ -10,7 +10,7 @@ export function WorkoutCard({ exercises, done, onPick, onEdit }: { exercises: Ex
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const offered = exercises.filter((exercise) => exercise.on);
   return (
-    <Card title="Workout" icon={<Icon name="straining" />} tone="workout" onEdit={onEdit}>
+    <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" onEdit={onEdit}>
       {offered.length > 0 ? (
         <Boxes
           label="Exercises"

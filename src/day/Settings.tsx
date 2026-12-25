@@ -1,15 +1,21 @@
 import { useState } from "react";
+import { useData } from "@/data/DataProvider";
 import { appVersion } from "@/lib/appVersion";
 import { connected, signOut, type Account } from "./account";
+import { AREA_NAMES, AREAS, isShown, showArea } from "./areas";
 import { Help } from "./Help";
 import { Word } from "./parts/Button";
-import { Icon } from "./parts/icons";
+import { Icon, type IconName } from "./parts/icons";
+import { Letters } from "./parts/Letters";
 import { Logo } from "./parts/Name";
+import { NotSaved } from "./parts/NotSaved";
 import { Row, Tile } from "./parts/Row";
 import { Confirm, Sheet, Tools, useBackCloses } from "./parts/Sheet";
+import { Toggle } from "./parts/Toggle";
+import { useChanges } from "./parts/useSaving";
 import { SaveCopy } from "./SaveCopy";
 
-const Letter = ({ email }: { email?: string }) => <i className="initial">{email ? email.charAt(0).toUpperCase() : <Icon name="person" />}</i>;
+const Letter = ({ email }: { email?: string }) => <Tile icon={email ? <Letters name={email.charAt(0)} /> : "person"} />;
 
 /** Settings opens from the first letter of the email, or from a person when nobody is signed in. */
 export function Initial({ email, onOpen }: { email?: string; onOpen: () => void }) {
@@ -20,21 +26,47 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
   );
 }
 
+/** The pages inside Settings, by the name of their row. */
+type Page = "Manage Day screen" | "Help";
+
+/** What stands on Day. */
+function ManageDay() {
+  const { rows, read } = useData();
+  const { failed, change } = useChanges();
+  return (
+    <>
+      {failed && <NotSaved />}
+      {AREA_NAMES.map((area) => (
+        <Row
+          key={area}
+          picture={<Tile icon={AREAS[area].icon} />}
+          name={AREAS[area].name}
+          end={<Toggle says={AREAS[area].name} on={isShown(rows("user_preferences")[0], area)} onTurn={(on) => void change(async () => [showArea((await read("user_preferences"))[0], area, on)])} />}
+        />
+      ))}
+    </>
+  );
+}
+
 /** Without an account nobody is signed in and the records are sample data. */
 export function Settings({ account, unsent, unanswered, onClose }: { account?: Account; unsent: number; unanswered: number; onClose: () => void }) {
-  const [helping, setHelping] = useState(false);
+  const { arrived } = useData();
+  const [page, setPage] = useState<Page | null>(null);
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
   useBackCloses(true, () => {
     if (leaving) setLeaving(false);
-    else if (helping) setHelping(false);
+    else if (page) setPage(null);
     else onClose();
-    return !leaving && !helping;
+    return !leaving && !page;
   });
+  const row = (name: Page, icon: IconName) => <Row picture={<Tile icon={icon} />} name={name} end={<Icon name="next" size={16} />} onClick={() => setPage(name)} />;
   return (
-    <Sheet title={helping ? "Help" : "Settings"} icon={null} tone="app" onClose={onClose} left={helping && <Tools onBack={() => setHelping(false)} />}>
-      {helping ? (
+    <Sheet page={page ?? undefined} title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} left={page && <Tools onBack={() => setPage(null)} />}>
+      {page === "Help" ? (
         <Help signedIn={account !== undefined} />
+      ) : page ? (
+        <ManageDay />
       ) : (
         <>
           {account ? (
@@ -42,8 +74,10 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           ) : (
             <Row picture={<Letter />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
+          {/* Only once the settings are here, so that none is changed unseen. */}
+          {arrived && row("Manage Day screen", "day")}
           {account && <SaveCopy owner={account.id} />}
-          <Row picture={<Tile icon="help" />} name="Help" end={<Icon name="next" size={16} />} onClick={() => setHelping(true)} />
+          {row("Help", "help")}
           <Row picture={<Logo />} name={version} note={date} />
         </>
       )}
