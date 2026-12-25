@@ -116,7 +116,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | Section | Choices | Can be |
 |---|---|---|
 | Type | 1–7 | Nothing: it is always first |
-| Symptoms, Characteristics, Paper, Cleaned with | The person's own words | Added, renamed, moved, sorted A–Z or Z–A, archived, deleted if no stool has the word |
+| Symptoms, Details, Paper, Cleaned with | The person's own words | Added, renamed, moved, sorted A–Z or Z–A, archived, deleted if no stool has the word |
 | Colour | Seven colours | Archived |
 | Pellets, Pieces, Size, Time on toilet | A fixed scale | Archived |
 | Note | A text | |

@@ -214,7 +214,7 @@ describe("stool on Day", () => {
     await open();
     const before = structuredClone(stools());
     tap("Edit stool");
-    tap("Edit Characteristics", await sheet());
+    tap("Edit Details", await sheet());
     tap("Edit Smelly", await sheet());
     const inside = screen.getByRole("dialog", { name: "Edit choice" });
     // A stool has it, so it can't be deleted.

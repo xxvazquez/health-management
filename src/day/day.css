@@ -46,10 +46,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .t-period { --s: var(--period); --c: var(--period); }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
-/* Every title, of a page, a card or a window, a new one too. The headings of sections are to read.
- * These letters are wide, so they stand a little closer, and the longest title keeps clear of the icons beside it. */
-.day :is(h1, h2) { font-family: var(--titles); letter-spacing: -.02em; }
-.day h1 small { font-family: var(--reading); letter-spacing: normal; }
+/* Every title, of a page, a card or a window, a new one too. The headings of sections are to read. */
+.day :is(h1, h2) { font-family: var(--titles); }
+.day h1 small { font-family: var(--reading); }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }

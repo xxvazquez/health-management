@@ -212,7 +212,7 @@ test.describe("day", () => {
     // Back in its own place, also after the others have moved.
     await edit.getByRole("button", { name: "Bring back Paper" }).click();
     await expect(edit.getByRole("list", { name: "Archived" })).toHaveCount(0);
-    await expect(edit.locator(".movable li")).toHaveText(["Note", "Symptoms", "Characteristics", "Pellets", "Pieces", "Size", "Colour", "Paper", "Cleaned with", "Time on toilet"]);
+    await expect(edit.locator(".movable li")).toHaveText(["Note", "Symptoms", "Details", "Pellets", "Pieces", "Size", "Colour", "Paper", "Cleaned with", "Time on toilet"]);
 
     await edit.getByRole("button", { name: "Edit Colour" }).click();
     const colour = page.getByRole("dialog", { name: "Colour" });
@@ -373,8 +373,8 @@ test.describe("day", () => {
       await open(name);
       await look(name);
       if (name === "Edit stool") {
-        await open("Edit Characteristics");
-        await look("Characteristics");
+        await open("Edit Details");
+        await look("Details");
       }
       await done();
     }
@@ -439,7 +439,7 @@ test.describe("day", () => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });
-    const group = sheet.getByRole("group", { name: "Characteristics" });
+    const group = sheet.getByRole("group", { name: "Details" });
     const box = (name: string) => group.getByRole("button", { name, exact: true });
     const names = () => group.locator("[data-word]").allTextContents();
     await box("Smelly").scrollIntoViewIfNeeded();
@@ -503,8 +503,8 @@ test.describe("day", () => {
   test("a list sorts both ways and back, and a word stops where two lines are full", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("button", { name: "Edit Characteristics" }).click();
-    const list = page.getByRole("dialog", { name: "Characteristics" });
+    await page.getByRole("button", { name: "Edit Details" }).click();
+    const list = page.getByRole("dialog", { name: "Details" });
     const names = () => list.locator(".edit .name").allTextContents();
     const before = await names();
     const sorted = [...before].sort((a, b) => a.localeCompare(b));
@@ -516,7 +516,7 @@ test.describe("day", () => {
     await expect.poll(names).toEqual(before);
     await expect(list.getByRole("button", { name: "Undo" })).toHaveCount(0);
 
-    await list.getByRole("button", { name: "Add to Characteristics" }).click();
+    await list.getByRole("button", { name: "Add to Details" }).click();
     const field = list.getByRole("textbox", { name: "New choice" });
     // It goes by the room a name takes: many narrow letters fit, few wide ones.
     await page.keyboard.type("illi ".repeat(6));
@@ -621,8 +621,8 @@ test.describe("day", () => {
 
     // Back in Edit begins at the margin too.
     await page.getByRole("button", { name: "Edit stool" }).click();
-    await page.getByRole("button", { name: "Edit Characteristics" }).click();
-    await expect(page.getByRole("dialog", { name: "Characteristics" })).toBeVisible();
+    await page.getByRole("button", { name: "Edit Cleaned with" }).click();
+    await expect(page.getByRole("dialog", { name: "Cleaned with" })).toBeVisible();
     expect(Math.abs((await begins("header svg path")) - 16)).toBeLessThan(1.5);
     // The longest title stands further from the three icons than they do from each other, on every phone.
     for (const width of [360, 375, 440]) {
