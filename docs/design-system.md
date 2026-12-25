@@ -35,7 +35,7 @@ Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, t
 - Every warning is the same `Hint`: a circle with an exclamation mark and one short, plain line in red, right beside what it is about. It says what is happening and, if it helps, what to do. No "Oops" and no blame.
 - A chosen box fills with the colour of its section, also one with a colour in it. Nothing chosen gets an outline.
 - There are two typefaces. Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. A new one gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything to read or tap, the headings of sections included, has the phone's own letters.
-- With a larger text size fewer boxes share a row, so no word is split. One too long for its box at any size gets a hyphen where the phone knows the language. Text in the week strip stops growing where it would no longer fit.
+- With a larger text size fewer boxes share a row, so no word is split. A name breaks between its words, "Tidy the / living room". Only a word too long for its box at any size gets a hyphen where the phone knows the language. Text in the week strip stops growing where it would no longer fit.
 - A sheet never gets lower while it is open, also when a section in it closes, and the calendar is always six weeks high, so their buttons stay where they are.
 - A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it. The legend filters: tap one or several to see only those, and with none chosen all show.
 - Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.

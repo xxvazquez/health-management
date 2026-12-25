@@ -396,19 +396,24 @@ test.describe("day", () => {
       await page.setViewportSize({ width, height: 800 });
       const wrong = await sheet.evaluate((box) => {
         const edge = box.getBoundingClientRect();
+        const lines = (text: Node) => {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          return new Set([...range.getClientRects()].map((one) => one.top)).size;
+        };
         const words = [...box.querySelectorAll(".tiles button")].flatMap((button) => {
           const text = button.querySelector(".tile + span")?.firstChild;
           if (!text) return [];
           const range = document.createRange();
           range.selectNodeContents(text);
-          return [{ word: text.textContent!, at: range.getBoundingClientRect(), lines: new Set([...range.getClientRects()].map((one) => one.top)).size }];
+          return [{ word: text.textContent!, at: range.getBoundingClientRect(), split: [...button.querySelectorAll(".two > span")].some((part) => part.firstChild && lines(part.firstChild) > 1) }];
         });
         return {
           count: words.length > 15,
           cut: [...box.querySelectorAll(".two")].filter((name) => name.scrollHeight > name.clientHeight + 1).map((name) => name.textContent),
           outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
           touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 4.5).map(({ word }) => word),
-          broken: words.filter(({ word, lines }) => lines > word.split(" ").length).map(({ word }) => word),
+          broken: words.filter(({ split }) => split).map(({ word }) => word),
         };
       });
       expect(wrong, `${width}px`).toEqual({ count: true, cut: [], outside: [], touching: [], broken: [] });

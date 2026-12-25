@@ -38,8 +38,10 @@
 .day .tiles .tile + span i { margin-top: 4px; padding: 2px 0 1px; letter-spacing: -.03em; white-space: nowrap; border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 .day .tiles .tile + span i.late { background: var(--late); color: var(--bad-ink); }
 /* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
-.day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
+.day .two { display: block; overflow: hidden; max-height: calc(var(--lines, 2) * 1.18em + 2px); }
 .day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
+/* A word goes to the next line whole. Only one wider than the box is split, with a hyphen. */
+.day :is(.two, .fits) > span { display: inline-block; max-width: 100%; }
 /* A number between the boxes that make it less or more. */
 /* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
 .day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--s); color: var(--k); font-size: var(--title); text-align: center; }
