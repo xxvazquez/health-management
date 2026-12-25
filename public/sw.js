@@ -28,9 +28,11 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/** Only a good answer is kept, never a passing error. */
+/** Only a good answer is kept, never a passing error. GitHub lets a browser
+ * reuse a page for ten minutes, but one from before a deploy names files that
+ * are gone, so a page is always asked for again. */
 async function fetchAndKeep(request) {
-  const response = await fetch(request);
+  const response = await fetch(request, request.mode === "navigate" ? { cache: "no-cache" } : undefined);
   if (response.ok) await (await caches.open(CACHE)).put(request, response.clone());
   return response;
 }

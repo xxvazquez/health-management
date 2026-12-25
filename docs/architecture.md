@@ -91,7 +91,7 @@ flowchart LR
 - A phone may cut the connection to the storage on the device while the app is in the background. It is opened again at the next use (`begin` in `store.ts`).
 - A loading that failed is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened.
 - After one visit the service worker (`public/sw.js`) has kept the page and all its files, so the app opens offline. Records and changes are on the device already.
-- With a connection the page always comes from the network, unless that takes over a second.
+- With a connection the page always comes from the network, never from what the browser kept of it, unless that takes over a second. So a new version shows the first time it is opened.
 - Every deploy has a cache of its own, named after its commit, and clears the one before.
 - The service worker also shows notifications that arrive. The app doesn't ask for them.
 

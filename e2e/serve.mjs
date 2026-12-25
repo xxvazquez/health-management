@@ -1,6 +1,7 @@
 // Serves the static export in `out/` the way GitHub Pages does: `/day/`
 // resolves to `day/index.html`, `/day` redirects to `/day/`, and anything
-// missing gets `404.html` with a 404 status.
+// missing gets `404.html` with a 404 status. A browser may reuse a file for ten
+// minutes.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -56,7 +57,7 @@ createServer(async (req, res) => {
   }
 
   if (await isFile(file)) {
-    res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" });
+    res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream", "Cache-Control": "max-age=600" });
     res.end(await readFile(file));
     return;
   }
