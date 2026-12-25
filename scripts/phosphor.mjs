@@ -9,6 +9,7 @@ const FROM = "https://unpkg.com/@phosphor-icons/core@2.1.1";
 const USED = {
   back: "caret-left",
   next: "caret-right",
+  choose: "caret-up-down",
   latest: "arrow-line-right",
   plus: "plus",
   close: "x",

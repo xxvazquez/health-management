@@ -27,7 +27,7 @@ export function OwnChoice({ label, value, words, none, onPick }: { label: string
           {all.map((word) => !(typing && word === own.word) && <option key={word}>{word}</option>)}
           <option value={OTHER}>Other…</option>
         </select>
-        <Icon name="next" size={16} />
+        <Icon name="choose" size={16} />
       </Field>
       {typing && (
         <Field label="New" wrong={own.wrong}>

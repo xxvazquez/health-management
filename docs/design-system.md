@@ -30,7 +30,7 @@ Everything is in one stylesheet, `src/day/day.css`. The pieces the screens are m
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
 - There are two typefaces. Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. A new one gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything to read or tap, the headings of sections included, has the phone's own letters.
-- With a larger text size fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
+- With a larger text size fewer boxes share a row, so no word is split. One too long for its box at any size gets a hyphen where the phone knows the language. Text in the week strip stops growing where it would no longer fit.
 - A sheet never gets lower while it is open, also when a section in it closes, and the calendar is always six weeks high, so their buttons stay where they are.
 - A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it. The legend filters: tap one or several to see only those, and with none chosen all show.
 - Everything to tap is at least 44px high. Only a box in the week strip is less, 42px.

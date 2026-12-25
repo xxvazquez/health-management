@@ -118,14 +118,14 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               </option>
             ))}
           </select>
-          <Icon name="next" size={16} />
+          <Icon name="choose" size={16} />
         </Field>
         <Field label="Days">
           <select value={half ? "half" : "all"} onChange={(event) => (setHalf(event.target.value === "half"), setReady(null))}>
             <option value="all">All of the month</option>
             <option value="half">From the 17th</option>
           </select>
-          <Icon name="next" size={16} />
+          <Icon name="choose" size={16} />
         </Field>
       </Fields>
       {pages.length === 0 && <Quiet>No home tasks to print yet.</Quiet>}

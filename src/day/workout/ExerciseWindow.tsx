@@ -61,7 +61,7 @@ export function ExerciseWindow({
           ))}
           <option value={ANOTHER}>Other…</option>
         </select>
-        {!kept && <Icon name="next" size={16} />}
+        {!kept && <Icon name="choose" size={16} />}
       </Field>
       {typing && (
         <Field label="Your unit" wrong={own.wrong}>

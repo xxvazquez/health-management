@@ -208,7 +208,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .pair section + section .tiles::before { content: ""; position: absolute; top: var(--between); left: 0; width: 1px; height: var(--box); background: var(--line); }
 .day .pair section + section h3 { padding-left: var(--gap); }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; }
+.day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; hyphens: auto; }
 /* The longest words need the smaller size on a narrow phone, and on Android,
  * whose letters are wider than an iPhone's, a little sooner. */
 @media (max-width: 374px) { .day .tiles button { --lines: 3; font-size: var(--tiny); letter-spacing: -.02em; } }
@@ -229,7 +229,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tiles i { display: inline-block; margin: 3px calc(-1 * var(--between)) 0; padding: 1px var(--between); border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 /* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
-.day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; }
+.day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
 /* A number between the boxes that make it less or more. */
 /* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
 .day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--s); color: var(--k); font-size: var(--lead); text-align: center; }

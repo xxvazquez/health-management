@@ -63,7 +63,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
               </option>
             ))}
           </select>
-          <Icon name="next" size={16} />
+          <Icon name="choose" size={16} />
         </Field>
         <Field label="Times">
           <select value={words.perPeriod} onChange={(event) => set({ perPeriod: Number(event.target.value) })}>
@@ -73,7 +73,7 @@ export function TaskSheet({ task, tasks, taken, onDelete, onSave, onClose }: { t
               </option>
             ))}
           </select>
-          <Icon name="next" size={16} />
+          <Icon name="choose" size={16} />
         </Field>
         <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
       </Fields>
