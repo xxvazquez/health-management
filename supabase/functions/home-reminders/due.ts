@@ -1,6 +1,6 @@
 import { addDays } from "../_shared/days.ts";
-import { canRemind, lastOf, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
-import { emailPage, letters, LOOK, mark, opening, SITE, TABLE, underLine } from "../_shared/look.ts";
+import { canRemind, lastOf, lateFrom, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
+import { block, emailPage, HOME_SOFT, SITE } from "../_shared/look.ts";
 
 export interface TaskRow {
   id: string;
@@ -44,32 +44,24 @@ export function dueNow(tasks: TaskRow[], entries: EntryRow[], now: Now): Due[] {
 const safe = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
 const OVERDUE = "Overdue";
-const SHARED = `${SITE}/#shared`;
-const HEADING = "Today at home";
+const TITLE = "Today at home";
 const WHY = "You get these reminders for the home you share in Lauva.";
-const SMALL = letters("label", LOOK.ink2);
+const SHARED = `${SITE}/#shared`;
 
 /** One email for everything due. A task never recorded comes last: nothing says that it is overdue. */
 export function emailOf(due: Due[], day: string): { subject: string; text: string; html: string } {
   const tasks = due
     .map(({ task, last }) => ({
       name: task.name,
-      late: !!last,
+      state: last ? `Overdue since ${writeDone({ date: lateFrom(task, last), covers: "day" }, day)}` : "",
       note: `${writeOften(task)}${last ? ` · Last done ${writeDone(last, day)}` : ""}`,
     }))
-    .sort((a, b) => Number(b.late) - Number(a.late));
-  const rows = tasks.map(({ name, late, note }, i) => {
-    const cell = `valign="top" style="padding:12px 0;${i < tasks.length - 1 ? underLine : ""}`;
-    // The day it was done stays on one line.
-    const small = note.replace(/(?<=· ).*/, '<span style="white-space:nowrap;">$&</span>');
-    return `<tr><td ${cell}"><div style="${letters("text", LOOK.ink)}">${safe(name)}</div><div style="${SMALL}">${small}</div></td><td align="right" ${cell}padding-left:12px;white-space:nowrap;">${late ? mark(OVERDUE, LOOK.late, LOOK["bad-ink"]) : ""}</td></tr>`;
-  });
+    .sort((a, b) => Number(!a.state) - Number(!b.state));
   const sentence = `It’s time for ${tasks.length > 1 ? "these" : "this"}, when you have a moment.`;
-  const content = `${opening(HEADING, sentence)}${TABLE}>${rows.join("")}</table>`;
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
-    text: [`${HEADING}\n${sentence}`, ...tasks.map(({ name, late, note }) => `${name}\n${late ? `${OVERDUE} · ` : ""}${note}`), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
-    html: emailPage(HEADING, "Home reminders", content, SHARED, WHY),
+    text: [`${TITLE}\n${sentence}`, ...tasks.map(({ name, state, note }) => [name, state, note].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
+    html: emailPage({ about: "Home reminders", title: TITLE, sentence, content: tasks.map(({ name, state, note }) => block(safe(name), state, note, HOME_SOFT)).join(""), link: SHARED, why: WHY }),
   };
 }
 

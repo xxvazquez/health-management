@@ -24,7 +24,7 @@ it("knows the day and hour where they live, in summer and winter", () => {
 it("puts everything due in one email, what is known to be overdue first, with names as they were typed", () => {
   const { subject, text, html } = emailOf([{ task: task({ name: "Clean <b>\"the\" & car", repeat: "monthly", every: 2, remind_from: "2027-04-03" }) }, { task: task(), last: { date: "2027-01-10", covers: "day" } }], "2027-04-11");
   expect(subject).toBe("Rotate the mattress and 1 more");
-  expect(text).toContain('Rotate the mattress\nOverdue · Every 3 months · Last done Sun 10 Jan\n\nClean <b>"the" & car\nEvery 2 months\n');
+  expect(text).toContain('Rotate the mattress\nOverdue since Sun 11 Apr\nEvery 3 months · Last done Sun 10 Jan\n\nClean <b>"the" & car\nEvery 2 months\n');
   expect(html).toContain('href="https://lauva.pl/#shared"');
   expect(html).toContain("Clean &#60;b&#62;&#34;the&#34; &#38; car");
 });
