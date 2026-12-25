@@ -8,7 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "./DayScreen";
-import { addDays, clockOf, dayOf, momentOf, write } from "./time";
+import { addDays, clockOf, dayOf, momentOf, wholeDay } from "./time";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -147,7 +147,7 @@ describe("stool on Day", () => {
   it("on an earlier day starts at the hour it is now, and takes another from the wheels", async () => {
     await open();
     const day = addDays(today, -2);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${write(day, { weekday: "long", day: "numeric", month: "long" })}$`) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${wholeDay(day)}$`) }));
     const before = momentOf(day, clockOf(new Date()));
     tap("Add stool type 5");
     const panel = await sheet();
@@ -169,7 +169,7 @@ describe("stool on Day", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${today}T20:00`) });
     try {
       await open();
-      const long = (day: string) => new RegExp(`^${write(day, { weekday: "long", day: "numeric", month: "long" })}$`);
+      const long = (day: string) => new RegExp(`^${wholeDay(day)}$`);
       const title = () => screen.getByRole("heading", { level: 1 });
       fireEvent.click(screen.getByRole("button", { name: long(addDays(today, -2)) }));
       const chosen = title().textContent;
@@ -317,7 +317,7 @@ describe("the calendar", () => {
     tap("Today", await sheet());
     const week = await screen.findByRole("region", { name: "This week" });
     expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
-    tap(write(addDays(today, -1), { weekday: "long", day: "numeric", month: "long" }), week);
+    tap(wholeDay(addDays(today, -1)), week);
     expect(screen.getByRole("heading", { name: /^Yesterday/ })).toBeVisible();
     tap("Back to today");
     expect(screen.getByRole("heading", { name: /^Today/ })).toBeVisible();

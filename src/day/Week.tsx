@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { addDays, dateOfMonth, dayAndMonth, daysBetween, write } from "./time";
+import { addDays, dateOfMonth, dayAndMonth, daysBetween, wholeDay, write } from "./time";
 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong week. */
 const WEEKS = 520;
@@ -55,7 +55,7 @@ export function Week({ day, today, period, onPick, children }: { day: string; to
           {(week === chosen || Math.abs(week - near) < 2) &&
             Array.from({ length: 7 }, (_, i) => addDays(today, i - 6 - 7 * week)).map((date) => (
               <div key={date} data-on={date === day || undefined}>
-                <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-label={`${write(date, { weekday: "long", day: "numeric", month: "long" })}${period.has(date) ? ", period" : ""}`} onClick={() => onPick(date)}>
+                <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-label={`${wholeDay(date)}${period.has(date) ? ", period" : ""}`} onClick={() => onPick(date)}>
                   {date === today ? "Today" : write(date, { weekday: "short" })}
                   <span>{dateOfMonth(date)}</span>
                 </button>

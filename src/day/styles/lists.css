@@ -24,6 +24,9 @@
 /* So does a row, which has its own white. */
 .day .card:is(:has(> .row:last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
 .day .hint { padding: 0 var(--side) var(--gap); text-align: center; color: var(--bad); }
+/* Along the top of a sheet, where it is seen before anything is tapped. */
+.day .body > .hint { padding-top: var(--gap); }
+.day .body > .hint + section > h3 { margin-top: 0; }
 .day .note { display: block; width: calc(100% - 2 * var(--side)); margin: 10px var(--side) 14px; padding: 12px; resize: none; field-sizing: content; max-height: 30vh; }
 .day .wheels { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--gap); height: 170px; margin-bottom: var(--gap); font-size: var(--lead); }
 .day .wheels::before { content: ""; position: absolute; inset: 68px var(--side); border-radius: var(--round); background: var(--field); }

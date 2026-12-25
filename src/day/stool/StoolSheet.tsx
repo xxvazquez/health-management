@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
+import { Earlier } from "../parts/Earlier";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
 import { Hint } from "../parts/Message";
@@ -16,7 +17,7 @@ import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, PAPER, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
-import { clockOf, momentOf, write } from "../time";
+import { clockOf, dayAndMonth, momentOf } from "../time";
 import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
@@ -85,7 +86,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   return (
     <>
       <Sheet
-        title={stool.date === today ? "Stool" : `Stool, ${write(stool.date, { day: "numeric", month: "short" })}`}
+        title={editing || stool.date === today ? "Stool" : `Stool, ${dayAndMonth(stool.date)}`}
         icon={<StoolIcon />}
         tone="stool"
         onClose={leave}
@@ -93,6 +94,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         left={!arranging && <RecordTools fresh={fresh} editing={editing} onCancel={cancel} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
+        {editing && <Earlier day={stool.date} today={today} />}
         {editing ? (
           <>
             <Section

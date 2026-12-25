@@ -39,8 +39,10 @@ export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_ST
 export const write = (day: string, options: Intl.DateTimeFormatOptions) => noon(day).toLocaleDateString("en-GB", options);
 /** "7–13 Dec", or one date when both are the same. */
 export const writeSpan = (start: string, end: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", options).formatRange(noon(start), noon(end));
-/** "24 December" */
-export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "long" });
+/** Dates are written in these three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026". */
+export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "short" });
+export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });
+export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });
 export const dateOfMonth = (day: string) => Number(day.slice(8));
 
 /** Every day of the month, with how many empty places come before a Monday start. */

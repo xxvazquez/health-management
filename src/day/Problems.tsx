@@ -14,7 +14,7 @@ import { Line } from "./parts/Row";
 import { Section } from "./parts/Section";
 import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
 import { namesFrom, type Naming, type Stool } from "./stool/stool";
-import { write } from "./time";
+import { wholeDay } from "./time";
 import { useWorkout } from "./workout/useWorkout";
 import { amount, exercisesFrom, type Exercise, type Lift } from "./workout/workout";
 
@@ -85,7 +85,7 @@ const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "w
 function titleOf(entry: Entry, row: Row | null): string {
   const kind = isWorkout(entry) ? "Workout" : "Stool";
   if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;
-  return row ? `${kind}, ${write(String(row.date), { weekday: "short", day: "numeric", month: "short" })}` : kind;
+  return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
 
 /** Everything a person can arrange, in words. */

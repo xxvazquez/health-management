@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { Boxes, BoxRow } from "../parts/Boxes";
 import { Word } from "../parts/Button";
+import { Earlier } from "../parts/Earlier";
 import { Facts } from "../parts/Facts";
 import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
@@ -11,7 +12,7 @@ import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
-import { write } from "../time";
+import { dayAndMonth, wholeDay } from "../time";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
 import { ANOTHER, amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
@@ -112,8 +113,8 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   if (gone) return null;
   const facts = [
     ...(!editing && stored ? [{ name: unit.title, value: amount(stored, exercise) }] : []),
-    ...(!editing || day !== today ? [{ name: "Day", value: write(day, { weekday: "long", day: "numeric", month: "long" }) }] : []),
-    ...(before ? [{ name: "Previous", value: `${amount(before, exercise)}, ${write(before.date, { day: "numeric", month: "short" })}` }] : []),
+    ...(!editing ? [{ name: "Day", value: wholeDay(day) }] : []),
+    ...(before ? [{ name: "Previous", value: `${amount(before, exercise)}, ${dayAndMonth(before.date)}` }] : []),
   ];
   const [more, less] = unit.steps;
   const by = (change: number) => (
@@ -132,6 +133,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         right={<Word onClick={() => void leave(true)}>Done</Word>}
       >
         {failed && <NotSaved onRetry={() => void store(true)} />}
+        {editing && <Earlier day={day} today={today} />}
         {editing && (
           <Section heading={unit.title} end={<small>{unit.short}</small>}>
             <BoxRow label={unit.title}>

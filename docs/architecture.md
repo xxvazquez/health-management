@@ -193,6 +193,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
 | `Fields` | Rows to fill in, on the sign-in page and in a window. What is wrong with one stands right below it |
 | `Alone` | A page with only a message and the way on |
+| `Earlier` | The red line that names the day while an earlier one is added to or edited |
 | `NotSaved` | What is said when a change couldn't be stored |
 | `AddWord` | A field for a word of one's own. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels` | Hours and minutes to scroll |

@@ -10,7 +10,7 @@ import { NotSaved } from "../parts/NotSaved";
 import { Line } from "../parts/Row";
 import { Confirm, useBackCloses } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
-import { addDays, dateOfMonth, monthDays, write } from "../time";
+import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
 import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, startOf, together, WHO, whoDid, whoOf, within, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
@@ -94,13 +94,13 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
   const label = (task: HomeTask, date: string) => {
     const covers = coversOf(task);
     if (covers === "day") return dateOfMonth(date);
-    if (covers === "week") return write(date, { day: "numeric", month: "short" });
+    if (covers === "week") return dayAndMonth(date);
     return write(date, { month: "short" });
   };
   const spoken = (task: HomeTask, date: string) => {
     const covers = coversOf(task);
-    const from = write(date, { day: "numeric", month: "long" });
-    return covers === "day" ? from : `${covers === "quarter" ? "season" : covers} from ${from} to ${write(addDays(after(covers, date), -1), { day: "numeric", month: "long" })}`;
+    const from = dayAndMonth(date);
+    return covers === "day" ? from : `${covers === "quarter" ? "season" : covers} from ${from} to ${dayAndMonth(addDays(after(covers, date), -1))}`;
   };
 
   const row = (task: HomeTask) => {
@@ -152,7 +152,7 @@ export function HomePaper({ today, who, marks, onMark: setMarks, covered }: { to
     <>
       {failed && <NotSaved />}
       <div className="month-save">
-        <Month short month={month} last={today.slice(0, 7)} onPick={(next) => (setMonth(next), setOpened(null))} />
+        <Month month={month} last={today.slice(0, 7)} onPick={(next) => (setMonth(next), setOpened(null))} />
         {count > 0 && (
           <>
             <Word onClick={() => setClearing(true)}>Cancel</Word>

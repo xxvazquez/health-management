@@ -29,6 +29,8 @@ Every rule is in `src/day/styles/`: the shared values and basics in `day.css`, t
 - None of these values is typed a second time: `styles.test.ts` fails if one is.
 - Headers, panels and lists are never made a second time either: [`reuse.test.ts`](architecture.md#shared-parts) fails if one is.
 - A new card gets its colours by adding one `.c-<name>` rule.
+- Dates are written in three ways, always with the short month: "24 Dec", "Thursday 24 Dec" and "Dec 2026" (`time.ts`). Only the printed sheets write the month in full.
+- While a record of an earlier day is added or changed, a red line at the top of its sheet names that day, the same `Hint` as for anything else that is wrong (`Earlier`).
 - There are two typefaces. Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. A new one gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything to read or tap, the headings of sections included, has the phone's own letters.
 - With a larger text size fewer boxes share a row, so no word is split. One too long for its box at any size gets a hyphen where the phone knows the language. Text in the week strip stops growing where it would no longer fit.
 - A sheet never gets lower while it is open, also when a section in it closes, and the calendar is always six weeks high, so their buttons stay where they are.
