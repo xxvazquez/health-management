@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
-import { Earlier } from "../parts/Earlier";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
 import { Hint } from "../parts/Message";
@@ -17,6 +16,7 @@ import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, shown, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
+import { earlierDay } from "../time";
 import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
@@ -35,7 +35,9 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const [asking, setAsking] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [editing, setEditing] = useState(fresh);
+  const gone = !stored;
   const stool = { ...stored, ...edits } as Stool;
+  const day = !gone && earlierDay(stool.date, today);
 
   const show = (next: Partial<Stool>) => {
     latest.current = next;
@@ -57,7 +59,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   };
   useStoreWhenHidden(store);
   useEffect(() => () => window.clearTimeout(noteRest.current), []);
-  const gone = !stored;
   useCloseWhenGone(gone, onClose);
 
   const done = async () => {
@@ -89,7 +90,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
         left={!arranging && <RecordTools fresh={fresh} editing={editing} onCancel={cancel} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
       >
         {failed && <NotSaved onRetry={() => void store()} />}
-        {editing && <Earlier day={stool.date} today={today} />}
         {editing ? (
           <>
             <Section
@@ -97,6 +97,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
               end={
                 <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
                   <Icon name="clock" size={16} />
+                  {day && `${day}, `}
                   {clockIn(stool)}
                 </button>
               }

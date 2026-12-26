@@ -17,6 +17,7 @@
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit):last-child, > section:last-child > :is(.row, .fields, .edit, h3):last-child) { padding-bottom: var(--foot); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); color: var(--head); font-size: var(--text); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
+.day h3 small > span { font-size: var(--text); }
 .day .body > section:first-child > h3 { margin-top: 0; }
 /* A value with a menu over it, that ends at the margin and is easy to tap around. */
 .day :is(.time, .lookback) { position: relative; display: flex; align-items: center; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); }

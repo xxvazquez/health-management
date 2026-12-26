@@ -1,4 +1,4 @@
-import { addDays, dayAndMonth, daysAndMonth, iso, noon, two, write } from "../../supabase/functions/_shared/days";
+import { addDays, dayAndMonth, daysAndMonth, iso, namedDay, noon, two, write } from "../../supabase/functions/_shared/days";
 
 export { addDays, addMonths, dateOfMonth, dayAndMonth, daysAndMonth, daysBetween, namedDay, two, wholeDay, write, writeSpan } from "../../supabase/functions/_shared/days";
 
@@ -46,6 +46,8 @@ export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_ST
 export const shortDay = (day: string) => `${write(day, { weekday: "short" }).slice(0, 2)} ${dayAndMonth(day)}`;
 /** "26 Dec", or "26 Dec 25" when it wasn't in the year of `today`. */
 export const pastDay = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
+/** The day of a record that isn't of today, as it stands in its sheet: "Wed 23 Dec", or "26 Dec 25" of another year. */
+export const earlierDay = (day: string, today: string) => day !== today && (day.slice(0, 4) === today.slice(0, 4) ? namedDay(day) : pastDay(day, today));
 /** "14–20 Dec", or "29 Dec 25 – 20 Dec" when it began in a year before that of `today`. */
 export const pastDays = (start: string, end: string, today: string) => (start.slice(0, 4) === today.slice(0, 4) ? daysAndMonth(start, end) : `${pastDay(start, today)} – ${pastDay(end, today)}`);
 /** From Monday on, in the three letters they always have. */

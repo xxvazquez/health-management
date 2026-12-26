@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { Boxes, BoxRow } from "../parts/Boxes";
 import { Word } from "../parts/Button";
-import { Earlier } from "../parts/Earlier";
 import { Facts } from "../parts/Facts";
 import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
@@ -12,7 +11,7 @@ import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
-import { dayAndMonth, wholeDay } from "../time";
+import { dayAndMonth, earlierDay, wholeDay } from "../time";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
 import { ANOTHER, amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
@@ -113,6 +112,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     ...(before ? [{ name: "Previous", value: `${amount(before, exercise)}, ${dayAndMonth(before.date)}` }] : []),
   ];
   const [more, less] = unit.steps;
+  const earlier = earlierDay(day, today);
   const by = (change: number) => (
     <button key={change} aria-label={`${Math.abs(change)} ${unit.short} ${change < 0 ? "less" : "more"}`} disabled={(readAmount(text) ?? 0) + change <= 0} onClick={() => step(change)}>
       <span className="tile">{`${change < 0 ? "−" : "+"}${Math.abs(change)}`}</span>
@@ -129,9 +129,8 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         right={<Word onClick={() => void leave(true)}>Done</Word>}
       >
         {failed && <NotSaved onRetry={() => void store(true)} />}
-        {editing && <Earlier day={day} today={today} />}
         {editing && (
-          <Section heading={unit.title} end={<small>{unit.short}</small>}>
+          <Section heading={unit.title} end={<small>{earlier && <span>{earlier}, </span>}{unit.short}</small>}>
             <BoxRow label={unit.title}>
               {by(-more)}
               {by(-less)}

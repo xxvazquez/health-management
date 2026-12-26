@@ -5,7 +5,6 @@ import { useData } from "@/data/DataProvider";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
-import { Earlier } from "../parts/Earlier";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm } from "../parts/Sheet";
@@ -103,7 +102,6 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }:
       )}
       {!paper && (
         <>
-          {offered.length > 0 && <Earlier day={day} today={sheets.today} />}
           {inGroups(offered).map((group, i) => (
             <Boxes
               key={group.name}

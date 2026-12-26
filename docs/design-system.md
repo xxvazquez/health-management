@@ -85,6 +85,8 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
 
+While a record of an earlier day is added or changed, its day stands beside the time of a stool, "Wed 23 Dec, 09:20", and beside the unit of a workout (`earlierDay`).
+
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
@@ -143,7 +145,6 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 - Every warning is the same `Hint`: a circle with an exclamation mark and one short, plain line in red, right beside what it is about.
 - It says what is happening and, if it helps, what to do. No "Oops" and no blame.
-- While a record of an earlier day is added or changed, a warning names that day (`Earlier`): at the top of its sheet, and above the home tasks.
 
 ## Icons
 
