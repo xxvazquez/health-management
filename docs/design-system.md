@@ -130,7 +130,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 - Every warning is the same `Hint`: a circle with an exclamation mark and one short, plain line in red, right beside what it is about.
 - It says what is happening and, if it helps, what to do. No "Oops" and no blame.
-- While a record of an earlier day is added or changed, a warning at the top of its sheet names that day (`Earlier`).
+- While a record of an earlier day is added or changed, a warning names that day (`Earlier`): at the top of its sheet, and above the home tasks.
 
 ## Icons
 

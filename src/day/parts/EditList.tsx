@@ -74,23 +74,25 @@ export function EditList({
 
   return (
     <>
-      <ul className={kind(!!onOrder)} aria-label={label}>
-        {order.map((key) => {
-          const item = used.find((other) => other.key === key);
-          return (
-            item && (
-              <li key={key} ref={rowRef(key)} className={dragging === key ? "held" : undefined}>
-                {onOrder && (
-                  <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
-                    <Icon name="grip" share={0.8} />
-                  </button>
-                )}
-                {row(item)}
-              </li>
-            )
-          );
-        })}
-      </ul>
+      {used.length > 0 && (
+        <ul className={kind(!!onOrder)} aria-label={label}>
+          {order.map((key) => {
+            const item = used.find((other) => other.key === key);
+            return (
+              item && (
+                <li key={key} ref={rowRef(key)} className={dragging === key ? "held" : undefined}>
+                  {onOrder && (
+                    <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
+                      <Icon name="grip" share={0.8} />
+                    </button>
+                  )}
+                  {row(item)}
+                </li>
+              )
+            );
+          })}
+        </ul>
+      )}
       {archived.length > 0 && (
         <Section heading="Archived">
           <ul className={kind(false)} aria-label="Archived">

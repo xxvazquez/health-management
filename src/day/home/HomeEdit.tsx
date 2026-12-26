@@ -46,7 +46,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   const stored = async () => tasksFrom(await read("home_tasks"));
   const order = (ids: string[]) => change(async () => orderTasks(await stored(), ids));
-  const list = (label: string, some: HomeTask[], movable: boolean) => (
+  const list = (label: string | undefined, some: HomeTask[], movable: boolean) => (
     <EditList
       label={label}
       items={some.map((task) => ({
@@ -92,7 +92,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
             {list(group.name, group.tasks, true)}
           </Group>
         ))}
-        {archived.length > 0 && list("In use", archived, false)}
+        {archived.length > 0 && list(undefined, archived, false)}
       </Sheet>
       {opened && (
         <TaskSheet
