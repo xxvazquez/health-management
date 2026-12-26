@@ -8,7 +8,7 @@ import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import { typeText, type Naming, type Stool } from "../stool/stool";
 import { clockOf, pastDay } from "../time";
-import { LEAST_FOR_PERCENT, percentages, shareChange, shareOf } from "./statistics";
+import { LEAST_FOR_PERCENT, percentOf, shareChange, shareOf } from "./statistics";
 import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, stoolsIn } from "./StoolSections";
 import { KINDS, namesOf, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
 import { beforeOf, datesOf, type Weeks } from "./weeks";
@@ -30,11 +30,10 @@ function changeOf(now: Seen[], before: Seen[]) {
 /** What most of them were: hard, usual or loose, with how many. */
 function mostly(all: Seen[]): [string, string] {
   const kinds = kindsOf(all);
-  const percents = percentages(kinds.map(({ n }) => n));
-  const [one, two, usual, loose] = kinds.map(({ n }, i) => ({ n, percent: percents[i] }));
-  const most = [{ name: "hard", n: one.n + two.n, percent: one.percent + two.percent }, { name: "usual", ...usual }, { name: "loose", ...loose }].reduce((a, b) => (b.n > a.n ? b : a));
+  const [one, two, usual, loose] = kinds.map(({ n }) => n);
+  const most = [{ name: "hard", n: one + two }, { name: "usual", n: usual }, { name: "loose", n: loose }].reduce((a, b) => (b.n > a.n ? b : a));
   const of = `${most.n} of ${stoolsIn(all.length)}`;
-  return all.length < LEAST_FOR_PERCENT ? [of, most.name] : [`${most.percent}% ${most.name}`, of];
+  return all.length < LEAST_FOR_PERCENT ? [of, most.name] : [`${percentOf(most.n, all.length)}% ${most.name}`, of];
 }
 
 /** What stools were beside the time before, each single one over time, and what goes with them: what a doctor would want to know, the cycle, symptoms and minutes.

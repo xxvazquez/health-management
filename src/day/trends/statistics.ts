@@ -154,14 +154,10 @@ export function cycleChange(differences: number[]): 1 | -1 | 0 | null {
 /** Out of fewer than this a percentage says more than there is to know, so the numbers themselves are told. */
 export const LEAST_FOR_PERCENT = 10;
 
-/** Whole percentages that add up to 100: those cut off the most get the ones left over. */
-export function percentages(numbers: number[]): number[] {
-  const sum = numbers.reduce((a, b) => a + b, 0);
-  if (!sum) return numbers.map(() => 0);
-  const exact = numbers.map((n) => (100 * n) / sum);
-  const whole = exact.map(Math.floor);
-  const left = 100 - whole.reduce((a, b) => a + b, 0);
-  const first = exact.map((n, i) => ({ i, cut: n - whole[i] })).sort((a, b) => b.cut - a.cut).slice(0, left);
-  for (const { i } of first) whole[i]++;
-  return whole;
+/** How many of all in whole percent. Each is rounded by itself, so it is always right even where a row of them adds up to 99 or 101.
+ * An exact half goes to the even number, so two that make a whole still make 100. */
+export function percentOf(n: number, all: number): number {
+  const exact = all && (100 * n) / all;
+  const whole = Math.floor(exact);
+  return exact - whole === 0.5 ? whole + (whole % 2) : Math.round(exact);
 }

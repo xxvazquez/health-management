@@ -11,7 +11,7 @@ import { Section } from "../parts/Section";
 import { Shares } from "../parts/Shares";
 import { pastDay, shortMonth } from "../time";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom, type Share } from "./shares";
-import { LEAST_FOR_PERCENT, percentages } from "./statistics";
+import { LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import type { Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
@@ -31,7 +31,6 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
   }, [done, tasks, weeks, start]);
   const slices = (share: Share) => PEOPLE.map((who) => ({ tone: `c-${looks[who]}`, n: share[who] }));
   const says = (share: Share) => PEOPLE.map((who) => `${names[who]} ${share[who]}`).join(", ");
-  const percents = percentages(PEOPLE.map((who) => total[who]));
   const few = total.all < LEAST_FOR_PERCENT;
   const until = months.at(-1)?.until;
   return (
@@ -41,9 +40,9 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
       ) : (
         <>
           <div className="people">
-            {PEOPLE.map((who, i) => (
+            {PEOPLE.map((who) => (
               <p key={who}>
-                <strong>{few ? timesOf(total[who]) : `${percents[i]}%`}</strong>
+                <strong>{few ? timesOf(total[who]) : `${percentOf(total[who], total.me + total.partner)}%`}</strong>
                 <small>
                   {names[who]}
                   {!few && ` · ${timesOf(total[who])}`}
