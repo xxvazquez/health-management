@@ -24,6 +24,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in the picture of the waves comes up out of it towards the bottom |
+| `--waves` | The picture of the waves: on the sign-in, in every header and at the end of each page |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
@@ -35,7 +36,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--bar` | 52px: the bar at the bottom of the screen |
 | `--foot` | The room below that bar and below a sheet: on an iPhone 18px, just clear of the phone's own bar, and nothing elsewhere |
 | `--tile` · `--icon` | An icon's tile, an icon |
-| `--letters` | The one font of the app, Inter |
+| `--letters` | The one font of the app, Inter. Its files are in `src/app/`, so nothing is fetched to build or show it |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
 | `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
@@ -115,8 +116,9 @@ The month is always short (`time.ts`). Only the printed sheets write it, and the
 | Page | `--sky` with a few pale dots (`public/dots.svg`), never behind words: what stands on the page itself has plain `--sky` around it |
 | Days of the week | A cool grey clearly darker than the page (`--days`), the chosen day a step darker still (`--on-day`), with dark names |
 | Card | White, with a fine edge and a soft shadow below it |
-| Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. One rule in `day.css` |
-| Heading of a section | The full colour of its kind, so it never fades into the grey page, with a darker line between closed ones |
+| Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. A piece of the waves comes up at the right, away from the name (`waves.css`) |
+| Heading of a section | The full colour of its kind, a little lighter to the right, with a darker line between closed ones |
+| End of a page | The waves come up below the last card, as wide as the screen. Never behind a card |
 | Bar at the bottom | White, with the same soft shadow above it |
 | Boxes inside a card | Flat, in the colour of the section |
 
@@ -171,5 +173,5 @@ An icon is 20px and an outline.
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
 - Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - An email has the same look from `supabase/functions/_shared/look.ts` (`emailPage`), because an email app can't read the app's styles. It looks like a screen of the app: the title with the logo beside it, then one white card with the coloured header of its area and a line between the things in it, each with since when it is overdue in red under its name and how often it comes at the right, the main button, and below a line why it came. The app's grey has a little of the area's colour in it, names are 17px, and the card and the button have the smaller corners, 8px. Its two pictures, `email-head.png` and `email-home.png` in `public/icons/`, are made by `scripts/icons.mjs`. An email with nothing to list, such as the weekly one, leaves the card out and stands on the plain grey. A test fails when a colour or size there differs from the app's. Some email apps, such as Gmail, show the title in the device's own letters. Outlook on Windows gets a fixed width and Arial of its own, and shows square corners.
-- `public/background.webp` is the picture of the waves on the sign-in, in the soft colours of the logo: green, mauve and sand. A phone shows only its middle
+- `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. It fills the sign-in, where a phone shows only its middle, and a piece of it is in every header and below the last card of a page
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

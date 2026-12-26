@@ -1,6 +1,6 @@
 /* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
 /* The whole app stands on this one colour, with a few pale dots. */
-html:has(.day) { --sky: #ececec; background: var(--sky) url("/dots.svg") 50% 0 / 110px; -webkit-text-size-adjust: 100%; }
+html:has(.day) { --waves: url("/background.webp"); --sky: #ececec; background: var(--sky) url("/dots.svg") 50% 0 / 110px; -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
@@ -9,7 +9,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --bad: #7f4341; --bad-soft: #e5cfcd; --hardest: #a5887a; --hard: #cbb4a8; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc; --me: #dcc3d6; --partner: #c7cdd3;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
-  --letters: var(--font-body), sans-serif;
+  --letters: var(--font-body), var(--font-more), sans-serif;
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
   /* How high every row, field, button, heading and top of a window is, and the least there is to tap; the bar at the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
@@ -124,7 +124,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
 .day .lettering { overflow: visible; color: var(--name); }
 /* The places of the app, over whatever scrolls below them. */
-.day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 24px); }
+/* Below the last card there is room for the waves. */
+.day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 190px); }
 .day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: var(--foot); background: var(--card); box-shadow: var(--above); }
 .day .places button { gap: 2px; width: 110px; min-height: var(--bar); }
 .day .places [aria-current] { color: var(--tap); }

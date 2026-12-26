@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { supabaseUrl } from "@/lib/supabase/client";
 import { FieldZoom } from "./FieldZoom";
 import { ServiceWorker } from "./ServiceWorker";
@@ -25,8 +25,16 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
-// The letters of the whole app, the same on every device.
-const bodyFont = Inter({ variable: "--font-body", subsets: ["latin"] });
+// The letters of the whole app, the same on every device. The Polish ones and others with accents of
+// their own are in a second file, loaded only where one stands.
+const bodyFont = localFont({ src: "./Inter.woff2", variable: "--font-body", weight: "100 900", adjustFontFallback: false });
+const moreLetters = localFont({
+  src: "./Inter-more.woff2",
+  variable: "--font-more",
+  weight: "100 900",
+  preload: false,
+  declarations: [{ prop: "unicode-range", value: "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF" }],
+});
 
 export const metadata: Metadata = {
   title: "Lauva",
@@ -49,7 +57,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={bodyFont.variable}>
+    <html lang="en" className={`${bodyFont.variable} ${moreLetters.variable}`}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
       </head>

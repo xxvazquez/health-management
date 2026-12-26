@@ -231,7 +231,7 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Where | Font | Change it in |
 |---|---|---|
-| The whole app, on every device | Inter | `bodyFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
+| The whole app, on every device | Inter | `bodyFont` and `moreLetters` in [`src/app/layout.tsx`](../src/app/layout.tsx), from files beside it |
 | Emails | Montserrat Alternates and the reader's own letters | `TITLE`, `READING` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) |
 | Printed sheets | Inter, from files | `buildSheetsPdf` in [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) |
 | The name under the logo | A drawn shape | [`scripts/name.mjs`](../scripts/name.mjs) writes [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) |
@@ -272,6 +272,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 | `stool.css`, `home.css` | Only stool, only home tasks and routines |
 | `charts.css`, `trends.css` | Charts, and the Trends page |
 | `sign-in.css` | Signing in |
+| `waves.css` | The waves in every header and at the end of a page |
 | `index.css` | The list of all of them. A new file is added here |
 
 ### Icons
@@ -742,7 +743,7 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 ### 2. Change the font
 
-1. In [`src/app/layout.tsx`](../src/app/layout.tsx), replace `Inter` in the import and in `bodyFont`. Keep `variable: "--font-body"`.
+1. In [`src/app/layout.tsx`](../src/app/layout.tsx), change the file in `bodyFont`, and the one for Polish and other accents in `moreLetters`. Keep both `variable` names.
 2. The printed sheets and the emails have their own: see [Fonts](#fonts).
 3. Check that long names still fit below the boxes, on Me and in the windows.
 
