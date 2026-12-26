@@ -123,8 +123,9 @@ flowchart LR
 | When | What happens |
 |---|---|
 | The app is opened offline | It opens after one earlier visit: the service worker (`public/sw.js`) has kept the page and its files, and the records are on the device |
+| Signing out | The person's records leave the device. With a change that isn't sent yet, all of them stay until the next sign-in |
 | The sign-in is too old and can't be renewed | The person still sees their records. Only a no from the server leads to the sign-in page |
-| Changes wait and the server can't be reached | A line at the top says how many are only on this phone |
+| The server can't be reached | A line at the top says how many are only on this phone. With none waiting it says that the records may not be the latest |
 | A loading failed | It is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened |
 | The phone cut the connection to the storage in the background | It is opened again at the next use (`begin` in `store.ts`) |
 

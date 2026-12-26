@@ -274,13 +274,14 @@ function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; u
         <Icon name="next" size={16} />
       </button>
     );
-  if (!waiting || !unreachable) return null;
+  if (!unreachable) return null;
+  const [what, then] = waiting ? [`${changes(waiting)} ${waiting === 1 ? "is" : "are"} only on this phone`, `Lauva sends ${waiting === 1 ? "it" : "them"} once you’re connected`] : ["this may not be the latest", "Lauva catches up once you’re connected"];
   return (
     <p className="notice" role="status">
       <Icon name="waiting" />
       <span>
-        No connection: {changes(waiting)} {waiting === 1 ? "is" : "are"} only on this phone
-        <small>Lauva sends {waiting === 1 ? "it" : "them"} once you’re connected</small>
+        No connection: {what}
+        <small>{then}</small>
       </span>
     </p>
   );

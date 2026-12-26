@@ -269,6 +269,16 @@ describe("stool on Day", () => {
     await waitFor(() => expect(screen.queryByText(/only on this phone/)).toBeNull());
   });
 
+  it("says that records may be old when it can't be reached", async () => {
+    await open();
+    far.state.down = true;
+    window.dispatchEvent(new Event("online"));
+    expect(await screen.findByText("No connection: this may not be the latest")).toBeVisible();
+    far.state.down = false;
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(screen.queryByText(/No connection/)).toBeNull());
+  });
+
   it("changed on two devices shows both and overwrites neither until answered", async () => {
     far.put("stool_logs", full());
     await open();
