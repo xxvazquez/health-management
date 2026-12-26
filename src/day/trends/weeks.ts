@@ -58,7 +58,7 @@ export function beginOf(weeks: Weeks, week: number): string {
 export const datesOf = (weeks: Weeks, from: number, last: number) => pastDays(beginOf(weeks, from), weeks.sunday(last), weeks.today);
 
 /** More weeks than this don't fit side by side. */
-const MOST_BARS = 60;
+export const MOST_BARS = 60;
 /** On how many different days there is a record in each week from `start` on, or in every four weeks when they are many.
  * Those are whole, so up to three weeks at the beginning have no bar. */
 export function daysOfWeeks(days: string[], weeks: Weeks, start: number) {

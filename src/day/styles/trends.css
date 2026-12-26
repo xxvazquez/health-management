@@ -17,7 +17,7 @@
 .day .exercise small { flex-wrap: wrap; }
 .day .exercise strong { white-space: nowrap; color: var(--k); }
 .day .exercise small span { color: var(--k); }
-.day .exercise .glance { grid-column: 1 / -1; }
+.day .exercise :is(.glance, .split-bar) { grid-column: 1 / -1; }
 /* These have their white inside. */
 .day .card:has(> :is(.exercise, .graph)) { padding-bottom: 0; }
 .day .card:has(> :is(.exercise, .graph)) > h2 { margin-bottom: 0; }

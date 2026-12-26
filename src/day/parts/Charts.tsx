@@ -97,14 +97,14 @@ export interface Column {
   n: number;
 }
 /** With more groups than this the numbers have no room. */
-const NUMBERED = 6;
+const NUMBERED = 7;
 const BARS = { high: 88, floor: 66, top: 16 };
 
-/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. */
-export function Columns({ label, groups, names = [] }: { label: string; groups: (Column[] | null)[]; names?: string[] }) {
+/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. With `full` that is the height of all of it, whatever the most is. */
+export function Columns({ label, groups, names = [], full = 0 }: { label: string; groups: (Column[] | null)[]; names?: string[]; full?: number }) {
   const [box, wide] = useWide<SVGSVGElement>();
   const { high, floor, top } = BARS;
-  const most = Math.max(1, ...groups.flatMap((group) => group?.map(({ n }) => n) ?? []));
+  const most = Math.max(1, full, ...groups.flatMap((group) => group?.map(({ n }) => n) ?? []));
   const room = wide / groups.length;
   const numbered = groups.length <= NUMBERED;
   return (

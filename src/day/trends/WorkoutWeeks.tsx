@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
 import { Amounts, Columns, Glance, Reading } from "../parts/Charts";
-import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import type { OwnPeriod } from "../parts/PeriodChoice";
+import { Told } from "../parts/Told";
 import { dayAndMonth, pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
@@ -58,16 +58,15 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
       {lines.map(({ exercise, latest, points, best, trend }) => {
         const { short: unit, up, down, best: word } = unitOf(exercise.unit);
         return (
-          <button key={exercise.id} className="exercise" aria-haspopup="dialog" aria-label={exercise.name} aria-describedby={`${exercise.id}-says`} onClick={() => setOpen(exercise.id)}>
-            <ExerciseIcon name={exercise.name} size={20} />
-            <span id={`${exercise.id}-says`}>
-              <b>
-                {exercise.name}
-                <strong>
-                  {latest!.value} {unit}
-                </strong>
-              </b>
-              <small>
+          <Told
+            key={exercise.id}
+            id={exercise.id}
+            icon={<ExerciseIcon name={exercise.name} size={20} />}
+            name={exercise.name}
+            value={`${latest!.value} ${unit}`}
+            onOpen={() => setOpen(exercise.id)}
+            note={
+              <>
                 {latest!.week === weeks.count ? "this week" : latest!.week === weeks.count - 1 ? "last week" : pastDay(latest!.day, weeks.today)}
                 {best && (
                   <span>
@@ -79,11 +78,11 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
                     {rounded(Math.abs(trend.by))} {unit} {trend.by > 0 ? up : down} {whenOf(trend, weeks)}
                   </span>
                 )}
-              </small>
-            </span>
-            <Icon name="next" size={16} />
+              </>
+            }
+          >
             {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={lastOf(points, weeks)} names={names} best={best && dot(best)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
-          </button>
+          </Told>
         );
       })}
       {!lines.length && <Quiet>No workouts recorded in these weeks</Quiet>}

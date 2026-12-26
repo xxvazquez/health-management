@@ -345,7 +345,7 @@ flowchart TD
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
-    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks")
+    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
     BAR --> SET("Settings.tsx → Areas, Weekly email, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
@@ -486,6 +486,8 @@ Routines use the files of [Our home](#our-home-on-us). Only this is their own:
 | [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts below the blocks |
 | [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) | Everything counted for stool |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
+| [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |
+| [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
 | [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |
 | [`src/day/parts/Charts.tsx`](../src/day/parts/Charts.tsx) | Drawing a chart |
 | [`src/day/parts/period.ts`](../src/day/parts/period.ts), [`src/day/parts/PeriodChoice.tsx`](../src/day/parts/PeriodChoice.tsx) | The periods, and choosing one |
@@ -680,7 +682,7 @@ flowchart LR
 | Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
-| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts) |
+| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts) |
 | Settings and Help | [`src/day/Settings.test.tsx`](../src/day/Settings.test.tsx) |
 | Signing in | [`src/day/SignIn.test.tsx`](../src/day/SignIn.test.tsx), [`src/day/NewPassword.test.tsx`](../src/day/NewPassword.test.tsx), [`src/day/ExpiredLink.test.tsx`](../src/day/ExpiredLink.test.tsx) |
 | Saving and two phones | [`src/data/saving.test.ts`](../src/data/saving.test.ts), [`src/data/server.test.ts`](../src/data/server.test.ts), [`src/data/DataProvider.test.tsx`](../src/data/DataProvider.test.tsx) |

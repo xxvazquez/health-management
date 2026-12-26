@@ -29,7 +29,7 @@ function useCard(list: ListName, { day, today, onTrends }: Pick<Chosen, "day" | 
 }
 
 /** What a person does for themselves, on Me. The week doesn't count it. */
-export const useRoutinesDay = (chosen: Pick<Chosen, "day" | "today">): OnDay => ({ ...useCard("routines", chosen), boxes: () => null });
+export const useRoutinesDay = (chosen: Pick<Chosen, "day" | "today" | "onTrends">): OnDay => ({ ...useCard("routines", chosen), boxes: () => null });
 
 /** The home tasks on Us. A box in the week leads to its day. */
 export function useHomeDay({ onPick, onTrends, ...chosen }: Pick<Chosen, "day" | "today" | "onTrends"> & { onPick: (date: string) => void }): OnDay & { month: ComponentProps<typeof Calendar>["home"] } {

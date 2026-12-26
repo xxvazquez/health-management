@@ -103,7 +103,7 @@ The month is always short (`time.ts`). Only the printed sheets write it, and the
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |
-| Columns | How many in each week or month. One without a record has only a thin line. Up to 6 have their number above |
+| Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. Days of a week are drawn out of 7, so every routine has the same scale |
 | Shares | A bar split in the colours of its parts, with the number inside where it fits |
 | Value above a graph | Large, in the colour of the card, with its time in grey beside it |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |

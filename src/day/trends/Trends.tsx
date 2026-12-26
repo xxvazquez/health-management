@@ -12,27 +12,29 @@ import { Top } from "../parts/Top";
 import { namesFrom, type Stool } from "../stool/stool";
 import { useWorkout } from "../workout/useWorkout";
 import { HomeWeeks } from "./HomeWeeks";
+import { RoutinesWeeks } from "./RoutinesWeeks";
 import { StoolWeeks } from "./StoolWeeks";
 import { spanOf, weeksOf } from "./weeks";
 import { WorkoutWeeks } from "./WorkoutWeeks";
 
-/** The cards here: two areas of Day, and what two people do at home. */
-export type Trended = Exclude<Area, "routines"> | "home";
-const CARDS: Trended[] = ["stool", "workout", "home"];
+/** The cards here: the areas of Day, and what two people do at home. */
+export type Trended = Area | "home";
+const CARDS: Trended[] = ["stool", "workout", "routines", "home"];
 
 /** The whole weeks of the chosen period, up to the last one. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
 export function Trends({ today, only, onStool, children }: { today: string; only?: Trended; onStool: (stool: Stool) => void; children: ReactNode }) {
   const { rows, arrived } = useData();
   const preferences = rows("user_preferences")[0];
-  const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
+  const [stoolShown, workoutShown, routinesShown] = (["stool", "workout", "routines"] as const).map((area) => isShown(preferences, area));
   const stools = rows("stool_logs") as Stool[];
   const bleeding = rows("period_logs");
   const period = useMemo(() => bleeding.map(({ date }) => String(date)), [bleeding]);
   const { exercises, lifts } = useWorkout();
   const home = useHome("home");
+  const routines = useHome("routines");
   // Who did what says something only of two people.
   const homeShown = home.us.partner !== undefined && home.done.length > 0;
-  const weeks = weeksOf([...(stoolShown ? stools : []), ...(workoutShown ? lifts : []), ...(homeShown ? home.done : [])].map(({ date }) => date), today);
+  const weeks = weeksOf([...(stoolShown ? stools : []), ...(workoutShown ? lifts : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => date), today);
   const [chosen, setChosen] = useState<Chosen>({ period: { n: 6, unit: "months" }, own: false });
   const [folded, setFolded] = useState<Trended[]>(only ? CARDS.filter((card) => card !== only) : []);
   const folding = (area: Trended) => ({ folded: folded.includes(area), onFold: () => setFolded((now) => (now.includes(area) ? now.filter((one) => one !== area) : [...now, area])) });
@@ -57,8 +59,9 @@ export function Trends({ today, only, onStool, children }: { today: string; only
           <OwnPeriod {...choice} />
           {stoolShown && <StoolWeeks stools={stools} period={period} naming={namesFrom(preferences)} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
           {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
+          {routinesShown && <RoutinesWeeks routines={routines} weeks={weeks} choice={choice} folding={folding("routines")} />}
           {homeShown && <HomeWeeks home={home} weeks={weeks} choice={choice} folding={folding("home")} />}
-          {!homeShown && !stoolShown && !workoutShown && <Quiet>Stool and Workout are hidden. Settings brings them back.</Quiet>}
+          {!homeShown && !stoolShown && !workoutShown && !routinesShown && <Quiet>Stool, Workout and Routines are hidden. Settings brings them back.</Quiet>}
         </>
       ) : (
         <Arriving />

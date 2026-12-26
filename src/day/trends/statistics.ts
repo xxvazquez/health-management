@@ -13,13 +13,28 @@ export interface Trend {
   /** Where the line starts and ends. */
   from: Point;
   to: Point;
+  /** How often as much would come by chance. */
+  chance: number;
 }
 
-const middle = (values: number[]) => {
+export const middle = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   const half = sorted.length >> 1;
   return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
 };
+
+/** How often a normal distribution lies at least this many standard deviations from its middle, on either side (Abramowitz and Stegun 26.2.17). */
+export function beyond(z: number): number {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const tail = t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return (2 * Math.exp((-z * z) / 2) * tail) / Math.sqrt(2 * Math.PI);
+}
+/** Which of several findings to tell, when `all` were looked at: among many, some come by chance alone. Of those told at most 5% are expected to (Benjamini and Hochberg). */
+export function telling(chances: (number | null)[], all: number): boolean[] {
+  const sorted = chances.filter((one) => one !== null).sort((a, b) => a - b);
+  const most = sorted.findLast((chance, i) => chance <= (0.05 * (i + 1)) / all) ?? -1;
+  return chances.map((chance) => chance !== null && chance <= most);
+}
 
 /** 95% of a normal distribution lies within this many standard deviations. */
 const Z = 1.96;
@@ -69,9 +84,11 @@ export function trendOf(points: Point[]): Trend | null {
   const on = ({ week }: Point): Point => ({ week, value: start + slope * week });
   const [from, to] = [on(points[0]), on(points[n - 1])];
   const by = to.value - from.value;
-  if (variance <= 0 || Math.abs(by) < step || (Math.abs(sign) - 1) / Math.sqrt(variance * likeness(points, (point) => on(point).value, 2)) <= Z) return null;
+  if (variance <= 0 || Math.abs(by) < step) return null;
+  const size = (Math.abs(sign) - 1) / Math.sqrt(variance * likeness(points, (point) => on(point).value, 2));
+  if (size <= Z) return null;
   const unit = Math.min(step, ROUND_TO);
-  return { by: Math.round(by / unit) * unit, from, to };
+  return { by: Math.round(by / unit) * unit, from, to, chance: beyond(size) };
 }
 
 /** How many out of how many, in one recorded week. */
@@ -83,7 +100,7 @@ export interface Part {
 export const shareOf = (parts: Part[]) => parts.reduce((sum, { some }) => sum + some, 0) / parts.reduce((sum, { all }) => sum + all, 0);
 
 /** The least difference between two shares worth telling. */
-const LEAST_SHARE = 0.1;
+export const LEAST_SHARE = 0.1;
 const SHUFFLES = 2000;
 /** The same chances each time, so the same records always say the same (mulberry32). */
 function chances() {
@@ -94,6 +111,25 @@ function chances() {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
   };
+}
+
+/** How often `asMuch` is true when so many days of each week are dealt out at random over its seven. */
+export function dealt(daysOfWeeks: number[], asMuch: (counts: number[]) => boolean): number {
+  const next = chances();
+  const days = [0, 1, 2, 3, 4, 5, 6];
+  let n = 1;
+  for (let turn = 0; turn < SHUFFLES; turn++) {
+    const counts = [0, 0, 0, 0, 0, 0, 0];
+    for (const some of daysOfWeeks) {
+      for (let i = 0; i < some; i++) {
+        const j = i + Math.floor(next() * (7 - i));
+        [days[i], days[j]] = [days[j], days[i]];
+        counts[days[i]]++;
+      }
+    }
+    if (asMuch(counts)) n++;
+  }
+  return n / (SHUFFLES + 1);
 }
 
 /** How often weeks dealt out at random over two periods would differ by at least as much as these do (a permutation test),

@@ -340,7 +340,8 @@ What one person does for themselves, on Day. They have the same card, windows, p
 | Who did it | Chosen above the tasks | Not asked |
 | App or paper | One choice for both people | A choice of its own |
 | Email reminder | For each task | None |
-| Week, calendar, Trends | Shown | Not shown |
+| Week, calendar | Shown | Not shown |
+| Trends | Who did how much | On how many days of a week, [and what changed](#routines-in-trends) |
 | PDF | "Home sheets" | "Routine sheets" |
 
 - **On paper** the month stands on the first heading, where Last does in the app, because there is nobody to choose beside it.
@@ -360,7 +361,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from a card | The last icon on Stool, Workout and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
+| Opened from a card | The last icon on Stool, Workout, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### Workout
 
@@ -415,6 +416,23 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Less usual | "Looser" when at least half of what usual lost went to loose, else "Harder" |
 | Otherwise | "No clear difference", or nothing when there are too few weeks |
 
+### Routines in Trends
+
+| Part of the card | What it says | From when |
+|---|---|---|
+| **What changed** | "3 to 5 days a week, since 2 Nov", for each routine that clearly changed, or "No clear change in these weeks" | 6 recorded weeks of a routine |
+| **Usual week** | On how many days a week each routine of every day was done, out of 7: the middle of its recorded weeks. A tap opens its weeks | 6 recorded weeks. With fewer, only the number of days |
+| **Weekly and less often** | How many times, and the last one | One record |
+| **One routine, opened** | The days of every week, where the middle half of the weeks lies, and how often on each weekday | One record. A weekday that differs is named from 8 weeks on |
+
+- **A week without a record is unknown,** so it is left out and never counts as none. A day counts once, however often it was done.
+- **The plan stands beside it,** never a rate of it.
+- **The week a routine began in** isn't used for what is usual when it began after Monday.
+- **Changes** are found as in [Workout](#workout), and are at least one day a week.
+- **The weekday** comes from a permutation test: the days of each week are dealt out at random 2,000 times. It must differ in at least a tenth of the weeks. A routine planned on some weekdays only isn't tested.
+- **Many routines at once** find something by chance, so the more there are, the clearer each has to be (Benjamini-Hochberg, 5%).
+- **Not here:** archived routines, those only on paper, and the week that isn't over.
+
 ### Our home
 
 Who did what, out of what was recorded. The card is there once two people are linked and something was recorded.
@@ -432,10 +450,12 @@ Who did what, out of what was recorded. The card is there once two people are li
 | File | What it does |
 |---|---|
 | `shares.ts` | Who did how much at home, and how often a task is planned |
+| `routines.ts` | On how many days of each week a routine was done, what is usual, and the weekday that differs |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
 | `stools.ts` | Everything counted for stool: kinds, piles, phases, symptoms and minutes |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
-| `Trends`, `StoolWeeks`, `WorkoutWeeks`, `HomeWeeks`, `ExerciseWeeks` | The page, its three cards, and the graph of one exercise |
+| `Trends`, `StoolWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its four cards |
+| `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `StoolSections` | The parts of the stool card below its blocks |
 
 ### Weekly email

@@ -3,7 +3,7 @@ import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import { TABLE_NAMES, type Row } from "@/data/tables";
-import { addDays, dayOf, momentOf } from "./time";
+import { addDays, dayOf, momentOf, weekday } from "./time";
 
 const KEY = "lauva-day-trial";
 
@@ -87,7 +87,12 @@ function sample(today: string, owner: string): [string, Row][] {
     ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
     ...home,
     ...routines.map(([name, section, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c100", n + 1), user_id: owner, name, category: "My routines", is_shared: false, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section, icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
-    ...Array.from({ length: 40 }, (_, i) => i + 1).flatMap((ago) => [0, 2, 3, 4].filter((n) => (ago + n) % 4).map((n) => kept(ago, n))),
+    ...Array.from({ length: 200 }, (_, i) => i + 1).flatMap((ago) => {
+      const day = weekday(addDays(today, -ago));
+      const by = (n: number, part: number) => ((ago * ago * 7 + ago * (n + 3)) % 101) / 101 < part;
+      // Breakfast is skipped on Sundays, walks became more, dinner comes and goes, and the soup is for Saturdays.
+      return [...(day < 6 && by(0, 0.9) ? [0] : []), ...(day < 5 && ago < 60 && by(1, 0.75) ? [1] : []), ...(by(2, 0.85 - ago / 320) ? [2] : []), ...(by(3, 0.55) ? [3] : []), ...(by(4, 0.85) ? [4] : []), ...(day === 5 && by(5, 0.7) ? [5] : [])].map((n) => kept(ago, n));
+    }),
     ["categories", { id: id("a100", 0), user_id: owner, item_type: "habit", name: "Daily" }],
     ...["Read", "Stretch"].map((name, n): [string, Row] => ["habit_items", { id: id("e100", n + 1), user_id: owner, name, category_id: id("a100", 0), is_archived: false, updated_at: start }]),
     ...Array.from({ length: 30 }, (_, i): [string, Row] => ["habit_logs", { id: id("f100", i + 1), user_id: owner, item_id: id("e100", (i % 2) + 1), date: addDays(today, -90 - i), value: 1, updated_at: start }]),
