@@ -14,7 +14,7 @@
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 /* Rows have their own white, so a list ends right under the last. */
-.day .body:has(> .row:last-child, > section:last-child > .row:last-child) { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.day .body:has(> :is(.row, .legend):last-child, > section:last-child > .row:last-child) { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: var(--s); color: var(--head); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day .body > section:first-child > h3 { margin-top: 0; }

@@ -548,8 +548,6 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Calendar" }).click();
     const back = page.getByRole("button", { name: "Previous month" });
     const heights = new Set<number>();
-    // This month is lower while weeks of it are still to come.
-    await back.click();
     for (let month = 0; month < 6; month++) {
       heights.add(await back.evaluate((arrow) => arrow.closest("dialog")!.offsetHeight));
       await back.click();

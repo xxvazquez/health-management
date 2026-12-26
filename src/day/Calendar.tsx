@@ -28,7 +28,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
   return (
-    <Sheet page={days.at(-1)! > today ? "this month" : "a whole month"} title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <Word onClick={() => onPick(today)}>Today</Word>}>
+    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <Word onClick={() => onPick(today)}>Today</Word>}>
       <Month month={month} last={today.slice(0, 7)} onPick={setMonth} />
       <div className={weeks.length > 5 ? "days six" : "days"}>
         <div>
@@ -47,19 +47,16 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
               return (
                 <button key={date} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => onPick(date)}>
                   <span className={bleeding ? "number period" : "number"}>{dateOfMonth(date)}</span>
-                  {/* A week that hasn't begun has only its dates. */}
-                  {week.find(Boolean)! <= today && (
-                    <span className={top === null ? "cell" : `cell t-${band(top)}`}>
-                      {top !== null && <TypeIcon type={top} size={20} />}
-                      {faces.length > 1 && (
-                        <span>
-                          {faces.slice(0, 4).map((type, k) => (
-                            <u key={k} className={`t-${band(type)}`} />
-                          ))}
-                        </span>
-                      )}
-                    </span>
-                  )}
+                  <span className={top === null ? "cell" : `cell t-${band(top)}`}>
+                    {top !== null && <TypeIcon type={top} size={20} />}
+                    {faces.length > 1 && (
+                      <span>
+                        {faces.slice(0, 4).map((type, k) => (
+                          <u key={k} className={`t-${band(type)}`} />
+                        ))}
+                      </span>
+                    )}
+                  </span>
                 </button>
               );
             })}

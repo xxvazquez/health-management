@@ -49,7 +49,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Bands | 8px from boxes, and right against rows, which have their white inside. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
 | Bar of a sheet | Icons at the left, Done at the right |
-| Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every whole month is as high as five weeks, and one of six weeks has lower boxes. Weeks still to come have only their dates, so the current month is lower |
+| Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
 
 ## Text
 
