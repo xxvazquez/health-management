@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { AREAS } from "../areas";
-import { Card } from "../parts/Card";
+import { Card, useFolding } from "../parts/Card";
 import { DayBox } from "../parts/DayBox";
 import { NotSaved } from "../parts/NotSaved";
 import type { Chosen, OnDay } from "../parts/onDay";
@@ -23,6 +23,7 @@ export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDa
     return days;
   }, [stools]);
   const [open, setOpen] = useState<Open | null>(null);
+  const folding = useFolding();
   const [failed, setFailed] = useState(false);
   const close = () => setOpen(null);
   const onOpen = ({ id }: Stool) => setOpen({ id, fresh: false });
@@ -54,7 +55,7 @@ export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDa
     boxes: (date) =>
       byDay.get(date)?.map((stool) => <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => onOpen(stool)} />),
     card: (
-      <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen("edit")} onTrends={onTrends}>
+      <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen("edit")} onTrends={onTrends} {...folding}>
         {failed && <NotSaved hint="Tap the type again." />}
         <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
       </Card>

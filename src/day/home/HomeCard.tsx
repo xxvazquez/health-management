@@ -4,7 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { useData } from "@/data/DataProvider";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
-import { Card } from "../parts/Card";
+import { Card, type Folding } from "../parts/Card";
 import { Earlier } from "../parts/Earlier";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
@@ -20,13 +20,12 @@ import { WhoBoxes } from "./WhoBoxes";
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day by whoever is chosen; on paper a month is filled in afterwards. */
-export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void; onTrends?: () => void } & Omit<ComponentProps<typeof HomePaper>, "who" | "month">) {
+export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who" | "month" | "months" | "people">) {
   const { read } = useData();
   const { list, words, us, tasks, done, names, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
   const [month, setMonth] = useState(sheets.today.slice(0, 7));
-  const marked = Object.keys(sheets.marks).length > 0;
   const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
   const byId = (id: string) => offered.find((task) => task.id === id)!;
   const sheet = (task: HomeTask) => onSheet(done, task, day);
@@ -59,17 +58,24 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: s
     </Toggle>
   );
   const months = <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} />;
-  /** With nobody to choose, the month or the switch would leave the rest of a row empty. So it stands on the first heading. */
+  /** With nobody to choose, the switch would leave the rest of a row empty. So it stands on the first heading. */
   const alone = !us.partner;
+  const people = !alone && (
+    <div className="slims">
+      <p>Done by</p>
+      <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />
+      {!paper && last}
+    </div>
+  );
 
   return (
     <Card
       title={words.title}
       icon={<Icon name={list} />}
       tone={list}
-      busy={paper && marked}
       onEdit={onEdit}
       onTrends={onTrends}
+      {...folding}
       tools={
         <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
           <Icon name="print" />
@@ -79,14 +85,11 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: s
       {failed && <NotSaved />}
       {offered.length === 0 ? (
         <Word onClick={onEdit}>Add your {words.many}</Word>
-      ) : !alone && (
-        <div className="slims">
-          {paper ? months : <p>Done by</p>}
-          <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />
-          {!paper && last}
-        </div>
+      ) : paper ? (
+        <HomePaper {...sheets} month={month} who={who} months={months} people={people} />
+      ) : (
+        people
       )}
-      {offered.length > 0 && paper && <HomePaper {...sheets} month={month} who={who} end={alone && months} />}
       {filled && (
         <Confirm
           question="Take it away?"

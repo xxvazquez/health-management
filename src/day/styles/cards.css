@@ -14,6 +14,8 @@
 .day .card > .word { display: block; margin: 0 var(--side); }
 .day .card { position: relative; }
 .day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
+/* The arrow of the header keeps its place at the margin, so what else is there stands before it. */
+.day .card > h2:has(> .fold) ~ .corner { right: calc(var(--side) + 20px); }
 .day .corner { color: var(--k); }
 .day .corner .word { padding: 0 var(--gap); }
 .day .corner .icon { width: calc(var(--box) - var(--gap)); color: var(--k); }

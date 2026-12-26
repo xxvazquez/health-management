@@ -1,15 +1,18 @@
 /* The home tasks, and a month from paper. */
 /* As much white above as below it, whatever follows. */
 /* On a narrow phone, or with larger text, the animals go below the month. */
-.day .slims { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
-/* While something is marked, Cancel and Save come between them in the code, not on the screen. */
-.day :is(.slims, .slims + .corner) + section > h3 { margin-top: var(--between); }
-.day .slims > * { flex: none; }
+.day :is(.slims, .unsaved) { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
+.day :is(.slims, .unsaved) + section > h3 { margin-top: var(--between); }
+.day :is(.slims, .unsaved) > * { flex: none; }
 .day .slims p { padding-left: var(--side); }
 .day .slims .slim { margin-left: auto; }
 .day .slims p + .slim { margin-left: 0; padding: 0 var(--gap); }
 .day .slims .toggle { margin-left: auto; padding-right: var(--side); }
-.day .slims .lookback { margin: 0 0 0 calc(var(--side) - var(--gap)); }
+.day .unsaved .lookback { margin: 0 0 0 calc(var(--side) - var(--gap)); }
+/* Cancel and Save at the right, under the icons of the header. */
+.day .unsaved { padding-right: calc(var(--side) - var(--gap)); }
+.day .unsaved > :first-child { margin-right: auto; }
+.day .unsaved .word { padding: 0 var(--gap); }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }

@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Fold } from "./Fold";
 import { Icon } from "./icons";
 
 /** What stands at the right of the header of a card. */
-export const Corner = ({ children }: { children: ReactNode }) => <div className="corner">{children}</div>;
+const Corner = ({ children }: { children: ReactNode }) => <div className="corner">{children}</div>;
 
 /** Whether a card is closed, and what a tap on its header does. */
 export interface Folding {
@@ -11,8 +11,14 @@ export interface Folding {
   onFold?: () => void;
 }
 
-/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. While it is `busy`, what is inside puts its own answers in the Corner. */
-export function Card({ title, icon, tone, tools, note, busy, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; busy?: boolean; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
+/** A card on Day or Shared, open until its header is tapped. It stays closed while the app is open. */
+export function useFolding(): Folding {
+  const [folded, setFolded] = useState(false);
+  return { folded, onFold: () => setFolded((now) => !now) };
+}
+
+/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. */
+export function Card({ title, icon, tone, tools, note, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
   const header = (
     <>
       {icon}
@@ -31,7 +37,7 @@ export function Card({ title, icon, tone, tools, note, busy, folded = false, onF
           header
         )}
       </h2>
-      {!busy && onEdit && (
+      {onEdit && (
         <Corner>
           {tools}
           <button className="icon" aria-label={`Edit ${title.toLowerCase()}`} onClick={onEdit}>

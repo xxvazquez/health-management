@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useFolding } from "../parts/Card";
 import { DayBox } from "../parts/DayBox";
 import type { Calendar } from "../Calendar";
 import type { Chosen, OnDay } from "../parts/onDay";
@@ -16,10 +17,11 @@ function useCard(list: ListName, { day, today, onTrends }: Pick<Chosen, "day" | 
   const [open, setOpen] = useState<"edit" | "print" | null>(null);
   /** Marked from paper and not saved yet. Kept here, so a look at another place doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
+  const folding = useFolding();
   const close = () => setOpen(null);
   const about = (what: ReactNode) => <WhichList value={list}>{what}</WhichList>;
   return {
-    card: about(<HomeCard day={day} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} today={today} marks={marks} onMark={setMarks} />),
+    card: about(<HomeCard day={day} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} marks={marks} onMark={setMarks} />),
     sheets: about(open === "edit" ? <HomeEdit onClose={close} /> : open === "print" && <HomePrint today={today} onClose={close} />),
   };
 }

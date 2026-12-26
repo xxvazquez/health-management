@@ -3,7 +3,6 @@
 import { Fragment, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
-import { Corner } from "../parts/Card";
 import { Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
@@ -26,9 +25,9 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
  * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
  * What was recorded before stays, unless Both is given to a circle that one person had.
- * Until then Save and Cancel take the place of the icons in the header. `end` stands at the right of the first heading.
+ * Save and Cancel always stand beside the choice of the `months`, so nothing moves when something is marked. `people` is the choice of who did it.
  * The marks are kept by whoever shows this, so that they outlast it. */
-export function HomePaper({ today, month, who, end, marks, onMark: setMarks }: { today: string; month: string; who: Who; end?: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
+export function HomePaper({ today, month, who, months, people, marks, onMark: setMarks }: { today: string; month: string; who: Who; months: ReactNode; people: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
   const { read, save } = useData();
   const { us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
@@ -152,14 +151,14 @@ export function HomePaper({ today, month, who, end, marks, onMark: setMarks }: {
   return (
     <>
       {failed && <NotSaved />}
-      {count > 0 && (
-        <Corner>
-          <Word onClick={() => setClearing(true)}>Cancel</Word>
-          <Word disabled={saving} onClick={() => void finish()}>Save</Word>
-        </Corner>
-      )}
-      {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group, i) => (
-        <Section key={group.name} heading={group.name} closed={group.name !== "Daily"} end={i === 0 && end} steady>
+      <div className="unsaved">
+        {months}
+        <Word disabled={!count || saving} onClick={() => setClearing(true)}>Cancel</Word>
+        <Word disabled={!count || saving} onClick={() => void finish()}>Save</Word>
+      </div>
+      {people}
+      {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
+        <Section key={group.name} heading={group.name} closed={group.name !== "Daily"}>
           {group.tasks.map(row)}
         </Section>
       ))}

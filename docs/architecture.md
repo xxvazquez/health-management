@@ -243,7 +243,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 **On paper:**
 
-- While something is marked, Cancel and Save stand in the header instead of its icons.
+- Cancel and Save always stand beside the month, grey until something is marked, so the header keeps its icons and nothing moves.
 - What is marked stays while looking at Day, and the app asks before clearing it.
 - A box has a colour once all its circles up to today are filled in.
 - The name of a task opens its circles. Those without a sticker are taken out by a tap or by sliding.
@@ -466,7 +466,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card` | One kind of record on Day: its header, the icon that edits what it offers with any others before it, or a note, and its contents |
+| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. On Day and Shared a card stays closed while the app is open |
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
@@ -484,7 +484,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
 | `Section` | A group with a band above it. Every one opens and closes with a tap on its name |
-| `Fold` | The name a tap opens and closes, with its arrow. Sections and the cards of Trends have it |
+| `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it |
