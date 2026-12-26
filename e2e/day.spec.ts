@@ -838,6 +838,19 @@ test.describe("day", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test("a tap that makes the page shorter doesn't move it", async ({ page }) => {
+    await page.goto("/demo/");
+    const last = page.getByRole("switch", { name: "Last time" });
+    await expect(last).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const before = (await last.boundingBox())!.y;
+    for (const on of [false, true, false]) {
+      await last.press("Space");
+      await expect(last).toBeChecked({ checked: on });
+      expect(Math.round((await last.boundingBox())!.y - before)).toBe(0);
+    }
+  });
+
   test("a window ends right below the last thing in it", async ({ page }) => {
     const under = () => page.getByRole("dialog").evaluate((box) => {
       const body = box.querySelector(".body")!;

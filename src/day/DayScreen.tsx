@@ -10,6 +10,7 @@ import { Calendar } from "./Calendar";
 import { useHomeDay, useRoutinesDay } from "./home/useHomeDay";
 import { Arriving } from "./parts/Arriving";
 import { Icon } from "./parts/icons";
+import { keepPlace } from "./parts/keepPlace";
 import { Hint, Quiet } from "./parts/Message";
 import type { OnDay } from "./parts/onDay";
 import { Places, type Place } from "./parts/Places";
@@ -59,7 +60,7 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
     return () => void (left = true);
   }, [open]);
   return (
-    <main className="day">
+    <main className="day" onClickCapture={keepPlace}>
       {blocked && <Hint>Lauva can’t save anything on this phone.</Hint>}
       {source && (
         <DataProvider source={source} tables={TABLES}>

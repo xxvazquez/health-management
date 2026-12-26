@@ -490,6 +490,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Menu` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
 | `Count` | How many times, inside a box |
+| `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as Last |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters |
 | `Slim` | One choice in a slim line, such as who did it |
 | `Note` | A note, the same for every record |
