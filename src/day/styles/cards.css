@@ -3,7 +3,7 @@
 .day .card { margin-top: 12px; padding-bottom: 6px; }
 .day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
 .day .card > .word { display: block; margin: 0 var(--side); }
-.day .card { position: relative; }
+.day .card { position: relative; scroll-margin-top: calc(var(--top) + 12px); }
 .day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
 .day .corner { color: var(--k); }
 .day .corner .word { padding: 0 var(--gap); }

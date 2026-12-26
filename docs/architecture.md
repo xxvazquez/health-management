@@ -310,6 +310,7 @@ The last whole week, beside the time before it. It only reads the records and ch
 | Records used | From 1 January 2026 on |
 | Period | 6 months at first. A menu offers 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own (from 8 weeks), and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
+| Opened from Day | The last icon on Stool and on Workout opens Trends at that card. The phone's Back, or Day at the bottom, leads to the same spot of Day |
 
 ### What is compared
 

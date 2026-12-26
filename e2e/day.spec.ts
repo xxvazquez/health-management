@@ -308,7 +308,7 @@ test.describe("day", () => {
       }, [left, right]);
     const same = { left: [16], right: [16] };
     expect(await margins("main", ".top h1 small", ".top .tile")).toEqual(same);
-    expect(await margins(".card", "h2 svg", ".corner svg")).toEqual(same);
+    expect(await margins(".card", "h2 svg", ".corner .icon:last-child svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
     expect(await margins("dialog", ".edit .grip path", ".edit .act:last-child svg")).toEqual(same);
     // Rows and the heading between two lists follow each other without a gap, and are equally tall.
@@ -809,8 +809,22 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Day", exact: true }).click();
     await page.reload();
     await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeVisible();
-    await page.getByRole("button", { name: "Trends" }).click();
-    await expect(page.getByRole("heading", { name: "Trends" })).toBeVisible();
+    // A card opens its own trends. Back closes a sheet there first, then leads to the same spot of Day.
+    await page.setViewportSize({ width: 375, height: 420 });
+    await page.getByRole("button", { name: "Workout trends" }).evaluate((one) => one.scrollIntoView({ block: "center" }));
+    const spot = await page.evaluate(() => window.scrollY);
+    await page.getByRole("button", { name: "Workout trends" }).click();
+    await expect(page.getByRole("heading", { name: "Trends" })).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Workout" })).toBeInViewport();
+    await page.getByRole("button", { name: "Deadlift" }).click();
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Trends" })).toBeAttached();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeAttached();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(spot);
+    await page.getByRole("button", { name: "Stool trends" }).click();
+    await expect(page.getByRole("heading", { name: "Trends" })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });

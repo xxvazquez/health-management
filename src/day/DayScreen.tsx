@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
-import { AREA_NAMES, AREAS, isShown } from "./areas";
+import { AREA_NAMES, AREAS, isShown, type Area } from "./areas";
 import { Calendar } from "./Calendar";
 import { Animals } from "./home/Animals";
 import { HomeCard } from "./home/HomeCard";
@@ -20,6 +20,7 @@ import { Icon } from "./parts/icons";
 import { Hint, Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
 import { Places, type Place } from "./parts/Places";
+import { useBackCloses } from "./parts/Sheet";
 import { Top } from "./parts/Top";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
@@ -121,13 +122,37 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const { counts, names, looks } = useHome();
   const preferences = rows("user_preferences")[0];
   const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
-  const go = (next: Place) => {
+  /** How far down Day was when a card there opened its trends. The way back leads there again. */
+  const [left, setLeft] = useState<number | null>(null);
+  /** What the next place shows first: a card, or how far down it is. */
+  const landing = useRef<Area | number>(0);
+  const go = (next: Place, to: Area | number = next === "day" ? (left ?? 0) : 0) => {
+    landing.current = to;
+    // Otherwise the browser moves the page once more after Back.
+    if (typeof to === "string") window.history.scrollRestoration = "manual";
+    setLeft(typeof to === "string" ? window.scrollY : null);
     setPlace(next);
     // Loading again then stays where one went.
     const { hash, pathname } = window.location;
     if (hash || pathname.includes("/trends")) window.history.replaceState(window.history.state, "", pathname.replace(/trends\/?$/, ""));
-    window.scrollTo(0, 0);
+    if (next === place) window.scrollTo(0, 0);
   };
+  const shown = useRef(place);
+  useLayoutEffect(() => {
+    if (shown.current === place) return;
+    shown.current = place;
+    const to = landing.current;
+    window.scrollTo(0, typeof to === "number" ? to : 0);
+    const card = typeof to === "string" && document.getElementById(to)?.closest(".card");
+    // The first card is there already, with the title above it.
+    if (card && card !== document.querySelector(".card")) card.scrollIntoView();
+  }, [place]);
+  useBackCloses(left !== null, () => {
+    // Back closes a sheet over the trends first.
+    if (document.querySelector("dialog[open]:not(.leaving)")) return false;
+    go("day");
+    return true;
+  });
 
   const stools = rows("stool_logs") as Stool[];
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
@@ -219,12 +244,12 @@ function Day({ account, first }: { account?: Account; first: Place }) {
               ) : (
                 <>
                   {stoolShown && (
-                    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
+                    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })} onTrends={() => go("trends", "stool")}>
                       {failed && <NotSaved hint="Tap the type again." />}
                       <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
                     </Card>
                   )}
-                  {workoutShown && <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />}
+                  {workoutShown && <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} onTrends={() => go("trends", "workout")} />}
                   {!AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
                 </>
               )}

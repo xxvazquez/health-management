@@ -118,6 +118,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 - `Press` and `Word` in `parts/Button.tsx` make the first two.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves.
+- On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
 
 ## Warnings
