@@ -1,17 +1,23 @@
-/* The month in the calendar. */
-/* Always as high as a month of six weeks, so the arrows above stay where they are. */
-.day .days { grid-template-rows: auto repeat(6, calc(1.36em + 54px)); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 0 var(--side); }
-.day .days small { text-align: center; }
-.day .days button { display: grid; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
-.day .days .now { color: var(--tap); font-weight: 600; }
-.day .cell { position: relative; display: grid; place-items: center; width: 100%; height: 46px; margin-top: 6px; border-radius: var(--round); background: var(--s); color: var(--k); }
-.day .cell:not([class*="t-"]) { --s: var(--field); }
-.day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 80%, var(--k)); }
-/* A plain grey, so that an empty day never looks like a loose stool. */
-.day [aria-pressed="true"] > .cell:not([class*="t-"]) { background: color-mix(in srgb, var(--s) 88%, #000); }
-.day .cell.period::before { top: -6px; }
+/* The month in the calendar, week below week, each as the strip of Day is: its dates on a band, and the days below with lines between them. */
+.day .days { --band: calc(19 * var(--pt) + 7px); --less: 0px; }
+/* Every whole month is as high as five weeks, so the arrows above stay where they are. Six share that height. */
+.day .days.six { --less: calc((var(--band) + 54px) / 6); }
+.day .days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 var(--side); background: linear-gradient(var(--days) var(--band), var(--card) 0); }
+.day .days > div:first-child { padding-block: 6px 0; background: var(--days); }
+.day .days small { text-align: center; color: var(--ink); }
+.day .days button { display: grid; justify-items: center; align-content: start; border-radius: 0; font-variant-numeric: tabular-nums; }
+.day .days button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 55%, var(--days)); }
+.day .days > div + div > * + * { box-shadow: inset 1px 0 var(--grid); }
+.day .days [aria-pressed="true"] { background: linear-gradient(var(--on-day) var(--band), var(--in-day) 0); }
+.day .number { position: relative; display: grid; place-items: center; width: 100%; height: var(--band); }
+.day .days .now { color: color-mix(in srgb, var(--tap) 55%, var(--deep)); font-weight: 600; }
+.day .cell { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: calc(46px - var(--less)); margin: 4px 0; border-radius: var(--round-small); color: var(--k); }
+.day .cell[class*="t-"] { background: var(--s); }
+.day .number.period::before { bottom: 1px; width: calc(100% - 7px); }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
+.day .six .cell > span { bottom: 1px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
+.day .days + .legend { margin-top: 4px; }
 .day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }
 .day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
 /* The same colours as the days above. */

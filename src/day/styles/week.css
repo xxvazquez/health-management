@@ -23,7 +23,7 @@
 .day .date.now, .day .date.now span { color: color-mix(in srgb, var(--tap) 55%, var(--deep)); }
 .day .date.now span { font-weight: 600; }
 /* The period, a line as wide as the box under it. */
-.day :is(.date, .cell).period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
+.day :is(.date, .number).period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
 .day .date.period::before { bottom: 1px; width: var(--stool); }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }

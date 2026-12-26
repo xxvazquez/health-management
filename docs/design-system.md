@@ -26,7 +26,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--sky` | The neutral grey the whole app stands on, the sign-in included |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
+| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
@@ -49,7 +49,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Bands | 8px from boxes, and right against rows, which have their white inside. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
 | Bar of a sheet | Icons at the left, Done at the right |
-| Height | A sheet never gets lower while it is open, and the calendar is always six weeks high, so their buttons stay where they are |
+| Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every whole month is as high as five weeks, and one of six weeks has lower boxes. Weeks still to come have only their dates, so the current month is lower |
 
 ## Text
 
@@ -80,7 +80,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
-- A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it.
+- The calendar looks like the week: the dates stand on a band and what was recorded below them, a box in the colour of its stool, with the period as a line on the band. A day without a record is empty.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
 
