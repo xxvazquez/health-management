@@ -17,6 +17,7 @@ import { MenuButton } from "./parts/Menu";
 import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
 import { Row, Tile } from "./parts/Row";
+import { KeepSections } from "./parts/Section";
 import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
 import { Problems } from "./Problems";
@@ -67,7 +68,9 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
       {blocked && <Hint>Lauva can’t save anything on this phone.</Hint>}
       {source && (
         <DataProvider source={source} tables={TABLES}>
-          <Day account={account} first={first} />
+          <KeepSections>
+            <Day account={account} first={first} />
+          </KeepSections>
           {source.example && <Quiet>Demo · Sample data</Quiet>}
         </DataProvider>
       )}

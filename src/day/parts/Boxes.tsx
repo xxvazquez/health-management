@@ -40,7 +40,7 @@ export const BoxRow = ({ label, row = 5, arranging, ...rest }: { label?: string;
 /** One group of choices. The boxes fill the row, five to
  * a row, or seven to line up with the types of a stool.
  * Without a heading, `label` says what they are.
- * `end`, `steady` and `closed` are those of its `Section`. */
+ * `end`, `steady`, `closed` and `keep` are those of its `Section`. */
 export function Boxes({
   heading,
   label = heading,
@@ -63,7 +63,8 @@ export function Boxes({
   arranging = false,
   onHold,
   closed,
-}: BoxGroup & { heading?: string; end?: ReactNode; steady?: boolean; label?: string; arranging?: boolean; onHold?: () => void; closed?: boolean }) {
+  keep,
+}: BoxGroup & { heading?: string; end?: ReactNode; steady?: boolean; label?: string; arranging?: boolean; onHold?: () => void; closed?: boolean; keep?: string }) {
   const { order, dragged, group } = useHold({ words, arranging, onHold: onMove && onHold, onMove });
   const boxes = (
     <BoxRow label={label} row={row} arranging={arranging && !!onMove} {...group}>
@@ -86,7 +87,7 @@ export function Boxes({
     </BoxRow>
   );
   return heading ? (
-    <Section heading={heading} closed={closed} steady={steady} end={unit ? <small>{unit}</small> : end}>
+    <Section heading={heading} closed={closed} keep={keep} steady={steady} end={unit ? <small>{unit}</small> : end}>
       {boxes}
     </Section>
   ) : (

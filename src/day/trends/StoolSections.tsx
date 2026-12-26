@@ -33,7 +33,7 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
   if (change === null) return null;
   const alike = differences.filter((one) => Math.sign(one) === change).length;
   return (
-    <Section heading="With your cycle" end={<small>{pastDays(first, last, today)}</small>}>
+    <Section heading="With your cycle" keep="trends cycle" end={<small>{pastDays(first, last, today)}</small>}>
       {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${alike} of ${differences.length} cycles`} />}
       {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
       <Footnote>All finished cycles, whatever the period above. Every phase but your period is estimated</Footnote>
@@ -49,7 +49,7 @@ export function CameWith({ all, naming, today }: { all: Seen[]; naming: Naming; 
   const marks = useMemo(() => marksOf(all), [all]);
   if (!marks.length) return null;
   return (
-    <Section heading="What came with it">
+    <Section heading="What came with it" keep="trends came">
       {(whole ? marks : marks.slice(0, FEW)).map(({ section, word, days }) => {
         const name = naming(section, word);
         const end = `${days.length} of ${stoolsIn(all.length)}`;
@@ -66,7 +66,7 @@ export function OnToilet({ all }: { all: Seen[] }) {
   if (!minutes) return null;
   const names = MINUTES.map((one, i) => (i === MINUTES.length - 1 ? `${one}+` : `${one}`));
   return (
-    <Section heading="Minutes on the toilet">
+    <Section heading="Minutes on the toilet" keep="trends minutes">
       <Amounts>
         <Reading value={`${minutes.middle} min`} when={`usually, and longer than 10 in ${minutes.long} of ${minutes.all}`} />
         <Columns label={names.map((name, i) => `${name} minutes: ${minutes.numbers[i]}`).join(", ")} groups={minutes.numbers.map((n) => (n ? [{ n }] : null))} names={names} />

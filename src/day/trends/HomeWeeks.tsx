@@ -52,20 +52,20 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
           </div>
           <Shares says={says(total)} slices={slices(total)} tall note={`Out of what was recorded, ${timesOf(total.all)}.${total.both ? ` The ${total.both} done together ${total.both === 1 ? "counts" : "count"} for each of you.` : ""}`} />
           {categories.length > 1 && (
-            <Section heading="By category">
+            <Section heading="By category" keep="trends category">
               {categories.map(({ name, share }) => (
                 <Shares key={name} name={name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} />
               ))}
             </Section>
           )}
-          <Section heading="By task">
+          <Section heading="By task" keep="trends task">
             {(whole ? list : list.slice(0, FEW)).map(({ task, share }) => (
               <Shares key={task.id} name={task.name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={`${timesOf(share.all)}${share.both ? `, ${share.both} together` : ""}${task.archived ? ", archived" : `, planned ${planOf(task)}`}`} />
             ))}
             {list.length > FEW && <Word onClick={() => setWhole(!whole)}>{whole ? "Fewer tasks" : `All ${list.length} tasks`}</Word>}
           </Section>
           {months.length > 1 && (
-            <Section heading="Month by month">
+            <Section heading="Month by month" keep="trends month">
               <Columns label={months.map(({ month, share }) => `${shortMonth(month)}: ${share ? says(share) : "nothing recorded"}`).join(". ")} groups={months.map(({ share }) => share && slices(share))} names={months.map(({ month }) => shortMonth(month))} />
               {until && <Footnote>{shortMonth(months.at(-1)!.month)} only until {pastDay(until, weeks.today)}</Footnote>}
             </Section>

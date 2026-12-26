@@ -418,6 +418,14 @@ it("never holds marks of a month that isn't shown without saying so", async () =
   }
 });
 
+it("keeps a group open that was opened, also after another place", async () => {
+  await start();
+  await press("Weekly");
+  await press("Me");
+  await press("Us");
+  expect(await screen.findByRole("button", { name: "Weekly" })).toHaveAttribute("aria-expanded", "true");
+});
+
 it("shows in the calendar on Us how many each of the two did", async () => {
   did("a", "be", `${today.slice(0, 7)}-01`);
   did("b", "di", `${today.slice(0, 7)}-01`, { person_id: null, amount: 2 });

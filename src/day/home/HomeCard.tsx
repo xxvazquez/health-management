@@ -113,6 +113,7 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }:
               words={group.tasks.map((task) => task.id)}
               chosen={group.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}
               closed={group.name !== "Daily"}
+              keep={`${list} ${group.name}`}
               name={(id) => byId(id).name}
               says={(id) => says(byId(id))}
               icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />}

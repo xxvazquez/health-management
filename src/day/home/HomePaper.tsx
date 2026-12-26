@@ -29,7 +29,7 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * The marks are kept by whoever shows this, so that they outlast it. Months that hold some but aren't shown are named, because Save takes them too. */
 export function HomePaper({ today, month, who, months, people, marks, onMark: setMarks, onMonth }: { today: string; month: string; onMonth: (month: string) => void; who: Who; months: ReactNode; people: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
   const { read, save } = useData();
-  const { us, tasks, done, settings, looks } = useHome();
+  const { list, us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
   const [opened, setOpened] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -169,7 +169,7 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
       )}
       {people}
       {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
-        <Section key={group.name} heading={group.name} closed={group.name !== "Daily"}>
+        <Section key={group.name} heading={group.name} closed={group.name !== "Daily"} keep={`${list} ${group.name}`}>
           {group.tasks.map(row)}
         </Section>
       ))}
