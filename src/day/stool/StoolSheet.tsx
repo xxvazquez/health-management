@@ -14,10 +14,9 @@ import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
-import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, paperWordsOf, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
+import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, shown, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
-import { clockOf, momentOf } from "../time";
 import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
@@ -98,18 +97,18 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
               end={
                 <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
                   <Icon name="clock" size={16} />
-                  {clockOf(stool.logged_at)}
+                  {clockIn(stool)}
                 </button>
               }
             >
               {timing && (
                 <Wheels
-                  clock={clockOf(stool.logged_at)}
+                  clock={clockIn(stool)}
                   onChange={(clock) => {
-                    const moment = momentOf(stool.date, clock);
-                    const ahead = Date.parse(moment) > Date.now();
+                    const moment = timed(stool, clock);
+                    const ahead = Date.parse(moment.logged_at) > Date.now();
                     setLater(ahead);
-                    if (!ahead) change({ logged_at: moment });
+                    if (!ahead) change(moment);
                   }}
                 />
               )}

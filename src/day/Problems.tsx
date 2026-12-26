@@ -18,9 +18,9 @@ import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Section } from "./parts/Section";
 import { Confirm, Sheet } from "./parts/Sheet";
-import { namesFrom, typesOf, type Stool } from "./stool/stool";
+import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
-import { clockOf, savedAt, wholeDay } from "./time";
+import { savedAt, wholeDay } from "./time";
 import { useWorkout } from "./workout/useWorkout";
 import { amount, exercisesFrom, type Lift } from "./workout/workout";
 
@@ -129,7 +129,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     if (table === "home_tasks") return [{ name: "Name", value: String(row.name) }, ...taskFacts(row)];
     if (table === "stool_logs") {
       const stool = row as Stool;
-      return [{ name: "Day", value: wholeDay(stool.date) }, { name: "Type", value: typesOf(stool) }, { name: "Time", value: clockOf(stool.logged_at) }, ...stoolFacts(stool)];
+      return [{ name: "Day", value: wholeDay(stool.date) }, { name: "Type", value: typesOf(stool) }, { name: "Time", value: clockIn(stool) }, ...stoolFacts(stool)];
     }
     if (table === "workout_logs") {
       const exercise = exercises.find((other) => other.id === row.item_id);

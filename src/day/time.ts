@@ -12,17 +12,25 @@ export function dayOf(moment: Date): string {
   return iso(d);
 }
 
-/** The moment that clock time had on that day, as it is stored. */
-export function momentOf(day: string, clock: string): string {
+/** How many minutes the clock of this phone is ahead of world time at that moment. */
+export const offsetAt = (moment: string) => 0 - new Date(moment).getTimezoneOffset();
+
+/** The moment that clock time had on that day, as it is stored. `offset` is that of the place, or else of this phone. */
+export function momentOf(day: string, clock: string, offset?: number | null): string {
   const [h, m] = clock.split(":").map(Number);
-  const d = noon(h < DAY_STARTS ? addDays(day, 1) : day);
+  const date = h < DAY_STARTS ? addDays(day, 1) : day;
+  if (typeof offset === "number") return new Date(Date.parse(`${date}T${clock}:00Z`) - offset * 60_000).toISOString();
+  const d = noon(date);
   d.setHours(h, m, 0, 0);
   return d.toISOString();
 }
 
-export function clockOf(moment: unknown): string {
+/** The clock at that moment, where it was `offset` minutes ahead of world time, or else on this phone. */
+export function clockOf(moment: unknown, offset?: unknown): string {
   const d = new Date(String(moment));
-  return Number.isNaN(d.getTime()) ? "" : `${two(d.getHours())}:${two(d.getMinutes())}`;
+  if (Number.isNaN(d.getTime())) return "";
+  if (typeof offset === "number") return new Date(d.getTime() + offset * 60_000).toISOString().slice(11, 16);
+  return `${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
 /** When something was saved, by the calendar: "26 Dec, 14:05". Empty when that isn't known. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, saveChoices, STOOL_SHEET, whereIs, withName, withWord } from "./arrange";
 import { layoutFacts, layoutOf, rowsOf } from "../parts/layout";
-import { coloursFrom, choosePellets, choosePieces, hasDetails, face, inOrder, namesFrom, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
+import { clockIn, coloursFrom, choosePellets, choosePieces, hasDetails, face, inOrder, namesFrom, timed, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
 const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
@@ -37,6 +37,16 @@ describe("a stool", () => {
     expect(face(stool({ bristol_scores: [6, 7] }))).toBe(7);
     const at = (clock: string) => stool({ id: clock, logged_at: momentOf("2026-12-24", clock) });
     expect(inOrder([at("00:30"), at("19:00"), at("08:00")]).map((s) => s.id)).toEqual(["08:00", "19:00", "00:30"]);
+  });
+
+  it("keeps the time on the clock where it was recorded, also when that is changed elsewhere", () => {
+    const there = { date: "2026-12-24", utc_offset: 540 };
+    const inJapan = stool({ ...there, ...timed(there, "14:00") });
+    expect(inJapan.logged_at).toBe("2026-12-24T05:00:00.000Z");
+    expect(clockIn(inJapan)).toBe("14:00");
+    expect(clockIn(stool({ ...inJapan, ...timed(inJapan, "01:30") }))).toBe("01:30");
+    expect(timed(inJapan, "01:30").logged_at).toBe("2026-12-24T16:30:00.000Z");
+    expect(clockIn(stool({ logged_at: momentOf("2026-12-24", "09:20"), utc_offset: null }))).toBe("09:20");
   });
 
   it("always keeps one type", () => {

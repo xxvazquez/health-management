@@ -160,6 +160,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | What | Rule |
 |---|---|
 | A day | Runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment |
+| The time of a stool | Is the one on the clock where it was recorded: 14:00 in Japan stays 14:00 in Poland. `utc_offset` holds how far that clock was ahead of world time. One without it shows by the clock of the phone |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Marked in the calendar: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |

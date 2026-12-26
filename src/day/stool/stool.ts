@@ -1,6 +1,6 @@
 import type { Row } from "@/data/tables";
 import { inOrderOf, namesIn } from "../parts/preferences";
-import { clockOf, throughDay } from "../time";
+import { clockOf, momentOf, offsetAt, throughDay } from "../time";
 
 /** A stool as stored, with the columns Day reads. Everything else a record
  * holds stays as it is, because only changed columns are saved. */
@@ -8,6 +8,8 @@ export interface Stool extends Row {
   id: string;
   date: string;
   logged_at: string;
+  /** How many minutes the clock was ahead of world time where it was recorded. Unknown on one from before. */
+  utc_offset?: number | null;
   bristol_scores: number[];
   color?: string | null;
   floatation?: string | null;
@@ -119,7 +121,15 @@ export function typesOf(stool: Stool): string {
 }
 export const typeText = (stool: Stool) => `Type ${typesOf(stool)}`;
 
-export const inOrder = (stools: Stool[]) => [...stools].sort((a, b) => (throughDay(clockOf(a.logged_at)) < throughDay(clockOf(b.logged_at)) ? -1 : 1));
+/** The time on the clock where it was recorded, wherever the phone is now. */
+export const clockIn = (stool: Stool) => clockOf(stool.logged_at, stool.utc_offset);
+/** That clock time on the day of a stool, as both are stored. Without a place of its own it gets that of this phone. */
+export function timed(stool: Pick<Stool, "date" | "utc_offset">, clock: string): Pick<Stool, "logged_at" | "utc_offset"> {
+  const logged_at = momentOf(stool.date, clock, stool.utc_offset);
+  return { logged_at, utc_offset: stool.utc_offset ?? offsetAt(logged_at) };
+}
+
+export const inOrder = (stools: Stool[]) => [...stools].sort((a, b) => (throughDay(clockIn(a)) < throughDay(clockIn(b)) ? -1 : 1));
 
 /** Adds or takes away one type. The last one stays: a stool has a type. */
 export function toggleType(stool: Stool, type: number): number[] {

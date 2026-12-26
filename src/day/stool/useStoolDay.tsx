@@ -5,8 +5,8 @@ import { Card, useFolding } from "../parts/Card";
 import { DayBox } from "../parts/DayBox";
 import { NotSaved } from "../parts/NotSaved";
 import type { Chosen, OnDay } from "../parts/onDay";
-import { clockOf, dayOf, momentOf } from "../time";
-import { band, face, inOrder, typeText, type Stool } from "./stool";
+import { clockOf, dayOf, offsetAt } from "../time";
+import { band, clockIn, face, inOrder, timed, typeText, type Stool } from "./stool";
 import { StoolEdit } from "./StoolEdit";
 import { TypeIcon } from "./stoolIcons";
 import { StoolSheet, Types } from "./StoolSheet";
@@ -37,7 +37,7 @@ export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDa
     const now = new Date().toISOString();
     const date = dayNow();
     // An earlier day gets the same hour, to change if it was another.
-    const stool: Stool = { id: crypto.randomUUID(), date, logged_at: date === dayOf(new Date(now)) ? now : momentOf(date, clockOf(now)), bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
+    const stool: Stool = { id: crypto.randomUUID(), date, ...(date === dayOf(new Date(now)) ? { logged_at: now, utc_offset: offsetAt(now) } : timed({ date }, clockOf(now))), bristol_scores: [type], characteristics: [], hygiene: [], symptoms: [] };
     setFailed(false);
     try {
       await save([{ table: "stool_logs", row: stool }]);
@@ -53,7 +53,7 @@ export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDa
     byDay,
     onOpen,
     boxes: (date) =>
-      byDay.get(date)?.map((stool) => <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => onOpen(stool)} />),
+      byDay.get(date)?.map((stool) => <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockIn(stool)} says={`${typeText(stool)} at ${clockIn(stool)}`} onOpen={() => onOpen(stool)} />),
     card: (
       <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen("edit")} onTrends={onTrends} {...folding}>
         {failed && <NotSaved hint="Tap the type again." />}

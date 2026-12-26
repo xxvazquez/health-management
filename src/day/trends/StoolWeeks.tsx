@@ -6,8 +6,8 @@ import { Icon } from "../parts/icons";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
-import { typeText, type Naming, type Stool } from "../stool/stool";
-import { clockOf, pastDay } from "../time";
+import { clockIn, typeText, type Naming, type Stool } from "../stool/stool";
+import { pastDay } from "../time";
 import { LEAST_FOR_PERCENT, percentOf, shareChange, shareOf } from "./statistics";
 import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, stoolsIn } from "./StoolSections";
 import { KINDS, namesOf, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
@@ -51,7 +51,7 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
   }, [stools, weeks, start]);
   const picked = now.find(({ stool, kind: own }) => stool.id === chosen && (!kind || own === kind));
   const read = (): [string, string] => {
-    if (picked) return [typeText(picked.stool), `${pastDay(picked.stool.date, weeks.today)}, ${clockOf(picked.stool.logged_at)}`];
+    if (picked) return [typeText(picked.stool), `${pastDay(picked.stool.date, weeks.today)}, ${clockIn(picked.stool)}`];
     if (!kind) return ["Every stool", "one block each, tap to see it"];
     const { n, name, text } = kindsOf(now).find(({ tone }) => tone === `t-${kind}`)!;
     const of = `${n} of ${stoolsIn(now.length)}`;

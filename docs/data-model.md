@@ -49,6 +49,7 @@ erDiagram
         uuid user_id FK
         date date
         timestamptz logged_at
+        smallint utc_offset "minutes ahead of world time there, null: unknown"
         smallint bristol_scores "array 1-7, never empty"
         text color
         text floatation

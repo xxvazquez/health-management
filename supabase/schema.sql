@@ -357,6 +357,9 @@ create table public.stool_logs (
   user_id uuid not null default auth.uid() references auth.users(id),
   date date not null,
   logged_at timestamptz not null default now(),
+  -- Minutes the clock was ahead of UTC where it was recorded, so the time shown
+  -- stays the same elsewhere. Null when that isn't known.
+  utc_offset smallint check (utc_offset between -840 and 840),
   -- One bowel movement can include more than one consistency (e.g. both a
   -- Type 1 and a Type 3 piece), so this is an array, not a single value.
   -- Always non-empty: a day with no bowel movement is simply no row, not a
