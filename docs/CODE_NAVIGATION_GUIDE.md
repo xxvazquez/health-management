@@ -272,7 +272,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 | `stool.css`, `home.css` | Only stool, only home tasks and routines |
 | `charts.css`, `trends.css` | Charts, and the Trends page |
 | `sign-in.css` | Signing in |
-| `waves.css` | The waves in every header and at the end of a page |
+| `waves.css` | The waves in every header and heading, at the top and at the end of a page |
 | `index.css` | The list of all of them. A new file is added here |
 
 ### Icons

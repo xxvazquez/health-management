@@ -15,7 +15,7 @@
 /* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. */
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit):last-child, > section:last-child > :is(.row, .fields, .edit, h3):last-child) { padding-bottom: var(--foot); }
-.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); background: linear-gradient(90deg, var(--s) 30%, color-mix(in srgb, var(--s) 45%, var(--card))); color: var(--head); font-size: var(--text); }
+.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); color: var(--head); font-size: var(--text); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day .body > section:first-child > h3 { margin-top: 0; }
 /* A value with a menu over it, that ends at the margin and is easy to tap around. */
@@ -29,7 +29,7 @@
 .day :is(.fold > svg:last-child, .open svg) { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"] > svg:last-child, .open[aria-expanded="true"] svg) { transform: rotate(-90deg); }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
-/* A closed one stands against the next, with a line between them, and ends the card when it is the last. */
+/* A closed one stands against the next, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
 .day .window { overflow: hidden auto; width: 300px; padding: var(--side); border-radius: var(--round-card); text-align: center; text-wrap: balance; }
 .day .window h2 { font-size: var(--lead); line-height: 1.25; }

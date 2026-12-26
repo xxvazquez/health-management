@@ -114,10 +114,10 @@ The month is always short (`time.ts`). Only the printed sheets write it, and the
 | Layer | Look |
 |---|---|
 | Page | `--sky` with a few pale dots (`public/dots.svg`), never behind words: what stands on the page itself has plain `--sky` around it |
-| Days of the week | A cool grey clearly darker than the page (`--days`), the chosen day a step darker still (`--on-day`), with dark names |
+| Top of a page | One card in the lilac pink of the waves (`--place`, `--on-place`): the name of the place, the day or the period, and the initial. On Me and Us the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. A piece of the waves comes up at the right, away from the name (`waves.css`) |
-| Heading of a section | The full colour of its kind, a little lighter to the right, with a darker line between closed ones |
+| Heading of a section | Paler than the header, and together one drawing with the waves that gets lighter downwards, as if all were closed: an open one parts it. A fine line from the margin to the right edge says where each begins |
 | End of a page | The waves come up below the last card, as wide as the screen. Never behind a card |
 | Bar at the bottom | White, with the same soft shadow above it |
 | Boxes inside a card | Flat, in the colour of the section |
