@@ -342,34 +342,39 @@ describe("the calendar", () => {
     expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
   });
 
-  it("records the period by how heavy it was, and asks before one from before goes", async () => {
-    const [before, first] = [`${today.slice(0, 7)}-01`, addDays(`${today.slice(0, 7)}-01`, -1)];
-    far.put("period_logs", { id: "p", user_id: "me", date: first, intensity: "Heavy", collection_methods: ["Cup"], updated_at: momentOf(first, "05:00") });
+  it("marks days of the period after Period is held, and asks before one from before goes", async () => {
+    const [begin, before] = [`${today.slice(0, 7)}-01`, addDays(`${today.slice(0, 7)}-01`, -1)];
+    far.put("period_logs", { id: "p", user_id: "me", date: before, intensity: "Heavy", collection_methods: ["Cup"], updated_at: momentOf(before, "05:00") });
     await open();
     tap(/^Calendar, /);
     const panel = await sheet();
-    tap("Record your period", panel);
+    const held = () => within(panel).getByRole("button", { name: "Period" });
+    fireEvent.pointerDown(held(), { button: 0 });
+    await within(panel).findByRole("heading", { name: "Tap your days" });
+    // Letting go is a click too, which must not end it.
+    fireEvent.pointerUp(held());
+    fireEvent.click(held());
     const day = (date: string) => within(panel).getByRole("button", { name: new RegExp(`^${dayAndMonth(date)}(,|$)`) });
-    const kept = () => far.rows("period_logs").map(({ date, intensity }) => [date, intensity]).sort();
-    expect(day(before)).toBeDisabled();
-    tap("Heavy", panel);
+    const kept = () => far.rows("period_logs").map(({ date, intensity }) => [date, intensity ?? null]).sort();
+    fireEvent.click(day(begin));
+    await waitFor(() => expect(kept()).toEqual([[before, "Heavy"], [begin, null]]));
+    await waitFor(() => expect(day(begin)).toHaveAccessibleName(/, period$/));
+    fireEvent.click(day(begin));
+    await waitFor(() => expect(kept()).toEqual([[before, "Heavy"]]));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    fireEvent.change(within(panel).getByRole("combobox", { name: "Month" }), { target: { value: before.slice(0, 7) } });
     fireEvent.click(day(before));
-    await waitFor(() => expect(kept()).toEqual([[first, "Heavy"], [before, "Heavy"]]));
-    tap("Light", panel);
-    fireEvent.click(day(before));
-    await waitFor(() => expect(kept()).toEqual([[first, "Heavy"], [before, "Light"]]));
-    // One just recorded goes with another tap, one from before only after a question.
-    await waitFor(() => expect(day(before)).toHaveAccessibleName(/light$/));
-    fireEvent.click(day(before));
-    await waitFor(() => expect(kept()).toEqual([[first, "Heavy"]]));
-    fireEvent.change(within(panel).getByRole("combobox", { name: "Month" }), { target: { value: first.slice(0, 7) } });
-    tap("Heavy", panel);
-    fireEvent.click(day(first));
     tap("Cancel", await screen.findByRole("alertdialog"));
-    expect(kept()).toEqual([[first, "Heavy"]]);
-    fireEvent.click(day(first));
+    expect(kept()).toEqual([[before, "Heavy"]]);
+    fireEvent.click(day(before));
     tap("Delete", await screen.findByRole("alertdialog"));
     await waitFor(() => expect(kept()).toEqual([]));
+    // After a tap on the legend, one on a day opens it again.
+    fireEvent.pointerDown(held(), { button: 0 });
+    fireEvent.pointerUp(held());
+    fireEvent.click(held());
+    fireEvent.click(day(before));
+    await waitFor(() => expect(screen.getByRole("button", { name: `Calendar, ${namedDay(before)}` })).toBeVisible());
   });
 
   it("shows only what is chosen in the legend, and all again with nothing chosen", async () => {

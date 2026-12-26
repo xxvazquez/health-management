@@ -494,7 +494,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Period
 
-- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), after a tap on the drop. How heavy it can be: `FLOWS` in [`src/day/flow.tsx`](../src/day/flow.tsx), and the `check` of `period_logs` in [`supabase/schema.sql`](../supabase/schema.sql).
+- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), after Period is held in the legend.
 - **Shown** as a line in [`src/day/Week.tsx`](../src/day/Week.tsx) and [`src/day/Calendar.tsx`](../src/day/Calendar.tsx), from the table `period_logs`.
 
 ### Settings, sign-in and help

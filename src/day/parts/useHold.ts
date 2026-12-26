@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useStored } from "./useStored";
 
-const HOLD_MS = 500;
+export const HOLD_MS = 500;
 /** A finger that moves this far before then is scrolling. */
-const STILL_PX = 8;
+export const STILL_PX = 8;
 
 interface Held {
   word: string;

@@ -558,7 +558,8 @@ create table public.period_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id),
   date date not null,
-  intensity text not null check (intensity in ('Light', 'Medium', 'Heavy', 'Super Heavy')),
+  -- Null for a day marked in the calendar, which doesn't ask how heavy it was.
+  intensity text check (intensity in ('Light', 'Medium', 'Heavy', 'Super Heavy')),
   -- Free text, not constrained to the app's four suggested chips — same
   -- reasoning as workout_items.unit: a value logged elsewhere (or
   -- imported from historical data) stays intact even if it isn't one of

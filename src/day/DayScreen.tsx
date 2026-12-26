@@ -78,7 +78,7 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
   );
 }
 
-const NONE = new Map<string, string>();
+const NONE = new Set<string>();
 
 function useToday(): string {
   const [today, setToday] = useState(() => dayOf(new Date()));
@@ -133,7 +133,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   }, [place]);
   useBackCloses(from !== null, () => go(from!.place));
 
-  const period = useMemo(() => new Map(rows("period_logs").map((row) => [String(row.date), String(row.intensity)])), [rows]);
+  const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
   const pick = (date: string) => setChoice(date === today ? null : { day: date, on: today });
 
   const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()) };

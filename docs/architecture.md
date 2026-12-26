@@ -88,7 +88,7 @@ flowchart LR
 | | `server.ts` | The only file that writes to Supabase |
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
-| `src/day/` | `DayScreen`, `Week`, `Calendar`, `flow`, `Problems` | The screen, the week strip, the month with the period and its drops, and changes that need an answer |
+| `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
 | | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
@@ -162,7 +162,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | A day | Runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
-| Your period | Recorded in the calendar with the drop in its header: first how heavy it was, then a tap on each day. A tap with another amount changes a day. A second tap takes away one that was just recorded, and asks first about one from before |
+| Your period | Marked in the calendar: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
 | An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and the arrow before it leads back to today. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
 | Days at the top | The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
 | A time still to come | Isn't saved |
@@ -463,7 +463,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
 | `Graph`, `Glance`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, and the value above a graph |
-| `Legend` | What the colours mean, each to tap to show only that |
+| `Told` | One thing in Trends: its name and value, and more below. It can open |
+| `Legend`, `useLongPress` | What the colours mean, each to tap to show only that. One can do something else when it is held |
 | `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
 | `Confirm` | The small window that asks first. It ends in a word that leaves it and a box for what it is for |

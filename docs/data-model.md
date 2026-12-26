@@ -25,7 +25,7 @@ What Lauva stores for **stool**, **workout**, **routines** and **home tasks**.
 | `home_settings` | What the two set for their home | Changed |
 | `partner_links` | Which two people are linked | Only read |
 | `habit_items`, `habit_logs` | Earlier habits, and the days they were marked | Only read, to make a [routine](#routines) of one |
-| `period_logs` | One row per day of a period, with how heavy it was (`intensity`) | Recorded in the calendar, and shown as a line there and in the week |
+| `period_logs` | One row per day of a period. `intensity` is empty for a day marked in the calendar | Recorded in the calendar, and shown as a line there and in the week |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
 - Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it. A routine is only for its owner.

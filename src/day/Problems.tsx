@@ -7,7 +7,6 @@ import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { flowName } from "./flow";
 import { doneFrom, homeSettings, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
@@ -140,7 +139,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
       const [did] = doneFrom([row], us);
       return did ? [{ name: "Task", value: [...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];
     }
-    if (table === "period_logs") return [{ name: "Day", value: wholeDay(String(row.date)) }, { name: "How heavy", value: flowName(String(row.intensity)) }];
+    if (table === "period_logs") return [{ name: "Day", value: wholeDay(String(row.date)) }];
     if (table === "stool_options") return [{ name: "Name", value: namesFrom(rows("user_preferences")[0])(sectionOf(row.kind), String(row.label)) }, archived];
     return [{ name: "Name", value: String(row.name) }, ...("is_archived" in row ? [archived] : [])];
   };
