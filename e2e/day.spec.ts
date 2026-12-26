@@ -140,7 +140,7 @@ test.describe("day", () => {
     await chooseInWeek(week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2));
     await page.getByRole("button", { name: "Add stool type 6" }).click();
     const sheet = page.getByRole("dialog");
-    await sheet.getByRole("button", { name: /^\d\d:\d\d$/ }).click();
+    await sheet.getByRole("button", { name: /, \d\d:\d\d$/ }).click();
     for (const name of ["Hours", "Minutes"]) {
       const wheel = sheet.getByRole("spinbutton", { name });
       await wheel.getByText("09", { exact: true }).click();
