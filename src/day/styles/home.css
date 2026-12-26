@@ -6,6 +6,8 @@
 .day .slims > * { flex: none; }
 .day .slims p { padding-left: var(--side); }
 .day .slims .slim { margin-left: auto; }
+.day .slims p + .slim { margin-left: 0; padding: 0 var(--gap); }
+.day .slims .toggle { margin-left: auto; padding-right: var(--side); }
 .day .slims .lookback { margin: 0 0 0 calc(var(--side) - var(--gap)); }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }

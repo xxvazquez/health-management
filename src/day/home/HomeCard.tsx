@@ -71,12 +71,15 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
       {offered.length === 0 ? (
         <Word onClick={onEdit}>Add your home tasks</Word>
       ) : (
-        (paper || us.partner) && (
-          <div className="slims">
-            {paper ? <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} /> : <p>Done by</p>}
-            {us.partner && <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />}
-          </div>
-        )
+        <div className="slims">
+          {paper ? <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} /> : us.partner && <p>Done by</p>}
+          {us.partner && <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />}
+          {!paper && (
+            <Toggle says="Last time" on={dated} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], on)])}>
+              Last
+            </Toggle>
+          )}
+        </div>
       )}
       {offered.length > 0 && paper && <HomePaper {...sheets} month={month} who={who} />}
       {filled && (
@@ -101,11 +104,6 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
               words={group.tasks.map((task) => task.id)}
               chosen={group.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}
               closed={group.name !== "Daily"}
-              end={
-                <Toggle says="Last time" on={dated} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], on)])}>
-                  Last
-                </Toggle>
-              }
               name={(id) => byId(id).name}
               says={(id) => says(byId(id))}
               icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />}

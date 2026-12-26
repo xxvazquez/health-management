@@ -253,7 +253,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 ### Last done, and late
 
-**Last** on any heading shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
+**Last**, in the row above the tasks, shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
 
 The date is red once the task is late (`isLate`):
 
