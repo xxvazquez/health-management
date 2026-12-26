@@ -70,7 +70,7 @@ export interface Odd {
   more: boolean;
 }
 /** Fewer weeks than this say nothing about their days. */
-const LEAST_FOR_DAYS = 8;
+export const LEAST_FOR_DAYS = 8;
 /** For each routine the weekday it was recorded on more or less often than on the others, or null when that is too little or could be chance.
  * Within each week its days are dealt out at random, and the day furthest from even is compared with the furthest of those (a permutation test).
  * One that is planned on some weekdays only isn't looked at. */

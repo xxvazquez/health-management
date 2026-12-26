@@ -19,6 +19,9 @@ export const Reading = ({ value, when, children }: { value?: string; when?: stri
 /** Numbers with their columns, set apart from what follows. */
 export const Amounts = ({ children }: { children: ReactNode }) => <div className="amounts">{children}</div>;
 
+/** Names for the columns, one each. */
+export const named = (names: string[]) => names.map((text, at) => ({ at, text }));
+
 /** What to know about the numbers above it. */
 export const Footnote = ({ children }: { children: ReactNode }) => (
   <p className="footnote">
@@ -98,21 +101,28 @@ export interface Column {
 }
 /** With more groups than this the numbers have no room. */
 const NUMBERED = 7;
-const BARS = { high: 88, floor: 66, top: 16 };
+const BARS = { floor: 66, top: 16 };
+/** In the row of what it is about. */
+const SMALL_BARS = { floor: 30, top: 2 };
+/** The names below the floor. */
+const NAMED = 22;
 
-/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. With `full` that is the height of all of it, whatever the most is. */
-export function Columns({ label, groups, names = [], full = 0 }: { label: string; groups: (Column[] | null)[]; names?: string[]; full?: number }) {
+/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. With `full` that is the height of all of it, whatever the most is.
+ * A `line` over them is their trend. */
+export function Columns({ label, groups, names = [], full = 0, line, small }: { label: string; groups: (Column[] | null)[]; names?: Name[]; full?: number; line?: [Dot, Dot]; small?: boolean }) {
   const [box, wide] = useWide<SVGSVGElement>();
-  const { high, floor, top } = BARS;
+  const { floor, top } = small ? SMALL_BARS : BARS;
   const most = Math.max(1, full, ...groups.flatMap((group) => group?.map(({ n }) => n) ?? []));
   const room = wide / groups.length;
-  const numbered = groups.length <= NUMBERED;
+  const numbered = !small && groups.length <= NUMBERED;
+  const x = (at: number) => room * (at + 0.5);
+  const y = (n: number) => floor - ((floor - top) * Math.min(n, most)) / most;
   return (
-    <svg ref={box} className="graph columns" height={names.length ? high : floor + 1} role="img" aria-label={label}>
+    <svg ref={box} className="graph columns" height={names.length ? floor + NAMED : floor + 1} role="img" aria-label={label}>
       {groups.map((group, i) => {
         const bars = group ?? [{ n: 0 }];
         const bar = Math.min(18, (room * 0.76) / bars.length);
-        const left = room * (i + 0.5) - (bar * bars.length) / 2;
+        const left = x(i) - (bar * bars.length) / 2;
         return bars.map(({ tone, n }, k) => {
           const tall = n ? Math.max(2, ((floor - top) * n) / most) : 0;
           return (
@@ -127,7 +137,8 @@ export function Columns({ label, groups, names = [], full = 0 }: { label: string
           );
         });
       })}
-      <Names names={names.map((text, at) => ({ at, text }))} x={(at) => room * (at + 0.5)} y={floor} wide={wide} />
+      {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
+      <Names names={names} x={x} y={floor} wide={wide} />
     </svg>
   );
 }

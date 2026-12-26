@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Word } from "../parts/Button";
-import { Amounts, Columns, Footnote, Reading } from "../parts/Charts";
+import { Amounts, Columns, Footnote, named, Reading } from "../parts/Charts";
 import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
@@ -69,7 +69,7 @@ export function OnToilet({ all }: { all: Seen[] }) {
     <Section heading="Minutes on the toilet" keep="trends minutes">
       <Amounts>
         <Reading value={`${minutes.middle} min`} when={`usually, and longer than 10 in ${minutes.long} of ${minutes.all}`} />
-        <Columns label={names.map((name, i) => `${name} minutes: ${minutes.numbers[i]}`).join(", ")} groups={minutes.numbers.map((n) => (n ? [{ n }] : null))} names={names} />
+        <Columns label={names.map((name, i) => `${name} minutes: ${minutes.numbers[i]}`).join(", ")} groups={minutes.numbers.map((n) => (n ? [{ n }] : null))} names={named(names)} />
       </Amounts>
     </Section>
   );

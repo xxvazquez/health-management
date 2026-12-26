@@ -421,13 +421,14 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | Part of the card | What it says | From when |
 |---|---|---|
-| **What changed** | "3 to 5 days a week, since 2 Nov", for each routine that clearly changed, or "No clear change in these weeks" | 6 recorded weeks of a routine |
-| **Usual week** | On how many days a week each routine of every day was done, out of 7: the middle of its recorded weeks. A tap opens its weeks | 6 recorded weeks. With fewer, only the number of days |
+| **Days a week** | Each routine of every day with a small column for every week, out of 7, and the middle of them at the right. A week without a record is a gap. A tap opens it | One record for the columns, 6 recorded weeks for the middle. With fewer, "9 days in all" |
+| **A clear change** | Those routines stand first, with "2 to 5", "since 22 Jun" and the dashed trend. The others have no line | 6 recorded weeks |
+| **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in. A weekday that clearly differs is named below | 8 recorded weeks |
 | **Weekly and less often** | How many times, and the last one | One record |
-| **One routine, opened** | The days of every week, where the middle half of the weeks lies, and how often on each weekday | One record. A weekday that differs is named from 8 weeks on |
+| **One routine, opened** | How often it is planned, the days of every week, where the middle half of the weeks lies, and how often on each weekday | One record. A weekday that differs is named from 8 weeks on |
 
 - **A week without a record is unknown,** so it is left out and never counts as none. A day counts once, however often it was done.
-- **The plan stands beside it,** never a rate of it.
+- **The plan stands in the routine, opened,** and beside those that come less often, never a rate of it.
 - **The week a routine began in** isn't used for what is usual when it began after Monday.
 - **Changes** are found as in [Workout](#workout), and are at least one day a week.
 - **The weekday** comes from a permutation test: the days of each week are dealt out at random 2,000 times. It must differ in at least a tenth of the weeks. A routine planned on some weekdays only isn't tested.

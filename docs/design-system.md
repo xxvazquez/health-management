@@ -22,6 +22,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
+| `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in the picture of the waves comes up out of it towards the bottom |
 | `--waves` | The picture of the waves: on the sign-in, in every header and at the end of each page |
@@ -105,7 +106,8 @@ While a record of an earlier day is added or changed, its day stands beside the 
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |
-| Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. Days of a week are drawn out of 7, so every routine has the same scale |
+| Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. Days of a week are drawn out of 7, so every routine has the same scale. In a row they are small, with the dashed trend over them when there is one, and the months stand once, below the last row |
+| Weekdays | One line for each routine and a box for each day: the more of the recorded weeks, the more colour |
 | Shares | A bar split in the colours of its parts, with the number inside where it fits |
 | Value above a graph | Large, in the colour of the card, with its time in grey beside it |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
