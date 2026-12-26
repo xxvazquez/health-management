@@ -39,15 +39,15 @@ export async function makeCopy(owner: string, waiting: Entry[]): Promise<Copy> {
 }
 
 /** An iPhone keeps a file through its share sheet, which opens only right after a tap. Elsewhere it is downloaded.
- * False when the person closed the share sheet without choosing. */
-export async function keep({ file }: Copy): Promise<boolean> {
-  const content = { files: [file] };
+ * False when it isn't kept yet: the person closed the share sheet without choosing, or the phone wants another tap for it. */
+export async function keep(file: File): Promise<boolean> {
+  const content = { files: [file], title: file.name };
   if (navigator.canShare?.(content) && window.matchMedia("(pointer: coarse)").matches) {
     try {
       await navigator.share(content);
       return true;
     } catch (error) {
-      if ((error as Error).name === "AbortError") return false;
+      if (["AbortError", "NotAllowedError"].includes((error as Error).name)) return false;
     }
   }
   downloadFile(file.name, file);

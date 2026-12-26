@@ -29,7 +29,7 @@ export function SaveCopy({ owner }: { owner: string }) {
   const tap = async () => {
     if (state === "collecting") return;
     if (!ready) await collect();
-    else if (await keep(ready)) setState("kept");
+    else if (await keep(ready.file)) setState("kept");
   };
   return (
     <Row

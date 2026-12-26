@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { downloadFile } from "@/lib/exportData";
+import { keep } from "../copy";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
@@ -24,23 +24,6 @@ const KINDS: { name: string; kinds: SheetKind[] }[] = [
 
 const pictureOf = (page: SheetPage) => <Picture icon={page.sections[0].rows.find((task) => task.icon)?.icon ?? "calendar"} name={page.name} />;
 
-/** Gives the PDF to the phone's own share window, which can print it, or
- * saves it. False when the phone wants a fresh tap for that. */
-async function deliver(file: File): Promise<boolean> {
-  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: file.name });
-      return true;
-    } catch (error) {
-      const { name } = error as Error;
-      if (name === "AbortError") return true;
-      if (name === "NotAllowedError") return false;
-    }
-  }
-  downloadFile(file.name, file);
-  return true;
-}
-
 /** The month's sheets of paper as one PDF, with the pages that are chosen. */
 export function HomePrint({ today, onClose }: { today: string; onClose: () => void }) {
   const { change } = useChanges();
@@ -52,7 +35,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState("");
   const countries = useMemo(() => holidayCountries(), []);
-  /** Made, but the phone wants another tap to share it. */
+  /** Made, but not shared or saved yet. */
   const [ready, setReady] = useState<File | null>(null);
 
   const pages = useMemo(() => sheetPages(tasks), [tasks]);
@@ -92,7 +75,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       // The next weekly and yearly sheets follow on from the first ones printed.
       if (!settings.started && chosen.some((page) => page.kind !== "daily"))
         await change(async () => [await set(() => ({ started }))]);
-      if (await deliver(file)) onClose();
+      if (await keep(file)) onClose();
       else setReady(file);
     } catch {
       setWrong("Couldn’t make the PDF. Try again.");
