@@ -95,7 +95,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.card > h2, .sheet > header, .headed h2) { min-height: var(--box); background: linear-gradient(100deg, color-mix(in srgb, var(--s) 88%, var(--k)) 35%, color-mix(in srgb, var(--s) 96%, var(--k))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
 /* The letter of whoever is signed in. At the top it ends at the margin, as an icon there does. */
-.day .initial { border-radius: 50%; background: var(--s); }
+.day .initial { border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--tap); }
 .day .top .icon:has(.initial) { margin-right: calc((var(--tile) - var(--icon)) / 2); }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }

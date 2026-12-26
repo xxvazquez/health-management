@@ -18,7 +18,7 @@ import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
 /** Whose records these are: the first letter of their email, or D for the demo. */
-const Initial = ({ account }: { account?: Account }) => <span className="tile initial c-app">{(account?.email ?? "Demo").charAt(0).toUpperCase()}</span>;
+const Initial = ({ account }: { account?: Account }) => <span className="tile initial">{(account?.email ?? "Demo").charAt(0).toUpperCase()}</span>;
 
 /** The initial at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
 export function OpenSettings({ account, onOpen }: { account?: Account; onOpen: () => void }) {
