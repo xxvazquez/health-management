@@ -7,7 +7,7 @@ import { pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { unitOf, type Exercise } from "../workout/workout";
 import { dot, type Point, type Trend } from "./statistics";
-import { monthsOf, type Weeks } from "./weeks";
+import { lastOf, monthsOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** The most of each week for one exercise. */
@@ -24,7 +24,7 @@ export function ExerciseWeeks({ exercise, points, trend, start, weeks, choice, o
         <PeriodChoice {...choice} />
       </Reading>
       {chosen ? (
-        <Graph label={`${exercise.name}, the most of each week`} dots={dots} from={start} to={weeks.count - 1} names={monthsOf(weeks, start)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} chosen={chosen} says={`${chosen.value} ${unit}, week of ${when(chosen.at)}`} onChoose={({ at }) => setWeek(at)} />
+        <Graph label={`${exercise.name}, the most of each week`} dots={dots} from={start} to={lastOf(points, weeks)} names={monthsOf(weeks, start)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} chosen={chosen} says={`${chosen.value} ${unit}, week of ${when(chosen.at)}`} onChoose={({ at }) => setWeek(at)} />
       ) : (
         <Quiet>Nothing recorded in this period</Quiet>
       )}

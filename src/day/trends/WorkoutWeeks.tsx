@@ -11,7 +11,7 @@ import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendOf } from "./statistics";
-import { beginOf, datesOf, daysOfWeeks, mostOfWeeks, monthsOf, whenOf, type Weeks } from "./weeks";
+import { beginOf, datesOf, daysOfWeeks, lastOf, mostOfWeeks, monthsOf, whenOf, type Weeks } from "./weeks";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
 
@@ -28,7 +28,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
           const points = all.filter(({ week }) => week >= start);
           // The first day it was reached.
           const best = points.length > 1 ? points.reduce((a, b) => (b.value > a.value ? b : a)) : undefined;
-          return { exercise, latest: all.at(-1), points, best, trend: trendOf(points) };
+          return { exercise, latest: all.at(-1), points, best, trend: trendOf(points.filter(({ week }) => week < weeks.count)) };
         })
         .filter(({ latest }) => latest),
     [exercises, lifts, weeks, start],
@@ -68,7 +68,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
                 </strong>
               </b>
               <small>
-                {latest!.week === weeks.count - 1 ? "last week" : pastDay(latest!.day, weeks.today)}
+                {latest!.week === weeks.count ? "this week" : latest!.week === weeks.count - 1 ? "last week" : pastDay(latest!.day, weeks.today)}
                 {best && (
                   <span>
                     {word} {best.value} {unit}, {pastDay(best.day, weeks.today)}
@@ -82,7 +82,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
               </small>
             </span>
             <Icon name="next" size={16} />
-            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={weeks.count - 1} names={names} best={best && dot(best)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
+            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={lastOf(points, weeks)} names={names} best={best && dot(best)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
           </button>
         );
       })}

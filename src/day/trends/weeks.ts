@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, weekStart, write } from "../time";
+import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, shortMonth, weekStart } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Point, Trend } from "./statistics";
 
@@ -27,15 +27,19 @@ export function weeksOf(days: string[], today: string): Weeks {
   return { today, first, count, monday, sunday: (week) => addDays(monday(week), 6), of: (day) => (day >= first && day < end ? Math.floor(daysBetween(start, day) / 7) : null) };
 }
 
-/** The most of each week, for the weeks that have a record, with the day it was on. */
+/** The most of each week, for the weeks that have a record, with the day it was on. The week that isn't over, numbered `count`,
+ * is in them too: what was reached is reached, though it can still become more. So a trend leaves it out. */
 export function mostOfWeeks(lifts: Lift[], weeks: Weeks): (Point & { day: string })[] {
   const most = new Map<number, Point & { day: string }>();
   for (const { date, weight_kg } of lifts) {
-    const week = weeks.of(date);
+    const week = date >= weeks.monday(weeks.count) && date <= weeks.today ? weeks.count : weeks.of(date);
     if (week !== null && weight_kg > (most.get(week)?.value ?? -Infinity)) most.set(week, { week, value: weight_kg, day: date });
   }
   return [...most.values()].sort((a, b) => a.week - b.week);
 }
+
+/** Where a graph of them ends: with the last whole week, or with this one once it has a record. */
+export const lastOf = (points: Point[], weeks: Weeks) => Math.max(weeks.count - 1, points.at(-1)?.week ?? 0);
 
 /** The week from which the time just before the one from `start` on is looked at: as long, or as long as there are records.
  * Null when that is less than half of it, too little to stand beside it. */
@@ -73,13 +77,13 @@ export function daysOfWeeks(days: string[], weeks: Weeks, start: number) {
 /** Longer than three months the months count, not the days. */
 const QUARTER = 13;
 
-/** "14–20 Dec" for the weeks from `start` on, or "Jan – Dec 2026" when they are many. */
+/** "14–20 Dec" for the weeks from `start` on, or "Jan – Dec 26" when they are many. */
 export function spanOf(weeks: Weeks, start: number): string {
   const [from, to] = [weeks.monday(start), weeks.sunday(weeks.count - 1)];
   if (weeks.count - start <= QUARTER) return pastDays(from, to, weeks.today);
   const first = monthName(beginOf(weeks, start).slice(0, 7));
   const last = monthName(to.slice(0, 7));
-  return `${first.slice(-4) === last.slice(-4) ? first.slice(0, -5) : first} – ${last}`;
+  return `${first.slice(-2) === last.slice(-2) ? first.slice(0, -3) : first} – ${last}`;
 }
 
 /** The Mondays of a short time. Else the months where they begin, only as many as have room, and the year in place of January once there are several. */
@@ -90,7 +94,7 @@ export function monthsOf(weeks: Weeks, start: number) {
   const names: { at: number; text: string }[] = [];
   for (let month = addMonths(weeks.monday(start).slice(0, 7), 1); `${month}-01` <= weeks.monday(weeks.count - 1); month = addMonths(month, 1)) {
     const n = Number(month.slice(5)) - 1;
-    if (n % every === 0) names.push({ at: daysBetween(weeks.monday(0), `${month}-01`) / 7, text: count > 60 && n === 0 ? month.slice(0, 4) : write(`${month}-01`, { month: "short" }) });
+    if (n % every === 0) names.push({ at: daysBetween(weeks.monday(0), `${month}-01`) / 7, text: count > 60 && n === 0 ? month.slice(2, 4) : shortMonth(month) });
   }
   return names;
 }
