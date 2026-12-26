@@ -562,7 +562,7 @@ Hero Patterns, the dots of the page
 
 "Bubbles" by Steve Schoger, from Hero Patterns: https://heropatterns.com
 Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
-Changed: six of its dots are used, in another colour. In public/dots.svg.
+Changed: six of its dots are used, in the colours of the logo. In public/dots.svg.
 
 ========================================================================
 Inter, the typeface
