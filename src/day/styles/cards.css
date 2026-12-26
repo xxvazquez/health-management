@@ -1,7 +1,7 @@
 /* The cards of Day, and the band at their top. */
 .day .week, .day .card { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
-.day .card { margin-top: 10px; padding-bottom: 6px; }
-.day .card > h2 { min-height: var(--box); margin-bottom: var(--gap); padding: 0 var(--side); background: var(--s); color: var(--head); }
+.day .card { margin-top: 12px; padding-bottom: 6px; }
+.day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
 .day .card > .word { display: block; margin: 0 var(--side); }
 .day .card { position: relative; }
 .day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }

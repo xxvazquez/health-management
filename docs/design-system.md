@@ -6,6 +6,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 - [Layout](#layout)
 - [Text](#text)
 - [Colour](#colour)
+- [Depth](#depth)
 - [What can be tapped](#what-can-be-tapped)
 - [Warnings](#warnings)
 - [Icons](#icons)
@@ -20,7 +21,9 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--m` | A chosen type of stool: hard, usual or loose. Nothing else has a colour of its own when chosen |
 | `--c` | The colour of a band below the types |
 | `--ink` · `--ink2` | Text, quieter text |
-| `--sky` | The neutral grey the whole app stands on, the sign-in included, so that only the records have colour |
+| `--sky` | The neutral grey the whole app stands on, the sign-in included |
+| `--lavender` · `--blue` · `--sage` | The colours of the logo, greyed, behind the top of the page |
+| `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in, the days of the calendar and the tile behind an icon. The same colour as `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
@@ -78,6 +81,17 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 - A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
+
+## Depth
+
+| Layer | Look |
+|---|---|
+| Page | `--sky`. At its top the logo's lavender, blue and sage run faintly into the grey, gone before the first card with a colour of its own. They begin in the grey too, the colour of the phone's own bar |
+| Logo | Rises from behind the week at half strength. It is `public/logo.webp` itself, never a new drawing |
+| Card | White, with a fine edge and a soft shadow below it |
+| Header of a card, a sheet or a window | Its colour, a little lighter to the right, with a fine line where it ends. One rule in `day.css` |
+| Bar at the bottom | White, with the same soft shadow above it |
+| Boxes inside a card | Flat, without a shadow or an edge |
 
 ## What can be tapped
 
