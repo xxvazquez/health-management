@@ -152,22 +152,3 @@ export function minutesOf(all: Seen[]) {
   const numbers = MINUTES.map((_, i) => minutes.filter((one) => Math.min(last, Math.ceil(one / 5) - 1) === i).length);
   return { all: minutes.length, middle: minutes[Math.floor((minutes.length - 1) / 2)], long: minutes.filter((one) => one > 10).length, numbers };
 }
-
-/** Fewer stools than this say too little for a share of them. */
-const LEAST = 10;
-/** Rome IV, by which doctors tell constipation, asks for hard stools in more than a quarter of all, over the last three months. */
-const QUARTER_HARD = 0.25;
-/** What a doctor would want to know, from the last three months, and from the last year for what counts even once. */
-export function forDoctor(stools: Stool[], weeks: Weeks) {
-  const start = Math.max(0, weeks.count - QUARTER);
-  const lately = stoolsOfWeeks(stools, weeks).filter(({ week }) => week >= start);
-  const hard = lately.filter(({ kind }) => kind === "one" || kind === "two").length;
-  const year = stools.filter(({ date }) => date > addDays(weeks.today, -365) && date <= weeks.today).map((stool) => seen(stool, 0));
-  const daysOf = (some: Seen[]) => some.map(({ stool }) => stool.date).sort().reverse();
-  return {
-    start,
-    hard: lately.length >= LEAST && hard / lately.length > QUARTER_HARD ? { some: hard, all: lately.length } : null,
-    blood: daysOf(year.filter(({ stool }) => stool.symptoms?.includes("Bleeding"))),
-    both: daysOf(year.filter(({ kinds }) => kinds.includes("loose") && (kinds.includes("one") || kinds.includes("two")))),
-  };
-}

@@ -380,7 +380,6 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
 | **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7) | The period and the time before |
 | **Blocks** | Every single stool, piled up by day (up to 2 weeks), week (up to 3 months) or month. A tap says what it was, a second one lets it go, and the line above the blocks opens it. A tap on a kind shows only that, here and in every bar of the card | The period |
-| **Worth telling a doctor** | See below. Left out when there is nothing to tell | Always the last 3 months or 12 months |
 | **With your cycle** | The kinds of stool in each phase | All finished cycles |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
 | **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
@@ -388,16 +387,6 @@ How things went over a period, up to the last whole week. It only reads the reco
 - **A stool of two types** has both colours in its block, and counts once, as the type furthest from 4. There is never an average type on the screen, because it can be one that was never recorded.
 - **What isn't marked is unknown.** Symptoms are only counted, never compared with stools without them or with anything else.
 - **The number of stools is never compared,** because a day without one may just not be recorded.
-
-#### Worth telling a doctor
-
-| Line | Shown when | Why |
-|---|---|---|
-| "13 of 45 stools were hard" | More than a quarter of the last 3 months were type 1 or 2, out of at least 10 | One of the signs in [Rome IV](https://www.mdcalc.com/calc/10003/rome-iv-diagnostic-criteria-functional-constipation), by which doctors tell constipation |
-| "Blood" | Once in the last 12 months is enough | [A sign to have looked at](https://www.merckmanuals.com/professional/gastrointestinal-disorders/symptoms-of-gi-disorders/constipation) |
-| "Hard and loose in one stool" | Once in the last 12 months is enough | [Loose stool can pass around a hard one](https://radiopaedia.org/articles/overflow-diarrhoea) |
-
-It never names an illness. These lines don't follow the period, so that a short one can't hide them.
 
 #### With your cycle
 
@@ -442,7 +431,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 |---|---|
 | `shares.ts` | Who did how much at home, and how often a task is planned |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
-| `stools.ts` | Everything counted for stool: kinds, piles, phases, symptoms, minutes and what a doctor would want to know |
+| `stools.ts` | Everything counted for stool: kinds, piles, phases, symptoms and minutes |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
 | `Trends`, `StoolWeeks`, `WorkoutWeeks`, `HomeWeeks`, `ExerciseWeeks` | The page, its three cards, and the graph of one exercise |
 | `StoolSections` | The parts of the stool card below its blocks |

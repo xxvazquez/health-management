@@ -6,7 +6,7 @@ import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, cycleChange, likeness, percentages, shareChange, trendOf } from "./statistics";
-import { cyclesOf, forDoctor, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf } from "./stools";
+import { cyclesOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf } from "./stools";
 import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, spanOf, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
@@ -134,17 +134,6 @@ describe("the weeks", () => {
   it("count a stool of two types once, as the one furthest from 4, and still show both", () => {
     const weeks = weeksOf(["2026-12-14"], today);
     expect(stoolsOfWeeks([stool("2026-12-14", 1, 7), stool("2026-12-15", 2, 3)], weeks)).toMatchObject([{ kind: "one", kinds: ["one", "loose"] }, { kind: "two", kinds: ["two", "usual"] }]);
-  });
-
-  it("tell a doctor's signs only when they are there", () => {
-    const some = (types: number[], more = {}) => types.map((type, i) => ({ ...stool(addDays("2026-12-01", i), type), ...more }) as Stool);
-    const signs = (stools: Stool[]) => forDoctor(stools, weeksOf(["2026-01-02"], today));
-    expect(signs(some([4, 4, 4, 4, 4, 4, 4, 4, 1]))).toMatchObject({ hard: null, blood: [], both: [] });
-    // A quarter isn't more than a quarter.
-    expect(signs(some([1, 2, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4])).hard).toBeNull();
-    expect(signs(some([1, 2, 1, 4, 4, 4, 4, 4, 4, 4, 4])).hard).toEqual({ some: 3, all: 11 });
-    // Once is enough for blood, for a year.
-    expect(signs([...some([4], { symptoms: ["Bleeding"] }), { ...stool("2025-12-20", 4), symptoms: ["Bleeding"] } as Stool, stool("2026-12-25", 2, 6)])).toMatchObject({ blood: ["2026-12-01"], both: ["2026-12-25"] });
   });
 
   it("count what was marked and the minutes only where they were recorded", () => {

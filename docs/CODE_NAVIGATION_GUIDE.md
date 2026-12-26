@@ -617,7 +617,6 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least difference in stool type with the cycle worth telling | `LEAST_TYPE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | Which days belong to which phase of the cycle | `phaseBefore` in [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) |
-| What is worth telling a doctor | `forDoctor` in [`src/day/trends/stools.ts`](../src/day/trends/stools.ts), its words in [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) |
 
 > ⚠️ **A day without a record is unknown, never zero.** Keep this in every calculation, or Trends starts to invent things.
 

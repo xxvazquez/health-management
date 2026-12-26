@@ -9,7 +9,7 @@ import { lengthOf } from "../parts/period";
 import { typeText, type Naming, type Stool } from "../stool/stool";
 import { clockOf, pastDay } from "../time";
 import { LEAST_FOR_PERCENT, percentages, shareChange, shareOf } from "./statistics";
-import { ByCycle, CameWith, ForDoctor, KindsBar, kindsOf, OnToilet, stoolsIn } from "./StoolSections";
+import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, stoolsIn } from "./StoolSections";
 import { KINDS, namesOf, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
 import { beforeOf, datesOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
@@ -97,7 +97,6 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
       ) : (
         <Quiet>No stools recorded in these weeks</Quiet>
       )}
-      <ForDoctor stools={stools} weeks={weeks} />
       <ByCycle all={all} period={period} today={weeks.today} only={kind} />
       {now.length > 0 && (
         <>

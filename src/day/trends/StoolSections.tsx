@@ -1,17 +1,14 @@
 import { useMemo, useState } from "react";
 import { Word } from "../parts/Button";
 import { Amounts, Columns, Footnote, Reading } from "../parts/Charts";
-import { Line } from "../parts/Row";
 import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
-import type { Naming, Stool } from "../stool/stool";
+import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
 import { cycleChange, LEAST_FOR_PERCENT, percentages } from "./statistics";
-import { cyclesOf, forDoctor, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen } from "./stools";
-import { datesOf, type Weeks } from "./weeks";
+import { cyclesOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen } from "./stools";
 
 export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
-const timesOf = (n: number) => (n === 1 ? "once" : `${n} times`);
 
 /** How many of these are of each kind, from hard to loose. */
 export function kindsOf(all: Seen[]): (Slice & { name: string; text: string })[] {
@@ -26,48 +23,6 @@ export function KindsBar({ name, all, only }: { name: string; all: Seen[]; only:
   const some = kinds.find(({ tone }) => tone === `t-${only}`);
   const end = some ? `${some.n} of ${stoolsIn(all.length)}` : stoolsIn(all.length);
   return <Shares name={name} end={end} says={(some ? [some] : kinds).map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", ")} slices={kinds.map((kind) => ({ ...kind, quiet: some && kind !== some }))} tall />;
-}
-
-/** The last few days something happened, and how many there were before. */
-const FEW_DAYS = 3;
-function daysText(days: string[], today: string) {
-  const last = days.slice(0, FEW_DAYS).map((day) => pastDay(day, today));
-  const more = days.length - last.length;
-  return more ? `${last.join(", ")} and ${more} before` : last.join(" and ").replace(/ and (?=.* and )/, ", ");
-}
-
-/** What a doctor would want to know. Nothing stands here when there is nothing to tell. */
-export function ForDoctor({ stools, weeks }: { stools: Stool[]; weeks: Weeks }) {
-  const { start, hard, blood, both } = useMemo(() => forDoctor(stools, weeks), [stools, weeks]);
-  if (!hard && !blood.length && !both.length) return null;
-  return (
-    <Section heading="Worth telling a doctor">
-      {hard && (
-        <Line>
-          <span>
-            {hard.some} of {stoolsIn(hard.all)} were hard
-            <small>{datesOf(weeks, start, weeks.count - 1)}. More than 1 in 4 is a sign of constipation</small>
-          </span>
-        </Line>
-      )}
-      {blood.length > 0 && (
-        <Line>
-          <span>
-            Blood, {timesOf(blood.length)}
-            <small>{daysText(blood, weeks.today)}. A doctor should always know</small>
-          </span>
-        </Line>
-      )}
-      {both.length > 0 && (
-        <Line>
-          <span>
-            Hard and loose in one stool, {timesOf(both.length)}
-            <small>{daysText(both, weeks.today)}. Loose stool can pass around a hard one that is stuck</small>
-          </span>
-        </Line>
-      )}
-    </Section>
-  );
 }
 
 /** A phase with stools on fewer days than this says too little. */
