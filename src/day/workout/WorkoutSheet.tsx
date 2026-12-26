@@ -10,7 +10,7 @@ import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
-import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
+import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { dayAndMonth, wholeDay } from "../time";
 import { ExerciseIcon } from "./ExerciseIcon";
@@ -105,10 +105,6 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     });
     if (removed) onClose();
   };
-  useBackCloses(true, () => {
-    void leave();
-    return false;
-  });
 
   if (gone) return null;
   const facts = [

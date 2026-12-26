@@ -10,7 +10,7 @@ import { OnBand, Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
-import { Sheet, Tools, useBackCloses } from "../parts/Sheet";
+import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { addTask, changeTask, inGroups, nameTaken, orderTasks, setHome, tasksFrom, type HomeTask } from "./home";
@@ -44,13 +44,6 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { us, tasks, done, used, paper } = useHome();
   const [opened, setOpened] = useState<HomeTask | "new" | null>(null);
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
-  useBackCloses(true, () => {
-    const inside = opened !== null || deleting !== null;
-    if (!inside) onClose();
-    setOpened(null);
-    setDeleting(null);
-    return !inside;
-  });
   const stored = async () => tasksFrom(await read("home_tasks"));
   const order = (ids: string[]) => change(async () => orderTasks(await stored(), ids));
   const list = (label: string, some: HomeTask[], movable: boolean) => (

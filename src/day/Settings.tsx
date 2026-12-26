@@ -10,7 +10,7 @@ import { Letters } from "./parts/Letters";
 import { Logo } from "./parts/Name";
 import { NotSaved } from "./parts/NotSaved";
 import { Row, Tile, When } from "./parts/Row";
-import { Confirm, Sheet, Tools, useBackCloses } from "./parts/Sheet";
+import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 import { SaveCopy } from "./SaveCopy";
@@ -55,15 +55,9 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
   const [page, setPage] = useState<Page | null>(null);
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
-  useBackCloses(true, () => {
-    if (leaving) setLeaving(false);
-    else if (page) setPage(null);
-    else onClose();
-    return !leaving && !page;
-  });
   const row = (name: Page, icon: IconName, note?: string) => <Row picture={<Tile icon={icon} />} name={name} note={note} end={<Icon name="next" size={16} />} onClick={() => setPage(name)} />;
   return (
-    <Sheet page={page ?? undefined} title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} left={page && <Tools onBack={() => setPage(null)} />}>
+    <Sheet page={page ?? undefined} title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} onBack={page ? () => setPage(null) : undefined} left={page && <Tools onBack={() => setPage(null)} />}>
       {page === "Help" ? (
         <Help signedIn={account !== undefined} />
       ) : page === "Weekly email" ? (

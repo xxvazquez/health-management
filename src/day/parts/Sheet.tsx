@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useBackCloses } from "./back";
 import { Press, Word } from "./Button";
 import { Icon } from "./icons";
 
@@ -81,14 +82,16 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given, with `also` before it.
- * One that shows a page of its own in the same sheet names it in `page`, and gets the height of each. */
-export function Sheet({ page, title, icon, tone, onClose, left, also, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; children: ReactNode }) {
+ * One that shows a page of its own in the same sheet names it in `page`, and gets the height of each.
+ * With `onBack`, on such a page, the phone's Back leads there instead of closing. */
+export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
   useOpen(dialog);
   useSlideOut(dialog);
   useSteady(dialog, page);
+  useBackCloses(true, onBack);
   const pull = (by: number) => {
     if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
   };
@@ -141,6 +144,7 @@ export function Window({ title, tone, left, role, onCancel, children }: { title:
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useOpen(dialog);
+  useBackCloses(true, onCancel);
   return (
     <dialog
       ref={dialog}
@@ -188,37 +192,22 @@ export const ConfirmArchive = ({ name, onYes, onNo }: { name: string; onYes: () 
   <Confirm question={`Archive “${name}”?`} note="Your records keep it, and you can bring it back." action="Archive" undoable onYes={onYes} onNo={onNo} />
 );
 
-/** Steps back that a closing sheet asked for itself, still on their way. */
-let stepping = 0;
-const stepBack = () => {
-  stepping++;
-  window.addEventListener("popstate", () => window.setTimeout(() => stepping--), { once: true });
-  window.history.back();
-};
-
-/** Lets the phone's Back close what is open, instead of leaving Day. */
-export function useBackCloses(open: boolean, close: () => boolean) {
-  const latest = useRef(close);
-  useEffect(() => {
-    latest.current = close;
-  });
-  useEffect(() => {
-    if (!open) return;
-    const mark = () => window.history.pushState({ ...window.history.state, daySheet: true }, "");
-    const marking = window.setTimeout(mark);
-    const back = () => {
-      if (stepping) {
-        // The sheet before this one closed, and may have taken this one's mark along.
-        if (window.history.state?.daySheet) return;
-        window.clearTimeout(marking);
-        mark();
-      } else if (!latest.current()) mark();
-    };
-    window.addEventListener("popstate", back);
-    return () => {
-      window.clearTimeout(marking);
-      window.removeEventListener("popstate", back);
-      if (window.history.state?.daySheet) stepBack();
-    };
-  }, [open]);
+/** Ways out that ask first while something typed or chosen would be lost. `asking` is the question, to stand beside what is being left. */
+export function useDiscard(changed: () => boolean) {
+  const [next, setNext] = useState<(() => void) | null>(null);
+  const leave = (then: () => void) => (changed() ? setNext(() => then) : then());
+  const asking = next && (
+    <Confirm
+      question="Discard your changes?"
+      note="They aren’t saved yet."
+      action="Discard"
+      refuse="Keep editing"
+      onYes={() => {
+        setNext(null);
+        next();
+      }}
+      onNo={() => setNext(null)}
+    />
+  );
+  return { leave, asking };
 }

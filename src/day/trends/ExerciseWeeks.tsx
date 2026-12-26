@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Graph, Reading } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
-import { Sheet, useBackCloses } from "../parts/Sheet";
+import { Sheet } from "../parts/Sheet";
 import { pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { unitOf, type Exercise } from "../workout/workout";
@@ -13,7 +13,6 @@ import type { Choice } from "./WorkoutWeeks";
 /** The most of each week for one exercise. */
 export function ExerciseWeeks({ exercise, points, trend, start, weeks, choice, onClose }: { exercise: Exercise; points: Point[]; trend: Trend | null; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
   const [week, setWeek] = useState<number | null>(null);
-  useBackCloses(true, () => (onClose(), true));
   const unit = unitOf(exercise.unit).short;
   const dots = points.map(dot);
   const chosen = dots.find(({ at }) => at === week) ?? dots.at(-1);

@@ -11,7 +11,7 @@ import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
-import { Confirm, RecordTools, Sheet, useBackCloses } from "../parts/Sheet";
+import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, paperWordsOf, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
@@ -77,10 +77,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   /** Ends the arranging first, then closes. */
   const leave = () => (arranging ? setArranging(false) : void done());
   const cancel = () => (hasDetails(stool) ? setAsking(true) : void remove());
-  useBackCloses(true, () => {
-    leave();
-    return false;
-  });
 
   if (gone) return null;
   return (

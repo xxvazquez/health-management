@@ -4,7 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import type { useWord } from "./AddWord";
 import { Field, Fields } from "./Fields";
 import { Icon } from "./icons";
-import { Answers, Tools, Window } from "./Sheet";
+import { Answers, Tools, useDiscard, Window } from "./Sheet";
 
 /** A window for the name of something, with whatever else it has as `children`.
  * With `onDelete` its bin stands at the left of the header. */
@@ -35,12 +35,13 @@ export function NameWindow({
   onCancel: () => void;
   children?: ReactNode;
 }) {
+  const { leave, asking } = useDiscard(() => name.changed);
   const full = ready && name.fine;
   return (
     <Window
       title={title}
       tone={tone}
-      onCancel={onCancel}
+      onCancel={() => leave(onCancel)}
       left={
         onDelete && (
           <Tools>
@@ -66,6 +67,7 @@ export function NameWindow({
         {note && <p>{note}</p>}
         <Answers action={action} disabled={!full} onNo={onCancel} />
       </form>
+      {asking}
     </Window>
   );
 }

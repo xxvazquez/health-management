@@ -6,7 +6,7 @@ import { AddWord, useAdding } from "../parts/AddWord";
 import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, Tools, useBackCloses } from "../parts/Sheet";
+import { Confirm, Sheet, Tools, useDiscard } from "../parts/Sheet";
 import { useSort } from "../parts/useSort";
 import { sameWord } from "../parts/words";
 import { canDelete, choicesOf, FIXED, isFixed, isList, isOwn, reordered, SECTIONS, whereIs, withName, withWord, type OwnSection, type Section } from "./arrange";
@@ -22,24 +22,18 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   const { rows } = useData();
   const { options, preferences, layout, failed, arrange, editChoices, offer } = useStoolSetup();
   const [section, setSection] = useState<Section | null>(null);
-  const { adding, field, toggle, close } = useAdding();
+  const { adding, field, toggle, close, typed } = useAdding();
+  const discard = useDiscard(typed);
   const colours = coloursFrom(options, preferences);
   const [opened, setOpened] = useState<Choice | null>(null);
   const [deleting, setDeleting] = useState<Choice | null>(null);
   /** Where a new word already is. An archived one is brought back instead. */
   const taken = (own: OwnSection, word: string) => (choicesOf(own, options, preferences).some((choice) => !choice.on && sameWord(choice.name, word)) ? null : whereIs(own, word, options, preferences));
-  const leave = () => {
-    setSection(null);
-    close();
-  };
-  useBackCloses(true, () => {
-    const inside = opened !== null || deleting !== null;
-    setOpened(null);
-    setDeleting(null);
-    if (section === null) onClose();
-    else if (!inside) leave();
-    return section === null;
-  });
+  const leave = () =>
+    discard.leave(() => {
+      setSection(null);
+      close();
+    });
 
   const unused = (choice: Choice) => canDelete(choice, rows("stool_logs") as Stool[]);
   const own = section !== null && isOwn(section) ? section : null;
@@ -50,14 +44,15 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         title={section === null ? "Edit stool" : SECTIONS[section]}
         icon={null}
         tone="stool"
-        onClose={onClose}
+        onClose={() => discard.leave(onClose)}
+        onBack={section === null ? undefined : leave}
         also={sort.back}
         left={
           section !== null && (
             <Tools onBack={leave}>
               {own && (
                 <>
-                  <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggle}>
+                  <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={() => discard.leave(toggle)}>
                     <Icon name="plus" />
                   </button>
                   {sort.button}
@@ -110,6 +105,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           </>
         )}
       </Sheet>
+      {discard.asking}
       {own && opened && (
         <WordWindow
           choice={opened}

@@ -372,7 +372,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
 | `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks first |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
-| `useBackCloses` | The phone's Back closes what is open |
+| `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
+| `useDiscard` | Asks before leaving would lose what was typed or chosen |
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |

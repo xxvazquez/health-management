@@ -16,7 +16,7 @@ import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Line } from "./parts/Row";
 import { Section } from "./parts/Section";
-import { Confirm, Sheet, useBackCloses } from "./parts/Sheet";
+import { Confirm, Sheet } from "./parts/Sheet";
 import { namesFrom, type Naming, type Stool } from "./stool/stool";
 import { wholeDay } from "./time";
 import { useWorkout } from "./workout/useWorkout";
@@ -30,7 +30,6 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   const { answer, rows } = useData();
   const [discarding, setDiscarding] = useState<Entry | null>(null);
   const [failed, setFailed] = useState(false);
-  useBackCloses(true, () => (onClose(), true));
   const none = problems.length === 0;
   useEffect(() => {
     if (none) onClose();

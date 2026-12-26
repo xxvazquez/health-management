@@ -8,7 +8,8 @@ import { Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Line, When } from "../parts/Row";
-import { Confirm, useBackCloses } from "../parts/Sheet";
+import { useBackCloses } from "../parts/back";
+import { Confirm } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
@@ -26,18 +27,15 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
  * What was recorded before stays, unless Both is given to a circle that one person had.
  * Until then Save and Cancel take the place of the icons in the header.
- * The marks are kept by whoever shows this, so that they outlast it. While something is `covered` by a sheet, Back is for that. */
-export function HomePaper({ today, month, who, marks, onMark: setMarks, covered }: { today: string; month: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>>; covered: boolean }) {
+ * The marks are kept by whoever shows this, so that they outlast it. */
+export function HomePaper({ today, month, who, marks, onMark: setMarks }: { today: string; month: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
   const { read, save } = useData();
   const { us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
   const [opened, setOpened] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const count = Object.keys(marks).length;
-  useBackCloses(count > 0 && !covered, () => {
-    setClearing(!clearing);
-    return false;
-  });
+  useBackCloses(count > 0, () => setClearing(true));
 
   const started = settings.started ?? today;
   const { days, lead } = monthDays(month);

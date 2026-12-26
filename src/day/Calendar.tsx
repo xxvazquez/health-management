@@ -5,7 +5,7 @@ import { Icon } from "./parts/icons";
 import { Legend } from "./parts/Legend";
 import { Month } from "./parts/Month";
 import { TypeIcon } from "./stool/stoolIcons";
-import { Sheet, Tools, useBackCloses } from "./parts/Sheet";
+import { Sheet, Tools } from "./parts/Sheet";
 import { band, BANDS, face, furthest, type Stool } from "./stool/stool";
 import { weekStart } from "./home/sheets";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "./time";
@@ -22,7 +22,6 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   const [month, setMonth] = useState(day.slice(0, 7));
   const [only, setOnly] = useState<readonly Kind[]>([]);
   const shows = (kind: Kind) => only.length === 0 || only.includes(kind);
-  useBackCloses(true, () => (onClose(), true));
   const { lead, days } = monthDays(month);
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));

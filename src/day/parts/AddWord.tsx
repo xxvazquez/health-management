@@ -15,7 +15,7 @@ export function useAdding() {
     flushSync(() => setAdding(!adding));
     field.current?.focus();
   };
-  return { adding, field, toggle, close: () => setAdding(false) };
+  return { adding, field, toggle, close: () => setAdding(false), typed: () => !!field.current?.value.trim() };
 }
 
 /** A word being typed, as long as it fits below a box, or up to `most` characters
@@ -35,7 +35,7 @@ export function useWord(most?: number, start = "", tooLong = "Too long") {
     setWrong(where && `It’s already in ${where}.`);
     return where !== null;
   };
-  return { word, wrong, fine: word.trim() !== "" && fitting(word), type, isIn };
+  return { word, wrong, changed: word !== start, fine: word.trim() !== "" && fitting(word), type, isIn };
 }
 
 /** A field for a word of one's own. `taken` says where a word already is. */

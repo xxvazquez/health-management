@@ -8,7 +8,7 @@ import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
 import { Hint, Quiet } from "../parts/Message";
-import { Sheet, useBackCloses } from "../parts/Sheet";
+import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { addMonths, monthName } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
@@ -56,7 +56,6 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const countries = useMemo(() => holidayCountries(), []);
   /** Made, but the phone wants another tap to share it. */
   const [ready, setReady] = useState<File | null>(null);
-  useBackCloses(true, () => (onClose(), true));
 
   const pages = useMemo(() => sheetPages(tasks), [tasks]);
   const first = `${month}-01`;

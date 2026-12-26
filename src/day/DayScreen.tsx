@@ -20,7 +20,7 @@ import { Icon } from "./parts/icons";
 import { Hint, Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
 import { Places, type Place } from "./parts/Places";
-import { useBackCloses } from "./parts/Sheet";
+import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
@@ -142,12 +142,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     shown.current = place;
     window.scrollTo(0, landing.current);
   }, [place]);
-  useBackCloses(from !== null, () => {
-    // Back closes a sheet over the trends first.
-    if (document.querySelector("dialog[open]:not(.leaving)")) return false;
-    go("day");
-    return true;
-  });
+  useBackCloses(from !== null, () => go("day"));
 
   const stools = rows("stool_logs") as Stool[];
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
@@ -235,7 +230,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
                 }
               </Week>
               {place === "shared" ? (
-                <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} today={today} marks={marks} onMark={setMarks} covered={open !== null} />
+                <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} today={today} marks={marks} onMark={setMarks} />
               ) : (
                 <>
                   {stoolShown && (

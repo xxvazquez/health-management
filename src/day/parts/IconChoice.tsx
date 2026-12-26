@@ -6,7 +6,7 @@ import { Word } from "./Button";
 import { Quiet } from "./Message";
 import { loadLibrary, nameOf, Picture, search, type Found } from "./pictures";
 import { OnBand } from "./Section";
-import { Sheet, Tools, useBackCloses } from "./Sheet";
+import { Sheet, Tools } from "./Sheet";
 
 /** Two rows, which is enough for the common ones. */
 const FEW = 14;
@@ -61,7 +61,6 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const [typed, setTyped] = useState("");
   const [shown, setShown] = useState(PART);
   const [end, setEnd] = useState<HTMLElement | null>(null);
-  useBackCloses(true, () => (onClose(), true));
   useEffect(() => {
     loadLibrary().then(setAll, () => setFailed(true));
   }, []);

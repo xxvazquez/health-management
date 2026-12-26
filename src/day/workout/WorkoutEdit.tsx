@@ -8,7 +8,7 @@ import { EditList } from "../parts/EditList";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
-import { Sheet, Tools, useBackCloses } from "../parts/Sheet";
+import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { ExerciseIcon } from "./ExerciseIcon";
@@ -24,14 +24,6 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
   const { adding, field, toggle, close } = useAdding();
   const [opened, setOpened] = useState<Exercise | null>(null);
   const [deleting, setDeleting] = useState<Exercise | null>(null);
-  useBackCloses(true, () => {
-    const inside = adding || opened !== null || deleting !== null;
-    if (!inside) onClose();
-    close();
-    setOpened(null);
-    setDeleting(null);
-    return !inside;
-  });
 
   const unused = (exercise: Exercise) => !lifts.some((lift) => lift.item_id === exercise.id);
   const order = (ids: string[]) => change(async () => [saveExerciseOrder((await read("user_preferences"))[0], ids)]);

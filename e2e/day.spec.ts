@@ -54,6 +54,47 @@ test.describe("day", () => {
     await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
   });
 
+  test("Back closes only what is on top, and asks before changes are lost", async ({ page }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Add stool type 4" }).click();
+    const stool = page.getByRole("dialog", { name: "Stool", exact: true });
+    await stool.getByRole("button", { name: "Smelly" }).click();
+    await stool.getByRole("button", { name: "Cancel" }).click();
+    const asked = page.getByRole("alertdialog");
+    await expect(asked).toBeVisible();
+    await page.goBack();
+    await expect(asked).toHaveCount(0);
+    await expect(stool).toBeVisible();
+    await page.goBack();
+    await expect(stool).toHaveCount(0);
+
+    // An answer that closes both leaves nothing behind for Back.
+    await page.getByRole("button", { name: "Edit stool" }).click();
+    const list = page.getByRole("dialog", { name: "Edit stool" });
+    await archive(list, "Archive Symptoms");
+    await list.getByRole("button", { name: "Edit Details" }).click();
+    await page.goBack();
+    await expect(list).toBeVisible();
+    await page.goBack();
+    await expect(list).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Shared", exact: true }).click();
+    await page.getByRole("button", { name: "Edit our home" }).click();
+    await page.getByRole("button", { name: "Edit Vacuum" }).click();
+    const task = page.getByRole("dialog", { name: "Edit task" });
+    await task.getByLabel("Name").fill("Vacuum upstairs");
+    await page.goBack();
+    await expect(asked).toContainText("Discard your changes?");
+    await asked.getByRole("button", { name: "Keep editing" }).click();
+    await expect(task.getByLabel("Name")).toHaveValue("Vacuum upstairs");
+    await page.keyboard.press("Escape");
+    await asked.getByRole("button", { name: "Discard" }).click();
+    await expect(task).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Edit our home" })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
   test("+ opens a window for a new exercise, and Back closes only that", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/demo/");
     await page.getByRole("button", { name: "Edit workout" }).click();
@@ -238,6 +279,8 @@ test.describe("day", () => {
     await word.getByRole("button", { name: "Save" }).click();
     await expect(word.getByRole("alert")).toHaveText("It’s already in the list.");
     await page.goBack();
+    // A name that was typed isn't lost without a question.
+    await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
     await expect(word).toHaveCount(0);
     await expect(paper).toBeVisible();
     await archive(paper, "Archive Dirty");
@@ -813,7 +856,7 @@ test.describe("day", () => {
     await page.getByRole("button", { name: /^Type .* Open$/ }).click();
     await expect(page.getByRole("dialog")).toHaveCount(1);
     // A sheet takes the phone's Back a moment after it is there, sooner than any finger.
-    await page.waitForFunction(() => history.state?.daySheet);
+    await page.waitForFunction(() => history.state?.layer);
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Usual", exact: true }).click();
