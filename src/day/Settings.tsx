@@ -9,7 +9,7 @@ import { Icon, type IconName } from "./parts/icons";
 import { Letters } from "./parts/Letters";
 import { Logo } from "./parts/Name";
 import { NotSaved } from "./parts/NotSaved";
-import { Row, Tile } from "./parts/Row";
+import { Row, Tile, When } from "./parts/Row";
 import { Confirm, Sheet, Tools, useBackCloses } from "./parts/Sheet";
 import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
@@ -82,7 +82,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
-          <Row picture={<Logo />} name={version} note={date} />
+          <Row picture={<Logo />} name={version} end={date && <When>{date}</When>} />
         </>
       )}
       {leaving && (

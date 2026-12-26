@@ -6,6 +6,6 @@ export function appVersion(): { version: string; date: string | null } {
     version: [`v${process.env.NEXT_PUBLIC_APP_VERSION}`, hash].filter(Boolean).join(" · "),
     date: Number.isNaN(date.getTime())
       ? null
-      : date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" }),
+      : date.toLocaleString("en-GB", { day: "numeric", month: "short", year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" }),
   };
 }
