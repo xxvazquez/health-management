@@ -79,10 +79,10 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Day | "24 Dec" |
 | Day with its weekday | "Thursday 24 Dec" |
 | Day of another year, on Trends | "26 Dec 25". One of this year has no year |
-| Month | "Dec 2026" |
+| Month | "Dec 26": a year is always its last two numbers |
 | Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
 
-The month is always short (`time.ts`). Only the printed sheets write it in full.
+The month is always short (`time.ts`). Only the printed sheets write it, and the year, in full.
 
 ## Colour
 

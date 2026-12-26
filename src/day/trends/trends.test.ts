@@ -5,7 +5,7 @@ import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
-import { chanceOf, cycleChange, likeness, percentages, shareChange, trendOf } from "./statistics";
+import { chanceOf, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { cyclesOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf } from "./stools";
 import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, spanOf, weeksOf, whenOf } from "./weeks";
 
@@ -71,8 +71,10 @@ describe("a share against the time before", () => {
     expect(likeness(runs.map(({ week, value }) => ({ week: week * 2, value })), () => 0.5, 1)).toBe(1);
   });
 
-  it("is written in percentages that add up", () => {
-    expect([percentages([1, 1, 1]), percentages([2, 1, 0]), percentages([0, 0])]).toEqual([[34, 33, 33], [67, 33, 0], [0, 0]]);
+  it("is written in the percentage it really is, and two that make a whole make 100", () => {
+    // 53.3%, whatever the others beside it are.
+    expect([percentOf(8, 15), percentOf(2, 3), percentOf(0, 0)]).toEqual([53, 67, 0]);
+    expect(percentOf(1, 8) + percentOf(7, 8)).toBe(100);
   });
 });
 
@@ -113,9 +115,11 @@ describe("the weeks", () => {
 
   it("keep the most of each, and leave out one without a record", () => {
     const weeks = weeksOf(["2026-11-30"], today);
-    expect(mostOfWeeks([lift("2026-11-30", 60), lift("2026-12-02", 65), lift("2026-12-03", 62.5), lift("2026-12-20", 70), lift("2026-12-21", 90)], weeks)).toEqual([
+    expect(mostOfWeeks([lift("2026-11-30", 60), lift("2026-12-02", 65), lift("2026-12-03", 62.5), lift("2026-12-20", 70), lift("2026-12-21", 90), lift("2026-12-27", 95)], weeks)).toEqual([
       { week: 0, value: 65, day: "2026-12-02" },
       { week: 2, value: 70, day: "2026-12-20" },
+      // This week, as on Me and Day. One that is still to come isn't in it.
+      { week: 3, value: 90, day: "2026-12-21" },
     ]);
   });
 
@@ -163,7 +167,7 @@ describe("the weeks", () => {
 
   it("say the days of a short period, and only the months of a long one", () => {
     const weeks = weeksOf(["2026-01-02"], today);
-    expect([1, 26, weeks.count].map((count) => spanOf(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec 2026", "Jan – Dec 2026"]);
+    expect([1, 26, weeks.count].map((count) => spanOf(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec 26", "Jan – Dec 26"]);
   });
 
   it("offer only periods with records", () => {

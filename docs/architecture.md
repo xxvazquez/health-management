@@ -246,6 +246,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 - Cancel and Save always stand beside the month, grey until something is marked, so the header keeps its icons and nothing moves.
 - What is marked stays while looking at Day, and the app asks before clearing it.
+- Save holds the marks of every month. Those of a month that isn't shown stand below the month, as "Also not saved yet: Nov 26", and a tap shows them. The month stays as chosen when leaving Us or Day.
 - A box has a colour once all its circles up to today are filled in.
 - The name of a task opens its circles. Those without a sticker are taken out by a tap or by sliding.
 - What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back.
@@ -352,7 +353,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them |
+| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them, except in [what was reached in a workout](#workout) |
 | Dates below the title | The first and the last day of the period, or only its months when it is longer than 3 |
 | Records used | From 1 January 2026 on |
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
@@ -364,10 +365,10 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Value | The most of each week, for each exercise that isn't archived |
+| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, so the value and the best are the same as on Day and Me |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
 | The best | The most of each exercise, with the first day it was reached and a ring on its line |
-| Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights |
+| Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights. Only from whole weeks |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
 - **Weeks that resemble the one before count for less** (`likeness`), so a run of good weeks isn't taken for a trend.
@@ -380,7 +381,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
 | **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7) | The period and the time before |
 | **Blocks** | Every single stool, piled up by day (up to 2 weeks), week (up to 3 months) or month. A tap says what it was, a second one lets it go, and the line above the blocks opens it. A tap on a kind shows only that, here and in every bar of the card | The period |
-| **With your cycle** | The kinds of stool in each phase | All finished cycles |
+| **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their dates stand beside the heading |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
 | **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
 
@@ -407,7 +408,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 |---|---|
 | The time before | As long as the period, or as long as there are records, but at least half of it. With less there is none to compare |
 | Each stool | Counts once, as the type furthest from 4 |
-| Percentages | Whole, and together always 100. Out of fewer than 10 stools the numbers stand there instead |
+| Percentages | Each rounded by itself, so 8 of 15 is always 53%. A row of them can add up to 99 or 101. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
 | The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
 | Less usual | "Looser" when at least half of what usual lost went to loose, else "Harder" |
