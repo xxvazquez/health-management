@@ -17,15 +17,14 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 
 | Token | For |
 |---|---|
-| `--s` · `--k` | A kind's header and what is chosen, its icons. Set once per kind, such as `.c-stool` |
-| `--m` | A chosen type of stool: hard, usual or loose. Nothing else has a colour of its own when chosen |
+| `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
+| `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on, the sign-in included |
-| `--lavender` · `--blue` · `--sage` | The colours of the logo, greyed, behind the top of the page |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in, the days of the calendar and the tile behind an icon. The same colour as `--sky` |
+| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
@@ -77,7 +76,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 
 ## Colour
 
-- A chosen box fills with the colour of its section, also one with a colour in it. Nothing chosen gets an outline.
+- Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
 - A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
@@ -86,12 +85,12 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 
 | Layer | Look |
 |---|---|
-| Page | `--sky`. At its top the logo's lavender, blue and sage run faintly into the grey, gone before the first card with a colour of its own. They begin in the grey too, the colour of the phone's own bar |
-| Logo | Rises from behind the week at half strength. It is `public/logo.webp` itself, never a new drawing |
+| Page | `--sky`, plain |
 | Card | White, with a fine edge and a soft shadow below it |
-| Header of a card, a sheet or a window | Its colour, a little lighter to the right, with a fine line where it ends. One rule in `day.css` |
+| Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. One rule in `day.css` |
+| Heading of a section | The full colour of its kind, so it never fades into the grey page, with a darker line between closed ones |
 | Bar at the bottom | White, with the same soft shadow above it |
-| Boxes inside a card | Flat, without a shadow or an edge |
+| Boxes inside a card | Flat, in the colour of the section |
 
 ## What can be tapped
 

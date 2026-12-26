@@ -1,4 +1,4 @@
-/* One colour per kind: --s its header and what is chosen, --k its icons. A type of stool has --m for when it is chosen. */
+/* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
 /* The whole app stands on this one colour. */
 html:has(.day) { --sky: #ececec; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
@@ -23,9 +23,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* A card has a fine edge and a soft shadow below it. The bar at the bottom has the same shadow above it. */
   --shadow: 0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e; --above: 0 -.5px var(--line), 0 -6px 18px -8px #33454b24; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
   --off: #c8c8c8; --bad-ink: #6b3331; --late: #e0bdb3;
-  /* The colours of the logo, greyed, behind the top of the page. */
-  --lavender: #cfc8e2; --blue: #c5d4e6; --sage: #c6dace;
-  --s: #dedede; --k: #44545f;
+  --s: #dedede; --m: #cdcdcd; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
   font: 400 var(--text) / 1.36 var(--reading); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -50,6 +48,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-me { --s: var(--me); --k: #5f4358; }
 .day .c-partner { --s: var(--partner); --k: #33373a; }
 .day .c-both { --s: linear-gradient(135deg, var(--me) 50%, var(--partner) 50%); --k: #3d3a40; }
+/* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen a stronger one. A person keeps the colour of the week. */
+.day :is(.c-stool, .c-workout, .c-home) { --field: color-mix(in srgb, var(--s) 70%, var(--card)); --m: color-mix(in srgb, var(--s) 82%, var(--k)); }
+.day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
@@ -80,17 +81,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.grip, .act) { color: var(--ink2); }
 /* The title in the header of a card or a sheet. */
 .day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); }
-/* The header of a card, a sheet or a window: its colour, a little lighter to the right, and a fine line where it ends. */
-.day :is(.card > h2, .sheet > header, .headed h2) { min-height: var(--box); background: linear-gradient(100deg, var(--s) 35%, color-mix(in srgb, var(--s) 68%, var(--card))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
-.day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--ink2); }
-/* What is chosen has the colour of its header. Only the types of a stool have colours of their own. */
-.day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--s); color: var(--k); }
-/* Behind the top of every page the colours of the logo run into the grey, gone before the first card with a colour of its own.
- * They also begin in the grey, which is the colour of the phone's own bar above them. */
-.day::before { content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: calc(var(--top) + 280px); background: linear-gradient(100deg, var(--lavender), var(--blue) 50%, var(--sage)); opacity: .6; mask: linear-gradient(transparent, #000 64px, transparent); }
-/* The logo rises from behind the week. */
-.day .top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("/logo.webp") calc(50% + 16px) 0 / 184px no-repeat; opacity: .5; }
-.day .top { position: relative; display: flex; align-items: center; padding: 0 var(--flush) 10px var(--side); }
+/* The header of a card, a sheet or a window: a step stronger than the headings inside, a little lighter to the right, and a fine line where it ends. */
+.day :is(.card > h2, .sheet > header, .headed h2) { min-height: var(--box); background: linear-gradient(100deg, color-mix(in srgb, var(--s) 88%, var(--k)) 35%, color-mix(in srgb, var(--s) 96%, var(--k))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
+.day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
+/* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
+.day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
+.day .top { display: flex; align-items: center; padding: 0 var(--flush) 10px var(--side); }
 .day .top h1 { flex: 1; font-size: var(--page); line-height: 1.12; }
 .day .top h1 small { font-size: var(--text); line-height: 1.3; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--tiny); color: var(--ink2); }

@@ -1,7 +1,7 @@
 /* Choices in boxes, and holding one to move it. */
 /* Two side by side are closed when both are. One of them says nothing about the other. */
 .day :not(.pair) > section:has(> h3 > .fold[aria-expanded="false"]) + :is(section, .pair) h3,
-.day .pair:not(:has(> section > h3 > .fold[aria-expanded="true"])) + :is(section, .pair) h3 { margin-top: 0; box-shadow: inset 0 1px var(--line); }
+.day .pair:not(:has(> section > h3 > .fold[aria-expanded="true"])) + :is(section, .pair) h3 { margin-top: 0; box-shadow: inset 0 1px color-mix(in srgb, var(--k) 20%, var(--s)); }
 /* The boxes fill the row, so every section begins and ends on the same lines, and seven stand below the seven types. */
 /* With a larger text size fewer fit in a row, so that no word is split. */
 .day .tiles { --in-row: 5; --word: calc(54 * var(--pt)); position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(var(--word), (100% - (var(--in-row) - 1) * var(--between)) / var(--in-row) - .1px), 1fr)); gap: 6px var(--between); padding: 0 var(--side); }
@@ -25,7 +25,7 @@
 }
 /* A line of text brings its own space below, so the word gives some back: as much white below it as above the box. */
 .day .tiles .tile + span { margin-bottom: -2px; }
-.day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--k); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
@@ -44,7 +44,7 @@
 .day :is(.two, .fits) > span { display: inline-block; max-width: 100%; }
 /* A number between the boxes that make it less or more. */
 /* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
-.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--s); color: var(--k); font-size: var(--title); text-align: center; }
+.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); font-size: var(--title); text-align: center; }
 .day .amount[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 /* Stands where an icon would. */
 .day .letters { font-size: var(--text); line-height: 18px; }

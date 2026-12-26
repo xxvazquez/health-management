@@ -1,6 +1,6 @@
 /* The seven types. */
-.day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); margin: 0 var(--side); }
-.day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); color: var(--ink2); }
+.day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); margin: 0 var(--side); color: var(--k); }
+.day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px var(--side); font-size: var(--label); color: var(--ink2); }
 .day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }

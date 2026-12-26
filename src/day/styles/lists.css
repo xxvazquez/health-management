@@ -91,7 +91,7 @@
 .day .slim { display: flex; gap: var(--between); padding: 0 var(--side); }
 .day .slim button { flex: 1; min-width: 0; min-height: var(--box); }
 .day .slim span { display: block; overflow: hidden; padding: 6px var(--gap); border-radius: var(--round); background: var(--field); text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
-.day .slim [aria-pressed="true"] span { background: var(--s); color: var(--k); }
+.day .slim [aria-pressed="true"] span { background: var(--m); color: var(--k); }
 /* An icon needs no more than there is to tap. */
 .day .slim button:has(svg) { flex: none; min-width: var(--box); }
 .day .slim span:has(svg) { display: flex; justify-content: center; gap: var(--between); }
