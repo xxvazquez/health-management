@@ -5,15 +5,15 @@
 .day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
 .day .c-stool > .graph { margin-bottom: 12px; }
 .day .c-stool > .reading, .day .to-record .reading { width: 100%; min-height: var(--box); }
-.day section > h3 + .reading { padding-block: var(--gap); }
+.day section > h3 + .reading { padding-bottom: var(--gap); }
 .day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto; }
 .day .exercise + .exercise { box-shadow: inset 0 1px var(--line); }
 .day .exercise svg { color: var(--ink2); }
 .day .exercise > span { overflow-wrap: anywhere; }
 /* Words of two sizes at both ends stand on one line. */
-.day :is(.shares p, .amounts > p, .exercise b, .exercise small) { display: flex; align-items: baseline; justify-content: space-between; gap: 0 var(--gap); }
+.day :is(.shares p, .shares > small, .footnote small, .amounts > p, .exercise b, .exercise small) { display: flex; align-items: baseline; justify-content: space-between; gap: 0 var(--gap); }
 /* On a narrow phone the change goes below the day, as a whole. */
-.day .exercise small { flex-wrap: wrap; }
+.day :is(.exercise, .shares, .footnote) small { flex-wrap: wrap; }
 .day .exercise strong { white-space: nowrap; color: var(--k); }
 .day .exercise :is(.glance, .split-bar) { grid-column: 1 / -1; }
 /* These have their white inside. */
@@ -25,11 +25,15 @@
 .day .reading p { font-size: var(--lead); color: var(--k); }
 .day .reading small { display: inline; }
 /* Two people side by side, each with their share. */
-.day .people { display: flex; justify-content: space-between; padding: 12px var(--side) var(--gap); }
+.day .people { display: flex; justify-content: space-between; padding: 0 var(--side) var(--gap); }
 .day .people p:last-child { text-align: right; }
-.day .people strong { font-size: var(--page); line-height: 1.2; color: var(--k); }
+.day .people strong { font-size: var(--lead); line-height: 1.2; color: var(--k); }
 /* How many days, above the exercises. */
-.day .amounts { padding: var(--gap) 0 12px; box-shadow: inset 0 -1px var(--line); }
+.day .amounts { padding: var(--gap) 0 12px; }
+/* A heading has a line of its own above it, a list has none. */
+.day .amounts:has(+ .exercise) { box-shadow: inset 0 -1px var(--line); }
 .day .amounts > p { padding: 2px var(--side) 0; }
 .day .footnote { padding: 0 var(--side) 12px; }
+/* The next heading brings the white between them, as much as there is below this one. */
+.day :is(.card, .body) :is(section:not(:last-child) > :is(.shares, .footnote, .often):last-child, :is(.shares, .amounts):has(+ section)) { padding-bottom: 0; }
 .day .card section > .word { padding: 0 var(--side); }

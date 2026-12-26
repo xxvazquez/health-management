@@ -108,8 +108,9 @@ While a record of an earlier day is added or changed, its day stands beside the 
 | The best | A ring on the line of the glance |
 | Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. Days of a week are drawn out of 7, so every routine has the same scale. In a row they are small, with the dashed trend over them when there is one, and the months stand once, below the last row |
 | Weekdays | One line for each routine and a box for each day: the more of the recorded weeks, the more colour |
-| Shares | A bar split in the colours of its parts, with the number inside where it fits |
-| Value above a graph | Large, in the colour of the card, with its time in grey beside it |
+| Shares | A bar split in the colours of its parts, with 2px of white between them, with the number inside where it fits |
+| Value above a graph | `--lead`, in the colour of the card, with its time in grey beside it |
+| Below a graph | At most a few words, one thing at the left and one at the right. Never a sentence that explains what is seen |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
 | Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |
 

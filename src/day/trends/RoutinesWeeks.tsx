@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
 import { writeDone } from "../home/home";
 import { Picture } from "../parts/pictures";
@@ -6,7 +6,7 @@ import type { useHome } from "../home/useHome";
 import { Word } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Quiet } from "../parts/Message";
-import { Columns, Footnote } from "../parts/Charts";
+import { Columns, Often } from "../parts/Charts";
 import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
@@ -77,31 +77,18 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
       )}
       {byDay.length > 0 && (
         <Section heading="Which days" keep="trends weekdays">
-          <dl className="by-day">
-            <div aria-hidden="true">
-              <dt />
-              {WEEKDAYS.map((day) => (
-                <small key={day} className="of-day">
-                  {day.slice(0, 2)}
-                </small>
-              ))}
-            </div>
-            {byDay.map(({ task, weekdays, whole: counted }) => (
-              <div key={task.id}>
-                <dt>{task.name}</dt>
-                {weekdays.map((n, day) => (
-                  <dd key={day} role="img" aria-label={`${FULL[day]}: ${n} of ${some(counted.length, "week")}`} style={{ "--often": `${Math.round((90 * n) / counted.length) + 8}%` } as CSSProperties} />
-                ))}
-              </div>
-            ))}
-          </dl>
-          <Footnote>
-            {byDay.map(({ task }) => {
+          <Often
+            names={WEEKDAYS.map((day) => day.slice(0, 2))}
+            lines={byDay.map(({ task, weekdays, whole: counted }) => {
               const unlike = odd[daily.findIndex((one) => one.task.id === task.id)];
-              return unlike && <Fragment key={task.id}>{`${oddly(unlike)}: ${task.name}. `}</Fragment>;
+              return {
+                id: task.id,
+                name: task.name,
+                note: unlike ? oddly(unlike) : undefined,
+                parts: weekdays.map((n, day) => ({ share: n / counted.length, says: `${FULL[day]}: ${n} of ${some(counted.length, "week")}` })),
+              };
             })}
-            More colour means more of the recorded weeks.
-          </Footnote>
+          />
         </Section>
       )}
       {rare.length > 0 && (

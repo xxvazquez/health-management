@@ -423,7 +423,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 |---|---|---|
 | **Days a week** | Each routine of every day with a small column for every week, out of 7, and the middle of them at the right. A week without a record is a gap. A tap opens it | One record for the columns, 6 recorded weeks for the middle. With fewer, "9 days in all" |
 | **A clear change** | Those routines stand first, with "2 to 5", "since 22 Jun" and the dashed trend. The others have no line | 6 recorded weeks |
-| **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in. A weekday that clearly differs is named below | 8 recorded weeks |
+| **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in. A weekday that clearly differs stands under the name of the routine | 8 recorded weeks |
 | **Weekly and less often** | How many times, and the last one | One record |
 | **One routine, opened** | How often it is planned, the days of every week, where the middle half of the weeks lies, and how often on each weekday | One record. A weekday that differs is named from 8 weeks on |
 
@@ -441,7 +441,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 
 | What | Rule |
 |---|---|
-| Done together | Counts for each person, and once in the total |
+| Done together | Counts for each person, and once in the total. Below the bar: "214 times recorded" and "51 together" |
 | Shares | In all, by category and by task, the most first. Out of fewer than 10 times the numbers stand there instead of percentages |
 | Planned | How often a task is planned now stands beside how often it was done. There is never a rate of it, because a day without a record is unknown |
 | Month by month | Whole months only. One cut off at the beginning is left out, and the last one says until when it goes |
@@ -484,7 +484,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
-| `Graph`, `Glance`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, and the value above a graph |
+| `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend`, `useLongPress` | What the colours mean, each to tap to show only that. One can do something else when it is held |
 | `Arriving` | In place of the records until they are on the device |

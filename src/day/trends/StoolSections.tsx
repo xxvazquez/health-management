@@ -36,7 +36,7 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
     <Section heading="With your cycle" keep="trends cycle" end={<small>{pastDays(first, last, today)}</small>}>
       {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${alike} of ${differences.length} cycles`} />}
       {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
-      <Footnote>All finished cycles, whatever the period above. Every phase but your period is estimated</Footnote>
+      <Footnote>Phases other than your period are estimated</Footnote>
     </Section>
   );
 }

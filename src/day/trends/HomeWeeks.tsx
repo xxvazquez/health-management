@@ -50,7 +50,7 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
               </p>
             ))}
           </div>
-          <Shares says={says(total)} slices={slices(total)} tall note={`Out of what was recorded, ${timesOf(total.all)}.${total.both ? ` The ${total.both} done together ${total.both === 1 ? "counts" : "count"} for each of you.` : ""}`} />
+          <Shares says={says(total)} slices={slices(total)} tall note={<><span>{timesOf(total.all)} recorded</span>{total.both > 0 && <span>{total.both} together</span>}</>} />
           {categories.length > 1 && (
             <Section heading="By category" keep="trends category">
               {categories.map(({ name, share }) => (
@@ -60,7 +60,7 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
           )}
           <Section heading="By task" keep="trends task">
             {(whole ? list : list.slice(0, FEW)).map(({ task, share }) => (
-              <Shares key={task.id} name={task.name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={`${timesOf(share.all)}${share.both ? `, ${share.both} together` : ""}${task.archived ? ", archived" : `, planned ${planOf(task)}`}`} />
+              <Shares key={task.id} name={task.name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={<><span>{timesOf(share.all)}{share.both > 0 && `, ${share.both} together`}</span><span>{task.archived ? "archived" : `planned ${planOf(task)}`}</span></>} />
             ))}
             {list.length > FEW && <Word onClick={() => setWhole(!whole)}>{whole ? "Fewer tasks" : `All ${list.length} tasks`}</Word>}
           </Section>

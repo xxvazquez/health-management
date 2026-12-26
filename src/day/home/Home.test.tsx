@@ -442,7 +442,7 @@ it("opens its trends with one switch for the last time on the card, and Back lea
   await start();
   expect(screen.getAllByRole("switch", { name: "Last time" })).toHaveLength(1);
   await press("Our home trends");
-  await screen.findByText(/^Out of what was recorded, 2 times/);
+  await screen.findByText(/^2 times recorded/);
   expect(screen.getByRole("img", { name: "You 0, Partner 1" })).toBeVisible();
   await waitFor(() => expect(window.history.state?.layer).toBeTruthy());
   window.history.back();

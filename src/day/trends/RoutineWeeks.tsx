@@ -12,7 +12,7 @@ import type { Choice } from "./WorkoutWeeks";
 export const FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export const weeksInWords = (bars: (number | null)[], each: number) => `Days in ${each > 1 ? "every four weeks" : "each week"}: ${bars.map((n) => n ?? "nothing recorded").join(", ")}`;
-export const oddly = ({ day, more }: Odd) => `${more ? "Most" : "Least"} often on ${FULL[day]}`;
+export const oddly = ({ day, more }: Odd) => `${more ? "Most" : "Least"} on ${FULL[day]}`;
 
 /** On how many days of each week one routine was done, out of seven, and on which. */
 export function RoutineWeeks({ task, points, whole, weekdays, usual, says, odd, start, weeks, choice, onClose }: Days & { says: string; odd: Odd | null; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
@@ -25,7 +25,10 @@ export function RoutineWeeks({ task, points, whole, weekdays, usual, says, odd, 
         <PeriodChoice {...choice} />
       </Reading>
       <Footnote>
-        Planned {planOf(task)} · {points.length} {points.length === 1 ? "week" : "weeks"} recorded
+        <span>planned {planOf(task)}</span>
+        <span>
+          {points.length} {points.length === 1 ? "week" : "weeks"} recorded
+        </span>
       </Footnote>
       <Amounts>
         <Columns full={7} label={weeksInWords(bars, each)} groups={bars.map((n) => (n === null ? null : [{ n }]))} />
@@ -39,8 +42,10 @@ export function RoutineWeeks({ task, points, whole, weekdays, usual, says, odd, 
         <Section heading="By weekday">
           <Columns full={whole.length} label={weekdays.map((n, day) => `${FULL[day]} ${n}`).join(", ")} groups={weekdays.map((n) => (n ? [{ n }] : null))} names={named(WEEKDAYS)} />
           <Footnote>
-            {odd && `${oddly(odd)}. `}
-            Out of {whole.length} {whole.length === 1 ? "week" : "weeks"} with a record
+            {odd && <span>{oddly(odd)}</span>}
+            <span>
+              out of {whole.length} {whole.length === 1 ? "week" : "weeks"}
+            </span>
           </Footnote>
         </Section>
       )}

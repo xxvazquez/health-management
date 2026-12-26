@@ -31,7 +31,7 @@
 .day .shares { padding: 0 var(--side) 12px; }
 .day .shares p { margin-bottom: 3px; }
 .day .shares p > :last-child { flex: none; }
-.day .split-bar { display: flex; height: var(--gap); border-radius: var(--round-small); overflow: hidden; font-size: var(--label); }
+.day .split-bar { display: flex; gap: 2px; height: var(--gap); border-radius: var(--round-small); overflow: hidden; font-size: var(--label); }
 /* Its height is odd, as that of the numbers is, so there is as much above them as below. */
 .day .split-bar.tall { height: 27px; line-height: 27px; }
 .day .split-bar i { flex-basis: 0; text-align: center; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
@@ -42,12 +42,12 @@
 .day .graph .block .picked { fill: none; stroke: var(--k); stroke-width: 2; }
 .day .t-marked { --c: var(--bar-soft); }
 /* On which days of the week: the more often, the more colour. */
-.day .by-day { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 24px); align-items: center; gap: 3px; margin: 0; padding: 0 var(--side) var(--gap); }
-.day .by-day > div { display: contents; }
-.day .by-day :is(dt, dd) { margin: 0; }
-.day .by-day dt { padding-right: var(--gap); overflow-wrap: anywhere; }
-.day .by-day dd { height: 28px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--gain) var(--often), var(--card)); }
-.day .by-day small.of-day { text-align: center; }
+.day .often { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 24px); align-items: center; gap: 3px; margin: 0; padding: 0 var(--side) var(--gap); }
+.day .often > div { display: contents; }
+.day .often :is(dt, dd) { margin: 0; }
+.day .often dt { padding-right: var(--gap); overflow-wrap: anywhere; }
+.day .often dd { height: 28px; border-radius: var(--round-mark); background: var(--gain); }
+.day .often > div > small { text-align: center; }
 .day .t-rest { --c: var(--field); }
 /* What is chosen has a mark of its own, so the graph around it needs none. */
 .day .graph:has(.picked, .chosen):focus-visible { outline: none; }

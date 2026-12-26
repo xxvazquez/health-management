@@ -22,7 +22,7 @@ export const Amounts = ({ children }: { children: ReactNode }) => <div className
 /** Names for the columns, one each. */
 export const named = (names: string[]) => names.map((text, at) => ({ at, text }));
 
-/** What to know about the numbers above it. */
+/** What to know about the numbers above it. Two of them stand at both ends, each in a span. */
 export const Footnote = ({ children }: { children: ReactNode }) => (
   <p className="footnote">
     <small>{children}</small>
@@ -142,6 +142,29 @@ export function Columns({ label, groups, names = [], full = 0, line, small }: { 
     </svg>
   );
 }
+
+/** How often something was so at each of these places: a line for each thing, and a box for each place with more colour the larger its share. */
+export const Often = ({ names, lines }: { names: string[]; lines: { id: string; name: string; note?: string; parts: { share: number; says: string }[] }[] }) => (
+  <dl className="often">
+    <div aria-hidden="true">
+      <dt />
+      {names.map((name) => (
+        <small key={name}>{name}</small>
+      ))}
+    </div>
+    {lines.map(({ id, name, note, parts }) => (
+      <div key={id}>
+        <dt>
+          {name}
+          {note && <small>{note}</small>}
+        </dt>
+        {parts.map(({ share, says }) => (
+          <dd key={says} role="img" aria-label={says} style={{ opacity: 0.08 + 0.9 * share }} />
+        ))}
+      </div>
+    ))}
+  </dl>
+);
 
 const HIGH = 220;
 const TOP = 16;
