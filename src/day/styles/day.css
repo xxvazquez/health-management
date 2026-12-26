@@ -5,7 +5,7 @@ html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #b9c1c2; --days: #ced3d4; --place: #e6d4e2; --on-place: #4f3c50; --in-day: #f5f5f5;
+  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #b9c1c2; --days: #ced3d4; --place: #d5e0ea; --on-place: #3d5064; --in-day: #f5f5f5;
   --bad: #7f4341; --bad-soft: #e5cfcd; --hardest: #a5887a; --hard: #cbb4a8; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc; --me: #dcc3d6; --partner: #c7cdd3;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
