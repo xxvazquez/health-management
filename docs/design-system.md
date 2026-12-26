@@ -33,6 +33,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
 | `--top` | What the phone keeps for itself at the top of the screen. In the installed iPhone app 24px more, because iOS blurs the first 35px of the page |
 | `--bar` | 52px: the bar at the bottom of the screen |
+| `--foot` | The room below that bar and below a sheet: on an iPhone 18px, just clear of the phone's own bar, and nothing elsewhere |
 | `--tile` · `--icon` | An icon's tile, an icon |
 | `--titles` · `--reading` | The letters of titles, and of everything else |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
@@ -53,18 +54,18 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Period or month | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
-| End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar at the bottom needs. One rule for every sheet, `.body` in `windows.css` |
+| End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
 
 ## Text
 
 | Size | For |
 |---|---|
 | `--page` | The title of the page |
-| `--title` | A card or a window |
-| `--text` | Everything to read or tap: headings of sections, months, names |
+| `--lead` | The title of a card, a sheet or a window, the wheels, and the value read from a graph. A little smaller on a phone narrower than 375px |
+| `--title` | Headings of sections, and what is chosen, typed or answered: a month, a field, Done, Save |
+| `--text` | Everything else to read or tap: names, rows, what a window explains |
 | `--label` | In grey, what is said about it: a count, a time, a date |
 | `--tiny` | Only inside a box, the week and the bar at the bottom |
-| `--lead` | The wheels, and the value read from a graph |
 
 - Rank comes from place and colour before size.
 - **Two typefaces.** Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. It gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything else has the phone's own letters.
@@ -84,7 +85,8 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
-- In the calendar the month is chosen at the left of the header, the weekdays are quiet words above the days, as the legend is below them, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
+- What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
+- In the calendar the month is chosen at the left of the header, the weekdays stand on a band right below it, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - On Shared a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
@@ -122,11 +124,12 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 | Kind | For | Such as |
 |---|---|---|
-| Box | The main action of a screen, one on each, or an answer to a question | Sign in, Save, Keep mine, Discard |
+| Box | The main action of a screen or a window, one on each, or a choice between two answers | Sign in, Save, Archive, Keep mine |
 | Word | Everything else that is said in a word | Done, Cancel, Today, Forgot password?, Try the demo, Sign out |
 | Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
 
 - `Press` and `Word` in `parts/Button.tsx` make the first two.
+- A small window ends in one box, what it is for, with the way out as a word at its left: Cancel, Keep editing.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, words and icons have the dark colour of that header.

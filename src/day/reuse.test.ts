@@ -96,7 +96,7 @@ it("gives every heading of a kind the same size", () => {
   expect(sizes("h1").length * sizes("h2").length).toBeGreaterThan(0);
   // Under the logo a title is quieter than the one of a page.
   expect(sizes("h1").filter(({ selector, line }) => line !== (selector === ".day .sign-in h1" ? "font-size: var(--title)" : "font-size: var(--page)"))).toEqual([]);
-  expect(sizes("h2").filter(({ line }) => line !== "font-size: var(--title)")).toEqual([]);
+  expect(sizes("h2").filter(({ line }) => line !== "font-size: var(--lead)")).toEqual([]);
 });
 
 it("gives every title the letters of the logo from one rule", () => {

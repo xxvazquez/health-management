@@ -453,7 +453,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Legend` | What the colours mean, each to tap to show only that |
 | `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
-| `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks first |
+| `Window`, `Answers`, `Confirm` | A small window, what ends it (a word that leaves it, a box for what it is for), and the one that asks first |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
 | `useDiscard` | Asks before leaving would lose what was typed or chosen |

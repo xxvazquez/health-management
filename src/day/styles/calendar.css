@@ -1,10 +1,10 @@
-/* The month in the calendar, week below week. The weekdays are quiet words above it, as the legend is below it, and every day has a box. */
+/* The month in the calendar, week below week. The weekdays stand on a band right below the header, the legend in the middle below the days, and every day has a box. */
 .day .days { --band: calc(19 * var(--pt) + 7px); --less: 0px; }
 /* Every month is as high as five weeks, so the arrows above stay where they are. Six share that height. */
 .day .days.six { --less: calc((var(--band) + var(--box) + 8px) / 6); }
 .day .days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 var(--side); }
-.day .days > div:first-child { height: var(--tile); margin-top: 4px; }
-.day .days small { display: grid; place-items: center; color: var(--ink2); }
+.day .days > div:first-child { height: var(--tile); margin-bottom: 6px; background: var(--s); }
+.day .days small { display: grid; place-items: center; color: var(--head); }
 .day .days button { display: grid; justify-items: center; align-content: start; border-radius: 0; font-variant-numeric: tabular-nums; }
 .day .days button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 55%, var(--card)); }
 .day .number { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: var(--band); border-radius: var(--round-small); }
@@ -23,7 +23,7 @@
 .day .six .cell > span { bottom: 1px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
 .day .days + .legend { margin-top: 4px; }
-.day .legend { display: flex; justify-content: space-between; padding: 0 var(--side); }
+.day .legend { display: flex; justify-content: center; gap: var(--side); padding: 0 var(--side); }
 .day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
 /* The same colours as the days above. */
 .day .legend button::before { background: var(--s); }

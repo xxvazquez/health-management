@@ -165,11 +165,11 @@ export function Window({ title, tone, left, role, onCancel, children }: { title:
   );
 }
 
-/** The two buttons that end a window. Without `onYes` the second sends its form. */
+/** What ends a window: a word that leaves it, and the box it is for. Without `onYes` the second sends its form. */
 export function Answers({ action, refuse = "Cancel", danger, disabled, onYes, onNo }: { action: string; refuse?: string; danger?: boolean; disabled?: boolean; onYes?: () => void; onNo: () => void }) {
   return (
     <div className="answers">
-      <Press onClick={onNo}>{refuse}</Press>
+      <Word onClick={onNo}>{refuse}</Word>
       <Press main={!danger} bad={danger} submit={!onYes} disabled={disabled} onClick={onYes}>
         {action}
       </Press>

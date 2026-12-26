@@ -16,6 +16,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
   /* The top of the screen that the phone keeps for itself. */
   --top: env(safe-area-inset-top, 0px);
+  /* What an iPhone needs for its own bar at the bottom: 13px of the 34 it asks for, and a little white. */
+  --foot: max(0px, env(safe-area-inset-bottom, 0px) - 16px);
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
@@ -25,9 +27,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --off: #c8c8c8; --now: #b8231b; --bad-ink: #6b3331; --late: #e0bdb3; --gain: #8c9460;
   --s: #dedede; --m: #cdcdcd; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
-  box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
+  box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(var(--foot) + 24px);
   font: 400 var(--text) / 1.36 var(--reading); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
+/* On a narrow phone a title is a little smaller, so that it stays clear of what is beside it. */
+@media (max-width: 374px) { .day { --lead: calc(17 * var(--pt)); } }
 /* An iPhone's own text size setting, whose normal is 17. */
 @supports (font: -apple-system-body) {
   @media (hover: none) {
@@ -44,6 +48,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-stool { --s: #e3d6ca; --k: #544038; --gain: #b0917c; }
 .day .c-workout { --s: #dcdfc4; --k: #51562f; }
 .day .c-home { --s: #e3d6e0; --k: #5f4358; }
+/* What belongs to the whole app, such as the calendar and Settings. */
+.day .c-app { --s: #cbd8e4; --k: #3d5064; }
 /* Two people, never two shades of one colour, and both of them half and half. */
 .day .c-me { --s: var(--me); --k: #5f4358; }
 .day .c-partner { --s: var(--partner); --k: #33373a; }
@@ -74,15 +80,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* What is tapped is a box, a word or an icon. A box is the main action or an answer, a word is everything else.
  * Green is to tap, red loses something. In a coloured header, where green is hard to read, they have its colour. */
 .day :is(.press, .word) { min-height: var(--box); }
-.day .press { background: var(--field); text-align: center; }
+.day .press { background: var(--field); text-align: center; font-size: var(--title); }
 .day .press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }
 .day .press.bad { background: var(--bad-soft); color: var(--bad); }
 .day .word { color: var(--tap); }
 .day .word.bad { color: var(--bad); }
-.day :is(.sheet > header, .corner) .word { color: inherit; }
+.day :is(.sheet > header, .corner) .word { color: inherit; font-size: var(--title); }
 .day :is(.grip, .act) { color: var(--ink2); }
 /* The title in the header of a card or a sheet. */
-.day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--title); }
+.day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--lead); }
 /* The header of a card, a sheet or a window: a step stronger than the headings inside, a little lighter to the right, and a fine line where it ends. */
 .day :is(.card > h2, .sheet > header, .headed h2) { min-height: var(--box); background: linear-gradient(100deg, color-mix(in srgb, var(--s) 88%, var(--k)) 35%, color-mix(in srgb, var(--s) 96%, var(--k))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
@@ -117,7 +123,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .top .tile { background: var(--card); box-shadow: var(--shadow); }
 .day .top .icon:last-child { margin-right: calc((var(--tile) - var(--icon)) / 2); }
 /* The places of the app, over whatever scrolls below them. */
-.day:has(.places) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar) + 24px); }
-.day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--card); box-shadow: var(--above); }
+.day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 24px); }
+.day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: var(--foot); background: var(--card); box-shadow: var(--above); }
 .day .places button { gap: 2px; width: 110px; min-height: var(--bar); }
 .day .places [aria-current] { color: var(--tap); }

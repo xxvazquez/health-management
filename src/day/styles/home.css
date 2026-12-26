@@ -2,7 +2,8 @@
 /* As much white above as below it, whatever follows. */
 /* On a narrow phone, or with larger text, the animals go below the month. */
 .day .slims { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
-.day .slims + section > h3 { margin-top: var(--between); }
+/* While something is marked, Cancel and Save come between them in the code, not on the screen. */
+.day :is(.slims, .slims + .corner) + section > h3 { margin-top: var(--between); }
 .day .slims > * { flex: none; }
 .day .slims p { padding-left: var(--side); }
 .day .slims .slim { margin-left: auto; }

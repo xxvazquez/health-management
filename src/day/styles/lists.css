@@ -44,7 +44,7 @@
 .day .window .fields { position: relative; margin: 0 calc(-1 * var(--side)) var(--side); text-align: left; }
 /* The line below the last row begins at the text, as the ones between them do. */
 .day .window .fields::after { content: ""; position: absolute; inset: auto 0 0 var(--side); height: 1px; background: var(--line); }
-.day .fields + p:not([role]) { font-size: var(--tiny); }
+.day .fields + p:not([role]) { font-size: var(--label); }
 .day .edit { margin: 0; padding: 0; list-style: none; }
 /* Icons stand as far from what is above and below the list as boxes do from a band. */
 .day .edit:not(.plain):has(li) { padding-block: calc(var(--gap) + var(--between) - (var(--box) - var(--tile)) / 2); }

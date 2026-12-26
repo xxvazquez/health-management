@@ -245,8 +245,8 @@ More about why it looks as it does: [design system](design-system.md).
 | `--tiny` | 11 | Dates and names under icons |
 | `--label` | 12 | Small notes |
 | `--text` | 14 | Normal text |
-| `--title` | 16 | Titles of cards and windows |
-| `--lead` | 18 | The main number in a chart |
+| `--title` | 16 | Headings of sections, and what is chosen, typed or answered |
+| `--lead` | 18 | Titles of cards, sheets and windows, the wheels, a value read from a graph |
 | `--page` | 24 | The title of a page |
 
 There are only these six. A seventh is refused by [`src/day/reuse.test.ts`](../src/day/reuse.test.ts).
