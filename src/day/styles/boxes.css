@@ -15,36 +15,32 @@
 .day .pair section + section .tiles::before { content: ""; position: absolute; top: var(--between); left: 0; width: 1px; height: var(--box); background: var(--line); }
 .day .pair section + section h3 { padding-left: var(--gap); }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; font-size: var(--label); line-height: 1.18; color: var(--ink2); overflow-wrap: anywhere; hyphens: auto; }
-/* The longest words need the smaller size on a narrow phone, and on Android,
- * whose letters are wider than an iPhone's, a little sooner. */
-@media (max-width: 374px) { .day .tiles button { --lines: 3; font-size: var(--tiny); letter-spacing: -.02em; } }
-@supports not (font: -apple-system-body) {
-  .day .tiles button { --lines: 3; }
-  @media (max-width: 392px) { .day .tiles button { font-size: var(--tiny); letter-spacing: -.02em; } }
-}
+.day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; color: var(--ink2); }
+/* A name below a box, there or being measured. */
+.day :is(.tiles button, .fits) { font-size: var(--tiny); letter-spacing: -.02em; line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 374px) { .day .tiles button { --lines: 3; } }
 /* A line of text brings its own space below, so the word gives some back: as much white below it as above the box. */
 .day .tiles .tile + span { margin-bottom: -2px; }
-.day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); color: var(--k); font-variant-numeric: tabular-nums; }
+.day .tiles .tile { width: 100%; height: var(--box); font-size: var(--text); letter-spacing: normal; color: var(--k); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
 /* How many times, in the corner of a box, and when it was done, below its name. */
 .day :is(.tiles .tile, .circles button) { position: relative; }
-.day .count { display: block; font-size: var(--tiny); font-weight: 500; line-height: 1; }
+.day .count { display: block; font-size: var(--tiny); line-height: 1; }
 /* The dates of a row stand on one line, however many lines a name has, and are as wide as the boxes. */
 .day .tiles button:has(.tile + span i) { height: 100%; grid-template-rows: auto 1fr; }
 .day .tiles .tile + span:has(i) { display: flex; flex-direction: column; justify-content: space-between; width: 100%; }
 .day .tiles .tile + span i { margin-top: 4px; padding: 2px 0 1px; letter-spacing: -.03em; white-space: nowrap; border-radius: var(--round-mark); background: color-mix(in srgb, var(--s) 60%, var(--card)); font-size: var(--tiny); font-style: normal; color: var(--k); }
 .day .tiles .tile + span i.late { background: var(--late); color: var(--bad-ink); }
-/* A name has two lines, and a third only on a narrow phone or with the wider letters of Android. One saved longer than that ends in "…". `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
+/* A name has two lines, and a third only on a narrow phone. One saved longer than that ends in "…". `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
 .day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
-.day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; font-size: var(--label); line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
+.day .fits { position: fixed; visibility: hidden; width: calc(58 * var(--pt)); height: 2.4em; }
 /* A word goes to the next line whole. Only one of 12 letters or more may get a hyphen. */
 .day :is(.two, .fits) { -webkit-hyphenate-limit-before: 8; hyphenate-limit-chars: 12 8 3; }
 /* A number between the boxes that make it less or more. */
 /* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
-.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); font-size: var(--title); text-align: center; }
+.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); font-size: var(--text); text-align: center; }
 .day .amount[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 /* Held for a moment, the boxes can be moved, as the apps on a phone. */
 .day .arranging > div { touch-action: none; }

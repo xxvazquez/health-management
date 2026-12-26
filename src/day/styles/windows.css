@@ -15,7 +15,7 @@
 /* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. */
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit):last-child, > section:last-child > :is(.row, .fields, .edit, h3):last-child) { padding-bottom: var(--foot); }
-.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: var(--s); color: var(--head); font-size: var(--title); }
+.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: var(--s); color: var(--head); font-size: var(--text); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day .body > section:first-child > h3 { margin-top: 0; }
 /* A value with a menu over it, that ends at the margin and is easy to tap around. */
@@ -37,7 +37,7 @@
 .day .window p:not(.hint) { margin: var(--gap) 0 var(--side); color: var(--ink2); }
 /* Only what the window is for is a box. The way out is a word beside it. */
 .day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.day .answers > * { text-align: center; font-size: var(--title); }
+.day .answers > * { text-align: center; }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }

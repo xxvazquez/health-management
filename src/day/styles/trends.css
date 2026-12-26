@@ -11,10 +11,10 @@
 .day .exercise + .exercise { box-shadow: inset 0 1px var(--line); }
 .day .exercise svg { color: var(--ink2); }
 .day .exercise > span { overflow-wrap: anywhere; }
-.day .exercise :is(b, small) { display: flex; justify-content: space-between; gap: 0 var(--gap); font-weight: 400; }
+.day .exercise :is(b, small) { display: flex; justify-content: space-between; gap: 0 var(--gap); }
 /* On a narrow phone the change goes below the day, as a whole. */
 .day .exercise small { flex-wrap: wrap; }
-.day .exercise strong { font-weight: 600; white-space: nowrap; color: var(--k); }
+.day .exercise strong { white-space: nowrap; color: var(--k); }
 .day .exercise small span { color: var(--k); }
 .day .exercise .glance { grid-column: 1 / -1; }
 /* These have their white inside. */
@@ -23,12 +23,12 @@
 .day .reading { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
 .day .to-record { display: block; width: 100%; }
 /* What was read stands out from when it was. */
-.day .reading p { font-size: var(--lead); font-weight: 600; color: var(--k); }
-.day .reading small { display: inline; font-weight: 400; }
+.day .reading p { font-size: var(--lead); color: var(--k); }
+.day .reading small { display: inline; }
 /* Two people side by side, each with their share. */
 .day .people { display: flex; justify-content: space-between; padding: 12px var(--side) var(--gap); }
 .day .people p:last-child { text-align: right; }
-.day .people strong { font-weight: 600; font-size: var(--page); line-height: 1.2; color: var(--k); }
+.day .people strong { font-size: var(--page); line-height: 1.2; color: var(--k); }
 /* How many days, above the exercises. */
 .day .amounts { padding: var(--gap) 0 12px; box-shadow: inset 0 -1px var(--line); }
 .day .amounts > p { display: flex; justify-content: space-between; gap: var(--gap); padding: 2px var(--side) 0; }

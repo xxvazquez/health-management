@@ -31,7 +31,7 @@
 .day .note { display: block; width: calc(100% - 2 * var(--side)); margin: 0 var(--side); padding: 12px; resize: none; field-sizing: content; max-height: 30vh; }
 .day .wheels { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--gap); height: 170px; margin-bottom: var(--gap); font-size: var(--lead); }
 .day .wheels::before { content: ""; position: absolute; inset: 68px var(--side); border-radius: var(--round); background: var(--field); }
-.day .wheels b { position: relative; font-weight: 400; }
+.day .wheels b { position: relative; }
 .day .wheel { position: relative; width: 72px; height: 170px; padding: 68px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: var(--round); mask: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
 .day .wheel::-webkit-scrollbar { display: none; }
 .day .wheel span { display: grid; place-items: center; height: 34px; scroll-snap-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -64,8 +64,8 @@
 .day .search { padding: 12px var(--side) 4px; }
 .day .search input { width: 100%; }
 .day .search ::-webkit-search-cancel-button { filter: grayscale(1); }
-/* Rows to fill in, and the sign-in, large enough that an iPhone doesn't zoom in on them. */
-.day :is(.fields, .sign-in, .search, .lookback select) { --typed: max(16px, var(--title)); font-size: var(--typed); }
+/* What is typed into, large enough that an iPhone doesn't zoom in on it. */
+.day :is(.fields, .sign-in, .search) input, .day .lookback select { font-size: max(16px, var(--text)); }
 /* What is asked for is quiet at the left, and the answer stands out at the right. */
 .day .fields label > span:first-child { color: var(--ink2); }
 .day .fields label { display: flex; gap: var(--side); align-items: center; margin-left: var(--side); }

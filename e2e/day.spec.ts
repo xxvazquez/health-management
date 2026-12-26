@@ -428,8 +428,6 @@ test.describe("day", () => {
 
   test("the words below the boxes keep to the margins and to themselves", async ({ page }) => {
     await page.goto("/day/");
-    // The letters an Android phone shows, instead of whatever this machine has.
-    await page.addStyleTag({ content: ".day { font-family: var(--font-body); }" });
     await page.evaluate(() => document.fonts.load("12px Inter"));
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const sheet = page.getByRole("dialog", { name: "Stool" });

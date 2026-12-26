@@ -95,21 +95,21 @@ it("gives every heading of a kind the same size", () => {
       .flatMap(({ selector, lines }) => lines.filter((line) => line.startsWith("font-size:")).map((line) => ({ selector, line })));
   expect(sizes("h1").length * sizes("h2").length).toBeGreaterThan(0);
   // Under the logo a title is quieter than the one of a page.
-  expect(sizes("h1").filter(({ selector, line }) => line !== (selector === ".day .sign-in h1" ? "font-size: var(--title)" : "font-size: var(--page)"))).toEqual([]);
+  expect(sizes("h1").filter(({ selector, line }) => line !== (selector === ".day .sign-in h1" ? "font-size: var(--text)" : "font-size: var(--page)"))).toEqual([]);
   expect(sizes("h2").filter(({ line }) => line !== "font-size: var(--lead)")).toEqual([]);
 });
 
-it("gives every title the letters of the logo from one rule", () => {
-  const titled = rules.filter(({ selector, lines }) => /\bh[12]\b/.test(selector) && lines.some((line) => /^font-(family|weight):/.test(line)));
-  expect(titled.map(({ selector }) => selector)).toEqual([".day :is(h1, h2, h3, p)", ".day :is(h1, h2)", ".day :is(h1, h2) small"]);
+it("has one font, and nothing bold", () => {
+  const other = rules.flatMap(({ selector, lines }) => lines.filter((line) => /^font(-family|-weight)?:/.test(line) && !/^(font: (inherit|400 .*var\(--letters\)|-apple-system-body)|font-weight: 400)$/.test(line)).map((line) => `${selector} { ${line} }`));
+  expect(other).toEqual([]);
 });
 
-it("takes every text size from the six there are", () => {
-  // The hour under a stool, the smallest there is, and the sign-in, where less than 16px makes an iPhone zoom in.
-  const own = [".day .box > span", ".day :is(.fields, .sign-in, .search, .lookback select)"];
+it("takes every text size from the five there are", () => {
+  // The hour under a stool, which has no room to grow, and what is typed into, where less than 16px makes an iPhone zoom in.
+  const own = [".day .box > span", ".day :is(.fields, .sign-in, .search) input, .day .lookback select"];
   const found = rules
     .filter(({ selector }) => selector.startsWith(".day") && !own.includes(selector))
-    .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|text|title|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));
+    .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|text|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));
   expect(found).toEqual([]);
 });
 

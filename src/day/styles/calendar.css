@@ -10,12 +10,12 @@
 .day .number { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: var(--band); border-radius: var(--round-small); }
 /* Another day that is chosen. Today is only red. */
 .day [aria-pressed="true"]:not(.now) > .number { background: var(--days); }
-.day .days .now { color: var(--now); font-weight: 600; }
+.day .days .now { color: var(--now); }
 .day .cell { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: calc(var(--box) - var(--less)); margin: 4px 0; border-radius: var(--round); background: var(--s); color: var(--k); }
 .day .cell:not([class*="t-"]) { --s: var(--field); }
 /* What each person did, side by side. */
 .day .cell > .split { position: static; gap: 0; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; font-size: var(--label); }
-.day .split b { flex: 1; display: grid; place-items: center; font-weight: 400; background: var(--s); color: var(--k); }
+.day .split b { flex: 1; display: grid; place-items: center; background: var(--s); color: var(--k); }
 /* A day to come has a paler one. */
 .day .days :disabled > .cell { opacity: .35; }
 .day .number.period::before { bottom: -2px; }

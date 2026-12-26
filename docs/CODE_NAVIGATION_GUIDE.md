@@ -133,7 +133,7 @@ flowchart TB
 | The colour of Stool, Workout, Routines or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home` |
 | The colour of hard, usual and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
-| Fonts | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `titleFont`, `--reading`, `--titles` |
+| The font | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `--letters` |
 | Text sizes | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--tiny` to `--page` |
 | Spacing, corners, heights | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--side`, `--gap`, `--round`, `--box` |
 | An icon | [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) | `USED` |
@@ -231,9 +231,7 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Where | Font | Change it in |
 |---|---|---|
-| Titles of pages, cards and windows | Montserrat Alternates | `titleFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
-| Everything else on an iPhone | Apple's own letters | `--reading` in [`src/day/styles/day.css`](../src/day/styles/day.css) |
-| Everything else on other phones | Inter | `bodyFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
+| The whole app, on every device | Inter | `bodyFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
 | Emails | Montserrat Alternates and the reader's own letters | `TITLE`, `READING` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) |
 | Printed sheets | Inter, from files | `buildSheetsPdf` in [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) |
 | The name under the logo | A drawn shape | [`scripts/name.mjs`](../scripts/name.mjs) writes [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) |
@@ -242,14 +240,13 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Value | Size | Used for |
 |---|---|---|
-| `--tiny` | 11 | Dates and names under icons |
-| `--label` | 12 | Small notes |
-| `--text` | 14 | Normal text |
-| `--title` | 16 | Headings of sections, and what is chosen, typed or answered |
+| `--tiny` | 11 | Only in or under a small box |
+| `--label` | 12 | Counts, times and dates, graphs, the bar at the bottom |
+| `--text` | 15 | Everything to read or tap, and headings of sections |
 | `--lead` | 18 | Titles of cards, sheets and windows, the wheels, a value read from a graph |
 | `--page` | 24 | The title of a page |
 
-There are only these six. A seventh is refused by [`src/day/reuse.test.ts`](../src/day/reuse.test.ts).
+There are only these five, and nothing is bold. A sixth size, a second font or anything bold is refused by [`src/day/reuse.test.ts`](../src/day/reuse.test.ts).
 
 ### Spacing, corners and shadows
 
@@ -742,11 +739,11 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 **Also affected:** the main button is mixed from the same green, and so is the button in emails.
 
-### 2. Change the font of titles
+### 2. Change the font
 
-1. In [`src/app/layout.tsx`](../src/app/layout.tsx), replace `Montserrat_Alternates` in the import and in `titleFont`. Keep `variable: "--font-title"`.
-2. The printed sheets don't use it, but the emails do: `TITLE` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts), with its own file in [`public/fonts/`](../public/fonts/).
-3. Check that long titles still fit, on Day and in the windows.
+1. In [`src/app/layout.tsx`](../src/app/layout.tsx), replace `Inter` in the import and in `bodyFont`. Keep `variable: "--font-body"`.
+2. The printed sheets and the emails have their own: see [Fonts](#fonts).
+3. Check that long names still fit below the boxes, on Day and in the windows.
 
 ### 3. Add a symptom
 

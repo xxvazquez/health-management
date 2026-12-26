@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat_Alternates } from "next/font/google";
+import { Inter } from "next/font/google";
 import { supabaseUrl } from "@/lib/supabase/client";
 import { FieldZoom } from "./FieldZoom";
 import { ServiceWorker } from "./ServiceWorker";
@@ -25,11 +25,8 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
-// For phones without Apple's own letters. Not loaded ahead, so an iPhone never fetches it.
-const bodyFont = Inter({ variable: "--font-body", subsets: ["latin"], preload: false });
-
-// The letters of the logo, for titles. Every phone needs them, so they load ahead.
-const titleFont = Montserrat_Alternates({ variable: "--font-title", weight: "400", subsets: ["latin", "latin-ext"] });
+// The letters of the whole app, the same on every device.
+const bodyFont = Inter({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Lauva",
@@ -52,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${bodyFont.variable} ${titleFont.variable}`}>
+    <html lang="en" className={bodyFont.variable}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
       </head>

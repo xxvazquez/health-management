@@ -4,7 +4,7 @@
 /* Eight days of the same width: the week and the whole day before it, whose own line is just out of sight.
    The margin at both sides is a border, which nothing in the strip can reach. */
 /* The strip has no room for text of any size. */
-.day .week { --tiny: min(calc(11 * var(--pt)), 14px); --text: min(calc(14 * var(--pt)), 18px); --before: calc(12.5% - .875px); border: solid transparent; border-width: 0 4px; background: linear-gradient(var(--days) calc(4px + var(--date)), var(--card) 0) border-box; }
+.day .week { --label: min(calc(12 * var(--pt)), 14px); --text: min(calc(15 * var(--pt)), 18px); --before: calc(12.5% - .875px); border: solid transparent; border-width: 0 4px; background: linear-gradient(var(--days) calc(4px + var(--date)), var(--card) 0) border-box; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
 .day .seven { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 4px; border-bottom: 4px solid transparent; overflow: clip; }
@@ -21,7 +21,6 @@
 /* On the band of the days the grey and the green of the rest are too pale. */
 .day button.date { color: var(--ink); }
 .day .date.now, .day .date.now span { color: var(--now); }
-.day .date.now span { font-weight: 600; }
 /* The period, a line as wide as the box under it. */
 .day :is(.date, .number).period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
 .day .date.period::before { bottom: 1px; width: var(--stool); }
@@ -30,7 +29,7 @@
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
 .day .box:has(small) { height: 54px; }
 .day .box:has(small) > span { height: 50px; }
-.day .box small { max-width: 100%; overflow: hidden; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
+.day .box small { max-width: 100%; overflow: clip visible; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
 /* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
 .day .box.more > span { background: var(--s); }
 .day .box.same > span { background: color-mix(in srgb, var(--s) 65%, var(--card)); }

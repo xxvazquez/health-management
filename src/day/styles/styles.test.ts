@@ -20,10 +20,13 @@ it.each([
   expect(used.filter(([, line]) => typed.test(line)).map(([selector, line]) => `${selector} { ${line} }`)).toEqual([]);
 });
 
-it("gives the emails the app's own colours and sizes", () => {
+/** An email app shows its own letters, so an email has text sizes of its own. */
+const EMAIL_SIZES = ["label", "text", "title", "page"];
+
+it("gives the emails the app's own colours and measures", () => {
   const token = (name: string, from = css) => from.match(new RegExp(`--${name}: ([^;]+);`))![1];
   const sizeOf = (value: string) => Number(value.match(/[\d.]+(?=px| \*)/)![0]);
-  for (const [name, value] of Object.entries(LOOK)) expect([name, typeof value === "number" ? sizeOf(token(name)) : token(name)]).toEqual([name, value]);
+  for (const [name, value] of Object.entries(LOOK).filter(([one]) => !EMAIL_SIZES.includes(one))) expect([name, typeof value === "number" ? sizeOf(token(name)) : token(name)]).toEqual([name, value]);
   expect(css).toContain(`.c-home { --s: ${HOME.s}; --k: ${HOME.k}; }`);
   expect(css).toContain(`font: 400 var(--text) / ${LINES} `);
 });

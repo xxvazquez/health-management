@@ -28,18 +28,18 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
-| `--now` | Today, in the week and in the calendar: red and bold |
+| `--now` | Today, in the week and in the calendar: red |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
 | `--top` | What the phone keeps for itself at the top of the screen. In the installed iPhone app 24px more, because iOS blurs the first 35px of the page |
 | `--bar` | 52px: the bar at the bottom of the screen |
 | `--foot` | The room below that bar and below a sheet: on an iPhone 18px, just clear of the phone's own bar, and nothing elsewhere |
 | `--tile` · `--icon` | An icon's tile, an icon |
-| `--titles` · `--reading` | The letters of titles, and of everything else |
+| `--letters` | The one font of the app, Inter |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
 | `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
-| `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
+| `--tiny` … `--page` | The five text sizes, which follow the iPhone's own text size setting |
 
 ## Layout
 
@@ -62,13 +62,13 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 |---|---|
 | `--page` | The title of the page |
 | `--lead` | The title of a card, a sheet or a window, the wheels, and the value read from a graph. A little smaller on a phone narrower than 375px |
-| `--title` | Headings of sections, and what is chosen, typed or answered: a month, a field, Done, Save |
-| `--text` | Everything else to read or tap: names, rows, what a window explains |
-| `--label` | In grey, what is said about it: a count, a time, a date |
-| `--tiny` | Only inside a box, the week and the bar at the bottom |
+| `--text` | Everything to read or tap: headings of sections, names, rows, answers, buttons |
+| `--label` | What is said about it, mostly in grey: a count, a time, a date. Also the words of a graph and of the bar at the bottom |
+| `--tiny` | Only in or under a small box |
 
-- Rank comes from place and colour before size.
-- **Two typefaces.** Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. It gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything else has the phone's own letters.
+- **Rank** comes from place and colour, then size. Nothing is bold.
+- **What is typed into** is at least 16px, or an iPhone zooms in on it.
+- **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
 - **Larger text on the phone:** fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
 - **Long names** break between their words, "Tidy the / living room". Only one of 12 letters or more may get a hyphen, where the phone knows the language. One saved longer than its lines ends in "…" and is whole everywhere else.
 
@@ -102,7 +102,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 | The best | A ring on the line of the glance |
 | Columns | How many in each week or month. One without a record has only a thin line. Up to 6 have their number above |
 | Shares | A bar split in the colours of its parts, with the number inside where it fits |
-| Value above a graph | Large and semibold, in the colour of the card, with its time in grey beside it |
+| Value above a graph | Large, in the colour of the card, with its time in grey beside it |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
 | Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |
 
