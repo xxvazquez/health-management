@@ -91,7 +91,7 @@ The month is always short and the year its last two numbers (`time.ts`), also on
 - What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
-- On Us a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
+- On Home a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
 
 ## Charts
@@ -114,7 +114,7 @@ The month is always short and the year its last two numbers (`time.ts`), also on
 | Layer | Look |
 |---|---|
 | Page | `--sky` with a few pale dots (`public/dots.svg`), never behind words: what stands on the page itself has plain `--sky` around it |
-| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day or the period, and the initial. On Me and Us the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
+| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day or the period, and the initial. On Diary and Home the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. A piece of the waves comes up at the right, away from the name (`waves.css`) |
 | Heading of a section | Paler than the header, and together one drawing with the waves that gets lighter downwards, as if all were closed: an open one parts it. A fine line from the margin to the right edge says where each begins |
@@ -147,7 +147,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 ## Icons
 
-An icon is 20px and an outline.
+An icon is 20px and an outline. The three places at the bottom are 24px, and only the dark green of its lines and its word shows which one you are in.
 
 | For | Comes from |
 |---|---|

@@ -2,9 +2,9 @@ import { Icon, type IconName } from "./icons";
 
 export type Place = "day" | "trends" | "shared";
 const PLACES: { place: Place; name: string; icon: IconName }[] = [
-  { place: "day", name: "Me", icon: "person" },
+  { place: "day", name: "Diary", icon: "diary" },
   { place: "trends", name: "Trends", icon: "trends" },
-  { place: "shared", name: "Us", icon: "shared" },
+  { place: "shared", name: "Home", icon: "home" },
 ];
 
 export const placeName = (place: Place) => PLACES.find((one) => one.place === place)!.name;

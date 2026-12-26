@@ -118,7 +118,7 @@ describe("the weeks", () => {
     expect(mostOfWeeks([lift("2026-11-30", 60), lift("2026-12-02", 65), lift("2026-12-03", 62.5), lift("2026-12-20", 70), lift("2026-12-21", 90), lift("2026-12-27", 95)], weeks)).toEqual([
       { week: 0, value: 65, day: "2026-12-02" },
       { week: 2, value: 70, day: "2026-12-20" },
-      // This week, as on Me and Day. One that is still to come isn't in it.
+      // This week, as on Diary. One that is still to come isn't in it.
       { week: 3, value: 90, day: "2026-12-21" },
     ]);
   });

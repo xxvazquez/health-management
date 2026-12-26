@@ -18,7 +18,7 @@ type Kind = (typeof KINDS)[number]["band"];
 
 /** Stool and period by month. The month is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
  * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon is the
- * type furthest from 4, over a dot for each, up to four. On Us it has the `home` tasks instead: how many each person did, in their colours.
+ * type furthest from 4, over a dot for each, up to four. On Home it has the `home` tasks instead: how many each person did, in their colours.
  * With `recording`, holding Period in the legend turns it into marking: a tap on a day then makes it one of the period, or takes that away, until the next tap on the legend. */
 export function Calendar({ day, today, stools, period, recording = false, home, onPick, onClose }: { day: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(day.slice(0, 7));

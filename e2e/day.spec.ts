@@ -81,7 +81,7 @@ test.describe("day", () => {
     await page.goBack();
     await expect(list).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Us", exact: true }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByRole("button", { name: "Edit our home" }).click();
     await page.getByRole("button", { name: "Edit Vacuum" }).click();
     const task = page.getByRole("dialog", { name: "Edit task" });
@@ -809,14 +809,14 @@ test.describe("day", () => {
     for (const ratio of Object.values(contrast)) expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
-  test("Us marks a home task and makes the PDF of the sheets", async ({ page }) => {
+  test("Home marks a home task and makes the PDF of the sheets", async ({ page }) => {
     await page.goto("/demo/");
-    await page.getByRole("button", { name: "Us", exact: true }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByRole("button", { name: "Make the bed", exact: true }).click();
     await expect(page.getByRole("button", { name: "Make the bed, done by you" })).toBeVisible();
-    await page.getByRole("button", { name: "Me", exact: true }).click();
+    await page.getByRole("button", { name: "Diary", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
-    await page.getByRole("button", { name: "Us", exact: true }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
 
     await page.getByRole("button", { name: "Print the sheets" }).click();
     // A band stands right against rows, which have their white inside.
@@ -902,7 +902,7 @@ test.describe("day", () => {
     for (const bar of await page.locator(".c-stool .split-bar.tall").all()) await expect(bar).toHaveAttribute("aria-label", /^\d+% usual 3–5$/);
     await period.selectOption("Everything");
     // Loading again stays on the place one went to.
-    await page.getByRole("button", { name: "Me", exact: true }).click();
+    await page.getByRole("button", { name: "Diary", exact: true }).click();
     await loadAgain(page);
     await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeVisible();
     // A card opens its own trends. Back closes a sheet there first, then leads to the same spot of Day.

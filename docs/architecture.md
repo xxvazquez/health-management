@@ -20,14 +20,14 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen with three places at the bottom: Me (`day` in the code, and Day in these pages), [Trends](#trends), and Us (`shared` in the code) for what two people do together.
+One phone screen with three places at the bottom: Diary (`day` in the code, and Day in these pages), [Trends](#trends), and Home (`shared` in the code) for what two people do together.
 
 | Address | Opens |
 |---|---|
 | `/`, `/day` | The records of whoever signs in (`account.ts`, `SignIn.tsx`). Without a real Supabase project, or with a `.invalid` one, the demo |
 | `/trends`, `/demo/trends` | The same as `/` and `/demo`, on Trends, also after signing in |
 | `/demo` | The [demo](#the-demo), open to anyone |
-| Any of them ending in `#shared` | The same, on Us, also after signing in |
+| Any of them ending in `#shared` | The same, on Home, also after signing in |
 
 ### Signing in
 
@@ -228,7 +228,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - An animal and its colour belong to a person, so they are the same on both phones (`looksOf`).
-- Us has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
+- Home has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
 
 ### In the app or on paper
 
@@ -248,7 +248,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 - Cancel and Save always stand beside the month, grey until something is marked, so the header keeps its icons and nothing moves.
 - What is marked stays while looking at Day, and the app asks before clearing it.
-- Save holds the marks of every month. Those of a month that isn't shown stand below the month, as "Also not saved yet: Nov 26", and a tap shows them. The month stays as chosen when leaving Us or Day.
+- Save holds the marks of every month. Those of a month that isn't shown stand below the month, as "Also not saved yet: Nov 26", and a tap shows them. The month stays as chosen when leaving Home or Day.
 - A box has a colour once all its circles up to today are filled in.
 - The name of a task opens its circles. Those without a sticker are taken out by a tap or by sliding.
 - What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back.
@@ -263,7 +263,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 ### In the calendar
 
-On Us each day says how many tasks each person did, in their colours. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
+On Home each day says how many tasks each person did, in their colours. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
 
 The date is red once the task is late (`isLate`):
 
@@ -303,7 +303,7 @@ flowchart LR
 | Off or on | Set for each task, off at first. A task planned every day can't have one |
 | Never recorded | Nothing says when it is overdue, so the person chooses the day of the first email (`remind_from`) |
 | Hour | Chosen in the task (`remind_at`), 9:00 at first. In the time zone of `DIGEST_TIMEZONE`, or Warsaw without it |
-| Contents | Everything due at that hour in one email (`emailOf`): since when each is overdue and when it was last done. Its link opens Us |
+| Contents | Everything due at that hour in one email (`emailOf`): since when each is overdue and when it was last done. Its link opens Home |
 | Rules | `nextEmail` in `supabase/functions/_shared/homeDue.ts`, the same for the app and the email |
 
 - **Sending:** a job in the database (pg_cron) calls `home-reminders` every 15 minutes, and the emails go out through Resend from `REMINDERS_FROM`. How to set the job up stands at the end of `supabase/schema.sql`.
@@ -336,7 +336,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 
 | | Our home | Routines |
 |---|---|---|
-| Place | Us | Day, and can be hidden in Settings |
+| Place | Home | Day, and can be hidden in Settings |
 | Seen by | Both people | Only the person |
 | Who did it | Chosen above the tasks | Not asked |
 | App or paper | One choice for both people | A choice of its own |
@@ -368,7 +368,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, so the value and the best are the same as on Day and Me |
+| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, so the value and the best are the same as on Day |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
 | The best | The most of each exercise, with the first day it was reached and a ring on its line |
 | Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights. Only from whole weeks |
@@ -479,7 +479,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. On Day and Us a card stays closed while the app is open |
+| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. On Day and Home a card stays closed while the app is open |
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |

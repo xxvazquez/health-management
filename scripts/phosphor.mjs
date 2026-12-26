@@ -20,7 +20,6 @@ const USED = {
   grip: "equals",
   edit: "sliders-horizontal",
   calendar: "calendar-dots",
-  person: "user",
   clock: "clock",
   attention: "warning-circle",
   waiting: "cloud-arrow-up",
@@ -51,7 +50,7 @@ const USED = {
   sticky: "magnet-straight",
   straining: "hand-fist",
   workout: "barbell",
-  trends: "trend-up",
+  trends: "chart-line-up",
   email: "envelope-simple",
   floats: "sailboat",
   partly: "person-simple-swim",
@@ -67,7 +66,7 @@ const USED = {
   cycle: "person-simple-bike",
   hike: "person-simple-hike",
   yoga: "person-simple-tai-chi",
-  shared: "users",
+  diary: "notebook",
 };
 
 const read = async (path) => {

@@ -44,7 +44,7 @@ const entries = () => far.rows("home_task_entries");
 const start = async (paper = false) => {
   if (paper) far.put("home_settings", { owner_id: ME, user_id: ME, prefs: { tracking: "paper" }, updated_at: "2026-12-01T08:00:00Z" });
   render(<DayScreen open={async () => source} />);
-  await press("Us");
+  await press("Home");
   await screen.findByRole("heading", { name: "Our home" });
   await waitFor(async () => expect(await source.store.rows(ME, "home_tasks")).toHaveLength(far.rows("home_tasks").length));
 };
@@ -56,11 +56,11 @@ const track = async (place: string) => {
   await press("Done");
 };
 
-it("opens on Us from the link in an email, until one goes to Me", async () => {
+it("opens on Home from the link in an email, until one goes to Diary", async () => {
   window.history.replaceState(null, "", "/#shared");
   render(<DayScreen open={async () => source} />);
   await screen.findByRole("heading", { name: "Our home" });
-  await press("Me");
+  await press("Diary");
   expect(window.location.hash).toBe("");
   expect(screen.queryByRole("heading", { name: "Our home" })).not.toBeInTheDocument();
 });
@@ -131,7 +131,7 @@ it("shows the same records, settings and colours to the partner", async () => {
   did("x", "be", today);
   source = { ...source, owner: "partner" };
   render(<DayScreen open={async () => source} />);
-  await press("Us");
+  await press("Home");
   const bed = await screen.findByRole("button", { name: "Bed, done by Partner" });
   expect(bed).toHaveClass("c-me");
   await press("Dishes");
@@ -381,8 +381,8 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
 it("keeps what was marked on paper while looking at Day, and asks before it is lost", async () => {
   await start(true);
   await press("All of Bed");
-  await press("Me");
-  await press("Us");
+  await press("Diary");
+  await press("Home");
   expect(await screen.findByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
   await press("Cancel");
   await press("Cancel", await screen.findByRole("alertdialog"));
@@ -401,8 +401,8 @@ it("never holds marks of a month that isn't shown without saying so", async () =
     const month = () => screen.getByLabelText("Month");
     fireEvent.change(month(), { target: { value: "2026-11" } });
     await press("All of Bed");
-    await press("Me");
-    await press("Us");
+    await press("Diary");
+    await press("Home");
     await waitFor(() => expect(month()).toHaveValue("2026-11"));
     expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByText(/Also not saved yet/)).toBeNull();
@@ -421,12 +421,12 @@ it("never holds marks of a month that isn't shown without saying so", async () =
 it("keeps a group open that was opened, also after another place", async () => {
   await start();
   await press("Weekly");
-  await press("Me");
-  await press("Us");
+  await press("Diary");
+  await press("Home");
   expect(await screen.findByRole("button", { name: "Weekly" })).toHaveAttribute("aria-expanded", "true");
 });
 
-it("shows in the calendar on Us how many each of the two did", async () => {
+it("shows in the calendar on Home how many each of the two did", async () => {
   did("a", "be", `${today.slice(0, 7)}-01`);
   did("b", "di", `${today.slice(0, 7)}-01`, { person_id: null, amount: 2 });
   await start();
@@ -435,7 +435,7 @@ it("shows in the calendar on Us how many each of the two did", async () => {
   expect([...day.querySelectorAll("b")].map((part) => part.textContent)).toEqual(["3", "2"]);
 });
 
-it("opens its trends with one switch for the last time on the card, and Back leads to Us again", async () => {
+it("opens its trends with one switch for the last time on the card, and Back leads to Home again", async () => {
   const lastWeek = addDays(weekStart(today), -3);
   did("a", "be", lastWeek);
   did("b", "di", lastWeek, { person_id: "partner" });
@@ -449,7 +449,7 @@ it("opens its trends with one switch for the last time on the card, and Back lea
   await screen.findByRole("button", { name: "Edit our home" });
 });
 
-/** Two routines beside the home tasks, on Me. */
+/** Two routines beside the home tasks, on Diary. */
 const startRoutines = async () => {
   put("re", { name: "Read", is_shared: false });
   put("vi", { name: "Vitamin D", is_shared: false, print_only: true });
@@ -457,7 +457,7 @@ const startRoutines = async () => {
   return screen.findByRole("region", { name: "Routines" });
 };
 
-it("keeps routines on Me and home tasks on Us, each with its own choice of paper or phone", async () => {
+it("keeps routines on Diary and home tasks on Home, each with its own choice of paper or phone", async () => {
   const card = await startRoutines();
   expect(within(card).queryByRole("button", { name: "Bed" })).toBeNull();
   expect(within(card).queryByRole("button", { name: "Vitamin D" })).toBeNull();
@@ -483,7 +483,7 @@ it("keeps routines on Me and home tasks on Us, each with its own choice of paper
   await waitFor(() => expect(entries().length).toBeGreaterThan(0));
   expect(entries().every((row) => row.task_id === "re" && row.person_id === ME)).toBe(true);
 
-  await press("Us");
+  await press("Home");
   await screen.findByRole("button", { name: "Bed" });
   expect(screen.queryByRole("button", { name: /Read/ })).toBeNull();
   expect(far.rows("home_settings")).toEqual([]);
