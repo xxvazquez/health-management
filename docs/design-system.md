@@ -80,7 +80,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
-- The calendar looks like the week: the dates stand on a band and what was recorded below them, a box in the colour of its stool, with the period as a line on the band. A day without a record is empty.
+- The calendar looks like the week: the weekdays stand on a band, and what was recorded below its date: a box in the colour of its stool, with the period as a line above it. A day without a record is empty.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
 
