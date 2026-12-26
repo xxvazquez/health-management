@@ -30,7 +30,7 @@ export function PeriodChoice({ period, own, recorded, onPick }: Choice) {
     onPick({ period: period ?? nearest(Infinity, unit, recorded), own: true });
   };
   return (
-    <label className={`period${tapped ? " tapped" : ""}`} onPointerDown={() => setTapped(true)} onBlur={() => setTapped(false)}>
+    <label className={`lookback${tapped ? " tapped" : ""}`} onPointerDown={() => setTapped(true)} onBlur={() => setTapped(false)}>
       {periodText(period)}
       <Icon name="choose" size={16} />
       <select aria-label="Period" value={own ? OTHER : periodText(period)} onChange={({ target }) => pick(target.value)}>

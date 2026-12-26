@@ -19,7 +19,7 @@
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day .body > section:first-child > h3 { margin-top: 0; }
 /* A value with a menu over it, that ends at the margin and is easy to tap around. */
-.day :is(.time, .period) { position: relative; display: flex; align-items: center; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); }
+.day :is(.time, .lookback) { position: relative; display: flex; align-items: center; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); }
 .day .time { gap: 6px; min-height: 32px; font-variant-numeric: tabular-nums; }
 /* An icon on a band does something to what is below it. */
 .day .on-band { display: flex; align-items: center; margin-block: -6px; }
