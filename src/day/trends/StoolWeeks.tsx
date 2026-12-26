@@ -23,7 +23,7 @@ export function StoolWeeks({ stools, weeks, period, folding }: { stools: Stool[]
   const told = BANDS.map(({ band, name }, i) => ({ band, name, by: differenceOf({ some: now.bands[i], all: now.all }, { some: was.bands[i], all: was.all }) }))
     .filter(({ band, by }) => by !== 0 && (kind === ALL || kind === band))
     .sort((a, b) => Math.abs(b.by) - Math.abs(a.by))[0];
-  // On a narrow phone they take two lines, and only the dash may end the first.
+  // They take two lines, and only the dash ends the first.
   const dates = ({ from, to }: Counts) => [`${dayAndYear(weeks.monday(from))} –`, dayAndYear(weeks.sunday(to))].map((part) => part.replaceAll(" ", "\u00a0")).join(" ");
   const ring = (counts: Counts) => {
     const shares = BANDS.map(({ band, name }, i) => ({ band, name, share: percent(counts.bands[i], counts.all) }));

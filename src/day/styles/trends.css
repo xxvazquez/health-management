@@ -7,7 +7,9 @@
 /* The legend, and at its right the time before and the last weeks. */
 .day .compared { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; padding: 0 var(--side); }
 .day .compared figure { display: grid; align-self: start; gap: 14px; margin: 14px 0 0; text-align: center; }
-.day .compared figcaption { padding: 0 4px; font-size: var(--label); }
+/* The dates take two lines, no wider than the ring above them. */
+.day .compared figcaption { justify-self: center; width: min-content; font-size: var(--label); }
+.day .compared figcaption small { white-space: nowrap; }
 .day .legend.side { display: grid; padding: 0; }
 .day .legend.side button { justify-content: start; padding-right: var(--gap); }
 .day .legend.side button::before { background: var(--c); }
