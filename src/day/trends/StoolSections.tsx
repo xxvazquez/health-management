@@ -5,7 +5,7 @@ import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
-import { cycleChange, LEAST_FOR_PERCENT, percentages } from "./statistics";
+import { cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { cyclesOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen } from "./stools";
 
 export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
@@ -13,8 +13,7 @@ export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
 /** How many of these are of each kind, from hard to loose. */
 export function kindsOf(all: Seen[]): (Slice & { name: string; text: string })[] {
   const numbers = KINDS.map(({ band }) => all.filter(({ kind }) => kind === band).length);
-  const percents = percentages(numbers);
-  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percents[i]}%` }));
+  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percentOf(numbers[i], all.length)}%` }));
 }
 
 /** Some stools as one bar, split into their kinds. With `only` the others step back, and it says how many there are of that one. */
@@ -34,10 +33,10 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
   if (change === null) return null;
   const alike = differences.filter((one) => Math.sign(one) === change).length;
   return (
-    <Section heading="With your cycle">
+    <Section heading="With your cycle" end={<small>{pastDays(first, last, today)}</small>}>
       {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${alike} of ${differences.length} cycles`} />}
       {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
-      <Footnote>Finished cycles, {pastDays(first, last, today)}. Every phase but your period is estimated</Footnote>
+      <Footnote>All finished cycles, whatever the period above. Every phase but your period is estimated</Footnote>
     </Section>
   );
 }
