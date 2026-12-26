@@ -11,7 +11,7 @@ import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendOf } from "./statistics";
-import { mostOfWeeks, monthsOf, since, type Weeks } from "./weeks";
+import { mostOfWeeks, monthsOf, whenOf, type Weeks } from "./weeks";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
 
@@ -51,7 +51,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
                 {latest!.week === weeks.count - 1 ? "last week" : pastDay(latest!.day, weeks.today)}
                 {trend && (
                   <span>
-                    {rounded(Math.abs(trend.by))} {unit} {trend.by > 0 ? up : down} {since(choice.period)}
+                    {rounded(Math.abs(trend.by))} {unit} {trend.by > 0 ? up : down} {whenOf(trend, weeks)}
                   </span>
                 )}
               </small>

@@ -9,7 +9,7 @@ import { lengthOf } from "../parts/period";
 import { BANDS, TYPES, typeText, type Stool } from "../stool/stool";
 import { clockOf, pastDay } from "../time";
 import { dot as asDot, LEAST_WEEKS, trendOf } from "./statistics";
-import { namesOf, since, stoolsOfWeeks, stretchesOf, typeOfWeeks, type Weeks } from "./weeks";
+import { namesOf, whenOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const USUAL = BANDS.find(({ band }) => band === "usual")!;
@@ -29,7 +29,7 @@ export function StoolWeeks({ stools, weeks, choice, folding, onOpen }: { stools:
     const points = typeOfWeeks(marks);
     return { marks, stretches: stretchesOf(marks, weeks, start), trend: trendOf(points, LEAST), enough: points.length >= LEAST_WEEKS };
   }, [stools, weeks, start]);
-  const note = trend ? `${trend.by > 0 ? "Softer" : "Harder"} ${since(choice.period)}` : enough && "No clear change";
+  const note = trend ? `${trend.by > 0 ? "Softer" : "Harder"} ${whenOf(trend, weeks)}` : enough && "No clear change";
   const dots = stretches.flatMap(({ at, value, when }) => (value === null ? [] : [{ at, value, when }]));
   const place = dots.findIndex(({ at }) => at === chosen.at);
   const dot = dots.at(place);

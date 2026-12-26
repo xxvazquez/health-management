@@ -326,7 +326,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **Behind it** | Every stool as a dot, and the usual types (3 to 5) coloured | |
 | **Trend** | From the average of each week | From the most of each week |
 | **Told only if** | The change is at least half a type | The change is at least one step of the weights |
-| **Where it shows** | The dashed line, and in the header: "Softer than 6 months ago", or "No clear change" | The dashed line, and in the row: "15.5 kg heavier than 6 months ago" |
+| **Where it shows** | The dashed line, and in the header: "Softer since 29 Jun", or "No clear change" | The dashed line, and in the row: "15.5 kg heavier since 29 Jun" |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
 - **The share of a kind,** after a tap on its name, is out of the stools of the period. A stool with several types counts there as the type furthest from 4.

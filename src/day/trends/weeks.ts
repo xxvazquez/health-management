@@ -1,10 +1,9 @@
-import { periodText, type Period } from "../parts/period";
 import { weekStart } from "../home/sheets";
 import type { Mark } from "../parts/Charts";
 import { band, face, type Stool } from "../stool/stool";
 import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, write } from "../time";
 import type { Lift } from "../workout/workout";
-import type { Point } from "./statistics";
+import type { Point, Trend } from "./statistics";
 
 /** Records from before were kept too irregularly to compare. */
 const RECORDS_FROM = "2026-01-01";
@@ -125,5 +124,11 @@ export function monthsOf(weeks: Weeks, start: number) {
   return names;
 }
 
-/** "than 6 months ago", for how something is beside the start of a period. */
-export const since = (period: Period) => (period ? `than ${periodText(period)} ago` : "than at the start");
+/** A last record older than this says nothing about now. */
+const LATELY = 4;
+
+/** When a change was, by the first and last week that have a record in it: "since 2 Nov", or "13 Jul – 30 Aug" when it ended long ago. */
+export function whenOf({ from, to }: Trend, weeks: Weeks): string {
+  const first = weeks.monday(from.week);
+  return weeks.count - to.week <= LATELY ? `since ${pastDay(first, weeks.today)}` : pastDays(first, weeks.sunday(to.week), weeks.today);
+}

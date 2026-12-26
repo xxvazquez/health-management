@@ -97,7 +97,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | Value above a graph | Large and semibold, in the colour of the card, with its time in grey beside it |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
-| Change | In the words of the unit: "15.5 kg heavier than 6 months ago", "10 min longer". Never only "more" or "less" of nothing |
+| Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |
 
 ## Depth
 

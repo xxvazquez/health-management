@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { nearest, offeredIn, periodText } from "../parts/period";
 import type { Stool } from "../stool/stool";
-import { daysAndMonth, pastDay, pastDays } from "../time";
+import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
 import { trendOf } from "./statistics";
-import { mostOfWeeks, namesOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf } from "./weeks";
+import { mostOfWeeks, namesOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -80,6 +80,13 @@ describe("the weeks", () => {
     expect(last(5).map(({ name }) => name)).toEqual(["16 Nov", "23 Nov", "30 Nov", "7 Dec", "14 Dec"]);
     expect(last(26).at(-1)).toMatchObject({ name: "Dec", when: "Dec", value: 7 / 3 });
     expect(namesOf(last(weeks.count)).map(({ text }) => text)).toEqual(["Feb", "Apr", "Jun", "Aug", "Oct", "Dec"]);
+  });
+
+  it("say since when something changed, never longer than there are records, and the end of a change long ago", () => {
+    const weeks = weeksOf(["2026-01-02"], today);
+    const change = (first: string) => whenOf(trendOf(mostOfWeeks(Array.from({ length: 7 }, (_, i) => lift(addDays(first, 7 * i), 40 + 2.5 * i)), weeks))!, weeks).replace(/\s/g, " ");
+    expect(change("2026-11-04")).toBe("since 2 Nov");
+    expect(change("2026-07-15")).toBe("13 Jul – 30 Aug");
   });
 
   it("say the days of a short period, and only the months of a long one", () => {
