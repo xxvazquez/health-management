@@ -12,6 +12,8 @@ test.describe("without a connection", () => {
 
   test("it opens after one visit", { tag: "@computer" }, async ({ page, context }) => {
     await page.goto("/");
+    // The visit is over once the records are there and the page is kept.
+    await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);
     await page.goto("/day/");
