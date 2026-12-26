@@ -29,8 +29,9 @@
 .day .shares p { margin-bottom: 3px; }
 .day .shares p > :last-child { flex: none; }
 .day .split-bar { display: flex; height: var(--gap); border-radius: var(--round-small); overflow: hidden; font-size: var(--label); }
-.day .split-bar.tall { height: 26px; }
-.day .split-bar i { display: grid; place-items: center; flex-basis: 0; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
+/* Its height is odd, as that of the numbers is, so there is as much above them as below. */
+.day .split-bar.tall { height: 27px; line-height: 27px; }
+.day .split-bar i { flex-basis: 0; text-align: center; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
 .day .split-bar + small { margin-top: 3px; }
 /* Every single record as a block. What was marked, out of all. */
 .day .graph .block rect { fill: var(--c); }
