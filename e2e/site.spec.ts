@@ -28,7 +28,7 @@ test.describe("an address that doesn't exist", () => {
   test("says so and leads back to Day", async ({ page }) => {
     const answer = await page.goto("/no-such-page/");
     expect(answer?.status()).toBe(404);
-    await page.getByRole("link", { name: "Back to Day" }).click();
+    await page.getByRole("link", { name: "Back to Lauva" }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
   });
 });

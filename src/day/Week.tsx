@@ -56,7 +56,7 @@ export function Week({ day, today, period, onPick, children }: { day: string; to
             Array.from({ length: 7 }, (_, i) => addDays(today, i - 6 - 7 * week)).map((date) => (
               <div key={date} data-on={date === day || undefined}>
                 <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-label={`${wholeDay(date)}${period.has(date) ? ", period" : ""}`} onClick={() => onPick(date)}>
-                  {date === today ? "Today" : write(date, { weekday: "short" })}
+                  {write(date, { weekday: "short" })}
                   <span>{dateOfMonth(date)}</span>
                 </button>
                 {children(date)}

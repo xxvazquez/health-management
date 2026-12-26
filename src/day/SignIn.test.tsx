@@ -97,7 +97,5 @@ it("leads to the demo, which says it shows sample data and leads back", async ()
   render(<DemoScreen />);
   expect(await screen.findByText(/Sample data/)).toBeInTheDocument();
   expect(await screen.findAllByRole("button", { name: /^Type/ })).not.toHaveLength(0);
-  expect(screen.queryByRole("link")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  expect(screen.getByRole("link", { name: "Sign in", hidden: true })).toHaveAttribute("href", "/day");
+  expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/day");
 });

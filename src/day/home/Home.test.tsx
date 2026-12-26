@@ -60,7 +60,7 @@ it("opens on Shared from the link in an email, until one goes to Day", async () 
   window.history.replaceState(null, "", "/#shared");
   render(<DayScreen open={async () => source} />);
   await screen.findByRole("heading", { name: "Our home" });
-  await press("Day");
+  await press("Mine");
   expect(window.location.hash).toBe("");
   expect(screen.queryByRole("heading", { name: "Our home" })).not.toBeInTheDocument();
 });
@@ -382,7 +382,7 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
 it("keeps what was marked on paper while looking at Day, and asks before it is lost", async () => {
   await start(true);
   await press("All of Bed");
-  await press("Day");
+  await press("Mine");
   await press("Shared");
   expect(await screen.findByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
   await press("Cancel");

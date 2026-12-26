@@ -45,7 +45,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   };
   return (
     <>
-      <Sheet title="Needs your answer" icon={<Icon name="clock" />} tone="app" onClose={onClose}>
+      <Sheet title="Needs your answer" icon={<Icon name="attention" />} tone="app" onClose={onClose}>
         {failed && <NotSaved />}
         {problems.map((entry) => {
           const problem = entry.problem!;
@@ -110,7 +110,7 @@ function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
     layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, now)),
     ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => choice.name))),
     order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
-    ...AREA_NAMES.map((area) => `${AREAS[area].name}: ${isShown(now, area) ? "on Day" : "hidden"}`),
+    ...AREA_NAMES.map((area) => `${AREAS[area].name}: ${isShown(now, area) ? "shown" : "hidden"}`),
     ...settingsInWords(routineSettings(now, [])).map((line) => `Routines: ${line}`),
   ];
 }

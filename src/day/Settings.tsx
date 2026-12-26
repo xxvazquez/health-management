@@ -15,12 +15,15 @@ import { useChanges } from "./parts/useSaving";
 import { SaveCopy } from "./SaveCopy";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
-/** The gear at the top right, that opens Settings. */
-export function OpenSettings({ onOpen }: { onOpen: () => void }) {
+/** The person at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
+export function OpenSettings({ signedIn, onOpen }: { signedIn: boolean; onOpen: () => void }) {
   return (
-    <button className="icon" aria-label="Settings" onClick={onOpen}>
-      <Icon name="settings" />
-    </button>
+    <>
+      {!signedIn && connected && <Word href="/day" replace>Sign in</Word>}
+      <button className="icon" aria-label="Settings" onClick={onOpen}>
+        <Icon name="person" />
+      </button>
+    </>
   );
 }
 

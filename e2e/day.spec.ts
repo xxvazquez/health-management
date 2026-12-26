@@ -157,7 +157,7 @@ test.describe("day", () => {
   test("a sideways swipe moves the week, with the same weekday chosen", async ({ page }) => {
     await page.goto("/day/");
     const title = page.getByRole("heading", { level: 1 });
-    await expect(title).toContainText("Today");
+    await expect(title).toHaveText("Mine");
     const strip = page.locator(".week");
     const box = (await strip.boundingBox())!;
     const swipe = async (by: number) => {
@@ -174,7 +174,7 @@ test.describe("day", () => {
     expect(cut).toEqual({ days: 8, cut: 0 });
     const [weekday, date] = (await chosen())!.split(/ (.*)/);
     await swipe(-1);
-    await expect(title).toContainText(weekday);
+    await expect(title).toContainText(weekday.slice(0, 3));
     expect(await chosen()).not.toContain(` ${date}`);
     const before = (await chosen())!.split(/ (.*)/)[1];
     await swipe(-1);
@@ -183,9 +183,9 @@ test.describe("day", () => {
     await expect.poll(chosen).toContain(weekday);
     await swipe(1);
     await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.firstElementChild!.clientWidth))).toBe(1);
-    await expect(title).toContainText(weekday);
+    await expect(title).toContainText(weekday.slice(0, 3));
     await swipe(1);
-    await expect(title).toContainText("Today");
+    await expect(title).toHaveText("Mine");
     // A tap on it chooses that very day, whichever day was chosen.
     await chooseInWeek(strip.locator(".seven:not([inert]) .date").first());
     await page.mouse.click(box.x + 15, box.y + 25);
@@ -198,7 +198,7 @@ test.describe("day", () => {
     await expect(strip.locator(".date").first()).toBeVisible();
     const box = (await strip.boundingBox())!;
     await page.mouse.click(box.x + 15, box.y + 25);
-    await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Today");
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Mine");
     for (let i = 0; i < 4; i++) {
       await page.getByRole("button", { name: "Add stool type 4" }).click();
       await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
@@ -819,7 +819,7 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Shared" }).click();
     await page.getByRole("button", { name: "Make the bed", exact: true }).click();
     await expect(page.getByRole("button", { name: "Make the bed, done by you" })).toBeVisible();
-    await page.getByRole("button", { name: "Day", exact: true }).click();
+    await page.getByRole("button", { name: "Mine", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
     await page.getByRole("button", { name: "Shared" }).click();
 
@@ -907,7 +907,7 @@ test.describe("day", () => {
     for (const bar of await page.locator(".c-stool .split-bar.tall").all()) await expect(bar).toHaveAttribute("aria-label", /^\d+% usual 3–5$/);
     await period.selectOption("Everything");
     // Loading again stays on the place one went to.
-    await page.getByRole("button", { name: "Day", exact: true }).click();
+    await page.getByRole("button", { name: "Mine", exact: true }).click();
     await loadAgain(page);
     await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeVisible();
     // A card opens its own trends. Back closes a sheet there first, then leads to the same spot of Day.

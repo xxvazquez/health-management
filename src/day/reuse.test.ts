@@ -43,7 +43,7 @@ it("makes headers, panels, lists and drawings only in parts", () => {
 
 it("has three kinds of buttons: a box, a word and an icon", () => {
   // Without a word of its own it is an icon, or a thing from the records with its name.
-  const other = /aria-(label|expanded|pressed)=|className="notice/;
+  const other = /aria-(label|expanded|pressed)=/;
   const found = code
     .filter(({ file }) => file !== "parts/Button.tsx")
     .flatMap(({ file, text }) => [...text.matchAll(/<(button|a)\b[^\n]*|"next\/link"/g)].filter(([what]) => !other.test(what)).map(([what]) => `${file} ${what}`));

@@ -8,7 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "./DayScreen";
-import { addDays, clockOf, dayOf, momentOf, wholeDay } from "./time";
+import { addDays, clockOf, dayOf, momentOf, namedDay, wholeDay } from "./time";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -173,13 +173,13 @@ describe("stool on Day", () => {
       const title = () => screen.getByRole("heading", { level: 1 });
       fireEvent.click(screen.getByRole("button", { name: long(addDays(today, -2)) }));
       const chosen = title().textContent;
-      expect(chosen).not.toMatch(/^Today/);
+      expect(chosen).toBe(`Mine${namedDay(addDays(today, -2))}`);
       vi.setSystemTime(new Date(`${addDays(today, 1)}T02:30`));
       fireEvent(document, new Event("visibilitychange"));
       expect(title()).toHaveTextContent(chosen!);
       vi.setSystemTime(new Date(`${addDays(today, 1)}T08:00`));
       fireEvent(document, new Event("visibilitychange"));
-      expect(title()).toHaveTextContent(/^Today/);
+      expect(title()).toHaveTextContent(/^Mine$/);
       tap("Add stool type 4");
       await sheet();
       await waitFor(() => expect(stools()).toMatchObject([{ date: addDays(today, 1) }]));
@@ -328,9 +328,9 @@ describe("the calendar", () => {
     const week = await screen.findByRole("region", { name: "This week" });
     expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
     tap(wholeDay(addDays(today, -1)), week);
-    expect(screen.getByRole("heading", { name: /^Yesterday/ })).toBeVisible();
+    expect(screen.getByRole("heading", { name: new RegExp(`^Mine${namedDay(addDays(today, -1))}`) })).toBeVisible();
     tap("Back to today");
-    expect(screen.getByRole("heading", { name: /^Today/ })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Mine" })).toBeVisible();
   });
 
   it("marks a day of the period, in the week too", async () => {

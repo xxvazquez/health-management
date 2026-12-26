@@ -22,6 +22,7 @@ const USED = {
   calendar: "calendar-dots",
   person: "user",
   clock: "clock",
+  attention: "warning-circle",
   waiting: "cloud-arrow-up",
   warning: "warning-circle",
   symptoms: "thermometer-simple",
@@ -58,7 +59,6 @@ const USED = {
   soap: "hand-soap",
   wipes: "towel",
   ball: "circle-fill",
-  home: "house-line",
   routines: "list-checks",
   print: "printer",
   onPaper: "clipboard-text",
@@ -68,7 +68,6 @@ const USED = {
   yoga: "person-simple-tai-chi",
   day: "sun-horizon",
   shared: "users",
-  settings: "gear-six",
 };
 
 const read = async (path) => {

@@ -20,7 +20,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen with three places at the bottom: Day, [Trends](#trends), and Shared for what two people do together.
+One phone screen with three places at the bottom: Mine (`day` in the code, and Day in these pages), [Trends](#trends), and Shared for what two people do together.
 
 | Address | Opens |
 |---|---|
@@ -225,7 +225,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - An animal and its colour belong to a person, so they are the same on both phones (`looksOf`).
-- Shared has the same date and week as Day, with its own name as the title above the date. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
+- Shared has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
 
 ### In the app or on paper
 

@@ -150,6 +150,13 @@ export async function openTrial(): Promise<Source> {
   follow();
   window.addEventListener("online", follow, true);
   window.addEventListener("offline", follow, true);
+  // Every window imitates the database for itself, and all of them share the records on the device.
+  window.addEventListener("storage", ({ key, newValue }) => {
+    const other = key === KEY && newValue ? (JSON.parse(newValue) as { owner: string; rows: [(typeof TABLE_NAMES)[number], Row][] }) : null;
+    if (other?.owner !== owner) return;
+    for (const table of TABLE_NAMES) for (const row of far.rows(table)) far.drop(table, row);
+    for (const [table, row] of other.rows) far.put(table, row);
+  });
   const store = await openStore(KEY);
   await clearOthers(owner).catch(() => undefined);
   return { store, server: far.server, owner, example: true };

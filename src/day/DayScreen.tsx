@@ -13,14 +13,15 @@ import { Icon } from "./parts/icons";
 import { keepPlace } from "./parts/keepPlace";
 import { Hint, Quiet } from "./parts/Message";
 import type { OnDay } from "./parts/onDay";
-import { Places, type Place } from "./parts/Places";
+import { placeName, Places, type Place } from "./parts/Places";
+import { Row, Tile } from "./parts/Row";
 import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
 import { Problems } from "./Problems";
 import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { useStoolDay } from "./stool/useStoolDay";
-import { addDays, dayAndMonth, dayOf, write } from "./time";
+import { dayOf, namedDay, wholeDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
@@ -138,8 +139,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const here = place === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] }));
 
   const problems = waiting.filter((entry) => entry.problem);
-  const title = day === today ? "Today" : day === addDays(today, -1) ? "Yesterday" : write(day, { weekday: "long" });
-  const settings = <OpenSettings onOpen={() => setOpen("settings")} />;
+  /** The place, as at the bottom. */
+  const title = placeName(place);
+  const settings = <OpenSettings signedIn={account !== undefined} onOpen={() => setOpen("settings")} />;
   return (
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen("problems")} />
@@ -149,9 +151,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         <>
           <Top
             title={
-              <button disabled={!arrived} onClick={() => setOpen("calendar")} aria-label={`${place === "shared" ? "Shared, " : ""}${title}, ${dayAndMonth(day)}. Choose a day`}>
-                {place === "shared" ? "Shared" : title}
-                <small>{place === "shared" ? `${title}, ${dayAndMonth(day)}` : dayAndMonth(day)}</small>
+              <button disabled={!arrived} onClick={() => setOpen("calendar")} aria-label={`${title}, ${day === today ? "today" : wholeDay(day)}. Choose a day`}>
+                {title}
+                {day !== today && <small>{namedDay(day)}</small>}
               </button>
             }
           >
@@ -173,7 +175,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
               {here.map(({ name, card }) => (
                 <Fragment key={name}>{card}</Fragment>
               ))}
-              {here.length === 0 && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
+              {here.length === 0 && <Quiet>Everything here is hidden. Settings brings it back.</Quiet>}
             </>
           ) : (
             <Arriving />
@@ -194,24 +196,19 @@ function Day({ account, first }: { account?: Account; first: Place }) {
 
 const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
 
-/** Along the top edge of the screen. What needs an answer comes first. */
+/** The first card of the page. What needs an answer comes first. */
 function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; unreachable: boolean; problems: Entry[]; onOpen: () => void }) {
   if (problems.length)
     return (
-      <button className="notice wrong" onClick={onOpen}>
-        {changes(problems.length)} {problems.length === 1 ? "needs" : "need"} your answer
-        <Icon name="next" size={16} />
-      </button>
+      <div className="notice">
+        <Row picture={<Tile icon="attention" />} name={`${changes(problems.length)} ${problems.length === 1 ? "needs" : "need"} your answer`} end={<Icon name="next" />} onClick={onOpen} />
+      </div>
     );
   if (!unreachable) return null;
   const [what, then] = waiting ? [`${changes(waiting)} ${waiting === 1 ? "is" : "are"} only on this phone`, `Lauva sends ${waiting === 1 ? "it" : "them"} once you’re connected`] : ["this may not be the latest", "Lauva catches up once you’re connected"];
   return (
-    <p className="notice" role="status">
-      <Icon name="waiting" />
-      <span>
-        No connection: {what}
-        <small>{then}</small>
-      </span>
-    </p>
+    <div className="notice" role="status">
+      <Row picture={<Tile icon="waiting" />} name={`No connection: ${what}`} note={then} />
+    </div>
   );
 }
