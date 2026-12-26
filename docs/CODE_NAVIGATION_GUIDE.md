@@ -494,8 +494,8 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Period
 
-- **Only shown:** as a line in [`src/day/Week.tsx`](../src/day/Week.tsx) and [`src/day/Calendar.tsx`](../src/day/Calendar.tsx), from the table `period_logs`.
-- **No screen adds one.** There is no code for that.
+- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), after a tap on the drop. How heavy it can be: `FLOWS` in [`src/day/flow.tsx`](../src/day/flow.tsx), and the `check` of `period_logs` in [`supabase/schema.sql`](../supabase/schema.sql).
+- **Shown** as a line in [`src/day/Week.tsx`](../src/day/Week.tsx) and [`src/day/Calendar.tsx`](../src/day/Calendar.tsx), from the table `period_logs`.
 
 ### Settings, sign-in and help
 

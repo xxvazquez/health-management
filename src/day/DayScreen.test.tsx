@@ -8,7 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "./DayScreen";
-import { addDays, clockOf, dayOf, momentOf, namedDay, wholeDay } from "./time";
+import { addDays, clockOf, dayAndMonth, dayOf, momentOf, namedDay, wholeDay } from "./time";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -340,6 +340,36 @@ describe("the calendar", () => {
     expect(await screen.findByRole("button", { name: /, period$/ })).toBeVisible();
     tap(/^Calendar, /);
     expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
+  });
+
+  it("records the period by how heavy it was, and asks before one from before goes", async () => {
+    const [before, first] = [`${today.slice(0, 7)}-01`, addDays(`${today.slice(0, 7)}-01`, -1)];
+    far.put("period_logs", { id: "p", user_id: "me", date: first, intensity: "Heavy", collection_methods: ["Cup"], updated_at: momentOf(first, "05:00") });
+    await open();
+    tap(/^Calendar, /);
+    const panel = await sheet();
+    tap("Record your period", panel);
+    const day = (date: string) => within(panel).getByRole("button", { name: new RegExp(`^${dayAndMonth(date)}(,|$)`) });
+    const kept = () => far.rows("period_logs").map(({ date, intensity }) => [date, intensity]).sort();
+    expect(day(before)).toBeDisabled();
+    tap("Heavy", panel);
+    fireEvent.click(day(before));
+    await waitFor(() => expect(kept()).toEqual([[first, "Heavy"], [before, "Heavy"]]));
+    tap("Light", panel);
+    fireEvent.click(day(before));
+    await waitFor(() => expect(kept()).toEqual([[first, "Heavy"], [before, "Light"]]));
+    // One just recorded goes with another tap, one from before only after a question.
+    await waitFor(() => expect(day(before)).toHaveAccessibleName(/light$/));
+    fireEvent.click(day(before));
+    await waitFor(() => expect(kept()).toEqual([[first, "Heavy"]]));
+    fireEvent.change(within(panel).getByRole("combobox", { name: "Month" }), { target: { value: first.slice(0, 7) } });
+    tap("Heavy", panel);
+    fireEvent.click(day(first));
+    tap("Cancel", await screen.findByRole("alertdialog"));
+    expect(kept()).toEqual([[first, "Heavy"]]);
+    fireEvent.click(day(first));
+    tap("Delete", await screen.findByRole("alertdialog"));
+    await waitFor(() => expect(kept()).toEqual([]));
   });
 
   it("shows only what is chosen in the legend, and all again with nothing chosen", async () => {

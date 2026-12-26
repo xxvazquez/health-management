@@ -11,7 +11,7 @@ const DAYS = 3640;
  * week before shows at the left. Weeks are counted back from this one, 0. The week on screen
  * always holds the chosen day: a swipe takes the day in the same place of the other week.
  * `children` gives what a day holds, in boxes. */
-export function Week({ days, day, today, period, onPick, children }: { days: number; day: string; today: string; period: Set<string>; onPick: (day: string) => void; children: (day: string) => ReactNode }) {
+export function Week({ days, day, today, period, onPick, children }: { days: number; day: string; today: string; period: Map<string, string>; onPick: (day: string) => void; children: (day: string) => ReactNode }) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const chosen = Math.floor(daysBetween(day, today) / days);

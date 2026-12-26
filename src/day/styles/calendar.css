@@ -10,7 +10,7 @@
 .day .days button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 55%, var(--card)); }
 .day .number { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: var(--band); border-radius: var(--round-small); }
 /* Another day that is chosen. Today is only red. */
-.day [aria-pressed="true"]:not(.now) > .number { background: var(--days); }
+.day [aria-pressed="true"]:not(.now, :has(.drops)) > .number { background: var(--days); }
 .day .days .now { color: var(--now); }
 .day .cell { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: calc(var(--box) - var(--less)); margin: 4px 0; border-radius: var(--round); background: var(--s); color: var(--k); }
 .day .cell:not([class*="t-"]) { --s: var(--field); }
@@ -23,6 +23,9 @@
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
 .day .six .cell > span { bottom: 1px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
+/* How heavy a day of the period was. */
+.day .drops { display: flex; justify-content: center; }
+.day .cell > .drops { position: static; gap: 0; }
 .day .days + .legend { margin-top: 4px; }
 .day .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--side); padding: 0 var(--side); }
 .day .legend button { white-space: nowrap; min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }

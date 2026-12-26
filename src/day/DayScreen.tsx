@@ -78,7 +78,7 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
   );
 }
 
-const NONE = new Set<string>();
+const NONE = new Map<string, string>();
 
 function useToday(): string {
   const [today, setToday] = useState(() => dayOf(new Date()));
@@ -133,7 +133,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   }, [place]);
   useBackCloses(from !== null, () => go(from!.place));
 
-  const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
+  const period = useMemo(() => new Map(rows("period_logs").map((row) => [String(row.date), String(row.intensity)])), [rows]);
   const pick = (date: string) => setChoice(date === today ? null : { day: date, on: today });
 
   const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()) };
@@ -181,7 +181,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         </>
       )}
       <Places now={place} onGo={go} />
-      {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {stool.sheets}
