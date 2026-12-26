@@ -838,6 +838,29 @@ test.describe("day", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test("a window ends right below the last thing in it", async ({ page }) => {
+    const under = () => page.getByRole("dialog").evaluate((box) => {
+      const body = box.querySelector(".body")!;
+      body.scrollTop = body.scrollHeight;
+      return Math.round(box.getBoundingClientRect().bottom - body.lastElementChild!.getBoundingClientRect().bottom);
+    });
+    const button = (name: string | RegExp) => page.getByRole("button", { name }).first();
+    // Below rows there is nothing.
+    await page.goto("/demo/trends/");
+    await page.locator(".c-stool .graph .block").first().click();
+    await button(/^Type .* Open$/).click();
+    await expect.poll(under).toBe(0);
+    for (const name of ["Settings", "Calendar", "Edit stool"]) {
+      await page.goto("/day/");
+      await button(name).click();
+      await expect.poll(under).toBe(0);
+    }
+    // Below a box there is as much as between boxes, 8px and at most a part of one.
+    await page.goto("/day/");
+    await button("Add stool type 4").click();
+    await expect.poll(under).toBeLessThan(10);
+  });
+
   test("Trends follows the period, and Back closes only an exercise", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/demo/trends/");
     const period = page.getByRole("combobox", { name: "Period" });

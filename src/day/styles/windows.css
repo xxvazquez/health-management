@@ -12,9 +12,9 @@
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header .word + .word { margin-left: var(--gap); }
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
-.day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-/* Rows have their own white, so a list ends right under the last. */
-.day .body:has(> :is(.row, .legend):last-child, > section:last-child > .row:last-child) { padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. An iPhone's bar needs 13px at the bottom of its 34, so the last thing stands a little lower than it asks. */
+.day .body { --under: calc(env(safe-area-inset-bottom, 0px) - 12px); overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--under)); }
+.day .body:has(> :is(.row, .legend, .facts, .fields, .edit):last-child, > section:last-child > :is(.row, .fields, .edit, h3):last-child) { padding-bottom: max(0px, var(--under)); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: var(--s); color: var(--head); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day .body > section:first-child > h3 { margin-top: 0; }

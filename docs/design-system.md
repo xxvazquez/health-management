@@ -53,6 +53,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Period or month | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
+| End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar at the bottom needs. One rule for every sheet, `.body` in `windows.css` |
 
 ## Text
 
