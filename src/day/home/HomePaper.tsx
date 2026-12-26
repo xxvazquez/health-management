@@ -10,7 +10,7 @@ import { Line, When } from "../parts/Row";
 import { useBackCloses } from "../parts/back";
 import { Confirm } from "../parts/Sheet";
 import { useInTurn } from "../parts/useSaving";
-import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
+import { addDays, dateOfMonth, dayAndMonth, monthDays, monthName, write } from "../time";
 import { Circles } from "./Circles";
 import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, startOf, together, WHO, whoDid, whoOf, within, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
@@ -26,8 +26,8 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
  * What was recorded before stays, unless Both is given to a circle that one person had.
  * Save and Cancel always stand beside the choice of the `months`, so nothing moves when something is marked. `people` is the choice of who did it.
- * The marks are kept by whoever shows this, so that they outlast it. */
-export function HomePaper({ today, month, who, months, people, marks, onMark: setMarks }: { today: string; month: string; who: Who; months: ReactNode; people: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
+ * The marks are kept by whoever shows this, so that they outlast it. Months that hold some but aren't shown are named, because Save takes them too. */
+export function HomePaper({ today, month, who, months, people, marks, onMark: setMarks, onMonth }: { today: string; month: string; onMonth: (month: string) => void; who: Who; months: ReactNode; people: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
   const { read, save } = useData();
   const { us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
@@ -89,6 +89,9 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
     if (saved) setMarks({});
     setSaving(false);
   };
+
+  /** The other months with marks in them. One of a season may begin in a month before this one and still be shown. */
+  const elsewhere = [...new Set(Object.values(marks).filter(({ task, date }) => !circles(task).includes(date)).map(({ date }) => date.slice(0, 7)))].sort();
 
   const label = (task: HomeTask, date: string) => {
     const covers = coversOf(task);
@@ -156,6 +159,14 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
         <Word disabled={!count || saving} onClick={() => setClearing(true)}>Cancel</Word>
         <Word disabled={!count || saving} onClick={() => void finish()}>Save</Word>
       </div>
+      {elsewhere.length > 0 && (
+        <p className="elsewhere">
+          Also not saved yet:
+          {elsewhere.map((one) => (
+            <Word key={one} onClick={() => onMonth(one)}>{monthName(one)}</Word>
+          ))}
+        </p>
+      )}
       {people}
       {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
         <Section key={group.name} heading={group.name} closed={group.name !== "Daily"}>

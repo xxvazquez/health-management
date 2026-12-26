@@ -17,11 +17,13 @@ function useCard(list: ListName, { day, today, onTrends }: Pick<Chosen, "day" | 
   const [open, setOpen] = useState<"edit" | "print" | null>(null);
   /** Marked from paper and not saved yet. Kept here, so a look at another place doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
+  /** The month they were marked in, kept with them so that Save never holds what isn't shown. */
+  const [month, setMonth] = useState<string | null>(null);
   const folding = useFolding();
   const close = () => setOpen(null);
   const about = (what: ReactNode) => <WhichList value={list}>{what}</WhichList>;
   return {
-    card: about(<HomeCard day={day} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} marks={marks} onMark={setMarks} />),
+    card: about(<HomeCard day={day} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} marks={marks} onMark={setMarks} month={month ?? today.slice(0, 7)} onMonth={setMonth} />),
     sheets: about(open === "edit" ? <HomeEdit onClose={close} /> : open === "print" && <HomePrint today={today} onClose={close} />),
   };
 }

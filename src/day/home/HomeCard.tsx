@@ -20,12 +20,11 @@ import { WhoBoxes } from "./WhoBoxes";
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day by whoever is chosen; on paper a month is filled in afterwards. */
-export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who" | "month" | "months" | "people">) {
+export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who" | "months" | "people">) {
   const { read } = useData();
   const { list, words, us, tasks, done, names, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
-  const [month, setMonth] = useState(sheets.today.slice(0, 7));
   const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
   const byId = (id: string) => offered.find((task) => task.id === id)!;
   const sheet = (task: HomeTask) => onSheet(done, task, day);
@@ -57,7 +56,7 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }:
       Last
     </Toggle>
   );
-  const months = <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} />;
+  const months = <Month month={sheets.month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={sheets.onMonth} />;
   /** With nobody to choose, the switch would leave the rest of a row empty. So it stands on the first heading. */
   const alone = !us.partner;
   const people = !alone && (
@@ -86,7 +85,7 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }:
       {offered.length === 0 ? (
         <Word onClick={onEdit}>Add your {words.many}</Word>
       ) : paper ? (
-        <HomePaper {...sheets} month={month} who={who} months={months} people={people} />
+        <HomePaper {...sheets} who={who} months={months} people={people} />
       ) : (
         people
       )}

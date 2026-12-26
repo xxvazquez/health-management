@@ -394,6 +394,30 @@ it("keeps what was marked on paper while looking at Day, and asks before it is l
   expect(entries()).toEqual([]);
 });
 
+it("never holds marks of a month that isn't shown without saying so", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    await start(true);
+    const month = () => screen.getByLabelText("Month");
+    fireEvent.change(month(), { target: { value: "2026-11" } });
+    await press("All of Bed");
+    await press("Me");
+    await press("Us");
+    await waitFor(() => expect(month()).toHaveValue("2026-11"));
+    expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText(/Also not saved yet/)).toBeNull();
+    fireEvent.change(month(), { target: { value: "2026-12" } });
+    expect(screen.getByText(/Also not saved yet/)).toBeVisible();
+    await press("Nov 26");
+    expect(month()).toHaveValue("2026-11");
+    await press("Save");
+    await waitFor(() => expect(entries()).toHaveLength(30));
+    expect(entries().every((row) => String(row.date).startsWith("2026-11"))).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("shows in the calendar on Us how many each of the two did", async () => {
   did("a", "be", `${today.slice(0, 7)}-01`);
   did("b", "di", `${today.slice(0, 7)}-01`, { person_id: null, amount: 2 });

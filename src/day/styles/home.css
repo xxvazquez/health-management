@@ -13,6 +13,8 @@
 .day .unsaved { padding-right: calc(var(--side) - var(--gap)); }
 .day .unsaved > :first-child { margin-right: auto; }
 .day .unsaved .word { padding: 0 var(--gap); }
+.day .elsewhere { display: flex; flex-wrap: wrap; align-items: center; padding: 0 var(--side); color: var(--ink2); }
+.day .elsewhere .word { padding: 0 var(--gap); }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }
