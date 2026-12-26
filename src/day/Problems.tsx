@@ -91,7 +91,7 @@ const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "w
 
 const isHome = ({ table }: Entry) => table.startsWith("home_");
 const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
-const toneOf = (entry: Entry) => (isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (entry.table === "user_preferences" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
 
 function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
