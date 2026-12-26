@@ -1,17 +1,35 @@
 import type { ReactNode } from "react";
+import { Fold } from "./Fold";
 import { Icon } from "./icons";
 
 /** What stands at the right of the header of a card. */
 export const Corner = ({ children }: { children: ReactNode }) => <div className="corner">{children}</div>;
 
-/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. While it is `busy`, what is inside puts its own answers in the Corner. */
-export function Card({ title, icon, tone, tools, note, busy, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; busy?: boolean; onEdit?: () => void; onTrends?: () => void; children: ReactNode }) {
+/** Whether a card is closed, and what a tap on its header does. */
+export interface Folding {
+  folded?: boolean;
+  onFold?: () => void;
+}
+
+/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. While it is `busy`, what is inside puts its own answers in the Corner. */
+export function Card({ title, icon, tone, tools, note, busy, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; busy?: boolean; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
+  const header = (
+    <>
+      {icon}
+      {title}
+      {note && <small>{note}</small>}
+    </>
+  );
   return (
     <section className={`card c-${tone}`} aria-labelledby={tone}>
       <h2 id={tone}>
-        {icon}
-        {title}
-        {note && <small>{note}</small>}
+        {onFold ? (
+          <Fold open={!folded} onTap={onFold}>
+            {header}
+          </Fold>
+        ) : (
+          header
+        )}
       </h2>
       {!busy && onEdit && (
         <Corner>
@@ -26,7 +44,7 @@ export function Card({ title, icon, tone, tools, note, busy, onEdit, onTrends, c
           )}
         </Corner>
       )}
-      {children}
+      {!folded && children}
     </section>
   );
 }

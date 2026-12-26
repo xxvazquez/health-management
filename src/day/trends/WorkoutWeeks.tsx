@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
-import { Card } from "../parts/Card";
+import { Card, type Folding } from "../parts/Card";
 import { Change, Went } from "../parts/Charts";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
@@ -16,7 +16,7 @@ import { mostOfWeeks, within, type Weeks } from "./weeks";
 export type Choice = Parameters<typeof OwnPeriod>[0];
 
 /** How each exercise changed over the period. One opens to its weeks. */
-export function WorkoutWeeks({ exercises, lifts, weeks, choice }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice }) {
+export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const start = weeks.count - lengthOf(choice.period, weeks.count);
   const lines = useMemo(
@@ -39,6 +39,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice }: { exercises: E
       title={AREAS.workout.name}
       icon={AREAS.workout.icon}
       tone="workout"
+      {...folding}
       note={
         (gained || lost) && (
           <>

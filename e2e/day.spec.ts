@@ -816,6 +816,12 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Workout trends" }).click();
     await expect(page.getByRole("heading", { name: "Trends" })).toBeAttached();
     await expect(page.getByRole("heading", { name: "Workout" })).toBeInViewport();
+    // Only that card is open, and a tap on another opens it too.
+    const stool = page.getByRole("button", { name: /^Stool/ });
+    await expect(stool).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".ring")).toHaveCount(0);
+    await stool.click();
+    await expect(page.locator(".ring").first()).toBeVisible();
     await page.getByRole("button", { name: "Deadlift" }).click();
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -825,6 +831,8 @@ test.describe("day", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(spot);
     await page.getByRole("button", { name: "Stool trends" }).click();
     await expect(page.getByRole("heading", { name: "Trends" })).toBeInViewport();
+    await expect(page.locator(".ring").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Deadlift" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });

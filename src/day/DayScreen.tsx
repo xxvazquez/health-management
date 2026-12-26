@@ -122,15 +122,14 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const { counts, names, looks } = useHome();
   const preferences = rows("user_preferences")[0];
   const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
-  /** How far down Day was when a card there opened its trends. The way back leads there again. */
-  const [left, setLeft] = useState<number | null>(null);
-  /** What the next place shows first: a card, or how far down it is. */
-  const landing = useRef<Area | number>(0);
-  const go = (next: Place, to: Area | number = next === "day" ? (left ?? 0) : 0) => {
-    landing.current = to;
+  /** The card on Day that opened its trends, and how far down Day was. The way back leads there again. */
+  const [from, setFrom] = useState<{ area: Area; at: number } | null>(null);
+  const landing = useRef(0);
+  const go = (next: Place, area?: Area) => {
+    landing.current = next === "day" ? (from?.at ?? 0) : 0;
     // Otherwise the browser moves the page once more after Back.
-    if (typeof to === "string") window.history.scrollRestoration = "manual";
-    setLeft(typeof to === "string" ? window.scrollY : null);
+    if (area) window.history.scrollRestoration = "manual";
+    setFrom(area ? { area, at: window.scrollY } : null);
     setPlace(next);
     // Loading again then stays where one went.
     const { hash, pathname } = window.location;
@@ -141,13 +140,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   useLayoutEffect(() => {
     if (shown.current === place) return;
     shown.current = place;
-    const to = landing.current;
-    window.scrollTo(0, typeof to === "number" ? to : 0);
-    const card = typeof to === "string" && document.getElementById(to)?.closest(".card");
-    // The first card is there already, with the title above it.
-    if (card && card !== document.querySelector(".card")) card.scrollIntoView();
+    window.scrollTo(0, landing.current);
   }, [place]);
-  useBackCloses(left !== null, () => {
+  useBackCloses(from !== null, () => {
     // Back closes a sheet over the trends first.
     if (document.querySelector("dialog[open]:not(.leaving)")) return false;
     go("day");
@@ -195,7 +190,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       {place === "trends" ? (
-        <Trends today={today}>{settings}</Trends>
+        <Trends today={today} only={from?.area}>{settings}</Trends>
       ) : (
         <>
           <Top

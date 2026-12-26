@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Icon } from "./icons";
+import { Fold } from "./Fold";
 
 /** A group with a band above it. Every one opens and closes with a tap on its name, wherever it is.
  * `end` stands at the right of the name, and only while it is open. It starts open unless `closed`. */
@@ -10,10 +10,9 @@ export function Section({ heading, end, closed = false, label, className, childr
   return (
     <section aria-label={label} className={className}>
       <h3>
-        <button className="fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Fold open={open} onTap={() => setOpen(!open)}>
           {heading}
-          <Icon name="next" size={16} />
-        </button>
+        </Fold>
         {open && end}
       </h3>
       {open && children}

@@ -26,8 +26,8 @@
 .day .on-band > button:not([class]) { display: grid; place-items: center; width: var(--box); height: var(--box); margin-right: calc((var(--icon) - var(--box)) / 2); color: var(--k); }
 /* The name of a section that opens and closes. */
 .day .fold { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
-.day :is(.fold, .open) svg { transform: rotate(90deg); }
-.day :is(.fold[aria-expanded="true"], .open[aria-expanded="true"]) svg { transform: rotate(-90deg); }
+.day :is(.fold > svg:last-child, .open svg) { transform: rotate(90deg); }
+.day :is(.fold[aria-expanded="true"] > svg:last-child, .open[aria-expanded="true"] svg) { transform: rotate(-90deg); }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, with a line between them, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
-import { Card } from "../parts/Card";
+import { Card, type Folding } from "../parts/Card";
 import { Ring } from "../parts/Charts";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
@@ -16,7 +16,7 @@ const percent = (some: number, all: number) => (all ? `${Math.round((100 * some)
 const stoolsOf = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
 
 /** The share of each kind of stool in the last weeks, beside the weeks before them. */
-export function StoolWeeks({ stools, weeks, period }: { stools: Stool[]; weeks: Weeks; period: number }) {
+export function StoolWeeks({ stools, weeks, period, folding }: { stools: Stool[]; weeks: Weeks; period: number; folding: Folding }) {
   const [kind, setKind] = useState("usual");
   const { was, now } = useMemo(() => countStools(stools, weeks, period), [stools, weeks, period]);
   // The largest change among the kinds on show.
@@ -47,7 +47,7 @@ export function StoolWeeks({ stools, weeks, period }: { stools: Stool[]; weeks: 
     );
   };
   return (
-    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" note={told && `${told.name.toLowerCase()} ${told.by > 0 ? "↑" : "↓"} ${Math.round(Math.abs(told.by) * 100)} points`}>
+    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" {...folding} note={told && `${told.name.toLowerCase()} ${told.by > 0 ? "↑" : "↓"} ${Math.round(Math.abs(told.by) * 100)} points`}>
       {was.all + now.all ? (
         <div className="compared">
           <Legend label="Type" side kinds={KINDS} chosen={(one) => one === kind} onPick={(one) => setKind(one === kind ? ALL : one)} />

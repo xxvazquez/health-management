@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
-import { AREA_NAMES, isShown } from "../areas";
+import { AREA_NAMES, isShown, type Area } from "../areas";
 import { Arriving } from "../parts/Arriving";
 import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
@@ -15,8 +15,8 @@ import { StoolWeeks } from "./StoolWeeks";
 import { weeksOf } from "./weeks";
 import { WorkoutWeeks } from "./WorkoutWeeks";
 
-/** The last whole week, beside the time before it. What stands at the right of every page is inside. */
-export function Trends({ today, children }: { today: string; children: ReactNode }) {
+/** The last whole week, beside the time before it. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
+export function Trends({ today, only, children }: { today: string; only?: Area; children: ReactNode }) {
   const { rows, arrived } = useData();
   const preferences = rows("user_preferences")[0];
   const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
@@ -24,6 +24,8 @@ export function Trends({ today, children }: { today: string; children: ReactNode
   const { exercises, lifts } = useWorkout();
   const weeks = weeksOf([...(stoolShown ? stools : []), ...(workoutShown ? lifts : [])].map(({ date }) => date), today);
   const [chosen, setChosen] = useState<Chosen>({ period: { n: 6, unit: "months" }, own: false });
+  const [folded, setFolded] = useState<Area[]>(only ? AREA_NAMES.filter((area) => area !== only) : []);
+  const folding = (area: Area) => ({ folded: folded.includes(area), onFold: () => setFolded((now) => (now.includes(area) ? now.filter((one) => one !== area) : [...now, area])) });
   // With fewer records than that there is only everything.
   const covered = chosen.period === null || lengthOf(chosen.period, Infinity) <= weeks.count;
   const choice = { ...(covered ? chosen : { period: null, own: false }), recorded: weeks.count, onPick: setChosen };
@@ -44,8 +46,8 @@ export function Trends({ today, children }: { today: string; children: ReactNode
       {arrived ? (
         <>
           <OwnPeriod {...choice} />
-          {stoolShown && <StoolWeeks stools={stools} weeks={weeks} period={lengthOf(choice.period, weeks.count)} />}
-          {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} />}
+          {stoolShown && <StoolWeeks stools={stools} weeks={weeks} period={lengthOf(choice.period, weeks.count)} folding={folding("stool")} />}
+          {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
           {!AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
         </>
       ) : (

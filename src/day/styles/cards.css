@@ -2,8 +2,14 @@
 .day .week, .day .card { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .day .card { margin-top: 12px; padding-bottom: 6px; }
 .day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
+/* One that opens and closes: its arrow stands at the right, after the note. */
+.day .card > h2 > .fold { gap: var(--gap); justify-content: start; }
+.day .card > h2 > .fold > svg:last-child { margin-left: auto; }
+.day .card > h2 > .fold > small + svg { margin-left: 0; }
+.day .card:has(> h2 > .fold[aria-expanded="false"]) { padding-bottom: 0; }
+.day .card > h2:has(> .fold[aria-expanded="false"]) { margin-bottom: 0; }
 .day .card > .word { display: block; margin: 0 var(--side); }
-.day .card { position: relative; scroll-margin-top: calc(var(--top) + 12px); }
+.day .card { position: relative; }
 .day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
 .day .corner { color: var(--k); }
 .day .corner .word { padding: 0 var(--gap); }

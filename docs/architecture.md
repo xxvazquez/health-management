@@ -310,7 +310,8 @@ The last whole week, beside the time before it. It only reads the records and ch
 | Records used | From 1 January 2026 on |
 | Period | 6 months at first. A menu offers 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own (from 8 weeks), and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
-| Opened from Day | The last icon on Stool and on Workout opens Trends at that card. The phone's Back, or Day at the bottom, leads to the same spot of Day |
+| A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
+| Opened from Day | The last icon on Stool and on Workout opens Trends with only that card open and the others closed. The phone's Back, or Day at the bottom, leads to the same spot of Day |
 
 ### What is compared
 
@@ -371,6 +372,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Toggle` | What a heading turns on or off. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
 | `Section` | A group with a band above it. Every one opens and closes with a tap on its name |
+| `Fold` | The name a tap opens and closes, with its arrow. Sections and the cards of Trends have it |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Month` | The name of a month with the one before and after |
