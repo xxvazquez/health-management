@@ -1,5 +1,7 @@
 /* The cards of Day, and the band at their top. */
-.day .week, .day .card { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.day :is(.week, .covers, .card) { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+/* What goes on from the top of the page: square there, and without a shadow on it. */
+.day :is(.week, .covers) { border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -20px -30px); }
 .day .card { margin-top: 12px; padding-bottom: 6px; }
 .day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
 /* A heading that comes first stands right against the header. */

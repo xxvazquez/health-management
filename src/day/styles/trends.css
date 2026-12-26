@@ -1,7 +1,6 @@
 /* Trends. */
-/* A period of one's own stands on the page as a card does. */
-.day > .fields { margin: 0 var(--side) 12px; border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); }
-.day .top + .card { margin-top: 0; }
+/* Which months it is about. A period of one's own is chosen in a row below. */
+.day .covers .fields { box-shadow: inset 0 1px var(--line); }
 .day .body > .fields { box-shadow: inset 0 -1px var(--line); }
 .day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
 .day .c-stool > .graph { margin-bottom: 12px; }
@@ -21,7 +20,7 @@
 /* These have their white inside. */
 .day .card:has(> :is(.exercise, .graph)) { padding-bottom: 0; }
 .day .card:has(> :is(.exercise, .graph)) > h2 { margin-bottom: 0; }
-.day .reading { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
+.day :is(.reading, .covers > p) { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
 .day .to-record { display: block; width: 100%; }
 /* What was read stands out from when it was. */
 .day .reading p { font-size: var(--lead); color: var(--k); }

@@ -114,10 +114,10 @@ The month is always short and the year its last two numbers (`time.ts`), also on
 | Layer | Look |
 |---|---|
 | Page | `--sky` with a few pale dots (`public/dots.svg`), never behind words: what stands on the page itself has plain `--sky` around it |
-| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day or the period, and the initial. On Diary and Home the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
+| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day, and the initial. On Trends the months it covers and the menu of the period stand below it on white. On Diary and Home the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. A piece of the waves comes up at the right, away from the name (`waves.css`) |
-| Heading of a section | Paler than the header, and together one drawing with the waves that gets lighter downwards, as if all were closed: an open one parts it. A fine line from the margin to the right edge says where each begins |
+| Heading of a section | Paler than the header, and together one drawing with the waves that gets lighter downwards, as if all were closed: an open one parts it. A fine line from side to side says where each begins |
 | End of a page | The waves come up below the last card, as wide as the screen. Never behind a card |
 | Bar at the bottom | White, with the same soft shadow above it |
 | Boxes inside a card | Flat, in the colour of the section |

@@ -43,20 +43,16 @@ export function Trends({ today, only, onStool, children }: { today: string; only
   const choice = { ...(covered ? chosen : { period: null, own: false }), recorded: weeks.count, onPick: setChosen };
   return (
     <>
-      <Top
-        title={
-          <>
-            Trends
-            <small>{spanOf(weeks, weeks.count - lengthOf(choice.period, weeks.count))}</small>
-          </>
-        }
-      >
-        {arrived && <PeriodChoice {...choice} />}
-        {children}
-      </Top>
+      <Top title="Trends">{children}</Top>
       {arrived ? (
         <>
-          <OwnPeriod {...choice} />
+          <div className="covers">
+            <p>
+              {spanOf(weeks, weeks.count - lengthOf(choice.period, weeks.count))}
+              <PeriodChoice {...choice} />
+            </p>
+            <OwnPeriod {...choice} />
+          </div>
           {stoolShown && <StoolWeeks stools={stools} period={period} naming={namesFrom(preferences)} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
           {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
           {routinesShown && <RoutinesWeeks routines={routines} weeks={weeks} choice={choice} folding={folding("routines")} />}

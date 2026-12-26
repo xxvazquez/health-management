@@ -4,7 +4,7 @@
 /* A whole week has eight days of the same width: the seven and the whole day before it, whose own line is just out of sight.
    The margin at both sides is a border, which nothing in the strip can reach. */
 /* The strip has no room for text of any size. */
-.day .week { --label: min(calc(12 * var(--pt)), 14px); --text: min(calc(15 * var(--pt)), 18px); --before: 0px; border: solid transparent; border-width: 0 4px; border-radius: 0 0 var(--round-card) var(--round-card); clip-path: inset(0 -20px -30px); }
+.day .week { --label: min(calc(12 * var(--pt)), 14px); --text: min(calc(15 * var(--pt)), 18px); --before: 0px; border: solid transparent; border-width: 0 4px; }
 .day .days7 { --before: calc(12.5% - .875px); --days-shown: 7; }
 .day .days6 { --days-shown: 6; }
 .day .days5 { --days-shown: 5; }

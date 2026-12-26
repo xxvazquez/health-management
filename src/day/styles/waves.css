@@ -29,9 +29,9 @@
 .day :is(.card > section:nth-last-of-type(8), .body > :nth-last-child(8)) { --j: 7; }
 .day :is(.card > section:nth-last-of-type(9), .body > :nth-last-child(9)) { --j: 8; }
 .day :is(.card > section:nth-last-of-type(n + 10), .body > :nth-last-child(n + 10)) { --j: 9; }
-/* A fine line from the margin to the edge says where each begins. */
+/* A fine line says where each begins. */
 .day :is(.body, .card) section > h3 { --up: calc(-1 * var(--i) * var(--box)); --all: calc((var(--i) + var(--j) + 1) * var(--box)); --wide: max(520px, 1.5 * var(--all));
-  background: linear-gradient(color-mix(in srgb, var(--k) 20%, transparent) 0 0) 100% 0 / calc(100% - var(--side)) 1px no-repeat, linear-gradient(color-mix(in srgb, var(--s) 85%, var(--card)), color-mix(in srgb, var(--s) 45%, var(--card))) 0 var(--up) / 100% var(--all) no-repeat; }
+  background: linear-gradient(color-mix(in srgb, var(--k) 20%, transparent) 0 0) 0 0 / 100% 1px no-repeat, linear-gradient(color-mix(in srgb, var(--s) 85%, var(--card)), color-mix(in srgb, var(--s) 45%, var(--card))) 0 var(--up) / 100% var(--all) no-repeat; }
 .day :is(.body, .card) section > h3::after { background: var(--waves) 62% calc(.84 * (var(--all) - var(--wide) / 1.5) + var(--up)) / var(--wide); opacity: .45; }
 .day .card > h2:has(+ section > h3, + .corner + section > h3) { box-shadow: none; }
 /* The top of a page and the dates below it are one drawing too. */

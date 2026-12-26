@@ -19,7 +19,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   /* What an iPhone needs for its own bar at the bottom: 13px of the 34 it asks for, and a little white. */
   --foot: max(0px, env(safe-area-inset-bottom, 0px) - 16px);
   /* The top of a page, which goes on in the dates of the week below it. */
-  --head-top: max(var(--box) + 12px, 1.12 * var(--page) + 1.3 * var(--label) + 12px);
+  --head-top: max(var(--box) + 12px, 1.5 * var(--page));
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
@@ -101,12 +101,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .top .icon:has(.initial) { margin-right: calc((var(--tile) - var(--icon)) / 2); }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
-/* The name of the place and what belongs to it: a card of its own, or one with the week below it. As high with a line below the title as without, so nothing moves between Trends and the other places. */
+/* The name of the place and what belongs to it: one card with what stands below it, the week or the period of Trends. */
 .day .top { display: flex; align-items: center; height: var(--head-top); margin: 0 var(--side) 12px; padding: 0 var(--flush) 0 var(--side); border-radius: var(--round-card); box-shadow: var(--shadow); color: var(--on-place); }
-.day .top:has(+ .week) { margin-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
-.day .top :is(.icon, h1 small) { color: inherit; }
+.day .top:has(+ :is(.week, .covers)) { margin-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
+.day .top .icon { color: inherit; }
 .day .top h1 { margin-right: auto; font-size: var(--page); line-height: 1.12; }
-.day .top h1 small { line-height: 1.3; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--label); color: var(--ink2); }
 /* Something to know, as a phone tells it: a small card that drops in. */
 /* The dots of the page stay away from words that stand on it. */
