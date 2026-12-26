@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { Count } from "./Count";
 import { Section } from "./Section";
 import { useHold } from "./useHold";
@@ -75,7 +75,7 @@ export function Boxes({
             </span>
             {!inside && (
               <span>
-                <span className="two">{name(word).split(" ").map((part, i) => <Fragment key={i}>{i > 0 && " "}<span>{part}</span></Fragment>)}</span>
+                <span className="two">{name(word)}</span>
                 {note?.(word) && <i className={late?.(word) ? "late" : undefined}>{note(word)}</i>}
               </span>
             )}

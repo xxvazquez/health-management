@@ -68,7 +68,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 - Rank comes from place and colour before size.
 - **Two typefaces.** Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. It gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything else has the phone's own letters.
 - **Larger text on the phone:** fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
-- **Long names** break between their words, "Tidy the / living room". Only a word too long for its box at any size gets a hyphen, where the phone knows the language.
+- **Long names** break between their words, "Tidy the / living room". Only one of 12 letters or more may get a hyphen, where the phone knows the language. One saved longer than its lines ends in "…" and is whole everywhere else.
 
 | Date | Such as |
 |---|---|

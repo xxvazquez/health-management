@@ -439,17 +439,22 @@ test.describe("day", () => {
       await page.setViewportSize({ width, height: 800 });
       const wrong = await sheet.evaluate((box) => {
         const edge = box.getBoundingClientRect();
-        const lines = (text: Node) => {
-          const range = document.createRange();
-          range.selectNodeContents(text);
-          return new Set([...range.getClientRects()].map((one) => one.top)).size;
+        // Whether a word of a name stands on more than one line.
+        const splits = (name: Element) => {
+          const text = name.firstChild!;
+          return [...text.textContent!.matchAll(/\S+/g)].some(({ 0: word, index }) => {
+            const range = document.createRange();
+            range.setStart(text, index);
+            range.setEnd(text, index + word.length);
+            return new Set([...range.getClientRects()].map((one) => one.top)).size > 1;
+          });
         };
         const words = [...box.querySelectorAll(".tiles button")].flatMap((button) => {
           const text = button.querySelector(".tile + span")?.firstChild;
           if (!text) return [];
           const range = document.createRange();
           range.selectNodeContents(text);
-          return [{ word: text.textContent!, at: range.getBoundingClientRect(), split: [...button.querySelectorAll(".two > span")].some((part) => part.firstChild && lines(part.firstChild) > 1) }];
+          return [{ word: text.textContent!, at: range.getBoundingClientRect(), split: [...button.querySelectorAll(".two")].some(splits) }];
         });
         return {
           count: words.length > 15,
