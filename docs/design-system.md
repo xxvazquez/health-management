@@ -6,6 +6,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 - [Layout](#layout)
 - [Text](#text)
 - [Colour](#colour)
+- [Charts](#charts)
 - [Depth](#depth)
 - [What can be tapped](#what-can-be-tapped)
 - [Warnings](#warnings)
@@ -20,6 +21,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
 | `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
+| `--gain` | What was gained, and the line of a graph |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on, the sign-in included |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
@@ -80,6 +82,16 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 - A day in the calendar is one box in the colour of its stool, as in the week, with the period as a line above it.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
+
+## Charts
+
+| What | Rule |
+|---|---|
+| Ring | Parts of a whole. What isn't chosen in the legend steps back |
+| Bar | From zero. Light for what stayed, `--gain` for what was gained, grey for what was lost |
+| Graph | A thin line with both axes: round numbers at the right, months below. The dashed line is the change over the period |
+| Legend | Beside the chart or in the header, never in a row of its own |
+| Nothing changed | No sign and no words |
 
 ## Depth
 

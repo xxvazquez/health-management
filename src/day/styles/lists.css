@@ -1,7 +1,8 @@
 /* Rows, lists, fields to fill in and the slim controls, wherever they stand. */
 /* What is typed into. */
 .day :is(.note, .add input, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
-.day .row { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) auto; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; box-shadow: inset 0 1px var(--line); }
+.day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; border-radius: 0; }
+.day .row { grid-template-columns: var(--tile) minmax(0, 1fr) auto; min-height: var(--box); padding: 4px var(--side); box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
 /* A name with a note under it needs more white than one line does. */
 .day .row:has(> span > small) { padding-block: var(--gap); }
@@ -66,7 +67,7 @@
 .day .search input { width: 100%; }
 .day .search ::-webkit-search-cancel-button { filter: grayscale(1); }
 /* Rows to fill in, and the sign-in, large enough that an iPhone doesn't zoom in on them. */
-.day :is(.fields, .sign-in, .search) { --typed: max(16px, var(--title)); font-size: var(--typed); }
+.day :is(.fields, .sign-in, .search, .period select) { --typed: max(16px, var(--title)); font-size: var(--typed); }
 /* What is asked for is quiet at the left, and the answer stands out at the right. */
 .day .fields label > span:first-child { color: var(--ink2); }
 .day .fields label { display: flex; gap: var(--side); align-items: center; margin-left: var(--side); }

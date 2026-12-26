@@ -65,6 +65,9 @@ function sample(today: string, owner: string): [string, Row][] {
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
     ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),
     ...[2, 5, 9, 12, 16, 19].flatMap((ago, i) => [lift(ago, 0, 60 - i * 2.5), ...(i ? [] : [lift(ago, 0, 62.5, 1)]), i % 2 ? lift(ago, 2, 80 - i * 2.5) : lift(ago, 1, 42.5 - i * 1.25), ...(i % 3 ? [] : [lift(ago, 4, 15)])]),
+    // Older weeks, for Trends.
+    ...Array.from({ length: 36 }, (_, i) => 26 + i * 7).flatMap((ago, i) => [...(i % 7 === 4 ? [] : [lift(ago, 0, 47.5 - Math.floor(i / 3) * 1.25 + (i % 2) * 1.25)]), lift(ago + 2, 2, 67.5 - Math.floor(i / 2) * 1.25), ...(i % 2 ? [] : [lift(ago + 1, 1, 37.5 + (i % 3) * 2.5), lift(ago + 1, 4, 14 - Math.floor(i / 6))])]),
+    ...Array.from({ length: 80 }, (_, i) => 43 + i * 3).map((ago, i) => stool(ago, i % 3 ? "08:40" : "17:25", [[4], [2], [3], [5], [1, 2], [4], [6], [3]][i % 8])),
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
     stool(3, "09:20", [3], {}),

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Word } from "./parts/Button";
 import { Icon } from "./parts/icons";
+import { Legend } from "./parts/Legend";
 import { Month } from "./parts/Month";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Sheet, useBackCloses } from "./parts/Sheet";
@@ -51,13 +52,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
         })}
       </div>
       {stools && (
-        <div className="legend" role="group" aria-label="Show only">
-          {KINDS.map(({ band: kind, name }) => (
-            <button key={kind} className={`t-${kind}`} aria-pressed={only.includes(kind)} onClick={() => setOnly(only.includes(kind) ? only.filter((one) => one !== kind) : [...only, kind])}>
-              {name}
-            </button>
-          ))}
-        </div>
+        <Legend label="Show only" kinds={KINDS} chosen={(kind) => only.includes(kind)} onPick={(kind) => setOnly(only.includes(kind) ? only.filter((one) => one !== kind) : [...only, kind])} />
       )}
     </Sheet>
   );

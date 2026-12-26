@@ -49,6 +49,7 @@ const USED = {
   smelly: "smiley-x-eyes",
   sticky: "magnet-straight",
   straining: "barbell",
+  trends: "trend-up",
   floats: "sailboat",
   partly: "person-simple-swim",
   clean: "sparkle",

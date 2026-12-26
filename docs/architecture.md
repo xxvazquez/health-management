@@ -11,6 +11,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Edit stool](#edit-stool)
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
+- [Trends](#trends)
 - [Shared parts](#shared-parts)
 - [Testing](#testing)
 - [Deployment](#deployment)
@@ -18,11 +19,12 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen with two places at the bottom: Day, and Shared for what two people do together.
+One phone screen with three places at the bottom: Day, [Trends](#trends), and Shared for what two people do together.
 
 | Address | Opens |
 |---|---|
 | `/`, `/day` | The records of whoever signs in (`account.ts`, `SignIn.tsx`). Without a real Supabase project, or with a `.invalid` one, the demo |
+| `/trends`, `/demo/trends` | The same as `/` and `/demo`, on Trends, also after signing in |
 | `/demo` | The [demo](#the-demo), open to anyone |
 | Any of them ending in `#shared` | The same, on Shared, also after signing in |
 
@@ -92,6 +94,7 @@ flowchart LR
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseWindow`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its window for a new exercise or an existing one, the drawings |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
+| `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
 | | `useHome.ts` | The tasks, what was done, the two people and their settings |
 | | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card on Shared, Edit our home, one task, a frequency of one's own, its email |
@@ -296,13 +299,51 @@ flowchart LR
   - They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen.
   - A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
 
+## Trends
+
+The last whole week, beside the time before it. It only reads the records and changes none.
+
+| What | Rule |
+|---|---|
+| The week | The last whole one, Monday to Sunday. The week that is still going on isn't in it |
+| Records used | From 1 January 2026 on |
+| Period | 6 months at first. A menu offers 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own (from 8 weeks), and never more than is recorded |
+| An area hidden in Settings | Is left out here too |
+
+### What is compared
+
+| | Stool | Workout |
+|---|---|---|
+| **Value** | The share of hard, usual and loose. A stool with several types counts once, as the type furthest from 4 | The most of each week, for each exercise that isn't archived |
+| **Compared** | The last 4 weeks with the weeks before them in the period | The whole period, from its first recorded week to its last |
+| **Method** | Difference of two shares with a 95% interval (Newcombe). Stools count 1.9 times fewer, because those of one week are alike | The middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5% |
+| **Told only if** | The interval leaves out zero | At least 6 weeks are recorded, and the change is at least one step of the weights |
+| **Where it shows** | In the header: "usual ↑ 14 points" | The number and the dark part of the bar |
+
+- **Nothing told isn't "the same".** It means the records are too few or too uneven to say.
+- **A week without a record is left out,** never counted as zero.
+- **The number of stools is shown but never compared,** because a day without one may just not be recorded.
+
+### Its files
+
+| File | What it does |
+|---|---|
+| `weeks.ts` | Which weeks there are, the most of each, and the stools before and now |
+| `statistics.ts` | The two methods above |
+| `Trends`, `StoolWeeks`, `WorkoutWeeks`, `ExerciseWeeks` | The page, its two cards, and the graph of one exercise |
+
 ## Shared parts
 
 In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card` | One kind of record on Day: its header, the icon that edits what it offers with any others before it, and its contents |
+| `Card` | One kind of record on Day: its header, the icon that edits what it offers with any others before it, or a note, and its contents |
+| `Top` | The top of a page: its title and what stands at the right |
+| `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
+| `Ring`, `Change`, `Went`, `Graph` | In `Charts.tsx`: parts of a whole, a bar with what was gained or lost and the key to its colours, and values over time to slide over |
+| `Legend` | What the colours mean, each to tap to show only that |
+| `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
 | `Window`, `Answers`, `Confirm` | A small window, the two boxes that end it, and the one that asks first |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
@@ -357,7 +398,7 @@ To make another card editable, describe its sections in an `Arrangeable` (see `S
 
 | Layer | Covers |
 |---|---|
-| Vitest (`src/`) | Saving, clashes, the rules for a stool, a workout and the printed sheets, the screen, and that the copy of all records leaves no table out. IndexedDB is faked |
+| Vitest (`src/`) | Saving, clashes, the rules for a stool, a workout, Trends and the printed sheets, the screen, and that the copy of all records leaves no table out. IndexedDB is faked |
 | Playwright (`e2e/`) | The built site: opening and saving offline, after a reload, on another day, with the phone's Back, and how things line up |
 | RLS (`supabase/tests/`) | Every table has its rules on, and one person can't reach another's rows, on a throwaway Postgres in CI |
 

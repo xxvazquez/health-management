@@ -789,4 +789,28 @@ test.describe("day", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
+
+  test("Trends follows the period, and Back closes only an exercise", { tag: "@computer" }, async ({ page }) => {
+    await page.goto("/demo/trends/");
+    const period = page.getByRole("combobox", { name: "Period" });
+    await expect(period).toHaveValue(/months|Everything/);
+    await period.selectOption("2 months");
+    await page.getByRole("button", { name: "Deadlift" }).click();
+    const sheet = page.getByRole("dialog", { name: "Deadlift" });
+    const graph = sheet.getByRole("slider");
+    const last = await graph.getAttribute("aria-valuetext");
+    await graph.press("ArrowLeft");
+    await expect(graph).not.toHaveAttribute("aria-valuetext", last!);
+    await sheet.getByRole("combobox", { name: "Period" }).selectOption("Everything");
+    await page.goBack();
+    await expect(sheet).toHaveCount(0);
+    await expect(period).toHaveValue("Everything");
+    // Loading again stays on the place one went to.
+    await page.getByRole("button", { name: "Day", exact: true }).click();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeVisible();
+    await page.getByRole("button", { name: "Trends" }).click();
+    await expect(page.getByRole("heading", { name: "Trends" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
 });

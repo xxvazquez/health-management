@@ -32,8 +32,8 @@ it("reads the whole of Day", () => {
 
 it("makes headers, panels, lists and drawings only in parts", () => {
   const made = /<(h2|dialog|header|ul|dl|svg)\b/g;
-  // The header of Day itself, and the seven types, which no icon set has.
-  const own = ["DayScreen.tsx <header", "stool/stoolIcons.tsx <svg"];
+  // The seven types, which no icon set has.
+  const own = ["stool/stoolIcons.tsx <svg"];
   const found = code
     .filter(({ file }) => !file.startsWith("parts/"))
     .flatMap(({ file, text }) => [...text.matchAll(made)].map(([what]) => `${file} ${what}`))
@@ -100,12 +100,12 @@ it("gives every heading of a kind the same size", () => {
 
 it("gives every title the letters of the logo from one rule", () => {
   const titled = rules.filter(({ selector, lines }) => /\bh[12]\b/.test(selector) && lines.some((line) => /^font-(family|weight):/.test(line)));
-  expect(titled.map(({ selector }) => selector)).toEqual([".day :is(h1, h2, h3, p)", ".day :is(h1, h2)", ".day h1 small"]);
+  expect(titled.map(({ selector }) => selector)).toEqual([".day :is(h1, h2, h3, p)", ".day :is(h1, h2)", ".day :is(h1, h2) small"]);
 });
 
 it("takes every text size from the six there are", () => {
   // The hour under a stool, the smallest there is, and the sign-in, where less than 16px makes an iPhone zoom in.
-  const own = [".day .box > span", ".day :is(.fields, .sign-in, .search)"];
+  const own = [".day .box > span", ".day :is(.fields, .sign-in, .search, .period select)"];
   const found = rules
     .filter(({ selector }) => selector.startsWith(".day") && !own.includes(selector))
     .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|text|title|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));

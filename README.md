@@ -21,7 +21,7 @@ Built with a Supabase project it asks to sign in; without one it opens with samp
 
 ## What it has
 
-One screen, Day, for whoever signs in. Shared, at the bottom, is for what two people do together. `/demo` has the same with sample data, open to anyone. Once opened, it also works without a connection.
+Three places at the bottom: Day to record, Trends to see what changed, and Shared for what two people do together. `/demo` has the same with sample data, open to anyone. Once opened, it also works without a connection.
 
 | Part | What it does |
 |---|---|
@@ -36,6 +36,7 @@ One screen, Day, for whoever signs in. Shared, at the bottom, is for what two pe
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Print** | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Shared |
+| **Trends** | The last whole week beside the time before it. How the share of hard, usual and loose stools changed, and what each exercise gained or lost, over 2 months, a year, everything or a period of your own |
 | **No connection** | A line at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, both versions are shown and you keep one |
 | **Settings** | Your account, which areas Day shows, a copy of all your records in one file, Help, and Sign out |
@@ -104,11 +105,12 @@ Full detail: **[docs/architecture.md](docs/architecture.md#saving)**.
 
 ```
 src/
-  app/                the pages: Day at / and /day, the demo at /demo
+  app/                the pages: Day at / and /day, Trends at /trends, the demo at /demo
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses
     workout/          what only workout uses
+    trends/           what only Trends uses
     home/             what only home tasks use, with the printed sheets
   data/               saving and loading
   lib/                sign-in, the copy of all records, reordering a list, the version

@@ -18,7 +18,9 @@
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; margin: var(--gap) 0; padding: 0 var(--side); background: var(--s); color: var(--head); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day .body > section:first-child > h3 { margin-top: 0; }
-.day .time { position: relative; display: flex; align-items: center; gap: 6px; min-height: 32px; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); font-variant-numeric: tabular-nums; }
+/* A value with a menu over it, that ends at the margin and is easy to tap around. */
+.day :is(.time, .period) { position: relative; display: flex; align-items: center; margin-right: calc(-1 * var(--gap)); padding: 0 var(--gap); }
+.day .time { gap: 6px; min-height: 32px; font-variant-numeric: tabular-nums; }
 /* An icon on a band does something to what is below it. */
 .day .on-band { display: flex; align-items: center; margin-block: -6px; }
 .day .on-band > button:not([class]) { display: grid; place-items: center; width: var(--box); height: var(--box); margin-right: calc((var(--icon) - var(--box)) / 2); color: var(--k); }

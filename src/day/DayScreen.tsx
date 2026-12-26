@@ -13,12 +13,14 @@ import { HomeEdit } from "./home/HomeEdit";
 import type { Marks } from "./home/HomePaper";
 import { HomePrint } from "./home/HomePrint";
 import { useHome } from "./home/useHome";
+import { Arriving } from "./parts/Arriving";
 import { Card } from "./parts/Card";
 import { DayBox } from "./parts/DayBox";
 import { Icon } from "./parts/icons";
 import { Hint, Quiet } from "./parts/Message";
 import { NotSaved } from "./parts/NotSaved";
 import { Places, type Place } from "./parts/Places";
+import { Top } from "./parts/Top";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Problems } from "./Problems";
 import { Initial, Settings } from "./Settings";
@@ -27,6 +29,7 @@ import { band, face, inOrder, typeText, type Stool } from "./stool/stool";
 import { StoolEdit } from "./stool/StoolEdit";
 import { StoolSheet, Types } from "./stool/StoolSheet";
 import { addDays, clockOf, dayAndMonth, dayOf, momentOf, write } from "./time";
+import { Trends } from "./trends/Trends";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
 import { ExerciseIcon } from "./workout/ExerciseIcon";
@@ -39,13 +42,13 @@ import "./styles/index.css";
 
 const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links"];
 
-/** With a real project, the records of whoever is signed in. */
-export function DayScreen({ open }: { open?: () => Promise<Source> }) {
-  if (open || !connected) return <Opened open={open ?? openTrial} />;
-  return <Signed />;
+/** With a real project, the records of whoever is signed in. `first` is the place that the address opens. */
+export function DayScreen({ open, first = "day" }: { open?: () => Promise<Source>; first?: Place }) {
+  if (open || !connected) return <Opened open={open ?? openTrial} first={first} />;
+  return <Signed first={first} />;
 }
 
-function Signed() {
+function Signed({ first }: { first: Place }) {
   const account = useAccount();
   const [link, clearLink] = useLink();
   const id = account?.id;
@@ -55,10 +58,10 @@ function Signed() {
     return (
       <main className="day">{account ? <NewPassword onDone={clearLink} /> : <SignIn link={link} />}</main>
     );
-  return <Opened key={account.id} open={open} account={account} />;
+  return <Opened key={account.id} open={open} account={account} first={first} />;
 }
 
-function Opened({ open, account }: { open: () => Promise<Source>; account?: Account }) {
+function Opened({ open, account, first }: { open: () => Promise<Source>; account?: Account; first: Place }) {
   const [source, setSource] = useState<Source | null>(null);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => {
@@ -74,7 +77,7 @@ function Opened({ open, account }: { open: () => Promise<Source>; account?: Acco
       {blocked && <Hint>Lauva can’t save anything on this phone.</Hint>}
       {source && (
         <DataProvider source={source} tables={TABLES}>
-          <Day account={account} />
+          <Day account={account} first={first} />
           {source.example && <Quiet>Demo · Sample data</Quiet>}
         </DataProvider>
       )}
@@ -100,8 +103,8 @@ function useToday(): string {
 
 type Open = { sheet: "calendar" | "problems" | "edit stool" | "edit workout" | "settings" | "edit home" | "print" } | { sheet: "workout"; exercise: Exercise; day: string; id?: string } | { sheet: "stool"; id: string; fresh: boolean };
 
-function Day({ account }: { account?: Account }) {
-  const { rows, save, waiting, arrived, unreachable, tryAgain } = useData();
+function Day({ account, first }: { account?: Account; first: Place }) {
+  const { rows, save, waiting, arrived, unreachable } = useData();
   const today = useToday();
   /** Null follows today. An earlier day stays chosen only until the day ends,
    * so that nothing is added to it by mistake the next morning. */
@@ -112,7 +115,7 @@ function Day({ account }: { account?: Account }) {
   const [failed, setFailed] = useState(false);
   const close = useCallback(() => setOpen(null), []);
   // The link in an email of home reminders ends in #shared.
-  const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" ? "shared" : "day"));
+  const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" ? "shared" : first));
   /** Marked from paper and not saved yet. Kept here, so a look at Day doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
   const { counts, names, looks } = useHome();
@@ -121,7 +124,8 @@ function Day({ account }: { account?: Account }) {
   const go = (next: Place) => {
     setPlace(next);
     // Loading again then stays where one went.
-    if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname);
+    const { hash, pathname } = window.location;
+    if (hash || pathname.includes("/trends")) window.history.replaceState(window.history.state, "", pathname.replace(/trends\/?$/, ""));
     window.scrollTo(0, 0);
   };
 
@@ -161,68 +165,74 @@ function Day({ account }: { account?: Account }) {
 
   const problems = waiting.filter((entry) => entry.problem);
   const title = day === today ? "Today" : day === addDays(today, -1) ? "Yesterday" : write(day, { weekday: "long" });
+  const settings = <Initial email={account?.email} onOpen={() => setOpen({ sheet: "settings" })} />;
   return (
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
-      <header className="top">
-        <h1>
-          <button disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
-            {title}
-            <small>{dayAndMonth(day)}</small>
-          </button>
-        </h1>
-        {day !== today && (
-          <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
-            <Icon name="latest" />
-          </button>
-        )}
-        <button className="icon" aria-label="Calendar" disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })}>
-          <Icon name="calendar" />
-        </button>
-        <Initial email={account?.email} onOpen={() => setOpen({ sheet: "settings" })} />
-      </header>
-      {arrived ? (
+      {place === "trends" ? (
+        <Trends today={today}>{settings}</Trends>
+      ) : (
         <>
-          <Week day={day} today={today} period={place === "day" ? period : NONE} onPick={pick}>
-            {(date) =>
-              place === "shared" ? (
-                (["me", "partner"] as const).map((who) => {
-                  const n = counts.get(date)?.[who];
-                  const other = counts.get(date)?.[who === "me" ? "partner" : "me"] ?? 0;
-                  return n ? <DayBox key={who} tone={`c-${looks[who]}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<Animals who={looks[who]} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
-                })
+          <Top
+            title={
+              <button disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
+                {title}
+                <small>{dayAndMonth(day)}</small>
+              </button>
+            }
+          >
+            {day !== today && (
+              <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
+                <Icon name="latest" />
+              </button>
+            )}
+            <button className="icon" aria-label="Calendar" disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })}>
+              <Icon name="calendar" />
+            </button>
+            {settings}
+          </Top>
+          {arrived ? (
+            <>
+              <Week day={day} today={today} period={place === "day" ? period : NONE} onPick={pick}>
+                {(date) =>
+                  place === "shared" ? (
+                    (["me", "partner"] as const).map((who) => {
+                      const n = counts.get(date)?.[who];
+                      const other = counts.get(date)?.[who === "me" ? "partner" : "me"] ?? 0;
+                      return n ? <DayBox key={who} tone={`c-${looks[who]}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<Animals who={looks[who]} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => pick(date)} /> : null;
+                    })
+                  ) : (
+                    <>
+                      {stoolShown && byDay.get(date)?.map((stool) => (
+                        <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
+                      ))}
+                      {workoutShown && workouts.get(date)?.map((last) => {
+                        const exercise = exercises.find((other) => other.id === last.item_id)!;
+                        return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
+                      })}
+                    </>
+                  )
+                }
+              </Week>
+              {place === "shared" ? (
+                <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} today={today} marks={marks} onMark={setMarks} covered={open !== null} />
               ) : (
                 <>
-                  {stoolShown && byDay.get(date)?.map((stool) => (
-                    <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockOf(stool.logged_at)} says={`${typeText(stool)} at ${clockOf(stool.logged_at)}`} onOpen={() => edit(stool)} />
-                  ))}
-                  {workoutShown && workouts.get(date)?.map((last) => {
-                    const exercise = exercises.find((other) => other.id === last.item_id)!;
-                    return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
-                  })}
+                  {stoolShown && (
+                    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
+                      {failed && <NotSaved hint="Tap the type again." />}
+                      <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
+                    </Card>
+                  )}
+                  {workoutShown && <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />}
+                  {!AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
                 </>
-              )
-            }
-          </Week>
-          {place === "shared" ? (
-            <HomeCard day={day} onEdit={() => setOpen({ sheet: "edit home" })} onPrint={() => setOpen({ sheet: "print" })} today={today} marks={marks} onMark={setMarks} covered={open !== null} />
-          ) : (
-            <>
-              {stoolShown && (
-                <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen({ sheet: "edit stool" })}>
-                  {failed && <NotSaved hint="Tap the type again." />}
-                  <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
-                </Card>
               )}
-              {workoutShown && <WorkoutCard exercises={exercises} done={workouts.get(day) ?? []} onPick={(exercise, saved) => lift(exercise, day, saved)} onEdit={() => setOpen({ sheet: "edit workout" })} />}
-              {!AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
             </>
+          ) : (
+            <Arriving />
           )}
         </>
-      ) : unreachable ? (
-        <NotSaved what="Couldn’t load your records." onRetry={tryAgain} />
-      ) : (
-        <Quiet>Loading your records…</Quiet>
       )}
       <Places now={place} onGo={go} />
       {open?.sheet === "calendar" && <Calendar day={day} today={today} stools={place === "day" && stoolShown ? byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}

@@ -1,8 +1,9 @@
 import { Icon, type IconName } from "./icons";
 
-export type Place = "day" | "shared";
+export type Place = "day" | "trends" | "shared";
 const PLACES: { place: Place; name: string; icon: IconName }[] = [
   { place: "day", name: "Day", icon: "day" },
+  { place: "trends", name: "Trends", icon: "trends" },
   { place: "shared", name: "Shared", icon: "shared" },
 ];
 
