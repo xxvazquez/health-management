@@ -52,7 +52,8 @@ const start = async (paper = false) => {
 
 const track = async (place: string) => {
   await press("Edit our home");
-  fireEvent.change(await screen.findByLabelText("Track"), { target: { value: place } });
+  const turn = await screen.findByRole("switch", { name: "Track on paper" });
+  if ((turn as HTMLInputElement).checked !== (place === "paper")) fireEvent.click(turn);
   await press("Done");
 };
 

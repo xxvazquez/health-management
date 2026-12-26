@@ -214,7 +214,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 
 ### In the app or on paper
 
-**Track** in Edit our home chooses one of the two for both people. Changing it keeps everything recorded.
+**Track on paper** in Edit our home is a switch, the same for both people. Off, tasks are tracked in the app. Changing it keeps everything recorded.
 
 | | In the app | On paper |
 |---|---|---|
@@ -374,7 +374,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
-| `Toggle` | What a heading turns on or off. Choosing between several is for boxes and `Slim` |
+| `Toggle` | What a heading or a row turns on or off. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
 | `Section` | A group with a band above it. Every one opens and closes with a tap on its name |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and the cards of Trends have it |

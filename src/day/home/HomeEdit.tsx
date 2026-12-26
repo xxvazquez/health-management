@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
-import { Field, Fields } from "../parts/Fields";
+import { Row, Tile } from "../parts/Row";
+import { Toggle } from "../parts/Toggle";
 import { OnBand, Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
@@ -35,8 +36,6 @@ function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTa
     </Section>
   );
 }
-
-const PLACES = { phone: "In the app", paper: "On paper" };
 
 /** Where the home tasks are tracked, which there are, in what order, and new ones. A tap on one opens it. */
 export function HomeEdit({ onClose }: { onClose: () => void }) {
@@ -89,19 +88,11 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         {failed && <NotSaved />}
         {tasks.length === 0 && <Quiet>No home tasks yet. Add one with +.</Quiet>}
         {tasks.length > 0 && (
-          <Fields>
-            <Field label="Track">
-              <select value={paper ? "paper" : "phone"} onChange={(event) => {
-                const tracking = event.target.value as keyof typeof PLACES;
-                void change(async () => [setHome(await read("home_settings"), us, { tracking })]);
-              }}>
-                {Object.entries(PLACES).map(([place, name]) => (
-                  <option key={place} value={place}>{name}</option>
-                ))}
-              </select>
-              <Icon name="choose" size={16} />
-            </Field>
-          </Fields>
+          <Row
+            picture={<Tile icon="print" />}
+            name="Track on paper"
+            end={<Toggle says="Track on paper" on={paper} onTurn={(on) => void change(async () => [setHome(await read("home_settings"), us, { tracking: on ? "paper" : "phone" })])} />}
+          />
         )}
         {inGroups(tasks.filter((one) => !one.archived)).map((group) => (
           <Group key={group.name} name={group.name} tasks={group.tasks} onOrder={(ids) => void order(ids)}>
