@@ -67,6 +67,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 | `npm run test` | Unit and component tests (Vitest) |
 | `npm run build` | Production build into `out/` |
 | `npm run test:smoke` | Browser tests against `out/` ([how to run them](docs/architecture.md#testing)) |
+| `npm run clean` | Removes what tests and iCloud leave behind, such as `stool 2.ts`, and names the copies that differ from their original |
 
 ---
 

@@ -515,7 +515,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 - a button with a word that isn't a `Press` or a `Word`
 - the same class in two files, or four lines of code copied to another file, anywhere in `src/`
 - five declarations that two rules in `styles/` share
-- a colour, size or space typed into a component, or a text size that isn't one of the six
+- a colour, size or space typed into a component, or a text size that isn't one of the five
 
 What may stand in two places is listed in the test, with the reason. A browser test compares the headers and margins as they appear on screen. A new card is compared by itself; a new sheet has to be added to that test.
 
