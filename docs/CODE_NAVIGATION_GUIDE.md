@@ -30,61 +30,66 @@ What each review changed is in the [review log](#review-log) at the end.
 
 ### What the colours mean
 
-Every diagram here uses the same ones. Dark green means it is live.
+The colour of a box says **what kind of file it is**, the same in every diagram. A darker shade is what lies underneath: shared pieces under the screens, the database under the saving.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    SC["Screen"] ~~~ LO["Look"] ~~~ PA["Shared piece"] ~~~ RU["Rules"]
-    DA["Saving"] ~~~ DB[("Database")] ~~~ MA["Email"] ~~~ ST["A step or question"]
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
-    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
-    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
-    classDef rule fill:#fbf0a9,stroke:#a8911f,color:#222
-    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
-    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
-    classDef mail fill:#f8cfd8,stroke:#b8566d,color:#222
-    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    SC("<b>Screen</b><br/>what I see and tap") ~~~ PA("<b>Shared piece</b><br/>used on many screens") ~~~ LO("<b>Look</b><br/>colours, sizes, fonts")
+    DA("<b>Saving</b><br/>on the phone, and sending") ~~~ DB("<b>Database</b><br/>where records stay") ~~~ RU("<b>Rules</b><br/>lists and calculations")
+    MA("<b>Email</b><br/>reminders, weekly email") ~~~ ST("<b>Step</b><br/>something I do or decide") ~~~ LI("<b>Live</b><br/>everyone sees it")
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     class SC screen
-    class LO look
+    classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
     class PA part
+    classDef look fill:#dcdfc4,stroke:#bfc49b,color:#51562f,rx:12,ry:12
+    class LO look
+    classDef rule fill:#eedfca,stroke:#d9c09b,color:#6b5340,rx:12,ry:12
     class RU rule
+    classDef data fill:#dbe0e4,stroke:#b9c1c8,color:#33373a,rx:12,ry:12
     class DA data
+    classDef db fill:#b3bec7,stroke:#93a1ac,color:#1f2b30,rx:12,ry:12
     class DB db
+    classDef mail fill:#e5b0bc,stroke:#cf8f9e,color:#5b2f3a,rx:12,ry:12
     class MA mail
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     class ST step
+    classDef live fill:#3a6456,stroke:#3a6456,color:#ffffff,rx:12,ry:12
+    class LI live
 ```
 
 ### The map
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TB
     subgraph SCREEN["What I see · src/day/"]
-        DAY["Day<br/>stool/ · workout/"]
-        TRENDS["Trends<br/>trends/"]
-        SHARED["Shared<br/>home/"]
+        DAY("Day<br/>stool/ · workout/")
+        TRENDS("Trends<br/>trends/")
+        SHARED("Shared<br/>home/")
     end
-    LOOK["How it looks<br/>src/day/styles/"]
-    PARTS["Shared pieces<br/>src/day/parts/"]
-    DATA["Saving and sending<br/>src/data/"]
-    DB[("Database<br/>supabase/schema.sql")]
-    MAIL["Emails<br/>supabase/functions/"]
+    LOOK("How it looks<br/>src/day/styles/")
+    PARTS("Shared pieces<br/>src/day/parts/")
+    DATA("Saving and sending<br/>src/data/")
+    DB("Database<br/>supabase/schema.sql")
+    MAIL("Emails<br/>supabase/functions/")
     LOOK --> SCREEN
     PARTS --> SCREEN
     SCREEN --> DATA --> DB
     DB --> MAIL
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
-    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
-    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
-    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
-    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
-    classDef mail fill:#f8cfd8,stroke:#b8566d,color:#222
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    classDef look fill:#dcdfc4,stroke:#bfc49b,color:#51562f,rx:12,ry:12
+    classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
+    classDef data fill:#dbe0e4,stroke:#b9c1c8,color:#33373a,rx:12,ry:12
+    classDef db fill:#b3bec7,stroke:#93a1ac,color:#1f2b30,rx:12,ry:12
+    classDef mail fill:#e5b0bc,stroke:#cf8f9e,color:#5b2f3a,rx:12,ry:12
     class DAY,TRENDS,SHARED screen
     class LOOK look
     class PARTS part
     class DATA data
     class DB db
     class MAIL mail
-    style SCREEN fill:#f7f1fa,stroke:#8a63a3,color:#222
+    style SCREEN fill:#f7f3f6,stroke:#e3d6e0,color:#5f4358,rx:16,ry:16
 ```
 
 ### Which folder is it?
@@ -182,13 +187,14 @@ flowchart TB
 > **One place decides.** Nearly every colour, size and space is a named value at the top of [`src/day/styles/day.css`](../src/day/styles/day.css). Change it there and the whole app follows. Never type a colour into a single screen: a test stops it.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    T["Named values<br/>day.css"] --> C["Look of each piece<br/>cards.css, week.css ..."]
-    C --> P["Shared pieces<br/>src/day/parts/"]
-    P --> S["All screens"]
-    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
-    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    T("Named values<br/>day.css") --> C("Look of each piece<br/>cards.css, week.css ...")
+    C --> P("Shared pieces<br/>src/day/parts/")
+    P --> S("All screens")
+    classDef look fill:#dcdfc4,stroke:#bfc49b,color:#51562f,rx:12,ry:12
+    classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     class T,C look
     class P part
     class S screen
@@ -290,14 +296,15 @@ node scripts/phosphor.mjs
 ### Shared piece or single screen?
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TD
-    Q["I want something to look or work differently"] --> A{"Everywhere?"}
-    A -->|Yes| P["Change the piece in src/day/parts/<br/>or the value in day.css"]
-    A -->|"Only for stool,<br/>workout or home"| F["Change its own folder"]
-    P --> R["Then look at Day, Trends, Shared<br/>and Settings"]
-    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
-    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    Q("I want something to look or work differently") --> A(["Everywhere?"])
+    A -->|Yes| P("Change the piece in src/day/parts/<br/>or the value in day.css")
+    A -->|"Only for stool,<br/>workout or home"| F("Change its own folder")
+    P --> R("Then look at Day, Trends, Shared<br/>and Settings")
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     class Q,A,R step
     class P part
     class F screen
@@ -326,22 +333,23 @@ The full list is in [shared parts](architecture.md#shared-parts).
 ### What opens what
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TD
-    APP["DayScreen.tsx"] --> IN{"Signed in?"}
-    IN -->|No| SIGN["SignIn.tsx"]
-    IN -->|Yes| BAR["Places.tsx · bottom bar"]
-    BAR --> D["Day"]
-    BAR --> T["Trends"]
-    BAR --> S["Shared"]
-    D --> SC["Stool card → StoolSheet, StoolEdit"]
-    D --> WC["Workout card → WorkoutSheet, WorkoutEdit"]
-    S --> HC["Our home card → HomeEdit, TaskSheet, HomePrint"]
-    T --> TC["StoolWeeks, WorkoutWeeks → ExerciseWeeks"]
-    D --> CAL["Calendar.tsx"]
-    BAR --> SET["Settings.tsx → Areas, Weekly email, Help"]
-    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
-    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
+    APP("DayScreen.tsx") --> IN(["Signed in?"])
+    IN -->|No| SIGN("SignIn.tsx")
+    IN -->|Yes| BAR("Places.tsx · bottom bar")
+    BAR --> D("Day")
+    BAR --> T("Trends")
+    BAR --> S("Shared")
+    D --> SC("Stool card → StoolSheet, StoolEdit")
+    D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
+    S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
+    T --> TC("StoolWeeks, WorkoutWeeks → ExerciseWeeks")
+    D --> CAL("Calendar.tsx")
+    BAR --> SET("Settings.tsx → Areas, Weekly email, Help")
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
     class IN step
     class APP,SIGN,D,T,S,SC,WC,HC,TC,CAL,SET screen
     class BAR part
@@ -494,17 +502,18 @@ Lauva tracks **stool, workout and home tasks**. There is no code for supplements
 ### From a tap to the database
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    TAP["A tap<br/>StoolSheet.tsx"] --> SAVE["save()<br/>DataProvider.tsx"]
-    SAVE --> PHONE[("On the phone<br/>store.ts")]
-    PHONE --> SYNC["Sending<br/>sync.ts"]
-    SYNC --> SERVER["server.ts"]
-    SERVER --> DB[("Supabase")]
+    TAP("A tap<br/>StoolSheet.tsx") --> SAVE("save()<br/>DataProvider.tsx")
+    SAVE --> PHONE("On the phone<br/>store.ts")
+    PHONE --> SYNC("Sending<br/>sync.ts")
+    SYNC --> SERVER("server.ts")
+    SERVER --> DB("Supabase")
     DB -->|"Changes from<br/>other phones"| PHONE
-    PHONE --> SHOW["The screen"]
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
-    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
-    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
+    PHONE --> SHOW("The screen")
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    classDef data fill:#dbe0e4,stroke:#b9c1c8,color:#33373a,rx:12,ry:12
+    classDef db fill:#b3bec7,stroke:#93a1ac,color:#1f2b30,rx:12,ry:12
     class TAP,SHOW screen
     class SAVE,PHONE,SYNC,SERVER data
     class DB db
@@ -593,15 +602,16 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 ### Emails and scheduling
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    CLOCK["Every 15 minutes"] --> INDEX["index.ts<br/>decides and sends"]
-    INDEX --> DUE["due.ts<br/>home reminder"]
-    INDEX --> WEEK["weekly.ts<br/>weekly email"]
-    DUE --> LOOKF["look.ts<br/>how it looks"]
+    CLOCK("Every 15 minutes") --> INDEX("index.ts<br/>decides and sends")
+    INDEX --> DUE("due.ts<br/>home reminder")
+    INDEX --> WEEK("weekly.ts<br/>weekly email")
+    DUE --> LOOKF("look.ts<br/>how it looks")
     WEEK --> LOOKF
-    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
-    classDef mail fill:#f8cfd8,stroke:#b8566d,color:#222
-    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef mail fill:#e5b0bc,stroke:#cf8f9e,color:#5b2f3a,rx:12,ry:12
+    classDef look fill:#dcdfc4,stroke:#bfc49b,color:#51562f,rx:12,ry:12
     class CLOCK step
     class INDEX,DUE,WEEK mail
     class LOOKF look
@@ -618,13 +628,14 @@ flowchart LR
 ### How two parts of the app talk
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    A["WorkoutSheet saves a weight"] --> D["useData()"]
-    D --> B["Day card"]
-    D --> C["Week"]
-    D --> E["Trends"]
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
-    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
+    A("WorkoutSheet saves a weight") --> D("useData()")
+    D --> B("Day card")
+    D --> C("Week")
+    D --> E("Trends")
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    classDef data fill:#dbe0e4,stroke:#b9c1c8,color:#33373a,rx:12,ry:12
     class A,B,C,E screen
     class D data
 ```
@@ -741,12 +752,13 @@ The browser tests need a special build first: see [testing](architecture.md#test
 *Example: "Effort", with Low, Medium and High.*
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    A["Database<br/>column"] --> B["stool.ts<br/>words"] --> C["arrange.ts<br/>heading"] --> D["StoolSheet.tsx<br/>boxes"] --> E["StoolEdit.tsx<br/>icon"] --> F["Test, docs"]
-    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
-    classDef rule fill:#fbf0a9,stroke:#a8911f,color:#222
-    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
-    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    A("Database<br/>column") --> B("stool.ts<br/>words") --> C("arrange.ts<br/>heading") --> D("StoolSheet.tsx<br/>boxes") --> E("StoolEdit.tsx<br/>icon") --> F("Test, docs")
+    classDef db fill:#b3bec7,stroke:#93a1ac,color:#1f2b30,rx:12,ry:12
+    classDef rule fill:#eedfca,stroke:#d9c09b,color:#6b5340,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     class A db
     class B,C rule
     class D,E screen
@@ -870,11 +882,12 @@ Change all of them together:
 ## 11. Development workflow
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    F["Find the file<br/>here"] --> C["Change it"] --> T["Try it"] --> K["Check it"] --> S["Commit"] --> P["Push"]
-    P --> L["Live at lauva.pl<br/>if all checks pass"]
-    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
-    classDef live fill:#3a6456,stroke:#1f2b30,color:#fff
+    F("Find the file<br/>here") --> C("Change it") --> T("Try it") --> K("Check it") --> S("Commit") --> P("Push")
+    P --> L("Live at lauva.pl<br/>if all checks pass")
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef live fill:#3a6456,stroke:#3a6456,color:#ffffff,rx:12,ry:12
     class F,C,T,K,S,P step
     class L live
 ```
