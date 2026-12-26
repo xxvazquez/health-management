@@ -9,6 +9,9 @@ async function archive(where: Page | Locator, name: string) {
   await expect(question).toHaveCount(0);
 }
 
+/** Loads the page again. A sheet that just closed may still be stepping back in the history, which can break off a load. */
+const loadAgain = (page: Page) => expect(() => page.reload()).toPass();
+
 /** Chooses something in the week. Not with `click`: when the page still moves,
  * that forces a scroll, which swipes the strip to another week. */
 async function chooseInWeek(what: Locator) {
@@ -35,7 +38,7 @@ test.describe("day", () => {
       await expect(page.getByText(/only on this phone/)).toBeVisible();
       await context.setOffline(false);
       await expect(page.getByText(/only on this phone/)).toHaveCount(0);
-      await page.reload();
+      await loadAgain(page);
       await chooseInWeek(today);
       await sheet.getByRole("button", { name: "Edit", exact: true }).click();
       await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
@@ -50,7 +53,7 @@ test.describe("day", () => {
     await sheet.getByRole("button", { name: "2.5 kg more", exact: true }).click();
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(sheet).toHaveCount(0);
-    await page.reload();
+    await loadAgain(page);
     await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
   });
 
@@ -310,7 +313,7 @@ test.describe("day", () => {
     await expect(paper.getByRole("button", { name: "Bring back Two sheets" })).toBeVisible();
     await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
     await paper.getByRole("button", { name: "Done" }).click();
-    await page.reload();
+    await loadAgain(page);
     await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last());
     await stool.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
@@ -513,7 +516,7 @@ test.describe("day", () => {
     await box(before[2]).click();
     await expect(box(before[2])).toHaveAttribute("aria-pressed", "true");
     await sheet.getByRole("button", { name: "Done" }).click();
-    await page.reload();
+    await loadAgain(page);
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     await expect.poll(names).toEqual(moved);
   });
@@ -864,7 +867,7 @@ test.describe("day", () => {
     await period.selectOption("Everything");
     // Loading again stays on the place one went to.
     await page.getByRole("button", { name: "Day", exact: true }).click();
-    await page.reload();
+    await loadAgain(page);
     await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeVisible();
     // A card opens its own trends. Back closes a sheet there first, then leads to the same spot of Day.
     await page.setViewportSize({ width: 375, height: 420 });
