@@ -181,7 +181,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
   - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.
   - **End:** the waves, as below the last card of a page.
   - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
-  - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Each header has its plain colour behind them, for an email app that blocks pictures.
+  - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Each header has its plain colour behind them, for an email app that blocks pictures. Email apps keep a picture by its name, so a changed one gets a new name.
   - **Limits:** some email apps, such as Gmail, use the device's own letters. Outlook on Windows gets a fixed width and Arial, and shows square corners.
 - `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. It fills the sign-in, where a phone shows only its middle, and a piece of it is in every header and below the last card of a page
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

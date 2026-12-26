@@ -109,7 +109,7 @@ const topOf = (title: string, when: string) =>
       picture: "email-top.jpg",
       inside:
         `${WIDE}><tr><td><h1 style="margin:0;font-weight:400;${letters("page", LOOK["on-place"])}line-height:1.12;">${title}</h1></td>` +
-        `<td width="30" align="right"><img src="${SITE}/icons/email-logo.png" width="30" height="24" alt="Lauva" style="display:block;${letters("label", LOOK["on-place"])}"></td></tr></table>`,
+        `<td width="30" align="right"><img src="${SITE}/icons/email-mark.png" width="30" height="24" alt="Lauva" style="display:block;${letters("label", LOOK["on-place"])}"></td></tr></table>`,
     },
     `${WIDE}><tr><td height="${LOOK.box}" style="height:${LOOK.box}px;padding:4px ${LOOK.side}px;${letters("text", LOOK.ink)}">${when}</td></tr></table>`,
   );
