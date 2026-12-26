@@ -720,8 +720,8 @@ test.describe("day", () => {
     await sheet.getByRole("textbox", { name: "Note" }).fill("After lunch");
     await sheet.getByRole("button", { name: "Done" }).click();
     await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last());
-    await expect(sheet.locator("dt")).toHaveText(["Type", "Time", "Pellets", "Size", "Colour", "Time on toilet", "Note"]);
-    await expect(sheet.locator("dd")).toHaveText(["2", /^\d\d:\d\d$/, "4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
+    await expect(sheet.locator("dt")).toHaveText(["Type", "Day", "Time", "Pellets", "Size", "Colour", "Time on toilet", "Note"]);
+    await expect(sheet.locator("dd")).toHaveText(["2", /^\w+day \d+ \w+/, /^\d\d:\d\d$/, "4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
     // Every row is as tall as the others, from side to side, right below the one before. A note stands below its name.
     const rows = await sheet.evaluate((box) => {
       const at = (one: Element) => one.getBoundingClientRect();
