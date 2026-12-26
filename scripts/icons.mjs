@@ -76,6 +76,3 @@ for (const size of [192, 512]) {
   await (await square(size, 0.78, WHITE)).removeAlpha().toFile(`public/icons/icon-${size}.png`);
   await (await square(size, 0.66, WHITE)).removeAlpha().toFile(`public/icons/maskable-icon-${size}.png`);
 }
-// Android draws a notification's badge from its shape alone.
-const shape = await (await square(96, 0.92, CLEAR)).ensureAlpha().extractChannel("alpha").toBuffer();
-await sharp({ create: { width: 96, height: 96, channels: 3, background: WHITE } }).joinChannel(shape).png().toFile("public/icons/badge-96.png");

@@ -56,19 +56,3 @@ self.addEventListener("fetch", (event) => {
   const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS)).then(() => kept(request)).then((page) => page ?? fresh);
   event.respondWith(Promise.race([fresh.catch(async (error) => (await kept(request)) ?? Promise.reject(error)), slow]));
 });
-
-self.addEventListener("push", (event) => {
-  let told = {};
-  try {
-    told = event.data?.json() ?? {};
-  } catch {
-    // Without readable words it still has to show something.
-  }
-  // Android draws the badge from its shape alone.
-  event.waitUntil(self.registration.showNotification(told.title ?? "Lauva", { body: told.body ?? "", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: told.tag }));
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(([open]) => (open ? open.focus() : self.clients.openWindow("/"))));
-});
