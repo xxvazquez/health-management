@@ -23,7 +23,7 @@ const KINDS: { name: string; kinds: SheetKind[] }[] = [
   { name: "Monthly and yearly", kinds: ["monthly", "seasonal"] },
 ];
 
-const pictureOf = (page: SheetPage) => <Picture icon={page.icon ?? page.sections[0].rows.find((task) => task.icon)?.icon ?? null} name={page.name} />;
+const pictureOf = (page: SheetPage) => <Picture icon={page.sections[0].rows.find((task) => task.icon)?.icon ?? null} name={page.name} />;
 
 /** Gives the PDF to the phone's own share window, which can print it, or
  * saves it. False when the phone wants a fresh tap for that. */

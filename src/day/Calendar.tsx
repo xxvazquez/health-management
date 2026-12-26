@@ -7,13 +7,10 @@ import { Month } from "./parts/Month";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Sheet, Tools } from "./parts/Sheet";
 import { band, BANDS, face, furthest, type Stool } from "./stool/stool";
-import { weekStart } from "./home/sheets";
-import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "./time";
+import { dateOfMonth, dayAndMonth, monthDays, WEEKDAYS } from "./time";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 type Kind = (typeof KINDS)[number]["band"];
-
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) => write(addDays(weekStart("2026-01-01"), i), { weekday: "short" }));
 
 /** Stool and period by month. The month is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
  * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon is the

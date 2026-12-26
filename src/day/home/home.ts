@@ -3,8 +3,8 @@ import type { Row } from "@/data/tables";
 import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, namedDay, shortDay } from "../time";
-import { isOn, WEEKDAYS, weekday, weekStart, yearBlock } from "./sheets";
+import { addDays, namedDay, shortDay, WEEKDAYS, weekday, weekStart } from "../time";
+import { isOn, yearBlock } from "./sheets";
 
 export { after, canRemind, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 

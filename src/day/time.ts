@@ -34,6 +34,11 @@ export const shortDay = (day: string) => `${write(day, { weekday: "short" }).sli
 export const pastDay = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
 /** "14–20 Dec", or "29 Dec 25 – 20 Dec" when it began in a year before that of `today`. */
 export const pastDays = (start: string, end: string, today: string) => (start.slice(0, 4) === today.slice(0, 4) ? daysAndMonth(start, end) : `${pastDay(start, today)} – ${pastDay(end, today)}`);
+/** From Monday on, in the three letters they always have. */
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** 0 is Monday, 6 is Sunday. */
+export const weekday = (day: string) => (noon(day).getDay() + 6) % 7;
+export const weekStart = (day: string) => addDays(day, -weekday(day));
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });
 
 /** Every day of the month, with how many empty places come before a Monday start. */
@@ -41,5 +46,5 @@ export function monthDays(month: string): { lead: number; days: string[] } {
   const first = `${month}-01`;
   const days: string[] = [];
   for (let day = first; day.startsWith(month); day = addDays(day, 1)) days.push(day);
-  return { lead: (noon(first).getDay() + 6) % 7, days };
+  return { lead: weekday(first), days };
 }

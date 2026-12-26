@@ -1,8 +1,8 @@
 import { Field } from "../parts/Fields";
 import { Icon } from "../parts/icons";
-import { addDays, addMonths, dayAndMonth, monthName, wholeDay } from "../time";
+import { addDays, addMonths, dayAndMonth, monthName, weekStart, wholeDay } from "../time";
 import { UNITS, type HomeTask, type Repeat } from "./home";
-import { isOn, weekStart } from "./sheets";
+import { isOn } from "./sheets";
 
 /** The next days, weeks or months one can start in: as many as there are until it would come again. */
 function startsFrom(repeat: Repeat, every: number, today: string) {

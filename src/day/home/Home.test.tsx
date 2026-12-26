@@ -8,9 +8,8 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
-import { addDays, dayOf } from "../time";
+import { addDays, dayOf, weekStart } from "../time";
 import { isLate, nextEmail, type Covers, type Done, type HomeTask, type Repeat } from "./home";
-import { weekStart } from "./sheets";
 
 const ME = "me";
 const today = dayOf(new Date());

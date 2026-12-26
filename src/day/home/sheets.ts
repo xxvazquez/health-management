@@ -1,4 +1,4 @@
-import { addDays, daysBetween } from "../time";
+import { addDays, daysBetween, WEEKDAYS, weekday, weekStart } from "../time";
 import type { HomeTask, Repeat } from "./home";
 
 // The printed sheets: A4 landscape, 9 mm circles for 8 mm stickers.
@@ -24,14 +24,10 @@ export interface SheetSection {
   rows: HomeTask[];
 }
 export interface SheetPage {
-  /** `kind/name`, the key its settings are stored under. */
+  /** `kind/name`. */
   key: string;
   name: string;
   kind: SheetKind;
-  icon: string | null;
-  others: number;
-  /** Has a shared task, so its settings are the household's, not yours. */
-  shared: boolean;
   sections: SheetSection[];
 }
 
@@ -40,7 +36,6 @@ const ROOM = 584.25 - 53.25 - 10;
 export const HEADING = 23;
 const PAD = 4.5;
 export const PAIR = 5;
-export const OTHER = 51;
 const WEEKS = 15;
 
 // ---- dates: ISO strings, so time zones never shift a day ----
@@ -54,12 +49,8 @@ function addMonthsIso(iso: string, n: number): string {
   return toIso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)));
 }
 const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
-/** 0 = Monday … 6 = Sunday. */
-export const weekday = (iso: string) => (toDate(iso).getUTCDay() + 6) % 7;
-export const weekStart = (iso: string) => addDays(iso, -weekday(iso));
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const monthName = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
 /** "Jan", "Sep": always three letters, as on the printed sheets. */
 const shortMonth = (iso: string) => monthName(iso).slice(0, 3);
@@ -68,29 +59,10 @@ const shortMonth = (iso: string) => monthName(iso).slice(0, 3);
 
 const taskDays = (task: HomeTask) => (task.days && task.days.length ? task.days : ALL_DAYS);
 
-/** A printed page's own settings: its tab picture and write-in rows. */
-export interface SheetPageSettings {
-  icon?: string;
-  writeIn?: number;
-}
-
-/** The household's settings per page key, from the shared rows: the newest
- * row wins when both partners saved the same page. */
-export function sharedPageSettings(rows: { kind: string; name: string; icon: string | null; writeIn: number; updatedAt: string }[]): Record<string, SheetPageSettings & { updatedAt: string }> {
-  const out: Record<string, SheetPageSettings & { updatedAt: string }> = {};
-  for (const row of rows) {
-    const key = `${row.kind}/${row.name}`;
-    if (out[key] && out[key].updatedAt >= row.updatedAt) continue;
-    out[key] = { icon: row.icon ?? undefined, writeIn: row.writeIn || undefined, updatedAt: row.updatedAt };
-  }
-  return out;
-}
-
 /** The printed pages, daily first. A task goes on the page of its
  * category under its section; tasks with the same section share
- * a band. Archived tasks are left off. A shared page takes the household's
- * settings (`shared`), a personal one yours (`settings`). */
-export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPageSettings> = {}, shared: Record<string, SheetPageSettings> = {}): SheetPage[] {
+ * a band. Archived tasks are left off. */
+export function sheetPages(tasks: HomeTask[]): SheetPage[] {
   const pages = new Map<string, SheetPage>();
   for (const task of tasks) {
     if (task.archived) continue;
@@ -98,17 +70,11 @@ export function sheetPages(tasks: HomeTask[], settings: Record<string, SheetPage
     const kind = KIND_OF[task.repeat];
     const key = `${kind}/${name}`;
     let page = pages.get(key);
-    if (!page) pages.set(key, (page = { key, name, kind, icon: null, others: 0, shared: false, sections: [] }));
-    if (task.shared) page.shared = true;
+    if (!page) pages.set(key, (page = { key, name, kind, sections: [] }));
     const band = task.section?.trim() ?? "";
     let section = page.sections.find((s) => s.band === band);
     if (!section) page.sections.push((section = { band, rows: [] }));
     section.rows.push(task.noteInApp ? { ...task, note: "" } : task);
-  }
-  for (const page of pages.values()) {
-    const own = (page.shared ? shared : settings)[page.key];
-    page.icon = own?.icon || null;
-    page.others = own?.writeIn ?? 0;
   }
   return [...pages.values()].sort((a, b) => SHEET_KINDS.indexOf(a.kind) - SHEET_KINDS.indexOf(b.kind));
 }
@@ -156,20 +122,6 @@ export function splitPage(page: SheetPage): SheetSection[][] {
     current.push({ band, rows: group });
   }
   if (!current.length) return parts;
-  if (page.others * OTHER > left) {
-    // The write-in rows never stand alone on a page. The last section goes with them, whole, unless the two
-    // together are taller than a page; then a few of its tasks do.
-    const last = current[current.length - 1];
-    const height = (last.band ? HEADING : 0) + last.rows.reduce((sum, t) => sum + rowHeight(t), 0);
-    if (current.length > 1 && height + page.others * OTHER <= ROOM) {
-      parts.push(current.slice(0, -1));
-      current = [last];
-    } else {
-      const moved = last.rows.length > 2 ? last.rows.splice(-2) : [];
-      parts.push(current);
-      current = [{ band: last.band, rows: moved }];
-    }
-  }
   parts.push(current);
   return parts;
 }
@@ -243,8 +195,6 @@ export function weekBlocks(month: string, started: string, fromHalf: boolean): s
 export interface PaperPage {
   page: SheetPage;
   part: SheetSection[];
-  /** The last paper page of its page: carries the write-in rows. */
-  last: boolean;
   title: string;
   columns: SheetColumn[];
   /** Grid columns: 16 for both halves of a daily page, so they line up. */
@@ -276,9 +226,9 @@ export interface PrintOptions {
  * Daily: the front (1–16) and back (17–end) of each page together. */
 export function paperPages(pages: SheetPage[], month: string, { started, fromHalf }: PrintOptions): PaperPage[] {
   const out: PaperPage[] = [];
-  const each = (page: SheetPage, make: (base: Pick<PaperPage, "page" | "part" | "last" | "title">) => void) => {
+  const each = (page: SheetPage, make: (base: Pick<PaperPage, "page" | "part" | "title">) => void) => {
     const parts = splitPage(page);
-    parts.forEach((part, i) => make({ page, part, last: i === parts.length - 1, title: titleOf(page, part, parts.length) }));
+    parts.forEach((part) => make({ page, part, title: titleOf(page, part, parts.length) }));
   };
   const daily = pages.filter((p) => p.kind === "daily");
   const weekly = pages.filter((p) => p.kind === "weekly");

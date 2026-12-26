@@ -1,6 +1,6 @@
 import fontkit from "@pdf-lib/fontkit";
 import { LineCapStyle, LineJoinStyle, PDFDocument, popGraphicsState, pushGraphicsState, rgb, setLineJoin, type PDFFont, type PDFPage } from "pdf-lib";
-import { CIRCLE, HEADING, OTHER, PAIR, circlesOf, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
+import { CIRCLE, HEADING, PAIR, circlesOf, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
 import { loadPicture, type IconNode } from "../parts/pictures";
 
 // Draws the paper pages from sheets.ts as a PDF: black on white, thin
@@ -213,14 +213,13 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
     { x: fx, y: H - fy, borderColor: FRAME, borderWidth: 0.5 },
   );
 
-  // Tab: icon, title (the last word bold), divider, dates.
-  const pageIcon = paper.page.icon ? icons.get(paper.page.icon) : null;
+  // Tab: title (the last word bold), divider, dates.
   const words = paper.title.split(" ");
   const light = words.slice(0, -1).join(" ");
   const bold = words[words.length - 1];
   const titleW = (light ? fonts.light.widthOfTextAtSize(light, 13) + 0.27 * 13 : 0) + fonts.bold.widthOfTextAtSize(bold, 13);
   const moW = Math.max(fonts.bold.widthOfTextAtSize(paper.when, 8.5), paper.span ? fonts.regular.widthOfTextAtSize(paper.span, 7) : 0);
-  const content = (pageIcon ? 15 + 9 : 0) + titleW + 9 + 0.5 + 9 + moW;
+  const content = titleW + 9 + 0.5 + 9 + moW;
   const tabW = 0.5 + 12 + content + 14 + 0.5;
   const tabX = 34 + TAB[paper.page.kind] * (W - 68 - tabW);
   const tabTop = 7;
@@ -232,10 +231,6 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
 
   const itemTop = 14; // the tab's 15pt-high items, centred in it
   let x = tabX + 0.5 + 12;
-  if (pageIcon) {
-    drawIcon(page, pageIcon, x, itemTop, 15);
-    x += 15 + 9;
-  }
   const titleBase = baseline(itemTop + 1, 13, 13);
   if (light) {
     text(page, light, x, titleBase, 13, fonts.light);
@@ -315,18 +310,6 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
       y += h;
     }
   }
-
-  const others = paper.last ? paper.page.others : 0;
-  for (let n = 0; n < others; n++) {
-    label(icons.get("lucide:pencil"), ["other"], [], OTHER);
-    columns.forEach((_, i) => {
-      const centre = cellsX + i * cellW + cellW / 2;
-      circle(page, centre - CIRCLE / 2, y + 3, false);
-      hline(page, centre - 14.5, centre + 14.5, y + 3 + CIRCLE + 17 - 0.375, 0.75, hex("#777777"));
-    });
-    rowFrame(OTHER);
-    y += OTHER;
-  }
 }
 
 async function fontBytes(name: string): Promise<ArrayBuffer> {
@@ -340,9 +323,8 @@ export async function buildHomeSheetsPdf(papers: PaperPage[], isOff: (iso: strin
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const [regular, light, bold] = await Promise.all(["Inter-Regular.ttf", "Inter-Light.ttf", "Inter-Bold.ttf"].map(async (f) => doc.embedFont(await fontBytes(f), { subset: false })));
-  const keys = new Set<string>(["lucide:pencil"]);
+  const keys = new Set<string>();
   for (const p of papers) {
-    if (p.page.icon) keys.add(p.page.icon);
     for (const s of p.part) for (const t of s.rows) if (t.icon) keys.add(t.icon);
   }
   const icons = new Map<string, IconShape | null>();

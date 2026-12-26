@@ -14,11 +14,10 @@ import { Section } from "../parts/Section";
 import { Sheet, Tools, useDiscard } from "../parts/Sheet";
 import { Toggle } from "../parts/Toggle";
 import { sortedBy } from "../parts/words";
-import { dayOf } from "../time";
+import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
 import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type Repeat, type TaskWords } from "./home";
-import { WEEKDAYS } from "./sheets";
 
 /** The first ones stand on the page itself. */
 const COMMON = picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]);

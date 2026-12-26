@@ -1,7 +1,6 @@
-import { weekStart } from "../home/sheets";
 import type { Mark } from "../parts/Charts";
 import { band, face, type Stool } from "../stool/stool";
-import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, write } from "../time";
+import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, weekStart, write } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Point, Trend } from "./statistics";
 
