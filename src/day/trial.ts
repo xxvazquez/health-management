@@ -83,7 +83,11 @@ function sample(today: string, owner: string): [string, Row][] {
       .filter((ago) => ago < 200 || ago > 216)
       .map((ago, i) => {
         const types = OLDER.find(([from]) => ago > from)![1];
-        return stool(ago, i % 3 ? "08:40" : "17:25", types[i % types.length]);
+        const more: Row = { ...(i % 9 === 0 && { symptoms: ["Incomplete evacuation"] }), ...(i % 14 === 3 && { symptoms: ["Urgency"] }), ...(i % 11 === 5 && { characteristics: ["Straining"] }), ...(i % 2 && { time_on_toilet_minutes: [5, 10, 5, 15, 20][i % 5] }) };
+        // Harder in the two weeks before a period.
+        const before = (ago - 13) % 28;
+        const harder = before > 0 && before < 13;
+        return stool(ago, i % 3 ? "08:40" : "17:25", types[i % types.length].map((type) => (harder ? Math.max(1, type - 1) : type)), more);
       }),
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
@@ -91,6 +95,8 @@ function sample(today: string, owner: string): [string, Row][] {
     stool(3, "19:05", [6], { symptoms: ["Urgency", "Mucus"], hygiene: ["Dirty", "Water and soap"] }),
     stool(5, "08:30", [4], { floatation: "Partially Floats", note: "After breakfast" }),
     stool(6, "10:15", [2], { amount: "3 pieces" }),
+    stool(41, "09:05", [1, 6], { symptoms: ["Abdominal cramps"] }),
+    stool(120, "08:15", [1], { symptoms: ["Bleeding"] }),
     ...[8, 9, 11, 12, 14, 15, 17, 20, 22, 23, 25, 28, 30, 33, 36, 39].map((ago, i) => stool(ago, i % 3 ? "08:40" : "17:25", [[4], [3], [2, 3], [5], [7], [1]][i % 6])),
     ...["Light", "Medium", "Heavy", "Medium", "Light"].flatMap((intensity, i) => Array.from({ length: 26 }, (_, cycle) => period(13 + cycle * 28 - i, intensity))),
   ];

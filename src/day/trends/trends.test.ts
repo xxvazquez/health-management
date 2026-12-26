@@ -5,8 +5,9 @@ import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
-import { chanceOf, likeness, percentages, shareChange, trendOf } from "./statistics";
-import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, namesOf, partsOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf, whenOf } from "./weeks";
+import { chanceOf, cycleChange, likeness, percentages, shareChange, trendOf } from "./statistics";
+import { cyclesOf, forDoctor, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf } from "./stools";
+import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, spanOf, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -85,6 +86,18 @@ it("gives a date its year only when it wasn't this one", () => {
   expect(["2026-12-14", "2026-06-22", "2025-12-29"].map((day) => pastDays(day, "2026-12-20", "2026-12-26").replace(/\s/g, " "))).toEqual(["14–20 Dec", "22 Jun – 20 Dec", "29 Dec 25 – 20 Dec"]);
 });
 
+describe("a cycle", () => {
+  it("is told to change stools only when enough cycles agree", () => {
+    expect(cycleChange([-1, -1, -1, -1, -1])).toBeNull();
+    // All six the same way is 2 of 64 ways, 3%. With one against, chance does as much.
+    expect(cycleChange([-1, -1, -1, -1, -1, -1])).toBe(-1);
+    expect(cycleChange([1, 1, 1, 1, 1, 1])).toBe(1);
+    expect(cycleChange([-1, -1, -1, -1, -1, 1])).toBe(0);
+    expect(cycleChange([-0.4, -0.4, -0.4, -0.4, -0.4, -0.4])).toBe(0);
+    expect(cycleChange(Array(20).fill(-1))).toBe(-1);
+  });
+});
+
 describe("the weeks", () => {
   // A Saturday, so the week that ended last is 14–20 Dec.
   const today = "2026-12-26";
@@ -106,25 +119,50 @@ describe("the weeks", () => {
     ]);
   });
 
-  it("average the types of stool, with two types in one between them, and leave out a week without any", () => {
-    const stools = [stool("2026-11-23", 3, 4), stool("2026-11-29", 1), stool("2026-12-14", 4), stool("2026-12-22", 7)];
+  it("show every stool by day, by week or by month, as long as the period is, the hardest first", () => {
+    const stools = [stool("2025-12-30", 5), stool("2026-01-05", 3), stool("2026-06-01", 2), stool("2026-12-14", 4), stool("2026-12-15", 2), stool("2026-12-15", 1, 7)];
     const weeks = weeksOf(stools.map(({ date }) => date), today);
-    expect(typeOfWeeks(stoolsOfWeeks(stools, weeks))).toEqual([
-      { week: 0, value: 2.25 },
-      { week: 3, value: 4 },
-    ]);
-  });
-
-  it("show stool by day, by week or by month, as long as the period is", () => {
-    const stools = [stool("2025-12-30", 5), stool("2026-01-05", 3), stool("2026-06-01", 2), stool("2026-12-14", 4), stool("2026-12-15", 1), stool("2026-12-15", 2)];
-    const weeks = weeksOf(stools.map(({ date }) => date), today);
-    const marks = stoolsOfWeeks(stools, weeks);
-    const last = (count: number) => stretchesOf(marks, weeks, weeks.count - count);
-    expect(last(1).map(({ name, value }) => [name, value])).toEqual([["Mon", 4], ["Tue", 1.5], ["Wed", null], ["Thu", null], ["Fri", null], ["Sat", null], ["Sun", null]]);
+    const last = (count: number) => stretchesOf(stoolsOfWeeks(stools, weeks), weeks, weeks.count - count);
+    const read = (count: number) => last(count).map(({ name, stools }) => [name, stools.map(({ stool }) => stool.bristol_scores)]);
+    expect(read(1)).toEqual([["Mon", [[4]]], ["Tue", [[1, 7], [2]]], ["Wed", []], ["Thu", []], ["Fri", []], ["Sat", []], ["Sun", []]]);
     expect(last(2)).toHaveLength(14);
     expect(last(5).map(({ name }) => name)).toEqual(["16 Nov", "23 Nov", "30 Nov", "7 Dec", "14 Dec"]);
-    expect(last(26).at(-1)).toMatchObject({ name: "Dec", when: "Dec", value: 7 / 3 });
+    expect(read(26).at(-1)).toEqual(["Dec", [[1, 7], [2], [4]]]);
     expect(namesOf(last(weeks.count)).map(({ text }) => text)).toEqual(["Feb", "Apr", "Jun", "Aug", "Oct", "Dec"]);
+  });
+
+  it("count a stool of two types once, as the one furthest from 4, and still show both", () => {
+    const weeks = weeksOf(["2026-12-14"], today);
+    expect(stoolsOfWeeks([stool("2026-12-14", 1, 7), stool("2026-12-15", 2, 3)], weeks)).toMatchObject([{ kind: "one", kinds: ["one", "loose"] }, { kind: "two", kinds: ["two", "usual"] }]);
+  });
+
+  it("tell a doctor's signs only when they are there", () => {
+    const some = (types: number[], more = {}) => types.map((type, i) => ({ ...stool(addDays("2026-12-01", i), type), ...more }) as Stool);
+    const signs = (stools: Stool[]) => forDoctor(stools, weeksOf(["2026-01-02"], today));
+    expect(signs(some([4, 4, 4, 4, 4, 4, 4, 4, 1]))).toMatchObject({ hard: null, blood: [], both: [] });
+    // A quarter isn't more than a quarter.
+    expect(signs(some([1, 2, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4])).hard).toBeNull();
+    expect(signs(some([1, 2, 1, 4, 4, 4, 4, 4, 4, 4, 4])).hard).toEqual({ some: 3, all: 11 });
+    // Once is enough for blood, for a year.
+    expect(signs([...some([4], { symptoms: ["Bleeding"] }), { ...stool("2025-12-20", 4), symptoms: ["Bleeding"] } as Stool, stool("2026-12-25", 2, 6)])).toMatchObject({ blood: ["2026-12-01"], both: ["2026-12-25"] });
+  });
+
+  it("count what was marked and the minutes only where they were recorded", () => {
+    const weeks = weeksOf(["2026-12-14"], today);
+    const more = [{ symptoms: ["Urgency"], characteristics: ["Straining", "Smelly"], time_on_toilet_minutes: 5 }, { characteristics: ["Straining"], time_on_toilet_minutes: 45 }, { time_on_toilet_minutes: 15 }, {}];
+    const all = stoolsOfWeeks(more.map((one, i) => ({ ...stool(addDays("2026-12-14", i), 4), ...one })), weeks);
+    expect(marksOf(all).map(({ word, days }) => [word, days.length])).toEqual([["Straining", 2], ["Urgency", 1]]);
+    expect(minutesOf(all)).toEqual({ all: 3, middle: 15, long: 2, numbers: [1, 0, 1, 0, 0, 1] });
+  });
+
+  it("put stools into the phases of finished cycles, counted back from the next period", () => {
+    // Two cycles of 28 days, one period left out, and the cycle that isn't over.
+    const period = ["2026-01-05", "2026-01-06", "2026-01-08", "2026-02-02", "2026-03-02", "2026-05-01"];
+    const weeks = weeksOf(["2026-01-02"], today);
+    const dates = ["2026-01-08", "2026-01-07", "2026-01-17", "2026-01-18", "2026-01-20", "2026-01-21", "2026-02-10", "2026-02-25", "2026-04-20", "2026-05-20"];
+    const { phases, differences, first, last } = cyclesOf(stoolsOfWeeks(dates.map((date) => stool(date, date < "2026-01-19" ? 4 : 1)), weeks), period);
+    expect(Object.values(phases).map((some) => some.map(({ stool }) => stool.date))).toEqual([["2026-01-08"], ["2026-01-07", "2026-01-17", "2026-02-10"], ["2026-01-18", "2026-01-20"], ["2026-01-21", "2026-02-25"]]);
+    expect([differences, first, last]).toEqual([[-3, 0], "2026-01-05", "2026-03-01"]);
   });
 
   it("say since when something changed, never longer than there are records, and the end of a change long ago", () => {
@@ -157,7 +195,7 @@ describe("the weeks", () => {
   it("count the stools of each kind by week", () => {
     const stools = [stool("2026-12-07", 4), stool("2026-12-13", 1, 4), stool("2026-12-14", 3)];
     const weeks = weeksOf(stools.map(({ date }) => date), today);
-    expect(partsOf(stoolsOfWeeks(stools, weeks), "t-usual")).toEqual([{ week: 0, some: 1, all: 2 }, { week: 1, some: 1, all: 1 }]);
+    expect(partsOf(stoolsOfWeeks(stools, weeks), "usual")).toEqual([{ week: 0, some: 1, all: 2 }, { week: 1, some: 1, all: 1 }]);
   });
 
   it("count a day of several exercises once, by week or by four of them", () => {

@@ -1,114 +1,110 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
-import { Graph, Reading, type Mark } from "../parts/Charts";
+import { Piles, Reading } from "../parts/Charts";
 import { Icon } from "../parts/icons";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
-import { Shares } from "../parts/Shares";
 import { lengthOf } from "../parts/period";
-import { BANDS, TYPES, typeText, type Stool } from "../stool/stool";
+import { typeText, type Naming, type Stool } from "../stool/stool";
 import { clockOf, pastDay } from "../time";
-import { dot as asDot, LEAST_FOR_PERCENT, LEAST_WEEKS, percentages, shareChange, trendOf } from "./statistics";
-import { beforeOf, datesOf, namesOf, partsOf, whenOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, type Weeks } from "./weeks";
+import { LEAST_FOR_PERCENT, percentages, shareChange, shareOf } from "./statistics";
+import { ByCycle, CameWith, ForDoctor, KindsBar, kindsOf, OnToilet, stoolsIn } from "./StoolSections";
+import { KINDS, namesOf, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
+import { beforeOf, datesOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
-const USUAL = BANDS.find(({ band }) => band === "usual")!;
-/** From the top of the scale down. */
-const KINDS = [...BANDS].reverse();
-/** Half a type is the least change worth telling. */
-const LEAST = 0.5;
+/** From the top of a pile down. */
+const DOWN = [...KINDS].reverse();
 
-const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
-const COMPARED = { "1": "More usual than before", "-1": "Less usual than before", "0": "No clear difference" };
-
-/** How many of these are of each kind, from hard to loose. */
-function kindsOf(marks: Mark[]) {
-  const numbers = BANDS.map(({ band }) => marks.filter(({ tone }) => tone === `t-${band}`).length);
-  const percents = percentages(numbers);
-  return BANDS.map(({ band, name }, i) => ({ tone: `t-${band}`, name, n: numbers[i], text: marks.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percents[i]}%` }));
+/** How the kinds of stool changed from the time before, in a few words. */
+function changeOf(now: Seen[], before: Seen[]) {
+  const change = shareChange(partsOf(now, "usual"), partsOf(before, "usual"));
+  if (change === null) return undefined;
+  if (change === 0) return "No clear difference";
+  if (change > 0) return "More usual than before";
+  const looser = shareOf(partsOf(now, "loose")) - shareOf(partsOf(before, "loose"));
+  return looser > (shareOf(partsOf(before, "usual")) - shareOf(partsOf(now, "usual"))) / 2 ? "Looser than before" : "Harder than before";
 }
 
-/** The share of usual stools beside the time before, and the type of stool over time: each one, the average of each day, week or month as a line, and the usual types behind them.
- * A tap on a kind shows only that and its share, one on a stool what it was, and sliding reads the line. */
-export function StoolWeeks({ stools, weeks, choice, folding, onOpen }: { stools: Stool[]; weeks: Weeks; choice: Choice; folding: Folding; onOpen: (stool: Stool) => void }) {
-  const [kind, setKind] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<{ at?: number; stool?: string }>({});
+/** What most of them were: hard, usual or loose, with how many. */
+function mostly(all: Seen[]): [string, string] {
+  const kinds = kindsOf(all);
+  const percents = percentages(kinds.map(({ n }) => n));
+  const [one, two, usual, loose] = kinds.map(({ n }, i) => ({ n, percent: percents[i] }));
+  const most = [{ name: "hard", n: one.n + two.n, percent: one.percent + two.percent }, { name: "usual", ...usual }, { name: "loose", ...loose }].reduce((a, b) => (b.n > a.n ? b : a));
+  const of = `${most.n} of ${stoolsIn(all.length)}`;
+  return all.length < LEAST_FOR_PERCENT ? [of, most.name] : [`${most.percent}% ${most.name}`, of];
+}
+
+/** What stools were beside the time before, each single one over time, and what goes with them: what a doctor would want to know, the cycle, symptoms and minutes.
+ * A tap on a kind shows only that and its share, one on a stool what it was. */
+export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onOpen }: { stools: Stool[]; period: string[]; naming: Naming; weeks: Weeks; choice: Choice; folding: Folding; onOpen: (stool: Stool) => void }) {
+  const [kind, setKind] = useState<Kind | null>(null);
+  const [chosen, setChosen] = useState<string>();
   const start = weeks.count - lengthOf(choice.period, weeks.count);
-  const { marks, stretches, trend, enough, bars, change } = useMemo(() => {
+  const { all, now, before, from, stretches, change } = useMemo(() => {
     const all = stoolsOfWeeks(stools, weeks);
-    const marks = all.filter(({ at }) => at > start - 0.5);
+    const now = all.filter(({ week }) => week >= start);
     const from = beforeOf(weeks, start);
-    const before = from === null ? [] : all.filter(({ at }) => at > from - 0.5 && at < start - 0.5);
-    const bars = [
-      { marks, dates: datesOf(weeks, start, weeks.count - 1) },
-      ...(before.length ? [{ marks: before, dates: datesOf(weeks, from!, start - 1) }] : []),
-    ].map(({ marks, dates }) => ({ dates, count: marks.length, kinds: kindsOf(marks) }));
-    const change = shareChange(partsOf(marks, "t-usual"), partsOf(before, "t-usual"));
-    const points = typeOfWeeks(marks);
-    return { marks, stretches: stretchesOf(marks, weeks, start), trend: trendOf(points, LEAST), enough: points.length >= LEAST_WEEKS, bars, change };
+    const before = from === null ? [] : all.filter(({ week }) => week >= from && week < start);
+    return { all, now, before, from, stretches: stretchesOf(now, weeks, start), change: changeOf(now, before) };
   }, [stools, weeks, start]);
-  // The same percentage as in the bar, wherever a kind is named.
-  const shareOfKind = (name: string): [string, string] => {
-    const { n, text } = bars[0].kinds.find(({ tone }) => tone === `t-${name}`)!;
-    return marks.length < LEAST_FOR_PERCENT ? [`${n} of ${stoolsIn(marks.length)}`, name] : [`${text} ${name}`, `${n} of ${stoolsIn(marks.length)}`];
-  };
-  const [usual, usualOf] = shareOfKind("usual");
-  const over = trend ? `${trend.by > 0 ? "Softer" : "Harder"} ${whenOf(trend, weeks)}` : enough && "No clear change";
-  const dots = stretches.flatMap(({ at, value, when }) => (value === null ? [] : [{ at, value, when }]));
-  const place = dots.findIndex(({ at }) => at === chosen.at);
-  const dot = dots.at(place);
-  const shown = marks.map((mark) => ({ ...mark, quiet: kind !== null && mark.tone !== `t-${kind}` }));
-  const stool = shown.some(({ id, quiet }) => id === chosen.stool && !quiet) ? stools.find(({ id }) => id === chosen.stool) : undefined;
+  const picked = now.find(({ stool, kind: own }) => stool.id === chosen && (!kind || own === kind)) ?? (kind ? undefined : now.at(-1));
   const read = (): [string, string] => {
-    if (stool) return [typeText(stool), `${pastDay(stool.date, weeks.today)}, ${clockOf(stool.logged_at)}`];
-    if (kind && place < 0) return shareOfKind(kind);
-    return dot ? [`Type ${Number(dot.value.toFixed(1))}`, `on average, ${dot.when}`] : ["", ""];
+    if (picked) return [typeText(picked.stool), `${pastDay(picked.stool.date, weeks.today)}, ${clockOf(picked.stool.logged_at)}`];
+    const { n, name, text } = kindsOf(now).find(({ tone }) => tone === `t-${kind}`) ?? { n: 0, name: "", text: "" };
+    const of = `${n} of ${stoolsIn(now.length)}`;
+    return now.length < LEAST_FOR_PERCENT ? [of, name.toLowerCase()] : [`${text} ${name.toLowerCase()}`, of];
   };
   const [value, when] = read();
+  const [most, mostOf] = now.length ? mostly(now) : [];
   return (
-    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" {...folding} note={change === null ? over : COMPARED[`${change}`]}>
-      {dot ? (
+    <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" {...folding} note={change}>
+      {now.length ? (
         <>
-          <Reading value={usual} when={usualOf} />
-          {bars.map(({ dates, count, kinds }) => (
-            <Shares key={dates} name={<small>{dates}</small>} end={stoolsIn(count)} says={kinds.map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", ")} slices={kinds} tall />
-          ))}
-          {stool ? (
-            <button className="to-record" aria-label={`${value}, ${when}. Open`} onClick={() => onOpen(stool)}>
+          <Reading value={most} when={mostOf} />
+          <KindsBar name={datesOf(weeks, start, weeks.count - 1)} all={now} />
+          {before.length > 0 && <KindsBar name={datesOf(weeks, from!, start - 1)} all={before} />}
+          {picked ? (
+            <button className="to-record" aria-label={`${value}, ${when}. Open`} onClick={() => onOpen(picked.stool)}>
               <Reading value={value} when={when}>
                 <Icon name="next" size={16} />
               </Reading>
             </button>
           ) : (
-            <Reading value={value} when={when}>{change !== null && over && <small>{over}</small>}</Reading>
+            <Reading value={value} when={when} />
           )}
           <div className="beside-graph">
             <Legend
               label="Show only"
-              kinds={KINDS}
+              kinds={DOWN}
               chosen={(one) => one === kind}
               onPick={(one) => {
                 setKind(one === kind ? null : one);
-                setChosen({});
+                setChosen(undefined);
               }}
             />
-            <Graph
-              label="Stool, the average type over time"
-              dots={dots}
-              from={start - 0.5}
-              to={weeks.count - 0.5}
+            <Piles
+              label="Stool, every single one over time"
+              piles={stretches.map(({ stools }) => stools.map(({ stool, kind: own, kinds }) => ({ id: stool.id, tones: kinds.map((one) => `t-${one}`), quiet: kind !== null && own !== kind })))}
               names={namesOf(stretches)}
-              line={trend ? [asDot(trend.from), asDot(trend.to)] : undefined}
-              scale={{ gap: stretches.length < 2 ? 1 : Math.max(1, 1.5 * (stretches[1].at - stretches[0].at), 1.5 * (stretches.at(-1)!.at - stretches.at(-2)!.at)), quiet: kind !== null, numbers: TYPES, room: 0.5, good: [USUAL.types[0] - 0.5, USUAL.types.at(-1)! + 0.5], marks: shown, picked: stool?.id, onPick: (id) => setChosen({ stool: id }) }}
-              chosen={dot}
+              chosen={picked?.stool.id}
               says={`${value}, ${when}`}
-              onChoose={({ at }) => setChosen({ at })}
+              onChoose={setChosen}
             />
           </div>
         </>
       ) : (
         <Quiet>No stools recorded in these weeks</Quiet>
+      )}
+      <ForDoctor stools={stools} weeks={weeks} />
+      <ByCycle all={all} period={period} today={weeks.today} />
+      {now.length > 0 && (
+        <>
+          <CameWith all={now} naming={naming} today={weeks.today} />
+          <OnToilet all={now} />
+        </>
       )}
     </Card>
   );

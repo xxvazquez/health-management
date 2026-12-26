@@ -1,8 +1,6 @@
-import type { Mark } from "../parts/Charts";
-import { band, face, type Stool } from "../stool/stool";
 import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, weekStart, write } from "../time";
 import type { Lift } from "../workout/workout";
-import type { Part, Point, Trend } from "./statistics";
+import type { Point, Trend } from "./statistics";
 
 /** Records from before were kept too irregularly to compare. */
 const RECORDS_FROM = "2026-01-01";
@@ -37,37 +35,6 @@ export function mostOfWeeks(lifts: Lift[], weeks: Weeks): (Point & { day: string
     if (week !== null && weight_kg > (most.get(week)?.value ?? -Infinity)) most.set(week, { week, value: weight_kg, day: date });
   }
   return [...most.values()].sort((a, b) => a.week - b.week);
-}
-
-/** A stool as one number on the scale of types. One of two types lies between them. */
-const typeOf = ({ bristol_scores: types }: Stool) => types.reduce((sum, type) => sum + type, 0) / types.length;
-
-/** The place of a day among the weeks, a Thursday being the middle of its week. */
-const placeOf = (day: string, weeks: Weeks) => (daysBetween(weeks.monday(0), day) - 3) / 7;
-
-/** Every stool of these weeks with its place in time. */
-export function stoolsOfWeeks(stools: Stool[], weeks: Weeks): Mark[] {
-  return stools.filter(({ date }) => weeks.of(date) !== null).map((stool) => ({ id: stool.id, at: placeOf(stool.date, weeks), value: typeOf(stool), tone: `t-${band(face(stool))}` }));
-}
-
-const averageOf = (all: { value: number }[]) => all.reduce((sum, { value }) => sum + value, 0) / all.length;
-
-/** The average type of each week, for the weeks that have a stool. */
-export function typeOfWeeks(marks: Mark[]): Point[] {
-  const weeks = new Map<number, Mark[]>();
-  for (const mark of marks) weeks.set(Math.round(mark.at), [...(weeks.get(Math.round(mark.at)) ?? []), mark]);
-  return [...weeks].map(([week, all]) => ({ week, value: averageOf(all) })).sort((a, b) => a.week - b.week);
-}
-
-/** How many stools of each recorded week are of one kind. */
-export function partsOf(marks: Mark[], tone: string): Part[] {
-  const weeks = new Map<number, Part>();
-  for (const mark of marks) {
-    const week = Math.round(mark.at);
-    const { some, all } = weeks.get(week) ?? { some: 0, all: 0 };
-    weeks.set(week, { week, some: some + (mark.tone === tone ? 1 : 0), all: all + 1 });
-  }
-  return [...weeks.values()];
 }
 
 /** The week from which the time just before the one from `start` on is looked at: as long, or as long as there are records.
@@ -113,45 +80,6 @@ export function spanOf(weeks: Weeks, start: number): string {
   const first = monthName(beginOf(weeks, start).slice(0, 7));
   const last = monthName(to.slice(0, 7));
   return `${first.slice(-4) === last.slice(-4) ? first.slice(0, -5) : first} – ${last}`;
-}
-
-/** One day, week or month of a graph, with the average type of its stools, or null without any. */
-export interface Stretch {
-  at: number;
-  value: number | null;
-  /** On the axis, and in a sentence. */
-  name: string;
-  when: string;
-}
-
-/** The time from the week `start` on: day by day for up to two weeks, week by week for up to three months, and month by month beyond. */
-export function stretchesOf(marks: Mark[], weeks: Weeks, start: number): Stretch[] {
-  const count = weeks.count - start;
-  const [short, middling] = [count <= 2, count <= QUARTER];
-  const parts = new Map<string, string[]>();
-  for (let i = 0; i < count * 7; i++) {
-    const day = addDays(weeks.monday(start), i);
-    if (!middling && day < weeks.first) continue;
-    const part = short ? day : middling ? weekStart(day) : day.slice(0, 7);
-    parts.set(part, [...(parts.get(part) ?? []), day]);
-  }
-  return [...parts.values()].map((days) => {
-    const [first, last] = [days[0], days.at(-1)!];
-    const [from, to] = [placeOf(first, weeks), placeOf(last, weeks)];
-    const own = marks.filter(({ at }) => at > from - 0.01 && at < to + 0.01);
-    const weekday = write(first, { weekday: "short" });
-    const month = pastDay(first, weeks.today).replace(/^\d+ /, "");
-    const [name, when] = short ? [count === 1 ? weekday : weekday[0], `${weekday} ${dayAndMonth(first)}`] : middling ? [dayAndMonth(first), `week of ${pastDay(first, weeks.today)}`] : [month, month];
-    return { at: (from + to) / 2, value: own.length ? averageOf(own) : null, name, when };
-  });
-}
-
-/** Only as many names as have room, up to the last one. */
-export function namesOf(stretches: Stretch[]) {
-  const longest = Math.max(...stretches.map(({ name }) => name.length));
-  const room = longest === 1 ? 14 : longest > 4 ? 5 : 7;
-  const every = Math.ceil(stretches.length / room);
-  return stretches.filter((_, i) => (stretches.length - 1 - i) % every === 0).map(({ at, name }) => ({ at, text: name }));
 }
 
 /** The Mondays of a short time. Else the months where they begin, only as many as have room, and the year in place of January once there are several. */

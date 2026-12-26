@@ -166,7 +166,7 @@ flowchart TB
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
 | The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
 | The periods offered on Trends | [`src/day/parts/period.ts`](../src/day/parts/period.ts) | `OFFERED` |
-| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `shareChange`, `LEAST_WEEKS` |
+| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `shareChange`, `cycleChange`, `LEAST_WEEKS` |
 
 ### Data and emails
 
@@ -344,7 +344,7 @@ flowchart TD
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
-    T --> TC("StoolWeeks, HomeWeeks, WorkoutWeeks → ExerciseWeeks")
+    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks")
     D --> CAL("Calendar.tsx")
     BAR --> SET("Settings.tsx → Areas, Weekly email, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
@@ -468,7 +468,8 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) | The page, and the period it opens with (6 months) |
 | [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) | **Start here.** Turning records into weeks |
 | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | Whether something really changed |
-| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx) | The stool card |
+| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts below the blocks |
+| [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) | Everything counted for stool |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
 | [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |
 | [`src/day/parts/Charts.tsx`](../src/day/parts/Charts.tsx) | Drawing a chart |
@@ -599,7 +600,9 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | From how many records a percentage is written | `LEAST_FOR_PERCENT` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | How long the time before must be | `beforeOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
-| The least change of stool type worth telling | `LEAST` in [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx) |
+| The least difference in stool type with the cycle worth telling | `LEAST_TYPE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| Which days belong to which phase of the cycle | `phaseBefore` in [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) |
+| What is worth telling a doctor | `forDoctor` in [`src/day/trends/stools.ts`](../src/day/trends/stools.ts), its words in [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) |
 
 > ⚠️ **A day without a record is unknown, never zero.** Keep this in every calculation, or Trends starts to invent things.
 

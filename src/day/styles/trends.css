@@ -4,10 +4,8 @@
 .day .top + .card { margin-top: 0; }
 .day .body > .fields { box-shadow: inset 0 -1px var(--line); }
 .day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
-/* The line of stool is a brown of its card, strong enough to stand before the dots. */
-.day .beside-graph .graph { --gain: var(--stool-line); }
-.day .beside-graph polyline { stroke-width: 2.25; }
-.day .c-stool .reading { width: 100%; min-height: var(--box); }
+.day .c-stool > .reading, .day .to-record .reading { width: 100%; min-height: var(--box); }
+.day section > h3 + .reading { padding-block: var(--gap); }
 .day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto; padding: 12px var(--side); }
 .day .exercise + .exercise { box-shadow: inset 0 1px var(--line); }
 .day .exercise svg { color: var(--ink2); }
@@ -33,5 +31,5 @@
 /* How many days, above the exercises. */
 .day .amounts { padding: var(--gap) 0 12px; box-shadow: inset 0 -1px var(--line); }
 .day .amounts > p { display: flex; justify-content: space-between; gap: var(--gap); padding: 2px var(--side) 0; }
-.day .until { padding: 0 var(--side) 12px; }
+.day .footnote { padding: 0 var(--side) 12px; }
 .day .card section > .word { padding: 0 var(--side); }

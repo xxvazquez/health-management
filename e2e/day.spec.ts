@@ -853,14 +853,14 @@ test.describe("day", () => {
     await page.goBack();
     await expect(sheet).toHaveCount(0);
     await expect(period).toHaveValue("Everything");
-    // Stool shows days, weeks or months. One of its dots opens the record, and a kind shows its share.
+    // Stool shows days, weeks or months. One of its blocks opens the record, and a kind shows its share.
     const graphed = page.getByRole("slider", { name: /^Stool/ });
     const axis = () => graphed.locator(".axis").allTextContents();
     await period.selectOption("1 week");
     expect((await axis()).slice(-7)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
     await period.selectOption("3 months");
     expect((await axis()).at(-1)).toMatch(/^\d+ \w+$/);
-    await graphed.locator(".mark").first().click();
+    await graphed.locator(".block").first().click();
     await page.getByRole("button", { name: /^Type .* Open$/ }).click();
     await expect(page.getByRole("dialog")).toHaveCount(1);
     // A sheet takes the phone's Back a moment after it is there, sooner than any finger.

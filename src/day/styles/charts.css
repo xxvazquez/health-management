@@ -31,15 +31,16 @@
 .day .split-bar.tall { height: 26px; }
 .day .split-bar i { display: grid; place-items: center; flex-basis: 0; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
 .day .split-bar + small { margin-top: 3px; }
-/* The good range, and every single record. */
-.day .good { --c: color-mix(in srgb, var(--usual) 42%, var(--card)); fill: var(--c); }
-.day .graph .mark { fill: color-mix(in srgb, var(--c) 88%, var(--k)); }
+/* Every single record as a block. What was marked, out of all. */
+.day .graph .block rect { fill: var(--c); }
 .day .graph .behind { opacity: .18; }
-.day .graph .picked { stroke: var(--k); stroke-width: 1.5; }
-/* A legend at the left of a graph: each name stands beside its part of the scale. */
-.day .beside-graph { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0 0 12px var(--side); }
-.day .beside-graph .graph { margin-left: 4px; }
-.day .beside-graph .legend { display: flex; flex-direction: column; height: 214px; margin-top: 4px; padding: 0; }
-.day .beside-graph .legend button { flex: 2; justify-content: start; }
-.day .beside-graph .legend .t-usual { flex: 3; }
+.day .graph .block .picked { fill: none; stroke: var(--k); stroke-width: 2; }
+.day .t-marked { --c: var(--gain); }
+.day .t-rest { --c: var(--field); }
+/* A legend at the left of what it is about, on the same floor. */
+.day .beside-graph { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; padding: 0 0 12px var(--side); }
+.day .beside-graph .graph { margin-left: 12px; }
+.day .beside-graph .legend { display: grid; margin-bottom: 14px; padding: 0; }
+.day .beside-graph .legend button { justify-content: start; }
+.day .beside-graph .legend button::before { background: var(--c); }
 .day .graph .chosen { fill: var(--k); stroke: var(--card); stroke-width: 1.5; }

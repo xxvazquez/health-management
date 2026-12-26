@@ -45,9 +45,8 @@ export function likeness(points: Point[], expected: (point: Point) => number, gi
 /** The change over all the points: the middle of the slopes between every two of them (Theil-Sen), which one
  * easy or missed week can't move. Null unless it is at least one step of the values and wouldn't come by
  * chance (Mann-Kendall, 5%), from 6 recorded weeks on. Weeks without a record are left out.
- * Weeks that resemble each other count for less, so that a run of good weeks isn't taken for a trend.
- * Averages have no steps, so for them the `least` change worth telling is given. */
-export function trendOf(points: Point[], least?: number): Trend | null {
+ * Weeks that resemble each other count for less, so that a run of good weeks isn't taken for a trend. */
+export function trendOf(points: Point[]): Trend | null {
   const n = points.length;
   if (n < LEAST_WEEKS) return null;
   const slopes: number[] = [];
@@ -61,7 +60,7 @@ export function trendOf(points: Point[], least?: number): Trend | null {
   const times = new Map<number, number>();
   for (const { value } of points) times.set(value, (times.get(value) ?? 0) + 1);
   const values = [...times.keys()].sort((a, b) => a - b);
-  const step = least ?? Math.min(...values.slice(1).map((value, i) => value - values[i]));
+  const step = Math.min(...values.slice(1).map((value, i) => value - values[i]));
   const ties = [...times.values()].reduce((sum, k) => sum + k * (k - 1) * (2 * k + 5), 0);
   const variance = (n * (n - 1) * (2 * n + 5) - ties) / 18;
 
@@ -128,6 +127,28 @@ export function shareChange(now: Part[], before: Part[]): 1 | -1 | 0 | null {
   const weeks = [...before, ...now].map(({ week, some, all }) => ({ week, value: some / all })).sort((a, b) => a.week - b.week);
   const alike = likeness(weeks, ({ week }) => own.get(week)!, 2);
   return chance > 0.05 || size <= Z * Math.sqrt(alike) ? 0 : by > 0 ? 1 : -1;
+}
+
+/** With more than this many, every way to turn them is too much to count. */
+const COUNTED = 14;
+/** Half a type is the least difference worth telling. */
+const LEAST_TYPE = 0.5;
+/** Whether something is higher (1) or lower (-1) in one part of a cycle than in another, from the difference in each cycle, or 0 when that is too little or could be chance.
+ * Were there nothing to it, each difference could as well be the other way round. So all of them are turned in every way, and at most 5% may be as large (a sign-flip test). Null with fewer than 6 cycles. */
+export function cycleChange(differences: number[]): 1 | -1 | 0 | null {
+  const n = differences.length;
+  if (n < LEAST_WEEKS) return null;
+  const by = differences.reduce((sum, one) => sum + one, 0) / n;
+  if (Math.abs(by) < LEAST_TYPE) return 0;
+  const next = chances();
+  const every = n <= COUNTED;
+  const ways = every ? 2 ** n : SHUFFLES;
+  let asMuch = every ? 0 : 1;
+  for (let way = 0; way < ways; way++) {
+    const turned = differences.reduce((sum, one, i) => sum + ((every ? (way >> i) & 1 : next() < 0.5) ? one : -one), 0) / n;
+    if (Math.abs(turned) >= Math.abs(by) - 1e-9) asMuch++;
+  }
+  return asMuch / (every ? ways : ways + 1) > 0.05 ? 0 : by > 0 ? 1 : -1;
 }
 
 /** Out of fewer than this a percentage says more than there is to know, so the numbers themselves are told. */

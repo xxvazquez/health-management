@@ -338,26 +338,57 @@ How things went over a period, up to the last whole week. It only reads the reco
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
 | Opened from a card | The last icon on Stool, Workout and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
-### What is compared
+### Workout
 
-| | Stool | Workout |
-|---|---|---|
-| **Value** | The average type. A stool with several types counts once, as their average | The most of each week, for each exercise that isn't archived |
-| **The line** | By day for up to 2 weeks, by week for up to 3 months, by month beyond | By week |
-| **Behind it** | Every stool as a dot, and the usual types (3 to 5) coloured | |
-| **How much** | The share of hard, usual and loose stools, and the same for the time before | On how many days there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
-| **The best** | | The most of each exercise, with the first day it was reached and a ring on its line |
-| **Trend** | From the average of each week | From the most of each week |
-| **Told only if** | The change is at least half a type | The change is at least one step of the weights |
-| **Where it shows** | The dashed line, and in the header: "Softer since 29 Jun", or "No clear change" | The dashed line, and in the row: "15.5 kg heavier since 29 Jun" |
+| What | Rule |
+|---|---|
+| Value | The most of each week, for each exercise that isn't archived |
+| Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
+| The best | The most of each exercise, with the first day it was reached and a ring on its line |
+| Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
 - **Weeks that resemble the one before count for less** (`likeness`), so a run of good weeks isn't taken for a trend.
-- **"More usual than before"** in the header compares the share of usual stools with the time before. See below.
-- **The share of a kind,** after a tap on its name, is out of the stools of the period. A stool with several types counts there as the type furthest from 4.
 - **Nothing told isn't "the same".** It means the records are too few or too uneven to say.
-- **A day, week or month without a record is left out,** never counted as zero. The line of stool stops where weeks or months are missing, and joins the days within a week.
+
+### Stool
+
+| Part of the card | What it says | From when |
+|---|---|---|
+| **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
+| **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7) | The period and the time before |
+| **Blocks** | Every single stool, piled up by day (up to 2 weeks), week (up to 3 months) or month. A tap says what it was and opens it, a tap on a kind shows only that | The period |
+| **Worth telling a doctor** | See below. Left out when there is nothing to tell | Always the last 3 months or 12 months |
+| **With your cycle** | The kinds of stool in each phase | All finished cycles |
+| **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
+| **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
+
+- **A stool of two types** has both colours in its block, and counts once, as the type furthest from 4. There is never an average type on the screen, because it can be one that was never recorded.
+- **What isn't marked is unknown.** Symptoms are only counted, never compared with stools without them or with anything else.
 - **The number of stools is never compared,** because a day without one may just not be recorded.
+
+#### Worth telling a doctor
+
+| Line | Shown when | Why |
+|---|---|---|
+| "13 of 45 stools were hard" | More than a quarter of the last 3 months were type 1 or 2, out of at least 10 | One of the signs in [Rome IV](https://www.mdcalc.com/calc/10003/rome-iv-diagnostic-criteria-functional-constipation), by which doctors tell constipation |
+| "Blood" | Once in the last 12 months is enough | [A sign to have looked at](https://www.merckmanuals.com/professional/gastrointestinal-disorders/symptoms-of-gi-disorders/constipation) |
+| "Hard and loose in one stool" | Once in the last 12 months is enough | [Loose stool can pass around a hard one](https://radiopaedia.org/articles/overflow-diarrhoea) |
+
+It never names an illness. These lines don't follow the period, so that a short one can't hide them.
+
+#### With your cycle
+
+| Phase | Its days |
+|---|---|
+| Period | As recorded |
+| Follicular | After it, until 16 days before the next period |
+| Ovulation | 13 to 15 days before the next period |
+| Luteal | The 12 days before the next period |
+
+- **Finished cycles only,** of 18 to 45 days: a longer one most likely has a period that wasn't recorded.
+- **"Harder before your period · 11 of 12 cycles"** compares the average type of the luteal phase with that of the follicular one, cycle by cycle. It is told from 6 cycles on, when they differ by at least half a type and chance does as much in at most 5% (a sign-flip test).
+- **Fewer than 6 such cycles:** the section isn't there. A phase with stools on fewer than 7 days says "too few".
 
 ### Usual stools against the time before
 
@@ -368,7 +399,8 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Percentages | Whole, and together always 100. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
 | The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
-| Otherwise | "No clear difference", or only the trend when there are too few weeks |
+| Less usual | "Looser" when at least half of what usual lost went to loose, else "Harder" |
+| Otherwise | "No clear difference", or nothing when there are too few weeks |
 
 ### Our home
 
@@ -387,9 +419,11 @@ Who did what, out of what was recorded. The card is there once two people are li
 | File | What it does |
 |---|---|
 | `shares.ts` | Who did how much at home, and how often a task is planned |
-| `weeks.ts` | Which weeks there are, the most of each, the average type of stool by day, week or month, and the names below a graph |
-| `statistics.ts` | The trend, whether a share really changed, and whole percentages |
+| `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
+| `stools.ts` | Everything counted for stool: kinds, piles, phases, symptoms, minutes and what a doctor would want to know |
+| `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
 | `Trends`, `StoolWeeks`, `WorkoutWeeks`, `HomeWeeks`, `ExerciseWeeks` | The page, its three cards, and the graph of one exercise |
+| `StoolSections` | The parts of the stool card below its blocks |
 
 ### Weekly email
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
-import { Columns, Glance, Reading } from "../parts/Charts";
+import { Amounts, Columns, Glance, Reading } from "../parts/Charts";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
@@ -41,7 +41,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
   return (
     <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" {...folding}>
       {total > 0 && (
-        <div className="amounts">
+        <Amounts>
           <Reading value={`${total} ${total === 1 ? "day" : "days"}`} when={`with a workout, ${datesOf(weeks, start, weeks.count - 1)}`} />
           {bars.length > 1 && (
             <>
@@ -53,7 +53,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
               </p>
             </>
           )}
-        </div>
+        </Amounts>
       )}
       {lines.map(({ exercise, latest, points, best, trend }) => {
         const { short: unit, up, down, best: word } = unitOf(exercise.unit);

@@ -21,7 +21,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
 | `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
-| `--gain` | The line of a graph and what is filled below it. Stool has its own brown, `--stool-line` |
+| `--gain` | The line of a graph and what is filled below it. Stool has its own brown |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in the picture of the waves comes up out of it towards the bottom |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
@@ -93,8 +93,8 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 | What | Rule |
 |---|---|
 | Graph | A line with both axes: numbers at the right, days, weeks or months below. The dashed line is the trend over the period, drawn only when there is one |
-| Good range | Coloured behind the line, as the usual types of stool are |
-| Single records | Dots in the colour of their kind, paler than the line. A tap on one says what it was, and its row opens the record |
+| Single records | Blocks in the colour of their kind, piled up by day, week or month with their number above. One of two kinds has both colours. A tap on one says what it was, and its row opens the record |
+| Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |
 | Columns | How many in each week or month. One without a record has only a thin line. Up to 6 have their number above |

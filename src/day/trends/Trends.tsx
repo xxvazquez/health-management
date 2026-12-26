@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { AREA_NAMES, isShown, type Area } from "../areas";
 import { useHome } from "../home/useHome";
@@ -9,7 +9,7 @@ import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import { OwnPeriod, PeriodChoice, type Chosen } from "../parts/PeriodChoice";
 import { Top } from "../parts/Top";
-import type { Stool } from "../stool/stool";
+import { namesFrom, type Stool } from "../stool/stool";
 import { useWorkout } from "../workout/useWorkout";
 import { HomeWeeks } from "./HomeWeeks";
 import { StoolWeeks } from "./StoolWeeks";
@@ -26,6 +26,8 @@ export function Trends({ today, only, onStool, children }: { today: string; only
   const preferences = rows("user_preferences")[0];
   const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
   const stools = rows("stool_logs") as Stool[];
+  const bleeding = rows("period_logs");
+  const period = useMemo(() => bleeding.map(({ date }) => String(date)), [bleeding]);
   const { exercises, lifts } = useWorkout();
   const home = useHome();
   // Who did what says something only of two people.
@@ -53,7 +55,7 @@ export function Trends({ today, only, onStool, children }: { today: string; only
       {arrived ? (
         <>
           <OwnPeriod {...choice} />
-          {stoolShown && <StoolWeeks stools={stools} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
+          {stoolShown && <StoolWeeks stools={stools} period={period} naming={namesFrom(preferences)} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
           {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
           {homeShown && <HomeWeeks home={home} weeks={weeks} choice={choice} folding={folding("home")} />}
           {!homeShown && !AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
