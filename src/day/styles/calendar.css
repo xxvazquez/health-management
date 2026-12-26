@@ -23,8 +23,8 @@
 .day .six .cell > span { bottom: 1px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
 .day .days + .legend { margin-top: 4px; }
-.day .legend { display: flex; justify-content: center; gap: var(--side); padding: 0 var(--side); }
-.day .legend button { min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
+.day .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--side); padding: 0 var(--side); }
+.day .legend button { white-space: nowrap; min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
 /* The same colours as the days above. */
 .day .legend button::before { background: var(--s); }
 .day .legend .t-period::before { width: 14px; height: 4px; }
