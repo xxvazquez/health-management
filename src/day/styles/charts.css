@@ -1,0 +1,28 @@
+/* What compares and shows time: the period, a ring, a bar and a graph, wherever they stand. */
+/* What is chosen, with the arrows of a menu. The menu itself lies over it, without being seen. */
+.day .period { gap: 4px; min-height: var(--box); border-radius: var(--round); color: var(--tap); white-space: nowrap; }
+.day .period select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.day .top:has(.period) { padding-right: var(--side); }
+.day .ring { position: relative; display: grid; place-items: center; }
+.day .ring > div { position: absolute; }
+.day .ring circle { fill: none; stroke: var(--c); }
+.day .ring .none { stroke: var(--grid); }
+.day .ring .quiet-part { opacity: .5; }
+/* Several shares, each behind its colour. */
+.day .ring small { display: flex; align-items: center; justify-content: space-between; gap: 6px; line-height: var(--side); color: var(--ink); font-variant-numeric: tabular-nums; }
+.day .ring small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.day .change-bar { display: flex; gap: 2px; height: var(--gap); border-radius: var(--round-mark); overflow: hidden; }
+.day .change-bar i { flex-basis: 0; background: var(--s); }
+.day .gained { --c: var(--gain); }
+.day .lost { --c: var(--loose); }
+.day .change-bar :is(.gained, .lost) { background: var(--c); }
+/* Sliding over it reads it, while the page still scrolls up and down. */
+.day .graph { margin: 0 var(--side); border-radius: var(--round-mark); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.day .graph svg { overflow: visible; }
+.day .graph text { font-size: var(--tiny); fill: var(--ink2); }
+.day .graph .across { stroke: var(--grid); stroke-width: .75; }
+.day .graph .tick { stroke: var(--off); }
+.day .graph .trend { stroke: var(--gain); stroke-dasharray: 3 3; }
+.day .graph polyline { fill: none; stroke: var(--gain); stroke-width: 1.25; stroke-linejoin: round; }
+.day .graph circle { fill: var(--gain); }
+.day .graph .chosen { fill: var(--k); stroke: var(--card); stroke-width: 1.5; }

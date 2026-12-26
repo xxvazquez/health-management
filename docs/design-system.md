@@ -86,6 +86,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 | Layer | Look |
 |---|---|
 | Page | `--sky`, plain |
+| Days of the week | A cool grey clearly darker than the page (`--days`), the chosen day a step darker still (`--on-day`), with dark names |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. One rule in `day.css` |
 | Heading of a section | The full colour of its kind, so it never fades into the grey page, with a darker line between closed ones |

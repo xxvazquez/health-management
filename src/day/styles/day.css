@@ -5,7 +5,7 @@ html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #cdcdcd; --days: #dedede; --in-day: #f5f5f5;
+  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #b9c1c2; --days: #ced3d4; --in-day: #f5f5f5;
   --bad: #7f4341; --bad-soft: #e5cfcd; --hard: #bda396; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc; --me: #dcc3d6; --partner: #c7cdd3;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(14 * var(--pt)); --title: calc(16 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The letters to read, and those of the logo, for titles. */
@@ -22,7 +22,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   /* A card has a fine edge and a soft shadow below it. The bar at the bottom has the same shadow above it. */
   --shadow: 0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e; --above: 0 -.5px var(--line), 0 -6px 18px -8px #33454b24; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
-  --off: #c8c8c8; --bad-ink: #6b3331; --late: #e0bdb3;
+  --off: #c8c8c8; --bad-ink: #6b3331; --late: #e0bdb3; --gain: #8c9460;
   --s: #dedede; --m: #cdcdcd; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
@@ -54,6 +54,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
 .day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
+.day .t-every { --c: conic-gradient(var(--hard) 33%, var(--usual) 0 67%, var(--loose) 0); }
 .day .t-period { --s: var(--period); --c: var(--period); }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
@@ -64,7 +65,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
 .day button { border-radius: var(--round); text-align: left; cursor: pointer; touch-action: manipulation; }
-.day :is(button, a, .wheel):focus-visible { outline: 2px solid var(--tap); outline-offset: -2px; }
+.day :is(button, a, .wheel, .graph):focus-visible, .day .period:not(.tapped):has(:focus-visible) { outline: 2px solid var(--tap); outline-offset: -2px; }
 .day button:disabled { opacity: .35; cursor: default; }
 .day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
 .day :is(.icon, .grip, .act) { display: grid; place-items: center; width: var(--box); height: var(--box); }
