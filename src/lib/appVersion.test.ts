@@ -11,7 +11,7 @@ describe("appVersion", () => {
     vi.useFakeTimers({ now: new Date("2026-12-26T12:00:00Z") });
     expect(appVersion()).toEqual({ version: "v0.1.5 · abc1234", date: "1 Jul, 12:30" });
     vi.setSystemTime(new Date("2027-01-02T12:00:00Z"));
-    expect(appVersion().date).toBe("1 Jul 2026, 12:30");
+    expect(appVersion().date).toBe("1 Jul 26, 12:30");
     vi.useRealTimers();
   });
 });
