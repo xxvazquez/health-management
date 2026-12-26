@@ -24,8 +24,8 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
 | `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
 | `--ink` · `--ink2` | Text, quieter text |
-| `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in the picture of the waves comes up out of it towards the bottom |
-| `--waves` | The picture of the waves: on the sign-in, in every header and at the end of each page |
+| `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in, and on a page with only a message, the picture of the waves comes up out of it towards the bottom |
+| `--waves` | The picture of the waves: on the sign-in and on a page with only a message, in every header and at the end of each page |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
