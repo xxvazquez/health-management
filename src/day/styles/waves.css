@@ -33,6 +33,9 @@
 .day :is(.body, .card) section > h3 { --up: calc(-1 * var(--i) * var(--box)); --all: calc((var(--i) + var(--j) + 1) * var(--box)); --wide: max(520px, 1.5 * var(--all));
   background: linear-gradient(color-mix(in srgb, var(--k) 20%, transparent) 0 0) 0 0 / 100% 1px no-repeat, linear-gradient(color-mix(in srgb, var(--s) 85%, var(--card)), color-mix(in srgb, var(--s) 45%, var(--card))) 0 var(--up) / 100% var(--all) no-repeat; }
 .day :is(.body, .card) section > h3::after { background: var(--waves) 62% calc(.84 * (var(--all) - var(--wide) / 1.5) + var(--up)) / var(--wide); opacity: .45; }
+/* Two beside each other are one band: each shows its half of one drawing. */
+.day .pair section > h3::after { right: -100%; clip-path: inset(0 50% 0 0); }
+.day .pair section + section > h3::after { right: 0; left: -100%; clip-path: inset(0 0 0 50%); }
 .day .card > h2:has(+ section > h3, + .corner + section > h3) { box-shadow: none; }
 /* The top of a page and the dates below it are one drawing too. */
 .day .top, .day .week { --veil: linear-gradient(90deg, var(--place) 25%, color-mix(in srgb, var(--place) 40%, transparent) 75%); --high: -203px; }
