@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat_Alternates } from "next/font/google";
 import { supabaseUrl } from "@/lib/supabase/client";
+import { FieldZoom } from "./FieldZoom";
 import { ServiceWorker } from "./ServiceWorker";
 import { HOLIDAYS } from "@/day/home/holidays";
 
@@ -40,13 +41,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#ececec",
-  // Keeps an iPhone from zooming in on a field. userScalable stays on: without
-  // it Android can stop scrolling in the installed app. The smallest scale is
-  // set too, or a pinch could shrink the page.
+  // The smallest scale is set, or a pinch could shrink the page. A pinch can always make it larger:
+  // `FieldZoom` sets the largest only where that stops nothing but the zoom on a field.
   width: "device-width",
   initialScale: 1,
   minimumScale: 1,
-  maximumScale: 1,
   // Lets the page run under the notch and the home bar, and know how tall they are.
   viewportFit: "cover",
 };
@@ -60,6 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         {children}
         <ServiceWorker />
+        <FieldZoom />
       </body>
     </html>
   );
