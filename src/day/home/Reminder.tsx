@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Field } from "../parts/Fields";
 import { HourField } from "../parts/HourField";
 import { Icon } from "../parts/icons";
+import { Switch } from "../parts/Toggle";
 import { addDays, clockOf, namedDay, throughDay } from "../time";
 import { firstEmails, nextEmail, REMIND_AT, type Done, type HomeTask, type TaskWords } from "./home";
 
@@ -15,12 +16,8 @@ export function Reminder({ task, last, today, onPick }: { task: HomeTask; last?:
   const days = firstEmails(task, today);
   return (
     <>
-      <Field label="Email reminder">
-        <select value={from ? "on" : ""} onChange={({ target }) => onPick({ remindFrom: target.value && addDays(today, 1) })}>
-          <option value="">Off</option>
-          <option value="on">When it’s overdue</option>
-        </select>
-        <Icon name="choose" size={16} />
+      <Field label="Email when overdue">
+        <Switch on={from !== ""} onTurn={(on) => onPick({ remindFrom: on ? addDays(today, 1) : "" })} />
       </Field>
       {next && (last || from <= today) && (
         <Field label="Next email">

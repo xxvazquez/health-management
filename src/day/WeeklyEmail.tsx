@@ -3,9 +3,9 @@ import type { Row } from "@/data/tables";
 import { REMIND_AT } from "./home/home";
 import { Field, Fields } from "./parts/Fields";
 import { HourField } from "./parts/HourField";
-import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { prefsOf, savePrefs } from "./parts/preferences";
+import { Switch } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 
 /** The hour of the email on Mondays, or null while it is off, as it is at first. */
@@ -25,12 +25,8 @@ export function WeeklyEmail() {
     <>
       {failed && <NotSaved />}
       <Fields>
-        <Field label="Weekly email">
-          <select value={at ? "on" : ""} onChange={({ target }) => pick(target.value ? REMIND_AT : null)}>
-            <option value="">Off</option>
-            <option value="on">On Mondays</option>
-          </select>
-          <Icon name="choose" size={16} />
+        <Field label="Email on Mondays">
+          <Switch on={at !== null} onTurn={(on) => pick(on ? REMIND_AT : null)} />
         </Field>
         {at && <HourField at={at} onPick={pick} />}
       </Fields>

@@ -255,9 +255,9 @@ it("turns an email reminder on, and drops it with a task that becomes daily", as
   await press("Edit our home");
   await press("Add a home task");
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Toothbrush" } });
-  expect(screen.queryByLabelText("Email reminder")).toBeNull();
+  expect(screen.queryByLabelText("Email when overdue")).toBeNull();
   fireEvent.change(screen.getByLabelText("How often"), { target: { value: "quarterly" } });
-  fireEvent.change(screen.getByLabelText("Email reminder"), { target: { value: "on" } });
+  fireEvent.click(screen.getByLabelText("Email when overdue"));
   expect(screen.getByLabelText("First email")).toHaveValue(addDays(today, 1));
   fireEvent.change(screen.getByLabelText("First email"), { target: { value: addDays(today, 8) } });
   expect(screen.getByLabelText("Time")).toHaveValue("09:00");

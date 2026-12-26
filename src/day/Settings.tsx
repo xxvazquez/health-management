@@ -28,10 +28,10 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
 }
 
 /** The pages inside Settings, by the name of their row. */
-type Page = "Manage Day screen" | "Weekly email" | "Help";
+type Page = "Areas" | "Weekly email" | "Help";
 
-/** What stands on Day. */
-function ManageDay() {
+/** What is shown on Day, in the calendar and on Trends. */
+function Areas() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();
   return (
@@ -63,7 +63,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
       ) : page === "Weekly email" ? (
         <WeeklyEmail />
       ) : page ? (
-        <ManageDay />
+        <Areas />
       ) : (
         <>
           {account ? (
@@ -72,7 +72,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
             <Row picture={<Letter />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
           {/* Only once the settings are here, so that none is changed unseen. */}
-          {arrived && row("Manage Day screen", "day")}
+          {arrived && row("Areas", "day", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
