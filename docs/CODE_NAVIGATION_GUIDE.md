@@ -1,0 +1,845 @@
+# Code navigation guide
+
+**I want to change something in Lauva. Which file do I open?**
+
+| Last review | Checked up to commit |
+|---|---|
+| 26 December 2026 | `@@HASH@@` |
+
+What each review changed is in the [review log](#review-log) at the end.
+
+## Contents
+
+| | Section | Open it when |
+|---|---|---|
+| 1 | [Start here](#1-start-here) | I want the big picture |
+| 2 | [Quick reference](#2-quick-reference) | I know what I want to change |
+| 3 | [Design and appearance](#3-design-and-appearance) | It is about how Lauva looks |
+| 4 | [Screens and navigation](#4-screens-and-navigation) | It is about where things are |
+| 5 | [Features](#5-features) | It is about stool, workout, home, Trends or Settings |
+| 6 | [Data and database](#6-data-and-database) | It is about what is stored |
+| 7 | [Business logic](#7-business-logic) | It is about a rule or a calculation |
+| 8 | [Tests and debugging](#8-tests-and-debugging) | Something is broken, or I want to check |
+| 9 | [Common changes, step by step](#9-common-changes-step-by-step) | I want a recipe to follow |
+| 10 | [Dependencies and risks](#10-dependencies-and-risks) | I want to know what could break |
+| 11 | [Development workflow](#11-development-workflow) | I want to try, check and publish |
+
+---
+
+## 1. Start here
+
+### The map
+
+```mermaid
+flowchart TB
+    subgraph SCREEN["What I see · src/day/"]
+        DAY["Day<br/>stool/ · workout/"]
+        TRENDS["Trends<br/>trends/"]
+        SHARED["Shared<br/>home/"]
+    end
+    LOOK["How it looks<br/>src/day/styles/"]
+    PARTS["Shared pieces<br/>src/day/parts/"]
+    DATA["Saving and sending<br/>src/data/"]
+    DB[("Database<br/>supabase/schema.sql")]
+    MAIL["Emails<br/>supabase/functions/"]
+    LOOK --> SCREEN
+    PARTS --> SCREEN
+    SCREEN --> DATA --> DB
+    DB --> MAIL
+```
+
+### Which folder is it?
+
+| My question is about | Folder |
+|---|---|
+| Something I see in the app | [`src/day/`](../src/day/) |
+| A colour, a size, a space or a letter type | [`src/day/styles/`](../src/day/styles/) |
+| A button, a card, a window or an icon used in many places | [`src/day/parts/`](../src/day/parts/) |
+| Saving, offline or two phones | [`src/data/`](../src/data/) |
+| A web address of the app | [`src/app/`](../src/app/) |
+| A database table | [`supabase/schema.sql`](../supabase/schema.sql) |
+| An email | [`supabase/functions/`](../supabase/functions/) |
+| A test in a real browser | [`e2e/`](../e2e/) |
+
+### Four kinds of files
+
+| A file named like | Is | Example |
+|---|---|---|
+| `SomethingBig.tsx` | Something on the screen | [`src/day/workout/WorkoutCard.tsx`](../src/day/workout/WorkoutCard.tsx) |
+| `small.ts` | Rules, lists and calculations, nothing visible | [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
+| `useSomething.ts` or `.tsx` | The link between the screen and the records | [`src/day/workout/useWorkout.ts`](../src/day/workout/useWorkout.ts) |
+| `something.test.ts` | A check that the rules still hold | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts) |
+
+### How to find things fast
+
+- **Search for the words on the screen.** To find "Cleaned with", search the whole project for it. The first result outside a test is usually the place.
+- **Search for the names in this guide.** `BUILT_IN` or `AREAS` stay the same when line numbers move.
+- **Follow the first lines of a file.** `from "./stool"` means the file next to it; `from "@/data/store"` means [`src/data/store.ts`](../src/data/store.ts).
+
+---
+
+## 2. Quick reference
+
+### Look
+
+| I want to change | Open | Look for |
+|---|---|---|
+| A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
+| The grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
+| The colour of Stool, Workout or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-home` |
+| The colour of hard, usual and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
+| My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
+| Fonts | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `titleFont`, `--reading`, `--titles` |
+| Text sizes | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--tiny` to `--page` |
+| Spacing, corners, heights | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--side`, `--gap`, `--round`, `--box` |
+| An icon | [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) | `USED` |
+| The logo or app icon | [`docs/images/logo.webp`](images/logo.webp) | then run [`scripts/icons.mjs`](../scripts/icons.mjs) |
+
+### Screens
+
+| I want to change | Open | Look for |
+|---|---|---|
+| The bar at the bottom | [`src/day/parts/Places.tsx`](../src/day/parts/Places.tsx) | `PLACES` |
+| What opens where | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | `Day` |
+| The order or names of the cards on Day | [`src/day/areas.tsx`](../src/day/areas.tsx) | `AREAS` |
+| The week strip | [`src/day/Week.tsx`](../src/day/Week.tsx) | `Week` |
+| The calendar | [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) | `KINDS` |
+| Settings | [`src/day/Settings.tsx`](../src/day/Settings.tsx) | `Settings` |
+| The tips in Help | [`src/day/Help.tsx`](../src/day/Help.tsx) | `TIPS` |
+| The sign-in page | [`src/day/SignIn.tsx`](../src/day/SignIn.tsx) | `SignIn` |
+| The sample records of the demo | [`src/day/trial.ts`](../src/day/trial.ts) | `sample` |
+
+### Features
+
+| I want to change | Open | Look for |
+|---|---|---|
+| Symptoms, colours, details of a stool | **First the app:** Day → Stool → Edit. Then [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BUILT_IN` |
+| The order of the stool sheet | **First the app:** Day → Stool → Edit. Then [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts) | `SECTIONS` |
+| What counts as hard, usual, loose | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BANDS` |
+| Units of an exercise and its − and + steps | [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNITS`, `UNIT` |
+| The exercises themselves | **Only the app:** Day → Workout → Edit | They are records, not code |
+| How often a home task can come | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `REPEATS`, `UNITS` |
+| When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
+| The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
+| The periods offered on Trends | [`src/day/parts/period.ts`](../src/day/parts/period.ts) | `OFFERED` |
+| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `LEAST_WEEKS` |
+
+### Data and emails
+
+| I want to change | Open | Look for |
+|---|---|---|
+| A table or a column | [`supabase/schema.sql`](../supabase/schema.sql) | `create table public.` |
+| What the app knows about a table | [`src/data/tables.ts`](../src/data/tables.ts) | `TABLES` |
+| When a new day begins | [`src/day/time.ts`](../src/day/time.ts) | `DAY_STARTS` |
+| The words of the home reminder | [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) | `emailOf` |
+| The words of the weekly email | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `weeklyEmail` |
+| How emails look | [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | `LOOK`, `emailPage` |
+| What "Save a copy" holds | [`src/lib/exportData.ts`](../src/lib/exportData.ts) | `TABLES` |
+
+---
+
+## 3. Design and appearance
+
+> **One place decides.** Nearly every colour, size and space is a named value at the top of [`src/day/styles/day.css`](../src/day/styles/day.css). Change it there and the whole app follows. Never type a colour into a single screen: a test stops it.
+
+```mermaid
+flowchart LR
+    T["Named values<br/>day.css"] --> C["Look of each piece<br/>cards.css, week.css ..."]
+    C --> P["Shared pieces<br/>src/day/parts/"]
+    P --> S["All screens"]
+```
+
+More about why it looks as it does: [design system](design-system.md).
+
+### Colours
+
+| Value in `day.css` | Paints |
+|---|---|
+| `--sky` | The grey behind everything |
+| `--card` | Cards and windows |
+| `--ink`, `--ink2` | Text, and quieter text |
+| `--tap` | The green of what can be tapped |
+| `--bad`, `--bad-soft`, `--bad-ink` | Delete, warnings |
+| `--line`, `--grid` | Fine lines, chart lines |
+| `--late` | A home task that is late |
+| `--hard`, `--usual`, `--loose` | The kinds of stool in charts |
+| `--period` | The line of a period |
+| `--me`, `--partner` | The two people |
+
+**Each area has two colours**, and the rest is mixed from them:
+
+| | Paints | Stool | Workout | Our home |
+|---|---|---|---|---|
+| `--s` | The header | `#e3d6ca` | `#dcdfc4` | `#e3d6e0` |
+| `--k` | Its icons | `#544038` | `#51562f` | `#5f4358` |
+| `--field`, `--m` | Its boxes, and a chosen one | mixed | mixed | mixed |
+
+**Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
+
+### Fonts
+
+| Where | Font | Change it in |
+|---|---|---|
+| Titles of pages, cards and windows | Montserrat Alternates | `titleFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
+| Everything else on an iPhone | Apple's own letters | `--reading` in [`src/day/styles/day.css`](../src/day/styles/day.css) |
+| Everything else on other phones | Inter | `bodyFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
+| Emails | Montserrat Alternates and the reader's own letters | `TITLE`, `READING` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) |
+| Printed sheets | Inter, from files | `buildHomeSheetsPdf` in [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) |
+| The name under the logo | A drawn shape | [`scripts/name.mjs`](../scripts/name.mjs) writes [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) |
+
+### Text sizes
+
+| Value | Size | Used for |
+|---|---|---|
+| `--tiny` | 11 | Dates and names under icons |
+| `--label` | 12 | Small notes |
+| `--text` | 14 | Normal text |
+| `--title` | 16 | Titles of cards and windows |
+| `--lead` | 18 | The main number in a chart |
+| `--page` | 24 | The title of a page |
+
+There are only these six. A seventh is refused by [`src/day/reuse.test.ts`](../src/day/reuse.test.ts).
+
+### Spacing, corners and shadows
+
+| Value | Is | Means |
+|---|---|---|
+| `--side` | 16px | The margin at both sides |
+| `--gap` | 8px | The space between things |
+| `--between` | 5px | The space between boxes |
+| `--box` | 44px | The height of anything to tap. Don't go lower: fingers need it |
+| `--round`, `--round-card`, `--round-small`, `--round-mark` | 10, 12, 8, 4px | Corners |
+| `--shadow` | | The fine edge and soft shadow of a card |
+
+### Which style file?
+
+| File in [`src/day/styles/`](../src/day/styles/) | Styles |
+|---|---|
+| `day.css` | The named values, buttons, titles, the bottom bar |
+| `cards.css` | Cards on Day, Trends and Shared |
+| `windows.css` | Windows that slide up, and questions |
+| `boxes.css` | Boxes to choose from |
+| `lists.css` | Rows, fields, switches |
+| `week.css`, `calendar.css` | The week strip, the month |
+| `stool.css`, `home.css` | Only stool, only home tasks |
+| `charts.css`, `trends.css` | Charts, and the Trends page |
+| `sign-in.css` | Signing in |
+| `index.css` | The list of all of them. A new file is added here |
+
+### Icons
+
+| Icon of | Comes from | Change it in |
+|---|---|---|
+| Buttons, places, sections | [Phosphor](https://phosphoricons.com) | `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs), then run it |
+| A stool type, a symptom, a detail | Phosphor or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
+| An exercise | Our own drawing, else two letters | `LIFTS`, `ALSO` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
+| A home task | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
+| The two people | Panda and zebra | `ANIMALS` in [`src/day/home/Animals.tsx`](../src/day/home/Animals.tsx) |
+
+```bash
+node scripts/phosphor.mjs
+```
+
+**Never edit by hand:** [`src/day/parts/phosphor.ts`](../src/day/parts/phosphor.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
+
+### Shared piece or single screen?
+
+```mermaid
+flowchart TD
+    Q["I want something to look or work differently"] --> A{"Everywhere?"}
+    A -->|Yes| P["Change the piece in src/day/parts/<br/>or the value in day.css"]
+    A -->|"Only for stool,<br/>workout or home"| F["Change its own folder"]
+    P --> R["Then look at Day, Trends, Shared<br/>and Settings"]
+```
+
+| Piece | File in [`src/day/parts/`](../src/day/parts/) | Used by |
+|---|---|---|
+| Buttons | `Button.tsx` (`Press` is a box, `Word` is a word) | Everything |
+| A card with its header | `Card.tsx` | Day, Shared, Trends |
+| A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
+| A section with a heading in a window | `Section.tsx` | Stool, workout, home |
+| Boxes to choose from | `Boxes.tsx` | Stool, workout, home, print |
+| A list to sort and archive | `EditList.tsx` | Edit stool, workout and our home |
+| Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
+| The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
+| The title at the top | `Top.tsx` | Day, Trends, Shared |
+| Charts | `Charts.tsx`, `Legend.tsx` | Trends |
+| Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
+
+The full list is in [shared parts](architecture.md#shared-parts).
+
+---
+
+## 4. Screens and navigation
+
+### What opens what
+
+```mermaid
+flowchart TD
+    APP["DayScreen.tsx"] --> IN{"Signed in?"}
+    IN -->|No| SIGN["SignIn.tsx"]
+    IN -->|Yes| BAR["Places.tsx · bottom bar"]
+    BAR --> D["Day"]
+    BAR --> T["Trends"]
+    BAR --> S["Shared"]
+    D --> SC["Stool card → StoolSheet, StoolEdit"]
+    D --> WC["Workout card → WorkoutSheet, WorkoutEdit"]
+    S --> HC["Our home card → HomeEdit, TaskSheet, HomePrint"]
+    T --> TC["StoolWeeks, WorkoutWeeks → ExerciseWeeks"]
+    D --> CAL["Calendar.tsx"]
+    BAR --> SET["Settings.tsx → Areas, Weekly email, Help"]
+```
+
+### Web addresses
+
+| Address | File | Opens |
+|---|---|---|
+| [`/`](..//) and `/day` | [`src/app/page.tsx`](../src/app/page.tsx), [`src/app/day/page.tsx`](../src/app/day/page.tsx) | Day |
+| `/trends` | [`src/app/trends/page.tsx`](../src/app/trends/page.tsx) | Trends |
+| `/#shared` | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Shared, from the link in a reminder email |
+| `/demo`, `/demo/trends` | [`src/app/demo/page.tsx`](../src/app/demo/page.tsx), [`src/app/demo/trends/page.tsx`](../src/app/demo/trends/page.tsx) | The demo with sample data |
+| `/log` | [`src/app/log/page.tsx`](../src/app/log/page.tsx) | Day. An icon on a phone may still open this address, so keep it |
+| A wrong address | [`src/app/not-found.tsx`](../src/app/not-found.tsx) | A message that leads back |
+| A crash | [`src/app/error.tsx`](../src/app/error.tsx) | A message to try again |
+
+### Who decides what
+
+| File | Decides |
+|---|---|
+| [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the line about no connection |
+| [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area hands over: boxes in the week, a card, its windows |
+| [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Day |
+| [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Day |
+| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Home tasks on Shared |
+| [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
+| [`src/day/parts/back.ts`](../src/day/parts/back.ts) | The phone's Back closes only the top window (`useBackCloses`) |
+
+To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8](#8-add-a-window-that-slides-up).
+
+---
+
+## 5. Features
+
+### Stool
+
+| File in [`src/day/stool/`](../src/day/stool/) | Responsible for |
+|---|---|
+| `stool.ts` | **Start here.** All lists and rules: types, words offered, colours, amounts |
+| `arrange.ts` | The sections, their headings and order, adding and renaming words |
+| `useStoolDay.tsx` | The card, adding a stool, its boxes in the week |
+| `StoolSheet.tsx` | Filling one in, with every tap saved |
+| `StoolRead.tsx` | Reading a saved one |
+| `StoolEdit.tsx`, `WordWindow.tsx` | Edit stool, and renaming one word |
+| `StoolLine.tsx` | One stool as a short line, when two versions are compared |
+| `stoolIcons.tsx` | All its icons |
+| `useStoolSetup.ts` | The person's own arrangement, read and saved |
+
+**Where each thing on the sheet comes from:**
+
+| Section | List in `stool.ts` | My own words in the app? | Database column |
+|---|---|---|---|
+| Type | `TYPES` | No, 1 to 7 | `bristol_scores` |
+| Symptoms | `BUILT_IN.symptom` | Yes | `symptoms` |
+| Details | `BUILT_IN.characteristic`, `BUILT_IN.floatation` | Yes | `characteristics`, `floatation` |
+| Colour | `BUILT_IN.color`, `SWATCHES` | Archive only | `color` |
+| Paper | `PAPER` | Yes | `hygiene` |
+| Cleaned with | `WASHED` | Yes | `hygiene` |
+| Pellets, Pieces, Size | `PELLETS`, `PIECES`, `SIZES` | Archive only | `amount`, `piece_amount`, `size` |
+| Time on toilet | `TIMES` | Archive only | `time_on_toilet_minutes`, `time_on_toilet_or_more` |
+
+> **Symptoms are symptoms of a stool.** Lauva has no separate list of general symptoms.
+
+**Be careful**
+
+- **My own list wins.** Once I change a list in the app, it is copied into `stool_options` and `BUILT_IN` no longer counts for me. A symptom added to the code then shows only for people who never changed that list.
+- **A stool keeps the word itself.** Renaming a word in `BUILT_IN` leaves older stools with the old word. Rename in the app instead, or give the stored word another name in `SHOWN`.
+- **Pellets, Pieces and Size are checked by the database too.** A new amount needs a [database change](#6-change-the-database) first.
+- **Paper and Cleaned with share one column.** The app tells them apart by the words in the paper list.
+
+### Workout
+
+| File in [`src/day/workout/`](../src/day/workout/) | Responsible for |
+|---|---|
+| `workout.ts` | **Start here.** Units, steps, reading a typed number, adding and renaming |
+| `useWorkout.ts` | The exercises and weights, ready for the screen |
+| `useWorkoutDay.tsx` | The card, its boxes in the week and its windows |
+| `WorkoutCard.tsx` | The exercises to tap |
+| `WorkoutSheet.tsx` | Entering a weight |
+| `WorkoutEdit.tsx`, `ExerciseWindow.tsx` | Edit workout, and one exercise |
+| `ExerciseIcon.tsx` | The drawings |
+
+**Be careful**
+
+- **The number is always in `weight_kg`,** also when it is minutes or repetitions. The unit is on the exercise. So changing the unit of an exercise with records would change what they mean, and the app doesn't allow it.
+- **An exercise is matched to its drawing by name.** Another name can be added in `ALSO` in `ExerciseIcon.tsx`.
+- **Steps are left out on purpose:** `isSteps` in `workout.ts`.
+
+### Our home, on Shared
+
+| File | Responsible for |
+|---|---|
+| [`src/day/home/home.ts`](../src/day/home/home.ts) | **Start here.** Tasks, who did what, late or not, settings of the home |
+| [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | How often a task comes and when it is late. **Shared with the emails** |
+| [`src/day/home/useHome.ts`](../src/day/home/useHome.ts), [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | The records, ready for the screen; the card and its windows |
+| [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBoxes.tsx`](../src/day/home/WhoBoxes.tsx) | The card on Shared, its circles, who did it |
+| [`src/day/home/HomePaper.tsx`](../src/day/home/HomePaper.tsx) | Filling in a month from paper |
+| [`src/day/home/HomeEdit.tsx`](../src/day/home/HomeEdit.tsx), [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | Edit our home, and one task |
+| [`src/day/home/Turns.tsx`](../src/day/home/Turns.tsx), [`src/day/home/Reminder.tsx`](../src/day/home/Reminder.tsx) | Which week a task starts in, its email reminder |
+| [`src/day/home/HomePrint.tsx`](../src/day/home/HomePrint.tsx) | Choosing what to print |
+| [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) | **What** stands on which printed sheet |
+| [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | **How** the sheet is drawn, with its own colours and sizes |
+| [`src/day/home/holidays.ts`](../src/day/home/holidays.ts) | Bank holidays, from date.nager.at |
+
+**Be careful**
+
+- **Two people see it.** A change to a task or the settings reaches both phones.
+- **The screen and the emails share `homeDue.ts`.** A change there also changes when emails go out, and publishing it updates the emails.
+- **The circles fit real stickers:** `CIRCLE` in `sheets.ts` is 9 mm.
+
+### Trends
+
+| File | Responsible for |
+|---|---|
+| [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) | The page, and the period it opens with (6 months) |
+| [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) | **Start here.** Turning records into weeks |
+| [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | Whether something really changed |
+| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx) | The stool card |
+| [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
+| [`src/day/parts/Charts.tsx`](../src/day/parts/Charts.tsx) | Drawing a chart |
+| [`src/day/parts/period.ts`](../src/day/parts/period.ts), [`src/day/parts/PeriodChoice.tsx`](../src/day/parts/PeriodChoice.tsx) | The periods, and choosing one |
+
+The rules behind the numbers are in [business logic](#7-business-logic).
+
+### Period
+
+- **Only shown:** as a line in [`src/day/Week.tsx`](../src/day/Week.tsx) and [`src/day/Calendar.tsx`](../src/day/Calendar.tsx), from the table `period_logs`.
+- **No screen adds one.** There is no code for that.
+
+### Settings, sign-in and help
+
+| File | Responsible for |
+|---|---|
+| [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list, and its pages Areas, Weekly email and Help |
+| [`src/day/WeeklyEmail.tsx`](../src/day/WeeklyEmail.tsx) | Turning the weekly email on, and its hour |
+| [`src/day/SaveCopy.tsx`](../src/day/SaveCopy.tsx), [`src/day/copy.ts`](../src/day/copy.ts), [`src/lib/exportData.ts`](../src/lib/exportData.ts) | A file with all my records |
+| [`src/day/Help.tsx`](../src/day/Help.tsx) | The tips |
+| [`src/day/SignIn.tsx`](../src/day/SignIn.tsx), [`src/day/account.ts`](../src/day/account.ts) | Signing in, a forgotten password, and the messages when it fails (`WRONG`) |
+| [`src/day/Problems.tsx`](../src/day/Problems.tsx) | "Needs your answer", when two phones changed the same thing |
+
+### Supplements, sleep and anything else
+
+Lauva tracks **stool, workout and home tasks**. There is no code for supplements, sleep, food or habits to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+
+---
+
+## 6. Data and database
+
+### From a tap to the database
+
+```mermaid
+flowchart LR
+    TAP["A tap<br/>StoolSheet.tsx"] --> SAVE["save()<br/>DataProvider.tsx"]
+    SAVE --> PHONE[("On the phone<br/>store.ts")]
+    PHONE --> SYNC["Sending<br/>sync.ts"]
+    SYNC --> SERVER["server.ts"]
+    SERVER --> DB[("Supabase")]
+    DB -->|"Changes from<br/>other phones"| PHONE
+    PHONE --> SHOW["The screen"]
+```
+
+**The database is the truth, and the phone keeps a copy.** Every change is stored on the phone first, so it also works offline.
+
+| File in [`src/data/`](../src/data/) | Responsible for | Safe to change? |
+|---|---|---|
+| `tables.ts` | Which tables there are and how they hang together | Yes, to add a table |
+| `DataProvider.tsx` | Gives the screens `rows` and `save` (`useData`) | With care |
+| `store.ts` | The copy on the phone and unsent changes | ⚠️ Only with `saving.test.ts` |
+| `sync.ts` | Sending, loading, two phones at once | ⚠️ Only with `saving.test.ts` |
+| `merge.ts` | Joining changes from two phones | ⚠️ Only with `saving.test.ts` |
+| `server.ts` | The only file that writes records to Supabase | ⚠️ Only with `server.test.ts` |
+| `imitation.ts` | A pretend database for tests and the demo | Yes |
+
+### The tables
+
+| Table | Holds | Used by |
+|---|---|---|
+| `stool_logs` | One row per stool | Stool, Trends |
+| `stool_options` | My own words for the stool sheet | Edit stool |
+| `workout_items` | My exercises | Workout |
+| `workout_logs` | One row per weight | Workout, Trends |
+| `categories` | The group each exercise belongs to | Workout |
+| `home_tasks` | The home tasks | Shared, print, emails |
+| `home_task_entries` | Each time one was done | Shared, emails |
+| `home_settings` | App or paper, start date, country | Shared, print |
+| `partner_links` | Which two people are linked | Shared |
+| `period_logs` | Days of a period | Week, calendar |
+| `user_preferences` | My arrangement, names and settings | Everywhere |
+
+- **Every column is explained** in the [data model](data-model.md).
+- **[`supabase/schema.sql`](../supabase/schema.sql) holds more tables than these.** The app doesn't show them, but they can hold records. Never delete one.
+- **Settings are not tables.** A new setting is a new name inside `user_preferences`, saved with `savePrefs` in [`src/day/parts/preferences.ts`](../src/day/parts/preferences.ts). It needs no database change.
+
+### Who may see what
+
+Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create policy`) let a person reach only their own rows, and the tables of the home also the linked partner. [`supabase/tests/rls.test.sql`](../supabase/tests/rls.test.sql) checks them.
+
+### Changing the database
+
+> ⚠️ **Publishing the app never changes the database.** I run the SQL myself in Supabase, **before** I push code that needs it.
+
+[`supabase/schema.sql`](../supabase/schema.sql) describes how the database should be. Steps: [recipe 6](#6-change-the-database).
+
+---
+
+## 7. Business logic
+
+### Days and times
+
+| Rule | Where |
+|---|---|
+| A day begins at 3 in the morning | `DAY_STARTS` in [`src/day/time.ts`](../src/day/time.ts) |
+| A week begins on Monday | `weekStart` in [`src/day/time.ts`](../src/day/time.ts) |
+| How dates are written | [`src/day/time.ts`](../src/day/time.ts) and [`supabase/functions/_shared/days.ts`](../supabase/functions/_shared/days.ts) |
+| How many weeks back I can swipe | `WEEKS` in [`src/day/Week.tsx`](../src/day/Week.tsx) |
+
+### Rules of each area
+
+| Rule | Where |
+|---|---|
+| Hard is 1–2, usual 3–5, loose 6–7 | `BANDS` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
+| A stool with several types shows the one furthest from 4 | `furthest`, `face` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
+| A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastByDay` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
+| A typed number must be above zero | `readAmount` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
+| The same name can't be used twice | `nameTaken` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and in [`src/day/home/home.ts`](../src/day/home/home.ts), `sameWord` in [`src/day/parts/words.ts`](../src/day/parts/words.ts) |
+| A task can be planned at most 15 times | `MOST_TIMES` in [`src/day/home/home.ts`](../src/day/home/home.ts) |
+| When a task is due again | `dueAfter` in [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) |
+
+### Trends
+
+| Rule | Where |
+|---|---|
+| Only records from 1 January 2026 | `RECORDS_FROM` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| Only whole weeks, up to the last one | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| For an exercise, the most of each week counts | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| The least change of stool type worth telling | `LEAST` in [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx) |
+
+> ⚠️ **A day without a record is unknown, never zero.** Keep this in every calculation, or Trends starts to invent things.
+
+### Emails and scheduling
+
+```mermaid
+flowchart LR
+    CLOCK["Every 15 minutes"] --> INDEX["index.ts<br/>decides and sends"]
+    INDEX --> DUE["due.ts<br/>home reminder"]
+    INDEX --> WEEK["weekly.ts<br/>weekly email"]
+    DUE --> LOOKF["look.ts<br/>how it looks"]
+    WEEK --> LOOKF
+```
+
+| I want to change | Open |
+|---|---|
+| Which hour a reminder starts with, or that it repeats after 7 days | `REMIND_AT`, `AGAIN` in [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) |
+| Its words | `TITLE`, `WHY`, `emailOf` in [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) |
+| The day and words of the weekly email | `MONDAY`, `TITLE`, `weeklyEmail` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) |
+| Sending | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
+| How often it looks | The schedule in Supabase, written at the end of [`supabase/schema.sql`](../supabase/schema.sql) |
+
+### How two parts of the app talk
+
+```mermaid
+flowchart LR
+    A["WorkoutSheet saves a weight"] --> D["useData()"]
+    D --> B["Day card"]
+    D --> C["Week"]
+    D --> E["Trends"]
+```
+
+- **They don't talk to each other.** All read the same records through `useData` in [`src/data/DataProvider.tsx`](../src/data/DataProvider.tsx). When one saves, all others show it at once.
+- **To use something elsewhere,** use the same helper, such as `useWorkout`. Never keep a second copy.
+
+---
+
+## 8. Tests and debugging
+
+### Which test covers what
+
+| I changed | Test |
+|---|---|
+| Stool rules or its lists | [`src/day/stool/stool.test.ts`](../src/day/stool/stool.test.ts) |
+| Adding or changing on Day, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
+| Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
+| Home tasks | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
+| Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
+| Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
+| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts) |
+| Settings and Help | [`src/day/Settings.test.tsx`](../src/day/Settings.test.tsx) |
+| Signing in | [`src/day/SignIn.test.tsx`](../src/day/SignIn.test.tsx), [`src/day/NewPassword.test.tsx`](../src/day/NewPassword.test.tsx), [`src/day/ExpiredLink.test.tsx`](../src/day/ExpiredLink.test.tsx) |
+| Saving and two phones | [`src/data/saving.test.ts`](../src/data/saving.test.ts), [`src/data/server.test.ts`](../src/data/server.test.ts), [`src/data/DataProvider.test.tsx`](../src/data/DataProvider.test.tsx) |
+| Colours and sizes | [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) |
+| A new button, header, window or list | [`src/day/reuse.test.ts`](../src/day/reuse.test.ts) |
+| The demo | [`src/day/trial.test.ts`](../src/day/trial.test.ts) |
+| The copy of my records | [`src/lib/exportData.test.ts`](../src/lib/exportData.test.ts) |
+| Real layout, touch, Back, offline | [`e2e/day.spec.ts`](../e2e/day.spec.ts), [`e2e/site.spec.ts`](../e2e/site.spec.ts) |
+
+### Running them
+
+Everything that belongs to one file:
+
+```bash
+npx vitest related --run src/day/stool/stool.ts
+```
+
+All of them:
+
+```bash
+npm test
+```
+
+Spelling mistakes in the code, such as a wrong name:
+
+```bash
+npm run typecheck
+```
+
+The browser tests need a special build first: see [testing](architecture.md#testing).
+
+### Something is wrong: where do I look?
+
+| What I see | Look first at |
+|---|---|
+| "Changes are only on this phone" | The connection, then [`src/data/sync.ts`](../src/data/sync.ts) |
+| "Needs your answer" | [`src/day/Problems.tsx`](../src/day/Problems.tsx). "The database didn't accept it" means a rule in [`supabase/schema.sql`](../supabase/schema.sql) |
+| "Lauva can't save anything on this phone" | `openStore` in [`src/data/store.ts`](../src/data/store.ts): the browser blocks storage |
+| A symptom I added in the code doesn't show | My own list wins, see [Stool](#stool) |
+| My change isn't on the phone | Was it pushed, and did the checks pass? Then close and open the app once |
+| No email came | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts), and the function's log in Supabase |
+| A test says `make it a part` | I built something that is already in [`src/day/parts/`](../src/day/parts/) |
+| A test says a colour or size is typed again | Use the name from [`src/day/styles/day.css`](../src/day/styles/day.css) instead |
+
+---
+
+## 9. Common changes, step by step
+
+### 1. Change a colour
+
+*Example: a stronger green for everything to tap.*
+
+1. Open [`src/day/styles/day.css`](../src/day/styles/day.css) and find `--tap: #3a6456`.
+2. Change it.
+3. Change `tap` in `LOOK` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) to the same.
+4. Run `npx vitest run src/day/styles/styles.test.ts`.
+5. Look at Day, Trends, Shared and Settings.
+
+**Also affected:** the main button is mixed from the same green, and so is the button in emails.
+
+### 2. Change the font of titles
+
+1. In [`src/app/layout.tsx`](../src/app/layout.tsx), replace `Montserrat_Alternates` in the import and in `titleFont`. Keep `variable: "--font-title"`.
+2. The printed sheets don't use it, but the emails do: `TITLE` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts), with its own file in [`public/fonts/`](../public/fonts/).
+3. Check that long titles still fit, on Day and in the windows.
+
+### 3. Add a symptom
+
+| For whom | Do this |
+|---|---|
+| Me | In the app: **Day → Stool → Edit → Symptoms → +**. No code |
+| Everyone without a list of their own | The steps below |
+
+1. Add the word to `BUILT_IN.symptom` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts).
+2. Give it an icon: a line in `WORDS` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx). Without one it gets the general icon.
+3. If the icon is new, add it to `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) and run `node scripts/phosphor.mjs`.
+4. Run `npx vitest related --run src/day/stool/stool.ts`.
+
+**To remove one:** archive it in the app. Stools that have it keep it.
+
+### 4. Change the steps or units of an exercise
+
+*Example: 5 kg at a time instead of 2.5.*
+
+1. Open [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and find `UNIT`.
+2. In the line `kg`, change `steps: [2.5, 1.25]`: the large step, then the small one.
+3. To always offer another unit, add it to `UNITS` and give it a line in `UNIT`. Its short name has at most 6 letters (`LONGEST_UNIT`).
+4. Run `npx vitest related --run src/day/workout/workout.ts`.
+
+### 5. Add a section to the stool sheet
+
+*Example: "Effort", with Low, Medium and High.*
+
+```mermaid
+flowchart LR
+    A["Database<br/>column"] --> B["stool.ts<br/>words"] --> C["arrange.ts<br/>heading"] --> D["StoolSheet.tsx<br/>boxes"] --> E["StoolEdit.tsx<br/>icon"] --> F["Test, docs"]
+```
+
+1. Add a column to `stool_logs` ([recipe 6](#6-change-the-database)).
+2. In [`src/day/stool/stool.ts`](../src/day/stool/stool.ts): the column in `Stool`, the list of words, and a line in `wordsOf`.
+3. In [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts): the heading in `SECTIONS`, and the list in `FIXED` if the choices are fixed.
+4. In [`src/day/stool/StoolSheet.tsx`](../src/day/stool/StoolSheet.tsx): a line in `parts`, like `size`.
+5. In [`src/day/stool/StoolEdit.tsx`](../src/day/stool/StoolEdit.tsx): its icon in `PICTURE`.
+6. Run `npm run typecheck`. It names the places I forgot.
+7. Add the column to the [data model](data-model.md).
+
+### 6. Change the database
+
+1. Write the change in [`supabase/schema.sql`](../supabase/schema.sql).
+2. Write the SQL that makes the same change to the live database, such as `alter table public.stool_logs add column ...`. It isn't kept in the project.
+3. Ask: **do old rows still make sense?** Add columns rather than changing or removing them.
+4. For a new table: its rules (`enable row level security` and `create policy`), a line in `TABLES` in [`src/data/tables.ts`](../src/data/tables.ts), in `TABLES` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) and in `TABLES` in [`src/lib/exportData.ts`](../src/lib/exportData.ts).
+5. Run the SQL in Supabase's SQL editor.
+6. Only then push the code.
+7. Update the [data model](data-model.md).
+
+> ⚠️ This touches real records and can't always be undone. Make a copy first: **Settings → Save a copy**.
+
+### 7. Add a place to the bottom bar
+
+1. In [`src/day/parts/Places.tsx`](../src/day/parts/Places.tsx), add its name to `Place` and a line to `PLACES`.
+2. If the icon is new, add it to `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) and run `node scripts/phosphor.mjs`.
+3. Build the page in a folder of its own in [`src/day/`](../src/day/). [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) is a good example.
+4. In `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), show it when `place` is the new one, as is done for `trends`.
+5. For an address of its own, copy [`src/app/trends/page.tsx`](../src/app/trends/page.tsx). `go` in `DayScreen.tsx` tidies the address of Trends only, so it needs the new one too.
+6. Check the width of the bar on a small phone.
+
+### 8. Add a window that slides up
+
+1. Build it with `Sheet` from [`src/day/parts/Sheet.tsx`](../src/day/parts/Sheet.tsx). That brings the header, Done, Back and swiping.
+2. Open it from the area it belongs to: `Open` and `sheets` in `useStoolDay.tsx`, `useWorkoutDay.tsx` or `useHomeDay.tsx`. Only a window of the whole app goes into `DayScreen.tsx`.
+3. Add it to the test "every header looks the same" in [`e2e/day.spec.ts`](../e2e/day.spec.ts).
+
+### 9. Add something new to track
+
+*Example: sleep. Workout is the best one to copy.*
+
+| Step | What | Where |
+|---|---|---|
+| 1 | Decide what one record is: one per night, with which values | On paper, before any code |
+| 2 | The table, its rules and its lists | [Recipe 6](#6-change-the-database) |
+| 3 | Its rules and calculations | `src/day/sleep/sleep.ts`, a new file |
+| 4 | Its card, boxes in the week and windows | A new `useSleepDay`, like [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) |
+| 5 | Its name, icon and place on Day | `Area` and `AREAS` in [`src/day/areas.tsx`](../src/day/areas.tsx) |
+| 6 | Putting it on Day | `areas` in `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) |
+| 7 | Its colour | `.c-sleep` beside `.c-workout`, and in the line that mixes `--field`, in [`src/day/styles/day.css`](../src/day/styles/day.css) |
+| 8 | Its card on Trends | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) |
+| 9 | Its words when two phones clash | `toneOf`, `titleOf`, `summary` in [`src/day/Problems.tsx`](../src/day/Problems.tsx) |
+| 10 | Counting for the weekly email | `RECORDS` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) |
+| 11 | Sample records for the demo | `sample` in [`src/day/trial.ts`](../src/day/trial.ts) |
+| 12 | Tests and docs | A test beside `sleep.ts`, the [data model](data-model.md), this guide |
+
+Settings → Areas shows it by itself, because it reads `AREAS`.
+
+### 10. Change words on the screen
+
+1. Search the project for the exact words.
+2. Change them in the file in [`src/day/`](../src/day/).
+3. Search again in the tests, which look for the same words, and change them too.
+
+⚠️ **Not for words that are stored,** such as symptoms, colours, paper and amounts. For those use `SHOWN` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), which changes what is shown and leaves records alone.
+
+---
+
+## 10. Dependencies and risks
+
+### How careful?
+
+| | Files | Why |
+|---|---|---|
+| 🟢 **Go ahead** | [`src/day/Help.tsx`](../src/day/Help.tsx), [`src/day/trial.ts`](../src/day/trial.ts), icons, words on the screen | Nothing else depends on them |
+| 🟡 **Look around after** | [`src/day/styles/day.css`](../src/day/styles/day.css), [`src/day/parts/`](../src/day/parts/), [`src/day/areas.tsx`](../src/day/areas.tsx), [`src/day/time.ts`](../src/day/time.ts) | Used on every screen |
+| 🟠 **Test well** | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), [`src/day/workout/workout.ts`](../src/day/workout/workout.ts), [`src/day/home/home.ts`](../src/day/home/home.ts), [`src/day/trends/`](../src/day/trends/) | They give records their meaning |
+| 🔴 **Not without understanding it** | [`src/data/`](../src/data/), [`supabase/`](../supabase/), [`src/lib/supabase/`](../src/lib/supabase/), [`public/sw.js`](../public/sw.js), `next.config.ts`, [`.github/workflows/`](../.github/workflows/) | Records, sign-in, or whether the app opens at all |
+
+### If I change this, that changes too
+
+| File | Reaches |
+|---|---|
+| [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | The stool sheet, the week, the calendar, Trends, clashes |
+| [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | The card, its windows, the week, Trends, clashes |
+| [`src/day/time.ts`](../src/day/time.ts) | Almost every screen. `DAY_STARTS` moves the day of new records only: stored ones keep their date |
+| [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts), [`supabase/functions/_shared/days.ts`](../supabase/functions/_shared/days.ts) | The app **and** the emails |
+| [`src/day/parts/Sheet.tsx`](../src/day/parts/Sheet.tsx) | Every window |
+| [`src/day/parts/preferences.ts`](../src/day/parts/preferences.ts) | Every arrangement, name and hidden area |
+| [`src/data/tables.ts`](../src/data/tables.ts) | All saving |
+
+### The same value in more than one place
+
+Change all of them together:
+
+| What | Places | Caught by a test? |
+|---|---|---|
+| Colours and text sizes of emails | [`src/day/styles/day.css`](../src/day/styles/day.css), [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | Yes |
+| The grey behind everything | `--sky` in [`src/day/styles/day.css`](../src/day/styles/day.css), `themeColor` in [`src/app/layout.tsx`](../src/app/layout.tsx), two colours in [`public/manifest.webmanifest`](../public/manifest.webmanifest) | No |
+| Amounts and sizes of a stool | `PELLETS`, `PIECES`, `SIZES` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
+| Which kinds of words there are | `Kind` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` of `stool_options` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
+| The list of tables | [`src/data/tables.ts`](../src/data/tables.ts), [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), [`src/lib/exportData.ts`](../src/lib/exportData.ts), [`supabase/schema.sql`](../supabase/schema.sql) | Only the copy of my records |
+| The areas | [`src/day/areas.tsx`](../src/day/areas.tsx), `RECORDS` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | No |
+| Names of the months | `MONTHS` in [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) for print, [`src/day/time.ts`](../src/day/time.ts) for the screen | No |
+| Colours and sizes on paper | [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts), on purpose apart from the app | – |
+
+### Keep these as they are
+
+- **`/log`,** because an icon on a phone may still open it.
+- **The name `weight_kg`,** although it also holds minutes.
+- **Tables the app doesn't show.**
+- **The checks before publishing** in [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
+- **`CONTENT_SECURITY_POLICY` in [`src/app/layout.tsx`](../src/app/layout.tsx).** It lists who the app may talk to. A new outside service doesn't work until it is added there.
+
+---
+
+## 11. Development workflow
+
+```mermaid
+flowchart LR
+    F["Find the file<br/>here"] --> C["Change it"] --> T["Try it"] --> K["Check it"] --> S["Commit"] --> P["Push"]
+    P --> L["Live at lauva.pl<br/>if all checks pass"]
+```
+
+### 1. Try
+
+```bash
+npm run dev
+```
+
+| Address | Shows |
+|---|---|
+| [localhost:3000/demo](http://localhost:3000/demo) | Always sample records. **Best for trying things** |
+| [localhost:3000](http://localhost:3000) | Sample records, or the real sign-in if `.env.local` names a Supabase project. ⚠️ Then changes are made to real records |
+
+Look at it as narrow as a phone: 375 pixels.
+
+### 2. Check
+
+| I changed | Enough |
+|---|---|
+| Words, colours, one screen | Tests of that file and `npm run typecheck` |
+| Something in [`src/day/parts/`](../src/day/parts/) or [`src/data/`](../src/data/) | `npm test`, `npm run lint` and `npm run typecheck` |
+| Addresses, settings of the build | Also `npm run build` and the browser tests |
+| Only docs | Nothing |
+
+### 3. Update the docs
+
+| If this changed | Update |
+|---|---|
+| What the app does | `README.md` |
+| Where something lives | This guide |
+| A table or column | [`docs/data-model.md`](data-model.md) |
+| How saving, emails or publishing work | [`docs/architecture.md`](architecture.md) |
+| A colour, size or icon rule | [`docs/design-system.md`](design-system.md) |
+
+### 4. Publish
+
+| What I push to `main` | What happens |
+|---|---|
+| Anything | All checks run, and only if they pass is it live at lauva.pl |
+| Something in [`supabase/functions/`](../supabase/functions/) | The emails are updated as well |
+| Something in [`supabase/schema.sql`](../supabase/schema.sql) | **Nothing.** I run the SQL myself, before pushing |
+
+---
+
+## Review log
+
+This guide is compared with the code every Monday.
+
+| Date | What changed |
+|---|---|
+| 26 December 2026 | First version |

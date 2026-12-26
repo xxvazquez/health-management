@@ -79,6 +79,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
+| | `useStoolDay`, `useWorkoutDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
 | | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
