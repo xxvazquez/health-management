@@ -15,7 +15,7 @@ export function useAdding() {
     flushSync(() => setAdding(!adding));
     field.current?.focus();
   };
-  return { adding, field, toggle, close: () => setAdding(false), typed: () => !!field.current?.value.trim() };
+  return { adding, field, toggle, close: () => setAdding(false), typed: () => field.current?.value.trim() ?? "" };
 }
 
 /** A word being typed, as long as it fits below a box, or up to `most` characters

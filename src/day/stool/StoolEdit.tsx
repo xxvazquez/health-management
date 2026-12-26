@@ -23,12 +23,13 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   const { options, preferences, layout, failed, arrange, editChoices, offer } = useStoolSetup();
   const [section, setSection] = useState<Section | null>(null);
   const { adding, field, toggle, close, typed } = useAdding();
-  const discard = useDiscard(typed);
   const colours = coloursFrom(options, preferences);
   const [opened, setOpened] = useState<Choice | null>(null);
   const [deleting, setDeleting] = useState<Choice | null>(null);
   /** Where a new word already is. An archived one is brought back instead. */
   const taken = (own: OwnSection, word: string) => (choicesOf(own, options, preferences).some((choice) => !choice.on && sameWord(choice.name, word)) ? null : whereIs(own, word, options, preferences));
+  /** Only a word that could still be added is worth a question. */
+  const discard = useDiscard(() => typed() !== "" && section !== null && isOwn(section) && taken(section, typed()) === null);
   const leave = () =>
     discard.leave(() => {
       setSection(null);
