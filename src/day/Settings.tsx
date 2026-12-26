@@ -82,9 +82,9 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
       {leaving && (
         <Confirm
           question="Sign out?"
-          note={unanswered ? "Some changes need your answer. They stay on this phone until you sign in again." : unsent ? "Some changes aren’t sent yet. They stay on this phone and are sent when you sign in again." : "Your records are saved."}
+          note={unanswered ? "Some changes need your answer. They stay on this phone until you sign in again." : unsent ? "Some changes aren’t sent yet. They stay on this phone and are sent when you sign in again." : "Your records are saved in your account and leave this phone."}
           action="Sign out"
-          onYes={() => void signOut()}
+          onYes={() => void signOut(account!.id)}
           onNo={() => setLeaving(false)}
         />
       )}

@@ -241,6 +241,20 @@ export async function openStore(name = "lauva-day") {
     async waiting(owner: string): Promise<Entry[]> {
       return (await begin("readonly")).objectStore("records").index("waiting").getAll(IDBKeyRange.bound([owner, 0], [owner, Infinity]));
     },
+    /** Takes one person's records off this device, unless a change still waits. Says whether it did. */
+    async forget(owner: string): Promise<boolean> {
+      const tx = await begin("readwrite");
+      const records = tx.objectStore("records");
+      const all = IDBKeyRange.bound([owner, ""], [owner, "\uffff"]);
+      const waits = await records.index("waiting").count(IDBKeyRange.bound([owner, 0], [owner, Infinity]));
+      if (!waits) {
+        for (const key of await records.index("table").getAllKeys(all)) await records.delete(key);
+        const counters = tx.objectStore("counters");
+        for (const key of await counters.getAllKeys()) if (key.startsWith(`arrived ${owner} `) || key.startsWith(`joined ${owner} `)) await counters.delete(key);
+      }
+      await tx.done;
+      return !waits;
+    },
     /** Whether the server's records of all these tables have been here. Until then, an empty list says nothing. */
     async arrived(owner: string, tables: readonly TableName[]): Promise<boolean> {
       const counters = (await begin("readonly")).objectStore("counters");

@@ -82,8 +82,14 @@ export async function setPassword(password: string): Promise<string | null> {
   return inWords(error, "Couldn’t save the password.");
 }
 
-/** Only on this device. What wasn't sent yet stays here for the next time. */
-export const signOut = () => supabase!.auth.signOut({ scope: "local" });
+/** Only on this device, and the records leave it too. With a change that wasn't sent yet all of them stay for the next time.
+ * They also stay while the sign-in does, as when it is too old to end without a connection. */
+export async function signOut(owner: string) {
+  await supabase!.auth.signOut({ scope: "local" });
+  if (await savedSession()) return;
+  const store = await openStore();
+  await store.forget(owner).finally(store.close);
+}
 
 /** The records of one person, on this device and in the database. */
 export const openAccount = async (owner: string): Promise<Source> => ({ store: await openStore(), server: supabaseServer(supabase!), owner });

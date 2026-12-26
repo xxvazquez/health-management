@@ -205,6 +205,20 @@ describe("storing", () => {
     expect(await store.waiting("you")).toHaveLength(1);
   });
 
+  it("leaves the phone when one signs out, but never with something unsent, and never the other's", async () => {
+    await store.save("you", [{ table: "stool_logs", row: stool() }]);
+    await put(stool());
+    expect(await store.forget(ME)).toBe(false);
+    expect(await store.rows(ME, "stool_logs")).toHaveLength(1);
+    await syncAll();
+    expect(await store.forget(ME)).toBe(true);
+    expect(await store.rows(ME, "stool_logs")).toEqual([]);
+    expect(await store.arrived(ME, ["stool_logs"])).toBe(false);
+    expect(await store.rows("you", "stool_logs")).toHaveLength(1);
+    await syncAll();
+    expect(await store.rows(ME, "stool_logs")).toHaveLength(1);
+  });
+
   it("sends nothing for a record added and deleted before it left", async () => {
     await put(stool());
     await drop(stool());
