@@ -328,9 +328,6 @@ test.describe("day", () => {
       expect(await margins("dialog", name === "Size" ? ".edit .name" : ".edit .tile", ".edit .act:last-child svg"), name).toEqual(same);
       await page.getByRole("button", { name: "Back" }).click();
     }
-    await page.getByRole("button", { name: "Done" }).click();
-    await page.getByRole("button", { name: "Calendar" }).click();
-    expect(await margins("dialog:not(.leaving)", ".month h3", ".month button:last-child svg")).toEqual(same);
   });
 
   test("every header looks the same, on the cards and on the sheets", async ({ page }) => {
@@ -543,14 +540,14 @@ test.describe("day", () => {
     expect(await word.locator(".two").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
-  test("the arrows of the calendar stay where they are, and Help as high as it was, but Settings after it has no empty space", async ({ page }) => {
+  test("the calendar is as high in every month, and Help as high as it was, but Settings after it has no empty space", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Calendar" }).click();
-    const back = page.getByRole("button", { name: "Previous month" });
+    const month = page.getByRole("combobox", { name: "Month" });
     const heights = new Set<number>();
-    for (let month = 0; month < 6; month++) {
-      heights.add(await back.evaluate((arrow) => arrow.closest("dialog")!.offsetHeight));
-      await back.click();
+    for (let index = 0; index < 12; index++) {
+      await month.selectOption({ index });
+      heights.add(await month.evaluate((menu) => menu.closest("dialog")!.offsetHeight));
     }
     expect(heights.size).toBe(1);
     await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
@@ -815,6 +812,8 @@ test.describe("day", () => {
     await graphed.locator(".mark").first().click();
     await page.getByRole("button", { name: /^Type .* Open$/ }).click();
     await expect(page.getByRole("dialog")).toHaveCount(1);
+    // A sheet takes the phone's Back a moment after it is there, sooner than any finger.
+    await page.waitForFunction(() => history.state?.daySheet);
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Usual", exact: true }).click();

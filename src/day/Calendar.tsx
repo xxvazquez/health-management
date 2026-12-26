@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Word } from "./parts/Button";
 import { Icon } from "./parts/icons";
 import { Legend } from "./parts/Legend";
 import { Month } from "./parts/Month";
 import { TypeIcon } from "./stool/stoolIcons";
-import { Sheet, useBackCloses } from "./parts/Sheet";
+import { Sheet, Tools, useBackCloses } from "./parts/Sheet";
 import { band, BANDS, face, furthest, type Stool } from "./stool/stool";
 import { weekStart } from "./home/sheets";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "./time";
@@ -16,7 +15,7 @@ type Kind = (typeof KINDS)[number]["band"];
 
 const WEEKDAYS = Array.from({ length: 7 }, (_, i) => write(addDays(weekStart("2026-01-01"), i), { weekday: "short" }));
 
-/** Stool and period by month. As in the week, the weekdays stand on a band, and what was recorded below its date: a box in the colour of its stool, and the period as a line above it.
+/** Stool and period by month. The month is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
  * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon is the
  * type furthest from 4, over a dot for each, up to four. Without `stools` it only chooses a day. */
 export function Calendar({ day, today, stools, period, onPick, onClose }: { day: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; onPick: (day: string) => void; onClose: () => void }) {
@@ -28,8 +27,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
   return (
-    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={day !== today && <Word onClick={() => onPick(today)}>Today</Word>}>
-      <Month month={month} last={today.slice(0, 7)} onPick={setMonth} />
+    <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...period]} onPick={setMonth} />} also={day !== today && <Tools><button aria-label="Today" onClick={() => onPick(today)}><Icon name="latest" /></button></Tools>}>
       <div className={weeks.length > 5 ? "days six" : "days"}>
         <div>
           {WEEKDAYS.map((name) => (

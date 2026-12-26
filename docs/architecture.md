@@ -380,7 +380,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and the cards of Trends have it |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |
 | `Places` | The buttons at the bottom, one for each place of the app |
-| `Month` | The name of a month with the one before and after |
+| `Menu` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it |
+| `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
 | `Count`, `Letters` | How many times, inside a box; a name in two letters, for something without a drawing |
 | `Slim` | One choice in a slim line, such as who did it |
 | `Note` | A note, the same for every record |

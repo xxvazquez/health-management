@@ -6,7 +6,7 @@
 @keyframes day-up { from { transform: translateY(100%); } }
 .day .sheet.leaving { z-index: 3; animation: none; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
-.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 var(--side); touch-action: none; }
+.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: var(--gap) var(--side) 0; touch-action: none; }
 .day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
 .day .sheet > header h2 { justify-content: center; white-space: nowrap; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
@@ -39,6 +39,7 @@
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
+.day .sheet > header div:last-child:has(.tools) { display: flex; justify-content: flex-end; }
 .day .headed > .tools { position: absolute; top: 0; left: var(--side); color: var(--k); }
 .day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
 /* The arrow is narrower than the other icons. */

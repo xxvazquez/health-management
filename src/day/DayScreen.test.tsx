@@ -305,7 +305,7 @@ describe("the calendar", () => {
     await open();
     tap("Calendar");
     const panel = await sheet();
-    if (day.slice(0, 7) !== today.slice(0, 7)) tap("Previous month", panel);
+    fireEvent.change(within(panel).getByRole("combobox", { name: "Month" }), { target: { value: day.slice(0, 7) } });
     fireEvent.click(within(panel).getByRole("button", { name: /1 stool/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Type 2 at 10:15" }));
     const opened = await change();

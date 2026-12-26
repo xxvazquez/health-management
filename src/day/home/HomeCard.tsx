@@ -72,7 +72,7 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
       ) : (
         (paper || us.partner) && (
           <div className="slims">
-            {paper ? <Month month={month} last={sheets.today.slice(0, 7)} onPick={setMonth} /> : <p>Done by</p>}
+            {paper ? <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} /> : <p>Done by</p>}
             {us.partner && <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />}
           </div>
         )

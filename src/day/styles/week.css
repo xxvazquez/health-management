@@ -20,7 +20,7 @@
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
 /* On the band of the days the grey and the green of the rest are too pale. */
 .day button.date { color: var(--ink); }
-.day .date.now, .day .date.now span { color: color-mix(in srgb, var(--tap) 55%, var(--deep)); }
+.day .date.now, .day .date.now span { color: var(--now); }
 .day .date.now span { font-weight: 600; }
 /* The period, a line as wide as the box under it. */
 .day :is(.date, .number).period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }

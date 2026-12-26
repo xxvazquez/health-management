@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Field, Fields } from "./Fields";
 import { Icon } from "./icons";
+import { Menu } from "./Menu";
 import { nearest, numbersOf, offeredIn, periodText, unitsIn, type Period, type Unit } from "./period";
 
 /** What is chosen, and whether it is of the person's own making. */
@@ -20,8 +20,6 @@ const OTHER = "Other…";
 
 /** How far back to look: what is chosen, with the arrows of a menu, beside a title. */
 export function PeriodChoice({ period, own, recorded, onPick }: Choice) {
-  // The frame is only for someone who came here with the Tab key. A browser would also show it after a tap, or on coming back to the window.
-  const [tabbed, setTabbed] = useState(false);
   const offered = offeredIn(recorded);
   const units = unitsIn(recorded);
   const pick = (word: string) => {
@@ -30,16 +28,12 @@ export function PeriodChoice({ period, own, recorded, onPick }: Choice) {
     onPick({ period: period ?? nearest(Infinity, unit, recorded), own: true });
   };
   return (
-    <label className={`lookback${tabbed ? " tabbed" : ""}`} onKeyUp={({ key, metaKey, altKey }) => key === "Tab" && !metaKey && !altKey && setTabbed(true)} onPointerDown={() => setTabbed(false)} onBlur={() => setTabbed(false)}>
-      {periodText(period)}
-      <Icon name="choose" size={16} />
-      <select aria-label="Period" value={own ? OTHER : periodText(period)} onChange={({ target }) => pick(target.value)}>
-        {offered.map((one) => (
-          <option key={periodText(one)}>{periodText(one)}</option>
-        ))}
-        {units.length > 0 && <option>{OTHER}</option>}
-      </select>
-    </label>
+    <Menu label="Period" shown={periodText(period)} value={own ? OTHER : periodText(period)} onPick={pick}>
+      {offered.map((one) => (
+        <option key={periodText(one)}>{periodText(one)}</option>
+      ))}
+      {units.length > 0 && <option>{OTHER}</option>}
+    </Menu>
   );
 }
 
