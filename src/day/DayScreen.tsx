@@ -145,7 +145,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   /** The place, as at the bottom. */
   const title = placeName(place);
   const shownDay = day === today ? "Today" : namedDay(day);
-  const settings = <OpenSettings signedIn={account !== undefined} onOpen={() => setOpen("settings")} />;
+  const settings = <OpenSettings account={account} onOpen={() => setOpen("settings")} />;
   return (
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen("problems")} />

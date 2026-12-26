@@ -90,7 +90,7 @@ flowchart LR
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
 | | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
-| | `Settings.tsx` | Opens from the gear at the top right, with Sign in beside it on the demo while nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |

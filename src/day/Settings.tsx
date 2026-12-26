@@ -17,13 +17,16 @@ import { SaveCopy } from "./SaveCopy";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
-/** The gear at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
-export function OpenSettings({ signedIn, onOpen }: { signedIn: boolean; onOpen: () => void }) {
+/** Whose records these are: the first letter of their email, or D for the demo. */
+const Initial = ({ account }: { account?: Account }) => <span className="tile initial c-app">{(account?.email ?? "Demo").charAt(0).toUpperCase()}</span>;
+
+/** The initial at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
+export function OpenSettings({ account, onOpen }: { account?: Account; onOpen: () => void }) {
   return (
     <>
-      {!signedIn && connected && <Word href="/day" replace>Sign in</Word>}
+      {!account && connected && <Word href="/day" replace>Sign in</Word>}
       <button className="icon" aria-label="Settings" onClick={onOpen}>
-        <Icon name="settings" />
+        <Initial account={account} />
       </button>
     </>
   );
@@ -92,9 +95,9 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
       ) : (
         <>
           {account ? (
-            <Row picture={<Tile icon="person" />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
+            <Row picture={<Initial account={account} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
           ) : (
-            <Row picture={<Tile icon="person" />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
+            <Row picture={<Initial />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
           {/* Only once the settings are here, so that none is changed unseen. */}
           {arrived && row("Areas", "look", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}

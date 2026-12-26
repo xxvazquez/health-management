@@ -21,7 +21,6 @@ const USED = {
   edit: "sliders-horizontal",
   calendar: "calendar-dots",
   person: "user",
-  settings: "gear-six",
   clock: "clock",
   attention: "warning-circle",
   waiting: "cloud-arrow-up",

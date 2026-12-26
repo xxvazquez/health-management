@@ -34,6 +34,7 @@ it("asks to sign in, says when it is wrong, and opens Day without sample data", 
   });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await screen.findByRole("heading", { name: "Stool" });
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveTextContent("M");
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
   expect(screen.getByText("me@example.com")).toBeInTheDocument();
   expect(screen.queryByText(/sample data/i)).toBeNull();
