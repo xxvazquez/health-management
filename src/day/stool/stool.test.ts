@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, saveChoices, STOOL_SHEET, whereIs, withName, withWord } from "./arrange";
-import { layoutOf, layoutText, rowsOf } from "../parts/layout";
+import { layoutFacts, layoutOf, rowsOf } from "../parts/layout";
 import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, namesFrom, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
@@ -117,9 +117,9 @@ describe("arranging the stool sheet", () => {
   });
 
   it("says in words everything that was arranged", () => {
-    const text = layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], off: { size: ["Large"] } } } }));
-    expect(text).toContain("Archived: Colour");
-    expect(text).toContain("Size without Large");
+    const facts = layoutFacts(STOOL_SHEET, layoutOf(STOOL_SHEET, { prefs: { stoolSheet: { hidden: ["colour"], off: { size: ["Large"] } } } }));
+    expect(facts).toContainEqual({ name: "Archived", value: "Colour" });
+    expect(facts).toContainEqual({ name: "Size without", value: "Large" });
   });
 
   it("adds a word once, and brings an archived one back", () => {

@@ -37,9 +37,12 @@
 .day .wheel span { display: grid; place-items: center; height: 34px; scroll-snap-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; cursor: pointer; }
 .day .wheel .on { color: var(--ink); }
 .day .problem > p { padding: 0 var(--side) var(--gap); }
-.day .version { box-shadow: inset 0 1px var(--line); }
-.day .version .row { box-shadow: none; }
-.day .version > small { padding: 4px var(--side); }
+.day .problem > p + :is(.facts, .compared) { box-shadow: inset 0 1px var(--line); }
+/* Two versions beside each other, each on the edge of the button under it. */
+.day .compared { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.day .compared :is(th, td) { padding: 3px var(--side) 3px calc(var(--gap) / 2); font-weight: 400; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.day .compared :is(th, td):first-child { padding: 3px calc(var(--gap) / 2) 3px var(--side); }
+.day .compared :is(th, span) { color: var(--ink2); }
 .day .choose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: var(--gap) var(--side); }
 .day .window .fields { position: relative; margin: 0 calc(-1 * var(--side)) var(--side); text-align: left; }
 /* The line below the last row begins at the text, as the ones between them do. */

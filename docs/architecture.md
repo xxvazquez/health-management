@@ -101,7 +101,7 @@ flowchart LR
 | `src/day/parts/` | | [What every card can use](#shared-parts) |
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |
 | | `arrange.ts` | The sections of the stool sheet and the person's own words |
-| | `StoolSheet`, `StoolRead`, `StoolEdit`, `StoolLine`, `stoolIcons` | One stool to fill in, one to read, Edit stool, a stool in words, the drawings |
+| | `StoolSheet`, `StoolRead`, `StoolEdit`, `stoolIcons` | One stool to fill in, one to read, Edit stool, the drawings |
 | | `WordWindow.tsx` | The window for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
@@ -481,6 +481,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useDiscard` | Asks before leaving would lose what was typed or chosen |
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
+| `Compared` | Two versions of a record beside each other, with only what differs |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |

@@ -395,7 +395,6 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | `StoolSheet.tsx` | Filling one in, with every tap saved |
 | `StoolRead.tsx` | Reading a saved one |
 | `StoolEdit.tsx`, `WordWindow.tsx` | Edit stool, and renaming one word |
-| `StoolLine.tsx` | One stool as a short line, when two versions are compared |
 | `stoolIcons.tsx` | All its icons |
 | `useStoolSetup.ts` | The person's own arrangement, read and saved |
 
@@ -837,7 +836,7 @@ flowchart LR
 | 6 | Putting it on Day | `areas` in `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) |
 | 7 | Its colour | `.c-sleep` beside `.c-workout`, and in the line that mixes `--field`, in [`src/day/styles/day.css`](../src/day/styles/day.css) |
 | 8 | Its card on Trends | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) |
-| 9 | Its words when two phones clash | `toneOf`, `titleOf`, `summary` in [`src/day/Problems.tsx`](../src/day/Problems.tsx) |
+| 9 | Its words when two phones clash | `toneOf`, `titleOf`, `useFactsOf`, `sidesOf` in [`src/day/Problems.tsx`](../src/day/Problems.tsx) |
 | 10 | Counting for the weekly email | `RECORDS` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) |
 | 11 | Sample records for the demo | `sample` in [`src/day/trial.ts`](../src/day/trial.ts) |
 | 12 | Tests and docs | A test beside `sleep.ts`, the [data model](data-model.md), this guide |

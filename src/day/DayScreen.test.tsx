@@ -292,7 +292,8 @@ describe("stool on Day", () => {
     const problems = await sheet();
     expect(within(problems).getByText(/Theirs/)).toBeVisible();
     expect(within(problems).getByText(/Large/)).toBeVisible();
-    tap("Keep mine", problems);
+    expect(within(problems).getAllByRole("columnheader").map((side) => side.textContent)).toEqual([expect.stringMatching(/^Other device24 Dec, /), expect.stringMatching(/^Here/)]);
+    tap("Keep new", problems);
     await waitFor(() => expect(stools()).toMatchObject([{ note: "Mine", size: "Large" }]));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });

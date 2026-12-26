@@ -314,6 +314,5 @@ it("says what is different when two devices arranged the exercises differently",
   await open();
   fireEvent.click(await screen.findByRole("button", { name: /1 change needs your answer/ }));
   const panel = within(await sheet());
-  expect(await panel.findByText("Exercises: Squat, Bench Press")).toBeVisible();
-  expect(panel.getByText("Exercises: Bench Press, Squat")).toBeVisible();
+  expect(await panel.findByRole("row", { name: "Exercises: Bench Press, Squat Exercises: Squat, Bench Press" })).toBeVisible();
 });

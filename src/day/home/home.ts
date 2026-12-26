@@ -1,6 +1,7 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
+import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
 import { addDays, namedDay, shortDay, WEEKDAYS, weekday, weekStart } from "../time";
@@ -265,24 +266,27 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
 }
 
 /** Everything about a task, in words, to compare two versions of it. */
-export function taskInWords(row: Row): string[] {
+export function taskFacts(row: Row): Fact[] {
   const [task] = tasksFrom([row], row.is_shared === true ? "home" : "routines");
   if (!task) return [];
   const often = `${writeOften(task)}${(task.every ?? 1) > 1 ? `, from ${task.starts && namedDay(task.starts)}` : ""}`;
   return [
-    `${often}${task.perPeriod > 1 ? `, ${task.perPeriod} times` : ""}`,
-    `Category: ${task.category || "none"}`,
-    `Days: ${task.days?.length ? task.days.map((day) => WEEKDAYS[day]).join(", ") : "all"}`,
-    `Heading: ${task.section || "none"}`,
-    `Note: ${task.note || "none"}${task.noteInApp ? ", not printed" : ""}`,
-    `Icon: ${task.icon?.replace(/^lucide:/, "") ?? "none"}`,
-    task.remindFrom ? `Email reminder at ${task.remindAt}, from ${namedDay(task.remindFrom)}` : "No email reminder",
-    task.archived ? "Archived" : "In use",
+    { name: "How often", value: `${often}${task.perPeriod > 1 ? `, ${task.perPeriod} times` : ""}` },
+    { name: "Category", value: task.category || "None" },
+    { name: "Days", value: task.days?.length ? task.days.map((day) => WEEKDAYS[day]).join(", ") : "All" },
+    { name: "Heading", value: task.section || "None" },
+    { name: "Note", value: `${task.note || "None"}${task.noteInApp ? ", not printed" : ""}` },
+    { name: "Icon", value: task.icon?.replace(/^lucide:/, "") ?? "None" },
+    { name: "Email", value: task.remindFrom ? `At ${task.remindAt}, from ${namedDay(task.remindFrom)}` : "None" },
+    { name: "Archived", value: task.archived ? "Yes" : "No" },
   ];
 }
-export const settingsInWords = ({ tracking, started, country, holidaysOff }: ListSettings): string[] => {
-  return [tracking === "paper" ? "Tracked on paper" : "Tracked in the app", `Sheets from ${started ? namedDay(started) : "the first one printed"}`, `Bank holidays: ${country || "none"}`, `Crossed out for ${holidaysOff?.join(", ") || "none"}`];
-};
+export const settingsFacts = ({ tracking, started, country, holidaysOff }: ListSettings): Fact[] => [
+  { name: "Tracked", value: tracking === "paper" ? "On paper" : "In the app" },
+  { name: "Sheets from", value: started ? namedDay(started) : "The first one printed" },
+  { name: "Bank holidays", value: country || "None" },
+  { name: "Crossed out for", value: holidaysOff?.join(", ") || "None" },
+];
 
 /** Where a task of this name already is, or null. The same name may stand once for each frequency. */
 export function nameTaken(tasks: HomeTask[], name: string, repeat: Repeat, id?: string): string | null {

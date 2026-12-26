@@ -25,6 +25,12 @@ export function clockOf(moment: unknown): string {
   return Number.isNaN(d.getTime()) ? "" : `${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
+/** When something was saved, by the calendar: "26 Dec, 14:05". Empty when that isn't known. */
+export function savedAt(moment: unknown): string {
+  const clock = clockOf(moment);
+  return clock && `${dayAndMonth(iso(new Date(String(moment))))}, ${clock}`;
+}
+
 /** Sorts clock times through a day, the hours after midnight last. */
 export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_STARTS ? `1${clock}` : `0${clock}`);
 

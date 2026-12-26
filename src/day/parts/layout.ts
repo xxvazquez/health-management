@@ -1,5 +1,6 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
+import type { Fact } from "./Facts";
 import { prefsOf, savePrefs } from "./preferences";
 
 /** How a person arranged a sheet made of sections. */
@@ -48,14 +49,8 @@ export function rowsOf<S extends string>(sections: S[], short: (section: S) => b
 }
 
 /** An arrangement in words. */
-export function layoutText<S extends string>(sheet: Arrangeable<S>, layout: Layout<S>): string {
+export function layoutFacts<S extends string>(sheet: Arrangeable<S>, layout: Layout<S>): Fact[] {
   const names = (sections: S[]) => sections.map((section) => sheet.sections[section]).join(", ");
-  const left = (Object.entries(layout.off) as [S, string[]][]).filter(([, words]) => words.length).map(([section, words]) => `${sheet.sections[section]} without ${words.join(", ")}`);
-  return [
-    `Order: ${names(layout.order.filter((section) => !layout.hidden.includes(section)))}`,
-    layout.hidden.length > 0 && `Archived: ${names(layout.hidden)}`,
-    ...left,
-  ]
-    .filter(Boolean)
-    .join(". ");
+  const left = (Object.entries(layout.off) as [S, string[]][]).map(([section, words]) => ({ name: `${sheet.sections[section]} without`, value: words.join(", ") }));
+  return [{ name: "Order", value: names(layout.order.filter((section) => !layout.hidden.includes(section))) }, { name: "Archived", value: names(layout.hidden) }, ...left].filter(({ value }) => value);
 }

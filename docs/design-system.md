@@ -51,6 +51,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Bands | 8px from boxes, and right against rows, which have their white inside. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
 | Boxes in the week | Every kind, such as stool and workout, begins on a line of its own. A day without the first kind keeps that line free. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
+| Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period or month | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
@@ -125,7 +126,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 | Kind | For | Such as |
 |---|---|---|
-| Box | The main action of a screen or a window, one on each, or a choice between two answers | Sign in, Save, Archive, Keep mine |
+| Box | The main action of a screen or a window, one on each, or a choice between two answers | Sign in, Save, Archive, Keep old |
 | Word | Everything else that is said in a word | Done, Cancel, Today, Forgot password?, Try the demo, Sign out |
 | Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
 

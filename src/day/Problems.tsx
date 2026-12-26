@@ -7,28 +7,29 @@ import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { doneFrom, homeSettings, routineSettings, settingsInWords, taskInWords, writeDone } from "./home/home";
+import { doneFrom, homeSettings, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
-import { layoutOf, layoutText } from "./parts/layout";
+import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
-import { StoolLine } from "./stool/StoolLine";
 import { Press } from "./parts/Button";
+import { Compared, differing } from "./parts/Compared";
+import { Facts, type Fact } from "./parts/Facts";
 import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
-import { Line } from "./parts/Row";
 import { Section } from "./parts/Section";
 import { Confirm, Sheet } from "./parts/Sheet";
-import { namesFrom, type Naming, type Stool } from "./stool/stool";
-import { wholeDay } from "./time";
+import { namesFrom, typesOf, type Stool } from "./stool/stool";
+import { useStoolFacts } from "./stool/StoolRead";
+import { clockOf, savedAt, wholeDay } from "./time";
 import { useWorkout } from "./workout/useWorkout";
-import { amount, exercisesFrom, type Exercise, type Lift } from "./workout/workout";
+import { amount, exercisesFrom, type Lift } from "./workout/workout";
 
 type Data = ReturnType<typeof useData>;
 
 /** Changes that couldn't be sent by themselves. Both versions are shown, and
  * neither replaces the other before the person has chosen. */
 export function Problems({ problems, onClose }: { problems: Entry[]; onClose: () => void }) {
-  const { answer, rows } = useData();
+  const { answer } = useData();
   const [discarding, setDiscarding] = useState<Entry | null>(null);
   const [failed, setFailed] = useState(false);
   const none = problems.length === 0;
@@ -52,32 +53,22 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
           const problem = entry.problem!;
           const theirs = problem.kind === "clash" ? problem.theirs : entry.base;
           const row = entry.row ?? theirs;
-          const [mine, other] = differences(entry, theirs, rows);
+          const sides = sidesOf(entry, theirs);
           return (
             <Section key={`${entry.table}${entry.key}`} className={`problem c-${toneOf(entry)}`} heading={titleOf(entry, row)}>
+              {!(problem.kind === "clash" && entry.row && theirs) && <p>{whatHappened(entry)}</p>}
+              <Versions entry={entry} sides={sides} />
               {problem.kind === "clash" ? (
-                <>
-                  <p>Changed here and on another device.</p>
-                  <Version name="Here" row={entry.row} text={mine} />
-                  <Version name="Other device" row={problem.theirs} text={other} />
-                  <div className="choose">
-                    <Press onClick={() => void give(entry, "keep mine")}>Keep mine</Press>
-                    <Press onClick={() => void give(entry, "take theirs")}>Keep the other</Press>
-                  </div>
-                </>
+                <div className="choose">
+                  {sides.map((side) => (
+                    <Press key={side.name} bad={!side.row} onClick={() => void give(entry, side.reply)}>{side.keep}</Press>
+                  ))}
+                </div>
               ) : (
-                <>
-                  <p>
-                    {!entry.row && problem.code === MISSING_LINK
-                      ? "It has records from another phone by now, so it can’t be deleted."
-                      : `It is still on this phone, but the database didn’t accept it (${problem.code}).`}
-                  </p>
-                  <Version name="Here" row={entry.row} text={mine} />
-                  <div className="choose">
-                    <Press onClick={() => void give(entry, "try again")}>Try again</Press>
-                    <Press bad onClick={() => setDiscarding(entry)}>Discard</Press>
-                  </div>
-                </>
+                <div className="choose">
+                  <Press onClick={() => void give(entry, "try again")}>Try again</Press>
+                  <Press bad onClick={() => setDiscarding(entry)}>Discard</Press>
+                </div>
               )}
             </Section>
           );
@@ -103,51 +94,85 @@ function titleOf(entry: Entry, row: Row | null): string {
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
 
-/** Everything a person can arrange, in words. */
-function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
-  const now = preferences ?? undefined;
-  const order = (name: string, words: string[]) => `${name}: ${words.join(", ")}`;
+/** Why it is asked, where two versions beside each other don’t show it. */
+function whatHappened({ row, problem }: Entry): string {
+  if (problem!.kind === "clash") return row ? "Changed here, but deleted on another device." : "Deleted here, but changed on another device.";
+  if (!row) return problem!.code === MISSING_LINK ? "It has records from another phone by now, so it can’t be deleted." : `Deleted here, but the database didn’t accept it (${problem!.code}).`;
+  return `It is still on this phone, but the database didn’t accept it (${problem!.code}).`;
+}
+
+/** Everything a person can arrange. */
+function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
+  const named = (area: string, facts: Fact[]) => facts.map(({ name, value }) => ({ name: `${area}, ${name.toLowerCase()}`, value }));
   return [
-    layoutText(STOOL_SHEET, layoutOf(STOOL_SHEET, now)),
-    ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => choice.name))),
-    order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
-    ...AREA_NAMES.map((area) => `${AREAS[area].name}: ${isShown(now, area) ? "shown" : "hidden"}`),
-    `Days at the top: ${daysShown(now)}`,
-    ...settingsInWords(routineSettings(now, [])).map((line) => `Routines: ${line}`),
+    ...named(AREAS.stool.name, layoutFacts(STOOL_SHEET, layoutOf(STOOL_SHEET, preferences))),
+    ...(Object.keys(OWN) as OwnSection[]).map((section) => ({ name: SECTIONS[section], value: choicesOf(section, rows("stool_options"), preferences).map((choice) => choice.name).join(", ") })),
+    { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
+    ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
+    { name: "Days at the top", value: String(daysShown(preferences)) },
+    ...named(AREAS.routines.name, settingsFacts(routineSettings(preferences, []))),
   ];
 }
 
-/** Two versions in words, each with only what isn't the same in the other. Nothing where a record is short enough to show whole. */
-function differences({ table, row: mine }: Entry, theirs: Row | null, rows: Data["rows"]): [string?, string?] {
-  const words = table === "user_preferences" ? (row: Row | null) => arranged(row, rows) : table === "home_settings" ? (row: Row | null) => settingsInWords(homeSettings(row ? [row] : [])) : table === "home_tasks" ? (row: Row | null) => (row ? [`Name: ${String(row.name)}`, ...taskInWords(row)] : []) : null;
-  if (!words) return [];
-  const [a, b] = [words(mine), words(theirs)];
-  const only = (these: string[], those: string[]) => these.filter((line, i) => line !== those[i]).join(". ") || "A setting that this version doesn’t show";
-  return [only(a, b), only(b, a)];
-}
-
-/** What was offered or lifted, in words. */
-function summary(row: Row, exercises: Exercise[], nameOf: Naming): string {
-  if ("weight_kg" in row) {
-    const exercise = exercises.find((other) => other.id === row.item_id);
-    return exercise ? `${exercise.name}, ${amount(row as Lift, exercise)}` : String(row.weight_kg);
-  }
-  if ("name" in row) return "is_archived" in row ? `${String(row.name)}, ${row.is_archived ? "archived" : "in use"}` : String(row.name);
-  return `${nameOf(sectionOf(row.kind), String(row.label))}, ${row.is_archived ? "archived" : "in use"}`;
-}
-
-/** One side of a change. `text` says it in words already. */
-function Version({ name, row, text }: { name: string; row: Row | null; text?: string }) {
-  const { exercises } = useWorkout();
+/** What a record of any table holds, in words. */
+function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
   const { rows } = useData();
+  const { exercises } = useWorkout();
   const { us, tasks, names } = useHome("home");
   const { tasks: routines } = useHome("routines");
-  const [did] = row && "covers" in row ? doneFrom([row], us) : [];
-  const done = did && `${[...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "A task"}, ${names[did.who]}, ${writeDone(did, did.date)}`;
+  const stoolFacts = useStoolFacts();
+  return ({ table }, row) => {
+    const archived = { name: "Archived", value: row.is_archived ? "Yes" : "No" };
+    if (table === "user_preferences") return arranged(row, rows);
+    if (table === "home_settings") return settingsFacts(homeSettings([row]));
+    if (table === "home_tasks") return [{ name: "Name", value: String(row.name) }, ...taskFacts(row)];
+    if (table === "stool_logs") {
+      const stool = row as Stool;
+      return [{ name: "Day", value: wholeDay(stool.date) }, { name: "Type", value: typesOf(stool) }, { name: "Time", value: clockOf(stool.logged_at) }, ...stoolFacts(stool)];
+    }
+    if (table === "workout_logs") {
+      const exercise = exercises.find((other) => other.id === row.item_id);
+      return [{ name: "Exercise", value: exercise?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Amount", value: exercise ? amount(row as Lift, exercise) : String(row.weight_kg) }];
+    }
+    if (table === "home_task_entries") {
+      const [did] = doneFrom([row], us);
+      return did ? [{ name: "Task", value: [...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];
+    }
+    if (table === "stool_options") return [{ name: "Name", value: namesFrom(rows("user_preferences")[0])(sectionOf(row.kind), String(row.label)) }, archived];
+    return [{ name: "Name", value: String(row.name) }, ...("is_archived" in row ? [archived] : [])];
+  };
+}
+
+interface Side {
+  name: string;
+  row: Row | null;
+  reply: "keep mine" | "take theirs";
+  /** What its button says. */
+  keep: string;
+}
+
+/** The two versions of a change. Of two that clash the older one comes first, where it is known which that is. */
+function sidesOf({ row, problem }: Entry, theirs: Row | null): Side[] {
+  const clash = problem!.kind === "clash";
+  const both = row && theirs;
+  const here: Side = { name: "Here", row, reply: "keep mine", keep: both ? "Keep mine" : row ? "Keep it" : "Delete it" };
+  const there: Side = { name: clash ? "Other device" : "Before", row: theirs, reply: "take theirs", keep: both ? "Keep the other" : theirs ? "Keep it" : "Delete it" };
+  const [mine, other] = [row, theirs].map((version) => Date.parse(String(version?.updated_at)));
+  if (!clash || !both || Number.isNaN(mine) || Number.isNaN(other) || mine === other) return [here, there];
+  const [old, recent] = mine < other ? [here, there] : [there, here];
+  return [{ ...old, keep: "Keep old" }, { ...recent, keep: "Keep new" }];
+}
+
+/** What differs between the two versions, or the only one there is. */
+function Versions({ entry, sides }: { entry: Entry; sides: Side[] }) {
+  const factsOf = useFactsOf();
+  const there = sides.flatMap(({ name, row }) => (row ? [{ name, saved: savedAt(row.updated_at), facts: factsOf(entry, row) }] : []));
+  if (there.length < 2) return there[0] && <Facts facts={there[0].facts} />;
+  const rows = differing(there[0].facts, there[1].facts);
   return (
-    <div className="version">
-      <small>{name}</small>
-      <Line>{!row ? <span>Deleted</span> : "bristol_scores" in row ? <StoolLine stool={row as Stool} /> : <span>{text ?? done ?? summary(row, exercises, namesFrom(rows("user_preferences")[0]))}</span>}</Line>
-    </div>
+    <>
+      {rows.length === 0 && <p>This version of Lauva can’t show what differs.</p>}
+      <Compared sides={there} rows={rows} />
+    </>
   );
 }

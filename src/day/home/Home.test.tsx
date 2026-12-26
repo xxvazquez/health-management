@@ -152,8 +152,7 @@ it("says in words what the two changed differently", async () => {
   window.dispatchEvent(new Event("online"));
   await press(/needs your answer/);
   const question = await screen.findByRole("dialog", { name: "Needs your answer" });
-  expect(question).toHaveTextContent("Name: Make the bed");
-  expect(question).toHaveTextContent("Name: Beds");
+  expect(within(question).getByRole("row", { name: "Name: Beds Name: Make the bed" })).toBeVisible();
   expect(question).not.toHaveTextContent("Category");
 });
 
