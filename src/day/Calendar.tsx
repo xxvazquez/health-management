@@ -22,6 +22,7 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
   const [month, setMonth] = useState(day.slice(0, 7));
   const [only, setOnly] = useState<readonly Kind[]>([]);
   const shows = (kind: Kind) => only.length === 0 || only.includes(kind);
+  const kinds = stools ? KINDS : period.size ? KINDS.filter(({ band }) => band === "period") : [];
   const { lead, days } = monthDays(month);
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
@@ -60,8 +61,8 @@ export function Calendar({ day, today, stools, period, onPick, onClose }: { day:
           </div>
         ))}
       </div>
-      {stools && (
-        <Legend label="Show only" kinds={KINDS} chosen={(kind) => only.includes(kind)} onPick={(kind) => setOnly(only.includes(kind) ? only.filter((one) => one !== kind) : [...only, kind])} />
+      {kinds.length > 0 && (
+        <Legend label="Show only" kinds={kinds} chosen={(kind) => only.includes(kind)} onPick={(kind) => setOnly(only.includes(kind) ? only.filter((one) => one !== kind) : [...only, kind])} />
       )}
     </Sheet>
   );
