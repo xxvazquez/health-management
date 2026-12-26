@@ -79,7 +79,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
-| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Manage Day screen, Weekly email, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
@@ -212,7 +212,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - An animal and its colour belong to a person, so they are the same on both phones (`looksOf`).
-- Shared has the same date and week as Day. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
+- Shared has the same date and week as Day, with its own name as the title above the date. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
 
 ### In the app or on paper
 
@@ -377,7 +377,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
 | `Facts` | What a record holds, to read |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
-| `Toggle` | What a heading or a row turns on or off. Choosing between several is for boxes and `Slim` |
+| `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
 | `Section` | A group with a band above it. Every one opens and closes with a tap on its name |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and the cards of Trends have it |
@@ -395,7 +395,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
-| `DayBox` | One record in the week: an icon with a short text below |
+| `DayBox` | One record in the week: an icon with a short text below, and its unit below that |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
 | `Fields` | Rows to fill in, on the sign-in page and in a window. What is wrong with one stands right below it |

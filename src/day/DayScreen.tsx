@@ -35,7 +35,7 @@ import { openTrial } from "./trial";
 import { Week } from "./Week";
 import { ExerciseIcon } from "./workout/ExerciseIcon";
 import { useWorkout } from "./workout/useWorkout";
-import { amount, type Exercise, type Lift } from "./workout/workout";
+import { amount, unitOf, type Exercise, type Lift } from "./workout/workout";
 import { WorkoutCard } from "./workout/WorkoutCard";
 import { WorkoutEdit } from "./workout/WorkoutEdit";
 import { WorkoutSheet } from "./workout/WorkoutSheet";
@@ -190,9 +190,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         <>
           <Top
             title={
-              <button disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${title}, ${dayAndMonth(day)}. Choose a day`}>
-                {title}
-                <small>{dayAndMonth(day)}</small>
+              <button disabled={!arrived} onClick={() => setOpen({ sheet: "calendar" })} aria-label={`${place === "shared" ? "Shared, " : ""}${title}, ${dayAndMonth(day)}. Choose a day`}>
+                {place === "shared" ? "Shared" : title}
+                <small>{place === "shared" ? `${title}, ${dayAndMonth(day)}` : dayAndMonth(day)}</small>
               </button>
             }
           >
@@ -223,7 +223,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
                       ))}
                       {workoutShown && workouts.get(date)?.map((last) => {
                         const exercise = exercises.find((other) => other.id === last.item_id)!;
-                        return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
+                        return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} unit={unitOf(exercise.unit).short} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => lift(exercise, date, last)} />;
                       })}
                     </>
                   )

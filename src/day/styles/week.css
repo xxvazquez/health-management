@@ -28,6 +28,9 @@
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
+.day .box:has(small) { height: 54px; }
+.day .box:has(small) > span { height: 50px; }
+.day .box small { max-width: 100%; overflow: hidden; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
 /* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
 .day .box.more > span { background: var(--s); }
 .day .box.same > span { background: color-mix(in srgb, var(--s) 65%, var(--card)); }
