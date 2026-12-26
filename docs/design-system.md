@@ -26,7 +26,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--sky` | The neutral grey the whole app stands on, the sign-in included |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings, it is `--sky` |
+| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
@@ -80,7 +80,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
-- The calendar looks like the week: the weekdays stand on a band, and what was recorded below its date: a box in the colour of its stool, with the period as a line above it. A day without a record is empty.
+- The calendar looks like the week: the weekdays stand on a band, and what was recorded below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
 

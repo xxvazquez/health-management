@@ -1,19 +1,22 @@
-/* The month in the calendar, week below week. The weekdays stand on a band, as in the strip of Day, with lines between the days. */
+/* The month in the calendar, week below week. The weekdays stand on a band with lines between them, as in the strip of Day, and every day has a box. */
 .day .days { --band: calc(19 * var(--pt) + 7px); --less: 0px; }
 /* Every month is as high as five weeks, so the arrows above stay where they are. Six share that height. */
 .day .days.six { --less: calc((var(--band) + 54px) / 6); }
 .day .days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 var(--side); }
-.day .days > div + div { box-shadow: inset 0 -1px var(--grid); }
-.day .days > div:first-child { align-items: center; height: var(--tile); background: var(--days); }
-.day .days small { text-align: center; color: var(--ink); }
+.day .days > div:first-child { height: var(--tile); background: var(--days); }
+.day .days small { display: grid; place-items: center; color: var(--ink); }
 .day .days button { display: grid; justify-items: center; align-content: start; border-radius: 0; font-variant-numeric: tabular-nums; }
 .day .days button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 55%, var(--card)); }
-.day .days > div + div > * + * { box-shadow: inset 1px 0 var(--grid); }
-.day .days [aria-pressed="true"] { background: linear-gradient(var(--on-day) var(--band), var(--in-day) 0); }
+.day .days small + small { box-shadow: inset 1px 0 var(--grid); }
 .day .number { position: relative; display: grid; place-items: center; width: 100%; height: var(--band); }
 .day .days .now { color: color-mix(in srgb, var(--tap) 55%, var(--deep)); font-weight: 600; }
-.day .cell { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: calc(46px - var(--less)); margin: 4px 0; border-radius: var(--round-small); color: var(--k); }
-.day .cell[class*="t-"] { background: var(--s); }
+.day .cell { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: calc(46px - var(--less)); margin: 4px 0; border-radius: var(--round); background: var(--s); color: var(--k); }
+.day .cell:not([class*="t-"]) { --s: var(--field); }
+/* A day to come has a paler one. */
+.day .days :disabled > .cell { opacity: .35; }
+.day [aria-pressed="true"] > .cell { background: color-mix(in srgb, var(--s) 80%, var(--k)); }
+/* A plain grey, so that an empty day never looks like a loose stool. */
+.day [aria-pressed="true"] > .cell:not([class*="t-"]) { background: color-mix(in srgb, var(--s) 88%, #000); }
 .day .number.period::before { bottom: 1px; width: calc(100% - 7px); }
 .day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
 .day .six .cell > span { bottom: 1px; }
