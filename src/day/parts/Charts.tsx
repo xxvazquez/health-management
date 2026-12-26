@@ -144,7 +144,7 @@ export function Columns({ label, groups, names = [], full = 0, line, small }: { 
 }
 
 /** How often something was so at each of these places: a line for each thing, and a box for each place with more colour the larger its share. */
-export const Often = ({ names, lines }: { names: string[]; lines: { id: string; name: string; note?: string; parts: { share: number; says: string }[] }[] }) => (
+export const Often = ({ names, lines }: { names: string[]; lines: { id: string; name: string; parts: { share: number; says: string }[] }[] }) => (
   <dl className="often">
     <div aria-hidden="true">
       <dt />
@@ -152,12 +152,9 @@ export const Often = ({ names, lines }: { names: string[]; lines: { id: string; 
         <small key={name}>{name}</small>
       ))}
     </div>
-    {lines.map(({ id, name, note, parts }) => (
+    {lines.map(({ id, name, parts }) => (
       <div key={id}>
-        <dt>
-          {name}
-          {note && <small>{note}</small>}
-        </dt>
+        <dt>{name}</dt>
         {parts.map(({ share, says }) => (
           <dd key={says} role="img" aria-label={says} style={{ opacity: 0.08 + 0.9 * share }} />
         ))}

@@ -11,8 +11,8 @@ import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
 import { WEEKDAYS } from "../time";
-import { columnsOf, LEAST_FOR_DAYS, oddDays, routinesOf, type Days } from "./routines";
-import { FULL, oddly, RoutineWeeks, weeksInWords } from "./RoutineWeeks";
+import { columnsOf, LEAST_FOR_DAYS, routinesOf, type Days } from "./routines";
+import { FULL, RoutineWeeks, weeksInWords } from "./RoutineWeeks";
 import { planOf } from "./shares";
 import type { Point } from "./statistics";
 import { monthsOf, whenOf, type Weeks } from "./weeks";
@@ -35,7 +35,6 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
   const start = weeks.count - lengthOf(choice.period, weeks.count);
   const { daily, rare } = useMemo(() => routinesOf(done, tasks, weeks, start), [done, tasks, weeks, start]);
   const place = daily.findIndex(({ task }) => task.id === open);
-  const odd = useMemo(() => oddDays(daily), [daily]);
   // What changed stands first.
   const all = [...daily.filter(({ trend }) => trend), ...daily.filter(({ trend }) => !trend)];
   const shown = whole ? all : all.slice(0, FEW);
@@ -79,15 +78,11 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
         <Section heading="Which days" keep="trends weekdays">
           <Often
             names={WEEKDAYS.map((day) => day.slice(0, 2))}
-            lines={byDay.map(({ task, weekdays, whole: counted }) => {
-              const unlike = odd[daily.findIndex((one) => one.task.id === task.id)];
-              return {
-                id: task.id,
-                name: task.name,
-                note: unlike ? oddly(unlike) : undefined,
-                parts: weekdays.map((n, day) => ({ share: n / counted.length, says: `${FULL[day]}: ${n} of ${some(counted.length, "week")}` })),
-              };
-            })}
+            lines={byDay.map(({ task, weekdays, whole: counted }) => ({
+              id: task.id,
+              name: task.name,
+              parts: weekdays.map((n, day) => ({ share: n / counted.length, says: `${FULL[day]}: ${n} of ${some(counted.length, "week")}` })),
+            }))}
           />
         </Section>
       )}
@@ -110,7 +105,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
           ))}
         </Section>
       )}
-      {place >= 0 && <RoutineWeeks key={open} {...daily[place]} says={daily[place].usual ? often(daily[place].usual.days) : some(daily[place].days, "day")} odd={odd[place]} start={start} weeks={weeks} choice={choice} onClose={() => setOpen(null)} />}
+      {place >= 0 && <RoutineWeeks key={open} {...daily[place]} says={daily[place].usual ? often(daily[place].usual.days) : some(daily[place].days, "day")} start={start} weeks={weeks} choice={choice} onClose={() => setOpen(null)} />}
     </Card>
   );
 }

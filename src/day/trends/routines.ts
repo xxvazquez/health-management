@@ -1,6 +1,6 @@
 import { isDaily, lastDone, times, type Done, type HomeTask } from "../home/home";
 import { WEEKDAYS, weekday } from "../time";
-import { dealt, LEAST_SHARE, LEAST_WEEKS, middle, telling, trendOf, type Point, type Trend } from "./statistics";
+import { LEAST_WEEKS, middle, telling, trendOf, type Point, type Trend } from "./statistics";
 import { MOST_BARS, type Weeks } from "./weeks";
 
 /** A routine of every day, by the weeks that have a record of it. A week without one is unknown, never none. */
@@ -64,29 +64,8 @@ export function routinesOf(done: Done[], tasks: HomeTask[], weeks: Weeks, start:
   };
 }
 
-/** The day of the week that differs most from the others. */
-export interface Odd {
-  day: number;
-  more: boolean;
-}
 /** Fewer weeks than this say nothing about their days. */
 export const LEAST_FOR_DAYS = 8;
-/** For each routine the weekday it was recorded on more or less often than on the others, or null when that is too little or could be chance.
- * Within each week its days are dealt out at random, and the day furthest from even is compared with the furthest of those (a permutation test).
- * One that is planned on some weekdays only isn't looked at. */
-export function oddDays(daily: Days[]): (Odd | null)[] {
-  const found = daily.map(({ task, whole, weekdays }) => {
-    if (whole.length < LEAST_FOR_DAYS || task.repeat !== "daily" || task.days?.length) return null;
-    const even = weekdays.reduce((sum, n) => sum + n, 0) / 7;
-    const far = (counts: number[]) => Math.max(...counts.map((n) => Math.abs(n - even)));
-    const most = far(weekdays);
-    if (most < LEAST_SHARE * whole.length) return null;
-    const day = weekdays.findIndex((n) => Math.abs(n - even) === most);
-    return { odd: { day, more: weekdays[day] > even }, chance: dealt(whole.map(({ value }) => value), (counts) => far(counts) >= most - 1e-9) };
-  });
-  const told = telling(found.map((one) => one?.chance ?? null), daily.filter(({ whole }) => whole.length >= LEAST_FOR_DAYS).length);
-  return found.map((one, i) => (told[i] ? one!.odd : null));
-}
 
 /** The weeks from `start` on as columns, or the middle of every four when they are many. One without a record is null. */
 export function columnsOf(points: Point[], weeks: Weeks, start: number) {

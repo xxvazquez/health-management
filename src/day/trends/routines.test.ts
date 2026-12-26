@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Done, HomeTask } from "../home/home";
 import { addDays } from "../time";
-import { columnsOf, oddDays, routinesOf } from "./routines";
+import { columnsOf, routinesOf } from "./routines";
 import { beyond, telling } from "./statistics";
 import { weeksOf } from "./weeks";
 
@@ -45,19 +45,6 @@ describe("how often a routine was done", () => {
     const weeks = weeksOf(["2026-01-05"], "2027-06-07");
     const { bars, each } = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count - 2, value: 5 }], weeks, 0);
     expect([bars.at(-1), bars.at(-2), each]).toEqual([4, null, 4]);
-  });
-});
-
-describe("the weekday that differs", () => {
-  it("is named when a day is clearly missed", () => {
-    expect(oddDays(read(kept(Array(16).fill(5), (n, week) => [0, 1, 2, 3, 4, 5].filter((day) => day !== week % 6).slice(0, n))).daily)).toEqual([{ day: 6, more: false }]);
-  });
-
-  it("isn't when the days take turns, when it is planned on some only, or with fewer than 8 weeks", () => {
-    expect(oddDays(read(kept(Array(16).fill(4))).daily)).toEqual([null]);
-    const missed = (n: number) => [0, 1, 2, 3, 4, 5].slice(0, n);
-    expect(oddDays(read(kept(Array(16).fill(6), missed), [{ ...walk, days: [0, 1, 2, 3, 4, 5] }]).daily)).toEqual([null]);
-    expect(oddDays(read(kept(Array(7).fill(6), missed)).daily)).toEqual([null]);
   });
 });
 

@@ -100,7 +100,7 @@ export interface Part {
 export const shareOf = (parts: Part[]) => parts.reduce((sum, { some }) => sum + some, 0) / parts.reduce((sum, { all }) => sum + all, 0);
 
 /** The least difference between two shares worth telling. */
-export const LEAST_SHARE = 0.1;
+const LEAST_SHARE = 0.1;
 const SHUFFLES = 2000;
 /** The same chances each time, so the same records always say the same (mulberry32). */
 function chances() {
@@ -111,25 +111,6 @@ function chances() {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
   };
-}
-
-/** How often `asMuch` is true when so many days of each week are dealt out at random over its seven. */
-export function dealt(daysOfWeeks: number[], asMuch: (counts: number[]) => boolean): number {
-  const next = chances();
-  const days = [0, 1, 2, 3, 4, 5, 6];
-  let n = 1;
-  for (let turn = 0; turn < SHUFFLES; turn++) {
-    const counts = [0, 0, 0, 0, 0, 0, 0];
-    for (const some of daysOfWeeks) {
-      for (let i = 0; i < some; i++) {
-        const j = i + Math.floor(next() * (7 - i));
-        [days[i], days[j]] = [days[j], days[i]];
-        counts[days[i]]++;
-      }
-    }
-    if (asMuch(counts)) n++;
-  }
-  return n / (SHUFFLES + 1);
 }
 
 /** How often weeks dealt out at random over two periods would differ by at least as much as these do (a permutation test),

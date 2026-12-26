@@ -423,15 +423,14 @@ How things went over a period, up to the last whole week. It only reads the reco
 |---|---|---|
 | **Days a week** | Each routine of every day with a small column for every week, out of 7, and the middle of them at the right. A week without a record is a gap. A tap opens it | One record for the columns, 6 recorded weeks for the middle. With fewer, "9 days in all" |
 | **A clear change** | Those routines stand first, with "2 to 5", "since 22 Jun" and the dashed trend. The others have no line | 6 recorded weeks |
-| **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in. A weekday that clearly differs stands under the name of the routine | 8 recorded weeks |
+| **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in | 8 recorded weeks |
 | **Weekly and less often** | How many times, and the last one | One record |
-| **One routine, opened** | How often it is planned, the days of every week, where the middle half of the weeks lies, and how often on each weekday | One record. A weekday that differs is named from 8 weeks on |
+| **One routine, opened** | How often it is planned, the days of every week, where the middle half of the weeks lies, and how often on each weekday | One record |
 
 - **A week without a record is unknown,** so it is left out and never counts as none. A day counts once, however often it was done.
 - **The plan stands in the routine, opened,** and beside those that come less often, never a rate of it.
 - **The week a routine began in** isn't used for what is usual when it began after Monday.
 - **Changes** are found as in [Workout](#workout), and are at least one day a week.
-- **The weekday** comes from a permutation test: the days of each week are dealt out at random 2,000 times. It must differ in at least a tenth of the weeks. A routine planned on some weekdays only isn't tested.
 - **Many routines at once** find something by chance, so the more there are, the clearer each has to be (Benjamini-Hochberg, 5%).
 - **Not here:** archived routines, those only on paper, and the week that isn't over.
 
@@ -452,7 +451,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | File | What it does |
 |---|---|
 | `shares.ts` | Who did how much at home, and how often a task is planned |
-| `routines.ts` | On how many days of each week a routine was done, what is usual, and the weekday that differs |
+| `routines.ts` | On how many days of each week a routine was done, what is usual, and on which weekdays |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
 | `stools.ts` | Everything counted for stool: kinds, piles, phases, symptoms and minutes |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
