@@ -67,9 +67,9 @@ await sharp({ create: { width: 354, height: 96, channels: 4, background: CLEAR }
   .png({ compressionLevel: 9 })
   .toFile("public/icons/email-head.png");
 // The house in the header of its card, as in the app, in the colour of that area.
-const [, house] = readFileSync("src/day/parts/phosphor.ts", "utf8").match(/  home: \["([^"]+)"/);
+const house = readFileSync("src/day/parts/house.ts", "utf8").match(/"[^"]+"/g).map((line) => `<path d=${line}/>`).join("");
 const mauve = readFileSync("src/day/styles/day.css", "utf8").match(/\.c-home \{[^}]*--k: (#\w+)/)[1];
-await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="60" height="60"><path fill="${mauve}" d="${house}"/></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-home.png");
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="60" height="60"><g fill="none" stroke="${mauve}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${house}</g></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-home.png");
 await (await square(96, 1, CLEAR)).toFile("src/app/icon.png");
 await (await square(180, 0.78, WHITE)).removeAlpha().toFile("public/apple-touch-icon.png");
 for (const size of [192, 512]) {

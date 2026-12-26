@@ -148,6 +148,7 @@ An icon is 20px and an outline.
 |---|---|
 | Almost everything | [Phosphor](https://phosphoricons.com), regular. The one that is easiest to recognise wins. `scripts/phosphor.mjs` has the list and writes `src/day/parts/phosphor.ts` |
 | The heading of stool | A swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`) |
+| The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`), with lines as thick as Phosphor's |
 | The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
 | The lifts | Our own drawings (`ExerciseIcon.tsx`). An exercise without one shows two letters of its name |
 | Home tasks | [Lucide](https://lucide.dev), because the printed sheets have those (`parts/pictures.tsx`) |
