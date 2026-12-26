@@ -11,7 +11,7 @@ export interface Folding {
   onFold?: () => void;
 }
 
-/** A card on Day or Shared, open until its header is tapped. It stays closed while the app is open. */
+/** A card on Me or Us, open until its header is tapped. It stays closed while the app is open. */
 export function useFolding(): Folding {
   const [folded, setFolded] = useState(false);
   return { folded, onFold: () => setFolded((now) => !now) };

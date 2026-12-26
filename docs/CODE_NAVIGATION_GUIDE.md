@@ -64,9 +64,9 @@ flowchart LR
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TB
     subgraph SCREEN["What I see · src/day/"]
-        DAY("Day<br/>stool/ · workout/")
+        DAY("Me<br/>stool/ · workout/")
         TRENDS("Trends<br/>trends/")
-        SHARED("Shared<br/>home/")
+        SHARED("Us<br/>home/")
     end
     LOOK("How it looks<br/>src/day/styles/")
     PARTS("Shared pieces<br/>src/day/parts/")
@@ -145,7 +145,7 @@ flowchart TB
 |---|---|---|
 | The bar at the bottom | [`src/day/parts/Places.tsx`](../src/day/parts/Places.tsx) | `PLACES` |
 | What opens where | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | `Day` |
-| The order or names of the cards on Day | [`src/day/areas.tsx`](../src/day/areas.tsx) | `AREAS` |
+| The order or names of the cards on Me | [`src/day/areas.tsx`](../src/day/areas.tsx) | `AREAS` |
 | The week strip | [`src/day/Week.tsx`](../src/day/Week.tsx) | `Week` |
 | The calendar | [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) | `KINDS` |
 | Settings | [`src/day/Settings.tsx`](../src/day/Settings.tsx) | `Settings` |
@@ -157,11 +157,11 @@ flowchart TB
 
 | I want to change | Open | Look for |
 |---|---|---|
-| Symptoms, colours, details of a stool | **First the app:** Day → Stool → Edit. Then [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BUILT_IN` |
-| The order of the stool sheet | **First the app:** Day → Stool → Edit. Then [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts) | `SECTIONS` |
+| Symptoms, colours, details of a stool | **First the app:** Me → Stool → Edit. Then [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BUILT_IN` |
+| The order of the stool sheet | **First the app:** Me → Stool → Edit. Then [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts) | `SECTIONS` |
 | What counts as hard, usual, loose | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BANDS` |
 | Units of an exercise and its − and + steps | [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNITS`, `UNIT` |
-| The exercises themselves | **Only the app:** Day → Workout → Edit | They are records, not code |
+| The exercises themselves | **Only the app:** Me → Workout → Edit | They are records, not code |
 | How often a home task can come | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `REPEATS`, `UNITS` |
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
 | The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
@@ -264,7 +264,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 | File in [`src/day/styles/`](../src/day/styles/) | Styles |
 |---|---|
 | `day.css` | The named values, buttons, titles, the bottom bar |
-| `cards.css` | Cards on Day, Trends and Shared |
+| `cards.css` | Cards on Me, Trends and Us |
 | `windows.css` | Windows that slide up, and questions |
 | `boxes.css` | Boxes to choose from |
 | `lists.css` | Rows, fields, switches |
@@ -299,7 +299,7 @@ flowchart TD
     Q("I want something to look or work differently") --> A(["Everywhere?"])
     A -->|Yes| P("Change the piece in src/day/parts/<br/>or the value in day.css")
     A -->|"Only for stool,<br/>workout or home"| F("Change its own folder")
-    P --> R("Then look at Day, Trends, Shared<br/>and Settings")
+    P --> R("Then look at Me, Trends, Us<br/>and Settings")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
@@ -311,14 +311,14 @@ flowchart TD
 | Piece | File in [`src/day/parts/`](../src/day/parts/) | Used by |
 |---|---|---|
 | Buttons | `Button.tsx` (`Press` is a box, `Word` is a word) | Everything |
-| A card with its header | `Card.tsx` | Day, Shared, Trends |
+| A card with its header | `Card.tsx` | Me, Us, Trends |
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
 | Boxes to choose from | `Boxes.tsx` | Stool, workout, home, print |
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
-| The title at the top | `Top.tsx` | Day, Trends, Shared |
+| The title at the top | `Top.tsx` | Me, Trends, Us |
 | Charts | `Charts.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 
@@ -336,9 +336,9 @@ flowchart TD
     APP("DayScreen.tsx") --> IN(["Signed in?"])
     IN -->|No| SIGN("SignIn.tsx")
     IN -->|Yes| BAR("Places.tsx · bottom bar")
-    BAR --> D("Day")
+    BAR --> D("Me")
     BAR --> T("Trends")
-    BAR --> S("Shared")
+    BAR --> S("Us")
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
@@ -358,11 +358,11 @@ flowchart TD
 
 | Address | File | Opens |
 |---|---|---|
-| [`/`](..//) and `/day` | [`src/app/page.tsx`](../src/app/page.tsx), [`src/app/day/page.tsx`](../src/app/day/page.tsx) | Day |
+| [`/`](..//) and `/day` | [`src/app/page.tsx`](../src/app/page.tsx), [`src/app/day/page.tsx`](../src/app/day/page.tsx) | Me |
 | `/trends` | [`src/app/trends/page.tsx`](../src/app/trends/page.tsx) | Trends |
-| `/#shared` | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Shared, from the link in a reminder email |
+| `/#shared` | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Us, from the link in a reminder email |
 | `/demo`, `/demo/trends` | [`src/app/demo/page.tsx`](../src/app/demo/page.tsx), [`src/app/demo/trends/page.tsx`](../src/app/demo/trends/page.tsx) | The demo with sample data |
-| `/log` | [`src/app/log/page.tsx`](../src/app/log/page.tsx) | Day. An icon on a phone may still open this address, so keep it |
+| `/log` | [`src/app/log/page.tsx`](../src/app/log/page.tsx) | Me. An icon on a phone may still open this address, so keep it |
 | A wrong address | [`src/app/not-found.tsx`](../src/app/not-found.tsx) | A message that leads back |
 | A crash | [`src/app/error.tsx`](../src/app/error.tsx) | A message to try again |
 
@@ -373,9 +373,9 @@ flowchart TD
 | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the card about no connection |
 | [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top |
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area hands over: boxes in the week, a card, its windows |
-| [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Day |
-| [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Day |
-| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Day, home tasks on Shared |
+| [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Me |
+| [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Me |
+| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Me, home tasks on Us |
 | [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
 | [`src/day/parts/back.ts`](../src/day/parts/back.ts) | The phone's Back closes only the top window (`useBackCloses`) |
 
@@ -438,14 +438,14 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 - **An exercise is matched to its drawing by name.** Another name can be added in `ALSO` in `ExerciseIcon.tsx`.
 - **Steps are left out on purpose:** `isSteps` in `workout.ts`.
 
-### Our home, on Shared
+### Our home, on Us
 
 | File | Responsible for |
 |---|---|
 | [`src/day/home/home.ts`](../src/day/home/home.ts) | **Start here.** Tasks, who did what, late or not, settings of the home |
 | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | How often a task comes and when it is late. **Shared with the emails** |
 | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts), [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | The records, ready for the screen; the card and its windows |
-| [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBoxes.tsx`](../src/day/home/WhoBoxes.tsx) | The card on Shared, its circles, who did it |
+| [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBoxes.tsx`](../src/day/home/WhoBoxes.tsx) | The card on Us, its circles, who did it |
 | [`src/day/home/HomePaper.tsx`](../src/day/home/HomePaper.tsx) | Filling in a month from paper |
 | [`src/day/home/HomeEdit.tsx`](../src/day/home/HomeEdit.tsx), [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | Edit our home, and one task |
 | [`src/day/home/Turns.tsx`](../src/day/home/Turns.tsx), [`src/day/home/Reminder.tsx`](../src/day/home/Reminder.tsx) | Which week a task starts in, its email reminder |
@@ -460,9 +460,9 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 - **The screen and the emails share `homeDue.ts`.** A change there also changes when emails go out, and publishing it updates the emails.
 - **The circles fit real stickers:** `CIRCLE` in `sheets.ts` is 9 mm.
 
-### Routines, on Day
+### Routines, on Me
 
-Routines use the files of [Our home](#our-home-on-shared). Only this is their own:
+Routines use the files of [Our home](#our-home-on-us). Only this is their own:
 
 | I want to change | Open | Look for |
 |---|---|---|
@@ -555,11 +555,11 @@ flowchart LR
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends |
 | `categories` | The group each exercise belongs to | Workout |
-| `home_tasks` | The home tasks, and my routines | Day, Shared, print, emails |
-| `home_task_entries` | Each time one was done | Day, Shared, emails |
+| `home_tasks` | The home tasks, and my routines | Me, Us, print, emails |
+| `home_task_entries` | Each time one was done | Me, Us, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
-| `home_settings` | App or paper, start date, country | Shared, print |
-| `partner_links` | Which two people are linked | Shared |
+| `home_settings` | App or paper, start date, country | Us, print |
+| `partner_links` | Which two people are linked | Us |
 | `period_logs` | Days of a period | Week, calendar |
 | `user_preferences` | My arrangement, names and settings | Everywhere |
 
@@ -653,7 +653,7 @@ flowchart LR
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
     A("WorkoutSheet saves a weight") --> D("useData()")
-    D --> B("Day card")
+    D --> B("Card on Me")
     D --> C("Week")
     D --> E("Trends")
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
@@ -674,7 +674,7 @@ flowchart LR
 | I changed | Test |
 |---|---|
 | Stool rules or its lists | [`src/day/stool/stool.test.ts`](../src/day/stool/stool.test.ts) |
-| Adding or changing on Day, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
+| Adding or changing on Me, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
 | Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
@@ -736,7 +736,7 @@ The browser tests need a special build first: see [testing](architecture.md#test
 2. Change it.
 3. Change `tap` in `LOOK` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) to the same.
 4. Run `npx vitest run src/day/styles/styles.test.ts`.
-5. Look at Day, Trends, Shared and Settings.
+5. Look at Me, Trends, Us and Settings.
 
 **Also affected:** the main button is mixed from the same green, and so is the button in emails.
 
@@ -744,13 +744,13 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 1. In [`src/app/layout.tsx`](../src/app/layout.tsx), replace `Inter` in the import and in `bodyFont`. Keep `variable: "--font-body"`.
 2. The printed sheets and the emails have their own: see [Fonts](#fonts).
-3. Check that long names still fit below the boxes, on Day and in the windows.
+3. Check that long names still fit below the boxes, on Me and in the windows.
 
 ### 3. Add a symptom
 
 | For whom | Do this |
 |---|---|
-| Me | In the app: **Day → Stool → Edit → Symptoms → +**. No code |
+| Me | In the app: **Me → Stool → Edit → Symptoms → +**. No code |
 | Everyone without a list of their own | The steps below |
 
 1. Add the word to `BUILT_IN.symptom` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts).
@@ -832,8 +832,8 @@ flowchart LR
 | 2 | The table, its rules and its lists | [Recipe 6](#6-change-the-database) |
 | 3 | Its rules and calculations | `src/day/sleep/sleep.ts`, a new file |
 | 4 | Its card, boxes in the week and windows | A new `useSleepDay`, like [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) |
-| 5 | Its name, icon and place on Day | `Area` and `AREAS` in [`src/day/areas.tsx`](../src/day/areas.tsx) |
-| 6 | Putting it on Day | `areas` in `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) |
+| 5 | Its name, icon and place on Me | `Area` and `AREAS` in [`src/day/areas.tsx`](../src/day/areas.tsx) |
+| 6 | Putting it on Me | `areas` in `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) |
 | 7 | Its colour | `.c-sleep` beside `.c-workout`, and in the line that mixes `--field`, in [`src/day/styles/day.css`](../src/day/styles/day.css) |
 | 8 | Its card on Trends | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) |
 | 9 | Its words when two phones clash | `toneOf`, `titleOf`, `useFactsOf`, `sidesOf` in [`src/day/Problems.tsx`](../src/day/Problems.tsx) |

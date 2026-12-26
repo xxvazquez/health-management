@@ -53,7 +53,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Boxes in the week | Every kind, such as stool and workout, begins on a line of its own. A day without the first kind keeps that line free. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
-| Period or month | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
+| Period, month or the day at the top | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
@@ -90,7 +90,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 - What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
 - In the calendar the month is chosen at the left of the header, the weekdays stand on a band right below it, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
-- On Shared a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
+- On Us a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
 
 ## Charts

@@ -17,13 +17,13 @@ import { SaveCopy } from "./SaveCopy";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
-/** The person at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
+/** The gear at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
 export function OpenSettings({ signedIn, onOpen }: { signedIn: boolean; onOpen: () => void }) {
   return (
     <>
       {!signedIn && connected && <Word href="/day" replace>Sign in</Word>}
       <button className="icon" aria-label="Settings" onClick={onOpen}>
-        <Icon name="person" />
+        <Icon name="settings" />
       </button>
     </>
   );
@@ -51,7 +51,7 @@ function Areas() {
   );
 }
 
-/** How many days stand at the top of Mine and Shared. */
+/** How many days stand at the top of Me and Us. */
 function DaysShown() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();
@@ -97,7 +97,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
             <Row picture={<Tile icon="person" />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
           {/* Only once the settings are here, so that none is changed unseen. */}
-          {arrived && row("Areas", "day", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
+          {arrived && row("Areas", "look", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
           {arrived && <DaysShown />}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}

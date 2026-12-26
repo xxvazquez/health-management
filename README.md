@@ -21,12 +21,12 @@ Built with a Supabase project it asks to sign in; without one it opens with samp
 
 ## What it has
 
-Three places at the bottom: Mine to record, Trends to see what changed, and Shared for what two people do together. `/demo` has the same with sample data, open to anyone. Once opened, it also works without a connection.
+Three places at the bottom: Me to record, Trends to see what changed, and Us for what two people do together. `/demo` has the same with sample data, open to anyone. Once opened, it also works without a connection.
 
 | Part | What it does |
 |---|---|
 | **Week** | The last seven days, or 3 to 6 as chosen in Settings, with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks; an arrow at the top goes back to today |
-| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them. On Shared it says how many home tasks each of you did |
+| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them. On Us it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
@@ -34,15 +34,15 @@ Three places at the bottom: Mine to record, Trends to see what changed, and Shar
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. On paper, fill in a whole month at once |
 | **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
-| **Our home** | The home tasks, on Shared. In the app, tap one to mark it as done by you, your partner or both. On paper, fill in a whole month at once |
+| **Our home** | The home tasks, on Us. In the app, tap one to mark it as done by you, your partner or both. On paper, fill in a whole month at once |
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Print** | The sheets of a month as one PDF, for routines or for home tasks, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
-| **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Shared |
+| **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Us |
 | **Weekly email** | Off until turned on in Settings. On Mondays it says that Trends has a new week, with a link and nothing that was recorded |
 | **Trends** | Every stool by kind beside the time before, what is worth telling a doctor, how stools go with the cycle, what came with them and how long they took. On how many days there was a workout, how each exercise changed, and who did what at home. Over a week, 6 months, everything or a period of your own |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, you see what differs, and when each was saved, and keep the old or the new one |
-| **Settings** | Your account, which areas Mine shows, how many days stand at the top, the weekly email, a copy of all your records in one file, Help, and Sign out |
+| **Settings** | Your account, which areas Me shows, how many days stand at the top, the weekly email, a copy of all your records in one file, Help, and Sign out |
 
 ---
 

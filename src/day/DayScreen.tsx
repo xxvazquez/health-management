@@ -13,6 +13,7 @@ import { Arriving } from "./parts/Arriving";
 import { Icon } from "./parts/icons";
 import { keepPlace } from "./parts/keepPlace";
 import { Hint, Quiet } from "./parts/Message";
+import { MenuButton } from "./parts/Menu";
 import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
 import { Row, Tile } from "./parts/Row";
@@ -22,7 +23,7 @@ import { Problems } from "./Problems";
 import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { useStoolDay } from "./stool/useStoolDay";
-import { dayOf, namedDay, wholeDay } from "./time";
+import { dayOf, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
@@ -143,6 +144,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const problems = waiting.filter((entry) => entry.problem);
   /** The place, as at the bottom. */
   const title = placeName(place);
+  const shownDay = day === today ? "Today" : namedDay(day);
   const settings = <OpenSettings signedIn={account !== undefined} onOpen={() => setOpen("settings")} />;
   return (
     <>
@@ -151,22 +153,13 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         <Trends today={today} only={from?.card} onStool={stool.onOpen}>{settings}</Trends>
       ) : (
         <>
-          <Top
-            title={
-              <button disabled={!arrived} onClick={() => setOpen("calendar")} aria-label={`${title}, ${day === today ? "today" : wholeDay(day)}. Choose a day`}>
-                {title}
-                {day !== today && <small>{namedDay(day)}</small>}
-              </button>
-            }
-          >
+          <Top title={title}>
             {day !== today && (
               <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
                 <Icon name="latest" />
               </button>
             )}
-            <button className="icon" aria-label="Calendar" disabled={!arrived} onClick={() => setOpen("calendar")}>
-              <Icon name="calendar" />
-            </button>
+            <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => setOpen("calendar")} />
             {settings}
           </Top>
           {arrived ? (

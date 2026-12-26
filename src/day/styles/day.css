@@ -96,7 +96,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
-/* As high with a line below the title as without, so nothing moves when an earlier day is chosen. */
+/* As high with a line below the title as without, so nothing moves between Trends and the other places. */
 .day .top { display: flex; align-items: center; box-sizing: border-box; min-height: calc(1.12 * var(--page) + 1.3 * var(--label) + 10px); padding: 0 var(--flush) 10px var(--side); }
 .day .top h1 { margin-right: auto; font-size: var(--page); line-height: 1.12; }
 .day .top h1 small { line-height: 1.3; }

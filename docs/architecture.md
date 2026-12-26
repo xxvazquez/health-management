@@ -20,14 +20,14 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 
 ## Overview
 
-One phone screen with three places at the bottom: Mine (`day` in the code, and Day in these pages), [Trends](#trends), and Shared for what two people do together.
+One phone screen with three places at the bottom: Me (`day` in the code, and Day in these pages), [Trends](#trends), and Us (`shared` in the code) for what two people do together.
 
 | Address | Opens |
 |---|---|
 | `/`, `/day` | The records of whoever signs in (`account.ts`, `SignIn.tsx`). Without a real Supabase project, or with a `.invalid` one, the demo |
 | `/trends`, `/demo/trends` | The same as `/` and `/demo`, on Trends, also after signing in |
 | `/demo` | The [demo](#the-demo), open to anyone |
-| Any of them ending in `#shared` | The same, on Shared, also after signing in |
+| Any of them ending in `#shared` | The same, on Us, also after signing in |
 
 ### Signing in
 
@@ -90,7 +90,7 @@ flowchart LR
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
 | | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
-| | `Settings.tsx` | Opens from the person at the top right, with Sign in beside it on the demo while nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the gear at the top right, with Sign in beside it on the demo while nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
@@ -162,7 +162,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | A day | Runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
-| An earlier day | Its date stands under the title, which is always the name of the place. It stays chosen until the day ends, then Day shows today again |
+| An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and the arrow before it leads back to today. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
 | Days at the top | The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
 | A time still to come | Isn't saved |
 | A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
@@ -226,7 +226,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - An animal and its colour belong to a person, so they are the same on both phones (`looksOf`).
-- Shared has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
+- Us has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
 
 ### In the app or on paper
 
@@ -260,7 +260,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 ### In the calendar
 
-On Shared each day says how many tasks each person did, in their colours. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
+On Us each day says how many tasks each person did, in their colours. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
 
 The date is red once the task is late (`isLate`):
 
@@ -300,7 +300,7 @@ flowchart LR
 | Off or on | Set for each task, off at first. A task planned every day can't have one |
 | Never recorded | Nothing says when it is overdue, so the person chooses the day of the first email (`remind_from`) |
 | Hour | Chosen in the task (`remind_at`), 9:00 at first. In the time zone of `DIGEST_TIMEZONE`, or Warsaw without it |
-| Contents | Everything due at that hour in one email (`emailOf`): since when each is overdue and when it was last done. Its link opens Shared |
+| Contents | Everything due at that hour in one email (`emailOf`): since when each is overdue and when it was last done. Its link opens Us |
 | Rules | `nextEmail` in `supabase/functions/_shared/homeDue.ts`, the same for the app and the email |
 
 - **Sending:** a job in the database (pg_cron) calls `home-reminders` every 15 minutes, and the emails go out through Resend from `REMINDERS_FROM`. How to set the job up stands at the end of `supabase/schema.sql`.
@@ -333,7 +333,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 
 | | Our home | Routines |
 |---|---|---|
-| Place | Shared | Day, and can be hidden in Settings |
+| Place | Us | Day, and can be hidden in Settings |
 | Seen by | Both people | Only the person |
 | Who did it | Chosen above the tasks | Not asked |
 | App or paper | One choice for both people | A choice of its own |
@@ -467,7 +467,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. On Day and Shared a card stays closed while the app is open |
+| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. On Day and Us a card stays closed while the app is open |
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
@@ -489,7 +489,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |
 | `Places` | The buttons at the bottom, one for each place of the app |
-| `Menu` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it |
+| `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
 | `Count` | How many times, inside a box |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as Last |

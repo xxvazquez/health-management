@@ -60,7 +60,7 @@ describe("before the records have been here", () => {
     render(<DayScreen open={opened} />);
     expect(await screen.findByText(/Couldn’t load your records/)).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Stool" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Calendar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Calendar, Today" })).toBeDisabled();
     tap("Try again");
     expect(screen.getByText("Loading your records…")).toBeVisible();
     await screen.findByText(/Couldn’t load your records/);
@@ -170,16 +170,16 @@ describe("stool on Day", () => {
     try {
       await open();
       const long = (day: string) => new RegExp(`^${wholeDay(day)}$`);
-      const title = () => screen.getByRole("heading", { level: 1 });
+      const shown = () => screen.getByRole("button", { name: /^Calendar, / });
       fireEvent.click(screen.getByRole("button", { name: long(addDays(today, -2)) }));
-      const chosen = title().textContent;
-      expect(chosen).toBe(`Mine${namedDay(addDays(today, -2))}`);
+      const chosen = shown().textContent;
+      expect(chosen).toBe(namedDay(addDays(today, -2)));
       vi.setSystemTime(new Date(`${addDays(today, 1)}T02:30`));
       fireEvent(document, new Event("visibilitychange"));
-      expect(title()).toHaveTextContent(chosen!);
+      expect(shown()).toHaveTextContent(chosen!);
       vi.setSystemTime(new Date(`${addDays(today, 1)}T08:00`));
       fireEvent(document, new Event("visibilitychange"));
-      expect(title()).toHaveTextContent(/^Mine$/);
+      expect(shown()).toHaveTextContent(/^Today$/);
       tap("Add stool type 4");
       await sheet();
       await waitFor(() => expect(stools()).toMatchObject([{ date: addDays(today, 1) }]));
@@ -314,7 +314,7 @@ describe("the calendar", () => {
     const day = addDays(today, -20);
     far.put("stool_logs", full({ id: "old", date: day, logged_at: momentOf(day, "10:15"), symptoms: ["Mucus"] }));
     await open();
-    tap("Calendar");
+    tap(/^Calendar, /);
     const panel = await sheet();
     fireEvent.change(within(panel).getByRole("combobox", { name: "Month" }), { target: { value: day.slice(0, 7) } });
     fireEvent.click(within(panel).getByRole("button", { name: /1 stool/ }));
@@ -324,21 +324,21 @@ describe("the calendar", () => {
     tap("Done", opened);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByRole("region", { name: "This week" })).toBeNull();
-    tap("Calendar");
+    tap(/^Calendar, /);
     tap("Today", await sheet());
     const week = await screen.findByRole("region", { name: "This week" });
     expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
     tap(wholeDay(addDays(today, -1)), week);
-    expect(screen.getByRole("heading", { name: new RegExp(`^Mine${namedDay(addDays(today, -1))}`) })).toBeVisible();
+    expect(screen.getByRole("button", { name: `Calendar, ${namedDay(addDays(today, -1))}` })).toBeVisible();
     tap("Back to today");
-    expect(screen.getByRole("heading", { name: "Mine" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Calendar, Today" })).toBeVisible();
   });
 
   it("marks a day of the period, in the week too", async () => {
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
     expect(await screen.findByRole("button", { name: /, period$/ })).toBeVisible();
-    tap("Calendar");
+    tap(/^Calendar, /);
     expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
   });
 
@@ -347,7 +347,7 @@ describe("the calendar", () => {
     far.put("stool_logs", full({ id: "loose", bristol_scores: [7], logged_at: momentOf(today, "06:00") }));
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
-    tap("Calendar");
+    tap(/^Calendar, /);
     const panel = await sheet();
     const now = () => within(panel).getAllByRole("button", { pressed: true })[0].getAttribute("aria-label")!.replace(/^[^,]+/, "");
     expect(now()).toBe(", period, 2 stools");
