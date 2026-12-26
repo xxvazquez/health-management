@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, saveChoices, STOOL_SHEET, whereIs, withName, withWord } from "./arrange";
 import { layoutFacts, layoutOf, rowsOf } from "../parts/layout";
-import { coloursFrom, choosePellets, choosePieces, details, face, inOrder, namesFrom, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
+import { coloursFrom, choosePellets, choosePieces, hasDetails, face, inOrder, namesFrom, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
 const stool = (more: Partial<Stool> = {}): Stool => ({ id: "s", logged_at: "2026-12-24T08:00:00.000Z", date: "2026-12-24", bristol_scores: [4], ...more });
 
-const plain = namesFrom(undefined);
 
 describe("days", () => {
   it("run from 3 in the morning to 3 the next", () => {
@@ -60,10 +59,8 @@ describe("a stool", () => {
     expect(choosePieces(stool({ amount: "1 pellet" }), "1–2 pieces")).toEqual({ piece_amount: "1–2 pieces" });
   });
 
-  it("puts everything recorded in words", () => {
-    expect(details(stool({ symptoms: ["Urgency"], floatation: "Partially Floats", hygiene: ["Slightly Dirty", "Water"], time_on_toilet_minutes: 12, note: "After lunch" }), plain)).toBe("Urgency, Partly floats, paper slightly dirty, cleaned with water, 12 min, After lunch");
-    expect(details(stool({ color: "Brown" }), plain)).toBe("Brown");
-    expect(details(stool(), plain)).toBe("");
+  it("knows whether anything but the type is recorded", () => {
+    expect([{}, { symptoms: [], note: null }, { time_on_toilet_minutes: 12 }, { hygiene: ["Bidet"] }].map((more) => hasDetails(stool(more)))).toEqual([false, false, true, true]);
   });
 });
 
@@ -147,7 +144,7 @@ describe("arranging the stool sheet", () => {
     expect(changes).toEqual([{ table: "user_preferences", row: { prefs: { theme: "x", names: { "stool:how": { Smelly: "Strong smell" } } } } }]);
     const now = "row" in changes[0] ? changes[0].row : undefined;
     expect(choicesOf("how", own, now)).toMatchObject([{ label: "Smelly", name: "Strong smell" }, { name: "Floats" }]);
-    expect(details(stool({ characteristics: ["Smelly"], hygiene: ["Clean", "Bidet"] }), namesFrom(now))).toBe("Strong smell, paper clean, Bidet");
+    expect(namesFrom(now)("how", "Smelly")).toBe("Strong smell");
     // Neither name is free for another word, and both are for the word itself.
     expect(whereIs("how", "strong smell", own, now)).toBe("the list");
     expect(whereIs("how", "Smelly", own, now)).toBe("the list, as “Strong smell”");

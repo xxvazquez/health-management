@@ -119,30 +119,6 @@ export function typesOf(stool: Stool): string {
 }
 export const typeText = (stool: Stool) => `Type ${typesOf(stool)}`;
 
-export function details(stool: Stool, name: Naming): string {
-  // What it was cleaned with and the grade of the paper share a column.
-  const cleaned = (word: string) => {
-    if (PAPER.includes(word)) return `paper ${name("paper", word).toLowerCase()}`;
-    if (WASHED.includes(word)) return `cleaned with ${name("washed", word).toLowerCase()}`;
-    const asPaper = name("paper", word);
-    return asPaper === word ? name("washed", word) : asPaper;
-  };
-  return [
-    ...(stool.symptoms ?? []).map((word) => name("symptom", word)),
-    stool.amount,
-    stool.piece_amount,
-    stool.size,
-    stool.color && shown(stool.color),
-    ...[stool.floatation, ...(stool.characteristics ?? [])].map((word) => word && name("how", word)),
-    ...(stool.hygiene ?? []).map(cleaned),
-    timeOf(stool) ? `${timeOf(stool)} min` : null,
-    stool.note,
-  ]
-    .filter((part): part is string => Boolean(part))
-    .map((part, i) => (i === 0 ? part.charAt(0).toUpperCase() + part.slice(1) : part))
-    .join(", ");
-}
-
 export const inOrder = (stools: Stool[]) => [...stools].sort((a, b) => (throughDay(clockOf(a.logged_at)) < throughDay(clockOf(b.logged_at)) ? -1 : 1));
 
 /** Adds or takes away one type. The last one stays: a stool has a type. */
@@ -205,7 +181,7 @@ export function wordsOf(stool: Stool, paper: string[]) {
   };
 }
 
-export const hasDetails = (stool: Stool) => details(stool, (_, word) => word) !== "";
+export const hasDetails = (stool: Stool) => Object.values(wordsOf(stool, PAPER)).some((words) => words.length > 0);
 
 /** An amount as short as fits in a box. */
 export const shorter = (value: string) => value.replace(/^More than /, ">").replace(/ (pellets?|pieces)$/, "");
