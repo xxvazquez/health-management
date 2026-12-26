@@ -33,7 +33,7 @@
 .day .split-bar + small { margin-top: 3px; }
 /* Every single record as a block. What was marked, out of all. */
 .day .graph .block rect { fill: var(--c); }
-.day .graph .behind { opacity: .18; }
+.day :is(.graph, .split-bar) .behind { opacity: .18; }
 .day .graph .block .picked { fill: none; stroke: var(--k); stroke-width: 2; }
 .day .t-marked { --c: var(--gain); }
 .day .t-rest { --c: var(--field); }

@@ -7,7 +7,7 @@ import { Shares, type Slice } from "../parts/Shares";
 import type { Naming, Stool } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
 import { cycleChange, LEAST_FOR_PERCENT, percentages } from "./statistics";
-import { cyclesOf, forDoctor, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Seen } from "./stools";
+import { cyclesOf, forDoctor, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen } from "./stools";
 import { datesOf, type Weeks } from "./weeks";
 
 export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
@@ -20,10 +20,12 @@ export function kindsOf(all: Seen[]): (Slice & { name: string; text: string })[]
   return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percents[i]}%` }));
 }
 
-/** Some stools as one bar, split into their kinds. */
-export function KindsBar({ name, all }: { name: string; all: Seen[] }) {
+/** Some stools as one bar, split into their kinds. With `only` the others step back, and it says how many there are of that one. */
+export function KindsBar({ name, all, only }: { name: string; all: Seen[]; only: Kind | null }) {
   const kinds = kindsOf(all);
-  return <Shares name={name} end={stoolsIn(all.length)} says={kinds.map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", ")} slices={kinds} tall />;
+  const some = kinds.find(({ tone }) => tone === `t-${only}`);
+  const end = some ? `${some.n} of ${stoolsIn(all.length)}` : stoolsIn(all.length);
+  return <Shares name={name} end={end} says={(some ? [some] : kinds).map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", ")} slices={kinds.map((kind) => ({ ...kind, quiet: some && kind !== some }))} tall />;
 }
 
 /** The last few days something happened, and how many there were before. */
@@ -71,7 +73,7 @@ export function ForDoctor({ stools, weeks }: { stools: Stool[]; weeks: Weeks }) 
 /** A phase with stools on fewer days than this says too little. */
 const LEAST_DAYS = 7;
 /** The kinds of stool in each phase, over all finished cycles there are: a few would say too little. */
-export function ByCycle({ all, period, today }: { all: Seen[]; period: string[]; today: string }) {
+export function ByCycle({ all, period, today, only }: { all: Seen[]; period: string[]; today: string; only: Kind | null }) {
   const { phases, differences, first, last } = useMemo(() => cyclesOf(all, period), [all, period]);
   const change = useMemo(() => cycleChange(differences), [differences]);
   if (change === null) return null;
@@ -79,7 +81,7 @@ export function ByCycle({ all, period, today }: { all: Seen[]; period: string[];
   return (
     <Section heading="With your cycle">
       {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${alike} of ${differences.length} cycles`} />}
-      {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} />))}
+      {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
       <Footnote>Finished cycles, {pastDays(first, last, today)}. Every phase but your period is estimated</Footnote>
     </Section>
   );

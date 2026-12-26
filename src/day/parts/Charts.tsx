@@ -200,7 +200,7 @@ export interface Block {
 /** As high as all blocks of a column may be together, and one by itself. */
 const PILE = { high: 200, block: 16, top: 16 };
 
-/** Every single record as a block, piled up in the day, week or month it is from, with their number above. One of two kinds has both colours. A tap or the arrow keys choose one, and the screen says which. */
+/** Every single record as a block, piled up in the day, week or month it is from, with the number of those that don't step back above. One of two kinds has both colours. A tap or the arrow keys choose one, and the screen says which. */
 export function Piles({ label, piles, names, chosen, says, onChoose }: { label: string; piles: Block[][]; names: Name[]; chosen?: string; says: string; onChoose: (id: string) => void }) {
   const [box, wide] = useWide<HTMLDivElement>();
   const most = Math.max(1, ...piles.map((pile) => pile.length));
@@ -238,7 +238,7 @@ export function Piles({ label, piles, names, chosen, says, onChoose }: { label: 
             ))}
             {pile.length > 0 && room >= 13 && (
               <text x={x(at)} y={floor - block * pile.length - 4} textAnchor="middle">
-                {pile.length}
+                {pile.filter(({ quiet }) => !quiet).length}
               </text>
             )}
           </g>

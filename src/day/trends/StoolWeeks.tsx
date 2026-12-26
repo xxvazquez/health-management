@@ -74,8 +74,8 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
               setChosen(undefined);
             }}
           />
-          <KindsBar name={datesOf(weeks, start, weeks.count - 1)} all={now} />
-          {before.length > 0 && <KindsBar name={datesOf(weeks, from!, start - 1)} all={before} />}
+          <KindsBar name={datesOf(weeks, start, weeks.count - 1)} all={now} only={kind} />
+          {before.length > 0 && <KindsBar name={datesOf(weeks, from!, start - 1)} all={before} only={kind} />}
           {picked ? (
             <button className="to-record" aria-label={`${value}, ${when}. Open`} onClick={() => onOpen(picked.stool)}>
               <Reading value={value} when={when}>
@@ -98,7 +98,7 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
         <Quiet>No stools recorded in these weeks</Quiet>
       )}
       <ForDoctor stools={stools} weeks={weeks} />
-      <ByCycle all={all} period={period} today={weeks.today} />
+      <ByCycle all={all} period={period} today={weeks.today} only={kind} />
       {now.length > 0 && (
         <>
           <CameWith all={now} naming={naming} today={weeks.today} />

@@ -892,6 +892,8 @@ test.describe("day", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Usual 3–5" }).click();
     await expect(graphed).toHaveAttribute("aria-valuetext", /^\d+% usual 3–5, \d+ of \d+ stools$/);
+    // Every bar of the card shows only that too.
+    for (const bar of await page.locator(".c-stool .split-bar.tall").all()) await expect(bar).toHaveAttribute("aria-label", /^\d+% usual 3–5$/);
     await period.selectOption("Everything");
     // Loading again stays on the place one went to.
     await page.getByRole("button", { name: "Day", exact: true }).click();
