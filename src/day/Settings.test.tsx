@@ -141,3 +141,12 @@ it("turns the weekly email on at an hour of one's own, and off again", async () 
   fireEvent.click(choice());
   await waitFor(() => expect(screen.queryByRole("combobox", { name: "Time" })).toBeNull());
 });
+
+it("shows fewer days at the top once chosen, and the chosen day stays among them", async () => {
+  await openSettings();
+  const strip = () => document.querySelectorAll(".week .stretch:not([inert]) .date");
+  expect(strip()).toHaveLength(7);
+  fireEvent.change(screen.getByRole("combobox", { name: "Days at the top" }), { target: { value: "3" } });
+  await waitFor(() => expect(strip()).toHaveLength(3));
+  expect(strip()[2]).toHaveAttribute("aria-pressed", "true");
+});

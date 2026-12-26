@@ -90,7 +90,7 @@ flowchart LR
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
 | | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
-| | `Settings.tsx` | Opens from the gear at the top right: the account with Sign out or Sign in, Areas (which are shown), Weekly email, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the person at the top right, with Sign in beside it on the demo while nobody is signed in: the account with Sign out or Sign in, Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
@@ -162,7 +162,8 @@ A row in Settings. It puts everything the account holds in the database into one
 | A day | Runs from 3 in the morning to 3 the next. A stool at 01:30 belongs to the evening before, and `logged_at` holds the real moment |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
-| An earlier day | Stays chosen until the day ends. After that Day shows today again |
+| An earlier day | Its date stands under the title, which is always the name of the place. It stays chosen until the day ends, then Day shows today again |
+| Days at the top | The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
 | A time still to come | Isn't saved |
 | A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
 

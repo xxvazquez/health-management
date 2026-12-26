@@ -370,7 +370,8 @@ flowchart TD
 
 | File | Decides |
 |---|---|
-| [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the line about no connection |
+| [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the card about no connection |
+| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top |
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area hands over: boxes in the week, a card, its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Day |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Day |
@@ -588,7 +589,8 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | A day begins at 3 in the morning | `DAY_STARTS` in [`src/day/time.ts`](../src/day/time.ts) |
 | A week begins on Monday | `weekStart` in [`src/day/time.ts`](../src/day/time.ts) |
 | How dates are written | [`src/day/time.ts`](../src/day/time.ts) and [`supabase/functions/_shared/days.ts`](../supabase/functions/_shared/days.ts) |
-| How many weeks back I can swipe | `WEEKS` in [`src/day/Week.tsx`](../src/day/Week.tsx) |
+| How many days the strip can show | `DAYS_SHOWN` in [`src/day/daysShown.ts`](../src/day/daysShown.ts) |
+| How far back I can swipe | `DAYS` in [`src/day/Week.tsx`](../src/day/Week.tsx) |
 
 ### Rules of each area
 

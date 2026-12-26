@@ -187,7 +187,7 @@ test.describe("day", () => {
     await swipe(1);
     await expect(title).toHaveText("Mine");
     // A tap on it chooses that very day, whichever day was chosen.
-    await chooseInWeek(strip.locator(".seven:not([inert]) .date").first());
+    await chooseInWeek(strip.locator(".stretch:not([inert]) .date").first());
     await page.mouse.click(box.x + 15, box.y + 25);
     await expect.poll(chosen).toBe(`${weekday} ${before}`);
   });
@@ -212,7 +212,7 @@ test.describe("day", () => {
       const seen = await strip.evaluate((el) => {
         const edge = el.getBoundingClientRect();
         const inside = edge.left + el.clientLeft;
-        const day = [...el.querySelectorAll(".seven[inert] > div")].find((one) => one.getBoundingClientRect().right > inside + 5 && one.getBoundingClientRect().left < edge.right)!;
+        const day = [...el.querySelectorAll(".stretch[inert] > div")].find((one) => one.getBoundingClientRect().right > inside + 5 && one.getBoundingClientRect().left < edge.right)!;
         const boxes = [...day.querySelectorAll(".box > span")].map((one) => one.getBoundingClientRect());
         return {
           stools: boxes.length,
@@ -314,7 +314,7 @@ test.describe("day", () => {
     await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
     await paper.getByRole("button", { name: "Done" }).click();
     await loadAgain(page);
-    await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last());
+    await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last());
     await stool.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -481,7 +481,7 @@ test.describe("day", () => {
       await sheet.getByRole("button", { name: "Done" }).click();
       await expect(sheet).toHaveCount(0);
     }
-    await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last());
+    await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last());
     await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -635,13 +635,13 @@ test.describe("day", () => {
     expect(split).toEqual([]);
     const cut = await page.locator("dialog .two").evaluateAll((names) => names.filter((name) => name.scrollHeight > name.clientHeight + 2).map((name) => name.textContent));
     expect(cut).toEqual([]);
-    const spilt = await page.locator(".seven:not([inert]) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
+    const spilt = await page.locator(".stretch:not([inert]) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
     expect(spilt).toEqual([]);
   });
 
   test("the bin at the top left deletes a stool, after asking", async ({ page }) => {
     await page.goto("/day/");
-    const old = page.locator(".seven:not([inert])").getByRole("button", { name: /^Type/ });
+    const old = page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type/ });
     await expect(old).not.toHaveCount(0);
     const count = await old.count();
     await old.first().click();
@@ -724,7 +724,7 @@ test.describe("day", () => {
     for (const name of ["4–6 pellets", "Medium", "Dark brown", "30+"]) await sheet.getByRole("button", { name, exact: true }).click();
     await sheet.getByRole("textbox", { name: "Note" }).fill("After lunch");
     await sheet.getByRole("button", { name: "Done" }).click();
-    await chooseInWeek(page.locator(".seven:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last());
+    await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last());
     await expect(sheet.locator("dt")).toHaveText(["Type", "Time", "Pellets", "Size", "Colour", "Time on toilet", "Note"]);
     await expect(sheet.locator("dd")).toHaveText(["2", /^\d\d:\d\d$/, "4–6", "Medium", "Dark brown", "30+ min", "After lunch"]);
     // Every row is as tall as the others, from side to side, right below the one before. A note stands below its name.

@@ -12,7 +12,9 @@ import { Row, Tile, When } from "./parts/Row";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
+import { Menu } from "./parts/Menu";
 import { SaveCopy } from "./SaveCopy";
+import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
 /** The person at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
@@ -49,6 +51,29 @@ function Areas() {
   );
 }
 
+/** How many days stand at the top of Mine and Shared. */
+function DaysShown() {
+  const { rows, read } = useData();
+  const { failed, change } = useChanges();
+  const now = daysShown(rows("user_preferences")[0]);
+  return (
+    <>
+      {failed && <NotSaved />}
+      <Row
+        picture={<Tile icon="calendar" />}
+        name="Days at the top"
+        end={
+          <Menu label="Days at the top" shown={String(now)} onPick={(days) => void change(async () => [showDays((await read("user_preferences"))[0], Number(days))])}>
+            {DAYS_SHOWN.map((days) => (
+              <option key={days}>{days}</option>
+            ))}
+          </Menu>
+        }
+      />
+    </>
+  );
+}
+
 /** Without an account nobody is signed in and the records are sample data. */
 export function Settings({ account, unsent, unanswered, onClose }: { account?: Account; unsent: number; unanswered: number; onClose: () => void }) {
   const { arrived, rows } = useData();
@@ -73,6 +98,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           )}
           {/* Only once the settings are here, so that none is changed unseen. */}
           {arrived && row("Areas", "day", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
+          {arrived && <DaysShown />}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}

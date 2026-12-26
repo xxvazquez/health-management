@@ -50,6 +50,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
+| Boxes in the week | Every kind, such as stool and workout, begins on a line of its own. A day without the first kind keeps that line free. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period or month | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |

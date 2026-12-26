@@ -6,6 +6,7 @@ import type { Entry } from "@/data/store";
 import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
+import { daysShown } from "./daysShown";
 import { doneFrom, homeSettings, routineSettings, settingsInWords, taskInWords, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
 import { layoutOf, layoutText } from "./parts/layout";
@@ -111,6 +112,7 @@ function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
     ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => choice.name))),
     order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
     ...AREA_NAMES.map((area) => `${AREAS[area].name}: ${isShown(now, area) ? "shown" : "hidden"}`),
+    `Days at the top: ${daysShown(now)}`,
     ...settingsInWords(routineSettings(now, [])).map((line) => `Routines: ${line}`),
   ];
 }

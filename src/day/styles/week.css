@@ -1,20 +1,25 @@
 /* The strip with the week. */
 .day .week { display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .day .week::-webkit-scrollbar { display: none; }
-/* Eight days of the same width: the week and the whole day before it, whose own line is just out of sight.
+/* A whole week has eight days of the same width: the seven and the whole day before it, whose own line is just out of sight.
    The margin at both sides is a border, which nothing in the strip can reach. */
 /* The strip has no room for text of any size. */
-.day .week { --label: min(calc(12 * var(--pt)), 14px); --text: min(calc(15 * var(--pt)), 18px); --before: calc(12.5% - .875px); border: solid transparent; border-width: 0 4px; background: linear-gradient(var(--days) calc(4px + var(--date)), var(--card) 0) border-box; }
+.day .week { --label: min(calc(12 * var(--pt)), 14px); --text: min(calc(15 * var(--pt)), 18px); --before: 0px; border: solid transparent; border-width: 0 4px; background: linear-gradient(var(--days) calc(4px + var(--date)), var(--card) 0) border-box; }
+.day .days7 { --before: calc(12.5% - .875px); --days-shown: 7; }
+.day .days6 { --days-shown: 6; }
+.day .days5 { --days-shown: 5; }
+.day .days4 { --days-shown: 4; }
+.day .days3 { --days-shown: 3; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
-.day .seven { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 4px; border-bottom: 4px solid transparent; overflow: clip; }
+.day .stretch { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(var(--days-shown), minmax(0, 1fr)); padding-top: 4px; border-bottom: 4px solid transparent; overflow: clip; }
 /* Only the days on screen give the strip its height. */
-.day .seven[inert]:not(.beside) > div, .day .beside > :not(:last-child) { height: 0; min-height: 0; }
-.day .seven > div { position: relative; min-height: 88px; padding-bottom: 5px; border-radius: var(--round-small); }
+.day .stretch[inert]:not(.beside) > div, .day .beside > :not(:last-child) { height: 0; min-height: 0; }
+.day .stretch > div { position: relative; min-height: 88px; padding-bottom: 5px; border-radius: var(--round-small); }
 /* Longer than any week is tall, and cut off where the strip ends. */
-.day .seven > div::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: 200vh; background: var(--grid); }
-.day .seven > div[data-on] { background: linear-gradient(var(--on-day) var(--date), var(--in-day) var(--date)); }
-.day .seven > :is(div[data-on], div[data-on] + div)::before { content: none; }
+.day .stretch > div::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: 200vh; background: var(--grid); }
+.day .stretch > div[data-on] { background: linear-gradient(var(--on-day) var(--date), var(--in-day) var(--date)); }
+.day .stretch > :is(div[data-on], div[data-on] + div)::before, .day .week:not(.days7) .stretch > div:first-child::before { content: none; }
 .day button.date { width: 100%; height: var(--date); margin-bottom: 3px; border-radius: var(--round-small) var(--round-small) 0 0; box-shadow: inset 0 -1px var(--grid); line-height: 1.3; }
 .day [data-on] .date { box-shadow: none; }
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -26,9 +31,23 @@
 .day .date.period::before { bottom: 1px; width: var(--stool); }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
-.day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 11px; line-height: 12px; font-variant-numeric: tabular-nums; }
+.day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 10px; line-height: 12px; font-variant-numeric: tabular-nums; }
 .day .box:has(small) { height: 54px; }
 .day .box:has(small) > span { height: 50px; }
+/* With fewer days a box is as wide as its day, and an amount has room for its unit beside it. */
+.day .week:not(.days7) { --stool: calc(100% - 10px); }
+.day .days3 .box { height: 42px; }
+.day .days3 .box > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; height: 38px; }
+.day .days3 .box svg { flex: 0 0 100%; }
+/* Every kind begins on a line of its own, and a day without the first kind keeps that line free, so the same kind stands at the same height. */
+.day .kind:empty:has(~ .kind:not(:empty)) { height: 42px; }
+/* Three or four days are wide enough for two boxes of a kind beside each other. One without another beside it takes the whole line. */
+.day :is(.days3, .days4) .kind { --stool: calc(100% - 4px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 3px; }
+.day :is(.days3, .days4) .box:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Boxes on one line are equally high, with a unit or without. */
+.day .days4 .box { align-items: stretch; height: auto; min-height: 42px; padding: 2px 0; }
+.day .days4 .box:has(small) { min-height: 54px; }
+.day .days4 .box > span { height: auto; }
 .day .box small { max-width: 100%; overflow: clip visible; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
 /* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
 .day .box.more > span { background: var(--s); }

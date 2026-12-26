@@ -7,6 +7,7 @@ import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { AREA_NAMES, isShown, type Area } from "./areas";
 import { Calendar } from "./Calendar";
+import { daysShown } from "./daysShown";
 import { useHomeDay, useRoutinesDay } from "./home/useHomeDay";
 import { Arriving } from "./parts/Arriving";
 import { Icon } from "./parts/icons";
@@ -104,6 +105,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   // The link in an email of home reminders ends in #shared.
   const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" ? "shared" : first));
   const preferences = rows("user_preferences")[0];
+  const days = daysShown(preferences);
   const shownAreas = AREA_NAMES.filter((area) => isShown(preferences, area));
   /** The card that opened its trends, on which place, and how far down that was. The way back leads there again. */
   const [from, setFrom] = useState<{ card: Trended; place: Place; at: number } | null>(null);
@@ -169,8 +171,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
           </Top>
           {arrived ? (
             <>
-              <Week day={day} today={today} period={place === "day" ? period : NONE} onPick={pick}>
-                {(date) => here.map(({ name, boxes }) => <Fragment key={name}>{boxes(date)}</Fragment>)}
+              <Week key={days} days={days} day={day} today={today} period={place === "day" ? period : NONE} onPick={pick}>
+                {(date) => here.map(({ name, boxes }) => <div key={name} className="kind">{boxes(date)}</div>)}
               </Week>
               {here.map(({ name, card }) => (
                 <Fragment key={name}>{card}</Fragment>

@@ -25,7 +25,7 @@ Three places at the bottom: Mine to record, Trends to see what changed, and Shar
 
 | Part | What it does |
 |---|---|
-| **Week** | Seven days with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks; an arrow at the top goes back to today |
+| **Week** | The last seven days, or 3 to 6 as chosen in Settings, with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks; an arrow at the top goes back to today |
 | **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them. On Shared it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
@@ -42,7 +42,7 @@ Three places at the bottom: Mine to record, Trends to see what changed, and Shar
 | **Trends** | Every stool by kind beside the time before, what is worth telling a doctor, how stools go with the cycle, what came with them and how long they took. On how many days there was a workout, how each exercise changed, and who did what at home. Over a week, 6 months, everything or a period of your own |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, both versions are shown and you keep one |
-| **Settings** | Your account, which areas Day shows, the weekly email, a copy of all your records in one file, Help, and Sign out |
+| **Settings** | Your account, which areas Mine shows, how many days stand at the top, the weekly email, a copy of all your records in one file, Help, and Sign out |
 
 ---
 
