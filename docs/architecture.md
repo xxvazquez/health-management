@@ -37,7 +37,8 @@ One phone screen with three places at the bottom: Day, [Trends](#trends), and Sh
 ### The demo
 
 - The same screen on sample data and an imitated database (`DemoScreen.tsx`, `trial.ts`). It says that it shows sample data, and reaches nothing outside the browser.
-- What is added stays in the browser until the day ends. On a new day it starts again, with records dated back from that day.
+- What is added stays in the browser until the day ends. On a new day, or when the sample data itself has changed, it starts again.
+- The sample data (`sample` in `trial.ts`) is made up and the same for everyone. It goes back two years, dated from today, so every period of Trends can be tried: stool that is hard at first and gets softer, two weeks without a record, workouts and periods.
 - **Try the demo** on the sign-in page opens it, and its Settings lead back to sign in.
 
 ### Which project a build may use

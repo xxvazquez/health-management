@@ -7,7 +7,14 @@ import { addDays, dayOf, momentOf } from "./time";
 
 const KEY = "lauva-day-trial";
 
-/** Sample data, dated back from today. */
+/** The types of older stools by how many days ago, each list from its day on: hard at first, then uneven, then mostly usual. */
+const OLDER: [number, number[][]][] = [
+  [320, [[2], [1], [3], [2], [1, 2], [4], [2]]],
+  [140, [[4], [2], [6], [3], [1, 2], [7], [4], [2]]],
+  [0, [[4], [3], [5], [2], [4], [3], [6], [4]]],
+];
+
+/** Sample data for two years, dated back from today, so that every period of Trends can be tried. Made up, and the same on every device. */
 function sample(today: string, owner: string): [string, Row][] {
   const stool = (ago: number, clock: string, bristol_scores: number[], more: Row = {}): [string, Row] => {
     const date = addDays(today, -ago);
@@ -66,8 +73,14 @@ function sample(today: string, owner: string): [string, Row][] {
     ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),
     ...[2, 5, 9, 12, 16, 19].flatMap((ago, i) => [lift(ago, 0, 60 - i * 2.5), ...(i ? [] : [lift(ago, 0, 62.5, 1)]), i % 2 ? lift(ago, 2, 80 - i * 2.5) : lift(ago, 1, 42.5 - i * 1.25), ...(i % 3 ? [] : [lift(ago, 4, 15)])]),
     // Older weeks, for Trends.
-    ...Array.from({ length: 36 }, (_, i) => 26 + i * 7).flatMap((ago, i) => [...(i % 7 === 4 ? [] : [lift(ago, 0, 47.5 - Math.floor(i / 3) * 1.25 + (i % 2) * 1.25)]), lift(ago + 2, 2, 67.5 - Math.floor(i / 2) * 1.25), ...(i % 2 ? [] : [lift(ago + 1, 1, 37.5 + (i % 3) * 2.5), lift(ago + 1, 4, 14 - Math.floor(i / 6))])]),
-    ...Array.from({ length: 80 }, (_, i) => 43 + i * 3).map((ago, i) => stool(ago, i % 3 ? "08:40" : "17:25", [[4], [2], [3], [5], [1, 2], [4], [6], [3]][i % 8])),
+    ...Array.from({ length: 100 }, (_, i) => 26 + i * 7).flatMap((ago, i) => [...(i % 7 === 4 ? [] : [lift(ago, 0, Math.max(47.5 - Math.floor(i / 3) * 1.25, 25) + (i % 2) * 1.25)]), lift(ago + 2, 2, Math.max(67.5 - Math.floor(i / 2) * 1.25, 30)), ...(i % 2 ? [] : [lift(ago + 1, 1, 37.5 + (i % 3) * 2.5), lift(ago + 1, 4, Math.max(14 - Math.floor(i / 6), 5))])]),
+    ...Array.from({ length: 340 }, (_, i) => 43 + i * 2)
+      // Two weeks away, without a record.
+      .filter((ago) => ago < 200 || ago > 216)
+      .map((ago, i) => {
+        const types = OLDER.find(([from]) => ago > from)![1];
+        return stool(ago, i % 3 ? "08:40" : "17:25", types[i % types.length]);
+      }),
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
     stool(3, "09:20", [3], {}),
@@ -75,35 +88,41 @@ function sample(today: string, owner: string): [string, Row][] {
     stool(5, "08:30", [4], { floatation: "Partially Floats", note: "After breakfast" }),
     stool(6, "10:15", [2], { amount: "3 pieces" }),
     ...[8, 9, 11, 12, 14, 15, 17, 20, 22, 23, 25, 28, 30, 33, 36, 39].map((ago, i) => stool(ago, i % 3 ? "08:40" : "17:25", [[4], [3], [2, 3], [5], [7], [1]][i % 6])),
-    ...["Light", "Medium", "Heavy", "Medium", "Light"].flatMap((intensity, i) => [period(13 - i, intensity), period(41 - i, intensity)]),
+    ...["Light", "Medium", "Heavy", "Medium", "Light"].flatMap((intensity, i) => Array.from({ length: 26 }, (_, cycle) => period(13 + cycle * 28 - i, intensity))),
   ];
 }
 
-const ownerOn = (day: string) => `trial ${day}`;
-/** Takes the records of earlier days off the device. */
-async function clearBefore(today: string) {
+/** Each day has an owner of its own, and so has each version of the sample data, so a new day or a change to the data begins with new records. */
+function ownerOn(day: string) {
+  let mark = 0;
+  for (const letter of JSON.stringify(sample(day, ""))) mark = (mark * 31 + letter.charCodeAt(0)) | 0;
+  return `trial ${day} ${mark >>> 0}`;
+}
+/** Takes the records of all other owners off the device. */
+async function clearOthers(owner: string) {
   const db = await openDB(KEY);
   const tx = db.transaction(["records", "counters"], "readwrite");
-  await tx.objectStore("records").delete(IDBKeyRange.upperBound([ownerOn(today)], true));
-  await tx.objectStore("counters").delete(IDBKeyRange.bound(`arrived ${ownerOn("")}`, `arrived ${ownerOn(today)}`, false, true));
+  await tx.objectStore("records").delete(IDBKeyRange.upperBound([owner], true));
+  await tx.objectStore("records").delete(IDBKeyRange.lowerBound([owner, []], true));
+  await tx.objectStore("counters").delete(IDBKeyRange.bound("arrived trial ", `arrived ${owner}`, false, true));
+  await tx.objectStore("counters").delete(IDBKeyRange.bound(`arrived ${owner}~`, "arrived trial ~"));
   await tx.done;
   db.close();
 }
 
 /** Day with sample data and an imitated database, both kept in this
- * browser only. It reaches nothing outside it. Each day has an owner of its
- * own, so a new day begins with new records. */
+ * browser only. It reaches nothing outside it. */
 export async function openTrial(): Promise<Source> {
   const today = dayOf(new Date());
   const owner = ownerOn(today);
-  const kept = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { day?: string; rows: [string, Row][] } | null;
-  const far = imitateServer(() => window.localStorage.setItem(KEY, JSON.stringify({ day: today, rows: TABLE_NAMES.flatMap((table) => far.rows(table).map((row) => [table, row])) })));
-  for (const [table, row] of kept?.day === today ? kept.rows : sample(today, owner)) far.put(table as (typeof TABLE_NAMES)[number], row);
+  const kept = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { owner?: string; rows: [string, Row][] } | null;
+  const far = imitateServer(() => window.localStorage.setItem(KEY, JSON.stringify({ owner, rows: TABLE_NAMES.flatMap((table) => far.rows(table).map((row) => [table, row])) })));
+  for (const [table, row] of kept?.owner === owner ? kept.rows : sample(today, owner)) far.put(table as (typeof TABLE_NAMES)[number], row);
   const follow = () => (far.state.down = !navigator.onLine);
   follow();
   window.addEventListener("online", follow, true);
   window.addEventListener("offline", follow, true);
   const store = await openStore(KEY);
-  await clearBefore(today).catch(() => undefined);
+  await clearOthers(owner).catch(() => undefined);
   return { store, server: far.server, owner, example: true };
 }
