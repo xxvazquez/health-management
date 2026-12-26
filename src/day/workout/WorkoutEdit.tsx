@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { useAdding } from "../parts/AddWord";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
 import { Icon } from "../parts/icons";
@@ -11,8 +10,9 @@ import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
+import { useAdding } from "../parts/useWord";
 import { ExerciseIcon } from "./ExerciseIcon";
-import { ExerciseWindow } from "./ExerciseWindow";
+import { ExerciseSheet } from "./ExerciseSheet";
 import { useWorkout } from "./useWorkout";
 import { addExercise, changeExercise, heldIn, heldInUnit, nameTaken, saveExerciseOrder, unitsOf, type Exercise } from "./workout";
 
@@ -66,28 +66,30 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
         )}
       </Sheet>
       {adding && (
-        <ExerciseWindow
+        <ExerciseSheet
           field={field}
           units={unitsOf(exercises)}
           taken={(name, unit) => heldIn(rows("workout_items"), name) ?? heldInUnit(exercises, lifts, name, unit)}
-          onSave={(name, unit) => {
-            void add(name, unit);
-            close();
+          onSave={async (name, unit) => {
+            const saved = await add(name, unit);
+            if (saved) close();
+            return saved;
           }}
-          onCancel={close}
+          onClose={close}
         />
       )}
       {opened && (
-        <ExerciseWindow
+        <ExerciseSheet
           exercise={opened}
           units={unitsOf(exercises)}
           taken={(name) => nameTaken(rows("workout_items"), opened.id, name)}
           onDelete={unused(opened) ? () => (setOpened(null), setDeleting(opened)) : undefined}
-          onSave={(name, unit) => {
-            void change(async () => [changeExercise(opened.id, name, unit)]);
-            setOpened(null);
+          onSave={async (name, unit) => {
+            const saved = await change(async () => [changeExercise(opened.id, name, unit)]);
+            if (saved) setOpened(null);
+            return saved;
           }}
-          onCancel={() => setOpened(null)}
+          onClose={() => setOpened(null)}
         />
       )}
       <ConfirmUnused thing={deleting} onDelete={(id) => void change(async () => [{ table: "workout_items", remove: { id } }])} onDone={() => setDeleting(null)} />

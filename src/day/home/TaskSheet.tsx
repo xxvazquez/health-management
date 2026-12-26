@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { useWord } from "../parts/AddWord";
+import { useState, type RefObject } from "react";
 import { Boxes } from "../parts/Boxes";
-import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
+import { FormSheet } from "../parts/FormSheet";
 import { Icon } from "../parts/icons";
 import { Note } from "../parts/Note";
 import { IconChoice } from "../parts/IconChoice";
 import { picturesOf } from "../parts/pictures";
 import { OwnChoice } from "../parts/OwnChoice";
 import { Section } from "../parts/Section";
-import { Sheet, Tools, useDiscard } from "../parts/Sheet";
 import { Toggle } from "../parts/Toggle";
+import { useWord } from "../parts/useWord";
 import { sortedBy } from "../parts/words";
 import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
@@ -29,7 +28,7 @@ const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], section: "", icon: null };
 
 /** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
-export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
+export function TaskSheet({ task, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
   const { list, words: { short } } = useHome();
   const [words, setWords] = useState<TaskWords>(task ?? NEW);
   /** The emails are only of what two people share. */
@@ -44,90 +43,68 @@ export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose 
   const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts });
   const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
-    if (!name.fine || name.isIn(taken(name.word, words.repeat))) return;
-    onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: reminds(now) ? words.remindFrom : "" });
+    if (name.isIn(taken(name.word, words.repeat))) return undefined;
+    return onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: reminds(now) ? words.remindFrom : "" });
   };
   const changed = () => name.word !== (task?.name ?? "") || (Object.keys(words) as (keyof TaskWords)[]).some((key) => String(words[key] ?? "") !== String((task ?? NEW)[key] ?? ""));
-  const { leave, asking } = useDiscard(changed);
-  const close = () => leave(onClose);
   return (
-    <>
-      <Sheet
-        title={`${task ? "Edit" : "New"} ${short}`}
-        icon={null}
-        tone={list}
-        onClose={close}
-        left={
-          onDelete ? (
-            <Tools onBack={close}>
-              <button aria-label="Delete" onClick={onDelete}>
-                <Icon name="bin" />
-              </button>
-            </Tools>
-          ) : (
-            <Word onClick={close}>Cancel</Word>
-          )
-        }
-        right={<Word disabled={!name.fine} onClick={save}>Save</Word>}
-      >
-        <Fields>
-          <Field label="Name" wrong={name.wrong}>
-            <input aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
-          </Field>
-          <Field label="How often">
-            <select value={own ? OTHER : words.repeat} onChange={({ target }) => (target.value === OTHER ? come(words.repeat in UNITS ? words.repeat : "weekly", 2) : come(target.value as Repeat, 1))}>
-              {Object.entries(REPEATS).map(([repeat, says]) => (
-                <option key={repeat} value={repeat}>
-                  {says}
-                </option>
-              ))}
-              <option value={OTHER}>Other…</option>
-            </select>
-            <Icon name="choose" size={16} />
-          </Field>
-          {own && <Turns repeat={words.repeat} every={every} starts={words.starts || today} today={today} onPick={come} />}
-          <Field label="Times">
-            <select value={words.perPeriod} onChange={(event) => set({ perPeriod: Number(event.target.value) })}>
-              {Array.from({ length: MOST_TIMES }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n === 1 ? "Once" : `${n} times`}
-                </option>
-              ))}
-            </select>
-            <Icon name="choose" size={16} />
-          </Field>
-          {reminds(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
-          <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
-        </Fields>
-        {words.repeat === "daily" && !own && (
-          <Boxes
-            heading="Days"
-            words={WEEKDAYS}
-            chosen={days.map((day) => WEEKDAYS[day])}
-            row={7}
-            inside={(word) => word}
-            onPick={(word) => {
-              const day = WEEKDAYS.indexOf(word);
-              const next = days.includes(day) ? days.filter((other) => other !== day) : [...days, day].sort();
-              if (next.length) set({ days: next });
-            }}
-          />
-        )}
-        <Section heading="On paper">
-          <Fields>
-            <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
-          </Fields>
-        </Section>
-        {/* On paper two lines of it fit below the name. */}
-        <Note
-          note={words.note ?? ""}
-          most={90}
-          end={words.note?.trim() && <Toggle says="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })}>Print</Toggle>}
-          onNote={(note) => set({ note: note.replace(/\n/g, " ") })}
+    <FormSheet title={`${task ? "Edit" : "New"} ${short}`} tone={list} ready={name.fine} changed={changed} onDelete={onDelete} onSave={save} onClose={onClose}>
+      <Fields>
+        <Field label="Name" wrong={name.wrong}>
+          <input ref={field} aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
+        </Field>
+        <Field label="How often">
+          <select value={own ? OTHER : words.repeat} onChange={({ target }) => (target.value === OTHER ? come(words.repeat in UNITS ? words.repeat : "weekly", 2) : come(target.value as Repeat, 1))}>
+            {Object.entries(REPEATS).map(([repeat, says]) => (
+              <option key={repeat} value={repeat}>
+                {says}
+              </option>
+            ))}
+            <option value={OTHER}>Other…</option>
+          </select>
+          <Icon name="choose" size={16} />
+        </Field>
+        {own && <Turns repeat={words.repeat} every={every} starts={words.starts || today} today={today} onPick={come} />}
+        <Field label="Times">
+          <select value={words.perPeriod} onChange={(event) => set({ perPeriod: Number(event.target.value) })}>
+            {Array.from({ length: MOST_TIMES }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n === 1 ? "Once" : `${n} times`}
+              </option>
+            ))}
+          </select>
+          <Icon name="choose" size={16} />
+        </Field>
+        {reminds(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
+        <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
+      </Fields>
+      {words.repeat === "daily" && !own && (
+        <Boxes
+          heading="Days"
+          words={WEEKDAYS}
+          chosen={days.map((day) => WEEKDAYS[day])}
+          row={7}
+          inside={(word) => word}
+          onPick={(word) => {
+            const day = WEEKDAYS.indexOf(word);
+            const next = days.includes(day) ? days.filter((other) => other !== day) : [...days, day].sort();
+            if (next.length) set({ days: next });
+          }}
         />
-        <IconChoice tone={list} common={COMMON[list]} chosen={words.icon ?? null} onPick={(icon) => set({ icon })} />
-      </Sheet>
-      {asking}
-    </>
+      )}
+      <Section heading="On paper">
+        <Fields>
+          <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
+        </Fields>
+      </Section>
+      {/* On paper two lines of it fit below the name. */}
+      <Note
+        note={words.note ?? ""}
+        most={90}
+        end={words.note?.trim() && <Toggle says="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })}>Print</Toggle>}
+        onNote={(note) => set({ note: note.replace(/\n/g, " ") })}
+      />
+      <IconChoice tone={list} common={COMMON[list]} chosen={words.icon ?? null} onPick={(icon) => set({ icon })} />
+    </FormSheet>
   );
 }

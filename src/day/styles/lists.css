@@ -1,6 +1,6 @@
 /* Rows, lists, fields to fill in and the slim controls, wherever they stand. */
 /* What is typed into. */
-.day :is(.note, .add input, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
+.day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 .day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; border-radius: 0; }
 .day .row { grid-template-columns: var(--tile) minmax(0, 1fr) auto; min-height: var(--box); padding: 4px var(--side); box-shadow: inset 0 1px var(--line); }
 .day :is(.row:first-child, h3 + .row) { box-shadow: none; }
@@ -44,9 +44,7 @@
 .day .compared :is(th, td):first-child { padding: 3px calc(var(--gap) / 2) 3px var(--side); }
 .day .compared :is(th, span) { color: var(--ink2); }
 .day .choose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: var(--gap) var(--side); }
-.day .window .fields { position: relative; margin: 0 calc(-1 * var(--side)) var(--side); text-align: left; }
 /* The line below the last row begins at the text, as the ones between them do. */
-.day .window .fields::after { content: ""; position: absolute; inset: auto 0 0 var(--side); height: 1px; background: var(--line); }
 .day .fields + p:not([role]) { font-size: var(--label); }
 .day .edit { margin: 0; padding: 0; list-style: none; }
 /* Icons stand as far from what is above and below the list as boxes do from a band. */
@@ -62,8 +60,7 @@
 .day .edit .name svg { color: var(--ink2); }
 .day .edit .act { flex: none; }
 .day .grip { position: relative; }
-.day .add { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--gap); padding: 12px 6px 12px var(--side); }
-.day :is(.add, .search) input { padding: 0 12px; }
+.day .search input { padding: 0 12px; }
 .day .search { padding: 12px var(--side) 4px; }
 .day .search input { width: 100%; }
 .day .search ::-webkit-search-cancel-button { filter: grayscale(1); }
@@ -86,10 +83,7 @@
 .day .fields select + svg + select { flex: none; }
 .day .fields label svg:not(:last-child) { margin-right: 0; }
 .day .fields label:has(select + svg) { gap: var(--gap); }
-.day .add input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
-.day :is(.add, .fields, .search) input::placeholder { color: var(--ink2); }
-.day .add .word { min-width: 52px; text-align: center; }
-.day .add .hint { grid-column: 1 / -1; padding: var(--gap) 0 0; }
+.day :is(.fields, .search) input::placeholder { color: var(--ink2); }
 /* The circles of a sheet of paper, by day, or by week or month. */
 /* A choice in a slim line: as high to tap as anything, but slim to look at. */
 .day .slim { display: flex; gap: var(--between); padding: 0 var(--side); }

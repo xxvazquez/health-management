@@ -22,17 +22,16 @@ export function useInTurn() {
   return { failed, inTurn };
 }
 
-/** Stores changes, each made from what the one before left. */
+/** Stores changes, each made from what the one before left. `change` says whether it went well. */
 export function useChanges() {
   const { save } = useData();
   const { failed, inTurn } = useInTurn();
-  const change = async (make: () => Promise<Change[]>) => {
-    await inTurn(async () => {
+  const change = (make: () => Promise<Change[]>) =>
+    inTurn(async () => {
       const changes = await make();
       if (changes.length) await save(changes);
       return true;
     });
-  };
   return { failed, change };
 }
 

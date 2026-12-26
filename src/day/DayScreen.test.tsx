@@ -395,9 +395,9 @@ describe("the calendar", () => {
     tap("Edit stool");
     tap("Edit Cleaned with", await sheet());
     tap("Add to Cleaned with");
-    const field = screen.getByLabelText("New choice");
+    const field = within(screen.getByRole("dialog", { name: "New choice" })).getByLabelText("Name");
     fireEvent.change(field, { target: { value: "dirty" } });
-    fireEvent.submit(field.closest("form")!);
+    fireEvent.keyDown(field, { key: "Enter" });
     expect(await screen.findByRole("alert")).toHaveTextContent("It’s already in Paper.");
     expect(far.rows("stool_options")).toHaveLength(0);
   });

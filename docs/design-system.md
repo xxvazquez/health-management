@@ -126,12 +126,13 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 | Kind | For | Such as |
 |---|---|---|
-| Box | The main action of a screen or a window, one on each, or a choice between two answers | Sign in, Save, Archive, Keep old |
+| Box | The main action of a screen or a question, one on each, or a choice between two answers | Sign in, Save, Archive, Keep old |
 | Word | Everything else that is said in a word | Done, Cancel, Today, Forgot password?, Try the demo, Sign out |
 | Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
 
 - `Press` and `Word` in `parts/Button.tsx` make the first two.
-- A small window ends in one box, what it is for, with the way out as a word at its left: Cancel, Keep editing.
+- Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
+- A small window only asks a question. It ends in one box, what it is for, with the way out as a word at its left: Cancel, Keep editing.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, words and icons have the dark colour of that header.

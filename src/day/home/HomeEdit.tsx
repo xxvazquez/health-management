@@ -13,6 +13,7 @@ import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
+import { useAdding } from "../parts/useWord";
 import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask } from "./home";
 import { Picture } from "../parts/pictures";
 import { OldHabits } from "./OldHabits";
@@ -43,7 +44,8 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
   const { list: which, words, tasks, done, used, paper, set } = useHome();
-  const [opened, setOpened] = useState<HomeTask | "new" | null>(null);
+  const [opened, setOpened] = useState<HomeTask | null>(null);
+  const { adding, field, toggle, close } = useAdding();
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   const stored = async () => tasksFrom(await read("home_tasks"), which);
   const order = (ids: string[]) => change(async () => orderTasks(await stored(), ids));
@@ -63,7 +65,8 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
     />
   );
   const archived = tasks.filter((task) => task.archived);
-  const task = opened === "new" || opened === null ? undefined : opened;
+  const task = opened ?? undefined;
+  const leave = () => (setOpened(null), close());
   return (
     <>
       <Sheet
@@ -73,7 +76,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         onClose={onClose}
         left={
           <Tools>
-            <button aria-label={`Add a ${words.one}`} onClick={() => setOpened("new")}>
+            <button aria-label={`Add a ${words.one}`} aria-expanded={adding} onClick={toggle}>
               <Icon name="plus" />
             </button>
           </Tools>
@@ -96,19 +99,21 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         {archived.length > 0 && list(undefined, archived, false)}
         {which === "routines" && <OldHabits />}
       </Sheet>
-      {opened && (
+      {(opened || adding) && (
         <TaskSheet
           key={task?.id}
           task={task}
+          field={field}
           tasks={tasks}
           done={done}
           taken={(name, repeat) => nameTaken(tasks, name, repeat, task?.id)}
-          onDelete={task && !used.has(task.id) ? () => (setOpened(null), setDeleting(task)) : undefined}
-          onSave={(given) => {
-            void change(async () => [task ? changeTask(task.id, given) : addTask(await stored(), given, which)]);
-            setOpened(null);
+          onDelete={task && !used.has(task.id) ? () => (leave(), setDeleting(task)) : undefined}
+          onSave={async (given) => {
+            const saved = await change(async () => [task ? changeTask(task.id, given) : addTask(await stored(), given, which)]);
+            if (saved) leave();
+            return saved;
           }}
-          onClose={() => setOpened(null)}
+          onClose={leave}
         />
       )}
       <ConfirmUnused thing={deleting} onDelete={(id) => void change(async () => [{ table: "home_tasks", remove: { id } }])} onDone={() => setDeleting(null)} />

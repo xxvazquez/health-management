@@ -16,7 +16,7 @@ interface Held {
 
 /** Boxes that answer to being held, like the apps on a phone: holding one
  * starts arranging, and from then on each can be dragged to another place. */
-export function useHold({ words, arranging, onHold, onMove }: { words: string[]; arranging: boolean; onHold?: () => void; onMove?: (words: string[]) => Promise<void> }) {
+export function useHold({ words, arranging, onHold, onMove }: { words: string[]; arranging: boolean; onHold?: () => void; onMove?: (words: string[]) => Promise<unknown> }) {
   const group = useRef<HTMLDivElement | null>(null);
   const held = useRef<Held | null>(null);
   const timer = useRef(0);

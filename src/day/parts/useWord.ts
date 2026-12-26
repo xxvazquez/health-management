@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type RefObject } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Word } from "./Button";
 import { fits } from "./fits";
-import { Hint } from "./Message";
 
-/** Whether the field is open. It opens and closes with +. */
+/** Whether what asks for a new one is open, with its `field`. */
 export function useAdding() {
   const [adding, setAdding] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -15,7 +13,7 @@ export function useAdding() {
     flushSync(() => setAdding(!adding));
     field.current?.focus();
   };
-  return { adding, field, toggle, close: () => setAdding(false), typed: () => field.current?.value.trim() ?? "" };
+  return { adding, field, toggle, close: () => setAdding(false) };
 }
 
 /** A word being typed, as long as it fits below a box, or up to `most` characters
@@ -36,25 +34,4 @@ export function useWord(most?: number, start = "", tooLong = "Too long") {
     return where !== null;
   };
   return { word, wrong, changed: word !== start, fine: word.trim() !== "" && fitting(word), type, isIn };
-}
-
-/** A field for a word of one's own. `taken` says where a word already is. */
-export function AddWord({ field, taken, onAdd }: { field: RefObject<HTMLInputElement | null>; taken: (word: string) => string | null; onAdd: (word: string) => void }) {
-  const { word, wrong, fine, type, isIn } = useWord();
-  const add = (event: FormEvent) => {
-    event.preventDefault();
-    if (!fine) return;
-    if (isIn(taken(word))) return;
-    onAdd(word);
-    type("");
-  };
-  return (
-    <form className="add" onSubmit={add}>
-      <input ref={field} aria-label="New choice" aria-invalid={wrong !== null} placeholder="New choice" value={word} enterKeyHint="done" autoComplete="off" onChange={(event) => type(event.target.value)} />
-      <Word submit disabled={!fine}>
-        Add
-      </Word>
-      {wrong && <Hint>{wrong}</Hint>}
-    </form>
-  );
 }

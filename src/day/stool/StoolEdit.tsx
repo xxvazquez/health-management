@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { AddWord, useAdding } from "../parts/AddWord";
 import { EditList } from "../parts/EditList";
 import { Icon, type IconName } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
-import { Confirm, Sheet, Tools, useDiscard } from "../parts/Sheet";
+import { Confirm, Sheet, Tools } from "../parts/Sheet";
 import { useSort } from "../parts/useSort";
+import { useAdding } from "../parts/useWord";
 import { sameWord } from "../parts/words";
 import { canDelete, choicesOf, FIXED, isFixed, isList, isOwn, reordered, SECTIONS, whereIs, withName, withWord, type OwnSection, type Section } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
-import { WordWindow } from "./WordWindow";
+import { WordSheet } from "./WordSheet";
 import { flip, useStoolSetup } from "./useStoolSetup";
 
 const PICTURE: Record<Section, IconName> = { symptom: "symptoms", how: "look", pellets: "pellets", pieces: "pieces", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
@@ -22,19 +22,13 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   const { rows } = useData();
   const { options, preferences, layout, failed, arrange, editChoices, offer } = useStoolSetup();
   const [section, setSection] = useState<Section | null>(null);
-  const { adding, field, toggle, close, typed } = useAdding();
+  const { adding, field, toggle, close } = useAdding();
   const colours = coloursFrom(options, preferences);
   const [opened, setOpened] = useState<Choice | null>(null);
   const [deleting, setDeleting] = useState<Choice | null>(null);
   /** Where a new word already is. An archived one is brought back instead. */
   const taken = (own: OwnSection, word: string) => (choicesOf(own, options, preferences).some((choice) => !choice.on && sameWord(choice.name, word)) ? null : whereIs(own, word, options, preferences));
-  /** Only a word that could still be added is worth a question. */
-  const discard = useDiscard(() => typed() !== "" && section !== null && isOwn(section) && taken(section, typed()) === null);
-  const leave = () =>
-    discard.leave(() => {
-      setSection(null);
-      close();
-    });
+  const leave = () => setSection(null);
 
   const unused = (choice: Choice) => canDelete(choice, rows("stool_logs") as Stool[]);
   const own = section !== null && isOwn(section) ? section : null;
@@ -45,7 +39,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         title={section === null ? "Edit stool" : SECTIONS[section]}
         icon={null}
         tone="stool"
-        onClose={() => discard.leave(onClose)}
+        onClose={onClose}
         onBack={section === null ? undefined : leave}
         also={sort.back}
         left={
@@ -53,7 +47,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
             <Tools onBack={leave}>
               {own && (
                 <>
-                  <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={() => discard.leave(toggle)}>
+                  <button aria-label={`Add to ${SECTIONS[own]}`} aria-expanded={adding} onClick={toggle}>
                     <Icon name="plus" />
                   </button>
                   {sort.button}
@@ -72,7 +66,6 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           />
         ) : (
           <>
-            {own && adding && <AddWord key={own} field={field} taken={(word) => taken(own, word)} onAdd={(word) => void editChoices(own, (now) => withWord(own, now, word) ?? now)} />}
             {own && (
               <EditList
                 label={SECTIONS[own]}
@@ -106,17 +99,29 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
           </>
         )}
       </Sheet>
-      {discard.asking}
+      {own && adding && (
+        <WordSheet
+          field={field}
+          taken={(word) => taken(own, word)}
+          onSave={async (word) => {
+            const saved = await editChoices(own, (now) => withWord(own, now, word) ?? now);
+            if (saved) close();
+            return saved;
+          }}
+          onClose={close}
+        />
+      )}
       {own && opened && (
-        <WordWindow
+        <WordSheet
           choice={opened}
           taken={(name) => whereIs(own, name, options, preferences, opened)}
           onDelete={unused(opened) ? () => (setOpened(null), setDeleting(opened)) : undefined}
-          onSave={(name) => {
-            void editChoices(own, (now) => withName(now, opened, name));
-            setOpened(null);
+          onSave={async (name) => {
+            const saved = await editChoices(own, (now) => withName(now, opened, name));
+            if (saved) setOpened(null);
+            return saved;
           }}
-          onCancel={() => setOpened(null)}
+          onClose={() => setOpened(null)}
         />
       )}
       {own && deleting && (

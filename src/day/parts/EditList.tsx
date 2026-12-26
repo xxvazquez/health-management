@@ -29,7 +29,7 @@ export function EditList({
   label?: string;
   items: EditItem[];
   onArchive: (key: string, archived: boolean) => void;
-  onOrder?: (keys: string[]) => Promise<void>;
+  onOrder?: (keys: string[]) => Promise<unknown>;
 }) {
   const [archiving, setArchiving] = useState<EditItem | null>(null);
   const used = items.filter((item) => item.on);

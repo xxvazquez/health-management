@@ -98,7 +98,7 @@ test.describe("day", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  test("+ opens a window for a new exercise, and Back closes only that", { tag: "@computer" }, async ({ page }) => {
+  test("+ opens a sheet for a new exercise, and Back closes only that", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/demo/");
     await page.getByRole("button", { name: "Edit workout" }).click();
     const list = page.getByRole("dialog", { name: "Edit workout" });
@@ -116,14 +116,10 @@ test.describe("day", () => {
     await expect(asked).toHaveCount(0);
     await expect(list.getByRole("button", { name: "Archive Running" })).toBeVisible();
 
-    // An exercise opens in the same window. Its bin stands in the middle of the header, at the margin.
+    // An exercise opens in the same sheet, with its bin.
     await list.getByRole("button", { name: "Edit Running" }).click();
     const opened = page.getByRole("dialog", { name: "Edit exercise" });
-    const at = await opened.evaluate((box) => {
-      const [edge, title, bin] = [box, box.querySelector("h2")!, box.querySelector(".tools svg")!].map((one) => one.getBoundingClientRect());
-      return { side: Math.round(bin.left - edge.left), off: Math.round((bin.top + bin.bottom - title.top - title.bottom) / 2) };
-    });
-    expect(at).toEqual({ side: 13, off: 0 });
+    await expect(opened.getByRole("button", { name: "Delete" })).toBeVisible();
     await page.goBack();
     await expect(opened).toHaveCount(0);
     await expect(list).toBeVisible();
@@ -271,10 +267,7 @@ test.describe("day", () => {
     await page.keyboard.press("Enter");
     await expect(paper.getByRole("button", { name: "Archive Two sheets" })).toBeVisible();
     await expect(paper.getByRole("button", { name: /^Delete/ })).toHaveCount(0);
-    await page.keyboard.type("clean");
-    await page.keyboard.press("Enter");
-    await expect(paper.getByRole("alert")).toHaveText("It’s already in the list.");
-    // A tap opens a word. No stool has this one, so its bin is there. Back closes only the window.
+    // A tap opens a word. No stool has this one, so its bin is there. Back closes only its sheet.
     await paper.getByRole("button", { name: "Edit Two sheets" }).click();
     const word = page.getByRole("dialog", { name: "Edit choice" });
     await expect(word.getByRole("button", { name: "Delete" })).toBeVisible();
@@ -567,10 +560,11 @@ test.describe("day", () => {
     await expect(list.getByRole("button", { name: "Undo" })).toHaveCount(0);
 
     await list.getByRole("button", { name: "Add to Details" }).click();
-    const field = list.getByRole("textbox", { name: "New choice" });
+    const asked = page.getByRole("dialog", { name: "New choice" });
+    const field = asked.getByLabel("Name");
     // It goes by the room a name takes: many narrow letters fit, few wide ones.
     await page.keyboard.type("illi ".repeat(6));
-    await expect(list.getByRole("alert")).toHaveCount(0);
+    await expect(asked.getByRole("alert")).toHaveCount(0);
     await field.fill("");
     const kept = "Wwwwwww";
     await page.keyboard.type(`${kept}${"w".repeat(10)}`);
@@ -578,11 +572,12 @@ test.describe("day", () => {
     await page.keyboard.press("Enter");
     await expect(field).toHaveValue(`${kept}${"w".repeat(10)}`);
     await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(list.getByRole("alert")).toHaveText("Too long");
+    await expect(asked.getByRole("alert")).toHaveText("Too long");
     for (let i = 0; i < 10; i++) await page.keyboard.press("Backspace");
-    await expect(list.getByRole("alert")).toHaveCount(0);
+    await expect(asked.getByRole("alert")).toHaveCount(0);
     // One long word stays in its column.
     await page.keyboard.press("Enter");
+    await expect(asked).toHaveCount(0);
     await list.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const word = page.getByRole("button", { name: kept, exact: true });

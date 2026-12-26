@@ -315,6 +315,7 @@ flowchart TD
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
 | Boxes to choose from | `Boxes.tsx` | Stool, workout, home, print |
+| Adding or changing a task, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, workout, routines and our home |
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
@@ -394,7 +395,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | `useStoolDay.tsx` | The card, adding a stool, its boxes in the week |
 | `StoolSheet.tsx` | Filling one in, with every tap saved |
 | `StoolRead.tsx` | Reading a saved one |
-| `StoolEdit.tsx`, `WordWindow.tsx` | Edit stool, and renaming one word |
+| `StoolEdit.tsx`, `WordSheet.tsx` | Edit stool, and adding or renaming one word |
 | `stoolIcons.tsx` | All its icons |
 | `useStoolSetup.ts` | The person's own arrangement, read and saved |
 
@@ -429,7 +430,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | `useWorkoutDay.tsx` | The card, its boxes in the week and its windows |
 | `WorkoutCard.tsx` | The exercises to tap |
 | `WorkoutSheet.tsx` | Entering a weight |
-| `WorkoutEdit.tsx`, `ExerciseWindow.tsx` | Edit workout, and one exercise |
+| `WorkoutEdit.tsx`, `ExerciseSheet.tsx` | Edit workout, and one exercise |
 | `ExerciseIcon.tsx` | The drawings |
 
 **Be careful**

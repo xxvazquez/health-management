@@ -33,7 +33,6 @@
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
 .day .window { overflow: hidden auto; width: 300px; padding: var(--side); border-radius: var(--round-card); text-align: center; text-wrap: balance; }
 .day .window h2 { font-size: var(--lead); line-height: 1.25; }
-.day .headed h2 { display: grid; place-items: center; margin: calc(-1 * var(--side)) calc(-1 * var(--side)) 0; }
 .day .window p:not(.hint) { margin: var(--gap) 0 var(--side); color: var(--ink2); }
 /* Only what the window is for is a box. The way out is a word beside it. */
 .day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
@@ -42,8 +41,7 @@
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
 .day .sheet > header div:last-child:has(.tools) { display: flex; justify-content: flex-end; }
-.day .headed > .tools { position: absolute; top: 0; left: var(--side); color: var(--k); }
-.day :is(.sheet > header, .headed) .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
+.day .sheet > header .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */

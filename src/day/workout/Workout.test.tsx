@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { leaveScreen } from "@/testing/leaveScreen";
 import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
@@ -120,10 +120,10 @@ it("brings an archived exercise back in the unit asked for, unless it has number
   const asked = within(screen.getByRole("dialog", { name: "New exercise" }));
   fireEvent.change(asked.getByLabelText("Unit"), { target: { value: "minutes" } });
   fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Row" } });
-  fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  fireEvent.click(asked.getByRole("button", { name: "Save" }));
   expect(asked.getByRole("alert")).toHaveTextContent("It’s already in Archived, in kg.");
   fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Plank" } });
-  fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  fireEvent.click(asked.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(far.rows("workout_items").find((row) => row.id === "pl")).toMatchObject({ unit: "minutes", is_archived: false }));
   expect(far.rows("workout_items").find((row) => row.id === "ro")).toMatchObject({ unit: "kg", is_archived: true });
 });
@@ -200,10 +200,10 @@ it("adds the first exercise, with the category the database wants", async () => 
   const panel = await sheet();
   tap("Add an exercise", panel);
   const asked = within(screen.getByRole("dialog", { name: "New exercise" }));
-  expect(asked.getByRole("button", { name: "Add" })).toBeDisabled();
+  expect(asked.getByRole("button", { name: "Save" })).toBeDisabled();
   fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Running" } });
   fireEvent.change(asked.getByLabelText("Unit"), { target: { value: "minutes" } });
-  fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  fireEvent.click(asked.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Running", unit: "minutes", category_id: far.rows("categories")[0]?.id }]));
   fireEvent.click(within(panel).getByRole("button", { name: "Archive Running" }));
   tap("Cancel", await screen.findByRole("alertdialog"));
@@ -227,7 +227,7 @@ it("counts a new exercise in a unit of one's own, and offers it again", async ()
   };
   let asked = ask();
   const fill = (label: string, value: string) => fireEvent.change(asked.getByLabelText(label), { target: { value } });
-  const add = () => fireEvent.click(asked.getByRole("button", { name: "Add" }));
+  const add = () => fireEvent.click(asked.getByRole("button", { name: "Save" }));
   fill("Name", "squat");
   add();
   expect(asked.getByRole("alert")).toHaveTextContent("It’s already in the list.");
@@ -238,13 +238,30 @@ it("counts a new exercise in a unit of one's own, and offers it again", async ()
   expect(asked.getByRole("alert")).toHaveTextContent("It’s already in Apple Health.");
   fill("Your unit", "km");
   add();
-  expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull());
   await waitFor(() => expect(far.rows("workout_items")).toMatchObject([{ name: "Squat" }, { name: "Running", unit: "km" }]));
   asked = ask();
   expect(asked.getByRole("option", { name: "km" })).toBeInTheDocument();
   fireEvent.click(asked.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull();
   expect(far.rows("workout_items")).toHaveLength(2);
+});
+
+it("keeps a new exercise on screen until it is stored", async () => {
+  known();
+  await open();
+  tap("Edit workout");
+  tap("Add an exercise", await sheet());
+  const asked = within(screen.getByRole("dialog", { name: "New exercise" }));
+  fireEvent.change(asked.getByLabelText("Name"), { target: { value: "Running" } });
+  const full = vi.spyOn(source.store, "save").mockRejectedValue(new Error("Full"));
+  fireEvent.click(asked.getByRole("button", { name: "Save" }));
+  expect(await asked.findByRole("alert")).toHaveTextContent("Not saved.");
+  expect(asked.getByLabelText("Name")).toHaveValue("Running");
+  full.mockRestore();
+  fireEvent.click(asked.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "New exercise" })).toBeNull());
+  await waitFor(() => expect(far.rows("workout_items")).toHaveLength(2));
 });
 
 it("sorts the exercises both ways, and brings back the order from before", async () => {

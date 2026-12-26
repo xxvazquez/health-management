@@ -102,10 +102,10 @@ flowchart LR
 | `src/day/stool/` | `stool.ts` | The rules for one stool: types, amounts, colours, words |
 | | `arrange.ts` | The sections of the stool sheet and the person's own words |
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `stoolIcons` | One stool to fill in, one to read, Edit stool, the drawings |
-| | `WordWindow.tsx` | The window for one of the person's own words |
+| | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
-| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseWindow`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its window for a new exercise or an existing one, the drawings |
+| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the drawings |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
@@ -465,7 +465,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Legend` | What the colours mean, each to tap to show only that |
 | `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
-| `Window`, `Answers`, `Confirm` | A small window, what ends it (a word that leaves it, a box for what it is for), and the one that asks first |
+| `Confirm` | The small window that asks first. It ends in a word that leaves it and a box for what it is for |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
 | `useDiscard` | Asks before leaving would lose what was typed or chosen |
@@ -495,13 +495,14 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `DayBox` | One record in the week: an icon with a short text below, and its unit below that |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
-| `NameWindow` | The window that renames anything, with whatever else it has, and its bin while it can be deleted |
-| `Fields` | Rows to fill in, on the sign-in page and in a window. What is wrong with one stands right below it |
+| `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
+| `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |
+| `Fields` | Rows to fill in, on the sign-in page and in a sheet. What is wrong with one stands right below it |
 | `Alone` | A page with only a message and the way on |
 | `Earlier` | The warning that names the day while an earlier one is added to or edited |
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
-| `AddWord` | A field for a word of one's own. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
+| `useAdding`, `useWord` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |

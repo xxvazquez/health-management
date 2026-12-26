@@ -31,7 +31,7 @@ export interface BoxGroup {
   unit?: string;
   onPick: (word: string) => void;
   /** Stores another order. Without it the boxes keep their places. */
-  onMove?: (words: string[]) => Promise<void>;
+  onMove?: (words: string[]) => Promise<unknown>;
 }
 
 /** Boxes side by side, filling the row. */

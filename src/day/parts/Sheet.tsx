@@ -83,8 +83,9 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given, with `also` before it.
  * One that shows a page of its own in the same sheet names it in `page`, and gets the height of each.
+ * `onEnter` is what Enter does in a field.
  * With `onBack`, on such a page, the phone's Back leads there instead of closing. */
-export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; children: ReactNode }) {
+export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
   const heading = useId();
@@ -133,14 +134,13 @@ export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left
         </h2>
         <div>{right}</div>
       </header>
-      <div className="body">{children}</div>
+      <div className="body" onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && onEnter?.()}>{children}</div>
     </dialog>
   );
 }
 
-/** A small window over everything, with a question or something to fill in.
- * With a `tone` its title stands on a band of that colour, as on a sheet, with room for icons at its `left`. */
-export function Window({ title, tone, left, role, onCancel, children }: { title: string; tone?: string; left?: ReactNode; role?: "alertdialog"; onCancel: () => void; children: ReactNode }) {
+/** A small window over everything, with a question. */
+function Window({ title, role, onCancel, children }: { title: string; role?: "alertdialog"; onCancel: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useOpen(dialog);
@@ -149,7 +149,7 @@ export function Window({ title, tone, left, role, onCancel, children }: { title:
     <dialog
       ref={dialog}
       tabIndex={-1}
-      className={`window${tone ? ` headed c-${tone}` : ""}`}
+      className="window"
       role={role}
       aria-labelledby={heading}
       onCancel={(event) => {
@@ -158,19 +158,18 @@ export function Window({ title, tone, left, role, onCancel, children }: { title:
         onCancel();
       }}
     >
-      {left}
       <h2 id={heading}>{title}</h2>
       {children}
     </dialog>
   );
 }
 
-/** What ends a window: a word that leaves it, and the box it is for. Without `onYes` the second sends its form. */
-export function Answers({ action, refuse = "Cancel", danger, disabled, onYes, onNo }: { action: string; refuse?: string; danger?: boolean; disabled?: boolean; onYes?: () => void; onNo: () => void }) {
+/** What ends a window: a word that leaves it, and the box it is for. */
+function Answers({ action, refuse = "Cancel", danger, onYes, onNo }: { action: string; refuse?: string; danger?: boolean; onYes: () => void; onNo: () => void }) {
   return (
     <div className="answers">
       <Word onClick={onNo}>{refuse}</Word>
-      <Press main={!danger} bad={danger} submit={!onYes} disabled={disabled} onClick={onYes}>
+      <Press main={!danger} bad={danger} onClick={onYes}>
         {action}
       </Press>
     </div>

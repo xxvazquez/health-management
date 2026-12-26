@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useWord } from "./AddWord";
+import { useWord } from "./useWord";
 import { Field } from "./Fields";
 import { Icon } from "./icons";
 
