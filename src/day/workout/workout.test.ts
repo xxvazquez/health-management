@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { initials } from "../parts/Letters";
 import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, readAmount, unitFrom, unitsOf, unitTaken } from "./workout";
 
 const items = [
@@ -47,8 +46,4 @@ it("offers the units the exercises have, and takes a word for one there is alrea
   expect(units).toEqual(["kg", "minutes", "reps", "km"]);
   expect(["KM", " min ", "h", "laps"].map((word) => unitFrom(word, units))).toEqual(["km", "minutes", "hours", "laps"]);
   expect([unitTaken("Steps"), unitTaken("km")]).toEqual(["Apple Health", null]);
-});
-
-it("shortens a name to two letters", () => {
-  expect([initials("hip thrust"), initials("Running"), initials("X")]).toEqual(["Ht", "Ru", "X"]);
 });

@@ -16,7 +16,7 @@ import { Places, type Place } from "./parts/Places";
 import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
 import { Problems } from "./Problems";
-import { Initial, Settings } from "./Settings";
+import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { useStoolDay } from "./stool/useStoolDay";
 import { addDays, dayAndMonth, dayOf, write } from "./time";
@@ -137,7 +137,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
 
   const problems = waiting.filter((entry) => entry.problem);
   const title = day === today ? "Today" : day === addDays(today, -1) ? "Yesterday" : write(day, { weekday: "long" });
-  const settings = <Initial email={account?.email} onOpen={() => setOpen("settings")} />;
+  const settings = <OpenSettings onOpen={() => setOpen("settings")} />;
   return (
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen("problems")} />

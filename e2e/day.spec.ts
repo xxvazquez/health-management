@@ -353,7 +353,7 @@ test.describe("day", () => {
         return { left: [...new Set(side(a).map((one) => Math.round(one.left - edge.left)))], right: [...new Set(side(b).map((one) => Math.round(edge.right - one.right)))] };
       }, [left, right]);
     const same = { left: [16], right: [16] };
-    expect(await margins("main", ".top h1 small", ".top .tile")).toEqual(same);
+    expect(await margins("main", ".top h1 small", ".top .icon:last-child svg")).toEqual(same);
     expect(await margins(".card", "h2 svg", ".corner .icon:last-child svg")).toEqual(same);
     await page.getByRole("button", { name: "Edit stool" }).click();
     expect(await margins("dialog", ".edit .grip path", ".edit .act:last-child svg")).toEqual(same);

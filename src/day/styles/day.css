@@ -119,9 +119,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* Only the width is given, so both keep their own proportions. */
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
 .day .lettering { overflow: visible; color: var(--name); }
-/* Settings opens from the first letter of the email, or from a person. */
-.day .top .tile { background: var(--card); box-shadow: var(--shadow); }
-.day .top .icon:last-child { margin-right: calc((var(--tile) - var(--icon)) / 2); }
 /* The places of the app, over whatever scrolls below them. */
 .day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 24px); }
 .day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: var(--foot); background: var(--card); box-shadow: var(--above); }

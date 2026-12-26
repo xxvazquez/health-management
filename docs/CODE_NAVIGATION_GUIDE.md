@@ -284,7 +284,7 @@ There are only these six. A seventh is refused by [`src/day/reuse.test.ts`](../s
 | Buttons, places, sections | [Phosphor](https://phosphoricons.com) | `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs), then run it |
 | Home | [Hugeicons](https://hugeicons.com) | [`src/day/parts/house.ts`](../src/day/parts/house.ts), then run [`scripts/icons.mjs`](../scripts/icons.mjs) for the emails |
 | A stool type, a symptom, a detail | Phosphor or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
-| An exercise | Our own drawing, else two letters | `LIFTS`, `ALSO` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
+| An exercise | Our own drawing, else an icon of the kind of movement or a barbell | `LIFTS`, `ALSO`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
 | A home task | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
 | The two people | Panda and zebra | `ANIMALS` in [`src/day/home/Animals.tsx`](../src/day/home/Animals.tsx) |
 

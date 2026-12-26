@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import { Drawing } from "./Drawing";
-import { Letters } from "./Letters";
+import { Icon } from "./icons";
 
 /** The shapes of a picture, as Lucide keeps them, on a square of 24. */
 export type IconNode = [string, Record<string, string | number>, IconNode?][];
@@ -35,21 +35,36 @@ export function loadPicture(key: string): Promise<IconNode | null> {
 
 const draw = (node: IconNode): React.ReactNode[] => node.map(([tag, { key, ...shape }, inside], i) => createElement(tag, { key: key ?? i, ...shape }, inside && draw(inside)));
 
-/** The picture of a task, or the first letters of one without. */
-export function Picture({ icon, name, size }: { icon: string | null; name: string; size?: number }) {
+/** What a name is about, by a word in it, for a task without a picture of its own. The first that fits counts. */
+const ABOUT: [RegExp, string][] = [
+  [/\b(read|book|stud)/, "book-open"], [/\b(write|writing|journal|diary)/, "pen-line"], [/\b(meditat|breath|mindful)/, "brain"], [/\b(medicine|pill|vitamin|supplement|tablet)/, "pill"],
+  [/\b(water|drink|hydrat)/, "glass-water"], [/\b(coffee|tea)\b/, "coffee"], [/\b(breakfast|egg)/, "egg-fried"], [/\b(vegetable|salad|veg)/, "salad"], [/\bfruit/, "apple"], [/\b(lunch|dinner|meal|eat|food|snack|dishes)/, "utensils"], [/\bcook/, "cooking-pot"],
+  [/\b(walk|steps)/, "footprints"], [/\b(gym|workout|exercise|strength|training)/, "dumbbell"], [/\b(bike|cycling)/, "bike"], [/\b(yoga|stretch|posture)/, "person-standing"], [/\b(shower|bath)/, "shower-head"], [/\b(teeth|tooth|floss|smile)/, "smile"], [/\b(skin|face|cream|hair|nails)/, "sparkles"],
+  [/\b(sleep|bed|nap)/, "bed"], [/\b(wake|morning)/, "sunrise"], [/\b(evening|night)/, "moon"], [/\b(break|rest|minutes?)\b/, "timer"], [/\b(phone|screen|scroll)/, "monitor-off"], [/\bmusic/, "music"], [/\b(sun|outside|outdoors)/, "sun"],
+  [/\b(shop|groceries)/, "shopping-cart"], [/\b(laundry|washing)/, "washing-machine"], [/\b(clothes|iron|ironing)\b/, "shirt"], [/\b(rubbish|garbage|trash|bin)\b/, "trash-2"], [/\btoilet/, "toilet"], [/\b(vacuum|mop|dust|clean|tidy|wipe)/, "brush-cleaning"], [/\b(plant|flower|garden)/, "sprout"], [/\bfridge/, "refrigerator"],
+];
+export const pictureFor = (name: string): string | null => {
+  const found = ABOUT.find(([word]) => word.test(name.toLowerCase()));
+  return found ? PREFIX + found[1] : null;
+};
+
+/** The picture chosen for a task, else the one its name is about, else the tag that every word of one's own has. */
+export function Picture({ icon: chosen, name, size = 24 }: { icon: string | null; name: string; size?: number }) {
+  const icon = chosen ?? pictureFor(name);
   const [loaded, setLoaded] = useState<{ icon: string; node: IconNode | null } | null>(null);
   useEffect(() => {
     if (!icon) return;
     let left = false;
     loadPicture(icon).then(
       (node) => !left && setLoaded({ icon, node }),
-      () => undefined,
+      () => !left && setLoaded({ icon, node: null }),
     );
     return () => void (left = true);
   }, [icon]);
   const node = loaded?.icon === icon ? loaded?.node : undefined;
-  if (icon && node) return <Drawing size={size} side={24}>{draw(node)}</Drawing>;
-  return <Letters name={name} />;
+  // Empty for the moment it takes to load.
+  if (icon && node !== null) return <Drawing size={size} side={24}>{node && draw(node)}</Drawing>;
+  return <Icon name="own" size={size} />;
 }
 
 export interface Found {

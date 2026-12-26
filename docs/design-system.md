@@ -150,7 +150,7 @@ An icon is 20px and an outline.
 | The heading of stool | A swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`) |
 | The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`), with lines as thick as Phosphor's |
 | The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
-| The lifts | Our own drawings (`ExerciseIcon.tsx`). An exercise without one shows two letters of its name |
+| The lifts | Our own drawings (`ExerciseIcon.tsx`). One that moves the whole body, such as a walk, has the icon of it from Phosphor, and any other a barbell |
 | Home tasks | [Lucide](https://lucide.dev), because the printed sheets have those (`parts/pictures.tsx`) |
 | The two people | Lucide's panda and our own zebra (`home/Animals.tsx`) |
 

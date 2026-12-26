@@ -59,10 +59,16 @@ const USED = {
   wipes: "towel",
   ball: "circle-fill",
   home: "house-line",
+  routines: "list-checks",
   print: "printer",
   onPaper: "clipboard-text",
+  walk: "person-simple-walk",
+  cycle: "person-simple-bike",
+  hike: "person-simple-hike",
+  yoga: "person-simple-tai-chi",
   day: "sun-horizon",
   shared: "users",
+  settings: "gear-six",
 };
 
 const read = async (path) => {

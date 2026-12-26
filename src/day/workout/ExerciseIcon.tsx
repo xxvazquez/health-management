@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Drawing } from "../parts/Drawing";
-import { Letters } from "../parts/Letters";
+import { Icon, type IconName } from "../parts/icons";
 
 /** The lifts, each drawn as it is done. No icon set has them. */
 const LIFTS: Record<string, ReactNode> = {
@@ -14,9 +14,14 @@ const LIFTS: Record<string, ReactNode> = {
 };
 const ALSO: Record<string, string> = { "push up": "push ups", "push-ups": "push ups", rowing: "row machine", bench: "bench press", squats: "squat", deadlifts: "deadlift" };
 
-/** What an exercise looks like, or the first letters of one that has no drawing. */
-export function ExerciseIcon({ name, size }: { name: string; size?: number }) {
+/** What moves the whole body, by a word in its name, such as "Evening walk". */
+const MOVES: [RegExp, IconName][] = [[/\bwalk/, "walk"], [/\b(run|jog)/, "urgent"], [/\b(cycl|bik)/, "cycle"], [/\bswim/, "partly"], [/\bhik/, "hike"], [/\b(yoga|stretch|tai chi)/, "yoga"]];
+
+/** What an exercise looks like, or a barbell for one that has no drawing. */
+export function ExerciseIcon({ name, size = 24 }: { name: string; size?: number }) {
   const plain = name.trim().toLowerCase();
   const lift = LIFTS[ALSO[plain] ?? plain];
-  return lift ? <Drawing size={size}>{lift}</Drawing> : <Letters name={name} />;
+  if (lift) return <Drawing size={size}>{lift}</Drawing>;
+  const move = MOVES.find(([word]) => word.test(plain))?.[1];
+  return <Icon name={move ?? "straining"} size={size} />;
 }

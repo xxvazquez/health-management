@@ -6,7 +6,6 @@ import { AREA_NAMES, AREAS, isShown, showArea } from "./areas";
 import { Help } from "./Help";
 import { Word } from "./parts/Button";
 import { Icon, type IconName } from "./parts/icons";
-import { Letters } from "./parts/Letters";
 import { Logo } from "./parts/Name";
 import { NotSaved } from "./parts/NotSaved";
 import { Row, Tile, When } from "./parts/Row";
@@ -16,13 +15,11 @@ import { useChanges } from "./parts/useSaving";
 import { SaveCopy } from "./SaveCopy";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
-const Letter = ({ email }: { email?: string }) => <Tile icon={email ? <Letters name={email.charAt(0)} /> : "person"} />;
-
-/** Settings opens from the first letter of the email, or from a person when nobody is signed in. */
-export function Initial({ email, onOpen }: { email?: string; onOpen: () => void }) {
+/** The gear at the top right, that opens Settings. */
+export function OpenSettings({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="icon" aria-label="Settings" onClick={onOpen}>
-      <Letter email={email} />
+      <Icon name="settings" />
     </button>
   );
 }
@@ -67,9 +64,9 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
       ) : (
         <>
           {account ? (
-            <Row picture={<Letter email={account.email} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
+            <Row picture={<Tile icon="person" />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
           ) : (
-            <Row picture={<Letter />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
+            <Row picture={<Tile icon="person" />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
           {/* Only once the settings are here, so that none is changed unseen. */}
           {arrived && row("Areas", "day", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
