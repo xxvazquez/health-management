@@ -34,6 +34,7 @@ What Lauva stores for **stool**, **workout** and **home tasks**.
 One row per bowel movement. A day without one has no row.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#e3d6ca", "primaryBorderColor": "#544038", "primaryTextColor": "#1f2b30", "lineColor": "#544038", "tertiaryColor": "#f7f1ec", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#f7f1ec"}}}%%
 erDiagram
     USER ||--o{ STOOL_LOGS : records
     USER ||--o{ STOOL_OPTIONS : "chooses words"
@@ -96,6 +97,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 ## Workout
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#dcdfc4", "primaryBorderColor": "#51562f", "primaryTextColor": "#1f2b30", "lineColor": "#51562f", "tertiaryColor": "#f4f5ea", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#f4f5ea"}}}%%
 erDiagram
     USER ||--o{ WORKOUT_ITEMS : "chooses exercises"
     CATEGORIES ||--o{ WORKOUT_ITEMS : groups
@@ -126,6 +128,7 @@ erDiagram
 ## Our home
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#e3d6e0", "primaryBorderColor": "#5f4358", "primaryTextColor": "#1f2b30", "lineColor": "#5f4358", "tertiaryColor": "#f7f1f6", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#f7f1f6"}}}%%
 erDiagram
     PARTNER_LINKS ||--o{ HOME_TASKS : "two people share"
     HOME_TASKS ||--o{ HOME_TASK_ENTRIES : "times done"

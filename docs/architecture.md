@@ -59,6 +59,14 @@ flowchart LR
   check -->|"no, different settings"| merge["Combined"] --> server
   check -->|"no, anything else"| ask["The person chooses"] --> server
   server -->|"loaded"| store
+  classDef person fill:#dcc3d6,stroke:#5f4358,color:#2b1f28
+  classDef device fill:#dcdfc4,stroke:#51562f,color:#23260f
+  classDef choice fill:#eedfca,stroke:#6b5340,color:#33261a
+  classDef cloud fill:#c7cdd3,stroke:#33373a,color:#1f2b30
+  class tap,ask person
+  class store,screen device
+  class check,merge choice
+  class server cloud
 ```
 
 ## Files
@@ -272,6 +280,12 @@ flowchart LR
   due -->|yes| mail["Email to both,<br/>at the hour chosen"] --> done{"Done?"}
   done -->|"not after 7 days"| mail
   done -->|yes| due
+  classDef person fill:#dcc3d6,stroke:#5f4358,color:#2b1f28
+  classDef choice fill:#eedfca,stroke:#6b5340,color:#33261a
+  classDef quiet fill:#c7cdd3,stroke:#33373a,color:#1f2b30
+  class on,mail person
+  class due,done choice
+  class wait quiet
 ```
 
 | | |
