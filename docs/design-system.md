@@ -24,7 +24,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
 | `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
 | `--ink` · `--ink2` | Text, quieter text |
-| `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in, and on a page with only a message, the picture of the waves comes up out of it towards the bottom |
+| `--sky` | The warm white the whole app stands on with its dots. On the sign-in, and on a page with only a message, the picture of the waves comes up out of it towards the bottom |
 | `--waves` | The picture of the waves: on the sign-in and on a page with only a message, in every header and at the end of each page |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
@@ -176,6 +176,12 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
 - Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
-- An email has the same look from `supabase/functions/_shared/look.ts` (`emailPage`), because an email app can't read the app's styles. It looks like a screen of the app: the title with the logo beside it, then one white card with the coloured header of its area and a line between the things in it, each with since when it is overdue in red under its name and how often it comes at the right, the main button, and below a line why it came. The app's grey has a little of the area's colour in it, names are 17px, and the card and the button have the smaller corners, 8px. Its two pictures, `email-head.png` and `email-home.png` in `public/icons/`, are made by `scripts/icons.mjs`. An email with nothing to list, such as the weekly one, leaves the card out and stands on the plain grey. A test fails when a colour or size there differs from the app's. Some email apps, such as Gmail, show the title in the device's own letters. Outlook on Windows gets a fixed width and Arial of its own, and shows square corners.
+- **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
+  - **Top:** the mist blue card with the waves, the title and the logo without its name. On white below it, the day or the days it is about.
+  - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.
+  - **End:** the waves, as below the last card of a page.
+  - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
+  - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Each header has its plain colour behind them, for an email app that blocks pictures.
+  - **Limits:** some email apps, such as Gmail, use the device's own letters. Outlook on Windows gets a fixed width and Arial, and shows square corners.
 - `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. It fills the sign-in, where a phone shows only its middle, and a piece of it is in every header and below the last card of a page
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

@@ -688,7 +688,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
-Montserrat Alternates, the lettering of the name and the titles
+Montserrat Alternates, the lettering of the name
 ========================================================================
 
 Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)

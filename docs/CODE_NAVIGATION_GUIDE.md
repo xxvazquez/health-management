@@ -129,7 +129,7 @@ flowchart TB
 | I want to change | Open | Look for |
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
-| The grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
+| The warm white behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
 | The colour of Stool, Workout, Routines or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home` |
 | The colour of hard, usual and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
@@ -137,7 +137,7 @@ flowchart TB
 | Text sizes | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--tiny` to `--page` |
 | Spacing, corners, heights | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--side`, `--gap`, `--round`, `--box` |
 | An icon | [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) | `USED` |
-| The logo or app icon | [`docs/images/logo.webp`](images/logo.webp) | then run [`scripts/icons.mjs`](../scripts/icons.mjs) |
+| The logo, the app icon or the pictures of the emails | [`docs/images/logo.webp`](images/logo.webp) | then run [`scripts/icons.mjs`](../scripts/icons.mjs) |
 
 ### Screens
 
@@ -206,7 +206,7 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Value in `day.css` | Paints |
 |---|---|
-| `--sky` | The grey behind everything |
+| `--sky` | The warm white behind everything |
 | `--card` | Cards and windows |
 | `--ink`, `--ink2` | Text, and quieter text |
 | `--tap` | The green of what can be tapped |
@@ -232,7 +232,7 @@ More about why it looks as it does: [design system](design-system.md).
 | Where | Font | Change it in |
 |---|---|---|
 | The whole app, on every device | Inter | `bodyFont` and `moreLetters` in [`src/app/layout.tsx`](../src/app/layout.tsx), from files beside it |
-| Emails | Montserrat Alternates and the reader's own letters | `TITLE`, `READING` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) |
+| Emails | Inter, or the reader's own letters where the email app doesn't load it | `READING` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) |
 | Printed sheets | Inter, from files | `buildSheetsPdf` in [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) |
 | The name under the logo | A drawn shape | [`scripts/name.mjs`](../scripts/name.mjs) writes [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) |
 
@@ -886,7 +886,7 @@ Change all of them together:
 | What | Places | Caught by a test? |
 |---|---|---|
 | Colours and text sizes of emails | [`src/day/styles/day.css`](../src/day/styles/day.css), [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | Yes |
-| The grey behind everything | `--sky` in [`src/day/styles/day.css`](../src/day/styles/day.css), `themeColor` in [`src/app/layout.tsx`](../src/app/layout.tsx), two colours in [`public/manifest.webmanifest`](../public/manifest.webmanifest) | No |
+| The warm white behind everything | `--sky` in [`src/day/styles/day.css`](../src/day/styles/day.css), `themeColor` in [`src/app/layout.tsx`](../src/app/layout.tsx), two colours in [`public/manifest.webmanifest`](../public/manifest.webmanifest) | No |
 | Amounts and sizes of a stool | `PELLETS`, `PIECES`, `SIZES` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
 | Which kinds of words there are | `Kind` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` of `stool_options` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
 | The list of tables | [`src/data/tables.ts`](../src/data/tables.ts), [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), [`src/lib/exportData.ts`](../src/lib/exportData.ts), [`supabase/schema.sql`](../supabase/schema.sql) | Only the copy of my records |

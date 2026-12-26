@@ -31,5 +31,5 @@ const TRENDS = `${SITE}/trends/`;
 export function weeklyEmail(monday: string): { subject: string; text: string; html: string } {
   const { from, to } = weekBefore(monday);
   const week = daysAndMonth(from, to);
-  return { subject: TITLE, text: [`${TITLE}\n${week}`, `${OPEN}: ${TRENDS}`, WHY].join("\n\n"), html: emailPage({ title: TITLE, sentence: week, open: OPEN, link: TRENDS, why: WHY }) };
+  return { subject: TITLE, text: [`${TITLE}\n${week}`, `${OPEN}: ${TRENDS}`, WHY].join("\n\n"), html: emailPage({ title: TITLE, when: week, open: OPEN, link: TRENDS, why: WHY }) };
 }

@@ -1,4 +1,4 @@
-import { addDays, dayAndMonth } from "../_shared/days.ts";
+import { addDays, dayAndMonth, namedDay } from "../_shared/days.ts";
 import { canRemind, lastOf, lateFrom, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
 import { emailPage, HOME, SITE } from "../_shared/look.ts";
 
@@ -58,11 +58,11 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
       return { name: task.name, often: writeOften(task), ...words(), short: words(dayAndMonth) };
     })
     .sort((a, b) => Number(!a.state) - Number(!b.state));
-  const sentence = `It’s time for ${tasks.length > 1 ? "these" : "this"}, when you have a moment.`;
+  const when = namedDay(day);
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
-    text: [`${TITLE}\n${sentence}`, ...tasks.map(({ name, state, often, last }) => [name, state, [often, last].filter(Boolean).join(" · ")].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
-    html: emailPage({ title: TITLE, sentence, card: { area: HOME, items: tasks.map(({ name, often, short }) => ({ name: safe(name), often, ...short })) }, link: SHARED, why: WHY }),
+    text: [`${TITLE}\n${when}`, ...tasks.map(({ name, state, often, last }) => [name, state, [often, last].filter(Boolean).join(" · ")].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
+    html: emailPage({ title: TITLE, when, card: { area: HOME, items: tasks.map(({ name, often, short }) => ({ name: safe(name), often, ...short })) }, link: SHARED, why: WHY }),
   };
 }
 

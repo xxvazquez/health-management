@@ -1,6 +1,6 @@
 /* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
 /* The whole app stands on this one colour, with a few pale dots. */
-html:has(.day) { --waves: url("/background.webp"); --sky: #ececec; background: var(--sky) url("/dots.svg") 50% 0 / 110px; -webkit-text-size-adjust: 100%; }
+html:has(.day) { --waves: url("/background.webp"); --sky: #f5f2ed; background: var(--sky) url("/dots.svg") 50% 0 / 110px; -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
