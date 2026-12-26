@@ -1,11 +1,11 @@
 /* The waves of the sign-in: a piece in every header, and at the end of each page. Never behind what is to read. */
 /* They come up at the right, so a name stands on the plain colour of its header. */
 .day .card > h2 { position: relative; }
-.day :is(.card > h2, .sheet > header, .headed h2) { isolation: isolate; }
-.day :is(.card > h2, .sheet > header, .headed h2)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--waves) 62% 84% / 520px; mask: linear-gradient(90deg, transparent 25%, #000 75%); opacity: .6; pointer-events: none; }
+.day :is(.card > h2, .sheet > header) { isolation: isolate; }
+.day :is(.card > h2, .sheet > header)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--waves) 62% 84% / 520px; mask: linear-gradient(90deg, transparent 25%, #000 75%); opacity: .6; pointer-events: none; }
 /* Headers below each other have different pieces. */
 .day .c-workout.card > h2::after { background-position: 30% 78%; }
 .day .c-routines.card > h2::after { background-position: 88% 82%; }
 /* Below the last card, and as wide as the screen. The bar covers their lower edge. */
 html:has(.day .places) body { position: relative; }
-html:has(.day .places) body::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 310px; background: var(--waves) 45% 100% / max(100%, 780px); mask: linear-gradient(transparent, #000 60%); pointer-events: none; }
+html:has(.day .places) body::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 310px; background: var(--waves) 45% calc(100% - 40px) / max(100%, 780px); mask: linear-gradient(transparent, #000 60%); pointer-events: none; }
