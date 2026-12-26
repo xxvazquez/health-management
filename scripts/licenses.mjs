@@ -23,6 +23,7 @@ byText.set(readFileSync(font, "utf8").trim(), ["Inter, the typeface"]);
 byText.set(readFileSync("src/day/parts/phosphor-LICENSE.txt", "utf8").trim(), ["Phosphor, the icons"]);
 byText.set(readFileSync("src/day/parts/name-LICENSE.txt", "utf8").trim(), ["Montserrat Alternates, the lettering of the name and the titles"]);
 byText.set(readFileSync("src/day/stool/tabler-LICENSE.txt", "utf8").trim(), ["Tabler Icons, the outline of the icon of Stool"]);
+byText.set(readFileSync("src/day/parts/dots-LICENSE.txt", "utf8").trim(), ["Hero Patterns, the dots of the page"]);
 
 const line = "=".repeat(72);
 const parts = [...byText].map(([text, names]) => `${line}\n${[...new Set(names)].sort().join(", ")}\n${line}\n\n${text}\n`);

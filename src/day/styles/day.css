@@ -1,6 +1,6 @@
 /* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
-/* The whole app stands on this one colour. */
-html:has(.day) { --sky: #ececec; background: var(--sky); -webkit-text-size-adjust: 100%; }
+/* The whole app stands on this one colour, with a few pale dots. */
+html:has(.day) { --sky: #ececec; background: var(--sky) url("/dots.svg") 50% 0 / 110px; -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
@@ -88,10 +88,13 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
 .day .top { display: flex; align-items: center; padding: 0 var(--flush) 10px var(--side); }
-.day .top h1 { flex: 1; font-size: var(--page); line-height: 1.12; }
+.day .top h1 { margin-right: auto; font-size: var(--page); line-height: 1.12; }
 .day .top h1 small { font-size: var(--text); line-height: 1.3; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--tiny); color: var(--ink2); }
 /* Something to know, as a phone tells it: a small card that drops in. */
+/* The dots of the page stay away from words that stand on it. */
+.day :is(.top h1, .top .lookback), .day > .quiet { background: var(--sky); box-shadow: 0 0 4px 4px var(--sky); }
+.day > .quiet { width: fit-content; margin: var(--side) auto; padding: 0 var(--gap); }
 /* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */
 .day .notice { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: calc(var(--top) + var(--box)); margin: calc(-1 * (var(--top) + var(--gap))) 0 var(--gap); padding: calc(var(--top) + 6px) var(--side) 6px; border-radius: 0; background: var(--days); animation: day-drop .25s ease-out; }
 .day .notice.wrong { gap: 6px; background: var(--bad-soft); color: var(--bad-ink); }

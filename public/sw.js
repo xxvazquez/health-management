@@ -10,7 +10,7 @@ async function keepPage() {
   const page = await fetch("/", { cache: "no-cache" });
   if (!page.ok) throw new Error(`/ answered ${page.status}`);
   const files = new Set((await page.clone().text()).match(/\/_next\/static\/[^"'\\\s)]+/g));
-  await cache.addAll([...files, "/manifest.webmanifest", "/logo.webp", "/background.webp"]);
+  await cache.addAll([...files, "/manifest.webmanifest", "/logo.webp", "/background.webp", "/dots.svg"]);
   await cache.put("/", page);
 }
 

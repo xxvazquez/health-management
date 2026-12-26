@@ -71,7 +71,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 |---|---|
 | Day | "24 Dec" |
 | Day with its weekday | "Thursday 24 Dec" |
-| Day with its year | "26 Dec 25", at both ends of a period on Trends |
+| Day of another year, on Trends | "26 Dec 25". One of this year has no year |
 | Month | "Dec 2026" |
 | Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
 
@@ -98,7 +98,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 
 | Layer | Look |
 |---|---|
-| Page | `--sky`, plain |
+| Page | `--sky` with a few pale dots (`public/dots.svg`), never behind words: what stands on the page itself has plain `--sky` around it |
 | Days of the week | A cool grey clearly darker than the page (`--days`), the chosen day a step darker still (`--on-day`), with dark names |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. One rule in `day.css` |
