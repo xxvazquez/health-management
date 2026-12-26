@@ -14,8 +14,8 @@ import { KINDS, namesOf, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Se
 import { beforeOf, datesOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
-/** From the top of a pile down. */
-const DOWN = [...KINDS].reverse();
+/** With the types each kind has, so that the colours need no explaining. */
+const COLOURS = KINDS.map(({ band, name, types }) => ({ band, name: `${name} ${types}` }));
 
 /** How the kinds of stool changed from the time before, in a few words. */
 function changeOf(now: Seen[], before: Seen[]) {
@@ -50,10 +50,11 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
     const before = from === null ? [] : all.filter(({ week }) => week >= from && week < start);
     return { all, now, before, from, stretches: stretchesOf(now, weeks, start), change: changeOf(now, before) };
   }, [stools, weeks, start]);
-  const picked = now.find(({ stool, kind: own }) => stool.id === chosen && (!kind || own === kind)) ?? (kind ? undefined : now.at(-1));
+  const picked = now.find(({ stool, kind: own }) => stool.id === chosen && (!kind || own === kind));
   const read = (): [string, string] => {
     if (picked) return [typeText(picked.stool), `${pastDay(picked.stool.date, weeks.today)}, ${clockOf(picked.stool.logged_at)}`];
-    const { n, name, text } = kindsOf(now).find(({ tone }) => tone === `t-${kind}`) ?? { n: 0, name: "", text: "" };
+    if (!kind) return ["Every stool", "one block each, tap to see it"];
+    const { n, name, text } = kindsOf(now).find(({ tone }) => tone === `t-${kind}`)!;
     const of = `${n} of ${stoolsIn(now.length)}`;
     return now.length < LEAST_FOR_PERCENT ? [of, name.toLowerCase()] : [`${text} ${name.toLowerCase()}`, of];
   };
@@ -64,6 +65,15 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
       {now.length ? (
         <>
           <Reading value={most} when={mostOf} />
+          <Legend
+            label="Show only"
+            kinds={COLOURS}
+            chosen={(one) => one === kind}
+            onPick={(one) => {
+              setKind(one === kind ? null : one);
+              setChosen(undefined);
+            }}
+          />
           <KindsBar name={datesOf(weeks, start, weeks.count - 1)} all={now} />
           {before.length > 0 && <KindsBar name={datesOf(weeks, from!, start - 1)} all={before} />}
           {picked ? (
@@ -75,25 +85,14 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
           ) : (
             <Reading value={value} when={when} />
           )}
-          <div className="beside-graph">
-            <Legend
-              label="Show only"
-              kinds={DOWN}
-              chosen={(one) => one === kind}
-              onPick={(one) => {
-                setKind(one === kind ? null : one);
-                setChosen(undefined);
-              }}
-            />
-            <Piles
-              label="Stool, every single one over time"
-              piles={stretches.map(({ stools }) => stools.map(({ stool, kind: own, kinds }) => ({ id: stool.id, tones: kinds.map((one) => `t-${one}`), quiet: kind !== null && own !== kind })))}
-              names={namesOf(stretches)}
-              chosen={picked?.stool.id}
-              says={`${value}, ${when}`}
-              onChoose={setChosen}
-            />
-          </div>
+          <Piles
+            label="Stool, every single one over time"
+            piles={stretches.map(({ stools }) => stools.map(({ stool, kind: own, kinds }) => ({ id: stool.id, tones: kinds.map((one) => `t-${one}`), quiet: kind !== null && own !== kind })))}
+            names={namesOf(stretches)}
+            chosen={picked?.stool.id}
+            says={`${value}, ${when}`}
+            onChoose={(id) => setChosen(id === chosen ? undefined : id)}
+          />
         </>
       ) : (
         <Quiet>No stools recorded in these weeks</Quiet>

@@ -867,8 +867,8 @@ test.describe("day", () => {
     await page.waitForFunction(() => history.state?.layer);
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.getByRole("button", { name: "Usual", exact: true }).click();
-    await expect(graphed).toHaveAttribute("aria-valuetext", /^\d+% usual, \d+ of \d+ stools$/);
+    await page.getByRole("button", { name: "Usual 3–5" }).click();
+    await expect(graphed).toHaveAttribute("aria-valuetext", /^\d+% usual 3–5, \d+ of \d+ stools$/);
     await period.selectOption("Everything");
     // Loading again stays on the place one went to.
     await page.getByRole("button", { name: "Day", exact: true }).click();
@@ -884,9 +884,9 @@ test.describe("day", () => {
     // Only that card is open, and a tap on another opens it too.
     const stool = page.getByRole("button", { name: /^Stool/ });
     await expect(stool).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator(".beside-graph")).toHaveCount(0);
+    await expect(page.locator(".c-stool .graph")).toHaveCount(0);
     await stool.click();
-    await expect(page.locator(".beside-graph").first()).toBeVisible();
+    await expect(page.locator(".c-stool .graph").first()).toBeVisible();
     await page.getByRole("button", { name: "Deadlift" }).click();
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -896,7 +896,7 @@ test.describe("day", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(spot);
     await page.getByRole("button", { name: "Stool trends" }).click();
     await expect(page.getByRole("heading", { name: "Trends" })).toBeInViewport();
-    await expect(page.locator(".beside-graph").first()).toBeVisible();
+    await expect(page.locator(".c-stool .graph").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Deadlift" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

@@ -357,7 +357,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 |---|---|---|
 | **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
 | **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7) | The period and the time before |
-| **Blocks** | Every single stool, piled up by day (up to 2 weeks), week (up to 3 months) or month. A tap says what it was and opens it, a tap on a kind shows only that | The period |
+| **Blocks** | Every single stool, piled up by day (up to 2 weeks), week (up to 3 months) or month. A tap says what it was, a second one lets it go, and the line above the blocks opens it. A tap on a kind shows only that | The period |
 | **Worth telling a doctor** | See below. Left out when there is nothing to tell | Always the last 3 months or 12 months |
 | **With your cycle** | The kinds of stool in each phase | All finished cycles |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |

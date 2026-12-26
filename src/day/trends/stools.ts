@@ -5,10 +5,10 @@ import type { Weeks } from "./weeks";
 
 /** The kinds told apart here, from hard to loose. Types 1 and 2 are both hard, but one can turn into the other. */
 export const KINDS = [
-  { band: "one", name: "Type 1" },
-  { band: "two", name: "Type 2" },
-  { band: "usual", name: "Usual" },
-  { band: "loose", name: "Loose" },
+  { band: "one", name: "Hard", types: "1" },
+  { band: "two", name: "Hard", types: "2" },
+  { band: "usual", name: "Usual", types: "3–5" },
+  { band: "loose", name: "Loose", types: "6–7" },
 ] as const;
 export type Kind = (typeof KINDS)[number]["band"];
 const kindOf = (type: number): Kind => (type === 1 ? "one" : type === 2 ? "two" : (band(type) as Kind));

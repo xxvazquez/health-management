@@ -93,7 +93,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 | What | Rule |
 |---|---|
 | Graph | A line with both axes: numbers at the right, days, weeks or months below. The dashed line is the trend over the period, drawn only when there is one |
-| Single records | Blocks in the colour of their kind, piled up by day, week or month with their number above. One of two kinds has both colours. A tap on one says what it was, and its row opens the record |
+| Single records | Blocks in the colour of their kind, piled up by day, week or month with their number above. One of two kinds has both colours. What the colours mean stands above, with the types of each. A tap on one says what it was, and its row opens the record |
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |

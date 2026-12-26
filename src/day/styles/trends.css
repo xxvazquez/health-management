@@ -4,6 +4,7 @@
 .day .top + .card { margin-top: 0; }
 .day .body > .fields { box-shadow: inset 0 -1px var(--line); }
 .day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
+.day .c-stool > .graph { margin-bottom: 12px; }
 .day .c-stool > .reading, .day .to-record .reading { width: 100%; min-height: var(--box); }
 .day section > h3 + .reading { padding-block: var(--gap); }
 .day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto; padding: 12px var(--side); }
@@ -17,8 +18,8 @@
 .day .exercise small span { color: var(--k); }
 .day .exercise .glance { grid-column: 1 / -1; }
 /* These have their white inside. */
-.day .card:has(> :is(.exercise, .beside-graph)) { padding-bottom: 0; }
-.day .card:has(> :is(.exercise, .beside-graph)) > h2 { margin-bottom: 0; }
+.day .card:has(> :is(.exercise, .graph)) { padding-bottom: 0; }
+.day .card:has(> :is(.exercise, .graph)) > h2 { margin-bottom: 0; }
 .day .reading { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
 .day .to-record { display: block; width: 100%; }
 /* What was read stands out from when it was. */

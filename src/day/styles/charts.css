@@ -37,10 +37,7 @@
 .day .graph .block .picked { fill: none; stroke: var(--k); stroke-width: 2; }
 .day .t-marked { --c: var(--gain); }
 .day .t-rest { --c: var(--field); }
-/* A legend at the left of what it is about, on the same floor. */
-.day .beside-graph { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; padding: 0 0 12px var(--side); }
-.day .beside-graph .graph { margin-left: 12px; }
-.day .beside-graph .legend { display: grid; margin-bottom: 14px; padding: 0; }
-.day .beside-graph .legend button { justify-content: start; }
-.day .beside-graph .legend button::before { background: var(--c); }
+/* What is chosen has a mark of its own, so the graph around it needs none. */
+.day .graph:has(.picked, .chosen):focus-visible { outline: none; }
+.day .c-stool .legend button::before { background: var(--c); }
 .day .graph .chosen { fill: var(--k); stroke: var(--card); stroke-width: 1.5; }

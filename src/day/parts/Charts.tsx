@@ -220,7 +220,7 @@ export function Piles({ label, piles, names, chosen, says, onChoose }: { label: 
   const step = (event: KeyboardEvent) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!by) return;
-    const next = by > 0 ? all.slice(place + 1).find(({ quiet }) => !quiet) : all.slice(0, Math.max(0, place)).findLast(({ quiet }) => !quiet);
+    const next = by > 0 ? all.slice(place + 1).find(({ quiet }) => !quiet) : (place < 0 ? all : all.slice(0, place)).findLast(({ quiet }) => !quiet);
     if (next) onChoose(next.id);
   };
   return (

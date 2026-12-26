@@ -17,7 +17,7 @@ const timesOf = (n: number) => (n === 1 ? "once" : `${n} times`);
 export function kindsOf(all: Seen[]): (Slice & { name: string; text: string })[] {
   const numbers = KINDS.map(({ band }) => all.filter(({ kind }) => kind === band).length);
   const percents = percentages(numbers);
-  return KINDS.map(({ band, name }, i) => ({ tone: `t-${band}`, name, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percents[i]}%` }));
+  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percents[i]}%` }));
 }
 
 /** Some stools as one bar, split into their kinds. */
