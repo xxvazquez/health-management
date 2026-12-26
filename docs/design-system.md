@@ -49,7 +49,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
 | Groups of choices | Begin and end on those margins. Boxes share the width of the row, they never float in it |
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
-| Bands | 8px from boxes, and right against rows, which have their white inside. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
+| Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
 | Boxes in the week | Every kind, such as stool and workout, begins on a line of its own. A day without the first kind keeps that line free. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
