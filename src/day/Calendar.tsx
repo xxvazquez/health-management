@@ -27,7 +27,7 @@ export function Calendar({ day, today, stools, period, home, onPick, onClose }: 
   return (
     <Sheet title="Calendar" icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />} also={day !== today && <Tools><button aria-label="Today" onClick={() => onPick(today)}><Icon name="latest" /></button></Tools>}>
       <div className={weeks.length > 5 ? "days six" : "days"}>
-        <div>
+        <div className="weekdays">
           {WEEKDAYS.map((name) => (
             <small key={name}>{name}</small>
           ))}

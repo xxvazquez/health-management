@@ -89,7 +89,7 @@ The month is always short (`time.ts`). Only the printed sheets write it, and the
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
 - What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
-- In the calendar the month is chosen at the left of the header, the weekdays stand on a band right below it, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
+- In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - On Us a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
 - What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.

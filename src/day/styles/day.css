@@ -50,7 +50,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-home { --s: #e3d6e0; --k: #5f4358; }
 .day .c-routines { --s: #cddcd4; --k: #3b5a4e; }
 /* What belongs to the whole app, such as the calendar and Settings. */
-.day .c-app { --s: #cbd8e4; --k: #3d5064; }
+.day .c-app { --s: #b7cadc; --k: #3d5064; }
 /* Two people, never two shades of one colour, and both of them half and half. */
 .day .c-me { --s: var(--me); --k: #5f4358; }
 .day .c-partner { --s: var(--partner); --k: #33373a; }
@@ -92,7 +92,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* The title in the header of a card or a sheet. */
 .day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--lead); }
 /* The header of a card, a sheet or a window: a step stronger than the headings inside, a little lighter to the right, and a fine line where it ends. */
-.day :is(.card > h2, .sheet > header) { min-height: var(--box); background: linear-gradient(100deg, color-mix(in srgb, var(--s) 88%, var(--k)) 35%, color-mix(in srgb, var(--s) 96%, var(--k))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
+.day :is(.card > h2, .sheet > header, .weekdays) { min-height: var(--box); background: linear-gradient(100deg, color-mix(in srgb, var(--s) 88%, var(--k)) 35%, color-mix(in srgb, var(--s) 96%, var(--k))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
 /* The letter of whoever is signed in. At the top it ends at the margin, as an icon there does. */
 .day .initial { border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--tap); }
