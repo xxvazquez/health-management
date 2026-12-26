@@ -21,7 +21,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
 | `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
-| `--gain` | The line of a graph and what is filled below it. Stool has its own brown |
+| `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in the picture of the waves comes up out of it towards the bottom |
 | `--waves` | The picture of the waves: on the sign-in, in every header and at the end of each page |

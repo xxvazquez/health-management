@@ -48,7 +48,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-stool { --s: #e3d6ca; --k: #544038; --gain: #b0917c; }
 .day .c-workout { --s: #dcdfc4; --k: #51562f; }
 .day .c-home { --s: #e3d6e0; --k: #5f4358; }
-.day .c-routines { --s: #cddcd4; --k: #3b5a4e; }
+.day .c-routines { --s: #cddcd4; --k: #3b5a4e; --gain: color-mix(in srgb, var(--s) 50%, var(--k)); }
 /* What belongs to the whole app, such as the calendar and Settings. */
 .day .c-app { --s: #b7cadc; --k: #3d5064; }
 /* Two people, never two shades of one colour, and both of them half and half. */
