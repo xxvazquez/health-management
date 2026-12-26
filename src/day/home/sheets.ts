@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayAndMonth, daysBetween, shortMonth, WEEKDAYS, weekday, weekStart, write, writeSpan } from "../time";
+import { addDays, addMonths, dayAndMonth, daysBetween, monthName, shortMonth, WEEKDAYS, weekday, weekStart, writeSpan } from "../time";
 import type { HomeTask, Repeat } from "./home";
 
 // The printed sheets: A4 landscape, 9 mm circles for 8 mm stickers.
@@ -197,9 +197,7 @@ function titleOf(page: SheetPage, part: SheetSection[], parts: number): string {
   return page.name;
 }
 
-/** The paper has room for the whole year, and the month in full above a page. */
-const long = (iso: string) => write(iso, { month: "long", year: "numeric" });
-const short = (iso: string) => write(iso, { month: "short", year: "numeric" });
+const monthOf = (iso: string) => monthName(iso.slice(0, 7));
 const dayLabel = (iso: string) => `${WEEKDAYS[weekday(iso)]} ${Number(iso.slice(8))}`;
 
 export interface PrintOptions {
@@ -228,7 +226,7 @@ export function paperPages(pages: SheetPage[], month: string, { started, fromHal
   for (const page of daily) {
     each(page, (base) => {
       for (const half of halves) {
-        out.push({ ...base, columns: dayColumns(half), count: halves.length > 1 ? 16 : half.length, when: long(first), span: `${dayLabel(half[0])} – ${dayLabel(half[half.length - 1])}` });
+        out.push({ ...base, columns: dayColumns(half), count: halves.length > 1 ? 16 : half.length, when: monthOf(first), span: `${dayLabel(half[0])} – ${dayLabel(half[half.length - 1])}` });
       }
     });
   }
@@ -236,13 +234,13 @@ export function paperPages(pages: SheetPage[], month: string, { started, fromHal
     for (const start of weekBlocks(month, started, fromHalf)) {
       const end = addDays(start, 7 * WEEKS - 1);
       for (const page of weekly) {
-        each(page, (base) => out.push({ ...base, columns: weekColumns(start), count: WEEKS, when: `${short(start)} – ${short(end)}`, span: `${dayAndMonth(start)} – ${dayAndMonth(end)}` }));
+        each(page, (base) => out.push({ ...base, columns: weekColumns(start), count: WEEKS, when: `${monthOf(start)} – ${monthOf(end)}`, span: `${dayAndMonth(start)} – ${dayAndMonth(end)}` }));
       }
     }
   }
   if (yearly.length) {
     const start = yearBlock(month, started);
-    const when = `${short(start)} – ${short(monthAfter(start, 11))}`;
+    const when = `${monthOf(start)} – ${monthOf(monthAfter(start, 11))}`;
     for (const page of yearly) {
       const seasonal = page.kind === "seasonal";
       each(page, (base) => out.push({ ...base, columns: seasonal ? monthColumns(start, 3, 4) : monthColumns(start, 1, 12), count: seasonal ? 4 : 12, when, span: "" }));
@@ -275,7 +273,7 @@ export function startsIn(kind: SheetKind, month: string, started: string): boole
 
 /** The PDF's file name. */
 export function sheetFileName(name: string, month: string, fromHalf: boolean): string {
-  return `${name} – ${long(month)}${fromHalf ? " (from 17th)" : ""}.pdf`;
+  return `${name} – ${monthOf(month)}${fromHalf ? " (from 17th)" : ""}.pdf`;
 }
 
 /** Tasks print in lowercase; names inside them (Q10, vitamin D) stay as written. */

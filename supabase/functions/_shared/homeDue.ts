@@ -42,7 +42,7 @@ export function writeDone(one: Span, day: string, name = namedDay): string {
   const end = endOf(one);
   if (one.covers === "day" && end.slice(0, 4) === day.slice(0, 4)) return name(end);
   const inDays = one.covers === "day" || one.covers === "week";
-  return writeSpan(one.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "numeric" : undefined });
+  return writeSpan(one.date, end, { day: inDays ? "numeric" : undefined, month: "short", year: end.slice(0, 4) < day.slice(0, 4) ? "2-digit" : undefined });
 }
 
 export const isDaily = ({ repeat }: Comes) => repeat === "daily" || repeat === "weekdays";

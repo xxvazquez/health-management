@@ -20,7 +20,7 @@ export const dateOfMonth = (day: string) => Number(day.slice(8));
 export const write = (day: string, options: Intl.DateTimeFormatOptions) => noon(day).toLocaleDateString("en-GB", options);
 /** "7–13 Dec", or one date when both are the same. */
 export const writeSpan = (start: string, end: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", options).formatRange(noon(start), noon(end));
-/** Dates are written in these ways, always with the short month: "24 Dec", "Thursday 24 Dec", "Thu 24 Dec" in a row to fill in, and "Dec 2026". */
+/** Dates are written in these ways, always with the short month: "24 Dec", "Thursday 24 Dec", "Thu 24 Dec" in a row to fill in, and "Dec 26". */
 export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "short" });
 export const namedDay = (day: string) => `${write(day, { weekday: "short" })} ${dayAndMonth(day)}`;
 export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });

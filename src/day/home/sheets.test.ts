@@ -111,7 +111,7 @@ describe("paperPages", () => {
       ["Fri 1 – Sat 16", 16, 16],
       ["Sun 17 – Sun 31", 15, 16],
     ]);
-    expect(papers[0].when).toBe("January 2027");
+    expect(papers[0].when).toBe("Jan 27");
     expect(papers[0].columns.filter((c) => c.line).map((c) => c.bold)).toEqual(["4", "11"]);
   });
   it("only prints the back from the 17th", () => {

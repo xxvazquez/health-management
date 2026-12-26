@@ -83,7 +83,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Month | "Dec 26": a year is always its last two numbers |
 | Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
 
-The month is always short (`time.ts`). Only the printed sheets write it, and the year, in full.
+The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
 
 ## Colour
 
