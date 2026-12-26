@@ -96,11 +96,11 @@ describe("blocks", () => {
     expect(startsIn("monthly", "2027-12-01", "2026-12-14")).toBe(true);
     expect(startsIn("daily", "2027-05-01", "2026-12-14")).toBe(true);
   });
-  it("names each kind's span in three-letter months", () => {
-    expect(kindSpan("weekly", "2027-01-01", { started: "2026-12-14", fromHalf: false })).toBe("14 Dec 2026 – 28 Mar 2027");
-    expect(kindSpan("seasonal", "2027-01-01", { started: "2026-12-14", fromHalf: false })).toBe("Dec 2026 – Nov 2027");
+  it("names each kind's span, with the months as in the app", () => {
+    expect(kindSpan("weekly", "2027-01-01", { started: "2026-12-14", fromHalf: false }).replace(/\s/g, " ")).toBe("14 Dec 26 – 28 Mar 27");
+    expect(kindSpan("seasonal", "2027-01-01", { started: "2026-12-14", fromHalf: false }).replace(/\s/g, " ")).toBe("Dec 26 – Nov 27");
     expect(weekColumns("2026-12-14").map((c) => c.small).slice(0, 4)).toEqual(["Dec", "Dec", "Dec", "Jan"]);
-    expect(monthColumns("2026-09-01", 1, 1)[0].bold).toBe("Sep");
+    expect(monthColumns("2026-09-01", 1, 1)[0].bold).toBe("Sept");
   });
 });
 

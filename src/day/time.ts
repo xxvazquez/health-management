@@ -1,6 +1,6 @@
 import { addDays, dayAndMonth, daysAndMonth, iso, noon, two, write } from "../../supabase/functions/_shared/days";
 
-export { addDays, addMonths, dateOfMonth, dayAndMonth, daysAndMonth, daysBetween, namedDay, two, wholeDay, write } from "../../supabase/functions/_shared/days";
+export { addDays, addMonths, dateOfMonth, dayAndMonth, daysAndMonth, daysBetween, namedDay, two, wholeDay, write, writeSpan } from "../../supabase/functions/_shared/days";
 
 /** Days are "2026-12-24" throughout. A day runs from 3 in the morning to 3
  * the next: what happens at one at night still belongs to the evening. */
@@ -45,7 +45,10 @@ export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** 0 is Monday, 6 is Sunday. */
 export const weekday = (day: string) => (noon(day).getDay() + 6) % 7;
 export const weekStart = (day: string) => addDays(day, -weekday(day));
-export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });
+/** "Dec", and "Sept" with its four letters as everywhere. */
+export const shortMonth = (month: string) => write(`${month}-01`, { month: "short" });
+/** "Dec 26": a year is always its last two numbers. */
+export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "2-digit" });
 
 /** Every day of the month, with how many empty places come before a Monday start. */
 export function monthDays(month: string): { lead: number; days: string[] } {

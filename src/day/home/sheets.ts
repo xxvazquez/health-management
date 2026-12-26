@@ -1,4 +1,4 @@
-import { addDays, daysBetween, WEEKDAYS, weekday, weekStart } from "../time";
+import { addDays, addMonths, dayAndMonth, daysBetween, shortMonth, WEEKDAYS, weekday, weekStart, write, writeSpan } from "../time";
 import type { HomeTask, Repeat } from "./home";
 
 // The printed sheets: A4 landscape, 9 mm circles for 8 mm stickers.
@@ -38,22 +38,9 @@ const PAD = 4.5;
 export const PAIR = 5;
 const WEEKS = 15;
 
-// ---- dates: ISO strings, so time zones never shift a day ----
-
-const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
-const toIso = (d: Date) => d.toISOString().slice(0, 10);
-
 /** First day of the month n months away. */
-function addMonthsIso(iso: string, n: number): string {
-  const d = toDate(iso);
-  return toIso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)));
-}
+const monthAfter = (iso: string, n: number) => `${addMonths(iso.slice(0, 7), n)}-01`;
 const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const monthName = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
-/** "Jan", "Sep": always three letters, as on the printed sheets. */
-const shortMonth = (iso: string) => monthName(iso).slice(0, 3);
 
 // ---- pages ----
 
@@ -143,12 +130,12 @@ export function dayColumns(days: string[]): SheetColumn[] {
 
 export function weekColumns(first: string): SheetColumn[] {
   const days = Array.from({ length: WEEKS }, (_, i) => addDays(first, 7 * i));
-  return days.map((date, i) => ({ small: shortMonth(date), bold: String(Number(date.slice(8))), line: i > 0 && date.slice(5, 7) !== days[i - 1].slice(5, 7), date, day: false }));
+  return days.map((date, i) => ({ small: shortMonth(date.slice(0, 7)), bold: String(Number(date.slice(8))), line: i > 0 && date.slice(5, 7) !== days[i - 1].slice(5, 7), date, day: false }));
 }
 
 export function monthColumns(first: string, step: number, count: number): SheetColumn[] {
-  const days = Array.from({ length: count }, (_, i) => addMonthsIso(first, step * i));
-  return days.map((date, i) => ({ small: date.slice(0, 4), bold: shortMonth(date), line: i > 0 && date.slice(0, 4) !== days[i - 1].slice(0, 4), date, day: false }));
+  const days = Array.from({ length: count }, (_, i) => monthAfter(first, step * i));
+  return days.map((date, i) => ({ small: date.slice(0, 4), bold: shortMonth(date.slice(0, 7)), line: i > 0 && date.slice(0, 4) !== days[i - 1].slice(0, 4), date, day: false }));
 }
 
 /** Whether a task that comes every so many days, weeks or months is on in the one around `date`. */
@@ -178,14 +165,14 @@ function weekBlock(iso: string, started: string): string {
 
 export function yearBlock(iso: string, started: string): string {
   const months = 12 * (Number(iso.slice(0, 4)) - Number(started.slice(0, 4))) + Number(iso.slice(5, 7)) - Number(started.slice(5, 7));
-  return addMonthsIso(monthStart(started), 12 * Math.max(0, Math.floor(months / 12)));
+  return monthAfter(monthStart(started), 12 * Math.max(0, Math.floor(months / 12)));
 }
 
 /** The weekly blocks the printed days of a month fall in: usually one, two
  * when a block ends that month. */
 export function weekBlocks(month: string, started: string, fromHalf: boolean): string[] {
   const first = monthStart(month);
-  const last = addDays(addMonthsIso(first, 1), -1);
+  const last = addDays(monthAfter(first, 1), -1);
   const from = fromHalf ? addDays(first, 16) : first;
   return [...new Set([weekBlock(from, started), weekBlock(last, started)])];
 }
@@ -210,10 +197,10 @@ function titleOf(page: SheetPage, part: SheetSection[], parts: number): string {
   return page.name;
 }
 
-const long = (iso: string) => `${monthName(iso)} ${iso.slice(0, 4)}`;
-const short = (iso: string) => `${shortMonth(iso)} ${iso.slice(0, 4)}`;
+/** The paper has room for the whole year, and the month in full above a page. */
+const long = (iso: string) => write(iso, { month: "long", year: "numeric" });
+const short = (iso: string) => write(iso, { month: "short", year: "numeric" });
 const dayLabel = (iso: string) => `${WEEKDAYS[weekday(iso)]} ${Number(iso.slice(8))}`;
-const dayMonth = (iso: string) => `${Number(iso.slice(8))} ${shortMonth(iso)}`;
 
 export interface PrintOptions {
   /** `YYYY-MM-DD`, the day the sheets were first used. */
@@ -249,13 +236,13 @@ export function paperPages(pages: SheetPage[], month: string, { started, fromHal
     for (const start of weekBlocks(month, started, fromHalf)) {
       const end = addDays(start, 7 * WEEKS - 1);
       for (const page of weekly) {
-        each(page, (base) => out.push({ ...base, columns: weekColumns(start), count: WEEKS, when: `${short(start)} – ${short(end)}`, span: `${dayMonth(start)} – ${dayMonth(end)}` }));
+        each(page, (base) => out.push({ ...base, columns: weekColumns(start), count: WEEKS, when: `${short(start)} – ${short(end)}`, span: `${dayAndMonth(start)} – ${dayAndMonth(end)}` }));
       }
     }
   }
   if (yearly.length) {
     const start = yearBlock(month, started);
-    const when = `${short(start)} – ${short(addMonthsIso(start, 11))}`;
+    const when = `${short(start)} – ${short(monthAfter(start, 11))}`;
     for (const page of yearly) {
       const seasonal = page.kind === "seasonal";
       each(page, (base) => out.push({ ...base, columns: seasonal ? monthColumns(start, 3, 4) : monthColumns(start, 1, 12), count: seasonal ? 4 : 12, when, span: "" }));
@@ -264,22 +251,21 @@ export function paperPages(pages: SheetPage[], month: string, { started, fromHal
   return out;
 }
 
-/** What each kind's sheets cover for this month, for the print list. */
-export function kindSpan(kind: SheetKind, month: string, { started, fromHalf }: PrintOptions): string {
-  if (kind === "daily") return fromHalf ? `${long(month)}, from the 17th` : long(month);
+/** What the weekly and yearly sheets cover for this month, for the print list. */
+export function kindSpan(kind: Exclude<SheetKind, "daily">, month: string, { started, fromHalf }: PrintOptions): string {
   if (kind === "weekly") {
     const blocks = weekBlocks(month, started, fromHalf);
-    return `${dayMonth(blocks[0])} ${blocks[0].slice(0, 4)} – ${dayMonth(addDays(blocks[blocks.length - 1], 7 * WEEKS - 1))} ${addDays(blocks[blocks.length - 1], 7 * WEEKS - 1).slice(0, 4)}`;
+    return writeSpan(blocks[0], addDays(blocks[blocks.length - 1], 7 * WEEKS - 1), { day: "numeric", month: "short", year: "2-digit" });
   }
   const first = yearBlock(month, started);
-  return `${short(first)} – ${short(addMonthsIso(first, 11))}`;
+  return writeSpan(first, monthAfter(first, 11), { month: "short", year: "2-digit" });
 }
 
 /** Does a new block of this kind start in the month? Daily sheets always do. */
 export function startsIn(kind: SheetKind, month: string, started: string): boolean {
   if (kind === "daily") return true;
   const first = monthStart(month);
-  const next = addMonthsIso(first, 1);
+  const next = monthAfter(first, 1);
   if (kind === "weekly") {
     const block = weekBlock(addDays(next, -1), started);
     return block >= first && block < next;

@@ -1,5 +1,5 @@
 import { times, type Done, type HomeTask } from "../home/home";
-import { addDays, addMonths, WEEKDAYS, write } from "../time";
+import { addDays, addMonths, WEEKDAYS } from "../time";
 import type { Weeks } from "./weeks";
 
 /** How often each person did something. What they did together counts for each of them, and once in `all`. */
@@ -62,5 +62,3 @@ export function planOf({ repeat, every = 1, perPeriod, days = [] }: HomeTask): s
   if (perPeriod === 1) return time;
   return every > 1 || repeat === "quarterly" ? `${often(perPeriod)} ${time}` : `${often(perPeriod)} a ${unit}`;
 }
-
-export const shortMonth = (month: string) => write(`${month}-01`, { month: "short" });
