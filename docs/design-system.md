@@ -96,6 +96,9 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 | Good range | Coloured behind the line, as the usual types of stool are |
 | Single records | Dots in the colour of their kind, paler than the line. A tap on one says what it was, and its row opens the record |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
+| The best | A ring on the line of the glance |
+| Columns | How many in each week or month. One without a record has only a thin line. Up to 6 have their number above |
+| Shares | A bar split in the colours of its parts, with the number inside where it fits |
 | Value above a graph | Large and semibold, in the colour of the card, with its time in grey beside it |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
 | Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |

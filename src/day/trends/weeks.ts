@@ -2,7 +2,7 @@ import type { Mark } from "../parts/Charts";
 import { band, face, type Stool } from "../stool/stool";
 import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, weekStart, write } from "../time";
 import type { Lift } from "../workout/workout";
-import type { Point, Trend } from "./statistics";
+import type { Part, Point, Trend } from "./statistics";
 
 /** Records from before were kept too irregularly to compare. */
 const RECORDS_FROM = "2026-01-01";
@@ -59,6 +59,50 @@ export function typeOfWeeks(marks: Mark[]): Point[] {
   return [...weeks].map(([week, all]) => ({ week, value: averageOf(all) })).sort((a, b) => a.week - b.week);
 }
 
+/** How many stools of each recorded week are of one kind. */
+export function partsOf(marks: Mark[], tone: string): Part[] {
+  const weeks = new Map<number, Part>();
+  for (const mark of marks) {
+    const week = Math.round(mark.at);
+    const { some, all } = weeks.get(week) ?? { some: 0, all: 0 };
+    weeks.set(week, { week, some: some + (mark.tone === tone ? 1 : 0), all: all + 1 });
+  }
+  return [...weeks.values()];
+}
+
+/** The week from which the time just before the one from `start` on is looked at: as long, or as long as there are records.
+ * Null when that is less than half of it, too little to stand beside it. */
+export function beforeOf(weeks: Weeks, start: number): number | null {
+  const length = weeks.count - start;
+  const from = Math.max(0, start - length);
+  return start - from >= length / 2 ? from : null;
+}
+
+/** The first day looked at of a week, never one from before the first record. */
+export function beginOf(weeks: Weeks, week: number): string {
+  const monday = weeks.monday(week);
+  return monday > weeks.first ? monday : weeks.first;
+}
+/** The dates of the weeks from one up to another. */
+export const datesOf = (weeks: Weeks, from: number, last: number) => pastDays(beginOf(weeks, from), weeks.sunday(last), weeks.today);
+
+/** More weeks than this don't fit side by side. */
+const MOST_BARS = 60;
+/** On how many different days there is a record in each week from `start` on, or in every four weeks when they are many.
+ * Those are whole, so up to three weeks at the beginning have no bar. */
+export function daysOfWeeks(days: string[], weeks: Weeks, start: number) {
+  const all = [...new Set(days)].flatMap((day) => {
+    const week = weeks.of(day);
+    return week !== null && week >= start ? [week] : [];
+  });
+  const count = weeks.count - start;
+  const each = count > MOST_BARS ? 4 : 1;
+  const from = weeks.count - Math.floor(count / each) * each;
+  const bars = Array<number>(Math.floor(count / each)).fill(0);
+  for (const week of all) if (week >= from) bars[Math.floor((week - from) / each)]++;
+  return { total: all.length, bars, each, from };
+}
+
 /** Longer than three months the months count, not the days. */
 const QUARTER = 13;
 
@@ -66,7 +110,7 @@ const QUARTER = 13;
 export function spanOf(weeks: Weeks, start: number): string {
   const [from, to] = [weeks.monday(start), weeks.sunday(weeks.count - 1)];
   if (weeks.count - start <= QUARTER) return pastDays(from, to, weeks.today);
-  const first = monthName((from > weeks.first ? from : weeks.first).slice(0, 7));
+  const first = monthName(beginOf(weeks, start).slice(0, 7));
   const last = monthName(to.slice(0, 7));
   return `${first.slice(-4) === last.slice(-4) ? first.slice(0, -5) : first} – ${last}`;
 }
@@ -128,6 +172,6 @@ const LATELY = 4;
 
 /** When a change was, by the first and last week that have a record in it: "since 2 Nov", or "13 Jul – 30 Aug" when it ended long ago. */
 export function whenOf({ from, to }: Trend, weeks: Weeks): string {
-  const first = weeks.monday(from.week);
+  const first = beginOf(weeks, from.week);
   return weeks.count - to.week <= LATELY ? `since ${pastDay(first, weeks.today)}` : pastDays(first, weeks.sunday(to.week), weeks.today);
 }

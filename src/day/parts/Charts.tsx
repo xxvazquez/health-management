@@ -56,8 +56,8 @@ function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) => number
 
 const SMALL = { high: 76, top: 6, floor: 54 };
 
-/** How something went, at a glance: the line over time, filled down to its lowest, with its trend. It is only looked at. */
-export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: number; to: number; names: Name[]; line?: [Dot, Dot] }) {
+/** How something went, at a glance: the line over time, filled down to its lowest, with its trend and a ring around its `best`. It is only looked at. */
+export function Glance({ dots, from, to, names, line, best }: { dots: Dot[]; from: number; to: number; names: Name[]; line?: [Dot, Dot]; best?: Dot }) {
   const [box, wide] = useWide<SVGSVGElement>();
   const values = [...dots, ...(line ?? [])].map(({ value }) => value);
   const [low, high] = [Math.min(...values), Math.max(...values)];
@@ -76,6 +76,48 @@ export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: num
       {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
       <polyline points={points} />
       <circle className="chosen" cx={x(last.at)} cy={y(last.value)} r={3.5} />
+      {best && <circle className="best" cx={x(best.at)} cy={y(best.value)} r={4.5} />}
+    </svg>
+  );
+}
+
+/** One column, or some side by side, with its number above it when there are few. */
+export interface Column {
+  tone?: string;
+  n: number;
+}
+/** With more groups than this the numbers have no room. */
+const NUMBERED = 6;
+const BARS = { high: 88, floor: 66, top: 16 };
+
+/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. */
+export function Columns({ label, groups, names = [] }: { label: string; groups: (Column[] | null)[]; names?: string[] }) {
+  const [box, wide] = useWide<SVGSVGElement>();
+  const { high, floor, top } = BARS;
+  const most = Math.max(1, ...groups.flatMap((group) => group?.map(({ n }) => n) ?? []));
+  const room = wide / groups.length;
+  const numbered = groups.length <= NUMBERED;
+  return (
+    <svg ref={box} className="graph columns" height={names.length ? high : floor + 1} role="img" aria-label={label}>
+      {groups.map((group, i) => {
+        const bars = group ?? [{ n: 0 }];
+        const bar = Math.min(18, (room * 0.76) / bars.length);
+        const left = room * (i + 0.5) - (bar * bars.length) / 2;
+        return bars.map(({ tone, n }, k) => {
+          const tall = n ? Math.max(2, ((floor - top) * n) / most) : 0;
+          return (
+            <g key={`${i} ${k}`} className={tone}>
+              {tall > 0 ? <rect x={left + bar * k + 0.5} y={floor - tall} width={bar - 1} height={tall} rx={Math.min(2, bar / 4)} /> : <line className="tick" x1={left + bar * k} x2={left + bar * (k + 1)} y1={floor} y2={floor} />}
+              {numbered && n > 0 && (
+                <text x={left + bar * (k + 0.5)} y={floor - tall - 4} textAnchor="middle">
+                  {n}
+                </text>
+              )}
+            </g>
+          );
+        });
+      })}
+      <Names names={names.map((text, at) => ({ at, text }))} x={(at) => room * (at + 0.5)} y={floor} wide={wide} />
     </svg>
   );
 }

@@ -166,7 +166,7 @@ flowchart TB
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
 | The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
 | The periods offered on Trends | [`src/day/parts/period.ts`](../src/day/parts/period.ts) | `OFFERED` |
-| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `LEAST_WEEKS` |
+| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `shareChange`, `LEAST_WEEKS` |
 
 ### Data and emails
 
@@ -321,7 +321,7 @@ flowchart TD
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
 | The title at the top | `Top.tsx` | Day, Trends, Shared |
-| Charts | `Charts.tsx`, `Legend.tsx` | Trends |
+| Charts | `Charts.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 
 The full list is in [shared parts](architecture.md#shared-parts).
@@ -594,6 +594,9 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | Only whole weeks, up to the last one | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | For an exercise, the most of each week counts | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| The least change of the share of usual stools worth telling | `LEAST_SHARE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| From how many records a percentage is written | `LEAST_FOR_PERCENT` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| How long the time before must be | `beforeOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least change of stool type worth telling | `LEAST` in [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx) |
 

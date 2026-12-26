@@ -345,22 +345,37 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **Value** | The average type. A stool with several types counts once, as their average | The most of each week, for each exercise that isn't archived |
 | **The line** | By day for up to 2 weeks, by week for up to 3 months, by month beyond | By week |
 | **Behind it** | Every stool as a dot, and the usual types (3 to 5) coloured | |
+| **How much** | The share of hard, usual and loose stools, and the same for the time before | On how many days there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
+| **The best** | | The most of each exercise, with the first day it was reached and a ring on its line |
 | **Trend** | From the average of each week | From the most of each week |
 | **Told only if** | The change is at least half a type | The change is at least one step of the weights |
 | **Where it shows** | The dashed line, and in the header: "Softer since 29 Jun", or "No clear change" | The dashed line, and in the row: "15.5 kg heavier since 29 Jun" |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
+- **Weeks that resemble the one before count for less** (`likeness`), so a run of good weeks isn't taken for a trend.
+- **"More usual than before"** in the header compares the share of usual stools with the time before. See below.
 - **The share of a kind,** after a tap on its name, is out of the stools of the period. A stool with several types counts there as the type furthest from 4.
 - **Nothing told isn't "the same".** It means the records are too few or too uneven to say.
 - **A day, week or month without a record is left out,** never counted as zero. The line of stool stops where weeks or months are missing, and joins the days within a week.
 - **The number of stools is never compared,** because a day without one may just not be recorded.
+
+### Usual stools against the time before
+
+| What | Rule |
+|---|---|
+| The time before | As long as the period, or as long as there are records, but at least half of it. With less there is none to compare |
+| Each stool | Counts once, as the type furthest from 4 |
+| Percentages | Whole, and together always 100. Out of fewer than 10 stools the numbers stand there instead |
+| Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
+| The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
+| Otherwise | "No clear difference", or only the trend when there are too few weeks |
 
 ### Its files
 
 | File | What it does |
 |---|---|
 | `weeks.ts` | Which weeks there are, the most of each, the average type of stool by day, week or month, and the names below a graph |
-| `statistics.ts` | The trend |
+| `statistics.ts` | The trend, whether a share really changed, and whole percentages |
 | `Trends`, `StoolWeeks`, `WorkoutWeeks`, `ExerciseWeeks` | The page, its two cards, and the graph of one exercise |
 
 ### Weekly email

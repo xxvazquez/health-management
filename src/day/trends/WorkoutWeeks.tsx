@@ -1,21 +1,21 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
-import { Glance } from "../parts/Charts";
+import { Columns, Glance, Reading } from "../parts/Charts";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import type { OwnPeriod } from "../parts/PeriodChoice";
-import { pastDay } from "../time";
+import { dayAndMonth, pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendOf } from "./statistics";
-import { mostOfWeeks, monthsOf, whenOf, type Weeks } from "./weeks";
+import { beginOf, datesOf, daysOfWeeks, mostOfWeeks, monthsOf, whenOf, type Weeks } from "./weeks";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
 
-/** How each exercise changed over the period. One opens to its weeks. */
+/** On how many days there was a workout, and how each exercise changed over the period, with its best. One opens to its weeks. */
 export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const start = weeks.count - lengthOf(choice.period, weeks.count);
@@ -26,17 +26,37 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
         .map((exercise) => {
           const all = mostOfWeeks(lifts.filter((lift) => lift.item_id === exercise.id), weeks);
           const points = all.filter(({ week }) => week >= start);
-          return { exercise, latest: all.at(-1), points, trend: trendOf(points) };
+          // The first day it was reached.
+          const best = points.length > 1 ? points.reduce((a, b) => (b.value > a.value ? b : a)) : undefined;
+          return { exercise, latest: all.at(-1), points, best, trend: trendOf(points) };
         })
         .filter(({ latest }) => latest),
     [exercises, lifts, weeks, start],
   );
   const names = monthsOf(weeks, start);
+  // A day of an exercise that is archived by now was still a workout.
+  const { total, bars, each, from } = useMemo(() => daysOfWeeks(lifts.map(({ date }) => date), weeks, start), [lifts, weeks, start]);
+  const most = Math.max(...bars);
   const opened = lines.find(({ exercise }) => exercise.id === open);
   return (
     <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" {...folding}>
-      {lines.map(({ exercise, latest, points, trend }) => {
-        const { short: unit, up, down } = unitOf(exercise.unit);
+      {total > 0 && (
+        <div className="amounts">
+          <Reading value={`${total} ${total === 1 ? "day" : "days"}`} when={`with a workout, ${datesOf(weeks, start, weeks.count - 1)}`} />
+          {bars.length > 1 && (
+            <>
+              <Columns label={`Days with a workout in ${each > 1 ? "every four weeks" : "each week"}, ${most} at most`} groups={bars.map((n) => (n ? [{ n }] : null))} />
+              <p>
+                <small>{pastDay(beginOf(weeks, from), weeks.today)}</small>
+                <small>{each > 1 ? "every 4 weeks" : "each week"}, at most {most}</small>
+                <small>{dayAndMonth(weeks.sunday(weeks.count - 1))}</small>
+              </p>
+            </>
+          )}
+        </div>
+      )}
+      {lines.map(({ exercise, latest, points, best, trend }) => {
+        const { short: unit, up, down, best: word } = unitOf(exercise.unit);
         return (
           <button key={exercise.id} className="exercise" aria-haspopup="dialog" aria-label={exercise.name} aria-describedby={`${exercise.id}-says`} onClick={() => setOpen(exercise.id)}>
             <ExerciseIcon name={exercise.name} size={20} />
@@ -49,6 +69,11 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
               </b>
               <small>
                 {latest!.week === weeks.count - 1 ? "last week" : pastDay(latest!.day, weeks.today)}
+                {best && (
+                  <span>
+                    {word} {best.value} {unit}, {pastDay(best.day, weeks.today)}
+                  </span>
+                )}
                 {trend && (
                   <span>
                     {rounded(Math.abs(trend.by))} {unit} {trend.by > 0 ? up : down} {whenOf(trend, weeks)}
@@ -57,7 +82,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
               </small>
             </span>
             <Icon name="next" size={16} />
-            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={weeks.count - 1} names={names} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
+            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={weeks.count - 1} names={names} best={best && dot(best)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
           </button>
         );
       })}

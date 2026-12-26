@@ -3,8 +3,8 @@ import { nearest, offeredIn, periodText } from "../parts/period";
 import type { Stool } from "../stool/stool";
 import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
-import { trendOf } from "./statistics";
-import { mostOfWeeks, namesOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf, whenOf } from "./weeks";
+import { chanceOf, likeness, percentages, shareChange, trendOf } from "./statistics";
+import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, namesOf, partsOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -27,6 +27,49 @@ describe("the change of an exercise", () => {
     ["fewer than 6 weeks are recorded", [50, 55, 60, 65, 70]],
   ])("isn't told when %s", (_, values) => {
     expect(trendOf(points(values))).toBeNull();
+  });
+});
+
+describe("a share against the time before", () => {
+  const weeks = (...parts: [number, number][]) => parts.map(([some, all], week) => ({ week, some, all }));
+  const later = (parts: ReturnType<typeof weeks>, by = 100) => parts.map((part) => ({ ...part, week: part.week + by }));
+
+  it("comes by chance as often as counting every way to deal the weeks says", () => {
+    const [now, before] = [weeks([4, 4], [3, 4], [4, 5], [2, 3], [3, 3], [4, 5]), later(weeks([1, 4], [2, 4], [1, 3], [2, 5], [3, 4], [0, 3]))];
+    const deck = [...now, ...before];
+    const share = (parts: typeof deck) => parts.reduce((sum, { some }) => sum + some, 0) / parts.reduce((sum, { all }) => sum + all, 0);
+    const seen = Math.abs(share(now) - share(before));
+    let [ways, asMuch] = [0, 0];
+    for (let bits = 0; bits < 2 ** 12; bits++) {
+      const mine = deck.filter((_, i) => bits & (1 << i));
+      if (mine.length !== 6) continue;
+      ways++;
+      if (Math.abs(share(mine) - share(deck.filter((_, i) => !(bits & (1 << i))))) >= seen - 1e-9) asMuch++;
+    }
+    expect(ways).toBe(924);
+    expect(Math.abs(chanceOf(now, before).chance - asMuch / ways)).toBeLessThan(0.01);
+    expect([shareChange(now, before), shareChange(before, now)]).toEqual([1, -1]);
+  });
+
+  it("isn't told for one unusual week, for little, or from few weeks", () => {
+    const even = weeks([2, 4], [2, 4], [2, 4], [2, 4], [2, 4], [2, 4]);
+    // One week with many stools moves the share a lot, and is still only one week.
+    expect(shareChange([...even.slice(1), { week: 6, some: 20, all: 20 }], later(even))).toBe(0);
+    expect(shareChange(later(weeks(...Array<[number, number]>(40).fill([11, 20]))), weeks(...Array<[number, number]>(40).fill([10, 20])))).toBe(0);
+    expect(shareChange(weeks([4, 4], [4, 4], [4, 4], [4, 4], [4, 4]), later(even))).toBeNull();
+  });
+
+  it("counts for less when each week resembles the one before", () => {
+    const runs = [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1].map((value, week) => ({ week, value }));
+    const turns = runs.map(({ week }) => ({ week, value: week % 2 }));
+    expect(likeness(turns, () => 0.5, 1)).toBe(1);
+    expect(likeness(runs, () => 0.5, 1)).toBeGreaterThan(1.5);
+    // Weeks that aren't next to each other say nothing about it.
+    expect(likeness(runs.map(({ week, value }) => ({ week: week * 2, value })), () => 0.5, 1)).toBe(1);
+  });
+
+  it("is written in percentages that add up", () => {
+    expect([percentages([1, 1, 1]), percentages([2, 1, 0]), percentages([0, 0])]).toEqual([[34, 33, 33], [67, 33, 0], [0, 0]]);
   });
 });
 
@@ -101,4 +144,26 @@ describe("the weeks", () => {
     expect(words(105)).toHaveLength(10);
     expect(nearest(10, "years", 105)).toEqual({ n: 2, unit: "years" });
   });
+
+  it("compare only with a time before that has records for at least half of it, and give its real dates", () => {
+    const weeks = weeksOf(["2026-01-02"], today);
+    expect(weeks.count).toBe(51);
+    expect([25, 17, 34, 0].map((start) => beforeOf(weeks, start))).toEqual([0, 0, 17, null]);
+    expect(datesOf(weeks, 0, 24).replace(/\s/g, " ")).toBe("2 Jan – 21 Jun");
+  });
+
+  it("count the stools of each kind by week", () => {
+    const stools = [stool("2026-12-07", 4), stool("2026-12-13", 1, 4), stool("2026-12-14", 3)];
+    const weeks = weeksOf(stools.map(({ date }) => date), today);
+    expect(partsOf(stoolsOfWeeks(stools, weeks), "t-usual")).toEqual([{ week: 0, some: 1, all: 2 }, { week: 1, some: 1, all: 1 }]);
+  });
+
+  it("count a day of several exercises once, by week or by four of them", () => {
+    const weeks = weeksOf(["2025-01-01", "2026-01-02"], today);
+    const days = ["2026-12-14", "2026-12-14", "2026-12-20", "2026-12-08", "2026-12-23"];
+    expect(daysOfWeeks(days, weeks, 48)).toEqual({ total: 3, bars: [0, 1, 2], each: 1, from: 48 });
+    const long = { ...weeks, count: 66, of: (day: string) => Number(day) };
+    expect(daysOfWeeks(["0", "1", "2", "5", "6", "65"], long, 0)).toMatchObject({ total: 6, each: 4, from: 2, bars: [2, 1, ...Array(13).fill(0), 1] });
+  });
+
 });

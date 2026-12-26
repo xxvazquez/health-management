@@ -17,6 +17,20 @@
 .day .glance { display: block; width: 100%; margin: 4px 0 0; }
 .day .glance polygon { fill: color-mix(in srgb, var(--gain) 20%, var(--card)); }
 .day .glance polyline { stroke-width: 2; }
+/* A ring around the best. */
+.day .graph .best { fill: var(--card); stroke: var(--k); stroke-width: 1.75; }
+/* How many, column by column. */
+.day .columns { display: block; width: calc(100% - 2 * var(--side)); }
+.day .columns rect { fill: var(--gain); }
+.day .columns :is(.c-me, .c-partner) rect { fill: var(--s); }
+/* A whole and its parts, under its name. */
+.day .shares { padding: 0 var(--side) 12px; }
+.day .shares p { display: flex; justify-content: space-between; gap: var(--gap); margin-bottom: 3px; }
+.day .shares p > :last-child { flex: none; }
+.day .split-bar { display: flex; height: var(--gap); border-radius: var(--round-small); overflow: hidden; font-size: var(--label); }
+.day .split-bar.tall { height: 26px; }
+.day .split-bar i { display: grid; place-items: center; flex-basis: 0; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
+.day .split-bar + small { margin-top: 3px; }
 /* The good range, and every single record. */
 .day .good { --c: color-mix(in srgb, var(--usual) 42%, var(--card)); fill: var(--c); }
 .day .graph .mark { fill: color-mix(in srgb, var(--c) 88%, var(--k)); }

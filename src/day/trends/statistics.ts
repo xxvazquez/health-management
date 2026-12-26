@@ -26,9 +26,26 @@ const Z = 1.96;
 export const LEAST_WEEKS = 6;
 const ROUND_TO = 0.5;
 
+/** How much less a number of weeks says when each resembles the one before it: 1 when they don't, 2 when it takes twice as many.
+ * It comes from how far neighbouring weeks lie to the same side of what is `expected` (their correlation, corrected for few weeks,
+ * and its effect on the variance as Yue and Wang have it). `given` is how many numbers were taken from the same weeks to expect it. */
+export function likeness(points: Point[], expected: (point: Point) => number, given: number): number {
+  const n = points.length;
+  const off = points.map((point) => point.value - expected(point));
+  const spread = off.reduce((sum, one) => sum + one * one, 0) / n;
+  const pairs = off.slice(1).flatMap((one, i) => (points[i + 1].week - points[i].week === 1 ? [one * off[i]] : []));
+  if (!spread || pairs.length < 3) return 1;
+  const found = pairs.reduce((a, b) => a + b, 0) / pairs.length / spread;
+  const alike = Math.min(0.9, Math.max(0, (n * found + given) / Math.max(1, n - given - 2)));
+  let more = 1;
+  for (let apart = 1; apart < n; apart++) more += 2 * (1 - apart / n) * alike ** apart;
+  return more;
+}
+
 /** The change over all the points: the middle of the slopes between every two of them (Theil-Sen), which one
  * easy or missed week can't move. Null unless it is at least one step of the values and wouldn't come by
  * chance (Mann-Kendall, 5%), from 6 recorded weeks on. Weeks without a record are left out.
+ * Weeks that resemble each other count for less, so that a run of good weeks isn't taken for a trend.
  * Averages have no steps, so for them the `least` change worth telling is given. */
 export function trendOf(points: Point[], least?: number): Trend | null {
   const n = points.length;
@@ -53,7 +70,77 @@ export function trendOf(points: Point[], least?: number): Trend | null {
   const on = ({ week }: Point): Point => ({ week, value: start + slope * week });
   const [from, to] = [on(points[0]), on(points[n - 1])];
   const by = to.value - from.value;
-  if (variance <= 0 || Math.abs(by) < step || (Math.abs(sign) - 1) / Math.sqrt(variance) <= Z) return null;
+  if (variance <= 0 || Math.abs(by) < step || (Math.abs(sign) - 1) / Math.sqrt(variance * likeness(points, (point) => on(point).value, 2)) <= Z) return null;
   const unit = Math.min(step, ROUND_TO);
   return { by: Math.round(by / unit) * unit, from, to };
+}
+
+/** How many out of how many, in one recorded week. */
+export interface Part {
+  week: number;
+  some: number;
+  all: number;
+}
+export const shareOf = (parts: Part[]) => parts.reduce((sum, { some }) => sum + some, 0) / parts.reduce((sum, { all }) => sum + all, 0);
+
+/** The least difference between two shares worth telling. */
+const LEAST_SHARE = 0.1;
+const SHUFFLES = 2000;
+/** The same chances each time, so the same records always say the same (mulberry32). */
+function chances() {
+  let state = 1;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+/** How often weeks dealt out at random over two periods would differ by at least as much as these do (a permutation test),
+ * and how many times the usual difference this one is. Whole weeks are dealt, never single records, because those of one week resemble each other. */
+export function chanceOf(now: Part[], before: Part[]): { chance: number; size: number } {
+  const seen = Math.abs(shareOf(now) - shareOf(before)) - 1e-9;
+  const deck = [...now, ...before];
+  const next = chances();
+  let asMuch = 0;
+  let squares = 0;
+  for (let n = 0; n < SHUFFLES; n++) {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(next() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const by = shareOf(deck.slice(0, now.length)) - shareOf(deck.slice(now.length));
+    if (Math.abs(by) >= seen) asMuch++;
+    squares += by * by;
+  }
+  return { chance: (asMuch + 1) / (SHUFFLES + 1), size: seen / Math.sqrt(squares / SHUFFLES) };
+}
+
+/** Whether a share went up (1) or down (-1) from one period to the next, or 0 when that is too little or could be chance.
+ * Null with fewer than 6 recorded weeks in either. */
+export function shareChange(now: Part[], before: Part[]): 1 | -1 | 0 | null {
+  if (Math.min(now.length, before.length) < LEAST_WEEKS) return null;
+  const by = shareOf(now) - shareOf(before);
+  if (Math.abs(by) < LEAST_SHARE) return 0;
+  const { chance, size } = chanceOf(now, before);
+  const own = new Map([before, now].flatMap((parts) => parts.map((part) => [part.week, shareOf(parts)] as const)));
+  const weeks = [...before, ...now].map(({ week, some, all }) => ({ week, value: some / all })).sort((a, b) => a.week - b.week);
+  const alike = likeness(weeks, ({ week }) => own.get(week)!, 2);
+  return chance > 0.05 || size <= Z * Math.sqrt(alike) ? 0 : by > 0 ? 1 : -1;
+}
+
+/** Out of fewer than this a percentage says more than there is to know, so the numbers themselves are told. */
+export const LEAST_FOR_PERCENT = 10;
+
+/** Whole percentages that add up to 100: those cut off the most get the ones left over. */
+export function percentages(numbers: number[]): number[] {
+  const sum = numbers.reduce((a, b) => a + b, 0);
+  if (!sum) return numbers.map(() => 0);
+  const exact = numbers.map((n) => (100 * n) / sum);
+  const whole = exact.map(Math.floor);
+  const left = 100 - whole.reduce((a, b) => a + b, 0);
+  const first = exact.map((n, i) => ({ i, cut: n - whole[i] })).sort((a, b) => b.cut - a.cut).slice(0, left);
+  for (const { i } of first) whole[i]++;
+  return whole;
 }
