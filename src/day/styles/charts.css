@@ -26,7 +26,7 @@
 .day .columns :is(.c-me, .c-partner) rect { fill: var(--s); }
 /* A whole and its parts, under its name. */
 .day .shares { padding: 0 var(--side) 12px; }
-.day .shares p { display: flex; justify-content: space-between; gap: var(--gap); margin-bottom: 3px; }
+.day .shares p { margin-bottom: 3px; }
 .day .shares p > :last-child { flex: none; }
 .day .split-bar { display: flex; height: var(--gap); border-radius: var(--round-small); overflow: hidden; font-size: var(--label); }
 .day .split-bar.tall { height: 26px; }
