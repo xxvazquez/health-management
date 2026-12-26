@@ -20,7 +20,7 @@ import { WhoBoxes } from "./WhoBoxes";
 
 /** The home tasks two people share, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day by whoever is chosen; on paper a month is filled in afterwards. */
-export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void } & Omit<ComponentProps<typeof HomePaper>, "who" | "month">) {
+export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void; onTrends?: () => void } & Omit<ComponentProps<typeof HomePaper>, "who" | "month">) {
   const { read } = useData();
   const { us, tasks, done, names, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
@@ -61,6 +61,7 @@ export function HomeCard({ day, onEdit, onPrint, ...sheets }: { day: string; onE
       tone="home"
       busy={paper && marked}
       onEdit={onEdit}
+      onTrends={onTrends}
       tools={
         <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
           <Icon name="print" />

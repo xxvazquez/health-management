@@ -403,3 +403,17 @@ it("shows in the calendar on Shared how many each of the two did", async () => {
   const day = await screen.findByRole("button", { name: /^1 \w+, You 3, Partner 2$/ });
   expect([...day.querySelectorAll("b")].map((part) => part.textContent)).toEqual(["3", "2"]);
 });
+
+it("opens its trends with one switch for the last time on the card, and Back leads to Shared again", async () => {
+  const lastWeek = addDays(weekStart(today), -3);
+  did("a", "be", lastWeek);
+  did("b", "di", lastWeek, { person_id: "partner" });
+  await start();
+  expect(screen.getAllByRole("switch", { name: "Last time" })).toHaveLength(1);
+  await press("Our home trends");
+  await screen.findByText(/^Out of what was recorded, 2 times/);
+  expect(screen.getByRole("img", { name: "You 0, Partner 1" })).toBeVisible();
+  await waitFor(() => expect(window.history.state?.layer).toBeTruthy());
+  window.history.back();
+  await screen.findByRole("button", { name: "Edit our home" });
+});

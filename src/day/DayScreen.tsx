@@ -20,7 +20,7 @@ import { Initial, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { useStoolDay } from "./stool/useStoolDay";
 import { addDays, dayAndMonth, dayOf, write } from "./time";
-import { Trends } from "./trends/Trends";
+import { Trends, type Trended } from "./trends/Trends";
 import { openTrial } from "./trial";
 import { Week } from "./Week";
 import { useWorkoutDay } from "./workout/useWorkoutDay";
@@ -103,14 +103,14 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" ? "shared" : first));
   const preferences = rows("user_preferences")[0];
   const shownAreas = AREA_NAMES.filter((area) => isShown(preferences, area));
-  /** The card on Day that opened its trends, and how far down Day was. The way back leads there again. */
-  const [from, setFrom] = useState<{ area: Area; at: number } | null>(null);
+  /** The card that opened its trends, on which place, and how far down that was. The way back leads there again. */
+  const [from, setFrom] = useState<{ card: Trended; place: Place; at: number } | null>(null);
   const landing = useRef(0);
-  const go = (next: Place, area?: Area) => {
-    landing.current = next === "day" ? (from?.at ?? 0) : 0;
+  const go = (next: Place, card?: Trended) => {
+    landing.current = from && next === from.place ? from.at : 0;
     // Otherwise the browser moves the page once more after Back.
-    if (area) window.history.scrollRestoration = "manual";
-    setFrom(area ? { area, at: window.scrollY } : null);
+    if (card) window.history.scrollRestoration = "manual";
+    setFrom(card ? { card, place, at: window.scrollY } : null);
     setPlace(next);
     // Loading again then stays where one went.
     const { hash, pathname } = window.location;
@@ -123,7 +123,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     shown.current = place;
     window.scrollTo(0, landing.current);
   }, [place]);
-  useBackCloses(from !== null, () => go("day"));
+  useBackCloses(from !== null, () => go(from!.place));
 
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
   const pick = (date: string) => setChoice(date === today ? null : { day: date, on: today });
@@ -131,7 +131,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()) };
   const stool = useStoolDay({ ...chosen, onTrends: () => go("trends", "stool") });
   const workout = useWorkoutDay({ ...chosen, onTrends: () => go("trends", "workout") });
-  const home = useHomeDay({ day, today, onPick: pick });
+  const home = useHomeDay({ day, today, onPick: pick, onTrends: () => go("trends", "home") });
   const areas: Record<Area, OnDay> = { stool, workout };
   const here = place === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] }));
 
@@ -142,7 +142,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen("problems")} />
       {place === "trends" ? (
-        <Trends today={today} only={from?.area} onStool={stool.onOpen}>{settings}</Trends>
+        <Trends today={today} only={from?.card} onStool={stool.onOpen}>{settings}</Trends>
       ) : (
         <>
           <Top

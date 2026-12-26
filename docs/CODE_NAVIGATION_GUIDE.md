@@ -344,7 +344,7 @@ flowchart TD
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
-    T --> TC("StoolWeeks, WorkoutWeeks → ExerciseWeeks")
+    T --> TC("StoolWeeks, HomeWeeks, WorkoutWeeks → ExerciseWeeks")
     D --> CAL("Calendar.tsx")
     BAR --> SET("Settings.tsx → Areas, Weekly email, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
@@ -470,6 +470,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | Whether something really changed |
 | [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx) | The stool card |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
+| [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |
 | [`src/day/parts/Charts.tsx`](../src/day/parts/Charts.tsx) | Drawing a chart |
 | [`src/day/parts/period.ts`](../src/day/parts/period.ts), [`src/day/parts/PeriodChoice.tsx`](../src/day/parts/PeriodChoice.tsx) | The periods, and choosing one |
 

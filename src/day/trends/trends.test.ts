@@ -3,6 +3,8 @@ import { nearest, offeredIn, periodText } from "../parts/period";
 import type { Stool } from "../stool/stool";
 import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
+import type { Done, HomeTask } from "../home/home";
+import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, likeness, percentages, shareChange, trendOf } from "./statistics";
 import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, namesOf, partsOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf, whenOf } from "./weeks";
 
@@ -166,4 +168,28 @@ describe("the weeks", () => {
     expect(daysOfWeeks(["0", "1", "2", "5", "6", "65"], long, 0)).toMatchObject({ total: 6, each: 4, from: 2, bars: [2, 1, ...Array(13).fill(0), 1] });
   });
 
+  describe("of the home", () => {
+    const task = (id: string, category: string, more: Partial<HomeTask> = {}): HomeTask => ({ id, name: id, category, shared: true, repeat: "daily", perPeriod: 1, sortOrder: 0, archived: false, ...more });
+    const tasks = [task("bed", "Bedroom"), task("dishes", "Kitchen"), task("bath", "Bathroom", { repeat: "weekly" }), task("car", "Car")];
+    const did = (taskId: string, who: Done["who"], date: string, amount = 1, covers: Done["covers"] = "day"): Done => ({ id: `${taskId}${date}${who}`, taskId, who, date, covers, amount });
+    const done = [did("bed", "me", "2026-10-12"), did("dishes", "me", "2026-11-02", 3), did("dishes", "partner", "2026-11-03"), did("dishes", "both", "2026-12-15", 2), did("bath", "partner", "2026-12-07", 1, "week"), did("gone", "me", "2026-12-15"), did("bed", "me", "2026-12-22")];
+    const weeks = weeksOf(done.map(({ date }) => date), today);
+    const mine = doneInWeeks(done, tasks, weeks, 0);
+
+    it("counts what both did for each, but once in all, and nothing of this week or of a task that is gone", () => {
+      expect(shareFrom(mine)).toEqual({ me: 6, partner: 4, both: 2, all: 8 });
+      expect(byTask(mine, tasks).map(({ task, share }) => [task.id, share.all])).toEqual([["dishes", 6], ["bed", 1], ["bath", 1]]);
+      expect(byCategory(mine, tasks)[0]).toEqual({ name: "Kitchen", share: { me: 5, partner: 3, both: 2, all: 6 } });
+    });
+
+    it("leaves out a month cut off at the beginning, and says how far the last one goes", () => {
+      expect(byMonth(mine, weeks, 0).map(({ month, share, until }) => [month, share?.all ?? null, until])).toEqual([["2026-11", 4, null], ["2026-12", 3, "2026-12-20"]]);
+      expect(byMonth([], weeks, 0).map(({ share }) => share)).toEqual([null, null]);
+    });
+
+    it("says how often a task is planned", () => {
+      const plans = [{}, { perPeriod: 2 }, { repeat: "weekdays" }, { days: [0, 3] }, { repeat: "weekly", every: 2 }, { repeat: "weekly", perPeriod: 3 }, { repeat: "quarterly" }, { repeat: "twice-yearly" }] as Partial<HomeTask>[];
+      expect(plans.map((more) => planOf(task("t", "", more)))).toEqual(["every day", "twice a day", "on working days", "on Mon, Thu", "every 2 weeks", "3 times a week", "every 3 months", "twice a year"]);
+    });
+  });
 });

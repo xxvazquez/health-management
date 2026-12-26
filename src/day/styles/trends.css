@@ -26,6 +26,12 @@
 /* What was read stands out from when it was. */
 .day .reading p { font-size: var(--lead); font-weight: 600; color: var(--k); }
 .day .reading small { display: inline; font-weight: 400; }
+/* Two people side by side, each with their share. */
+.day .people { display: flex; justify-content: space-between; padding: 12px var(--side) var(--gap); }
+.day .people p:last-child { text-align: right; }
+.day .people strong { font-weight: 600; font-size: var(--page); line-height: 1.2; color: var(--k); }
 /* How many days, above the exercises. */
 .day .amounts { padding: var(--gap) 0 12px; box-shadow: inset 0 -1px var(--line); }
 .day .amounts > p { display: flex; justify-content: space-between; gap: var(--gap); padding: 2px var(--side) 0; }
+.day .until { padding: 0 var(--side) 12px; }
+.day .card section > .word { padding: 0 var(--side); }

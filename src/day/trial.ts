@@ -63,7 +63,11 @@ function sample(today: string, owner: string): [string, Row][] {
     did(ago, 2, i % 4 ? "me" : "both"),
     ...(i % 2 ? [did(ago, 3, "partner")] : []),
     ...(i % 4 === 1 ? [did(ago, 6 + (i % 5), "both"), did(ago, 8, "partner")] : []),
-  ]).concat([did(15, 11, "me"), did(80, 15, "both")]);
+  ]).concat([did(15, 11, "me"), did(80, 15, "both")], [...Array(60).keys()].flatMap((i) => {
+    // Earlier months, for Trends.
+    const ago = 17 + i * 3;
+    return [did(ago, 0, i % 5 < 2 ? "me" : "partner"), did(ago, 2, i % 3 ? "me" : "both"), ...(i % 2 ? [did(ago, 6, i % 7 < 4 ? "partner" : "me"), did(ago, 9, "both")] : []), ...(i % 10 ? [] : [did(ago, 12, "me")])];
+  }));
   return [
     ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],

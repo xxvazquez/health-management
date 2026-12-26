@@ -336,7 +336,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from Day | The last icon on Stool and on Workout opens Trends with only that card open and the others closed. The phone's Back, or Day at the bottom, leads to the same spot of Day |
+| Opened from a card | The last icon on Stool, Workout and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### What is compared
 
@@ -370,13 +370,26 @@ How things went over a period, up to the last whole week. It only reads the reco
 | The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
 | Otherwise | "No clear difference", or only the trend when there are too few weeks |
 
+### Our home
+
+Who did what, out of what was recorded. The card is there once two people are linked and something was recorded.
+
+| What | Rule |
+|---|---|
+| Done together | Counts for each person, and once in the total |
+| Shares | In all, by category and by task, the most first. Out of fewer than 10 times the numbers stand there instead of percentages |
+| Planned | How often a task is planned now stands beside how often it was done. There is never a rate of it, because a day without a record is unknown |
+| Month by month | Whole months only. One cut off at the beginning is left out, and the last one says until when it goes |
+| A paper sheet | A week, month or quarter counts from its first day |
+
 ### Its files
 
 | File | What it does |
 |---|---|
+| `shares.ts` | Who did how much at home, and how often a task is planned |
 | `weeks.ts` | Which weeks there are, the most of each, the average type of stool by day, week or month, and the names below a graph |
 | `statistics.ts` | The trend, whether a share really changed, and whole percentages |
-| `Trends`, `StoolWeeks`, `WorkoutWeeks`, `ExerciseWeeks` | The page, its two cards, and the graph of one exercise |
+| `Trends`, `StoolWeeks`, `WorkoutWeeks`, `HomeWeeks`, `ExerciseWeeks` | The page, its three cards, and the graph of one exercise |
 
 ### Weekly email
 
