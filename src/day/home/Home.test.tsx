@@ -394,3 +394,12 @@ it("keeps what was marked on paper while looking at Day, and asks before it is l
   expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   expect(entries()).toEqual([]);
 });
+
+it("shows in the calendar on Shared how many each of the two did", async () => {
+  did("a", "be", `${today.slice(0, 7)}-01`);
+  did("b", "di", `${today.slice(0, 7)}-01`, { person_id: null, amount: 2 });
+  await start();
+  await press("Calendar");
+  const day = await screen.findByRole("button", { name: /^1 \w+, You 3, Partner 2$/ });
+  expect([...day.querySelectorAll("b")].map((part) => part.textContent)).toEqual(["3", "2"]);
+});

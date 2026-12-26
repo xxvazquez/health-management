@@ -255,6 +255,10 @@ In both, one person never changes what the other did, but Both takes the place o
 
 **Last**, in the row above the tasks, shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
 
+### In the calendar
+
+On Shared each day says how many tasks each person did, in their colours. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
+
 The date is red once the task is late (`isLate`):
 
 | Task | Late when |

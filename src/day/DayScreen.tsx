@@ -179,7 +179,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         </>
       )}
       <Places now={place} onGo={go} />
-      {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {stool.sheets}

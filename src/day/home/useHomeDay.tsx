@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { DayBox } from "../parts/DayBox";
-import type { OnDay } from "../parts/onDay";
+import type { Calendar } from "../Calendar";
+import type { Chosen, OnDay } from "../parts/onDay";
 import { dayAndMonth } from "../time";
 import { Animals } from "./Animals";
 import { HomeCard } from "./HomeCard";
@@ -10,13 +11,14 @@ import { HomePrint } from "./HomePrint";
 import { useHome } from "./useHome";
 
 /** The home tasks on Shared. A box in the week leads to its day. */
-export function useHomeDay({ day, today, onPick }: { day: string; today: string; onPick: (date: string) => void }): OnDay {
+export function useHomeDay({ day, today, onPick }: Pick<Chosen, "day" | "today"> & { onPick: (date: string) => void }): OnDay & { month: ComponentProps<typeof Calendar>["home"] } {
   const { counts, names, looks } = useHome();
   const [open, setOpen] = useState<"edit" | "print" | null>(null);
   /** Marked from paper and not saved yet. Kept here, so a look at Day doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
   const close = () => setOpen(null);
   return {
+    month: { counts, names, looks },
     boxes: (date) =>
       (["me", "partner"] as const).map((who) => {
         const n = counts.get(date)?.[who];

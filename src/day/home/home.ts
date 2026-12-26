@@ -208,8 +208,9 @@ export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us)
 /** The same records, for the same days, as done by both. */
 export const together = (done: Done[], us: Us): Change[] => done.flatMap((one) => [removeDone(one), addDone(one.taskId, "both", one.date, one.covers, one.amount, us)]);
 
+export type Counts = Map<string, { me: number; partner: number }>;
 /** How many times each did something on each day. Together counts for both. */
-export function countsByDay(done: Done[], tasks: HomeTask[]): Map<string, { me: number; partner: number }> {
+export function countsByDay(done: Done[], tasks: HomeTask[]): Counts {
   const known = new Set(tasks.map((task) => task.id));
   const days = new Map<string, { me: number; partner: number }>();
   for (const one of done) {

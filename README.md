@@ -26,7 +26,7 @@ Three places at the bottom: Day to record, Trends to see what changed, and Share
 | Part | What it does |
 |---|---|
 | **Week** | Seven days with each stool and its hour, and the last weight of each exercise done. Swipe for earlier weeks; an arrow at the top goes back to today |
-| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them |
+| **Calendar** | Stools and period days by month. Tap a day to open it, or the legend to see only some of them. On Shared it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
