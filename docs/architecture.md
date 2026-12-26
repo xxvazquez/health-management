@@ -128,6 +128,8 @@ flowchart LR
 | A loading failed | It is tried again every 30 seconds while the app is on screen, when the connection returns and when the app is opened |
 | The phone cut the connection to the storage in the background | It is opened again at the next use (`begin` in `store.ts`) |
 
+**The number in Settings,** such as "v1.0.1434": the first two parts are set by hand in `package.json`, the second for something new and the first for a different app. The last counts the commits.
+
 **New versions:** with a connection the page comes from the network, unless that takes over a second, so a new version shows the first time it is opened. Every deploy has a cache named after its commit and clears the one before.
 
 ## Save a copy
