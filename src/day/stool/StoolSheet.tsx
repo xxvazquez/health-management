@@ -17,7 +17,7 @@ import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, hasDetails, paperWordsOf, shorter, shown, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
-import { clockOf, dayAndMonth, momentOf } from "../time";
+import { clockOf, momentOf } from "../time";
 import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
@@ -82,7 +82,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   return (
     <>
       <Sheet
-        title={editing || stool.date === today ? "Stool" : `Stool, ${dayAndMonth(stool.date)}`}
+        title="Stool"
         icon={<StoolIcon />}
         tone="stool"
         onClose={leave}

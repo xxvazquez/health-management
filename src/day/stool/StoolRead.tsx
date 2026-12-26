@@ -1,5 +1,5 @@
 import { Facts, type Fact } from "../parts/Facts";
-import { clockOf } from "../time";
+import { clockOf, wholeDay } from "../time";
 import { SECTIONS, type Section } from "./arrange";
 import { coloursFrom, face, paperWordsOf, shorter, typesOf, wordsOf, type Stool } from "./stool";
 import { TypeIcon } from "./stoolIcons";
@@ -41,5 +41,5 @@ export function StoolRead({ stool }: { stool: Stool }) {
       {typesOf(stool)}
     </>
   );
-  return <Facts facts={[{ name: "Type", value: type }, { name: "Time", value: clockOf(stool.logged_at) }, ...facts]} />;
+  return <Facts facts={[{ name: "Type", value: type }, { name: "Day", value: wholeDay(stool.date) }, { name: "Time", value: clockOf(stool.logged_at) }, ...facts]} />;
 }
