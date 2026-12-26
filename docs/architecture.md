@@ -78,8 +78,9 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
-| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Manage Day screen, Save a copy, Help, the version |
+| | `Settings.tsx` | Opens from the letter at the top right, or a person when nobody is signed in: the account with Sign out or Sign in, Manage Day screen, Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
+| | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
 | | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |
@@ -277,7 +278,7 @@ flowchart LR
 
 - **Sending:** a job in the database (pg_cron) calls `home-reminders` every 15 minutes, and the emails go out through Resend from `REMINDERS_FROM`. How to set the job up stands at the end of `supabase/schema.sql`.
 - **If one fails:** a task counts as reminded only once the emails to both were accepted. Until then it is tried again.
-- **To try it:** called with `{"example": "<address>"}` and the key of the scheduled call, it sends only that address an email with made-up tasks.
+- **To try it:** called with `{"example": "<address>"}` and the key of the scheduled call, it sends only that address an email with made-up tasks. With `"weekly": true` as well, it sends the [weekly email](#weekly-email).
 
 ### Edit our home
 
@@ -332,6 +333,20 @@ The last whole week, beside the time before it. It only reads the records and ch
 | `statistics.ts` | The two methods above |
 | `Trends`, `StoolWeeks`, `WorkoutWeeks`, `ExerciseWeeks` | The page, its two cards, and the graph of one exercise |
 
+### Weekly email
+
+| | |
+|---|---|
+| Off or on | In Settings, off at first, for each person apart (`weeklyEmail` in the preferences). Not in the demo |
+| When | Mondays, at the hour chosen, 9:00 at first, in the time zone of the email reminder |
+| Contents | "Your week is ready", the days of that week and a link to `/trends`. Never anything that was recorded, because email services keep a copy |
+| A week without a stool or a workout | No email |
+| Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts` |
+
+- **Sending:** the same job as the [email reminder](#email-reminder), so nothing else has to be set up.
+- **Only one:** nothing notes that it was sent. It can go out only within an hour, and Resend drops the same email to the same person on the same day.
+- **If one fails:** the runs left in that hour try again. After that, that week has no email.
+
 ## Shared parts
 
 In `src/day/parts/`. Nothing here knows about one kind of record.
@@ -340,6 +355,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 |---|---|
 | `Card` | One kind of record on Day: its header, the icon that edits what it offers with any others before it, or a note, and its contents |
 | `Top` | The top of a page: its title and what stands at the right |
+| `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
 | `Ring`, `Change`, `Went`, `Graph` | In `Charts.tsx`: parts of a whole, a bar with what was gained or lost and the key to its colours, and values over time to slide over |
 | `Legend` | What the colours mean, each to tap to show only that |

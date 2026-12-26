@@ -125,3 +125,18 @@ it("shows the tips in Help, with the one about a password only for who has an ac
   tap("Help");
   expect(screen.queryByText("New password")).toBeNull();
 });
+
+it("turns the weekly email on at an hour of one's own, and off again", async () => {
+  await openSettings();
+  tap(/^Weekly email/);
+  const choice = screen.getByRole("combobox", { name: "Weekly email" });
+  expect(choice).toHaveValue("");
+  fireEvent.change(choice, { target: { value: "on" } });
+  fireEvent.change(await screen.findByRole("combobox", { name: "Time" }), { target: { value: "18:00" } });
+  await waitFor(() => expect(screen.getByRole("combobox", { name: "Time" })).toHaveValue("18:00"));
+  tap("Back");
+  expect(screen.getByText("Mondays at 18:00")).toBeInTheDocument();
+  tap(/^Weekly email/);
+  fireEvent.change(screen.getByRole("combobox", { name: "Weekly email" }), { target: { value: "" } });
+  await waitFor(() => expect(screen.queryByRole("combobox", { name: "Time" })).toBeNull());
+});

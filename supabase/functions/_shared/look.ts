@@ -83,28 +83,33 @@ export interface EmailWords {
   title: string;
   /** Under the title. */
   sentence: string;
-  /** The area it is about, whose header its card has. */
-  area: Area;
-  items: Item[];
+  /** The area it is about, whose header its card has, and what is in it. Without them it is only the words and the button. */
+  card?: { area: Area; items: Item[] };
+  /** What its button says. */
+  open?: string;
   /** Where in the app its button leads. */
   link: string;
   /** At the end: why someone gets it. */
   why: string;
 }
+/** The one white card of an email. */
+const cardOf = ({ area, items }: NonNullable<EmailWords["card"]>) =>
+  `<tr><td bgcolor="${LOOK.card}" style="background:${LOOK.card};border-radius:${ROUND};overflow:hidden;">` +
+  `${WIDE}><tr><td height="${LOOK.box}" bgcolor="${area.s}" style="height:${LOOK.box}px;padding:0 ${LOOK.side}px;background:${area.s};border-radius:${ROUND} ${ROUND} 0 0;">` +
+  `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28"><img src="${SITE}/icons/${area.icon}.png" width="20" height="20" alt="" style="display:block;"></td><td><h2 style="margin:0;${TITLE}${letters("title", mix(area.k, 0.78, LOOK.deep))}">${area.name}</h2></td></tr></table></td></tr></table>` +
+  `${WIDE}><tr><td style="padding:0 ${LOOK.side - INSET}px;">${WIDE}>${items.map(row).join("")}</table></td></tr></table></td></tr>`;
+
 /** A whole email, as a screen of the app: its title beside whose it is, one card with the header of its area, the main button, and below a line why it came. The app's grey has a little of the colour of that area. */
-export const emailPage = ({ title, sentence, area, items, link, why }: EmailWords) => {
-  const ground = mix(area.s, 0.2, LOOK.sky);
+export const emailPage = ({ title, sentence, card, open = "Open Lauva", link, why }: EmailWords) => {
+  const ground = card ? mix(card.area.s, 0.2, LOOK.sky) : LOOK.sky;
   return (
     `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${title}</title><meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">${STYLES}</head>` +
     `<body bgcolor="${ground}" style="margin:0;background:${ground};-webkit-text-size-adjust:100%;">${WIDE} bgcolor="${ground}"><tr><td align="center" style="padding:20px ${LOOK.side}px 24px;">${outlook(`<table role="presentation" width="${WIDTH}" cellpadding="0" cellspacing="0" border="0"><tr><td>`)}${WIDE} style="max-width:${WIDTH}px;text-align:left;font-family:${READING};-webkit-font-smoothing:antialiased;">` +
     `<tr><td>${WIDE}><tr><td><h1 style="margin:0;${TITLE}${letters("page", LOOK.ink)}">${title}</h1></td>` +
     `<td width="88" align="right"><img src="${SITE}/icons/email-head.png" width="88" height="24" alt="Lauva" style="display:block;${letters("title", LOOK.tap)}"></td></tr></table>` +
     `<p style="margin:2px 0 14px;${letters("text", LOOK.ink2)}">${sentence}</p></td></tr>` +
-    `<tr><td bgcolor="${LOOK.card}" style="background:${LOOK.card};border-radius:${ROUND};overflow:hidden;">` +
-    `${WIDE}><tr><td height="${LOOK.box}" bgcolor="${area.s}" style="height:${LOOK.box}px;padding:0 ${LOOK.side}px;background:${area.s};border-radius:${ROUND} ${ROUND} 0 0;">` +
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28"><img src="${SITE}/icons/${area.icon}.png" width="20" height="20" alt="" style="display:block;"></td><td><h2 style="margin:0;${TITLE}${letters("title", mix(area.k, 0.78, LOOK.deep))}">${area.name}</h2></td></tr></table></td></tr></table>` +
-    `${WIDE}><tr><td style="padding:0 ${LOOK.side - INSET}px;">${WIDE}>${items.map(row).join("")}</table></td></tr></table></td></tr>` +
-    `<tr><td style="padding-top:14px;">${WIDE}><tr><td align="center" bgcolor="${MAIN}" style="mso-padding-alt:12px ${LOOK.side}px;background:${MAIN};border-radius:${ROUND};"><a href="${link}" target="_blank" style="display:block;padding:12px ${LOOK.side}px;text-decoration:none;${letters("text", LOOK.deep)}line-height:20px;">Open Lauva</a></td></tr></table></td></tr>` +
-    `<tr><td style="padding-top:14px;">${WIDE}><tr><td align="center" style="padding-top:10px;border-top:1px solid ${mix(area.k, 0.16, ground)};text-align:center;${NOTE}">${why}</td></tr></table></td></tr></table>${outlook("</td></tr></table>")}</td></tr></table></body></html>`
+    (card ? cardOf(card) : "") +
+    `<tr><td style="padding-top:${card ? 14 : 0}px;">${WIDE}><tr><td align="center" bgcolor="${MAIN}" style="mso-padding-alt:12px ${LOOK.side}px;background:${MAIN};border-radius:${ROUND};"><a href="${link}" target="_blank" style="display:block;padding:12px ${LOOK.side}px;text-decoration:none;${letters("text", LOOK.deep)}line-height:20px;">${open}</a></td></tr></table></td></tr>` +
+    `<tr><td style="padding-top:14px;">${WIDE}><tr><td align="center" style="padding-top:10px;border-top:1px solid ${card ? mix(card.area.k, 0.16, ground) : LOOK.line};text-align:center;${NOTE}">${why}</td></tr></table></td></tr></table>${outlook("</td></tr></table>")}</td></tr></table></body></html>`
   );
 };

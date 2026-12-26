@@ -1,6 +1,6 @@
-import { addDays, dayAndMonth, iso, noon, two, write, writeSpan } from "../../supabase/functions/_shared/days";
+import { addDays, dayAndMonth, iso, noon, two, write } from "../../supabase/functions/_shared/days";
 
-export { addDays, addMonths, dateOfMonth, dayAndMonth, daysBetween, namedDay, two, wholeDay, write } from "../../supabase/functions/_shared/days";
+export { addDays, addMonths, dateOfMonth, dayAndMonth, daysAndMonth, daysBetween, namedDay, two, wholeDay, write } from "../../supabase/functions/_shared/days";
 
 /** Days are "2026-12-24" throughout. A day runs from 3 in the morning to 3
  * the next: what happens at one at night still belongs to the evening. */
@@ -19,9 +19,6 @@ export function momentOf(day: string, clock: string): string {
   d.setHours(h, m, 0, 0);
   return d.toISOString();
 }
-
-/** "14–20 Dec", or "28 Sept – 4 Oct" over two months. */
-export const daysAndMonth = (start: string, end: string) => writeSpan(start, end, { day: "numeric", month: "short" }).replace(/^(\d+)\s*–\s*(?=\d+ \D+$)/, "$1–");
 
 export function clockOf(moment: unknown): string {
   const d = new Date(String(moment));

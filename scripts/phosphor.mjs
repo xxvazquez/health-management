@@ -50,6 +50,7 @@ const USED = {
   sticky: "magnet-straight",
   straining: "barbell",
   trends: "trend-up",
+  email: "envelope-simple",
   floats: "sailboat",
   partly: "person-simple-swim",
   clean: "sparkle",

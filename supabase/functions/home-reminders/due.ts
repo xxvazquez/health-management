@@ -62,7 +62,7 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
     text: [`${TITLE}\n${sentence}`, ...tasks.map(({ name, state, often, last }) => [name, state, [often, last].filter(Boolean).join(" · ")].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
-    html: emailPage({ title: TITLE, sentence, area: HOME, items: tasks.map(({ name, often, short }) => ({ name: safe(name), often, ...short })), link: SHARED, why: WHY }),
+    html: emailPage({ title: TITLE, sentence, card: { area: HOME, items: tasks.map(({ name, often, short }) => ({ name: safe(name), often, ...short })) }, link: SHARED, why: WHY }),
   };
 }
 

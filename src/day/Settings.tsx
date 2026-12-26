@@ -14,6 +14,7 @@ import { Confirm, Sheet, Tools, useBackCloses } from "./parts/Sheet";
 import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 import { SaveCopy } from "./SaveCopy";
+import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
 const Letter = ({ email }: { email?: string }) => <Tile icon={email ? <Letters name={email.charAt(0)} /> : "person"} />;
 
@@ -27,7 +28,7 @@ export function Initial({ email, onOpen }: { email?: string; onOpen: () => void 
 }
 
 /** The pages inside Settings, by the name of their row. */
-type Page = "Manage Day screen" | "Help";
+type Page = "Manage Day screen" | "Weekly email" | "Help";
 
 /** What stands on Day. */
 function ManageDay() {
@@ -50,7 +51,7 @@ function ManageDay() {
 
 /** Without an account nobody is signed in and the records are sample data. */
 export function Settings({ account, unsent, unanswered, onClose }: { account?: Account; unsent: number; unanswered: number; onClose: () => void }) {
-  const { arrived } = useData();
+  const { arrived, rows } = useData();
   const [page, setPage] = useState<Page | null>(null);
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
@@ -60,11 +61,13 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
     else onClose();
     return !leaving && !page;
   });
-  const row = (name: Page, icon: IconName) => <Row picture={<Tile icon={icon} />} name={name} end={<Icon name="next" size={16} />} onClick={() => setPage(name)} />;
+  const row = (name: Page, icon: IconName, note?: string) => <Row picture={<Tile icon={icon} />} name={name} note={note} end={<Icon name="next" size={16} />} onClick={() => setPage(name)} />;
   return (
     <Sheet page={page ?? undefined} title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} left={page && <Tools onBack={() => setPage(null)} />}>
       {page === "Help" ? (
         <Help signedIn={account !== undefined} />
+      ) : page === "Weekly email" ? (
+        <WeeklyEmail />
       ) : page ? (
         <ManageDay />
       ) : (
@@ -76,6 +79,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           )}
           {/* Only once the settings are here, so that none is changed unseen. */}
           {arrived && row("Manage Day screen", "day")}
+          {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
           <Row picture={<Logo />} name={version} note={date} />

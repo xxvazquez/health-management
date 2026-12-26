@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Field } from "../parts/Fields";
+import { HourField } from "../parts/HourField";
 import { Icon } from "../parts/icons";
-import { addDays, clockOf, namedDay, throughDay, two } from "../time";
+import { addDays, clockOf, namedDay, throughDay } from "../time";
 import { firstEmails, nextEmail, REMIND_AT, type Done, type HomeTask, type TaskWords } from "./home";
-
-const HOURS = Array.from({ length: 24 }, (_, hour) => `${two(hour)}:00`);
 
 /** Whether an email reminds of a task, at what hour, and when the next one comes. The first one can be chosen only for a
  * task never recorded: any other counts from the last time it was done. */
@@ -40,16 +39,7 @@ export function Reminder({ task, last, today, onPick }: { task: HomeTask; last?:
           <Icon name="choose" size={16} />
         </Field>
       )}
-      {from && (
-        <Field label="Time">
-          <select value={at} onChange={({ target }) => onPick({ remindAt: target.value })}>
-            {HOURS.map((hour) => (
-              <option key={hour}>{hour}</option>
-            ))}
-          </select>
-          <Icon name="choose" size={16} />
-        </Field>
-      )}
+      {from && <HourField at={at} onPick={(remindAt) => onPick({ remindAt })} />}
     </>
   );
 }

@@ -24,3 +24,5 @@ export const writeSpan = (start: string, end: string, options: Intl.DateTimeForm
 export const dayAndMonth = (day: string) => write(day, { day: "numeric", month: "short" });
 export const namedDay = (day: string) => `${write(day, { weekday: "short" })} ${dayAndMonth(day)}`;
 export const wholeDay = (day: string) => write(day, { weekday: "long", day: "numeric", month: "short" });
+/** "14–20 Dec", or "28 Sept – 4 Oct" over two months. */
+export const daysAndMonth = (start: string, end: string) => writeSpan(start, end, { day: "numeric", month: "short" }).replace(/^(\d+)\s*–\s*(?=\d+ \D+$)/, "$1–");

@@ -1766,7 +1766,8 @@ create policy "household_task_completions_delete_pair" on public.household_task_
 );
 
 -- Home reminders: schedule the home-reminders Edge Function, which emails two
--- linked people the home tasks that are due.
+-- linked people the home tasks that are due, and on Mondays tells whoever wants
+-- it that Trends has a new week.
 -- Run this once, filling in your own project ref. The job authenticates
 -- with the project's secret key (Dashboard -> Project Settings -> API Keys ->
 -- Secret keys), kept in Supabase Vault rather than typed into the job, and

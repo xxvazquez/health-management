@@ -6,12 +6,17 @@
 // fails, the next run sends again, and Resend drops what someone already got:
 // the same email to the same person has the same Idempotency-Key.
 //
+// On Mondays it also emails that Trends has a new week, to whoever turned that on
+// in Settings and recorded something in it. Nothing notes that it was sent: it
+// goes out only within an hour, where that key keeps it to one.
+//
 // Called with {"example": "<address>"}, it only sends that address the email
-// with made-up tasks. It needs the same key as the scheduled call.
+// with made-up tasks, and with "weekly": true the one of Mondays. It needs the same key as the scheduled call.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isScheduledCall, secretKey } from "../_shared/keys.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
+import { isWeekly, weekBefore, weeklyEmail } from "./weekly.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 const timeZone = Deno.env.get("DIGEST_TIMEZONE") || "Europe/Warsaw";
@@ -61,13 +66,7 @@ async function remind(): Promise<number> {
   let sent = 0;
   for (const home of homes.values()) {
     const email = emailOf(home.due, now.day);
-    const accepted = await Promise.all(
-      home.people.map(async (person) => {
-        const { data, error } = await supabase.auth.admin.getUserById(person);
-        if (error || !data.user?.email) return false;
-        return send(data.user.email, now.day, email);
-      }),
-    );
+    const accepted = await Promise.all(home.people.map((person) => sendTo(person, now.day, email)));
     if (!accepted.every(Boolean)) continue;
     read(await supabase.from("home_tasks").update({ reminded_on: now.day }).in("id", home.due.map(({ task }) => task.id)).select("id"));
     sent += accepted.length;
@@ -75,17 +74,40 @@ async function remind(): Promise<number> {
   return sent;
 }
 
+async function sendTo(person: string, day: string, email: ReturnType<typeof emailOf>): Promise<boolean> {
+  const { data, error } = await supabase.auth.admin.getUserById(person);
+  if (error || !data.user?.email) return false;
+  return send(data.user.email, day, email);
+}
+
+/** Whether a person recorded a stool or a workout in those days. */
+async function recorded(person: string, { from, to }: { from: string; to: string }): Promise<boolean> {
+  const found = await Promise.all(["stool_logs", "workout_logs"].map(async (table) => read(await supabase.from(table).select("id").eq("user_id", person).gte("date", from).lte("date", to).limit(1)) as { id: string }[]));
+  return found.some((rows) => rows.length > 0);
+}
+
+async function tellOfWeek(): Promise<number> {
+  const now = localNow(timeZone);
+  const wanted = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail").not("prefs->>weeklyEmail", "is", null)) as { user_id: string; at: string }[];
+  const sent = await Promise.all(wanted.filter(({ at }) => isWeekly(at, now)).map(async ({ user_id }) => (await recorded(user_id, weekBefore(now.day))) && sendTo(user_id, now.day, weeklyEmail(now.day))));
+  return sent.filter(Boolean).length;
+}
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!isScheduledCall(request)) return new Response("Unauthorized", { status: 401 });
   if (!Deno.env.get("RESEND_API_KEY")) return new Response("RESEND_API_KEY is missing", { status: 500 });
   try {
-    const { example } = await request.json().catch(() => ({}));
+    const { example, weekly } = await request.json().catch(() => ({}));
     if (example) {
       const { day } = localNow(timeZone);
-      return Response.json({ sent: Number(await send(example, day, exampleOf(day))) });
+      return Response.json({ sent: Number(await send(example, day, weekly ? weeklyEmail(day) : exampleOf(day))) });
     }
-    return Response.json({ sent: await remind() });
+    // One that fails doesn't keep the other from going out.
+    const runs = await Promise.allSettled([remind(), tellOfWeek()]);
+    const failed = runs.find((run) => run.status === "rejected");
+    if (failed) throw failed.reason;
+    return Response.json({ sent: runs.reduce((sum, run) => sum + (run.status === "fulfilled" ? run.value : 0), 0) });
   } catch (error) {
     console.error("home-reminders failed", error);
     return new Response("Failed", { status: 500 });
