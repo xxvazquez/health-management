@@ -16,7 +16,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isScheduledCall, secretKey } from "../_shared/keys.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
-import { isWeekly, weekBefore, weeklyEmail } from "./weekly.ts";
+import { isWeekly, recordsShown, weekBefore, weeklyEmail, type Area } from "./weekly.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 const timeZone = Deno.env.get("DIGEST_TIMEZONE") || "Europe/Warsaw";
@@ -80,16 +80,21 @@ async function sendTo(person: string, day: string, email: ReturnType<typeof emai
   return send(data.user.email, day, email);
 }
 
-/** Whether a person recorded a stool or a workout in those days. */
-async function recorded(person: string, { from, to }: { from: string; to: string }): Promise<boolean> {
-  const found = await Promise.all(["stool_logs", "workout_logs"].map(async (table) => read(await supabase.from(table).select("id").eq("user_id", person).gte("date", from).lte("date", to).limit(1)) as { id: string }[]));
+/** Whether a person recorded something in those days that Trends shows them. An archived exercise isn't there either. */
+async function recorded(person: string, tables: ReturnType<typeof recordsShown>, { from, to }: { from: string; to: string }): Promise<boolean> {
+  const found = await Promise.all(
+    tables.map(async (table) => {
+      const those = table === "workout_logs" ? supabase.from(table).select("id, workout_items!inner(is_archived)").eq("workout_items.is_archived", false) : supabase.from(table).select("id");
+      return read(await those.eq("user_id", person).gte("date", from).lte("date", to).limit(1)) as { id: string }[];
+    }),
+  );
   return found.some((rows) => rows.length > 0);
 }
 
 async function tellOfWeek(): Promise<number> {
   const now = localNow(timeZone);
-  const wanted = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail").not("prefs->>weeklyEmail", "is", null)) as { user_id: string; at: string }[];
-  const sent = await Promise.all(wanted.filter(({ at }) => isWeekly(at, now)).map(async ({ user_id }) => (await recorded(user_id, weekBefore(now.day))) && sendTo(user_id, now.day, weeklyEmail(now.day))));
+  const wanted = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail, hidden:prefs->hiddenOnDay").not("prefs->>weeklyEmail", "is", null)) as { user_id: string; at: string; hidden: Partial<Record<Area, boolean>> | null }[];
+  const sent = await Promise.all(wanted.filter(({ at }) => isWeekly(at, now)).map(async ({ user_id, hidden }) => (await recorded(user_id, recordsShown(hidden), weekBefore(now.day))) && sendTo(user_id, now.day, weeklyEmail(now.day))));
   return sent.filter(Boolean).length;
 }
 

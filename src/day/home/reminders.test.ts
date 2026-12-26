@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { dueNow, emailOf, localNow, type EntryRow, type TaskRow } from "../../../supabase/functions/home-reminders/due";
-import { isWeekly, weeklyEmail } from "../../../supabase/functions/home-reminders/weekly";
+import { isWeekly, recordsShown, weeklyEmail } from "../../../supabase/functions/home-reminders/weekly";
 
 const task = (more: Partial<TaskRow> = {}): TaskRow => ({ id: "m", owner_id: "me", name: "Rotate the mattress", repeat: "quarterly", every: 1, remind_from: "2027-01-05", remind_at: "18:00", reminded_on: null, ...more });
 const done = (date: string): EntryRow => ({ task_id: "m", date, covers: "day" });
@@ -34,6 +34,12 @@ it("tells of a new week on Mondays only, within the hour after the one chosen", 
   const at = (day: string, clock: string) => isWeekly("09:00", { day, clock });
   expect([at("2026-12-28", "08:45"), at("2026-12-28", "09:00"), at("2026-12-28", "09:59"), at("2026-12-28", "10:00"), at("2026-12-27", "09:00"), at("2026-12-29", "09:00")]).toEqual([false, true, true, false, false, false]);
   expect(isWeekly("23:00", { day: "2026-12-28", clock: "23:45" })).toBe(true);
+});
+
+it("looks only at what isn't hidden in Settings", () => {
+  expect(recordsShown(null)).toEqual(["stool_logs", "workout_logs"]);
+  expect(recordsShown({ workout: true, stool: false })).toEqual(["stool_logs"]);
+  expect(recordsShown({ workout: true, stool: true })).toEqual([]);
 });
 
 it("writes nothing of what was recorded in the email of the week, only where to see it", () => {

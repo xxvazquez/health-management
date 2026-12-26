@@ -16,6 +16,12 @@ export function isWeekly(at: string, now: Now): boolean {
 /** The week that ended the day before that Monday. */
 export const weekBefore = (monday: string) => ({ from: addDays(monday, -7), to: addDays(monday, -1) });
 
+/** The areas of Trends, by their name in the app, and where their records are. */
+const RECORDS = { stool: "stool_logs", workout: "workout_logs" } as const;
+export type Area = keyof typeof RECORDS;
+/** Where to look for something to tell of. What a person hides in Settings isn't on Trends, so it doesn't count here. */
+export const recordsShown = (hidden: Partial<Record<Area, boolean>> | null) => (Object.keys(RECORDS) as Area[]).filter((area) => hidden?.[area] !== true).map((area) => RECORDS[area]);
+
 const TITLE = "Your week is ready";
 const OPEN = "Open Trends";
 const WHY = "You get this on Mondays. Change it in Settings.";

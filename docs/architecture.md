@@ -340,7 +340,7 @@ The last whole week, beside the time before it. It only reads the records and ch
 | Off or on | In Settings, off at first, for each person apart (`weeklyEmail` in the preferences). Not in the demo |
 | When | Mondays, at the hour chosen, 9:00 at first, in the time zone of the email reminder |
 | Contents | "Your week is ready", the days of that week and a link to `/trends`. Never anything that was recorded, because email services keep a copy |
-| A week without a stool or a workout | No email |
+| A week with nothing to show | No email. An area hidden in Settings and an archived exercise count as nothing, because Trends leaves them out too |
 | Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts` |
 
 - **Sending:** the same job as the [email reminder](#email-reminder), so nothing else has to be set up.
