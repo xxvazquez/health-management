@@ -23,5 +23,5 @@ export function ExerciseIcon({ name, size = 24 }: { name: string; size?: number 
   const lift = LIFTS[ALSO[plain] ?? plain];
   if (lift) return <Drawing size={size}>{lift}</Drawing>;
   const move = MOVES.find(([word]) => word.test(plain))?.[1];
-  return <Icon name={move ?? "straining"} size={size} />;
+  return <Icon name={move ?? "workout"} size={size} />;
 }

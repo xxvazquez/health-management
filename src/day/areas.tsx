@@ -10,7 +10,7 @@ export type Area = "stool" | "workout" | "routines";
 /** What Day has a card for, in the order of the screen. */
 export const AREAS: Record<Area, { name: string; icon: ReactNode }> = {
   stool: { name: "Stool", icon: <StoolIcon /> },
-  workout: { name: "Workout", icon: <Icon name="straining" /> },
+  workout: { name: "Workout", icon: <Icon name="workout" /> },
   routines: { name: "Routines", icon: <Icon name="routines" /> },
 };
 export const AREA_NAMES = Object.keys(AREAS) as Area[];
