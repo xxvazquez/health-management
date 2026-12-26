@@ -3,7 +3,8 @@
 .day .lookback { gap: 4px; font: 400 var(--title) var(--reading); min-height: var(--box); border-radius: var(--round); color: var(--tap); white-space: nowrap; }
 .day .lookback select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .day .top .lookback { margin-right: 0; }
-.day header .lookback { color: inherit; width: fit-content; margin-left: calc(-1 * var(--gap)); }
+.day :is(header, h3) .lookback { color: inherit; }
+.day header .lookback { width: fit-content; margin-left: calc(-1 * var(--gap)); }
 /* Sliding over it reads it, while the page still scrolls up and down. */
 .day .graph { margin: 0 var(--side); border-radius: var(--round-mark); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .day .graph svg { overflow: visible; }

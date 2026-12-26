@@ -18,16 +18,16 @@ import { HomePaper } from "./HomePaper";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
 
-/** The home tasks two people share, tracked in the app or on paper. On the phone a tap marks one as done on
+/** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day by whoever is chosen; on paper a month is filled in afterwards. */
 export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: string; onEdit: () => void; onPrint: () => void; onTrends?: () => void } & Omit<ComponentProps<typeof HomePaper>, "who" | "month">) {
   const { read } = useData();
-  const { us, tasks, done, names, looks, paper, dated } = useHome();
+  const { list, words, us, tasks, done, names, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
   const [month, setMonth] = useState(sheets.today.slice(0, 7));
   const marked = Object.keys(sheets.marks).length > 0;
-  const offered = tasks.filter((task) => !task.archived);
+  const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
   const byId = (id: string) => offered.find((task) => task.id === id)!;
   const sheet = (task: HomeTask) => onSheet(done, task, day);
   const that = (task: HomeTask) => done.filter((one) => one === sheet(task) || (one.taskId === task.id && one.covers === "day" && one.date === day));
@@ -53,12 +53,20 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: s
     const last = earlier(task);
     return last ? `${task.name}, last ${last}${late(task) ? ", late" : ""}` : task.name;
   };
+  const last = (
+    <Toggle says="Last time" on={dated} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], list, on)])}>
+      Last
+    </Toggle>
+  );
+  const months = <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} />;
+  /** With nobody to choose, the month or the switch would leave the rest of a row empty. So it stands on the first heading. */
+  const alone = !us.partner;
 
   return (
     <Card
-      title="Our home"
-      icon={<Icon name="home" />}
-      tone="home"
+      title={words.title}
+      icon={<Icon name={list} />}
+      tone={list}
       busy={paper && marked}
       onEdit={onEdit}
       onTrends={onTrends}
@@ -70,19 +78,15 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: s
     >
       {failed && <NotSaved />}
       {offered.length === 0 ? (
-        <Word onClick={onEdit}>Add your home tasks</Word>
-      ) : (
+        <Word onClick={onEdit}>Add your {words.many}</Word>
+      ) : !alone && (
         <div className="slims">
-          {paper ? <Month month={month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={setMonth} /> : us.partner && <p>Done by</p>}
-          {us.partner && <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />}
-          {!paper && (
-            <Toggle says="Last time" on={dated} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], on)])}>
-              Last
-            </Toggle>
-          )}
+          {paper ? months : <p>Done by</p>}
+          <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />
+          {!paper && last}
         </div>
       )}
-      {offered.length > 0 && paper && <HomePaper {...sheets} month={month} who={who} />}
+      {offered.length > 0 && paper && <HomePaper {...sheets} month={month} who={who} end={alone && months} />}
       {filled && (
         <Confirm
           question="Take it away?"
@@ -98,10 +102,12 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, ...sheets }: { day: s
       {!paper && (
         <>
           {offered.length > 0 && <Earlier day={day} today={sheets.today} />}
-          {inGroups(offered).map((group) => (
+          {inGroups(offered).map((group, i) => (
             <Boxes
               key={group.name}
               heading={group.name}
+              end={i === 0 && alone && last}
+              steady
               words={group.tasks.map((task) => task.id)}
               chosen={group.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}
               closed={group.name !== "Daily"}

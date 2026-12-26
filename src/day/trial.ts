@@ -52,6 +52,19 @@ function sample(today: string, owner: string): [string, Row][] {
     ["Service the car", "Car", "twice-yearly", 1, "car"],
     ["Rotate the mattress", "Bedroom", "quarterly", 1, "bed-double"],
   ];
+  // What one person does for themselves, on a page of the sheets with headings.
+  const routines: [string, string, string, number, string][] = [
+    ["Balanced breakfast", "Morning", "daily", 1, "egg-fried"],
+    ["10-minute break", "Work", "weekdays", 2, "timer"],
+    ["15-minute walk", "Afternoon", "daily", 1, "footprints"],
+    ["Dinner by 21:00", "Night", "daily", 1, "utensils"],
+    ["Night routine", "Night", "daily", 1, "moon"],
+    ["Batch-cook soup", "Weekend", "weekly", 1, "soup"],
+  ];
+  const kept = (ago: number, n: number): [string, Row] => {
+    const date = addDays(today, -ago);
+    return ["home_task_entries", { id: id("d100", ago * 10 + n), user_id: owner, task_id: id("c100", n + 1), person_id: owner, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, added_by: owner, created_at: momentOf(date, "21:00") }];
+  };
   const did = (ago: number, n: number, who: "me" | "partner" | "both", set = 0): [string, Row] => {
     const date = addDays(today, -ago);
     return ["home_task_entries", { id: id("d000", ago * 1000 + n * 10 + set), user_id: owner, task_id: id("c000", n + 1), person_id: who === "me" ? owner : who === "both" ? null : who, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, added_by: owner, created_at: momentOf(date, "20:00") }];
@@ -73,6 +86,11 @@ function sample(today: string, owner: string): [string, Row][] {
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],
     ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
     ...home,
+    ...routines.map(([name, section, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c100", n + 1), user_id: owner, name, category: "My routines", is_shared: false, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section, icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
+    ...Array.from({ length: 40 }, (_, i) => i + 1).flatMap((ago) => [0, 2, 3, 4].filter((n) => (ago + n) % 4).map((n) => kept(ago, n))),
+    ["categories", { id: id("a100", 0), user_id: owner, item_type: "habit", name: "Daily" }],
+    ...["Read", "Stretch"].map((name, n): [string, Row] => ["habit_items", { id: id("e100", n + 1), user_id: owner, name, category_id: id("a100", 0), is_archived: false, updated_at: start }]),
+    ...Array.from({ length: 30 }, (_, i): [string, Row] => ["habit_logs", { id: id("f100", i + 1), user_id: owner, item_id: id("e100", (i % 2) + 1), date: addDays(today, -90 - i), value: 1, updated_at: start }]),
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
     ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),
     ...[2, 5, 9, 12, 16, 19].flatMap((ago, i) => [lift(ago, 0, 60 - i * 2.5), ...(i ? [] : [lift(ago, 0, 62.5, 1)]), i % 2 ? lift(ago, 2, 80 - i * 2.5) : lift(ago, 1, 42.5 - i * 1.25), ...(i % 3 ? [] : [lift(ago, 4, 15)])]),

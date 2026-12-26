@@ -288,8 +288,8 @@ export function startsIn(kind: SheetKind, month: string, started: string): boole
 }
 
 /** The PDF's file name. */
-export function sheetFileName(month: string, fromHalf: boolean): string {
-  return `Home sheets – ${long(month)}${fromHalf ? " (from 17th)" : ""}.pdf`;
+export function sheetFileName(name: string, month: string, fromHalf: boolean): string {
+  return `${name} – ${long(month)}${fromHalf ? " (from 17th)" : ""}.pdf`;
 }
 
 /** Tasks print in lowercase; names inside them (Q10, vitamin D) stay as written. */

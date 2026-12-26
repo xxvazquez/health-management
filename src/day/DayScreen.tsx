@@ -7,7 +7,7 @@ import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
 import { AREA_NAMES, isShown, type Area } from "./areas";
 import { Calendar } from "./Calendar";
-import { useHomeDay } from "./home/useHomeDay";
+import { useHomeDay, useRoutinesDay } from "./home/useHomeDay";
 import { Arriving } from "./parts/Arriving";
 import { Icon } from "./parts/icons";
 import { Hint, Quiet } from "./parts/Message";
@@ -26,7 +26,7 @@ import { Week } from "./Week";
 import { useWorkoutDay } from "./workout/useWorkoutDay";
 import "./styles/index.css";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links"];
+const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links", "habit_items", "habit_logs"];
 
 /** With a real project, the records of whoever is signed in. `first` is the place that the address opens. */
 export function DayScreen({ open, first = "day" }: { open?: () => Promise<Source>; first?: Place }) {
@@ -131,8 +131,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()) };
   const stool = useStoolDay({ ...chosen, onTrends: () => go("trends", "stool") });
   const workout = useWorkoutDay({ ...chosen, onTrends: () => go("trends", "workout") });
+  const routines = useRoutinesDay({ day, today });
   const home = useHomeDay({ day, today, onPick: pick, onTrends: () => go("trends", "home") });
-  const areas: Record<Area, OnDay> = { stool, workout };
+  const areas: Record<Area, OnDay> = { stool, workout, routines };
   const here = place === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] }));
 
   const problems = waiting.filter((entry) => entry.problem);
@@ -184,6 +185,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {stool.sheets}
       {workout.sheets}
+      {routines.sheets}
       {home.sheets}
     </>
   );

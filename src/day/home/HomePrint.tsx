@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useData } from "@/data/DataProvider";
 import { downloadFile } from "@/lib/exportData";
 import { Boxes } from "../parts/Boxes";
 import { Word } from "../parts/Button";
@@ -14,7 +13,7 @@ import { addMonths, monthName } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
 import { Picture } from "../parts/pictures";
 import { kindSpan, paperPages, sheetFileName, sheetPages, startsIn, type SheetKind, type SheetPage } from "./sheets";
-import { homeSettings, setHome } from "./home";
+import type { ListSettings } from "./home";
 import { useHome } from "./useHome";
 
 const KINDS: { name: string; kinds: SheetKind[] }[] = [
@@ -23,7 +22,7 @@ const KINDS: { name: string; kinds: SheetKind[] }[] = [
   { name: "Monthly and yearly", kinds: ["monthly", "seasonal"] },
 ];
 
-const pictureOf = (page: SheetPage) => <Picture icon={page.sections[0].rows.find((task) => task.icon)?.icon ?? null} name={page.name} />;
+const pictureOf = (page: SheetPage) => <Picture icon={page.sections[0].rows.find((task) => task.icon)?.icon ?? "calendar"} name={page.name} />;
 
 /** Gives the PDF to the phone's own share window, which can print it, or
  * saves it. False when the phone wants a fresh tap for that. */
@@ -44,9 +43,8 @@ async function deliver(file: File): Promise<boolean> {
 
 /** The month's sheets of paper as one PDF, with the pages that are chosen. */
 export function HomePrint({ today, onClose }: { today: string; onClose: () => void }) {
-  const { read } = useData();
   const { change } = useChanges();
-  const { us, tasks, settings } = useHome();
+  const { list, words, tasks, settings, set } = useHome();
   const now = today.slice(0, 7);
   const [month, setMonth] = useState(now);
   const [half, setHalf] = useState(false);
@@ -65,13 +63,10 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const daily = pages.filter((page) => page.kind === "daily");
   const country = settings.country ?? "";
   const off = country ? daily.map((page) => page.name).filter((name) => settings.holidaysOff?.includes(name)) : [];
-  const store = (changed: (now: typeof settings) => Partial<typeof settings>) => {
+  const store = (changed: (now: ListSettings) => Partial<ListSettings>) => {
     setWrong("");
     setReady(null);
-    void change(async () => {
-      const stored = await read("home_settings");
-      return [setHome(stored, us, changed(homeSettings(stored)))];
-    });
+    void change(async () => [await set(changed)]);
   };
   const pick = (keys: string[], on: boolean) => {
     setPicked((before) => ({ ...before, ...Object.fromEntries(keys.map((key) => [key, on])) }));
@@ -90,13 +85,13 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           setWrong("Couldn’t get the bank holidays. Try again, or choose None.");
           return setBusy(false);
         }
-        const { buildHomeSheetsPdf } = await import("./sheetsPdf");
-        const bytes = await buildHomeSheetsPdf(paperPages(chosen, first, { started, fromHalf: half }), (day, category) => off.includes(category) && days.has(day));
-        file = new File([bytes as BlobPart], sheetFileName(first, half), { type: "application/pdf" });
+        const { buildSheetsPdf } = await import("./sheetsPdf");
+        const bytes = await buildSheetsPdf(words.file, paperPages(chosen, first, { started, fromHalf: half }), (day, category) => off.includes(category) && days.has(day));
+        file = new File([bytes as BlobPart], sheetFileName(words.file, first, half), { type: "application/pdf" });
       }
       // The next weekly and yearly sheets follow on from the first ones printed.
       if (!settings.started && chosen.some((page) => page.kind !== "daily"))
-        await change(async () => [setHome(await read("home_settings"), us, { started })]);
+        await change(async () => [await set(() => ({ started }))]);
       if (await deliver(file)) onClose();
       else setReady(file);
     } catch {
@@ -109,7 +104,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
     <Sheet
       title="Print"
       icon={<Icon name="print" />}
-      tone="home"
+      tone={list}
       onClose={onClose}
       left={<Word onClick={onClose}>Cancel</Word>}
       right={
@@ -163,7 +158,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           onPick={(name) => store(({ holidaysOff = [] }) => ({ holidaysOff: holidaysOff.includes(name) ? holidaysOff.filter((other) => other !== name) : [...holidaysOff, name] }))}
         />
       )}
-      {pages.length === 0 && <Quiet>No home tasks to print yet.</Quiet>}
+      {pages.length === 0 && <Quiet>No {words.many} to print yet.</Quiet>}
       {KINDS.map(({ name, kinds }) => {
         const some = pages.filter((page) => kinds.includes(page.kind));
         const on = some.filter((page) => isPicked(page.key, page.kind));

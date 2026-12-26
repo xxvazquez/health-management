@@ -1,11 +1,12 @@
 # Data model
 
-What Lauva stores for **stool**, **workout** and **home tasks**.
+What Lauva stores for **stool**, **workout**, **routines** and **home tasks**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
 - [Workout](#workout)
 - [Our home](#our-home)
+- [Routines](#routines)
 - [Settings](#settings)
 - [On the phone](#on-the-phone)
 
@@ -19,14 +20,15 @@ What Lauva stores for **stool**, **workout** and **home tasks**.
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The group every exercise belongs to in the database | Added when there is none |
 | `user_preferences` | The person's [settings](#settings), such as how the stool sheet is arranged | Changed |
-| `home_tasks` | The home tasks two people share | Added, changed, archived. Deleted only if nothing is recorded |
+| `home_tasks` | The home tasks two people share, and the [routines](#routines) of one | Added, changed, archived. Deleted only if nothing is recorded |
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
 | `home_settings` | What the two set for their home | Changed |
 | `partner_links` | Which two people are linked | Only read |
+| `habit_items`, `habit_logs` | Earlier habits, and the days they were marked | Only read, to make a [routine](#routines) of one |
 | `period_logs` | One row per day of a period | Shown as a line in the week and in the calendar |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
-- Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it.
+- Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it. A routine is only for its owner.
 - `updated_at` tells two versions of a record apart ([saving](architecture.md#saving)).
 
 ## Stool
@@ -137,6 +139,8 @@ erDiagram
     HOME_TASKS {
         uuid id PK
         uuid owner_id FK "who added it"
+        boolean is_shared "false is a routine"
+        boolean print_only "a routine only on paper"
         text name
         text category "its printed page"
         text repeat "daily / weekdays / weekly / monthly / quarterly / twice-yearly"
@@ -183,6 +187,29 @@ erDiagram
 | `country` | For the bank holidays, such as `PL` |
 | `holidaysOff` | The categories that have the holidays crossed out |
 
+## Routines
+
+They are rows of the same two tables as [Our home](#our-home), with these differences:
+
+| | Our home | Routines |
+|---|---|---|
+| `home_tasks.is_shared` | `true` | `false` |
+| Who can read and change it | Both linked people | Only its owner |
+| `home_task_entries.person_id` | Either person, or empty for both | Always the owner |
+| Settings | `home_settings`, for both people | `routines` in `user_preferences`, with the same keys |
+| `print_only` | Not in the app | On the printed sheets and in Edit, never recorded |
+| `remind_from` | An email to both | Never set |
+
+- **Until a routine setting is chosen,** `started` and `country` are those of the home.
+- **An earlier habit becomes a routine** when the person taps Add. Its rows stay as they are.
+
+| From | To |
+|---|---|
+| `habit_items` | A `home_tasks` row with the same `id`, planned every day. If a routine has that name already, the days go to it |
+| `habit_logs` | One `home_task_entries` row for each day, with the `id` of the log. A day the routine has already is left out |
+| A `value` of 0 | Nothing: it wasn't done |
+| A `value` above 1 | An amount, such as minutes of sleep. That habit isn't offered |
+
 ## Settings
 
 `user_preferences` is one row per person, with every setting in `prefs`.
@@ -194,7 +221,8 @@ erDiagram
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
 | `weeklyEmail` | The hour of the [weekly email](architecture.md#weekly-email), such as `"09:00"`. Absent or null = no email |
-| `homeDates` | Whether each home task shows when it was last done |
+| `homeDates`, `routineDates` | Whether each home task, or each routine, shows when it was last done |
+| `routines` | How [routines](#routines) are tracked and printed |
 | `homeNames` | `partner`: what the person calls the other one. Absent = "Partner" |
 
 ## On the phone

@@ -6,7 +6,10 @@ import { sameWord, tidy } from "../parts/words";
 import { addDays, namedDay, shortDay, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, yearBlock } from "./sheets";
 
-export { after, canRemind, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
+export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
+
+/** The two lists of tasks: what two people share at home, and what one person does for themselves. */
+export type ListName = "home" | "routines";
 
 /** With more circles a task would be higher than a sheet. */
 export const MOST_TIMES = 15;
@@ -47,6 +50,8 @@ export interface HomeTask {
   remindFrom?: string;
   /** The hour it comes at, "09:00". */
   remindAt?: string;
+  /** Stands on the printed sheets and is never recorded here. */
+  paperOnly?: boolean;
 }
 
 /** Who did something: the person here, the other one, or both together. */
@@ -65,15 +70,16 @@ export interface Done {
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
-/** Every shared task in its order, the archived ones included. */
-export function tasksFrom(rows: Row[]): HomeTask[] {
+/** Every task of one list in its order, the archived ones included. */
+export function tasksFrom(rows: Row[], list: ListName = "home"): HomeTask[] {
+  const shared = list === "home";
   return rows
-    .filter((row) => row.is_shared === true && !row.print_only && text(row.repeat) in REPEATS)
+    .filter((row) => (row.is_shared === true) === shared && !(shared && row.print_only) && text(row.repeat) in REPEATS)
     .map((row) => ({
       id: String(row.id),
       name: String(row.name),
       category: text(row.page) || text(row.category),
-      shared: true,
+      shared,
       repeat: row.repeat as Repeat,
       every: Number(row.every) || 1,
       starts: text(row.starts_on),
@@ -87,6 +93,7 @@ export function tasksFrom(rows: Row[]): HomeTask[] {
       icon: text(row.icon) || null,
       remindFrom: text(row.remind_from),
       remindAt: text(row.remind_at).slice(0, 5) || REMIND_AT,
+      paperOnly: row.print_only === true,
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : 1));
 }
@@ -173,9 +180,9 @@ function personOf(who: Who, { me, partner }: Us): string | null {
   if (!partner) throw new Error("There is no partner");
   return who === "both" ? null : partner;
 }
-export const addDone = (taskId: string, who: Who, date: string, covers: Covers, amount: number, us: Us): Change => ({
+export const addDone = (taskId: string, who: Who, date: string, covers: Covers, amount: number, us: Us, { id = crypto.randomUUID() as string, at = new Date().toISOString() as unknown } = {}): Change => ({
   table: "home_task_entries",
-  row: { id: crypto.randomUUID(), task_id: taskId, person_id: personOf(who, us), month: `${date.slice(0, 7)}-01`, date, covers, amount, added_by: us.me, created_at: new Date().toISOString() },
+  row: { id, task_id: taskId, person_id: personOf(who, us), month: `${date.slice(0, 7)}-01`, date, covers, amount, added_by: us.me, created_at: at },
 });
 export const removeDone = (one: Done): Change => ({ table: "home_task_entries", remove: { id: one.id } });
 
@@ -243,9 +250,9 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
   remind_at: remindAt,
 });
 export const changeTask = (id: string, words: TaskWords): Change => ({ table: "home_tasks", edit: { id, ...columns(words) } });
-export const addTask = (tasks: HomeTask[], words: TaskWords): Change => ({
+export const addTask = (tasks: HomeTask[], words: TaskWords, list: ListName, { id = crypto.randomUUID() as string, archived = false } = {}): Change => ({
   table: "home_tasks",
-  row: { id: crypto.randomUUID(), ...columns(words), is_shared: true, is_archived: false, print_only: false, sort_order: Math.max(-1, ...tasks.map((task) => task.sortOrder)) + 1 },
+  row: { id, ...columns(words), is_shared: list === "home", is_archived: archived, print_only: false, sort_order: Math.max(-1, ...tasks.map((task) => task.sortOrder)) + 1 },
 });
 
 /** The new order of one group. The tasks take the places that group had, so the others stay where they are. */
@@ -259,7 +266,7 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
 
 /** Everything about a task, in words, to compare two versions of it. */
 export function taskInWords(row: Row): string[] {
-  const [task] = tasksFrom([row]);
+  const [task] = tasksFrom([row], row.is_shared === true ? "home" : "routines");
   if (!task) return [];
   const often = `${writeOften(task)}${(task.every ?? 1) > 1 ? `, from ${task.starts && namedDay(task.starts)}` : ""}`;
   return [
@@ -273,8 +280,7 @@ export function taskInWords(row: Row): string[] {
     task.archived ? "Archived" : "In use",
   ];
 }
-export const settingsInWords = (row: Row | null): string[] => {
-  const { tracking, started, country, holidaysOff } = homeSettings(row ? [row] : []);
+export const settingsInWords = ({ tracking, started, country, holidaysOff }: ListSettings): string[] => {
   return [tracking === "paper" ? "Tracked on paper" : "Tracked in the app", `Sheets from ${started ? namedDay(started) : "the first one printed"}`, `Bank holidays: ${country || "none"}`, `Crossed out for ${holidaysOff?.join(", ") || "none"}`];
 };
 
@@ -284,8 +290,8 @@ export function nameTaken(tasks: HomeTask[], name: string, repeat: Repeat, id?: 
   return there ? (there.archived ? "Archived" : groupOf(there).name) : null;
 }
 
-/** What belongs to the home and not to one person. */
-interface HomeSettings {
+/** How a list is tracked and printed. Those of the home belong to both people, those of the routines to one. */
+export interface ListSettings {
   /** Where the tasks are tracked: on paper or in the app, never both at once. */
   tracking?: "paper" | "phone";
   /** The first day the sheets were used. Weekly ones hold 15 weeks from there, yearly ones 12 months. */
@@ -297,16 +303,25 @@ interface HomeSettings {
 }
 /** If both ever made one, before seeing the other's, the older counts for both. One not sent yet is the newest. */
 const homeRow = (rows: Row[]) => [...rows].sort((a, b) => (`${text(a.created_at) || "9"} ${String(a.owner_id)}` < `${text(b.created_at) || "9"} ${String(b.owner_id)}` ? -1 : 1))[0] as Row | undefined;
-export const homeSettings = (rows: Row[]) => prefsOf(homeRow(rows)) as HomeSettings;
-export function setHome(rows: Row[], { me }: Us, changed: Partial<HomeSettings>): Change {
+export const homeSettings = (rows: Row[]) => prefsOf(homeRow(rows)) as ListSettings;
+export function setHome(rows: Row[], { me }: Us, changed: Partial<ListSettings>): Change {
   const row = homeRow(rows);
   return { table: "home_settings", row: { owner_id: row?.owner_id ?? me, prefs: { ...prefsOf(row), ...changed } } };
 }
 
+const ownRoutines = (preferences: Row | undefined) => (prefsOf(preferences).routines ?? {}) as ListSettings;
+/** Routines are printed with the sheets of the home, so they count from the same day and have the same country until another is chosen. */
+export function routineSettings(preferences: Row | undefined, homes: Row[]): ListSettings {
+  const { started, country } = homeSettings(homes);
+  return { started, country, ...ownRoutines(preferences) };
+}
+export const setRoutines = (preferences: Row | undefined, changed: Partial<ListSettings>): Change => savePrefs(preferences, { routines: { ...ownRoutines(preferences), ...changed } });
+
 /** Each person has the same animal and colour on both phones: the first pair is of whoever's settings the home has. */
 export const looksOf = (rows: Row[], { partner }: Us): Record<Who, Who> => (partner && homeRow(rows)?.owner_id === partner ? { me: "partner", partner: "me", both: "both" } : { me: "me", partner: "partner", both: "both" });
 
-/** Whether each task shows when it was last done. */
-export const isDated = (preferences: Row | undefined) => prefsOf(preferences).homeDates === true;
-export const dateThem = (preferences: Row | undefined, dated: boolean): Change => savePrefs(preferences, { homeDates: dated });
+/** Whether each task of a list shows when it was last done. */
+const DATED: Record<ListName, string> = { home: "homeDates", routines: "routineDates" };
+export const isDated = (preferences: Row | undefined, list: ListName) => prefsOf(preferences)[DATED[list]] === true;
+export const dateThem = (preferences: Row | undefined, list: ListName, dated: boolean): Change => savePrefs(preferences, { [DATED[list]]: dated });
 export const partnerName = (preferences: Row | undefined) => text(((prefsOf(preferences).homeNames ?? {}) as Row).partner) || "Partner";

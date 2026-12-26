@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, for stool, workout and home tasks. It is live at [lauva.pl](https://lauva.pl).
+A personal health tracker for the phone, for stool, workout, routines and home tasks. It is live at [lauva.pl](https://lauva.pl).
 
 Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -32,9 +32,11 @@ Three places at the bottom: Day to record, Trends to see what changed, and Share
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
+| **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. On paper, fill in a whole month at once |
+| **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
 | **Our home** | The home tasks, on Shared. In the app, tap one to mark it as done by you, your partner or both. On paper, fill in a whole month at once |
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
-| **Print** | The sheets of a month as one PDF, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
+| **Print** | The sheets of a month as one PDF, for routines or for home tasks, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Shared |
 | **Weekly email** | Off until turned on in Settings. On Mondays it says that Trends has a new week, with a link and nothing that was recorded |
 | **Trends** | Every stool by kind beside the time before, what is worth telling a doctor, how stools go with the cycle, what came with them and how long they took. On how many days there was a workout, how each exercise changed, and who did what at home. Over a week, 6 months, everything or a period of your own |
@@ -120,7 +122,7 @@ src/
     stool/            what only stool uses
     workout/          what only workout uses
     trends/           what only Trends uses
-    home/             what only home tasks use, with the printed sheets
+    home/             what home tasks and routines use, with the printed sheets
   data/               saving and loading
   lib/                sign-in, the copy of all records, reordering a list, the version
 supabase/schema.sql   the database

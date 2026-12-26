@@ -6,7 +6,7 @@ import type { Entry } from "@/data/store";
 import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
-import { doneFrom, settingsInWords, taskInWords, writeDone } from "./home/home";
+import { doneFrom, homeSettings, routineSettings, settingsInWords, taskInWords, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
 import { layoutOf, layoutText } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
@@ -90,11 +90,12 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
 const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
 
 const isHome = ({ table }: Entry) => table.startsWith("home_");
-const toneOf = (entry: Entry) => (isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
+const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
+const toneOf = (entry: Entry) => (isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
 
 function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
-  if (entry.table === "home_tasks") return `Our home, ${String(row?.name ?? "a task")}`;
+  if (entry.table === "home_tasks") return `${isRoutine(entry) ? "Routines" : "Our home"}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return "Our home";
   const kind = isWorkout(entry) ? "Workout" : "Stool";
   if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;
@@ -110,12 +111,13 @@ function arranged(preferences: Row | null, rows: Data["rows"]): string[] {
     ...(Object.keys(OWN) as OwnSection[]).map((section) => order(SECTIONS[section], choicesOf(section, rows("stool_options"), now).map((choice) => choice.name))),
     order("Exercises", exercisesFrom(rows("workout_items"), now).map((exercise) => exercise.name)),
     ...AREA_NAMES.map((area) => `${AREAS[area].name}: ${isShown(now, area) ? "on Day" : "hidden"}`),
+    ...settingsInWords(routineSettings(now, [])).map((line) => `Routines: ${line}`),
   ];
 }
 
 /** Two versions in words, each with only what isn't the same in the other. Nothing where a record is short enough to show whole. */
 function differences({ table, row: mine }: Entry, theirs: Row | null, rows: Data["rows"]): [string?, string?] {
-  const words = table === "user_preferences" ? (row: Row | null) => arranged(row, rows) : table === "home_settings" ? settingsInWords : table === "home_tasks" ? (row: Row | null) => (row ? [`Name: ${String(row.name)}`, ...taskInWords(row)] : []) : null;
+  const words = table === "user_preferences" ? (row: Row | null) => arranged(row, rows) : table === "home_settings" ? (row: Row | null) => settingsInWords(homeSettings(row ? [row] : [])) : table === "home_tasks" ? (row: Row | null) => (row ? [`Name: ${String(row.name)}`, ...taskInWords(row)] : []) : null;
   if (!words) return [];
   const [a, b] = [words(mine), words(theirs)];
   const only = (these: string[], those: string[]) => these.filter((line, i) => line !== those[i]).join(". ") || "A setting that this version doesn’t show";
@@ -136,9 +138,10 @@ function summary(row: Row, exercises: Exercise[], nameOf: Naming): string {
 function Version({ name, row, text }: { name: string; row: Row | null; text?: string }) {
   const { exercises } = useWorkout();
   const { rows } = useData();
-  const { us, tasks, names } = useHome();
+  const { us, tasks, names } = useHome("home");
+  const { tasks: routines } = useHome("routines");
   const [did] = row && "covers" in row ? doneFrom([row], us) : [];
-  const done = did && `${tasks.find((task) => task.id === did.taskId)?.name ?? "A task"}, ${names[did.who]}, ${writeDone(did, did.date)}`;
+  const done = did && `${[...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "A task"}, ${names[did.who]}, ${writeDone(did, did.date)}`;
   return (
     <div className="version">
       <small>{name}</small>

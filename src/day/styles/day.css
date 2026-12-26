@@ -48,6 +48,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-stool { --s: #e3d6ca; --k: #544038; --gain: #b0917c; }
 .day .c-workout { --s: #dcdfc4; --k: #51562f; }
 .day .c-home { --s: #e3d6e0; --k: #5f4358; }
+.day .c-routines { --s: #cddcd4; --k: #3b5a4e; }
 /* What belongs to the whole app, such as the calendar and Settings. */
 .day .c-app { --s: #cbd8e4; --k: #3d5064; }
 /* Two people, never two shades of one colour, and both of them half and half. */
@@ -55,8 +56,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-partner { --s: var(--partner); --k: #33373a; }
 .day .c-both { --s: linear-gradient(135deg, var(--me) 50%, var(--partner) 50%); --k: #3d3a40; }
 /* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen a stronger one. A person keeps the colour of the week. */
-.day :is(.c-stool, .c-workout, .c-home) { --field: color-mix(in srgb, var(--s) 70%, var(--card)); --m: color-mix(in srgb, var(--s) 82%, var(--k)); }
+.day :is(.c-stool, .c-workout, .c-home, .c-routines) { --field: color-mix(in srgb, var(--s) 70%, var(--card)); --m: color-mix(in srgb, var(--s) 82%, var(--k)); }
 .day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
+/* Routines are of one person, so what is done has their own colour and not that of who did it. */
+.day .c-routines .c-me { --k: #3b5a4e; --m: #a3c4b3; }
 .day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
 .day .t-one { --c: var(--hardest); }
 .day .t-two { --c: var(--hard); }

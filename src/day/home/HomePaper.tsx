@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type Dispatch, type SetStateAction } from "react";
+import { Fragment, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
 import { Corner } from "../parts/Card";
@@ -26,9 +26,9 @@ const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
  * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
  * What was recorded before stays, unless Both is given to a circle that one person had.
- * Until then Save and Cancel take the place of the icons in the header.
+ * Until then Save and Cancel take the place of the icons in the header. `end` stands at the right of the first heading.
  * The marks are kept by whoever shows this, so that they outlast it. */
-export function HomePaper({ today, month, who, marks, onMark: setMarks }: { today: string; month: string; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
+export function HomePaper({ today, month, who, end, marks, onMark: setMarks }: { today: string; month: string; who: Who; end?: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
   const { read, save } = useData();
   const { us, tasks, done, settings, looks } = useHome();
   const { failed, inTurn } = useInTurn();
@@ -158,16 +158,11 @@ export function HomePaper({ today, month, who, marks, onMark: setMarks }: { toda
           <Word disabled={saving} onClick={() => void finish()}>Save</Word>
         </Corner>
       )}
-      {inGroups(tasks.filter((task) => !task.archived)).map((group) => {
-        const some = group.tasks.filter((task) => circles(task).length);
-        return (
-          some.length > 0 && (
-            <Section key={group.name} heading={group.name} closed={group.name !== "Daily"}>
-              {some.map(row)}
-            </Section>
-          )
-        );
-      })}
+      {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group, i) => (
+        <Section key={group.name} heading={group.name} closed={group.name !== "Daily"} end={i === 0 && end} steady>
+          {group.tasks.map(row)}
+        </Section>
+      ))}
       {clearing && (
         <Confirm
           question="Clear what you marked?"

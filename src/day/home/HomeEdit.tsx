@@ -13,8 +13,9 @@ import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
-import { addTask, changeTask, inGroups, nameTaken, orderTasks, setHome, tasksFrom, type HomeTask } from "./home";
+import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask } from "./home";
 import { Picture } from "../parts/pictures";
+import { OldHabits } from "./OldHabits";
 import { TaskSheet } from "./TaskSheet";
 import { useHome } from "./useHome";
 
@@ -37,14 +38,14 @@ function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTa
   );
 }
 
-/** Where the home tasks are tracked, which there are, in what order, and new ones. A tap on one opens it. */
+/** Where the tasks of a list are tracked, which there are, in what order, and new ones. A tap on one opens it. */
 export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { us, tasks, done, used, paper } = useHome();
+  const { list: which, words, tasks, done, used, paper, set } = useHome();
   const [opened, setOpened] = useState<HomeTask | "new" | null>(null);
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
-  const stored = async () => tasksFrom(await read("home_tasks"));
+  const stored = async () => tasksFrom(await read("home_tasks"), which);
   const order = (ids: string[]) => change(async () => orderTasks(await stored(), ids));
   const list = (label: string | undefined, some: HomeTask[], movable: boolean) => (
     <EditList
@@ -66,33 +67,34 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   return (
     <>
       <Sheet
-        title="Edit our home"
-        tone="home"
+        title={`Edit ${words.title.toLowerCase()}`}
+        tone={which}
         icon={null}
         onClose={onClose}
         left={
           <Tools>
-            <button aria-label="Add a home task" onClick={() => setOpened("new")}>
+            <button aria-label={`Add a ${words.one}`} onClick={() => setOpened("new")}>
               <Icon name="plus" />
             </button>
           </Tools>
         }
       >
         {failed && <NotSaved />}
-        {tasks.length === 0 && <Quiet>No home tasks yet. Add one with +.</Quiet>}
+        {tasks.length === 0 && <Quiet>No {words.many} yet. Add one with +.</Quiet>}
         {tasks.length > 0 && (
           <Row
             picture={<Tile icon="print" />}
             name="Track on paper"
-            end={<Toggle says="Track on paper" on={paper} onTurn={(on) => void change(async () => [setHome(await read("home_settings"), us, { tracking: on ? "paper" : "phone" })])} />}
+            end={<Toggle says="Track on paper" on={paper} onTurn={(on) => void change(async () => [await set(() => ({ tracking: on ? "paper" : "phone" }))])} />}
           />
         )}
-        {inGroups(tasks.filter((one) => !one.archived)).map((group) => (
+        {[...inGroups(tasks.filter((one) => !one.archived && !one.paperOnly)), { name: "Only on paper", tasks: tasks.filter((one) => !one.archived && one.paperOnly) }].filter((group) => group.tasks.length > 0).map((group) => (
           <Group key={group.name} name={group.name} tasks={group.tasks} onOrder={(ids) => void order(ids)}>
             {list(group.name, group.tasks, true)}
           </Group>
         ))}
         {archived.length > 0 && list(undefined, archived, false)}
+        {which === "routines" && <OldHabits />}
       </Sheet>
       {opened && (
         <TaskSheet
@@ -102,8 +104,8 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           done={done}
           taken={(name, repeat) => nameTaken(tasks, name, repeat, task?.id)}
           onDelete={task && !used.has(task.id) ? () => (setOpened(null), setDeleting(task)) : undefined}
-          onSave={(words) => {
-            void change(async () => [task ? changeTask(task.id, words) : addTask(await stored(), words)]);
+          onSave={(given) => {
+            void change(async () => [task ? changeTask(task.id, given) : addTask(await stored(), given, which)]);
             setOpened(null);
           }}
           onClose={() => setOpened(null)}

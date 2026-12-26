@@ -17,16 +17,23 @@ import { sortedBy } from "../parts/words";
 import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
-import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type Repeat, type TaskWords } from "./home";
+import { useHome } from "./useHome";
+import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
 
 /** The first ones stand on the page itself. */
-const COMMON = picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]);
+const COMMON: Record<ListName, string[]> = {
+  home: picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]),
+  routines: picturesOf(["sunrise", "sun", "moon", "bed", "alarm-clock", "timer", "footprints", "dumbbell", "bike", "person-standing", "utensils", "salad", "apple", "soup", "egg-fried", "glass-water", "coffee", "shower-head", "droplets", "sparkles", "book-open", "pen-line", "music", "clapperboard", "brain", "heart-pulse", "smile", "leaf", "monitor-off", "shopping-cart"]),
+};
 const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], section: "", icon: null };
 
-/** One home task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
+/** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
 export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => void; onClose: () => void }) {
+  const { list, words: { short } } = useHome();
   const [words, setWords] = useState<TaskWords>(task ?? NEW);
+  /** The emails are only of what two people share. */
+  const reminds = (one: HomeTask) => list === "home" && canRemind(one);
   const name = useWord(undefined, task?.name, "Too long. Put the rest in the note.");
   const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
   const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
@@ -38,7 +45,7 @@ export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose 
   const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
     if (!name.fine || name.isIn(taken(name.word, words.repeat))) return;
-    onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: canRemind(now) ? words.remindFrom : "" });
+    onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: reminds(now) ? words.remindFrom : "" });
   };
   const changed = () => name.word !== (task?.name ?? "") || (Object.keys(words) as (keyof TaskWords)[]).some((key) => String(words[key] ?? "") !== String((task ?? NEW)[key] ?? ""));
   const { leave, asking } = useDiscard(changed);
@@ -46,9 +53,9 @@ export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose 
   return (
     <>
       <Sheet
-        title={task ? "Edit task" : "New task"}
+        title={`${task ? "Edit" : "New"} ${short}`}
         icon={null}
-        tone="home"
+        tone={list}
         onClose={close}
         left={
           onDelete ? (
@@ -89,7 +96,7 @@ export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose 
             </select>
             <Icon name="choose" size={16} />
           </Field>
-          {canRemind(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
+          {reminds(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
           <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
         </Fields>
         {words.repeat === "daily" && !own && (
@@ -118,7 +125,7 @@ export function TaskSheet({ task, tasks, done, taken, onDelete, onSave, onClose 
           end={words.note?.trim() && <Toggle says="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })}>Print</Toggle>}
           onNote={(note) => set({ note: note.replace(/\n/g, " ") })}
         />
-        <IconChoice tone="home" common={COMMON} chosen={words.icon ?? null} onPick={(icon) => set({ icon })} />
+        <IconChoice tone={list} common={COMMON[list]} chosen={words.icon ?? null} onPick={(icon) => set({ icon })} />
       </Sheet>
       {asking}
     </>

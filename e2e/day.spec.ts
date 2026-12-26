@@ -23,7 +23,7 @@ async function chooseInWeek(what: Locator) {
 test.describe("day", () => {
   test.describe("offline", () => {
     // Whatever the page asks for meanwhile can't arrive.
-    test.use({ expectedProblems: /ERR_INTERNET_DISCONNECTED/ });
+    test.use({ expectedProblems: /ERR_(INTERNET_DISCONNECTED|FAILED)/ });
     test("a stool is saved by the first tap and still there after a reload, also offline", { tag: "@computer" }, async ({ page, context }) => {
       await page.goto("/day/");
       const today = page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ });

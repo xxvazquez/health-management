@@ -417,3 +417,83 @@ it("opens its trends with one switch for the last time on the card, and Back lea
   window.history.back();
   await screen.findByRole("button", { name: "Edit our home" });
 });
+
+/** Two routines beside the home tasks, on Day. */
+const startRoutines = async () => {
+  put("re", { name: "Read", is_shared: false });
+  put("vi", { name: "Vitamin D", is_shared: false, print_only: true });
+  render(<DayScreen open={async () => source} />);
+  return screen.findByRole("region", { name: "Routines" });
+};
+
+it("keeps routines on Day and home tasks on Shared, each with its own choice of paper or phone", async () => {
+  const card = await startRoutines();
+  expect(within(card).queryByRole("button", { name: "Bed" })).toBeNull();
+  expect(within(card).queryByRole("button", { name: "Vitamin D" })).toBeNull();
+  expect(within(card).queryByRole("button", { name: "Both" })).toBeNull();
+  await press("Read", card);
+  await waitFor(() => expect(entries()).toMatchObject([{ task_id: "re", person_id: ME, date: today, covers: "day", amount: 1 }]));
+  await press("Read, done by you", card);
+  await waitFor(() => expect(entries()).toEqual([]));
+
+  await press("Edit routines");
+  fireEvent.click(await screen.findByRole("switch", { name: "Track on paper" }));
+  await press("Add a routine");
+  const added = screen.getByRole("dialog", { name: "New routine" });
+  fireEvent.change(within(added).getByLabelText("Name"), { target: { value: "Long walk" } });
+  fireEvent.change(within(added).getByLabelText("How often"), { target: { value: "weekly" } });
+  // The emails go to both people.
+  expect(within(added).queryByLabelText("Email when overdue")).toBeNull();
+  await press("Save", added);
+  await waitFor(() => expect(far.rows("home_tasks").at(-1)).toMatchObject({ name: "Long walk", is_shared: false }));
+  await press("Done");
+  await press("All of Read", card);
+  await press("Save", card);
+  await waitFor(() => expect(entries().length).toBeGreaterThan(0));
+  expect(entries().every((row) => row.task_id === "re" && row.person_id === ME)).toBe(true);
+
+  await press("Shared");
+  await screen.findByRole("button", { name: "Bed" });
+  expect(screen.queryByRole("button", { name: /Read/ })).toBeNull();
+  expect(far.rows("home_settings")).toEqual([]);
+});
+
+it("brings an earlier habit over once, with its days, and leaves the habit as it is", async () => {
+  const log = (id: string, item_id: string, date: string, value: number | null = 1) => far.put("habit_logs", { id, user_id: ME, item_id, date, value, updated_at: "2026-09-01T08:00:00Z" });
+  const habit = (id: string, name: string) => far.put("habit_items", { id, user_id: ME, name, category_id: "c", is_archived: false, updated_at: "2026-09-01T08:00:00Z" });
+  habit("h1", "Stretch");
+  habit("h2", "read");
+  habit("h3", "Sleep");
+  // Twice on one day, and one that says it wasn't done.
+  log("a", "h1", "2026-09-01");
+  log("b", "h1", "2026-09-01");
+  log("c", "h1", "2026-09-02", null);
+  log("d", "h1", "2026-09-03", 0);
+  log("e", "h2", "2026-09-01");
+  log("f", "h2", "2026-09-02");
+  log("g", "h3", "2026-09-01", 420);
+  did("x", "re", "2026-09-02");
+  await startRoutines();
+  await press("Edit routines");
+  const habits = far.rows("habit_logs");
+  const list = (await screen.findByRole("button", { name: "Your earlier habits" })).closest("section")!;
+  expect(list).toHaveTextContent("read2 days");
+  expect(list).toHaveTextContent("Stretch2 days");
+  expect(list).not.toHaveTextContent("Sleep");
+  for (const left of [1, 0]) {
+    const [add] = within(list).getAllByRole("button", { name: "Add" });
+    fireEvent.click(add);
+    fireEvent.click(add);
+    await waitFor(() => expect(screen.queryAllByRole("button", { name: "Add" })).toHaveLength(left));
+  }
+  await waitFor(() =>
+    expect(entries().map((row) => [row.id, row.task_id, row.date]).sort()).toEqual([
+      ["a", "h1", "2026-09-01"],
+      ["c", "h1", "2026-09-02"],
+      ["e", "re", "2026-09-01"],
+      ["x", "re", "2026-09-02"],
+    ]),
+  );
+  expect(far.rows("home_tasks").filter((row) => row.is_shared === false).map((row) => row.name)).toEqual(["Read", "Vitamin D", "Stretch"]);
+  expect(far.rows("habit_logs")).toEqual(habits);
+});

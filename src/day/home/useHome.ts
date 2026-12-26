@@ -1,17 +1,37 @@
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useData } from "@/data/DataProvider";
-import { countsByDay, doneFrom, homeSettings, isDated, looksOf, partnerName, tasksFrom, usFrom, type Who } from "./home";
+import { countsByDay, doneFrom, homeSettings, isDated, looksOf, partnerName, routineSettings, setHome, setRoutines, tasksFrom, usFrom, type ListName, type ListSettings, type Who } from "./home";
 
-/** The home tasks two people share, and what was done. */
-export function useHome() {
-  const { rows, owner } = useData();
+/** What each list is called on its card and in its windows. */
+export const LISTS = {
+  home: { title: "Our home", one: "home task", many: "home tasks", short: "task", file: "Home sheets" },
+  routines: { title: "Routines", one: "routine", many: "routines", short: "routine", file: "Routine sheets" },
+} as const satisfies Record<ListName, object>;
+
+/** The list that a card and its windows are about. */
+export const WhichList = createContext<ListName>("home");
+
+/** One list of tasks, and what was done. Routines have no partner, so nothing asks who did them. */
+export function useHome(given?: ListName) {
+  const { rows, read, owner } = useData();
+  const here = useContext(WhichList);
+  const list = given ?? here;
   const [items, entries, preferences, links, homes] = [rows("home_tasks"), rows("home_task_entries"), rows("user_preferences")[0], rows("partner_links"), rows("home_settings")];
   return useMemo(() => {
-    const us = usFrom(links, owner);
-    const tasks = tasksFrom(items);
-    const done = doneFrom(entries, us);
+    const home = list === "home";
+    const us = home ? usFrom(links, owner) : { me: owner };
+    const tasks = tasksFrom(items, list);
+    const known = new Set(tasks.map((task) => task.id));
+    const done = doneFrom(entries, us).filter((one) => known.has(one.taskId));
     const names: Record<Who, string> = { me: "You", partner: partnerName(preferences), both: "Both" };
-    const settings = homeSettings(homes);
-    return { us, tasks, done, names, looks: looksOf(homes, us), paper: settings.tracking === "paper", dated: isDated(preferences), settings, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
-  }, [items, entries, preferences, links, homes, owner]);
+    const settings = home ? homeSettings(homes) : routineSettings(preferences, homes);
+    /** Changes some settings of this list, from what is stored at that moment. */
+    const set = async (changed: (now: ListSettings) => Partial<ListSettings>) => {
+      const stored = await read("home_settings");
+      if (home) return setHome(stored, us, changed(homeSettings(stored)));
+      const [now] = await read("user_preferences");
+      return setRoutines(now, changed(routineSettings(now, stored)));
+    };
+    return { list, words: LISTS[list], us, tasks, done, names, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
+  }, [items, entries, preferences, links, homes, owner, list, read]);
 }

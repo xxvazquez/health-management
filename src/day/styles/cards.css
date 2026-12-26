@@ -2,6 +2,9 @@
 .day .week, .day .card { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .day .card { margin-top: 12px; padding-bottom: 6px; }
 .day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
+/* A heading that comes first stands right against the header. */
+.day .card > h2:has(+ section > h3, + .corner + section > h3) { margin-bottom: 0; }
+.day .card > :is(h2, h2 + .corner) + section > h3 { margin-top: 0; }
 /* One that opens and closes: its arrow stands at the right, after the note. */
 .day .card > h2 > .fold { gap: var(--gap); justify-content: start; }
 .day .card > h2 > .fold > svg:last-child { margin-left: auto; }

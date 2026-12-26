@@ -11,6 +11,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Edit stool](#edit-stool)
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
+- [Routines](#routines)
 - [Trends](#trends)
 - [Shared parts](#shared-parts)
 - [Testing](#testing)
@@ -88,7 +89,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
 | | `Settings.tsx` | Opens from the gear at the top right: the account with Sign out or Sign in, Areas (which are shown), Weekly email, Save a copy, Help, the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
@@ -108,8 +109,9 @@ flowchart LR
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
-| | `useHome.ts` | The tasks, what was done, the two people and their settings |
-| | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card on Shared, Edit our home, one task, a frequency of one's own, its email |
+| | `useHome.ts` | One list, the home tasks or the routines (`WhichList`): its tasks, what was done, its people, words and settings |
+| | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
+| | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
 | | `HomePaper`, `Circles`, `WhoBoxes` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
 
@@ -253,7 +255,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 ### Last done, and late
 
-**Last**, in the row above the tasks, shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
+**Last**, in the row above the tasks or, with nobody to choose, on the first heading, shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
 
 ### In the calendar
 
@@ -323,6 +325,25 @@ flowchart LR
 - **Bank holidays** are crossed out on the daily sheets of the categories chosen, for the country chosen.
   - They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen.
   - A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
+
+## Routines
+
+What one person does for themselves, on Day. They have the same card, windows, paper and print as [home tasks](#home-tasks), from the same code.
+
+| | Our home | Routines |
+|---|---|---|
+| Place | Shared | Day, and can be hidden in Settings |
+| Seen by | Both people | Only the person |
+| Who did it | Chosen above the tasks | Not asked |
+| App or paper | One choice for both people | A choice of its own |
+| Email reminder | For each task | None |
+| Week, calendar, Trends | Shown | Not shown |
+| PDF | "Home sheets" | "Routine sheets" |
+
+- **On paper** the month stands on the first heading, where Last does in the app, because there is nobody to choose beside it.
+- **Only on paper:** a routine of this kind stands on the printed sheets and in Edit, never on the card.
+- **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. Add brings one over with its days: [data model → Routines](data-model.md#routines).
+- **Added twice or on two phones,** a habit still comes over once, because everything keeps its id.
 
 ## Trends
 

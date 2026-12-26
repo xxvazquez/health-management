@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
-import { AREA_NAMES, isShown, type Area } from "../areas";
+import { isShown, type Area } from "../areas";
 import { useHome } from "../home/useHome";
 import { Arriving } from "../parts/Arriving";
 import { Quiet } from "../parts/Message";
@@ -16,9 +16,9 @@ import { StoolWeeks } from "./StoolWeeks";
 import { spanOf, weeksOf } from "./weeks";
 import { WorkoutWeeks } from "./WorkoutWeeks";
 
-/** The cards here: the areas of Day, and what two people do at home. */
-export type Trended = Area | "home";
-const CARDS: Trended[] = [...AREA_NAMES, "home"];
+/** The cards here: two areas of Day, and what two people do at home. */
+export type Trended = Exclude<Area, "routines"> | "home";
+const CARDS: Trended[] = ["stool", "workout", "home"];
 
 /** The whole weeks of the chosen period, up to the last one. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
 export function Trends({ today, only, onStool, children }: { today: string; only?: Trended; onStool: (stool: Stool) => void; children: ReactNode }) {
@@ -29,7 +29,7 @@ export function Trends({ today, only, onStool, children }: { today: string; only
   const bleeding = rows("period_logs");
   const period = useMemo(() => bleeding.map(({ date }) => String(date)), [bleeding]);
   const { exercises, lifts } = useWorkout();
-  const home = useHome();
+  const home = useHome("home");
   // Who did what says something only of two people.
   const homeShown = home.us.partner !== undefined && home.done.length > 0;
   const weeks = weeksOf([...(stoolShown ? stools : []), ...(workoutShown ? lifts : []), ...(homeShown ? home.done : [])].map(({ date }) => date), today);
@@ -58,7 +58,7 @@ export function Trends({ today, only, onStool, children }: { today: string; only
           {stoolShown && <StoolWeeks stools={stools} period={period} naming={namesFrom(preferences)} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
           {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
           {homeShown && <HomeWeeks home={home} weeks={weeks} choice={choice} folding={folding("home")} />}
-          {!homeShown && !AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
+          {!homeShown && !stoolShown && !workoutShown && <Quiet>Stool and Workout are hidden. Settings brings them back.</Quiet>}
         </>
       ) : (
         <Arriving />

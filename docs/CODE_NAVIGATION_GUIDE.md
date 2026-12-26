@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Workout or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-home` |
+| The colour of Stool, Workout, Routines or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home` |
 | The colour of hard, usual and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
 | Fonts | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `titleFont`, `--reading`, `--titles` |
@@ -219,11 +219,11 @@ More about why it looks as it does: [design system](design-system.md).
 
 **Each area has two colours**, and the rest is mixed from them:
 
-| | Paints | Stool | Workout | Our home |
-|---|---|---|---|---|
-| `--s` | The header | `#e3d6ca` | `#dcdfc4` | `#e3d6e0` |
-| `--k` | Its icons | `#544038` | `#51562f` | `#5f4358` |
-| `--field`, `--m` | Its boxes, and a chosen one | mixed | mixed | mixed |
+| | Paints | Stool | Workout | Routines | Our home |
+|---|---|---|---|---|---|
+| `--s` | The header | `#e3d6ca` | `#dcdfc4` | `#cddcd4` | `#e3d6e0` |
+| `--k` | Its icons | `#544038` | `#51562f` | `#3b5a4e` | `#5f4358` |
+| `--field`, `--m` | Its boxes, and a chosen one | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -235,7 +235,7 @@ More about why it looks as it does: [design system](design-system.md).
 | Everything else on an iPhone | Apple's own letters | `--reading` in [`src/day/styles/day.css`](../src/day/styles/day.css) |
 | Everything else on other phones | Inter | `bodyFont` in [`src/app/layout.tsx`](../src/app/layout.tsx) |
 | Emails | Montserrat Alternates and the reader's own letters | `TITLE`, `READING` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) |
-| Printed sheets | Inter, from files | `buildHomeSheetsPdf` in [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) |
+| Printed sheets | Inter, from files | `buildSheetsPdf` in [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) |
 | The name under the logo | A drawn shape | [`scripts/name.mjs`](../scripts/name.mjs) writes [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) |
 
 ### Text sizes
@@ -272,7 +272,7 @@ There are only these six. A seventh is refused by [`src/day/reuse.test.ts`](../s
 | `boxes.css` | Boxes to choose from |
 | `lists.css` | Rows, fields, switches |
 | `week.css`, `calendar.css` | The week strip, the month |
-| `stool.css`, `home.css` | Only stool, only home tasks |
+| `stool.css`, `home.css` | Only stool, only home tasks and routines |
 | `charts.css`, `trends.css` | Charts, and the Trends page |
 | `sign-in.css` | Signing in |
 | `index.css` | The list of all of them. A new file is added here |
@@ -285,7 +285,7 @@ There are only these six. A seventh is refused by [`src/day/reuse.test.ts`](../s
 | Home | [Hugeicons](https://hugeicons.com) | [`src/day/parts/house.ts`](../src/day/parts/house.ts), then run [`scripts/icons.mjs`](../scripts/icons.mjs) for the emails |
 | A stool type, a symptom, a detail | Phosphor or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
 | An exercise | Our own drawing, else an icon of the kind of movement or a barbell | `LIFTS`, `ALSO`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
-| A home task | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
+| A home task or routine | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
 | The two people | Panda and zebra | `ANIMALS` in [`src/day/home/Animals.tsx`](../src/day/home/Animals.tsx) |
 
 ```bash
@@ -318,7 +318,7 @@ flowchart TD
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
 | Boxes to choose from | `Boxes.tsx` | Stool, workout, home, print |
-| A list to sort and archive | `EditList.tsx` | Edit stool, workout and our home |
+| A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
 | The title at the top | `Top.tsx` | Day, Trends, Shared |
@@ -344,6 +344,7 @@ flowchart TD
     BAR --> S("Shared")
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
+    D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
     T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks")
     D --> CAL("Calendar.tsx")
@@ -352,7 +353,7 @@ flowchart TD
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
     class IN step
-    class APP,SIGN,D,T,S,SC,WC,HC,TC,CAL,SET screen
+    class APP,SIGN,D,T,S,SC,WC,RC,HC,TC,CAL,SET screen
     class BAR part
 ```
 
@@ -376,7 +377,7 @@ flowchart TD
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area hands over: boxes in the week, a card, its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Day |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Day |
-| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Home tasks on Shared |
+| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Day, home tasks on Shared |
 | [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
 | [`src/day/parts/back.ts`](../src/day/parts/back.ts) | The phone's Back closes only the top window (`useBackCloses`) |
 
@@ -462,6 +463,20 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 - **The screen and the emails share `homeDue.ts`.** A change there also changes when emails go out, and publishing it updates the emails.
 - **The circles fit real stickers:** `CIRCLE` in `sheets.ts` is 9 mm.
 
+### Routines, on Day
+
+Routines use the files of [Our home](#our-home-on-shared). Only this is their own:
+
+| I want to change | Open | Look for |
+|---|---|---|
+| Their words, such as "Add a routine" | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) | `LISTS` |
+| Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routineSettings`, `setRoutines` |
+| The icons offered first | [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | `COMMON` |
+| The list of earlier habits | [`src/day/home/OldHabits.tsx`](../src/day/home/OldHabits.tsx) | |
+| What an earlier habit brings along | [`src/day/home/habits.ts`](../src/day/home/habits.ts) | `habitsFrom`, `asRoutine` |
+
+**Be careful:** a change to the card, Edit, paper or print changes routines **and** home tasks.
+
 ### Trends
 
 | File | Responsible for |
@@ -496,7 +511,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Supplements, sleep and anything else
 
-Lauva tracks **stool, workout and home tasks**. There is no code for supplements, sleep, food or habits to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+Lauva tracks **stool, workout, routines and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
 
 ---
 
@@ -543,8 +558,9 @@ flowchart LR
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends |
 | `categories` | The group each exercise belongs to | Workout |
-| `home_tasks` | The home tasks | Shared, print, emails |
-| `home_task_entries` | Each time one was done | Shared, emails |
+| `home_tasks` | The home tasks, and my routines | Day, Shared, print, emails |
+| `home_task_entries` | Each time one was done | Day, Shared, emails |
+| `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
 | `home_settings` | App or paper, start date, country | Shared, print |
 | `partner_links` | Which two people are linked | Shared |
 | `period_logs` | Days of a period | Week, calendar |
@@ -662,7 +678,7 @@ flowchart LR
 | Stool rules or its lists | [`src/day/stool/stool.test.ts`](../src/day/stool/stool.test.ts) |
 | Adding or changing on Day, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
-| Home tasks | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
+| Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
 | Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts) |
