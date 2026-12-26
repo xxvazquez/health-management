@@ -57,6 +57,7 @@
 @keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }
 /* A colour stands in its box as an icon does. */
-.day .swatch { width: 24px; height: 24px; border-radius: var(--round-mark); }
+/* The light edge keeps a pale one apart from a chosen box. */
+.day .swatch { width: 24px; height: 24px; border-radius: var(--round-mark); box-shadow: 0 0 0 2px color-mix(in srgb, var(--card) 80%, transparent); }
 /* How many times stands inside, below the icon or the date. */
 .day .tile:has(.count) { align-content: center; gap: 2px; }
