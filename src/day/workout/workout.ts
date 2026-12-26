@@ -59,7 +59,6 @@ export function unitFrom(word: string, units: string[]): string {
 export const unitTaken = (word: string) => (sameWord(word, STEPS) ? PHONE : null);
 const ORDER = "workout";
 
-
 /** Every exercise in the person's order, the archived ones included. */
 export function exercisesFrom(items: Row[], preferences: Row | undefined): Exercise[] {
   const all = items.filter((item) => !isSteps(item)).map((item) => ({ id: String(item.id), name: String(item.name), unit: String(item.unit ?? UNITS[0]), on: !item.is_archived }));

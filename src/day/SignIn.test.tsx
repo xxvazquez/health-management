@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { leaveScreen } from "@/lib/leaveScreen";
+import { leaveScreen } from "@/testing/leaveScreen";
 
 vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
 const { savedSession } = vi.hoisted(() => ({ savedSession: vi.fn() }));

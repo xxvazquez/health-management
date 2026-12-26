@@ -2,8 +2,6 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
-
-
 /** Above a graph: the value that is chosen, when it was, and something at the right. */
 export const Reading = ({ value, when, children }: { value?: string; when?: string; children?: ReactNode }) => (
   <div className="reading">

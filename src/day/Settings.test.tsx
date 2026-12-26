@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { leaveScreen } from "@/lib/leaveScreen";
+import { leaveScreen } from "@/testing/leaveScreen";
 
 const { buildExport, downloadFile } = vi.hoisted(() => ({ buildExport: vi.fn(), downloadFile: vi.fn() }));
 vi.mock("@/lib/exportData", () => ({ buildExport, downloadFile }));

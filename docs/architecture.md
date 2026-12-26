@@ -68,6 +68,7 @@ flowchart LR
 | `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
 | | `error.tsx`, `not-found.tsx` | What stands in for a page that crashed or doesn't exist. Both use `Alone` |
 | | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
+| `src/testing/` | `leaveScreen.ts` | For tests only: takes a screen away once what it had started is done |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
 | | `exportData.ts` | Every table of a person, for Save a copy |
 | | `useDragReorder.ts`, `appVersion.ts` | Moving a row by its grip, and the version in Settings |
