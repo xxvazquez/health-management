@@ -28,6 +28,32 @@ What each review changed is in the [review log](#review-log) at the end.
 
 ## 1. Start here
 
+### What the colours mean
+
+Every diagram here uses the same ones. Dark green means it is live.
+
+```mermaid
+flowchart LR
+    SC["Screen"] ~~~ LO["Look"] ~~~ PA["Shared piece"] ~~~ RU["Rules"]
+    DA["Saving"] ~~~ DB[("Database")] ~~~ MA["Email"] ~~~ ST["A step or question"]
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
+    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
+    classDef rule fill:#fbf0a9,stroke:#a8911f,color:#222
+    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
+    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
+    classDef mail fill:#f8cfd8,stroke:#b8566d,color:#222
+    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    class SC screen
+    class LO look
+    class PA part
+    class RU rule
+    class DA data
+    class DB db
+    class MA mail
+    class ST step
+```
+
 ### The map
 
 ```mermaid
@@ -46,6 +72,19 @@ flowchart TB
     PARTS --> SCREEN
     SCREEN --> DATA --> DB
     DB --> MAIL
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
+    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
+    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
+    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
+    classDef mail fill:#f8cfd8,stroke:#b8566d,color:#222
+    class DAY,TRENDS,SHARED screen
+    class LOOK look
+    class PARTS part
+    class DATA data
+    class DB db
+    class MAIL mail
+    style SCREEN fill:#f7f1fa,stroke:#8a63a3,color:#222
 ```
 
 ### Which folder is it?
@@ -147,6 +186,12 @@ flowchart LR
     T["Named values<br/>day.css"] --> C["Look of each piece<br/>cards.css, week.css ..."]
     C --> P["Shared pieces<br/>src/day/parts/"]
     P --> S["All screens"]
+    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
+    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    class T,C look
+    class P part
+    class S screen
 ```
 
 More about why it looks as it does: [design system](design-system.md).
@@ -250,6 +295,12 @@ flowchart TD
     A -->|Yes| P["Change the piece in src/day/parts/<br/>or the value in day.css"]
     A -->|"Only for stool,<br/>workout or home"| F["Change its own folder"]
     P --> R["Then look at Day, Trends, Shared<br/>and Settings"]
+    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    class Q,A,R step
+    class P part
+    class F screen
 ```
 
 | Piece | File in [`src/day/parts/`](../src/day/parts/) | Used by |
@@ -288,6 +339,12 @@ flowchart TD
     T --> TC["StoolWeeks, WorkoutWeeks → ExerciseWeeks"]
     D --> CAL["Calendar.tsx"]
     BAR --> SET["Settings.tsx → Areas, Weekly email, Help"]
+    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    classDef part fill:#fbdcb5,stroke:#c07f2c,color:#222
+    class IN step
+    class APP,SIGN,D,T,S,SC,WC,HC,TC,CAL,SET screen
+    class BAR part
 ```
 
 ### Web addresses
@@ -445,6 +502,12 @@ flowchart LR
     SERVER --> DB[("Supabase")]
     DB -->|"Changes from<br/>other phones"| PHONE
     PHONE --> SHOW["The screen"]
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
+    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
+    class TAP,SHOW screen
+    class SAVE,PHONE,SYNC,SERVER data
+    class DB db
 ```
 
 **The database is the truth, and the phone keeps a copy.** Every change is stored on the phone first, so it also works offline.
@@ -536,6 +599,12 @@ flowchart LR
     INDEX --> WEEK["weekly.ts<br/>weekly email"]
     DUE --> LOOKF["look.ts<br/>how it looks"]
     WEEK --> LOOKF
+    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    classDef mail fill:#f8cfd8,stroke:#b8566d,color:#222
+    classDef look fill:#d3e8c8,stroke:#5f8a4a,color:#222
+    class CLOCK step
+    class INDEX,DUE,WEEK mail
+    class LOOKF look
 ```
 
 | I want to change | Open |
@@ -554,6 +623,10 @@ flowchart LR
     D --> B["Day card"]
     D --> C["Week"]
     D --> E["Trends"]
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    classDef data fill:#cfe3f7,stroke:#4a7fb0,color:#222
+    class A,B,C,E screen
+    class D data
 ```
 
 - **They don't talk to each other.** All read the same records through `useData` in [`src/data/DataProvider.tsx`](../src/data/DataProvider.tsx). When one saves, all others show it at once.
@@ -670,6 +743,14 @@ The browser tests need a special build first: see [testing](architecture.md#test
 ```mermaid
 flowchart LR
     A["Database<br/>column"] --> B["stool.ts<br/>words"] --> C["arrange.ts<br/>heading"] --> D["StoolSheet.tsx<br/>boxes"] --> E["StoolEdit.tsx<br/>icon"] --> F["Test, docs"]
+    classDef db fill:#9cc3e6,stroke:#2f6496,color:#222
+    classDef rule fill:#fbf0a9,stroke:#a8911f,color:#222
+    classDef screen fill:#e4d3ee,stroke:#8a63a3,color:#222
+    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    class A db
+    class B,C rule
+    class D,E screen
+    class F step
 ```
 
 1. Add a column to `stool_logs` ([recipe 6](#6-change-the-database)).
@@ -792,6 +873,10 @@ Change all of them together:
 flowchart LR
     F["Find the file<br/>here"] --> C["Change it"] --> T["Try it"] --> K["Check it"] --> S["Commit"] --> P["Push"]
     P --> L["Live at lauva.pl<br/>if all checks pass"]
+    classDef step fill:#f1f1f1,stroke:#8a8a8a,color:#222
+    classDef live fill:#3a6456,stroke:#1f2b30,color:#fff
+    class F,C,T,K,S,P step
+    class L live
 ```
 
 ### 1. Try
