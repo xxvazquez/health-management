@@ -92,7 +92,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--tiny); color: var(--ink2); }
 /* Something to know, as a phone tells it: a small card that drops in. */
 /* The dots of the page stay away from words that stand on it. */
-.day :is(.top h1, .top .lookback), .day > .quiet { background: var(--sky); box-shadow: 0 0 4px 4px var(--sky); }
+.day :is(.top h1, .top .lookback, .sign-in h1), .day > .quiet { background: var(--sky); box-shadow: 0 0 4px 4px var(--sky); }
 .day > .quiet { width: fit-content; margin: var(--side) auto; padding: 0 var(--gap); }
 /* Along the top edge of the screen, behind the phone's own bar, and there while the page scrolls. */
 .day .notice { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: calc(var(--top) + var(--box)); margin: calc(-1 * (var(--top) + var(--gap))) 0 var(--gap); padding: calc(var(--top) + 6px) var(--side) 6px; border-radius: 0; background: var(--days); animation: day-drop .25s ease-out; }

@@ -1,10 +1,10 @@
 /* The sign-in page. */
-/* The whole screen is the picture. Its top is nearly white, so the grey of the app covers it: the white card stands out, and the bars of the phone match. */
+/* It stands on the page of the app, and the picture comes up out of that towards the bottom. */
 .day .sign-in { display: grid; justify-items: center; padding: 12dvh var(--side) 0; }
 /* Selecting everything takes only what was typed, never the logo or the labels. */
 .day .sign-in { -webkit-user-select: none; user-select: none; }
 .day .sign-in input { -webkit-user-select: text; user-select: text; }
-.day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky) 40%, transparent 85%), url("/background.webp") center / cover; }
+.day .sign-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url("/background.webp") center / cover; mask: linear-gradient(transparent 40%, #000 85%); }
 .day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--title); color: var(--ink2); }
 .day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--lifted); }
 .day .sign-in p:not(.hint) { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }

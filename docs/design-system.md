@@ -23,7 +23,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--c` | The colour of a band below the types |
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown, `--stool-line` |
 | `--ink` · `--ink2` | Text, quieter text |
-| `--sky` | The neutral grey the whole app stands on, the sign-in included |
+| `--sky` | The neutral grey the whole app stands on with its dots. On the sign-in the picture of the waves comes up out of it towards the bottom |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
