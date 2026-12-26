@@ -48,17 +48,21 @@ export function StoolWeeks({ stools, weeks, choice, folding, onOpen }: { stools:
     const points = typeOfWeeks(marks);
     return { marks, stretches: stretchesOf(marks, weeks, start), trend: trendOf(points, LEAST), enough: points.length >= LEAST_WEEKS, bars, change };
   }, [stools, weeks, start]);
-  const usual = bars[0].kinds.find(({ tone }) => tone === "t-usual")!;
+  // The same percentage as in the bar, wherever a kind is named.
+  const shareOfKind = (name: string): [string, string] => {
+    const { n, text } = bars[0].kinds.find(({ tone }) => tone === `t-${name}`)!;
+    return marks.length < LEAST_FOR_PERCENT ? [`${n} of ${stoolsIn(marks.length)}`, name] : [`${text} ${name}`, `${n} of ${stoolsIn(marks.length)}`];
+  };
+  const [usual, usualOf] = shareOfKind("usual");
   const over = trend ? `${trend.by > 0 ? "Softer" : "Harder"} ${whenOf(trend, weeks)}` : enough && "No clear change";
   const dots = stretches.flatMap(({ at, value, when }) => (value === null ? [] : [{ at, value, when }]));
   const place = dots.findIndex(({ at }) => at === chosen.at);
   const dot = dots.at(place);
   const shown = marks.map((mark) => ({ ...mark, quiet: kind !== null && mark.tone !== `t-${kind}` }));
   const stool = shown.some(({ id, quiet }) => id === chosen.stool && !quiet) ? stools.find(({ id }) => id === chosen.stool) : undefined;
-  const some = shown.filter(({ quiet }) => !quiet).length;
   const read = (): [string, string] => {
     if (stool) return [typeText(stool), `${pastDay(stool.date, weeks.today)}, ${clockOf(stool.logged_at)}`];
-    if (kind && place < 0) return marks.length < LEAST_FOR_PERCENT ? [`${some} of ${marks.length} ${kind}`, "stools"] : [`${Math.round((100 * some) / marks.length)}% ${kind}`, `${some} of ${marks.length} stools`];
+    if (kind && place < 0) return shareOfKind(kind);
     return dot ? [`Type ${Number(dot.value.toFixed(1))}`, `on average, ${dot.when}`] : ["", ""];
   };
   const [value, when] = read();
@@ -66,7 +70,7 @@ export function StoolWeeks({ stools, weeks, choice, folding, onOpen }: { stools:
     <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" {...folding} note={change === null ? over : COMPARED[`${change}`]}>
       {dot ? (
         <>
-          <Reading value={marks.length < LEAST_FOR_PERCENT ? `${usual.n} of ${marks.length} usual` : `${usual.text} usual`} when={marks.length < LEAST_FOR_PERCENT ? "stools" : `${usual.n} of ${marks.length} stools`} />
+          <Reading value={usual} when={usualOf} />
           {bars.map(({ dates, count, kinds }) => (
             <Shares key={dates} name={<small>{dates}</small>} end={stoolsIn(count)} says={kinds.map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", ")} slices={kinds} tall />
           ))}
