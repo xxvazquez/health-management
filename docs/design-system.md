@@ -21,7 +21,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
 | `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
-| `--gain` | What was gained, and the line of a graph |
+| `--gain` | The line of a graph and what is filled below it. Stool has its own brown, `--stool-line` |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The neutral grey the whole app stands on, the sign-in included |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
@@ -60,7 +60,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--text` | Everything to read or tap: headings of sections, months, names |
 | `--label` | In grey, what is said about it: a count, a time, a date |
 | `--tiny` | Only inside a box, the week and the bar at the bottom |
-| `--lead` | Only the wheels |
+| `--lead` | The wheels, and the value read from a graph |
 
 - Rank comes from place and colour before size.
 - **Two typefaces.** Every title of a page, a card or a window has the letters of the logo, Montserrat Alternates in regular weight. It gets them by being an `h1` or `h2`, as `Card` and `Sheet` make it. Everything else has the phone's own letters.
@@ -88,11 +88,13 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 
 | What | Rule |
 |---|---|
-| Ring | Parts of a whole. What isn't chosen in the legend steps back. A very small part is drawn a little larger, so that it can be seen |
-| Bar | From zero. Light for what stayed, `--gain` for what was gained, grey for what was lost |
-| Graph | A thin line with both axes: round numbers at the right, months below. The dashed line is the change over the period |
-| Legend | Beside the chart or in the header, never in a row of its own |
-| Nothing changed | No sign and no words |
+| Graph | A line with both axes: numbers at the right, days, weeks or months below. The dashed line is the trend over the period, drawn only when there is one |
+| Good range | Coloured behind the line, as the usual types of stool are |
+| Single records | Dots in the colour of their kind, paler than the line. A tap on one says what it was, and its row opens the record |
+| Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
+| Value above a graph | Large and semibold, in the colour of the card, with its time in grey beside it |
+| Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
+| Change | In the words of the unit: "15.5 kg heavier than 6 months ago", "10 min longer". Never only "more" or "less" of nothing |
 
 ## Depth
 

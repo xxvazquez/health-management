@@ -1,13 +1,10 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { nearest, offeredIn, periodText } from "../parts/period";
 import type { Stool } from "../stool/stool";
-import { Ring } from "../parts/Charts";
-import { daysAndMonth } from "../time";
+import { daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
-import { differenceOf, trendOf } from "./statistics";
-import { countStools, mostOfWeeks, weeksOf } from "./weeks";
+import { trendOf } from "./statistics";
+import { mostOfWeeks, namesOf, spanOf, stoolsOfWeeks, stretchesOf, typeOfWeeks, weeksOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -33,25 +30,14 @@ describe("the change of an exercise", () => {
   });
 });
 
-describe("the share of a kind of stool", () => {
-  it("differs only when the stools are enough to tell", () => {
-    expect(differenceOf({ some: 112, all: 140 }, { some: 96, all: 160 })).toBeCloseTo(0.2);
-    expect(differenceOf({ some: 13, all: 17 }, { some: 55, all: 90 })).toBe(0);
-    expect(differenceOf({ some: 0, all: 0 }, { some: 55, all: 90 })).toBe(0);
-  });
-});
-
-it("shows one stool of many in the ring, however small its share", () => {
-  const ring = renderToStaticMarkup(createElement(Ring, { parts: [{ tone: "t-hard", n: 400 }, { tone: "t-usual", n: 0 }, { tone: "t-loose", n: 1 }], says: "" } as Parameters<typeof Ring>[0]));
-  const [hard, usual, loose] = [...ring.matchAll(/stroke-dasharray="([\d.]+) /g)].map(([, drawn]) => Number(drawn));
-  expect(usual).toBe(0);
-  expect(loose).toBeGreaterThanOrEqual(2);
-  expect(hard).toBeGreaterThan(loose * 50);
-});
-
 it("writes one month once", () => {
   expect(daysAndMonth("2026-12-14", "2026-12-20")).toBe("14–20 Dec");
   expect(daysAndMonth("2026-06-22", "2026-11-22")).toMatch(/^22 Jun\s–\s22 Nov$/);
+});
+
+it("gives a date its year only when it wasn't this one", () => {
+  expect(["2026-12-14", "2025-12-29"].map((day) => pastDay(day, "2026-12-26"))).toEqual(["14 Dec", "29 Dec 25"]);
+  expect(["2026-12-14", "2026-06-22", "2025-12-29"].map((day) => pastDays(day, "2026-12-20", "2026-12-26").replace(/\s/g, " "))).toEqual(["14–20 Dec", "22 Jun – 20 Dec", "29 Dec 25 – 20 Dec"]);
 });
 
 describe("the weeks", () => {
@@ -75,22 +61,37 @@ describe("the weeks", () => {
     ]);
   });
 
-  it("put the last four of stool beside those before them in the period", () => {
-    const stools = [stool("2026-09-07", 1), stool("2026-10-28", 4), stool("2026-11-20", 6), stool("2026-11-23", 3, 4), stool("2026-12-20", 1, 4), stool("2026-12-22", 7)];
+  it("average the types of stool, with two types in one between them, and leave out a week without any", () => {
+    const stools = [stool("2026-11-23", 3, 4), stool("2026-11-29", 1), stool("2026-12-14", 4), stool("2026-12-22", 7)];
     const weeks = weeksOf(stools.map(({ date }) => date), today);
-    const { was, now } = countStools(stools, weeks, 8);
-    expect([was.bands, now.bands]).toEqual([
-      [0, 1, 1],
-      [1, 1, 0],
+    expect(typeOfWeeks(stoolsOfWeeks(stools, weeks))).toEqual([
+      { week: 0, value: 2.25 },
+      { week: 3, value: 4 },
     ]);
-    expect([weeks.monday(was.from), weeks.sunday(was.to), weeks.monday(now.from)]).toEqual(["2026-10-26", "2026-11-22", "2026-11-23"]);
+  });
+
+  it("show stool by day, by week or by month, as long as the period is", () => {
+    const stools = [stool("2025-12-30", 5), stool("2026-01-05", 3), stool("2026-06-01", 2), stool("2026-12-14", 4), stool("2026-12-15", 1), stool("2026-12-15", 2)];
+    const weeks = weeksOf(stools.map(({ date }) => date), today);
+    const marks = stoolsOfWeeks(stools, weeks);
+    const last = (count: number) => stretchesOf(marks, weeks, weeks.count - count);
+    expect(last(1).map(({ name, value }) => [name, value])).toEqual([["Mon", 4], ["Tue", 1.5], ["Wed", null], ["Thu", null], ["Fri", null], ["Sat", null], ["Sun", null]]);
+    expect(last(2)).toHaveLength(14);
+    expect(last(5).map(({ name }) => name)).toEqual(["16 Nov", "23 Nov", "30 Nov", "7 Dec", "14 Dec"]);
+    expect(last(26).at(-1)).toMatchObject({ name: "Dec", when: "Dec", value: 7 / 3 });
+    expect(namesOf(last(weeks.count)).map(({ text }) => text)).toEqual(["Feb", "Apr", "Jun", "Aug", "Oct", "Dec"]);
+  });
+
+  it("say the days of a short period, and only the months of a long one", () => {
+    const weeks = weeksOf(["2026-01-02"], today);
+    expect([1, 26, weeks.count].map((count) => spanOf(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec 2026", "Jan – Dec 2026"]);
   });
 
   it("offer only periods with records", () => {
     const words = (recorded: number) => offeredIn(recorded).map(periodText);
-    expect(words(4)).toEqual(["Everything"]);
-    expect(words(27)).toEqual(["2 months", "3 months", "6 months", "Everything"]);
-    expect(words(105)).toHaveLength(7);
+    expect(words(4)).toEqual(["1 week", "2 weeks", "1 month", "Everything"]);
+    expect(words(27)).toEqual(["1 week", "2 weeks", "1 month", "2 months", "3 months", "6 months", "Everything"]);
+    expect(words(105)).toHaveLength(10);
     expect(nearest(10, "years", 105)).toEqual({ n: 2, unit: "years" });
   });
 });

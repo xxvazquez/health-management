@@ -9,14 +9,13 @@ import { lengthOf } from "../parts/period";
 import { OwnPeriod, PeriodChoice, type Chosen } from "../parts/PeriodChoice";
 import { Top } from "../parts/Top";
 import type { Stool } from "../stool/stool";
-import { daysAndMonth } from "../time";
 import { useWorkout } from "../workout/useWorkout";
 import { StoolWeeks } from "./StoolWeeks";
-import { weeksOf } from "./weeks";
+import { spanOf, weeksOf } from "./weeks";
 import { WorkoutWeeks } from "./WorkoutWeeks";
 
-/** The last whole week, beside the time before it. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
-export function Trends({ today, only, children }: { today: string; only?: Area; children: ReactNode }) {
+/** The whole weeks of the chosen period, up to the last one. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
+export function Trends({ today, only, onStool, children }: { today: string; only?: Area; onStool: (stool: Stool) => void; children: ReactNode }) {
   const { rows, arrived } = useData();
   const preferences = rows("user_preferences")[0];
   const [stoolShown, workoutShown] = [isShown(preferences, "stool"), isShown(preferences, "workout")];
@@ -29,14 +28,13 @@ export function Trends({ today, only, children }: { today: string; only?: Area; 
   // With fewer records than that there is only everything.
   const covered = chosen.period === null || lengthOf(chosen.period, Infinity) <= weeks.count;
   const choice = { ...(covered ? chosen : { period: null, own: false }), recorded: weeks.count, onPick: setChosen };
-  const last = weeks.count - 1;
   return (
     <>
       <Top
         title={
           <>
             Trends
-            <small>{daysAndMonth(weeks.monday(last), weeks.sunday(last))}</small>
+            <small>{spanOf(weeks, weeks.count - lengthOf(choice.period, weeks.count))}</small>
           </>
         }
       >
@@ -46,7 +44,7 @@ export function Trends({ today, only, children }: { today: string; only?: Area; 
       {arrived ? (
         <>
           <OwnPeriod {...choice} />
-          {stoolShown && <StoolWeeks stools={stools} weeks={weeks} period={lengthOf(choice.period, weeks.count)} folding={folding("stool")} />}
+          {stoolShown && <StoolWeeks stools={stools} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
           {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
           {!AREA_NAMES.some((area) => isShown(preferences, area)) && <Quiet>Everything on Day is hidden. Settings brings it back.</Quiet>}
         </>

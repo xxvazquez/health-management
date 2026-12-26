@@ -190,7 +190,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen({ sheet: "problems" })} />
       {place === "trends" ? (
-        <Trends today={today} only={from?.area}>{settings}</Trends>
+        <Trends today={today} only={from?.area} onStool={edit}>{settings}</Trends>
       ) : (
         <>
           <Top

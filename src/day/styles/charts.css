@@ -1,28 +1,30 @@
-/* What compares and shows time: the period, a ring, a bar and a graph, wherever they stand. */
+/* What compares and shows time: the period and a graph, wherever they stand. */
 /* What is chosen, with the arrows of a menu. The menu itself lies over it, without being seen. */
 .day .lookback { gap: 4px; min-height: var(--box); border-radius: var(--round); color: var(--tap); white-space: nowrap; }
 .day .lookback select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .day .top .lookback { margin-right: 0; }
-.day .ring { position: relative; display: grid; place-items: center; }
-.day .ring > div { position: absolute; }
-.day .ring circle { fill: none; stroke: var(--c); }
-.day .ring .none { stroke: var(--grid); }
-.day .ring .quiet-part { opacity: .5; }
-/* Several shares, each behind its colour. */
-.day .ring small { display: flex; align-items: center; justify-content: space-between; gap: 6px; line-height: var(--side); color: var(--ink); font-variant-numeric: tabular-nums; }
-.day .ring small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-.day .change-bar { display: flex; gap: 2px; height: var(--gap); border-radius: var(--round-mark); overflow: hidden; }
-.day .change-bar i { flex-basis: 0; background: var(--s); }
-.day .gained { --c: var(--gain); }
-.day .lost { --c: var(--loose); }
-.day .change-bar :is(.gained, .lost) { background: var(--c); }
 /* Sliding over it reads it, while the page still scrolls up and down. */
 .day .graph { margin: 0 var(--side); border-radius: var(--round-mark); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .day .graph svg { overflow: visible; }
 .day .graph text { font-size: var(--tiny); fill: var(--ink2); }
 .day .graph .across { stroke: var(--grid); stroke-width: .75; }
 .day .graph .tick { stroke: var(--off); }
-.day .graph .trend { stroke: var(--gain); stroke-dasharray: 3 3; }
+.day .graph .trend { stroke: var(--k); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .day .graph polyline { fill: none; stroke: var(--gain); stroke-width: 1.25; stroke-linejoin: round; }
 .day .graph circle { fill: var(--gain); }
+/* A small one to look at, in the row of what it is about. */
+.day .glance { display: block; width: 100%; margin: 4px 0 0; }
+.day .glance polygon { fill: color-mix(in srgb, var(--gain) 20%, var(--card)); }
+.day .glance polyline { stroke-width: 2; }
+/* The good range, and every single record. */
+.day .good { --c: color-mix(in srgb, var(--usual) 42%, var(--card)); fill: var(--c); }
+.day .graph .mark { fill: color-mix(in srgb, var(--c) 88%, var(--k)); }
+.day .graph .behind { opacity: .18; }
+.day .graph .picked { stroke: var(--k); stroke-width: 1.5; }
+/* A legend at the left of a graph: each name stands beside its part of the scale. */
+.day .beside-graph { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0 0 12px var(--side); }
+.day .beside-graph .graph { margin-left: 4px; }
+.day .beside-graph .legend { display: flex; flex-direction: column; height: 214px; margin-top: 4px; padding: 0; }
+.day .beside-graph .legend button { flex: 2; justify-content: start; }
+.day .beside-graph .legend .t-usual { flex: 3; }
 .day .graph .chosen { fill: var(--k); stroke: var(--card); stroke-width: 1.5; }

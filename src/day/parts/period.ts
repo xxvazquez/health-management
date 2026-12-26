@@ -5,11 +5,12 @@ export type Period = { n: number; unit: Unit } | null;
 const YEAR = 365.25 / 7;
 /** How many weeks one has, and the least and most of them there is to choose. */
 const UNITS: Record<Unit, { weeks: number; least: number; most: number }> = {
-  weeks: { weeks: 1, least: 8, most: 52 },
-  months: { weeks: YEAR / 12, least: 2, most: 24 },
+  weeks: { weeks: 1, least: 1, most: 52 },
+  months: { weeks: YEAR / 12, least: 1, most: 24 },
   years: { weeks: YEAR, least: 1, most: 10 },
 };
-const OFFERED: NonNullable<Period>[] = [2, 3, 6, 9].map((n): NonNullable<Period> => ({ n, unit: "months" })).concat([1, 2].map((n) => ({ n, unit: "years" })));
+const some = (unit: Unit, ...numbers: number[]) => numbers.map((n) => ({ n, unit }));
+const OFFERED = [...some("weeks", 1, 2), ...some("months", 1, 2, 3, 6, 9), ...some("years", 1, 2)];
 
 const weeksIn = ({ n, unit }: NonNullable<Period>) => Math.round(n * UNITS[unit].weeks);
 

@@ -807,6 +807,21 @@ test.describe("day", () => {
     await page.goBack();
     await expect(sheet).toHaveCount(0);
     await expect(period).toHaveValue("Everything");
+    // Stool shows days, weeks or months. One of its dots opens the record, and a kind shows its share.
+    const graphed = page.getByRole("slider", { name: /^Stool/ });
+    const axis = () => graphed.locator(".axis").allTextContents();
+    await period.selectOption("1 week");
+    expect((await axis()).slice(-7)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    await period.selectOption("3 months");
+    expect((await axis()).at(-1)).toMatch(/^\d+ \w+$/);
+    await graphed.locator(".mark").first().click();
+    await page.getByRole("button", { name: /^Type .* Open$/ }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("button", { name: "Usual", exact: true }).click();
+    await expect(graphed).toHaveAttribute("aria-valuetext", /^\d+% usual, \d+ of \d+ stools$/);
+    await period.selectOption("Everything");
     // Loading again stays on the place one went to.
     await page.getByRole("button", { name: "Day", exact: true }).click();
     await page.reload();
@@ -821,9 +836,9 @@ test.describe("day", () => {
     // Only that card is open, and a tap on another opens it too.
     const stool = page.getByRole("button", { name: /^Stool/ });
     await expect(stool).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator(".ring")).toHaveCount(0);
+    await expect(page.locator(".beside-graph")).toHaveCount(0);
     await stool.click();
-    await expect(page.locator(".ring").first()).toBeVisible();
+    await expect(page.locator(".beside-graph").first()).toBeVisible();
     await page.getByRole("button", { name: "Deadlift" }).click();
     await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -833,7 +848,7 @@ test.describe("day", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(spot);
     await page.getByRole("button", { name: "Stool trends" }).click();
     await expect(page.getByRole("heading", { name: "Trends" })).toBeInViewport();
-    await expect(page.locator(".ring").first()).toBeVisible();
+    await expect(page.locator(".beside-graph").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Deadlift" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

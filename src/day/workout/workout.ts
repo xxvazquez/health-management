@@ -25,13 +25,21 @@ export const ANOTHER = "";
 
 /** The units always on offer. The first is the usual one. */
 export const UNITS = ["kg", "minutes", "reps"];
-const UNIT: Record<string, { short: string; title: string; steps: [number, number] }> = {
-  kg: { short: "kg", title: "Weight", steps: [2.5, 1.25] },
-  minutes: { short: "min", title: "Time", steps: [5, 1] },
-  hours: { short: "h", title: "Time", steps: [1, 0.25] },
-  reps: { short: "reps", title: "Repetitions", steps: [5, 1] },
+/** Its short name, what is counted in it, how far its arrows go, and the words for a higher and a lower one. */
+interface Counted {
+  short: string;
+  title: string;
+  steps: [number, number];
+  up: string;
+  down: string;
+}
+const UNIT: Record<string, Counted> = {
+  kg: { short: "kg", title: "Weight", steps: [2.5, 1.25], up: "heavier", down: "lighter" },
+  minutes: { short: "min", title: "Time", steps: [5, 1], up: "longer", down: "shorter" },
+  hours: { short: "h", title: "Time", steps: [1, 0.25], up: "longer", down: "shorter" },
+  reps: { short: "reps", title: "Repetitions", steps: [5, 1], up: "more", down: "fewer" },
 };
-export const unitOf = (unit: string) => UNIT[unit] ?? { short: unit, title: "Amount", steps: [5, 1] as [number, number] };
+export const unitOf = (unit: string): Counted => UNIT[unit] ?? { short: unit, title: "Amount", steps: [5, 1], up: "more", down: "less" };
 export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${lift.weight_kg === 1 && exercise.unit === "reps" ? "rep" : unitOf(exercise.unit).short}`;
 
 /** Counted by the phone, not lifted. */

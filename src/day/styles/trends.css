@@ -4,25 +4,25 @@
 .day .top + .card { margin-top: 0; }
 .day .body > .fields { box-shadow: inset 0 -1px var(--line); }
 .day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
-/* The legend, and at its right the time before and the last weeks. */
-.day .compared { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; padding: 0 var(--side); }
-.day .compared figure { display: grid; align-self: start; gap: 14px; margin: 14px 0 0; text-align: center; }
-/* The dates take two lines, no wider than the ring above them. */
-.day .compared figcaption { justify-self: center; width: min-content; font-size: var(--label); }
-.day .compared figcaption small { white-space: nowrap; }
-.day .legend.side { display: grid; padding: 0; }
-.day .legend.side button { justify-content: start; padding-right: var(--gap); }
-.day .legend.side button::before { background: var(--c); }
-.day .legend .t-every[aria-pressed="true"] ~ button { opacity: 1; }
-.day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto auto; padding: 12px var(--side); }
+/* The line of stool is a brown of its card, strong enough to stand before the dots. */
+.day .beside-graph .graph { --gain: var(--stool-line); }
+.day .beside-graph polyline { stroke-width: 2.25; }
+.day .c-stool .reading { width: 100%; min-height: var(--box); }
+.day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto; padding: 12px var(--side); }
 .day .exercise + .exercise { box-shadow: inset 0 1px var(--line); }
 .day .exercise svg { color: var(--ink2); }
 .day .exercise > span { overflow-wrap: anywhere; }
-.day .exercise > span + span { white-space: nowrap; color: var(--k); font-variant-numeric: tabular-nums; }
-.day .exercise > .less { color: var(--ink2); }
-.day .exercise .change-bar { grid-column: 2 / 4; }
+.day .exercise :is(b, small) { display: flex; justify-content: space-between; gap: 0 var(--gap); font-weight: 400; }
+/* On a narrow phone the change goes below the day, as a whole. */
+.day .exercise small { flex-wrap: wrap; }
+.day .exercise strong { font-weight: 600; white-space: nowrap; color: var(--k); }
+.day .exercise small span { color: var(--k); }
+.day .exercise .glance { grid-column: 1 / -1; }
 /* These have their white inside. */
-.day .card:has(> :is(.exercise, .compared)) { padding-bottom: 0; }
-.day .card:has(> :is(.exercise, .compared)) > h2 { margin-bottom: 0; }
+.day .card:has(> :is(.exercise, .beside-graph)) { padding-bottom: 0; }
+.day .card:has(> :is(.exercise, .beside-graph)) > h2 { margin-bottom: 0; }
 .day .reading { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
-.day .reading small { display: inline; }
+.day .to-record { display: block; width: 100%; }
+/* What was read stands out from when it was. */
+.day .reading p { font-size: var(--lead); font-weight: 600; color: var(--k); }
+.day .reading small { display: inline; font-weight: 400; }

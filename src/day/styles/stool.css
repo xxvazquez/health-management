@@ -3,6 +3,6 @@
 .day .types button { display: grid; justify-items: center; gap: 1px; padding: 7px 0 5px; background: var(--field); font-size: var(--label); }
 .day .types :is([aria-pressed="true"], button:active) { background: var(--m); color: var(--k); }
 .day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 6px var(--side); font-size: var(--label); color: var(--ink2); }
-.day :is(.bands span, .legend button, .went) { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.day :is(.bands span, .legend button, .went)::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
+.day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.day :is(.bands span, .legend button)::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
 .day .bands span + span { border-left: 1px solid var(--grid); }

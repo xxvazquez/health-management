@@ -5,7 +5,7 @@
 /* One that opens and closes: its arrow stands at the right, after the note. */
 .day .card > h2 > .fold { gap: var(--gap); justify-content: start; }
 .day .card > h2 > .fold > svg:last-child { margin-left: auto; }
-.day .card > h2 > .fold > small + svg { margin-left: 0; }
+.day .card > h2 > .fold > small + svg:last-child { margin-left: 0; }
 .day .card:has(> h2 > .fold[aria-expanded="false"]) { padding-bottom: 0; }
 .day .card > h2:has(> .fold[aria-expanded="false"]) { margin-bottom: 0; }
 .day .card > .word { display: block; margin: 0 var(--side); }

@@ -303,13 +303,14 @@ flowchart LR
 
 ## Trends
 
-The last whole week, beside the time before it. It only reads the records and changes none.
+How things went over a period, up to the last whole week. It only reads the records and changes none.
 
 | What | Rule |
 |---|---|
-| The week | The last whole one, Monday to Sunday. The week that is still going on isn't in it |
+| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them |
+| Dates below the title | The first and the last day of the period, or only its months when it is longer than 3 |
 | Records used | From 1 January 2026 on |
-| Period | 6 months at first. A menu offers 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own (from 8 weeks), and never more than is recorded |
+| Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
 | Opened from Day | The last icon on Stool and on Workout opens Trends with only that card open and the others closed. The phone's Back, or Day at the bottom, leads to the same spot of Day |
@@ -318,22 +319,25 @@ The last whole week, beside the time before it. It only reads the records and ch
 
 | | Stool | Workout |
 |---|---|---|
-| **Value** | The share of hard, usual and loose. A stool with several types counts once, as the type furthest from 4 | The most of each week, for each exercise that isn't archived |
-| **Compared** | The last 4 weeks with the weeks before them in the period | The whole period, from its first recorded week to its last |
-| **Method** | Difference of two shares with a 95% interval (Newcombe). Stools count 1.9 times fewer, because those of one week are alike | The middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5% |
-| **Told only if** | The interval leaves out zero | At least 6 weeks are recorded, and the change is at least one step of the weights |
-| **Where it shows** | In the header: "usual ↑ 14 points" | The number and the dark part of the bar |
+| **Value** | The average type. A stool with several types counts once, as their average | The most of each week, for each exercise that isn't archived |
+| **The line** | By day for up to 2 weeks, by week for up to 3 months, by month beyond | By week |
+| **Behind it** | Every stool as a dot, and the usual types (3 to 5) coloured | |
+| **Trend** | From the average of each week | From the most of each week |
+| **Told only if** | The change is at least half a type | The change is at least one step of the weights |
+| **Where it shows** | The dashed line, and in the header: "Softer than 6 months ago", or "No clear change" | The dashed line, and in the row: "15.5 kg heavier than 6 months ago" |
 
+- **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
+- **The share of a kind,** after a tap on its name, is out of the stools of the period. A stool with several types counts there as the type furthest from 4.
 - **Nothing told isn't "the same".** It means the records are too few or too uneven to say.
-- **A week without a record is left out,** never counted as zero.
-- **The number of stools is shown but never compared,** because a day without one may just not be recorded.
+- **A day, week or month without a record is left out,** never counted as zero. The line of stool stops where weeks or months are missing, and joins the days within a week.
+- **The number of stools is never compared,** because a day without one may just not be recorded.
 
 ### Its files
 
 | File | What it does |
 |---|---|
-| `weeks.ts` | Which weeks there are, the most of each, and the stools before and now |
-| `statistics.ts` | The two methods above |
+| `weeks.ts` | Which weeks there are, the most of each, the average type of stool by day, week or month, and the names below a graph |
+| `statistics.ts` | The trend |
 | `Trends`, `StoolWeeks`, `WorkoutWeeks`, `ExerciseWeeks` | The page, its two cards, and the graph of one exercise |
 
 ### Weekly email
@@ -360,7 +364,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
-| `Ring`, `Change`, `Went`, `Graph` | In `Charts.tsx`: parts of a whole, a bar with what was gained or lost and the key to its colours, and values over time to slide over |
+| `Graph`, `Glance`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, and the value above a graph |
 | `Legend` | What the colours mean, each to tap to show only that |
 | `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
