@@ -151,6 +151,7 @@ Schema changes aren't deployed: run them in Supabase's SQL editor **before** pus
 
 | Doc | Read it for |
 |---|---|
+| [Code navigation guide](docs/CODE_NAVIGATION_GUIDE.md) | Which file to open for a change, step by step |
 | [Architecture](docs/architecture.md) | Files, saving, days and times, Edit stool, testing, backups |
 | [Data model](docs/data-model.md) | What is stored, and where |
 | [Design system](docs/design-system.md) | Colours, sizes and icons |
