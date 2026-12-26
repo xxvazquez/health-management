@@ -30,6 +30,8 @@ export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_ST
 
 /** "Tu 22 Dec", only for the small last dates in a row of boxes. Two letters, so that Tuesday and Thursday differ. */
 export const shortDay = (day: string) => `${write(day, { weekday: "short" }).slice(0, 2)} ${dayAndMonth(day)}`;
+/** "26 Dec 25", where days of more than one year can stand beside each other. */
+export const dayAndYear = (day: string) => write(day, { day: "numeric", month: "short", year: "2-digit" });
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "numeric" });
 
 /** Every day of the month, with how many empty places come before a Monday start. */

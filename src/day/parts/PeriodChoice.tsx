@@ -20,8 +20,8 @@ const OTHER = "Other…";
 
 /** How far back to look: what is chosen, with the arrows of a menu, beside a title. */
 export function PeriodChoice({ period, own, recorded, onPick }: Choice) {
-  // The frame is for the keyboard. After a tap it would stay around the menu.
-  const [tapped, setTapped] = useState(false);
+  // The frame is only for someone who came here with the Tab key. A browser would also show it after a tap, or on coming back to the window.
+  const [tabbed, setTabbed] = useState(false);
   const offered = offeredIn(recorded);
   const units = unitsIn(recorded);
   const pick = (word: string) => {
@@ -30,7 +30,7 @@ export function PeriodChoice({ period, own, recorded, onPick }: Choice) {
     onPick({ period: period ?? nearest(Infinity, unit, recorded), own: true });
   };
   return (
-    <label className={`lookback${tapped ? " tapped" : ""}`} onPointerDown={() => setTapped(true)} onBlur={() => setTapped(false)}>
+    <label className={`lookback${tabbed ? " tabbed" : ""}`} onKeyUp={({ key, metaKey, altKey }) => key === "Tab" && !metaKey && !altKey && setTabbed(true)} onPointerDown={() => setTabbed(false)} onBlur={() => setTabbed(false)}>
       {periodText(period)}
       <Icon name="choose" size={16} />
       <select aria-label="Period" value={own ? OTHER : periodText(period)} onChange={({ target }) => pick(target.value)}>

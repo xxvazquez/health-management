@@ -5,19 +5,24 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEven
 const RING = 88;
 const THICK = 11;
 const APART = 3;
+/** The least of the ring a part takes with the gap after it, so that one of many can still be seen. */
+const LEAST = 6;
 
 /** Parts of a whole as a ring, with something to say in the middle. A `quiet` part steps back. */
 export function Ring({ parts, says, children }: { parts: { tone: string; n: number; quiet?: boolean }[]; says: string; children: ReactNode }) {
   const radius = (RING - THICK) / 2;
   const around = 2 * Math.PI * radius;
   const all = parts.reduce((sum, { n }) => sum + n, 0);
-  const length = (n: number) => (all ? (around * n) / all : 0);
+  const lengths = parts.map(({ n }) => (n ? Math.max((around * n) / all, LEAST) : 0));
+  // The largest part gives what the smallest were given.
+  const largest = lengths.indexOf(Math.max(...lengths));
+  if (all) lengths[largest] += around - lengths.reduce((sum, one) => sum + one, 0);
   return (
     <div className="ring" role="img" aria-label={says}>
       <svg width={RING} height={RING} aria-hidden="true">
         {!all && <circle className="none" cx={RING / 2} cy={RING / 2} r={radius} strokeWidth={THICK} />}
         {parts.map(({ tone, n, quiet }, i) => (
-          <circle key={tone} className={`${tone}${quiet ? " quiet-part" : ""}`} cx={RING / 2} cy={RING / 2} r={radius} strokeWidth={THICK} strokeDasharray={`${n === all ? length(n) : Math.max(length(n) - APART, 0)} ${around}`} strokeDashoffset={-parts.slice(0, i).reduce((sum, before) => sum + length(before.n), 0)} transform={`rotate(-90 ${RING / 2} ${RING / 2})`} />
+          <circle key={tone} className={`${tone}${quiet ? " quiet-part" : ""}`} cx={RING / 2} cy={RING / 2} r={radius} strokeWidth={THICK} strokeDasharray={`${n === all ? lengths[i] : Math.max(lengths[i] - APART, 0)} ${around}`} strokeDashoffset={-lengths.slice(0, i).reduce((sum, before) => sum + before, 0)} transform={`rotate(-90 ${RING / 2} ${RING / 2})`} />
         ))}
       </svg>
       <div>{children}</div>

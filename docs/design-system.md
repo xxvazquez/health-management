@@ -71,6 +71,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 |---|---|
 | Day | "24 Dec" |
 | Day with its weekday | "Thursday 24 Dec" |
+| Day with its year | "26 Dec 25", at both ends of a period on Trends |
 | Month | "Dec 2026" |
 | Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
 
@@ -87,7 +88,7 @@ The month is always short (`time.ts`). Only the printed sheets write it in full.
 
 | What | Rule |
 |---|---|
-| Ring | Parts of a whole. What isn't chosen in the legend steps back |
+| Ring | Parts of a whole. What isn't chosen in the legend steps back. A very small part is drawn a little larger, so that it can be seen |
 | Bar | From zero. Light for what stayed, `--gain` for what was gained, grey for what was lost |
 | Graph | A thin line with both axes: round numbers at the right, months below. The dashed line is the change over the period |
 | Legend | Beside the chart or in the header, never in a row of its own |

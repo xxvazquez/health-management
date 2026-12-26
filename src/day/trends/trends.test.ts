@@ -1,6 +1,9 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { nearest, offeredIn, periodText } from "../parts/period";
 import type { Stool } from "../stool/stool";
+import { Ring } from "../parts/Charts";
 import { daysAndMonth } from "../time";
 import type { Lift } from "../workout/workout";
 import { differenceOf, trendOf } from "./statistics";
@@ -36,6 +39,14 @@ describe("the share of a kind of stool", () => {
     expect(differenceOf({ some: 13, all: 17 }, { some: 55, all: 90 })).toBe(0);
     expect(differenceOf({ some: 0, all: 0 }, { some: 55, all: 90 })).toBe(0);
   });
+});
+
+it("shows one stool of many in the ring, however small its share", () => {
+  const ring = renderToStaticMarkup(createElement(Ring, { parts: [{ tone: "t-hard", n: 400 }, { tone: "t-usual", n: 0 }, { tone: "t-loose", n: 1 }], says: "" } as Parameters<typeof Ring>[0]));
+  const [hard, usual, loose] = [...ring.matchAll(/stroke-dasharray="([\d.]+) /g)].map(([, drawn]) => Number(drawn));
+  expect(usual).toBe(0);
+  expect(loose).toBeGreaterThanOrEqual(2);
+  expect(hard).toBeGreaterThan(loose * 50);
 });
 
 it("writes one month once", () => {

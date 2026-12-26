@@ -65,7 +65,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
 .day button { border-radius: var(--round); text-align: left; cursor: pointer; touch-action: manipulation; }
-.day :is(button, a, .wheel, .graph):focus-visible, .day .lookback:not(.tapped):has(:focus-visible) { outline: 2px solid var(--tap); outline-offset: -2px; }
+.day :is(button, a, .wheel, .graph):focus-visible, .day .lookback.tabbed { outline: 2px solid var(--tap); outline-offset: -2px; }
 .day button:disabled { opacity: .35; cursor: default; }
 .day a { display: inline-flex; align-items: center; border-radius: var(--round); text-decoration: none; touch-action: manipulation; }
 .day :is(.icon, .grip, .act) { display: grid; place-items: center; width: var(--box); height: var(--box); }

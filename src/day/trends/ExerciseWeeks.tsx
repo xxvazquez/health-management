@@ -3,7 +3,7 @@ import { Graph } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
 import { Sheet, useBackCloses } from "../parts/Sheet";
-import { addMonths, dayAndMonth, daysBetween, write } from "../time";
+import { addMonths, dayAndMonth, dayAndYear, daysBetween, write } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { unitOf, type Exercise } from "../workout/workout";
 import type { Point, Trend } from "./statistics";
@@ -29,7 +29,7 @@ export function ExerciseWeeks({ exercise, points, trend, start, weeks, choice, o
   const unit = unitOf(exercise.unit).short;
   const dots = points.map(({ week: at, value }) => ({ at, value }));
   const chosen = dots.find(({ at }) => at === week) ?? dots.at(-1);
-  const when = (at: number) => (weeks.count - start > 52 ? write(weeks.monday(at), { day: "numeric", month: "short", year: "numeric" }) : dayAndMonth(weeks.monday(at)));
+  const when = (at: number) => (weeks.count - start > 52 ? dayAndYear(weeks.monday(at)) : dayAndMonth(weeks.monday(at)));
   const dot = ({ week: at, value }: Point) => ({ at, value });
   return (
     <Sheet title={exercise.name} icon={<ExerciseIcon name={exercise.name} size={20} />} tone="workout" onClose={onClose}>

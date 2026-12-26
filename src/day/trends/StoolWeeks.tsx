@@ -5,14 +5,12 @@ import { Ring } from "../parts/Charts";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
 import { BANDS, type Stool } from "../stool/stool";
-import { dayAndMonth, daysAndMonth } from "../time";
+import { dayAndYear } from "../time";
 import { differenceOf } from "./statistics";
 import { countStools, type Counts, type Weeks } from "./weeks";
 
 const ALL = "every";
 const KINDS = [{ band: ALL, name: "All" }, ...BANDS];
-/** Longer than this, a day and a month could be of either year. */
-const YEAR = 52;
 
 const percent = (some: number, all: number) => (all ? `${Math.round((100 * some) / all)}%` : "–");
 const stoolsOf = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
@@ -25,7 +23,8 @@ export function StoolWeeks({ stools, weeks, period }: { stools: Stool[]; weeks: 
   const told = BANDS.map(({ band, name }, i) => ({ band, name, by: differenceOf({ some: now.bands[i], all: now.all }, { some: was.bands[i], all: was.all }) }))
     .filter(({ band, by }) => by !== 0 && (kind === ALL || kind === band))
     .sort((a, b) => Math.abs(b.by) - Math.abs(a.by))[0];
-  const dates = ({ from, to }: Counts) => (to - from >= YEAR ? `until ${dayAndMonth(weeks.sunday(to))}` : daysAndMonth(weeks.monday(from), weeks.sunday(to)));
+  // On a narrow phone they take two lines, and only the dash may end the first.
+  const dates = ({ from, to }: Counts) => [`${dayAndYear(weeks.monday(from))} –`, dayAndYear(weeks.sunday(to))].map((part) => part.replaceAll(" ", "\u00a0")).join(" ");
   const ring = (counts: Counts) => {
     const shares = BANDS.map(({ band, name }, i) => ({ band, name, share: percent(counts.bands[i], counts.all) }));
     const shown = shares.filter(({ band }) => kind === ALL || kind === band);
