@@ -7,6 +7,7 @@ import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
 import { Hint, Quiet } from "../parts/Message";
+import { OnBand } from "../parts/Section";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { addMonths, monthName } from "../time";
@@ -152,10 +153,10 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               key={name}
               heading={name}
               end={
-                <>
+                <OnBand>
                   {kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
                   <Word onClick={() => pick(some.map(({ key }) => key), on.length < some.length)}>{on.length < some.length ? "All" : "None"}</Word>
-                </>
+                </OnBand>
               }
               words={some.map(({ key }) => key)}
               chosen={on.map(({ key }) => key)}
