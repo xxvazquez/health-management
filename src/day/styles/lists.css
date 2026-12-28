@@ -87,6 +87,9 @@
 .day .fields label svg:not(:last-child) { margin-right: 0; }
 .day .fields label:has(select + svg) { gap: var(--gap); }
 .day :is(.fields, .search) input::placeholder { color: var(--ink2); }
+/* What a password manager fills in looks like what is typed: the yellow or blue of the browser stays behind the letters. */
+.day .fields input:not(.switch) { -webkit-background-clip: text; background-clip: text; }
+.day .fields input:autofill { -webkit-text-fill-color: var(--ink); }
 /* The circles of a sheet of paper, by day, or by week or month. */
 /* A choice in a slim line: as high to tap as anything, but slim to look at. */
 .day .slim { display: flex; gap: var(--between); padding: 0 var(--side); }

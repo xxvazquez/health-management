@@ -72,6 +72,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 
 - **Rank** comes from place and colour, then size. Nothing is bold.
 - **What is typed into** is at least 16px, or an iPhone zooms in on it.
+- **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
 - **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
 - **Larger text on the phone:** fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
 - **Long names** break between their words, "Tidy the / living room". Only one of 12 letters or more may get a hyphen, where the phone knows the language. One saved longer than its lines ends in "…" and is whole everywhere else.
