@@ -1,4 +1,4 @@
-import { band, face, type Stool } from "../stool/stool";
+import { band, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
 import type { Part } from "./statistics";
 import type { Weeks } from "./weeks";
@@ -13,15 +13,17 @@ export const KINDS = [
 export type Kind = (typeof KINDS)[number]["band"];
 const kindOf = (type: number): Kind => (type === 1 ? "one" : type === 2 ? "two" : (band(type) as Kind));
 
-/** A stool with the number of its week, the kind it counts as, and every kind that was in it. */
+/** A stool with the number of its week, and how much of it was of each kind: one of types 2 and 5 is half hard and half usual. Together they make one. */
 export interface Seen {
   stool: Stool;
   week: number;
-  kind: Kind;
-  kinds: Kind[];
+  parts: Record<Kind, number>;
 }
 
-const seen = (stool: Stool, week: number): Seen => ({ stool, week, kind: kindOf(face(stool)), kinds: KINDS.map(({ band }) => band).filter((kind) => stool.bristol_scores.some((type) => kindOf(type) === kind)) });
+const seen = (stool: Stool, week: number): Seen => ({ stool, week, parts: Object.fromEntries(KINDS.map(({ band }) => [band, stool.bristol_scores.filter((type) => kindOf(type) === band).length / stool.bristol_scores.length])) as Record<Kind, number> });
+
+/** How many of these are of one kind. Thirds that make a whole do so exactly. */
+export const amountOf = (all: Seen[], kind: Kind) => Math.round(all.reduce((sum, { parts }) => sum + parts[kind], 0) * 1e6) / 1e6;
 
 /** Every stool of these weeks, the earliest first. */
 export function stoolsOfWeeks(stools: Stool[], weeks: Weeks): Seen[] {
@@ -38,7 +40,7 @@ export function partsOf(all: Seen[], kind: Kind): Part[] {
   const weeks = new Map<number, Part>();
   for (const one of all) {
     const part = weeks.get(one.week) ?? { week: one.week, some: 0, all: 0 };
-    weeks.set(one.week, { ...part, some: part.some + (one.kind === kind ? 1 : 0), all: part.all + 1 });
+    weeks.set(one.week, { ...part, some: part.some + one.parts[kind], all: part.all + 1 });
   }
   return [...weeks.values()];
 }
@@ -47,33 +49,60 @@ export function partsOf(all: Seen[], kind: Kind): Part[] {
 export interface Stretch {
   /** On the axis. */
   name: string;
+  first: string;
+  last: string;
   stools: Seen[];
 }
 
 /** Longer than three months the months count, not the weeks. */
 const QUARTER = 13;
-const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
-/** A stool as one number on the scale of types. One of two types lies between them. */
-const typeOf = ({ bristol_scores: types }: Stool) => average(types);
 
-/** So that each kind lies together. */
-const order = ({ kind }: Seen) => KINDS.findIndex(({ band }) => band === kind);
-
-/** The time from the week `start` on: day by day for up to two weeks, week by week for up to three months, and month by month beyond. The hardest stool of each comes first. */
+/** The time from the week `start` on, the earliest first: day by day for up to two weeks, week by week for up to three months, and month by month beyond.
+ * A month of which only a few days are in it goes together with the one beside it, or it would look as if there was little in it. */
 export function stretchesOf(all: Seen[], weeks: Weeks, start: number): Stretch[] {
   const count = weeks.count - start;
   const partOf = (day: string) => (count <= 2 ? day : count <= QUARTER ? weekStart(day) : day.slice(0, 7));
-  const parts = new Map<string, Seen[]>();
+  const parts = new Map<string, string[]>();
   for (let i = 0; i < count * 7; i++) {
     const day = addDays(weeks.monday(start), i);
-    if (count <= QUARTER || day >= weeks.first) parts.set(partOf(day), []);
+    if (count > QUARTER && day < weeks.first) continue;
+    parts.set(partOf(day), [...(parts.get(partOf(day)) ?? []), day]);
   }
-  for (const one of all) parts.get(partOf(one.stool.date))?.push(one);
-  return [...parts].map(([part, stools]) => {
+  const days = [...parts].map(([part, days]) => ({ part, days }));
+  if (count > QUARTER && days.length > 2) {
+    if (days[0].days.length < 7) days[1].days.unshift(...days.shift()!.days);
+    if (days.at(-1)!.days.length < 7) days.at(-2)!.days.push(...days.pop()!.days);
+  }
+  return days.map(({ part, days }) => {
     const weekday = count <= 2 && write(part, { weekday: "short" });
     const name = weekday ? (count === 1 ? weekday : weekday[0]) : count <= QUARTER ? dayAndMonth(part) : pastDay(`${part}-01`, weeks.today).replace(/^\d+ /, "");
-    return { name, stools: stools.sort((a, b) => order(a) - order(b) || typeOf(a.stool) - typeOf(b.stool)) };
+    const [first, last] = [days[0], days.at(-1)!];
+    return { name, first, last, stools: all.filter(({ stool: { date } }) => date >= first && date <= last) };
   });
+}
+
+/** From how many days on the last group of them counts. */
+const LONG = 7;
+export const WAITS = Array.from({ length: LONG }, (_, i) => (i === LONG - 1 ? `${LONG}+` : `${i + 1}`));
+/** How many days there were from one day with a stool to the next, for those that ended in the week `start` or later: the middle one, the longest with its days, and how often each.
+ * The middle of an even number lies between two, which can differ. */
+export function waitsOf(all: Seen[], start: number) {
+  const days = [...new Map(all.map(({ stool, week }) => [stool.date, week]))].sort(([a], [b]) => (a < b ? -1 : 1));
+  const waits = days.slice(1).flatMap(([to, week], i) => (week >= start ? [{ from: days[i][0], to, n: daysBetween(days[i][0], to) }] : []));
+  if (waits.length < 2) return null;
+  const sorted = waits.map(({ n }) => n).sort((a, b) => a - b);
+  return { middle: [sorted[Math.floor((sorted.length - 1) / 2)], sorted[Math.floor(sorted.length / 2)]], longest: waits.reduce((a, b) => (b.n > a.n ? b : a)), numbers: WAITS.map((_, i) => sorted.filter((n) => Math.min(LONG, n) === i + 1).length) };
+}
+
+/** Parts of a day of three hours, from its start on. The night is one. */
+export const HOURS = ["3–6", "6–9", "9–12", "12–15", "15–18", "18–21", "21–3"];
+/** How many there were in each part of the day. */
+export function hoursOf(all: Seen[]): number[] {
+  const parts = all.flatMap(({ stool }) => {
+    const clock = clockIn(stool);
+    return clock ? [Math.min(HOURS.length - 1, Math.floor(((Number(clock.slice(0, 2)) + 21) % 24) / 3))] : [];
+  });
+  return HOURS.map((_, i) => parts.filter((part) => part === i).length);
 }
 
 /** Only as many names as have room, up to the last one. */
@@ -83,6 +112,10 @@ export function namesOf(stretches: Stretch[]) {
   const every = Math.ceil(stretches.length / room);
   return stretches.map(({ name }, at) => ({ at, text: name })).filter(({ at }) => (stretches.length - 1 - at) % every === 0);
 }
+
+const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+/** A stool as one number on the scale of types. One of two types lies between them. */
+const typeOf = ({ bristol_scores: types }: Stool) => average(types);
 
 /** A cycle outside these lengths most likely has a period that wasn't recorded. */
 const CYCLE = [18, 45];

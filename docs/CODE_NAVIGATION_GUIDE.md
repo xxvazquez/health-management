@@ -320,7 +320,7 @@ flowchart TD
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
 | The title at the top | `Top.tsx` | Diary, Trends, Home |
-| Charts | `Charts.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
+| Charts | `Charts.tsx`, `Flow.tsx`, `Tide.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 
 The full list is in [shared parts](architecture.md#shared-parts).
@@ -482,13 +482,15 @@ Routines use the files of [Our home](#our-home-on-us). Only this is their own:
 | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) | The page, and the period it opens with (6 months) |
 | [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) | **Start here.** Turning records into weeks |
 | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | Whether something really changed |
-| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts below the blocks |
+| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts: rhythm, cycle, symptoms, minutes |
+| [`src/day/trends/OverTime.tsx`](../src/day/trends/OverTime.tsx) | Stools over time, and the list of those of one month |
 | [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) | Everything counted for stool |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
 | [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |
 | [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
 | [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |
 | [`src/day/parts/Charts.tsx`](../src/day/parts/Charts.tsx) | Drawing a chart |
+| [`src/day/parts/Flow.tsx`](../src/day/parts/Flow.tsx), [`src/day/parts/Tide.tsx`](../src/day/parts/Tide.tsx) | Drawing the two charts of stool: beside the time before, and over time |
 | [`src/day/parts/period.ts`](../src/day/parts/period.ts), [`src/day/parts/PeriodChoice.tsx`](../src/day/parts/PeriodChoice.tsx) | The periods, and choosing one |
 
 The rules behind the numbers are in [business logic](#7-business-logic).

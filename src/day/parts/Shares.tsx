@@ -11,7 +11,7 @@ export interface Slice {
 }
 
 /** From this share on its text fits. */
-const ROOM = 0.08;
+export const ROOM = 0.08;
 
 /** The parts side by side. */
 export const Split = ({ says, slices, tall }: { says?: string; slices: Slice[]; tall?: boolean }) => (
@@ -26,18 +26,24 @@ export const Split = ({ says, slices, tall }: { says?: string; slices: Slice[]; 
   </span>
 );
 
-/** A whole split into parts, under what it is about. At the right of the name stands the answer, its `value`, and what is only said about it, its `end`. `says` reads all of it aloud. */
+/** The name of a whole. At its right stands the answer, its `value`, and what is only said about it, its `end`. */
+export const Titled = ({ name, value, end }: { name: ReactNode; value?: ReactNode; end?: ReactNode }) => (
+  <p>
+    {name}
+    <span>
+      {value && <Value>{value}</Value>} {end && <small>{end}</small>}
+    </span>
+  </p>
+);
+
+/** What a whole and its parts stand in. */
+export const Whole = ({ look = "", children }: { look?: string; children: ReactNode }) => <div className={`shares ${look}`}>{children}</div>;
+
+/** A whole split into parts, under what it is about. `says` reads all of it aloud. */
 export const Shares = ({ name, value, end, note, says, slices, tall }: { name?: ReactNode; value?: ReactNode; end?: ReactNode; note?: ReactNode; says: string; slices: Slice[]; tall?: boolean }) => (
-  <div className="shares">
-    {name && (
-      <p>
-        {name}
-        <span>
-          {value && <Value>{value}</Value>} {end && <small>{end}</small>}
-        </span>
-      </p>
-    )}
+  <Whole>
+    {name && <Titled name={name} value={value} end={end} />}
     <Split says={says} slices={slices} tall={tall} />
     {note && <small>{note}</small>}
-  </div>
+  </Whole>
 );

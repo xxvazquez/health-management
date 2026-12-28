@@ -845,7 +845,7 @@ test.describe("day", () => {
   });
 
   test("a window ends right below the last thing in it", async ({ page }) => {
-    const under = () => page.getByRole("dialog").evaluate((box) => {
+    const under = () => page.getByRole("dialog").last().evaluate((box) => {
       const body = box.querySelector(".body")!;
       body.scrollTop = body.scrollHeight;
       return Math.round(box.getBoundingClientRect().bottom - body.lastElementChild!.getBoundingClientRect().bottom);
@@ -853,8 +853,8 @@ test.describe("day", () => {
     const button = (name: string | RegExp) => page.getByRole("button", { name }).first();
     // Below rows there is nothing.
     await page.goto("/demo/trends/");
-    await page.locator(".c-stool .graph .block").first().click();
-    await button(/^Type .* Open$/).click();
+    await button(/Show them$/).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^Type/ }).first().click();
     await expect.poll(under).toBe(0);
     for (const name of ["Settings", "Calendar", "Edit stool"]) {
       await page.goto("/day/");
@@ -882,22 +882,26 @@ test.describe("day", () => {
     await page.goBack();
     await expect(sheet).toHaveCount(0);
     await expect(period).toHaveValue("Everything");
-    // Stool shows days, weeks or months. One of its blocks opens the record, and a kind shows its share.
+    // Stool shows days, weeks or months. The one that is chosen opens to its stools, each to its record, and a kind shows its share.
     const graphed = page.getByRole("slider", { name: /^Stool/ });
     const axis = () => graphed.locator(".axis").allTextContents();
     await period.selectOption("1 week");
     expect((await axis()).slice(-7)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
     await period.selectOption("3 months");
     expect((await axis()).at(-1)).toMatch(/^\d+ \w+$/);
-    await graphed.locator(".block").first().click();
-    await page.getByRole("button", { name: /^Type .* Open$/ }).click();
-    await expect(page.getByRole("dialog")).toHaveCount(1);
+    const week = await graphed.getAttribute("aria-valuetext");
+    await graphed.press("ArrowLeft");
+    await expect(graphed).not.toHaveAttribute("aria-valuetext", week!);
+    await page.getByRole("button", { name: /Show them$/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^Type/ }).first().click();
+    await expect(page.getByRole("dialog")).toHaveCount(2);
     // A sheet takes the phone's Back a moment after it is there, sooner than any finger.
     await page.waitForFunction(() => history.state?.layer);
     await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await page.goBack();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Usual 3–5" }).click();
-    await expect(graphed).toHaveAttribute("aria-valuetext", /^\d+% usual 3–5, \d+ of \d+ stools$/);
     // Every bar of the card shows only that too.
     for (const bar of await page.locator(".c-stool .split-bar.tall").all()) await expect(bar).toHaveAttribute("aria-label", /^\d+% usual 3–5$/);
     await period.selectOption("Everything");

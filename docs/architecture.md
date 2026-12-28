@@ -382,15 +382,19 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Part of the card | What it says | From when |
 |---|---|---|
 | **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
-| **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7) | The period and the time before |
-| **Blocks** | Every single stool, piled up by day (up to 2 weeks), week (up to 3 months) or month. A tap says what it was, a second one lets it go, and the line above the blocks opens it. A tap on a kind shows only that, here and in every bar of the card | The period |
+| **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7), with a band from each kind to the same one in the time before. A tap on a kind shows only that, here and in every graph of the card that has the kinds | The period and the time before |
+| **Over time** | Usual stools above a line, hard and loose ones below it, by day (up to 2 weeks), week (up to 3 months) or month. A tap chooses one, and the line above the graph opens its stools, each to its record | The period |
+| **Your rhythm** | How many days pass from one day with a stool to the next, the longest with its dates, and at what time of the day stools come | The period |
 | **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their dates stand beside the heading |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
 | **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
 
-- **A stool of two types** has both colours in its block, and counts once, as the type furthest from 4. There is never an average type on the screen, because it can be one that was never recorded.
+- **A stool of two types** counts once, half as each: one of types 2 and 5 is half hard and half usual, so there can be "4.5 hard". One of three types is split in three. There is never an average type on the screen, because it can be one that was never recorded.
 - **What isn't marked is unknown.** Symptoms are only counted, never compared with stools without them or with anything else.
-- **The number of stools is never compared,** because a day without one may just not be recorded.
+- **Every stool is taken to be recorded,** so a day without one counts as a day without a stool. This holds for stool only, never for its symptoms.
+- **Fewer than 7 days of a month** at either end of the period go together with the month beside them, so that month doesn't look nearly empty.
+- **"Every 2 days"** is the middle one of all the times between two days with a stool, or "Every 1–2 days" when it lies between them. One that began before the period and ended in it counts too. It is told from two of them on.
+- **"Between 6 and 9"** is the part of the day with the most stools, or "At different times" when two have as many.
 
 #### With your cycle
 
@@ -410,7 +414,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | What | Rule |
 |---|---|
 | The time before | As long as the period, or as long as there are records, but at least half of it. With less there is none to compare |
-| Each stool | Counts once, as the type furthest from 4 |
+| Each stool | Counts once, split evenly between its types |
 | Percentages | Each rounded by itself, so 8 of 15 is always 53%. A row of them can add up to 99 or 101. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
 | The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
@@ -453,11 +457,12 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `shares.ts` | Who did how much at home, and how often a task is planned |
 | `routines.ts` | On how many days of each week a routine was done, what is usual, and on which weekdays |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
-| `stools.ts` | Everything counted for stool: kinds, piles, phases, symptoms and minutes |
+| `stools.ts` | Everything counted for stool: kinds, days, weeks and months, rhythm, phases, symptoms and minutes |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
 | `Trends`, `StoolWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its four cards |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
-| `StoolSections` | The parts of the stool card below its blocks |
+| `OverTime` | Stools over time, and the list of those of one month |
+| `StoolSections` | The other parts of the stool card: rhythm, cycle, symptoms and minutes |
 
 ### Weekly email
 
@@ -483,6 +488,9 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
+| `Flow` | Two times one above the other, with a band from each kind to the same one |
+| `Tide` | Kinds over time, one half above a line and the other below |
+| `Slide`, `Across`, `Floor` | In `Charts.tsx`, for every graph to slide over: the finger and the arrow keys, the lines with their numbers, and the line it stands on |
 | `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend`, `useLongPress` | What the colours mean, each to tap to show only that. One can do something else when it is held |

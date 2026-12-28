@@ -109,7 +109,8 @@ While a record of an earlier day is added or changed, its day stands beside the 
 | What | Rule |
 |---|---|
 | Graph | A line with both axes: numbers at the right, days, weeks or months below. The dashed line is the trend over the period, drawn only when there is one |
-| Single records | Blocks in the colour of their kind, piled up by day, week or month with their number above. One of two kinds has both colours. What the colours mean stands above, with the types of each. A tap on one says what it was, and its row opens the record |
+| Kinds beside the time before | Two split bars as one drawing, with a pale band from each kind to the same one below. What the colours mean stands above, from margin to margin, with the types of each |
+| Kinds over time | What is good stands above a line and the rest hangs below it, a column for each day, week or month. Weeks and months are joined by pale bands. The chosen one has a pale strip behind it, and the row above opens its records |
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |

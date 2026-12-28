@@ -6,7 +6,7 @@ import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
-import { cyclesOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf } from "./stools";
+import { amountOf, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
 import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, spanOf, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
@@ -123,21 +123,38 @@ describe("the weeks", () => {
     ]);
   });
 
-  it("show every stool by day, by week or by month, as long as the period is, the hardest first", () => {
-    const stools = [stool("2025-12-30", 5), stool("2026-01-05", 3), stool("2026-06-01", 2), stool("2026-12-14", 4), stool("2026-12-15", 2), stool("2026-12-15", 1, 7)];
+  it("show stools by day, by week or by month, as long as the period is", () => {
+    const stools = [stool("2025-12-30", 5), stool("2026-01-05", 3), stool("2026-06-01", 2), stool("2026-12-14", 4), stool("2026-12-15", 2), stool("2026-12-16", 1, 7)];
     const weeks = weeksOf(stools.map(({ date }) => date), today);
     const last = (count: number) => stretchesOf(stoolsOfWeeks(stools, weeks), weeks, weeks.count - count);
     const read = (count: number) => last(count).map(({ name, stools }) => [name, stools.map(({ stool }) => stool.bristol_scores)]);
-    expect(read(1)).toEqual([["Mon", [[4]]], ["Tue", [[1, 7], [2]]], ["Wed", []], ["Thu", []], ["Fri", []], ["Sat", []], ["Sun", []]]);
+    expect(read(1)).toEqual([["Mon", [[4]]], ["Tue", [[2]]], ["Wed", [[1, 7]]], ["Thu", []], ["Fri", []], ["Sat", []], ["Sun", []]]);
     expect(last(2)).toHaveLength(14);
     expect(last(5).map(({ name }) => name)).toEqual(["16 Nov", "23 Nov", "30 Nov", "7 Dec", "14 Dec"]);
-    expect(read(26).at(-1)).toEqual(["Dec", [[1, 7], [2], [4]]]);
+    expect(read(26).at(-1)).toEqual(["Dec", [[4], [2], [1, 7]]]);
+    // The two days of June in it belong to July, and none is lost or counted twice.
+    expect(last(25)[0]).toMatchObject({ name: "Jul", first: "2026-06-29", last: "2026-07-31" });
+    expect(last(weeks.count).flatMap(({ stools }) => stools)).toHaveLength(5);
     expect(namesOf(last(weeks.count)).map(({ text }) => text)).toEqual(["Feb", "Apr", "Jun", "Aug", "Oct", "Dec"]);
   });
 
-  it("count a stool of two types once, as the one furthest from 4, and still show both", () => {
+  it("tell how many days pass between stools, and at what time they come", () => {
+    const weeks = weeksOf(["2026-11-30"], today);
+    const at = (date: string, clock: string) => ({ ...stool(date, 4), utc_offset: 0, logged_at: `${clock.startsWith("0") && clock < "03" ? addDays(date, 1) : date}T${clock}:00Z` });
+    const all = stoolsOfWeeks([at("2026-12-01", "08:59"), at("2026-12-01", "09:00"), at("2026-12-02", "01:30"), at("2026-12-04", "03:00"), at("2026-12-13", "23:00")], weeks);
+    expect(waitsOf(all, 0)).toEqual({ middle: [2, 2], longest: { from: "2026-12-04", to: "2026-12-13", n: 9 }, numbers: [1, 1, 0, 0, 0, 0, 1] });
+    expect(hoursOf(all)).toEqual([1, 1, 1, 0, 0, 0, 2]);
+    expect(waitsOf(all.slice(0, 3), 0)).toBeNull();
+    // One that began before the period and ended in it counts, and the middle can lie between two.
+    expect(waitsOf(all, 1)).toBeNull();
+    expect(waitsOf(stoolsOfWeeks([at("2026-12-04", "09:00"), at("2026-12-08", "09:00"), at("2026-12-09", "09:00")], weeksOf(["2026-11-30"], today)), 1)).toMatchObject({ middle: [1, 4], longest: { from: "2026-12-04", n: 4 } });
+  });
+
+  it("split a stool of several types evenly between its kinds, and count it once", () => {
     const weeks = weeksOf(["2026-12-14"], today);
-    expect(stoolsOfWeeks([stool("2026-12-14", 1, 7), stool("2026-12-15", 2, 3)], weeks)).toMatchObject([{ kind: "one", kinds: ["one", "loose"] }, { kind: "two", kinds: ["two", "usual"] }]);
+    const all = stoolsOfWeeks([stool("2026-12-14", 2, 5), stool("2026-12-15", 1, 7), stool("2026-12-16", 3, 4), stool("2026-12-17", 1, 2, 3)], weeks);
+    expect(all.map(({ parts }) => Object.values(parts))).toEqual([[0, 0.5, 0.5, 0], [0.5, 0, 0, 0.5], [0, 0, 1, 0], [1 / 3, 1 / 3, 1 / 3, 0]]);
+    expect(amountOf([all[3], all[3], all[3]], "usual")).toBe(1);
   });
 
   it("count what was marked and the minutes only where they were recorded", () => {
@@ -188,7 +205,7 @@ describe("the weeks", () => {
   it("count the stools of each kind by week", () => {
     const stools = [stool("2026-12-07", 4), stool("2026-12-13", 1, 4), stool("2026-12-14", 3)];
     const weeks = weeksOf(stools.map(({ date }) => date), today);
-    expect(partsOf(stoolsOfWeeks(stools, weeks), "usual")).toEqual([{ week: 0, some: 1, all: 2 }, { week: 1, some: 1, all: 1 }]);
+    expect(partsOf(stoolsOfWeeks(stools, weeks), "usual")).toEqual([{ week: 0, some: 1.5, all: 2 }, { week: 1, some: 1, all: 1 }]);
   });
 
   it("count a day of several exercises once, by week or by four of them", () => {

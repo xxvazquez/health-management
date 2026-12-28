@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 
 /** Above a graph: the value that is chosen, when it was, and something at the right. */
 export const Reading = ({ value, when, children }: { value?: string; when?: string; children?: ReactNode }) => (
@@ -35,10 +35,10 @@ export interface Dot {
   value: number;
 }
 
-type Name = { at: number; text: string };
+export type Name = { at: number; text: string };
 
 /** Drawn as wide as it is shown, so that its letters keep their size. */
-function useWide<T extends Element>() {
+export function useWide<T extends Element>() {
   const box = useRef<T>(null);
   const [wide, setWide] = useState(343);
   useLayoutEffect(() => {
@@ -54,7 +54,7 @@ function useWide<T extends Element>() {
 const half = (text: string) => 3.2 * text.length + 1;
 
 /** The names below a graph whose floor is at `y`. One too close to the next has only its line. */
-function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) => number; y: number; wide: number }) {
+export function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) => number; y: number; wide: number }) {
   return names.map(({ at, text }, i) => (
     <g key={at}>
       <line className="tick" x1={x(at)} x2={x(at)} y1={y} y2={y + 4} />
@@ -84,7 +84,7 @@ export function Glance({ dots, from, to, names, line, best }: { dots: Dot[]; fro
   return (
     <svg ref={box} className="graph glance" height={SMALL.high} aria-hidden="true">
       <polygon points={`${x(first.at)},${floor} ${points} ${x(last.at)},${floor}`} />
-      <line className="tick" x2={wide} y1={floor} y2={floor} />
+      <Floor wide={wide} y={floor} />
       <Names names={names} x={x} y={floor} wide={wide} />
       {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
       <polyline points={points} />
@@ -163,11 +163,11 @@ export const Often = ({ names, lines }: { names: string[]; lines: { id: string; 
   </dl>
 );
 
-const HIGH = 220;
+export const HIGH = 220;
 const TOP = 16;
-const BOTTOM = 22;
+export const BOTTOM = 22;
 /** Room for the numbers at the right. */
-const NUMBERS = 26;
+export const NUMBERS = 26;
 /** Up to as many as this, every dot can be told from the next. */
 const DOTS = 40;
 
@@ -177,6 +177,36 @@ export function numbersAround(low: number, high: number): number[] {
   const first = Math.floor(low / step);
   const last = Math.max(first + 1, Math.ceil(high / step));
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
+}
+
+/** The line a graph stands on. */
+export const Floor = ({ wide, y }: { wide: number; y: number }) => <line className="tick" x2={wide} y1={y} y2={y} />;
+
+/** A line across for each number, with the number at the right. Below zero they count up again. */
+export const Across = ({ numbers, wide, y }: { numbers: number[]; wide: number; y: (number: number) => number }) =>
+  numbers.map((number) => (
+    <g key={number}>
+      <line className="across" x2={wide - NUMBERS} y1={y(number)} y2={y(number)} />
+      <text x={wide} y={y(number) + 4} textAnchor="end">
+        {Math.abs(number)}
+      </text>
+    </g>
+  ));
+
+/** What a finger slides over, or the arrow keys go through, to choose one of `count`. `onRead` gets how far from the left the finger is, and the screen says what is chosen. */
+export function Slide({ box, look = "", label, count, place, says, onRead, onPlace, high, wide, children }: { box: RefObject<HTMLDivElement | null>; look?: string; label: string; count: number; place: number; says: string; onRead: (left: number) => void; onPlace: (place: number) => void; high: number; wide: number; children: ReactNode }) {
+  const read = (event: PointerEvent<HTMLDivElement>) => onRead(event.clientX - event.currentTarget.getBoundingClientRect().left);
+  const step = (event: KeyboardEvent) => {
+    const next = place + ({ ArrowLeft: -1, ArrowRight: 1 }[event.key] ?? 0);
+    if (next !== place && next >= 0 && next < count) onPlace(next);
+  };
+  return (
+    <div ref={box} className={`graph ${look}`} role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={count - 1} aria-valuenow={place} aria-valuetext={says} onPointerDown={read} onPointerMove={read} onKeyDown={step}>
+      <svg width={wide} height={high} aria-hidden="true">
+        {children}
+      </svg>
+    </div>
+  );
 }
 
 /** Values over time, with both axes. A finger or the arrow keys choose one, and the screen says which. */
@@ -189,94 +219,16 @@ export function Graph({ label, dots, from, to, names, line, chosen, says, onChoo
   const floor = HIGH - BOTTOM;
   const x = (at: number) => (to > from ? (end * (at - from)) / (to - from) : end);
   const y = (value: number) => floor - ((floor - TOP) * (value - low)) / (high - low);
-  const place = dots.indexOf(chosen);
-  const read = (event: PointerEvent<HTMLDivElement>) => {
-    const at = event.clientX - event.currentTarget.getBoundingClientRect().left;
-    onChoose(dots.reduce((a, b) => (Math.abs(x(b.at) - at) < Math.abs(x(a.at) - at) ? b : a)));
-  };
-  const step = (event: KeyboardEvent) => {
-    const next = dots[place + ({ ArrowLeft: -1, ArrowRight: 1 }[event.key] ?? 0)];
-    if (next && next !== chosen) onChoose(next);
-  };
   return (
-    <div ref={box} className="graph" role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={dots.length - 1} aria-valuenow={place} aria-valuetext={says} onPointerDown={read} onPointerMove={read} onKeyDown={step}>
-      <svg width={wide} height={HIGH} aria-hidden="true">
-        {numbers.map((number) => (
-          <g key={number}>
-            <line className="across" x2={end} y1={y(number)} y2={y(number)} />
-            <text x={wide} y={y(number) + 4} textAnchor="end">
-              {number}
-            </text>
-          </g>
-        ))}
-        <line className="tick" x2={end} y1={floor} y2={floor} />
-        <Names names={names} x={x} y={floor} wide={wide} />
-        {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
-        <polyline points={dots.map(({ at, value }) => `${x(at)},${y(value)}`).join(" ")} />
-        {dots.length < DOTS && dots.map(({ at, value }) => <circle key={at} cx={x(at)} cy={y(value)} r={1.5} />)}
-        <line className="tick" x1={x(chosen.at)} x2={x(chosen.at)} y1={TOP - 8} y2={floor} />
-        <circle className="chosen" cx={x(chosen.at)} cy={y(chosen.value)} r={3} />
-      </svg>
-    </div>
-  );
-}
-
-/** One record, in the colours of everything it was. */
-export interface Block {
-  id: string;
-  tones: string[];
-  /** Steps back behind the others. */
-  quiet?: boolean;
-}
-/** As high as all blocks of a column may be together, and one by itself. */
-const PILE = { high: 200, block: 16, top: 16 };
-
-/** Every single record as a block, piled up in the day, week or month it is from, with the number of those that don't step back above. One of two kinds has both colours. A tap or the arrow keys choose one, and the screen says which. */
-export function Piles({ label, piles, names, chosen, says, onChoose }: { label: string; piles: Block[][]; names: Name[]; chosen?: string; says: string; onChoose: (id: string) => void }) {
-  const [box, wide] = useWide<HTMLDivElement>();
-  const most = Math.max(1, ...piles.map((pile) => pile.length));
-  const block = Math.min(PILE.block, PILE.high / most);
-  const floor = PILE.top + block * most;
-  const room = wide / piles.length;
-  const across = Math.min(36, room * 0.82);
-  const x = (at: number) => room * (at + 0.5);
-  const all = piles.flat();
-  const place = all.findIndex(({ id }) => id === chosen);
-  const pick = (event: PointerEvent<HTMLDivElement>) => {
-    const area = event.currentTarget.getBoundingClientRect();
-    const [left, up] = [event.clientX - area.left, floor - (event.clientY - area.top)];
-    const near = piles.flatMap((pile, at) => pile.map((one, i) => ({ ...one, far: Math.hypot(x(at) - left, block * (i + 0.5) - up) }))).filter(({ quiet }) => !quiet);
-    if (near.length) onChoose(near.reduce((a, b) => (b.far < a.far ? b : a)).id);
-  };
-  const step = (event: KeyboardEvent) => {
-    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!by) return;
-    const next = by > 0 ? all.slice(place + 1).find(({ quiet }) => !quiet) : (place < 0 ? all : all.slice(0, place)).findLast(({ quiet }) => !quiet);
-    if (next) onChoose(next.id);
-  };
-  return (
-    <div ref={box} className="graph" role="slider" tabIndex={0} aria-label={label} aria-valuemin={0} aria-valuemax={all.length - 1} aria-valuenow={Math.max(0, place)} aria-valuetext={says} onPointerDown={pick} onKeyDown={step}>
-      <svg width={wide} height={floor + BOTTOM} aria-hidden="true">
-        {piles.map((pile, at) => (
-          <g key={at}>
-            {pile.map(({ id, tones, quiet }, i) => (
-              <g key={id} className={quiet ? "block behind" : "block"}>
-                {tones.map((tone, k) => (
-                  <rect key={tone} className={tone} x={x(at) - across / 2 + (across * k) / tones.length} y={floor - block * (i + 1) + 0.5} width={across / tones.length} height={block - 1} />
-                ))}
-                {id === chosen && <rect className="picked" x={x(at) - across / 2 - 1} y={floor - block * (i + 1) - 0.5} width={across + 2} height={block + 1} rx={2} />}
-              </g>
-            ))}
-            {pile.length > 0 && room >= 13 && (
-              <text x={x(at)} y={floor - block * pile.length - 4} textAnchor="middle">
-                {pile.filter(({ quiet }) => !quiet).length}
-              </text>
-            )}
-          </g>
-        ))}
-        <line className="tick" x2={wide} y1={floor} y2={floor} />
-        <Names names={names} x={x} y={floor} wide={wide} />
-      </svg>
-    </div>
+    <Slide box={box} label={label} count={dots.length} place={dots.indexOf(chosen)} says={says} onRead={(left) => onChoose(dots.reduce((a, b) => (Math.abs(x(b.at) - left) < Math.abs(x(a.at) - left) ? b : a)))} onPlace={(place) => onChoose(dots[place])} high={HIGH} wide={wide}>
+      <Across numbers={numbers} wide={wide} y={y} />
+      <Floor wide={end} y={floor} />
+      <Names names={names} x={x} y={floor} wide={wide} />
+      {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
+      <polyline points={dots.map(({ at, value }) => `${x(at)},${y(value)}`).join(" ")} />
+      {dots.length < DOTS && dots.map(({ at, value }) => <circle key={at} cx={x(at)} cy={y(value)} r={1.5} />)}
+      <line className="tick" x1={x(chosen.at)} x2={x(chosen.at)} y1={TOP - 8} y2={floor} />
+      <circle className="chosen" cx={x(chosen.at)} cy={y(chosen.value)} r={3} />
+    </Slide>
   );
 }

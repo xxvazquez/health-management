@@ -36,10 +36,17 @@
 .day .split-bar.tall { height: 27px; line-height: 27px; }
 .day .split-bar i { flex-basis: 0; text-align: center; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
 .day .split-bar + small { margin-top: 3px; }
-/* Every single record as a block. What was marked, out of all. */
-.day .graph .block rect { fill: var(--c); }
-.day :is(.graph, .split-bar) .behind { opacity: .18; }
-.day .graph .block .picked { fill: none; stroke: var(--k); stroke-width: 2; }
+/* Two times one above the other, with a band from each kind to the same one below. */
+.day :is(.flow, .tide) :is(rect, path) { fill: var(--c); }
+/* One drawing, with the corners of every other bar. */
+.day .flow svg { border-radius: var(--round-small); }
+.day :is(.flow, .tide) path { opacity: .35; }
+.day .flow text { font-size: var(--label); fill: var(--deep); }
+.day :is(.flow, .tide, .split-bar) .behind { opacity: .18; }
+.day .flow p:last-child { margin: 3px 0 0; }
+/* The stretch that is chosen. */
+.day .tide .now { fill: var(--field); opacity: .55; rx: var(--round-mark); }
+/* What was marked, out of all. */
 .day .t-marked { --c: var(--bar-soft); }
 /* On which days of the week: the more often, the more colour. */
 .day .often { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 24px); align-items: center; gap: 3px; margin: 0; padding: 0 var(--side) var(--gap); }
@@ -50,6 +57,6 @@
 .day .often > div > small { text-align: center; }
 .day .t-rest { --c: var(--field); }
 /* What is chosen has a mark of its own, so the graph around it needs none. */
-.day .graph:has(.picked, .chosen):focus-visible { outline: none; }
+.day .graph:has(.now, .chosen):focus-visible { outline: none; }
 .day .c-stool .legend button::before { background: var(--c); }
 .day .graph .chosen { fill: var(--k); stroke: var(--card); stroke-width: 1.5; }

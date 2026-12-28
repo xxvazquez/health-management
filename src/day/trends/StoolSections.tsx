@@ -6,23 +6,29 @@ import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
 import { cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
-import { cyclesOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen } from "./stools";
+import { amountOf, cyclesOf, HOURS, hoursOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen, WAITS, waitsOf } from "./stools";
 
 export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
 
+/** "4", or "4.5" with half a stool. */
+export const tenths = (n: number) => `${Math.round(n * 10) / 10}`;
+
 /** How many of these are of each kind, from hard to loose. */
 export function kindsOf(all: Seen[]): (Slice & { name: string; text: string })[] {
-  const numbers = KINDS.map(({ band }) => all.filter(({ kind }) => kind === band).length);
-  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? `${numbers[i]}` : `${percentOf(numbers[i], all.length)}%` }));
+  const numbers = KINDS.map(({ band }) => amountOf(all, band));
+  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? tenths(numbers[i]) : `${percentOf(numbers[i], all.length)}%` }));
 }
 
-/** Some stools as one bar, split into their kinds. With `only` the others step back, and it says how many there are of that one. */
-export function KindsBar({ name, all, only }: { name: string; all: Seen[]; only: Kind | null }) {
+/** Some stools split into their kinds. With `only` the others step back, and it says how many there are of that one. */
+export function splitOf(name: string, all: Seen[], only: Kind | null) {
   const kinds = kindsOf(all);
   const some = kinds.find(({ tone }) => tone === `t-${only}`);
-  const end = some ? `${some.n} of ${stoolsIn(all.length)}` : stoolsIn(all.length);
-  return <Shares name={name} end={end} says={(some ? [some] : kinds).map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", ")} slices={kinds.map((kind) => ({ ...kind, quiet: some && kind !== some }))} tall />;
+  const end = some ? `${tenths(some.n)} of ${stoolsIn(all.length)}` : stoolsIn(all.length);
+  return { name, end, says: (some ? [some] : kinds).map(({ name, text }) => `${text} ${name.toLowerCase()}`).join(", "), slices: kinds.map((kind) => ({ ...kind, quiet: some && kind !== some })) };
 }
+
+/** The same as one bar. */
+export const KindsBar = ({ name, all, only }: { name: string; all: Seen[]; only: Kind | null }) => <Shares {...splitOf(name, all, only)} tall />;
 
 /** A phase with stools on fewer days than this says too little. */
 const LEAST_DAYS = 7;
@@ -54,6 +60,38 @@ export function CameWith({ all, naming, today }: { all: Seen[]; naming: Naming; 
         return <Shares key={word} name={name} value={days.length} end={end} says={`${name}, ${days.length} ${end}`} slices={[{ tone: "t-marked", n: days.length }, { tone: "t-rest", n: all.length - days.length }]} note={days.length > 1 ? pastDays(days[0], days.at(-1)!, today) : pastDay(days[0], today)} />;
       })}
       <ShowAll count={marks.length} whole={whole} onTurn={setWhole} />
+    </Section>
+  );
+}
+
+/** How many days pass from one to the next, and at what time of the day they come. */
+export function Rhythm({ all, start, today }: { all: Seen[]; start: number; today: string }) {
+  const { waits, hours } = useMemo(() => ({ waits: waitsOf(all, start), hours: hoursOf(all.filter(({ week }) => week >= start)) }), [all, start]);
+  const most = Math.max(...hours);
+  const often = hours.indexOf(most);
+  const total = stoolsIn(hours.reduce((sum, n) => sum + n, 0));
+  const [low, high] = waits?.middle ?? [];
+  return (
+    <Section heading="Your rhythm" keep="trends rhythm">
+      {waits && (
+        <Amounts>
+          <Reading value={high === 1 ? "Every day" : `Every ${low === high ? low : `${low}–${high}`} days`} when={waits.numbers.filter(Boolean).length > 1 ? "usually" : "always"} />
+          <Columns label={WAITS.map((name, i) => `${name} ${name === "1" ? "day" : "days"}: ${waits.numbers[i]} times`).join(", ")} groups={waits.numbers.map((n) => (n ? [{ n }] : null))} names={named(WAITS)} />
+          <p>
+            <small>Days from one to the next</small>
+            <small>
+              longest {waits.longest.n}, {pastDays(waits.longest.from, waits.longest.to, today)}
+            </small>
+          </p>
+        </Amounts>
+      )}
+      <Amounts>
+        <Reading {...(hours.lastIndexOf(most) === often ? { value: `Between ${HOURS[often].replace("–", " and ")}`, when: `${most} of ${total}` } : { value: "At different times", when: total })} />
+        <Columns label={HOURS.map((name, i) => `${name}: ${hours[i]}`).join(", ")} groups={hours.map((n) => (n ? [{ n }] : null))} names={named(HOURS)} />
+        <p>
+          <small>Time of the day</small>
+        </p>
+      </Amounts>
     </Section>
   );
 }
