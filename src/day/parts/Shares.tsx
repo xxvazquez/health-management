@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Value } from "./Row";
 
 /** One part of a whole, in its colour, and what to write inside when there is room. */
 export interface Slice {
@@ -25,13 +26,15 @@ export const Split = ({ says, slices, tall }: { says?: string; slices: Slice[]; 
   </span>
 );
 
-/** A whole split into parts, under what it is about. `says` reads all of it aloud. */
-export const Shares = ({ name, end, note, says, slices, tall }: { name?: ReactNode; end?: ReactNode; note?: ReactNode; says: string; slices: Slice[]; tall?: boolean }) => (
+/** A whole split into parts, under what it is about. At the right of the name stands the answer, its `value`, and what is only said about it, its `end`. `says` reads all of it aloud. */
+export const Shares = ({ name, value, end, note, says, slices, tall }: { name?: ReactNode; value?: ReactNode; end?: ReactNode; note?: ReactNode; says: string; slices: Slice[]; tall?: boolean }) => (
   <div className="shares">
     {name && (
       <p>
         {name}
-        <small>{end}</small>
+        <span>
+          {value && <Value>{value}</Value>} {end && <small>{end}</small>}
+        </span>
       </p>
     )}
     <Split says={says} slices={slices} tall={tall} />

@@ -68,11 +68,12 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 |---|---|---|---|
 | 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "56% usual", "77.5 kg" |
-| 3. What I read and tap | `--text`, 15px | Headings of sections, names, fields and their answers, buttons, numbers in a box | Symptoms, Bench Press, Save |
+| 3. What I read and tap | `--text`, 15px | Headings of sections, names, and the answer at the right of a name, fields and their answers, buttons, numbers in a box | Symptoms, Bench Press, "42.5 kg", Save |
 | 4. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "26 Oct 26 – 7 Feb 27", kg |
 | 5. In or under a small box | `--tiny`, 11px | The name below an icon, how many times | Dinner by 21:00 |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
+- **At the right of a name** the answer is `Value` in `parts/Row.tsx`, as large as the name and in the colour of its area. What is only said about it is small and grey: in "8 of 94 stools" only the 8 is large. No screen gives them a size of its own.
 - **A note** beside an answer goes below it as a whole when there is no room.
 - **Rank** comes from place and colour, then size. Nothing is bold.
 - **What is typed into** is at least 16px, or an iPhone zooms in on it.

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "./icons";
+import { Value } from "./Row";
 
 /** One thing in Trends: its name, what is known about it at the right, and more below. With `onOpen` a tap opens it. */
 export function Told({ id, icon, name, value, note, onOpen, children }: { id: string; icon: ReactNode; name: string; value: string; note?: ReactNode; onOpen?: () => void; children?: ReactNode }) {
@@ -10,7 +11,7 @@ export function Told({ id, icon, name, value, note, onOpen, children }: { id: st
       <span id={says}>
         <b>
           {name}
-          <strong>{value}</strong>
+          <Value>{value}</Value>
         </b>
         {note && <small>{note}</small>}
       </span>

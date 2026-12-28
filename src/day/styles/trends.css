@@ -14,7 +14,6 @@
 .day :is(.shares p, .shares > small, .footnote small, .amounts > p, .exercise b, .exercise small) { display: flex; align-items: baseline; justify-content: space-between; gap: 0 var(--gap); }
 /* On a narrow phone the change goes below the day, as a whole. */
 .day :is(.exercise, .shares, .footnote) small { flex-wrap: wrap; }
-.day .exercise strong { white-space: nowrap; color: var(--k); }
 .day .exercise :is(.glance, .split-bar) { grid-column: 1 / -1; }
 /* These have their white inside. */
 .day .card:has(> :is(.exercise, .graph)) { padding-bottom: 0; }
@@ -24,7 +23,7 @@
 /* What was read stands out from when it was. */
 .day .reading p { font-size: var(--lead); color: var(--k); }
 /* A note that doesn't fit beside it goes below as a whole. */
-.day .reading small { display: inline-block; }
+.day :is(.reading small, .value + small) { display: inline-block; }
 /* Two people side by side, each with their share. */
 .day .people { display: flex; justify-content: space-between; padding: 0 var(--side) var(--gap); }
 .day .people p:last-child { text-align: right; }

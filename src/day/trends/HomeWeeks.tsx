@@ -52,13 +52,13 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
           {categories.length > 1 && (
             <Section heading="By category" keep="trends category">
               {categories.map(({ name, share }) => (
-                <Shares key={name} name={name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} />
+                <Shares key={name} name={name} value={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} />
               ))}
             </Section>
           )}
           <Section heading="By task" keep="trends task">
             {(whole ? list : list.slice(0, FEW)).map(({ task, share }) => (
-              <Shares key={task.id} name={task.name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={<><span>{timesOf(share.all)}{share.both > 0 && `, ${share.both} together`}</span><span>{task.archived ? "archived" : `planned ${planOf(task)}`}</span></>} />
+              <Shares key={task.id} name={task.name} value={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={<><span>{timesOf(share.all)}{share.both > 0 && `, ${share.both} together`}</span><span>{task.archived ? "archived" : `planned ${planOf(task)}`}</span></>} />
             ))}
             <ShowAll count={list.length} things="tasks" whole={whole} onTurn={setWhole} />
           </Section>

@@ -12,8 +12,9 @@
 .day .row > :is(a, button) { margin: -4px 0; }
 /* As in a list to edit, the icon ends at the margin and not its area. */
 .day .row > .act { margin-right: calc((var(--icon) - var(--box)) / 2); }
-.day .row .when, .day .exercise strong { font-size: var(--label); font-variant-numeric: tabular-nums; }
-.day .row .when { color: var(--ink2); }
+.day :is(.value, .row .when) { font-variant-numeric: tabular-nums; }
+.day .value { font-size: var(--text); color: var(--k); white-space: nowrap; }
+.day .row .when { font-size: var(--label); color: var(--ink2); }
 .day .row > span { overflow-wrap: anywhere; }
 /* With nothing at the right, the text goes on to the margin. */
 .day .row > :nth-child(2):last-child { grid-column: 2 / -1; }
