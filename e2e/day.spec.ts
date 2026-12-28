@@ -12,6 +12,18 @@ async function archive(where: Page | Locator, name: string) {
 /** Loads the page again. A sheet that just closed may still be stepping back in the history, which can break off a load. */
 const loadAgain = (page: Page) => expect(() => page.reload()).toPass();
 
+/** The phone's Back, once the history stands still. What just closed takes a step back in it too, and the browser makes one of two steps at the same moment. */
+async function goBack(page: Page) {
+  await page.evaluate(async () => {
+    let before;
+    do {
+      before = history.state?.layer;
+      await new Promise((done) => setTimeout(done, 100));
+    } while (history.state?.layer !== before);
+  });
+  await page.goBack();
+}
+
 /** Chooses something in the week. Not with `click`: when the page still moves,
  * that forces a scroll, which swipes the strip to another week. */
 async function chooseInWeek(what: Locator) {
@@ -65,10 +77,10 @@ test.describe("day", () => {
     await stool.getByRole("button", { name: "Cancel" }).click();
     const asked = page.getByRole("alertdialog");
     await expect(asked).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(asked).toHaveCount(0);
     await expect(stool).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(stool).toHaveCount(0);
 
     // An answer that closes both leaves nothing behind for Back.
@@ -76,9 +88,9 @@ test.describe("day", () => {
     const list = page.getByRole("dialog", { name: "Edit stool" });
     await archive(list, "Archive Symptoms");
     await list.getByRole("button", { name: "Edit Details" }).click();
-    await page.goBack();
+    await goBack(page);
     await expect(list).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(list).toHaveCount(0);
 
     await page.getByRole("button", { name: "Home", exact: true }).click();
@@ -86,7 +98,7 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Edit Vacuum" }).click();
     const task = page.getByRole("dialog", { name: "Edit task" });
     await task.getByLabel("Name").fill("Vacuum upstairs");
-    await page.goBack();
+    await goBack(page);
     await expect(asked).toContainText("Discard your changes?");
     await asked.getByRole("button", { name: "Keep editing" }).click();
     await expect(task.getByLabel("Name")).toHaveValue("Vacuum upstairs");
@@ -94,7 +106,7 @@ test.describe("day", () => {
     await asked.getByRole("button", { name: "Discard" }).click();
     await expect(task).toHaveCount(0);
     await expect(page.getByRole("dialog", { name: "Edit our home" })).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
@@ -105,7 +117,7 @@ test.describe("day", () => {
     const asked = page.getByRole("dialog", { name: "New exercise" });
     await list.getByRole("button", { name: "Add an exercise" }).click();
     await expect(asked.getByLabel("Name")).toBeFocused();
-    await page.goBack();
+    await goBack(page);
     await expect(asked).toHaveCount(0);
     await list.getByRole("button", { name: "Add an exercise" }).click();
     await page.keyboard.type("Running");
@@ -120,7 +132,7 @@ test.describe("day", () => {
     await list.getByRole("button", { name: "Edit Running" }).click();
     const opened = page.getByRole("dialog", { name: "Edit exercise" });
     await expect(opened.getByRole("button", { name: "Delete" })).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(opened).toHaveCount(0);
     await expect(list).toBeVisible();
 
@@ -244,7 +256,7 @@ test.describe("day", () => {
     const edit = page.getByRole("dialog", { name: "Edit stool" });
     await edit.getByRole("button", { name: "Edit Time on toilet" }).click();
     await archive(page, "Archive 25 minutes");
-    await page.goBack();
+    await goBack(page);
     await archive(edit, "Archive Paper");
     await expect(edit.getByRole("list", { name: "Archived" })).toHaveText("Paper");
     await edit.getByRole("button", { name: "Move Note" }).focus();
@@ -258,7 +270,7 @@ test.describe("day", () => {
     const colour = page.getByRole("dialog", { name: "Colour" });
     await expect(colour.getByRole("button", { name: /Add|Move|Delete/ })).toHaveCount(0);
     await archive(colour, "Archive Green");
-    await page.goBack();
+    await goBack(page);
 
     await edit.getByRole("button", { name: "Edit Paper" }).click();
     const paper = page.getByRole("dialog", { name: "Paper" });
@@ -274,14 +286,14 @@ test.describe("day", () => {
     await word.getByLabel("Name").fill("Clean");
     await word.getByRole("button", { name: "Save" }).click();
     await expect(word.getByRole("alert")).toHaveText("It’s already in the list.");
-    await page.goBack();
+    await goBack(page);
     // A name that was typed isn't lost without a question.
     await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
     await expect(word).toHaveCount(0);
     await expect(paper).toBeVisible();
     await archive(paper, "Archive Dirty");
     await archive(paper, "Archive Very dirty");
-    await page.goBack();
+    await goBack(page);
     await edit.getByRole("button", { name: "Edit Pellets" }).click();
     const pellets = page.getByRole("dialog", { name: "Pellets" });
     await expect(pellets.getByRole("button", { name: /Add|Move/ })).toHaveCount(0);
@@ -322,12 +334,12 @@ test.describe("day", () => {
     await sheet.getByRole("button", { name: "Help" }).click();
     await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
     await expect(page.getByText("The day ends at 3 AM")).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(sheet).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/\/day\/$/);
-    await page.goBack();
+    await goBack(page);
     await expect(page).toHaveURL(/\/demo\/$/);
   });
 
@@ -536,10 +548,10 @@ test.describe("day", () => {
     await page.mouse.up();
     await expect(group.locator(".held")).toHaveCount(0);
     expect(await scrolls()).toBe(true);
-    await page.goBack();
+    await goBack(page);
     await expect(group).not.toHaveClass(/arranging/);
     await expect(sheet).toBeVisible();
-    await page.goBack();
+    await goBack(page);
     await expect(sheet).toHaveCount(0);
   });
 
@@ -879,7 +891,7 @@ test.describe("day", () => {
     await graph.press("ArrowLeft");
     await expect(graph).not.toHaveAttribute("aria-valuetext", last!);
     await sheet.getByRole("combobox", { name: "Period" }).selectOption("Everything");
-    await page.goBack();
+    await goBack(page);
     await expect(sheet).toHaveCount(0);
     await expect(period).toHaveValue("Everything");
     // Stool shows days, weeks or months. The one that is chosen opens to its stools, each to its record, and a kind shows its share.
@@ -897,9 +909,9 @@ test.describe("day", () => {
     await expect(page.getByRole("dialog")).toHaveCount(2);
     // A sheet takes the phone's Back a moment after it is there, sooner than any finger.
     await page.waitForFunction(() => history.state?.layer);
-    await page.goBack();
+    await goBack(page);
     await expect(page.getByRole("dialog")).toHaveCount(1);
-    await page.goBack();
+    await goBack(page);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Usual 3–5" }).click();
     // Every bar of the card shows only that too.
@@ -923,10 +935,10 @@ test.describe("day", () => {
     await stool.click();
     await expect(page.locator(".c-stool .graph").first()).toBeVisible();
     await page.getByRole("button", { name: "Deadlift" }).click();
-    await page.goBack();
+    await goBack(page);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Trends" })).toBeAttached();
-    await page.goBack();
+    await goBack(page);
     await expect(page.getByRole("button", { name: "Add stool type 4" })).toBeAttached();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(spot);
     await page.getByRole("button", { name: "Stool trends" }).click();
