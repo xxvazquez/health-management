@@ -193,11 +193,12 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
 - Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
-  - **Top:** the mist blue card with the waves, the title and the logo without its name. On white below it, the day or the days it is about.
+  - **Top:** the mist blue card, the title and the logo without its name. Below it, the day or the days it is about.
   - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.
-  - **End:** the waves.
+  - **Page:** no colour behind the cards, so the light or dark background of the email app shows. Below its header a card is a light tint of that header, so it stands out on white.
+  - **Dark mode:** the same blue, mauve and green, deep and muted, with light letters and no shadows. Email apps that ignore it, such as Gmail, keep or change the light ones themselves.
+  - **Side:** everything stands on the left, also in a wide window. Only the word on the button is in its middle, as in the app.
   - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
-  - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Each header has its plain colour behind them, for an email app that blocks pictures. Email apps keep a picture by its name, so a changed one gets a new name.
+  - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Email apps keep a picture by its name, so a changed one gets a new name.
   - **Limits:** some email apps, such as Gmail, use the device's own letters. Outlook on Windows gets a fixed width and Arial, and shows square corners.
-- `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. The emails have a piece of it
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

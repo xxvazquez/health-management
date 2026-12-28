@@ -60,27 +60,8 @@ await sharp(mark).resize({ width: 120, height: 96, fit: "contain", background: C
 // The house in the header of its card, as in the app, in the colour of that area.
 const house = readFileSync("src/day/parts/house.ts", "utf8").match(/"[^"]+"/g).map((line) => `<path d=${line}/>`).join("");
 const css = readFileSync("src/day/styles/day.css", "utf8");
-const [, soft, mauve] = css.match(/\.c-home \{ --s: (#\w+); --k: (#\w+)/);
+const [, mauve] = css.match(/\.c-home \{ --s: #\w+; --k: (#\w+)/);
 await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="60" height="60"><g fill="none" stroke="${mauve}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${house}</g></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-home.png");
-// The waves of the emails: an email app can't cut them out of the picture or
-// fade them. Each is twice as large as it is shown.
-const place = css.match(/--place: (#\w+)/)[1];
-const waves = `data:image/png;base64,${(await sharp("public/background.webp").png().toBuffer()).toString("base64")}`;
-const channels = (color) => color.slice(1).match(/../g).map((one) => parseInt(one, 16));
-const mix = (a, share, b) => `rgb(${channels(a).map((one, i) => Math.round(one * share + channels(b)[i] * (1 - share)))})`;
-const stop = (at, color, opacity = 1) => `<stop offset="${at}" stop-color="${color}" stop-opacity="${opacity}"/>`;
-const fill = (color) => `<rect width="100%" height="100%" fill="${color}"/>`;
-const mask = `<mask id="mask">${fill("url(#fade)")}</mask>`;
-const MASKED = 'mask="url(#mask)"';
-const CARD = 408;
-/** The picture as wide as `wide`, moved up by `y`, and by `x`, in a piece of its own size. */
-const piece = (width, height, wide, x, y, { defs, under = "", over = "", how = "" }) =>
-  sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}"><defs>${defs}</defs>${under}<g ${how}><image xlink:href="${waves}" x="${x}" y="${-y}" width="${wide}" height="${(wide * 2) / 3}"/></g>${over}</svg>`), { unlimited: true });
-const jpeg = { quality: 90, chromaSubsampling: "4:4:4" };
-await piece(CARD, 56, 520, -69, 203, { defs: `<linearGradient id="veil">${stop(0.25, place)}${stop(0.75, place, 0.4)}</linearGradient>`, under: fill(place), over: fill("url(#veil)") }).flatten().jpeg(jpeg).toFile("public/icons/email-top.jpg");
-await piece(CARD, 44, 520, -69, 254, { defs: `<linearGradient id="ground">${stop(0.35, mix(soft, 0.88, mauve))}${stop(1, mix(soft, 0.96, mauve))}</linearGradient><linearGradient id="fade">${stop(0.25, WHITE, 0)}${stop(0.75, WHITE, 0.6)}</linearGradient>${mask}`, under: fill("url(#ground)"), how: MASKED }).flatten().jpeg(jpeg).toFile("public/icons/email-home-top.jpg");
-await piece(780, 230, 780, 0, 290, { defs: `<linearGradient id="fade" x2="0" y2="1">${stop(0, WHITE, 0)}${stop(0.6, WHITE)}</linearGradient>${mask}`, how: MASKED }).webp({ quality: 80 }).toFile("public/icons/email-end.webp");
-await sharp("public/dots.svg", { density: 160 }).resize(220).png({ palette: true }).toFile("public/icons/email-dots.png");
 await (await square(96, 1, CLEAR)).toFile("src/app/icon.png");
 await (await square(180, 0.78, WHITE)).removeAlpha().toFile("public/apple-touch-icon.png");
 for (const size of [192, 512]) {
