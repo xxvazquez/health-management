@@ -32,12 +32,12 @@
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
-.day .window { overflow: hidden auto; width: 300px; padding: var(--side); border-radius: var(--round-card); text-align: center; text-wrap: balance; }
+/* It looks the same over every area, so its plain box has no colour of a section. */
+.day .window { --field: color-mix(in srgb, var(--days) 60%, var(--card)); overflow: hidden auto; width: 300px; padding: var(--side); border-radius: var(--round-card); text-align: center; text-wrap: balance; }
 .day .window h2 { font-size: var(--lead); line-height: 1.25; }
 .day .window p:not(.hint) { margin: var(--gap) 0 var(--side); color: var(--ink2); }
-/* Only what the window is for is a box. The way out is a word beside it. */
+/* Two boxes of the same size: the way out is plain, and what the window is for has the colour. */
 .day .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.day .answers > * { text-align: center; }
 /* The drawing of the first one begins at the margin, not the area that takes the tap. */
 /* Icons in a row stand closer than elsewhere: their areas are as high as any, and one gap narrower. */
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }

@@ -164,11 +164,11 @@ function Window({ title, role, onCancel, children }: { title: string; role?: "al
   );
 }
 
-/** What ends a window: a word that leaves it, and the box it is for. */
+/** What ends a window: a box that leaves it, and the one it is for. */
 function Answers({ action, refuse = "Cancel", danger, onYes, onNo }: { action: string; refuse?: string; danger?: boolean; onYes: () => void; onNo: () => void }) {
   return (
     <div className="answers">
-      <Word onClick={onNo}>{refuse}</Word>
+      <Press onClick={onNo}>{refuse}</Press>
       <Press main={!danger} bad={danger} onClick={onYes}>
         {action}
       </Press>

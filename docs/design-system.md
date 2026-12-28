@@ -28,7 +28,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--waves` | The picture of the waves: on the sign-in and on a page with only a message, in every header and at the end of each page |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
+| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky`, and in a small window a plain grey |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--now` | Today, in the week and in the calendar: red |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
@@ -134,13 +134,13 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 | Kind | For | Such as |
 |---|---|---|
-| Box | The main action of a screen or a question, one on each, or a choice between two answers | Sign in, Save, Archive, Keep old |
-| Word | Everything else that is said in a word | Done, Cancel, Today, Forgot password?, Try the demo, Sign out |
+| Box | The main action of a screen, and every answer to a question | Sign in, Archive and its Cancel, Keep old |
+| Word | Everything else that is said in a word | Done, Save, Today, Forgot password?, Try the demo, Sign out |
 | Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
 
 - `Press` and `Word` in `parts/Button.tsx` make the first two.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
-- A small window only asks a question. It ends in one box, what it is for, with the way out as a word at its left: Cancel, Keep editing.
+- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, green, or red when something is lost. It looks the same over every area.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
