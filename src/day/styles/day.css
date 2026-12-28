@@ -1,6 +1,6 @@
 /* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
-/* The whole app stands on this one colour, with a few pale dots. */
-html:has(.day) { --waves: url("/background.webp"); --sky: #f5f2ed; background: var(--sky) url("/dots.svg") 50% 0 / 110px; -webkit-text-size-adjust: 100%; }
+/* The whole app stands on this one colour. */
+html:has(.day) { --waves: url("/background.webp"); --sky: #f5f2ed; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
@@ -20,6 +20,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --foot: max(0px, env(safe-area-inset-bottom, 0px) - 16px);
   /* The top of a page, which goes on in the dates of the week below it. */
   --head-top: max(var(--box) + 12px, 1.5 * var(--page));
+  /* The colour of both. */
+  --ground: color-mix(in srgb, var(--place) 75%, var(--days));
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
@@ -93,8 +95,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.grip, .act) { color: var(--ink2); }
 /* The title in the header of a card or a sheet. */
 .day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--lead); }
-/* The header of a card, a sheet or a window: a step stronger than the headings inside, a little lighter to the right, and a fine line where it ends. */
-.day :is(.card > h2, .sheet > header, .weekdays) { min-height: var(--box); background: linear-gradient(100deg, color-mix(in srgb, var(--s) 88%, var(--k)) 35%, color-mix(in srgb, var(--s) 96%, var(--k))); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
+/* The header of a card, a sheet or a window: one flat colour, a little greyed and a step stronger than the headings inside, with a fine line where it ends. */
+.day :is(.card > h2, .sheet > header, .weekdays) { min-height: var(--box); background: color-mix(in srgb, color-mix(in srgb, var(--s) 86%, var(--k)) 80%, var(--days)); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
 /* The letter of whoever is signed in. At the top it ends at the margin, as an icon there does. */
 .day .initial { border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--tap); }
@@ -102,14 +104,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
 /* The name of the place and what belongs to it: one card with what stands below it, the week or the period of Trends. */
-.day .top { display: flex; align-items: center; height: var(--head-top); margin: 0 var(--side) 12px; padding: 0 var(--flush) 0 var(--side); border-radius: var(--round-card); box-shadow: var(--shadow); color: var(--on-place); }
+.day .top { display: flex; align-items: center; height: var(--head-top); margin: 0 var(--side) 12px; padding: 0 var(--flush) 0 var(--side); border-radius: var(--round-card); background: var(--ground); box-shadow: var(--shadow); color: var(--on-place); }
 .day .top:has(+ :is(.week, .covers)) { margin-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
 .day .top .icon { color: inherit; }
 .day .top h1 { margin-right: auto; font-size: var(--page); line-height: 1.12; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--label); color: var(--ink2); }
 /* Something to know, as a phone tells it: a small card that drops in. */
-/* The dots of the page stay away from words that stand on it. */
-.day .sign-in h1, .day > .quiet { background: var(--sky); box-shadow: 0 0 4px 4px var(--sky); }
 .day > .quiet { width: fit-content; margin: var(--side) auto; padding: 0 var(--gap); }
 /* The first card of the page. It scrolls away with it. */
 .day .notice { margin: 0 var(--side) 12px; border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
@@ -127,8 +127,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
 .day .lettering { overflow: visible; color: var(--name); }
 /* The places of the app, over whatever scrolls below them. */
-/* Below the last card there is room for the waves. */
-.day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 190px); }
+/* The last card ends above the bar. */
+.day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 24px); }
 .day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: var(--foot); background: var(--card); box-shadow: var(--above); }
 .day .places button { gap: 2px; width: 110px; min-height: var(--bar); }
 .day .places [aria-current] { color: var(--tap); }

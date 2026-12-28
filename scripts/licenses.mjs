@@ -24,7 +24,7 @@ byText.set(readFileSync("src/day/parts/phosphor-LICENSE.txt", "utf8").trim(), ["
 byText.set(readFileSync("src/day/parts/name-LICENSE.txt", "utf8").trim(), ["Montserrat Alternates, the lettering of the name"]);
 byText.set(readFileSync("src/day/stool/tabler-LICENSE.txt", "utf8").trim(), ["Tabler Icons, the outline of the icon of Stool"]);
 byText.set(readFileSync("src/day/parts/hugeicons-LICENSE.txt", "utf8").trim(), ["Hugeicons, the house of Home"]);
-byText.set(readFileSync("src/day/parts/dots-LICENSE.txt", "utf8").trim(), ["Hero Patterns, the dots of the page"]);
+byText.set(readFileSync("src/day/parts/dots-LICENSE.txt", "utf8").trim(), ["Hero Patterns, the dots of the emails"]);
 
 const line = "=".repeat(72);
 const parts = [...byText].map(([text, names]) => `${line}\n${[...new Set(names)].sort().join(", ")}\n${line}\n\n${text}\n`);

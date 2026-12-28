@@ -150,13 +150,13 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           some.length > 0 && (
             <Boxes
               key={name}
-              heading={kinds[0] === "daily" ? name : `${name} · ${kindSpan(kinds[0], first, { started, fromHalf: half })}`}
+              heading={name}
               end={
-                <Word onClick={() => pick(some.map(({ key }) => key), on.length < some.length)}>
-                  {on.length < some.length ? "All" : "None"}
-                </Word>
+                <>
+                  {kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
+                  <Word onClick={() => pick(some.map(({ key }) => key), on.length < some.length)}>{on.length < some.length ? "All" : "None"}</Word>
+                </>
               }
-              label={name}
               words={some.map(({ key }) => key)}
               chosen={on.map(({ key }) => key)}
               name={(key) => page(key).name}

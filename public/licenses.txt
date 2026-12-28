@@ -557,7 +557,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ========================================================================
-Hero Patterns, the dots of the page
+Hero Patterns, the dots of the emails
 ========================================================================
 
 "Bubbles" by Steve Schoger, from Hero Patterns: https://heropatterns.com

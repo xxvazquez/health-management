@@ -4,7 +4,8 @@
 .day :is(.week, .covers) { border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -20px -30px); }
 .day .card { margin-top: 12px; padding-bottom: 6px; }
 .day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
-/* A heading that comes first stands right against the header. */
+/* A heading that comes first stands right against the header, and its own line parts them. */
+.day .card > h2:has(+ section > h3, + .corner + section > h3) { box-shadow: none; }
 .day .card > h2:has(+ section > h3, + .corner + section > h3, + .corner + .row) { margin-bottom: 0; }
 .day .card > .corner + .row { box-shadow: none; }
 .day .card > :is(h2, h2 + .corner) + section > h3 { margin-top: 0; }

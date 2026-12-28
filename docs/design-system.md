@@ -24,8 +24,8 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
 | `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
 | `--ink` · `--ink2` | Text, quieter text |
-| `--sky` | The warm white the whole app stands on with its dots. On the sign-in, and on a page with only a message, the picture of the waves comes up out of it towards the bottom |
-| `--waves` | The picture of the waves: on the sign-in and on a page with only a message, in every header and at the end of each page |
+| `--sky` | The warm white the whole app stands on. On the sign-in, and on a page with only a message, the picture of the waves comes up out of it towards the bottom |
+| `--waves` | The picture of the waves: on the sign-in and on a page with only a message |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
@@ -62,14 +62,18 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 
 ## Text
 
-| Size | For |
-|---|---|
-| `--page` | The title of the page |
-| `--lead` | The title of a card, a sheet or a window, the wheels, and the value read from a graph. A little smaller on a phone narrower than 375px |
-| `--text` | Everything to read or tap: headings of sections, names, rows, answers, buttons |
-| `--label` | What is said about it, mostly in grey: a count, a time, a date. Also the words of a graph and of the bar at the bottom |
-| `--tiny` | Only in or under a small box |
+The larger the text, the earlier it is read. Each size is one step of a screen, and the same kind of information has the same size everywhere:
 
+| Step | Size | What it is | Such as |
+|---|---|---|---|
+| 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
+| 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "56% usual", "77.5 kg" |
+| 3. What I read and tap | `--text`, 15px | Headings of sections, names, fields and their answers, buttons, numbers in a box | Symptoms, Bench Press, Save |
+| 4. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "26 Oct 26 – 7 Feb 27", kg |
+| 5. In or under a small box | `--tiny`, 11px | The name below an icon, how many times | Dinner by 21:00 |
+
+- **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
+- **A note** beside an answer goes below it as a whole when there is no room.
 - **Rank** comes from place and colour, then size. Nothing is bold.
 - **What is typed into** is at least 16px, or an iPhone zooms in on it.
 - **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
@@ -120,12 +124,11 @@ While a record of an earlier day is added or changed, its day stands beside the 
 
 | Layer | Look |
 |---|---|
-| Page | `--sky` with a few pale dots (`public/dots.svg`), never behind words: what stands on the page itself has plain `--sky` around it |
+| Page | `--sky`, plain |
 | Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day, and the initial. On Trends the months it covers and the menu of the period stand below it on white. On Diary and Home the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
 | Card | White, with a fine edge and a soft shadow below it |
-| Header of a card, a sheet or a window | A step stronger than the headings inside, a little lighter to the right, with a fine line where it ends. A piece of the waves comes up at the right, away from the name (`waves.css`) |
-| Heading of a section | Paler than the header, and together one drawing with the waves that gets lighter downwards, as if all were closed: an open one parts it. Two beside each other, such as Pieces and Size, share one drawing. A fine line from side to side says where each begins |
-| End of a page | The waves come up below the last card, as wide as the screen. Never behind a card |
+| Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
+| Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
 | Bar at the bottom | White, with the same soft shadow above it |
 | Boxes inside a card | Flat, in the colour of the section |
 
@@ -190,9 +193,9 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
   - **Top:** the mist blue card with the waves, the title and the logo without its name. On white below it, the day or the days it is about.
   - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.
-  - **End:** the waves, as below the last card of a page.
+  - **End:** the waves.
   - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
   - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Each header has its plain colour behind them, for an email app that blocks pictures. Email apps keep a picture by its name, so a changed one gets a new name.
   - **Limits:** some email apps, such as Gmail, use the device's own letters. Outlook on Windows gets a fixed width and Arial, and shows square corners.
-- `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. It fills the sign-in, where a phone shows only its middle, and a piece of it is in every header and below the last card of a page
+- `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. It fills the sign-in, where a phone shows only its middle. The emails have a piece of it too
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

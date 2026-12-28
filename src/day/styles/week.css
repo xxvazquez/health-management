@@ -1,4 +1,5 @@
-/* The strip with the week. */
+/* The strip with the week. The dates go on in the colour of the top. */
+.day .week { background: linear-gradient(var(--ground) calc(4px + var(--date)), var(--card) 0) border-box; }
 .day .week { display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .day .week::-webkit-scrollbar { display: none; }
 /* A whole week has eight days of the same width: the seven and the whole day before it, whose own line is just out of sight.

@@ -23,7 +23,8 @@
 .day .to-record { display: block; width: 100%; }
 /* What was read stands out from when it was. */
 .day .reading p { font-size: var(--lead); color: var(--k); }
-.day .reading small { display: inline; }
+/* A note that doesn't fit beside it goes below as a whole. */
+.day .reading small { display: inline-block; }
 /* Two people side by side, each with their share. */
 .day .people { display: flex; justify-content: space-between; padding: 0 var(--side) var(--gap); }
 .day .people p:last-child { text-align: right; }

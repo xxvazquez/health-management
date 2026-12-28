@@ -263,7 +263,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 
 | File in [`src/day/styles/`](../src/day/styles/) | Styles |
 |---|---|
-| `day.css` | The named values, buttons, titles, the bottom bar |
+| `day.css` | The named values, buttons, titles, the colour of headers, the bottom bar |
 | `cards.css` | Cards on Diary, Trends and Home |
 | `windows.css` | Windows that slide up, and questions |
 | `boxes.css` | Boxes to choose from |
@@ -272,7 +272,6 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 | `stool.css`, `home.css` | Only stool, only home tasks and routines |
 | `charts.css`, `trends.css` | Charts, and the Trends page |
 | `sign-in.css` | Signing in, and the waves behind it and behind a page with only a message |
-| `waves.css` | The waves in every header and heading, at the top and at the end of a page |
 | `index.css` | The list of all of them. A new file is added here |
 
 ### Icons

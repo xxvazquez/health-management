@@ -62,8 +62,8 @@ const house = readFileSync("src/day/parts/house.ts", "utf8").match(/"[^"]+"/g).m
 const css = readFileSync("src/day/styles/day.css", "utf8");
 const [, soft, mauve] = css.match(/\.c-home \{ --s: (#\w+); --k: (#\w+)/);
 await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="60" height="60"><g fill="none" stroke="${mauve}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${house}</g></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-home.png");
-// The waves of the emails: an email app can't cut them out of the picture or fade
-// them, as src/day/styles/waves.css does. Each is twice as large as it is shown.
+// The waves of the emails: an email app can't cut them out of the picture or
+// fade them. Each is twice as large as it is shown.
 const place = css.match(/--place: (#\w+)/)[1];
 const waves = `data:image/png;base64,${(await sharp("public/background.webp").png().toBuffer()).toString("base64")}`;
 const channels = (color) => color.slice(1).match(/../g).map((one) => parseInt(one, 16));

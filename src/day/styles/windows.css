@@ -16,6 +16,8 @@
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit):last-child, > section:last-child > :is(.row, .fields, .edit, h3):last-child) { padding-bottom: var(--foot); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); color: var(--head); font-size: var(--text); }
+/* Paler than the header, nearly grey, with a fine line where it begins. */
+.day :is(.body, .card) section > h3 { background: linear-gradient(color-mix(in srgb, var(--k) 20%, transparent) 0 0) 0 0 / 100% 1px no-repeat, color-mix(in srgb, color-mix(in srgb, var(--s) 70%, var(--days)) 45%, var(--card)); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day h3 small > span { font-size: var(--text); }
 .day .body > section:first-child > h3 { margin-top: 0; }
