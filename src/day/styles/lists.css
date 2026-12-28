@@ -7,6 +7,8 @@
 /* A name with a note under it needs more white than one line does. */
 .day :is(.row, .exercise):has(> span > small) { padding-block: var(--gap); }
 .day .row .logo { width: var(--tile); }
+/* On a white row the initial has the colour of the header above it. */
+.day .row .initial { background: var(--s); box-shadow: none; color: var(--k); }
 .day .row > :is(a, button) { margin: -4px 0; }
 .day .row .when, .day .exercise strong { font-size: var(--label); font-variant-numeric: tabular-nums; }
 .day .row .when { color: var(--ink2); }
