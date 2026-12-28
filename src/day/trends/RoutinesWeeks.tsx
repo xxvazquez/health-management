@@ -3,7 +3,7 @@ import { AREAS } from "../areas";
 import { writeDone } from "../home/home";
 import { Picture } from "../parts/pictures";
 import type { useHome } from "../home/useHome";
-import { Word } from "../parts/Button";
+import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Quiet } from "../parts/Message";
 import { Columns, Often } from "../parts/Charts";
@@ -18,8 +18,6 @@ import type { Point } from "./statistics";
 import { monthsOf, whenOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
-/** As many routines as are listed before one asks for all. */
-const FEW = 5;
 const some = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 /** "4", or "4–5" when it lies between. */
 const between = (days: number) => (days % 1 ? `${Math.floor(days)}–${Math.ceil(days)}` : `${days}`);
@@ -71,7 +69,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
               </Told>
             );
           })}
-          {daily.length > FEW && <Word onClick={() => setWhole(!whole)}>{whole ? "Fewer routines" : `All ${daily.length} routines`}</Word>}
+          <ShowAll count={daily.length} things="routines" whole={whole} onTurn={setWhole} />
         </Section>
       )}
       {byDay.length > 0 && (

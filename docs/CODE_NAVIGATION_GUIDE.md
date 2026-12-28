@@ -311,7 +311,7 @@ flowchart TD
 
 | Piece | File in [`src/day/parts/`](../src/day/parts/) | Used by |
 |---|---|---|
-| Buttons | `Button.tsx` (`Press` is a box, `Word` is a word) | Everything |
+| Buttons | `Button.tsx` (`Press` is a box, `Word` is a word, `ShowAll` shows all of a long list, `Act` is an icon at the end of a row) | Everything |
 | A card with its header | `Card.tsx` | Diary, Home, Trends |
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |

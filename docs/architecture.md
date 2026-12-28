@@ -347,7 +347,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 
 - **On paper** the month stands on the first heading, where Last does in the app, because there is nobody to choose beside it.
 - **Only on paper:** a routine of this kind stands on the printed sheets and in Edit, never on the card.
-- **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. Add brings one over with its days: [data model → Routines](data-model.md#routines).
+- **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. The plus brings one over with its days: [data model → Routines](data-model.md#routines).
 - **Added twice or on two phones,** a habit still comes over once, because everything keeps its id.
 
 ## Trends
@@ -492,7 +492,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
 | `useDiscard` | Asks before leaving would lose what was typed or chosen |
-| `Press`, `Word` | A box to tap and a word to tap, the only two buttons with words |
+| `Press`, `Word`, `ShowAll`, `Act` | A box to tap and a word to tap, the only two buttons with words, the word that shows all of a long list, and the icon at the end of a row |
 | `Facts` | What a record holds, to read |
 | `Compared` | Two versions of a record beside each other, with only what differs |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |

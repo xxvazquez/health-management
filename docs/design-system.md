@@ -28,7 +28,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--waves` | The picture of the waves: on the sign-in and on a page with only a message, in every header and at the end of each page |
 | `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
-| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky`, and in a small window a plain grey |
+| `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
 | `--now` | Today, in the week and in the calendar: red |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
@@ -131,20 +131,29 @@ While a record of an earlier day is added or changed, its day stands beside the 
 
 ## What can be tapped
 
-Everything to tap is at least 44px high. Only a box in the week strip is less, 42px. There are three kinds, and no others:
+Everything to tap is at least 44px high. Only a box in the week strip is less, 42px. How a button looks says what it does, and the same thing looks the same on every screen:
 
-| Kind | For | Such as |
+| What it does | How it looks | Such as |
 |---|---|---|
-| Box | The main action of a screen, and every answer to a question | Sign in, Archive and its Cancel, Keep old |
-| Word | Everything else that is said in a word | Done, Save, Today, Forgot password?, Try the demo, Sign out |
-| Icon | Something done to what is on screen | Back, add, sort, edit, move, archive, delete |
+| The main action of a screen | Green box | Sign in, Try again, Back to Lauva |
+| Answers a question, and something is lost | Red box | Delete, Discard, Sign out |
+| Answers a question, and nothing is lost | Grey box for the way out or two equal answers, green for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is green |
+| Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
+| Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12 tasks, Forgot password?, Try the demo, Sign out |
+| Adds something | A plus: in a header, at the end of a row, or in a tile before the name in an empty card | Add your exercises |
+| Does something to what is on screen | Its own icon | Back, sort, edit, move, archive, delete, print |
+| Opens a thing of its own | Row with an arrow to the right | Help, an exercise in Trends |
+| Opens and closes what is below it | Heading with an arrow up or down | Symptoms, Weekly |
+| Chooses one of several | The value with two small arrows | Today, 6 months |
+| Turns something on or off | Switch | Last, Areas |
+| Records something | Box in the colour of its area, stronger once chosen | A type of stool, a routine |
 
-- `Press` and `Word` in `parts/Button.tsx` make the first two.
+- `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word below the first few of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
-- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, green, or red when something is lost. It looks the same over every area.
-- A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves.
+- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, green, or red when something is lost.
+- A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
-- On the coloured header of a card or a sheet, words and icons have the dark colour of that header.
+- On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
 
 ## Warnings
 

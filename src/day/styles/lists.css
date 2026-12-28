@@ -10,6 +10,8 @@
 /* On a white row the initial has the colour of the header above it. */
 .day .row .initial { background: var(--s); box-shadow: none; color: var(--k); }
 .day .row > :is(a, button) { margin: -4px 0; }
+/* As in a list to edit, the icon ends at the margin and not its area. */
+.day .row > .act { margin-right: calc((var(--icon) - var(--box)) / 2); }
 .day .row .when, .day .exercise strong { font-size: var(--label); font-variant-numeric: tabular-nums; }
 .day .row .when { color: var(--ink2); }
 .day .row > span { overflow-wrap: anywhere; }

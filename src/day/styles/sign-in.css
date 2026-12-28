@@ -12,4 +12,4 @@
 .day .sign-in small { justify-self: end; font-size: var(--text); }
 .day .sign-in small .word { margin-top: 0; }
 .day .sign-in small + .press { margin-top: 4px; }
-.day .sign-in .press { width: 100%; min-height: var(--box); margin-top: var(--side); border-radius: var(--round-card); }
+.day .sign-in .press { width: 100%; margin-top: var(--side); }

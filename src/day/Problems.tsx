@@ -66,7 +66,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
                 </div>
               ) : (
                 <div className="choose">
-                  <Press onClick={() => void give(entry, "try again")}>Try again</Press>
+                  <Press main onClick={() => void give(entry, "try again")}>Try again</Press>
                   <Press bad onClick={() => setDiscarding(entry)}>Discard</Press>
                 </div>
               )}

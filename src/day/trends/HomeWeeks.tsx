@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Who } from "../home/home";
 import type { useHome } from "../home/useHome";
-import { Word } from "../parts/Button";
+import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Columns, Footnote, named } from "../parts/Charts";
 import { Icon } from "../parts/icons";
@@ -16,8 +16,6 @@ import type { Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const PEOPLE = ["me", "partner"] as const satisfies Who[];
-/** As many tasks as are listed before one asks for all. */
-const FEW = 5;
 const timesOf = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
 
 /** Who did what at home, out of what was recorded: in all, by category, by task and by month.
@@ -62,7 +60,7 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
             {(whole ? list : list.slice(0, FEW)).map(({ task, share }) => (
               <Shares key={task.id} name={task.name} end={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={<><span>{timesOf(share.all)}{share.both > 0 && `, ${share.both} together`}</span><span>{task.archived ? "archived" : `planned ${planOf(task)}`}</span></>} />
             ))}
-            {list.length > FEW && <Word onClick={() => setWhole(!whole)}>{whole ? "Fewer tasks" : `All ${list.length} tasks`}</Word>}
+            <ShowAll count={list.length} things="tasks" whole={whole} onTurn={setWhole} />
           </Section>
           {months.length > 1 && (
             <Section heading="Month by month" keep="trends month">

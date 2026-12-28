@@ -385,7 +385,7 @@ it("keeps what was marked on paper while looking at Day, and asks before it is l
   await press("Home");
   expect(await screen.findByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
   await press("Cancel");
-  await press("Cancel", await screen.findByRole("alertdialog"));
+  await press("Keep editing", await screen.findByRole("alertdialog"));
   expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
   await press("Cancel");
   await press("Clear", await screen.findByRole("alertdialog"));
@@ -512,10 +512,10 @@ it("brings an earlier habit over once, with its days, and leaves the habit as it
   expect(list).toHaveTextContent("Stretch2 days");
   expect(list).not.toHaveTextContent("Sleep");
   for (const left of [1, 0]) {
-    const [add] = within(list).getAllByRole("button", { name: "Add" });
+    const [add] = within(list).getAllByRole("button", { name: /^Add / });
     fireEvent.click(add);
     fireEvent.click(add);
-    await waitFor(() => expect(screen.queryAllByRole("button", { name: "Add" })).toHaveLength(left));
+    await waitFor(() => expect(screen.queryAllByRole("button", { name: /^Add (read|Stretch)$/ })).toHaveLength(left));
   }
   await waitFor(() =>
     expect(entries().map((row) => [row.id, row.task_id, row.date]).sort()).toEqual([

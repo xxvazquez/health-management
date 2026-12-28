@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Word } from "../parts/Button";
+import { FEW, ShowAll } from "../parts/Button";
 import { Amounts, Columns, Footnote, named, Reading } from "../parts/Charts";
 import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
@@ -41,8 +41,6 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
   );
 }
 
-/** As many as are listed before one asks for all. */
-const FEW = 5;
 /** What was marked with the stools of the period, out of all of them. */
 export function CameWith({ all, naming, today }: { all: Seen[]; naming: Naming; today: string }) {
   const [whole, setWhole] = useState(false);
@@ -55,7 +53,7 @@ export function CameWith({ all, naming, today }: { all: Seen[]; naming: Naming; 
         const end = `${days.length} of ${stoolsIn(all.length)}`;
         return <Shares key={word} name={name} end={end} says={`${name}, ${end}`} slices={[{ tone: "t-marked", n: days.length }, { tone: "t-rest", n: all.length - days.length }]} note={days.length > 1 ? pastDays(days[0], days.at(-1)!, today) : pastDay(days[0], today)} />;
       })}
-      {marks.length > FEW && <Word onClick={() => setWhole(!whole)}>{whole ? "Fewer" : `All ${marks.length}`}</Word>}
+      <ShowAll count={marks.length} whole={whole} onTurn={setWhole} />
     </Section>
   );
 }

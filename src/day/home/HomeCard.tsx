@@ -3,10 +3,10 @@
 import { useState, type ComponentProps } from "react";
 import { useData } from "@/data/DataProvider";
 import { Boxes } from "../parts/Boxes";
-import { Word } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
+import { AddRow } from "../parts/Row";
 import { Confirm } from "../parts/Sheet";
 import { Month } from "../parts/Month";
 import { Toggle } from "../parts/Toggle";
@@ -82,7 +82,7 @@ export function HomeCard({ day, onEdit, onPrint, onTrends, folding, ...sheets }:
     >
       {failed && <NotSaved />}
       {offered.length === 0 ? (
-        <Word onClick={onEdit}>Add your {words.many}</Word>
+        <AddRow name={`Add your ${words.many}`} onClick={onEdit} />
       ) : paper ? (
         <HomePaper {...sheets} who={who} months={months} people={people} />
       ) : (

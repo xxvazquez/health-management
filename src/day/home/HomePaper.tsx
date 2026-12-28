@@ -178,6 +178,7 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
           question="Clear what you marked?"
           note="Nothing of it is saved yet."
           action="Clear"
+          refuse="Keep editing"
           onYes={() => {
             setMarks({});
             setClearing(false);

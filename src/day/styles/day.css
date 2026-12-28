@@ -82,14 +82,14 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.icon, .grip, .act) { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .icon { color: var(--tap); }
 /* What is tapped is a box, a word or an icon. A box is the main action or an answer, a word is everything else.
- * Green is to tap, red loses something. In a coloured header, where green is hard to read, they have its colour. */
+ * Green is to tap, red loses something, and the other answer is grey in every area. On a coloured header or heading, where green is hard to read, they have its colour. */
 .day :is(.press, .word) { min-height: var(--box); }
-.day .press { background: var(--field); text-align: center; }
+.day .press { justify-content: center; background: color-mix(in srgb, var(--days) 60%, var(--card)); text-align: center; }
 .day .press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }
 .day .press.bad { background: var(--bad-soft); color: var(--bad); }
 .day .word { color: var(--tap); }
 .day .word.bad { color: var(--bad); }
-.day :is(.sheet > header, .corner, .top) .word { color: inherit; font-size: var(--text); }
+.day :is(.sheet > header, .corner, .top, h3) .word { color: inherit; font-size: var(--text); }
 .day :is(.grip, .act) { color: var(--ink2); }
 /* The title in the header of a card or a sheet. */
 .day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--lead); }

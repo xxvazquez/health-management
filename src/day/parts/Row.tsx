@@ -32,5 +32,8 @@ export function Row({ picture, name, note, end, onClick }: { picture: ReactNode;
   );
 }
 
+/** What an empty card is waiting for: a plus, as wherever something is added. */
+export const AddRow = ({ name, onClick }: { name: string; onClick: () => void }) => <Row picture={<Tile icon="plus" />} name={name} onClick={onClick} />;
+
 /** What a row says at its right: a time or a count, smaller and quieter than its name. */
 export const When = ({ children }: { children: ReactNode }) => <span className="when">{children}</span>;

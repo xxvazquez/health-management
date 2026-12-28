@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useData } from "@/data/DataProvider";
-import { Word } from "../parts/Button";
+import { Act } from "../parts/Button";
 import { NotSaved } from "../parts/NotSaved";
 import { Row, Tile } from "../parts/Row";
 import { Section } from "../parts/Section";
@@ -27,7 +27,7 @@ export function OldHabits() {
       {failed && <NotSaved />}
       {left.map((habit) => {
         const days = `${habit.days.length} ${habit.days.length === 1 ? "day" : "days"}`;
-        return <Row key={habit.id} picture={<Tile icon="routines" />} name={habit.name} note={habit.archived ? `${days}, archived` : days} end={<Word onClick={() => add(habit)}>Add</Word>} />;
+        return <Row key={habit.id} picture={<Tile icon="routines" />} name={habit.name} note={habit.archived ? `${days}, archived` : days} end={<Act icon="plus" says={`Add ${habit.name}`} onClick={() => add(habit)} />} />;
       })}
     </Section>
   );

@@ -1,7 +1,7 @@
 import { AREAS } from "../areas";
 import { Boxes } from "../parts/Boxes";
-import { Word } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
+import { AddRow } from "../parts/Row";
 import { ExerciseIcon } from "./ExerciseIcon";
 import type { Exercise, Lift } from "./workout";
 
@@ -26,7 +26,7 @@ export function WorkoutCard({ exercises, done, onPick, onEdit, onTrends, folding
           }
         />
       ) : (
-        <Word onClick={onEdit}>Add your exercises</Word>
+        <AddRow name="Add your exercises" onClick={onEdit} />
       )}
     </Card>
   );

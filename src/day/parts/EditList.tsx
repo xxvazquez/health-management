@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useDragReorder } from "@/lib/useDragReorder";
+import { Act } from "./Button";
 import { Icon, type IconName } from "./icons";
 import { Section } from "./Section";
 import { ConfirmArchive } from "./Sheet";
@@ -49,11 +50,7 @@ export function EditList({
   const { order, dragging, handleProps, rowRef } = useDragReorder(stored, store);
   const kind = (movable: boolean) => ["edit", !items.some((item) => item.icon) && "plain", movable && "movable"].filter(Boolean).join(" ");
 
-  const act = (icon: IconName, says: string, onClick: () => void) => (
-    <button className="act" aria-label={says} onClick={onClick}>
-      <Icon name={icon} />
-    </button>
-  );
+  const act = (icon: IconName, says: string, onClick: () => void) => <Act icon={icon} says={says} onClick={onClick} />;
   const row = (item: EditItem) => (
     <>
       {item.icon && <span className="tile">{item.icon}</span>}
