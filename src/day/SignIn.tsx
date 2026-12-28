@@ -30,7 +30,7 @@ interface Props {
   children?: ReactNode;
 }
 
-/** The logo on the picture of the waves, one card to fill in and its button. */
+/** The logo on the page of the app, one card to fill in and its button. */
 function Welcome({ title, rows, help, action, busy, onDone, problem, children }: Props) {
   const [wrong, setWrong] = useState<string | null>(problem ?? null);
   const [working, setWorking] = useState(false);

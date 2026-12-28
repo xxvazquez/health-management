@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f2ed",
+  themeColor: "#edf0f3",
   // The smallest scale is set, or a pinch could shrink the page. A pinch can always make it larger:
   // `FieldZoom` sets the largest only where that stops nothing but the zoom on a field.
   width: "device-width",

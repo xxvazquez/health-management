@@ -129,7 +129,7 @@ flowchart TB
 | I want to change | Open | Look for |
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
-| The warm white behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
+| The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
 | The colour of Stool, Workout, Routines or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home` |
 | The colour of hard, usual and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
@@ -206,7 +206,7 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Value in `day.css` | Paints |
 |---|---|
-| `--sky` | The warm white behind everything |
+| `--sky` | The cool grey behind everything |
 | `--card` | Cards and windows |
 | `--ink`, `--ink2` | Text, and quieter text |
 | `--tap` | The green of what can be tapped |
@@ -271,7 +271,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 | `week.css`, `calendar.css` | The week strip, the month |
 | `stool.css`, `home.css` | Only stool, only home tasks and routines |
 | `charts.css`, `trends.css` | Charts, and the Trends page |
-| `sign-in.css` | Signing in, and the waves behind it and behind a page with only a message |
+| `sign-in.css` | Signing in |
 | `index.css` | The list of all of them. A new file is added here |
 
 ### Icons
@@ -887,7 +887,7 @@ Change all of them together:
 | What | Places | Caught by a test? |
 |---|---|---|
 | Colours and text sizes of emails | [`src/day/styles/day.css`](../src/day/styles/day.css), [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | Yes |
-| The warm white behind everything | `--sky` in [`src/day/styles/day.css`](../src/day/styles/day.css), `themeColor` in [`src/app/layout.tsx`](../src/app/layout.tsx), two colours in [`public/manifest.webmanifest`](../public/manifest.webmanifest) | No |
+| The cool grey behind everything | `--sky` in [`src/day/styles/day.css`](../src/day/styles/day.css), `themeColor` in [`src/app/layout.tsx`](../src/app/layout.tsx), two colours in [`public/manifest.webmanifest`](../public/manifest.webmanifest) | No |
 | Amounts and sizes of a stool | `PELLETS`, `PIECES`, `SIZES` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
 | Which kinds of words there are | `Kind` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` of `stool_options` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
 | The list of tables | [`src/data/tables.ts`](../src/data/tables.ts), [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), [`src/lib/exportData.ts`](../src/lib/exportData.ts), [`supabase/schema.sql`](../supabase/schema.sql) | Only the copy of my records |

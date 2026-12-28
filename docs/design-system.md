@@ -24,9 +24,8 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
 | `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
 | `--ink` · `--ink2` | Text, quieter text |
-| `--sky` | The warm white the whole app stands on. On the sign-in, and on a page with only a message, the picture of the waves comes up out of it towards the bottom |
-| `--waves` | The picture of the waves: on the sign-in and on a page with only a message |
-| `--shadow` · `--above` · `--lifted` | A card, the bar at the bottom, and what is held or stands out |
+| `--sky` | The light cool grey the whole app stands on, the sign-in too |
+| `--shadow` · `--above` · `--lifted` | A card and a button, the bar at the bottom, and what is held or stands out |
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
@@ -156,6 +155,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word below the first few of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
 - A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, green, or red when something is lost.
+- Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
@@ -199,5 +199,5 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
   - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
   - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Each header has its plain colour behind them, for an email app that blocks pictures. Email apps keep a picture by its name, so a changed one gets a new name.
   - **Limits:** some email apps, such as Gmail, use the device's own letters. Outlook on Windows gets a fixed width and Arial, and shows square corners.
-- `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. It fills the sign-in, where a phone shows only its middle. The emails have a piece of it too
+- `public/background.webp` is the picture of the waves, in the soft colours of the logo: green, mauve and sand. The emails have a piece of it
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square

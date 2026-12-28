@@ -1,6 +1,6 @@
 /* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
 /* The whole app stands on this one colour. */
-html:has(.day) { --waves: url("/background.webp"); --sky: #f5f2ed; background: var(--sky); -webkit-text-size-adjust: 100%; }
+html:has(.day) { --sky: #edf0f3; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
@@ -86,7 +86,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* What is tapped is a box, a word or an icon. A box is the main action or an answer, a word is everything else.
  * Green is to tap, red loses something, and the other answer is grey in every area. On a coloured header or heading, where green is hard to read, they have its colour. */
 .day :is(.press, .word) { min-height: var(--box); }
-.day .press { justify-content: center; background: color-mix(in srgb, var(--days) 60%, var(--card)); text-align: center; }
+.day .press { justify-content: center; background: color-mix(in srgb, var(--days) 60%, var(--card)); box-shadow: var(--shadow); text-align: center; }
 .day .press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }
 .day .press.bad { background: var(--bad-soft); color: var(--bad); }
 .day .word { color: var(--tap); }
