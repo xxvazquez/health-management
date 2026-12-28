@@ -94,17 +94,18 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
         <Areas />
       ) : (
         <>
-          {account ? (
-            <Row picture={<Initial account={account} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
-          ) : (
-            <Row picture={<Initial />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
-          )}
           {/* Only once the settings are here, so that none is changed unseen. */}
           {arrived && row("Areas", "look", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
           {arrived && <DaysShown />}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
+          {/* Low in the list, so that Sign out is far from Done. */}
+          {account ? (
+            <Row picture={<Initial account={account} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
+          ) : (
+            <Row picture={<Initial />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
+          )}
           <Row picture={<Logo />} name={version} end={date && <When>{date}</When>} />
         </>
       )}
