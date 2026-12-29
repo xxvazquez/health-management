@@ -505,7 +505,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Compared` | Two versions of a record beside each other, with only what differs |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes and `Slim` |
-| `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and all of Lucide with a search behind All |
+| `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left while the app is open, also after another place: those on the cards and in Trends |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
 | `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |

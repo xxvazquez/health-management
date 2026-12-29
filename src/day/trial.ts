@@ -3,6 +3,7 @@ import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import { TABLE_NAMES, type Row } from "@/data/tables";
+import { picturesOf } from "./parts/pictures";
 import { addDays, dayOf, momentOf, weekday } from "./time";
 
 const KEY = "lauva-day-trial";
@@ -42,13 +43,13 @@ function sample(today: string, owner: string): [string, Row][] {
     ["Tidy the living room", "Living room", "daily", 1, "sofa"],
     ["Take out the rubbish", "Kitchen", "weekdays", 1, "trash-2"],
     ["Clean the bathroom", "Bathroom", "weekly", 1, "bath"],
-    ["Change the towels", "Bathroom", "weekly", 1, "shower-head"],
-    ["Vacuum", "Living room", "weekly", 2, "wind"],
+    ["Change the towels", "Bathroom", "weekly", 1, "towel-rack"],
+    ["Vacuum", "Living room", "weekly", 2, "hugeicons:vacuum-cleaner"],
     ["Do the laundry", "Bathroom", "weekly", 2, "washing-machine"],
     ["Buy groceries", "Kitchen", "weekly", 1, "shopping-cart"],
     ["Change the sheets", "Bedroom", "weekly", 1, "bed-double"],
     ["Clean the fridge", "Kitchen", "monthly", 1, "refrigerator"],
-    ["Wash the windows", "Living room", "quarterly", 1, "droplets"],
+    ["Wash the windows", "Living room", "quarterly", 1, "tabler:window"],
     ["Service the car", "Car", "twice-yearly", 1, "car"],
     ["Rotate the mattress", "Bedroom", "quarterly", 1, "bed-double"],
   ];
@@ -84,9 +85,9 @@ function sample(today: string, owner: string): [string, Row][] {
   return [
     ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],
-    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
+    ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: picturesOf([icon])[0], print_only: false, updated_at: start }]),
     ...home,
-    ...routines.map(([name, section, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c100", n + 1), user_id: owner, name, category: "My routines", is_shared: false, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section, icon: `lucide:${icon}`, print_only: false, updated_at: start }]),
+    ...routines.map(([name, section, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c100", n + 1), user_id: owner, name, category: "My routines", is_shared: false, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section, icon: picturesOf([icon])[0], print_only: false, updated_at: start }]),
     ...Array.from({ length: 200 }, (_, i) => i + 1).flatMap((ago) => {
       const day = weekday(addDays(today, -ago));
       const by = (n: number, part: number) => ((ago * ago * 7 + ago * (n + 3)) % 101) / 101 < part;

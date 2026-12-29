@@ -178,7 +178,7 @@ erDiagram
 
 - **A day without an entry isn't recorded as not done.**
 - An entry is never changed: it is taken away and another added.
-- `icon` is a Lucide picture, such as `lucide:sofa`, or one of the short names in `pictures.tsx`, such as `bed`.
+- `icon` is a Lucide picture, such as `lucide:sofa`, one of another set in `morePictures.ts`, such as `hugeicons:tongue`, or one of the short names in `pictures.tsx`, such as `bed`.
 - If both people have a row of settings, the older one counts.
 
 | Key in `home_settings.prefs` | Meaning |

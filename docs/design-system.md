@@ -176,7 +176,8 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`), with lines as thick as Phosphor's |
 | The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
 | The lifts | Our own drawings (`ExerciseIcon.tsx`). One that moves the whole body, such as a walk, has the icon of it from Phosphor, and any other a barbell |
-| Home tasks | [Lucide](https://lucide.dev), because the printed sheets have those (`parts/pictures.tsx`) |
+| Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
+| What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
 | The two people | Lucide's panda and our own zebra (`home/Animals.tsx`) |
 
 - Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as Phosphor's.

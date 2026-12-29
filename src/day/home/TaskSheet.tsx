@@ -21,8 +21,8 @@ import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, ty
 
 /** The first ones stand on the page itself. */
 const COMMON: Record<ListName, string[]> = {
-  home: picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]),
-  routines: picturesOf(["sunrise", "sun", "moon", "bed", "alarm-clock", "timer", "footprints", "dumbbell", "bike", "person-standing", "utensils", "salad", "apple", "soup", "egg-fried", "glass-water", "coffee", "shower-head", "droplets", "sparkles", "book-open", "pen-line", "music", "clapperboard", "brain", "heart-pulse", "smile", "leaf", "monitor-off", "shopping-cart"]),
+  home: picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "hugeicons:vacuum-cleaner", "mop", "broom", "lucide-lab:dishwasher", "hugeicons:oven", "hugeicons:sink-02", "towel-rack", "mirror-round", "tabler:window", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]),
+  routines: picturesOf(["sunrise", "sun", "moon", "bed", "alarm-clock", "timer", "footprints", "dumbbell", "bike", "person-standing", "utensils", "salad", "apple", "soup", "egg-fried", "glass-water", "coffee", "shower-head", "toothbrush", "hugeicons:tongue", "hugeicons:dental-tooth", "tube-lotion", "droplets", "sparkles", "book-open", "pen-line", "music", "clapperboard", "brain", "heart-pulse", "smile", "leaf", "monitor-off", "shopping-cart"]),
 };
 const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], section: "", icon: null };

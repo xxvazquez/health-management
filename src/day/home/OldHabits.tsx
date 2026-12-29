@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useData } from "@/data/DataProvider";
 import { Act } from "../parts/Button";
 import { NotSaved } from "../parts/NotSaved";
+import { Picture } from "../parts/pictures";
 import { Row, Tile } from "../parts/Row";
 import { Section } from "../parts/Section";
 import { useChanges } from "../parts/useSaving";
@@ -27,7 +28,7 @@ export function OldHabits() {
       {failed && <NotSaved />}
       {left.map((habit) => {
         const days = `${habit.days.length} ${habit.days.length === 1 ? "day" : "days"}`;
-        return <Row key={habit.id} picture={<Tile icon="routines" />} name={habit.name} note={habit.archived ? `${days}, archived` : days} end={<Act icon="plus" says={`Add ${habit.name}`} onClick={() => add(habit)} />} />;
+        return <Row key={habit.id} picture={<Tile icon={<Picture icon={null} name={habit.name} size={20} />} />} name={habit.name} note={habit.archived ? `${days}, archived` : days} end={<Act icon="plus" says={`Add ${habit.name}`} onClick={() => add(habit)} />} />;
       })}
     </Section>
   );

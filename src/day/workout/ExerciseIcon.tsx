@@ -15,7 +15,7 @@ const LIFTS: Record<string, ReactNode> = {
 const ALSO: Record<string, string> = { "push up": "push ups", "push-ups": "push ups", rowing: "row machine", bench: "bench press", squats: "squat", deadlifts: "deadlift" };
 
 /** What moves the whole body, by a word in its name, such as "Evening walk". */
-const MOVES: [RegExp, IconName][] = [[/\bwalk/, "walk"], [/\b(run|jog)/, "urgent"], [/\b(cycl|bik)/, "cycle"], [/\bswim/, "partly"], [/\bhik/, "hike"], [/\b(yoga|stretch|tai chi)/, "yoga"]];
+const MOVES: [RegExp, IconName][] = [[/\bwalk/, "walk"], [/\bsteps?\b/, "steps"], [/\b(run|jog)/, "urgent"], [/\b(cycl|bik)/, "cycle"], [/\bswim/, "partly"], [/\bhik/, "hike"], [/\b(yoga|stretch|tai chi)/, "yoga"]];
 
 /** What an exercise looks like, or a barbell for one that has no drawing. */
 export function ExerciseIcon({ name, size = 24 }: { name: string; size?: number }) {

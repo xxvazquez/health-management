@@ -3,12 +3,15 @@
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import { Drawing } from "./Drawing";
 import { Icon } from "./icons";
+import { MORE } from "./morePictures";
 
 /** The shapes of a picture, as Lucide keeps them, on a square of 24. */
 export type IconNode = [string, Record<string, string | number>, IconNode?][];
 
-/** A task keeps the name of its Lucide picture after this. */
+/** A task keeps the name of its Lucide picture after this. One of another set has that set there. */
 const PREFIX = "lucide:";
+const SET = /^[a-z-]+:/;
+const keyOf = (name: string) => (SET.test(name) ? name : PREFIX + name);
 /** A short name without it, and the Lucide picture for it. */
 const SHORT: Record<string, string> = {
   square: "square", heart: "heart", home: "house", gift: "gift", travel: "send", cart: "shopping-cart", book: "book-open", star: "star", sparkle: "sparkles", tag: "tag", shirt: "shirt", tools: "wrench", leaf: "leaf", mug: "coffee", camera: "camera", music: "music", pill: "pill", flask: "flask-conical", clipboard: "clipboard-list",
@@ -22,6 +25,7 @@ export function loadPicture(key: string): Promise<IconNode | null> {
   const loading =
     known.get(key) ??
     (async () => {
+      if (key in MORE) return MORE[key];
       const name = key.startsWith(PREFIX) ? key.slice(PREFIX.length) : SHORT[key];
       if (!name) return null;
       const { default: all } = await import("lucide-react/dynamicIconImports");
@@ -38,14 +42,15 @@ const draw = (node: IconNode): React.ReactNode[] => node.map(([tag, { key, ...sh
 /** What a name is about, by a word in it, for a task without a picture of its own. The first that fits counts. */
 const ABOUT: [RegExp, string][] = [
   [/\b(read|book|stud)/, "book-open"], [/\b(write|writing|journal|diary)/, "pen-line"], [/\b(meditat|breath|mindful)/, "brain"], [/\b(medicine|pill|vitamin|supplement|tablet)/, "pill"],
-  [/\b(water|drink|hydrat)/, "glass-water"], [/\b(coffee|tea)\b/, "coffee"], [/\b(breakfast|egg)/, "egg-fried"], [/\b(vegetable|salad|veg)/, "salad"], [/\bfruit/, "apple"], [/\b(lunch|dinner|meal|eat|food|snack|dishes)/, "utensils"], [/\bcook/, "cooking-pot"],
-  [/\b(walk|steps)/, "footprints"], [/\b(gym|workout|exercise|strength|training)/, "dumbbell"], [/\b(bike|cycling)/, "bike"], [/\b(yoga|stretch|posture)/, "person-standing"], [/\b(shower|bath)/, "shower-head"], [/\b(teeth|tooth|floss|smile)/, "smile"], [/\b(skin|face|cream|hair|nails)/, "sparkles"],
-  [/\b(sleep|bed|nap)/, "bed"], [/\b(wake|morning)/, "sunrise"], [/\b(evening|night)/, "moon"], [/\b(break|rest|minutes?)\b/, "timer"], [/\b(phone|screen|scroll)/, "monitor-off"], [/\bmusic/, "music"], [/\b(sun|outside|outdoors)/, "sun"],
-  [/\b(shop|groceries)/, "shopping-cart"], [/\b(laundry|washing)/, "washing-machine"], [/\b(clothes|iron|ironing)\b/, "shirt"], [/\b(rubbish|garbage|trash|bin)\b/, "trash-2"], [/\btoilet/, "toilet"], [/\b(vacuum|mop|dust|clean|tidy|wipe)/, "brush-cleaning"], [/\b(plant|flower|garden)/, "sprout"], [/\bfridge/, "refrigerator"],
+  [/\b(water|drink|hydrat)/, "glass-water"], [/\b(coffee|tea)\b/, "coffee"], [/\b(breakfast|egg)/, "egg-fried"], [/\b(vegetable|salad|veg)/, "salad"], [/\bfruit/, "apple"], [/\bdishwasher/, "lucide-lab:dishwasher"], [/\b(lunch|dinner|meal|eat|food|snack|dishes)/, "utensils"], [/\bcook/, "cooking-pot"],
+  [/\b(walk|steps)/, "footprints"], [/\b(gym|workout|exercise|strength|training)/, "dumbbell"], [/\b(bike|cycling)/, "bike"], [/\bstretch/, "hugeicons:workout-stretching"], [/\b(yoga|posture)/, "person-standing"], [/\b(shower|bath)/, "shower-head"], [/\btongue/, "hugeicons:tongue"], [/\bfloss/, "hugeicons:dental-tooth"], [/\b(teeth|tooth)/, "toothbrush"], [/\bsmile/, "smile"], [/\b(cream|lotion)/, "tube-lotion"], [/\b(skin|face|hair|nails)/, "sparkles"],
+  [/\b(sleep|bed|nap)/, "bed"], [/\b(wake|morning)/, "sunrise"], [/\b(evening|night)/, "moon"], [/\b(break|rest|fast|fasting|minutes?)\b/, "timer"], [/\b(phone|screen|scroll)/, "monitor-off"], [/\bmusic/, "music"], [/\b(cinema|film|movie)/, "cinema"], [/\b(sun|outside|outdoors)/, "sun"],
+  [/\b(shop|groceries)/, "shopping-cart"], [/\b(laundry|washing)/, "washing-machine"], [/\b(clothes|iron|ironing)\b/, "shirt"], [/\b(rubbish|garbage|trash|bin)\b/, "trash-2"], [/\btoilet/, "toilet"], [/\bfridge/, "refrigerator"], [/\boven/, "hugeicons:oven"], [/\bmirror/, "mirror-round"], [/\bgrill/, "hugeicons:bbq-grill"], [/\bcupboard/, "hugeicons:cabinet-01"], [/\bsponge/, "hugeicons:cleaning-bucket"], [/\bsink/, "hugeicons:sink-02"], [/\bwindow/, "tabler:window"], [/\btowel/, "towel-rack"],
+  [/\b(vacuum|hoover)/, "hugeicons:vacuum-cleaner"], [/\bmop/, "mop"], [/\bsweep/, "broom"], [/\bdust/, "feather"], [/\b(clean|tidy|wipe)/, "brush-cleaning"], [/\b(plant|flower|garden)/, "sprout"],
 ];
 export const pictureFor = (name: string): string | null => {
   const found = ABOUT.find(([word]) => word.test(name.toLowerCase()));
-  return found ? PREFIX + found[1] : null;
+  return found ? keyOf(found[1]) : null;
 };
 
 /** The picture chosen for a task, else the one its name is about, else the tag that every word of one's own has. */
@@ -69,36 +74,37 @@ export function Picture({ icon: chosen, name, size = 24 }: { icon: string | null
 
 export interface Found {
   key: string;
-  /** Its name in Lucide, in words. */
+  /** Its name in its set, in words. */
   name: string;
   Shape: ComponentType<{ size?: number; strokeWidth?: number }>;
 }
 
 let library: Promise<Found[]> | null = null;
-/** Every Lucide picture once, all in one file that is only fetched when the library opens. */
+/** The pictures of other sets, then every Lucide picture once, all in one file that is only fetched when the library opens. */
 export function loadLibrary(): Promise<Found[]> {
   library ??= Promise.all([import("lucide-react"), import("lucide-react/dynamic")]).then(([{ icons }, { iconNames }]) => {
     const shapes = icons as unknown as Record<string, Found["Shape"]>;
     const seen = new Set<Found["Shape"]>();
-    return iconNames.flatMap((key) => {
+    const more = Object.entries(MORE).map(([key, node]): Found => ({ key, name: nameOf(key), Shape: ({ size }) => <Drawing size={size} side={24}>{draw(node)}</Drawing> }));
+    return more.concat(iconNames.flatMap((key) => {
       const Shape = shapes[key.replace(/(^|-)(.)/g, (_, dash, letter: string) => letter.toUpperCase())];
       if (!Shape || seen.has(Shape)) return [];
       seen.add(Shape);
       return [{ key: PREFIX + key, name: nameOf(key), Shape }];
-    });
+    }));
   });
   library.catch(() => (library = null));
   return library;
 }
 
-export const nameOf = (key: string) => key.replace(PREFIX, "").replace(/-\d+$/, "").replaceAll("-", " ");
-export const picturesOf = (names: string[]) => names.map((name) => PREFIX + name);
+export const nameOf = (key: string) => key.replace(SET, "").replace(/-\d+$/, "").replaceAll("-", " ");
+export const picturesOf = (names: string[]) => names.map(keyOf);
 
 /** Everyday words that Lucide calls something else. */
 const ALSO: Record<string, string[]> = {
   fridge: ["refrigerator"], freezer: ["refrigerator", "snowflake"], rubbish: ["trash", "recycle"], garbage: ["trash"], bin: ["trash"], laundry: ["washing", "shirt"], clothes: ["shirt", "hanger"], iron: ["shirt"],
-  dishes: ["utensils"], dishwasher: ["utensils", "washing"], cook: ["cooking", "chef"], clean: ["brush", "spray", "sparkle"], vacuum: ["wind", "brush"], dust: ["wind", "feather"], window: ["app window", "blinds"], plant: ["sprout", "leaf", "flower"],
-  groceries: ["shopping"], basket: ["shopping"], sheets: ["bed"], pillow: ["bed"], shower: ["shower", "bath"], candle: ["flame"], money: ["wallet", "coins", "banknote"], bills: ["receipt", "wallet"], medicine: ["pill"], gym: ["dumbbell"], garden: ["shovel", "flower"], pet: ["paw", "dog", "cat"], shoes: ["footprints"], kids: ["baby"], tv: ["tv", "monitor"], tidy: ["archive", "box", "sofa"],
+  dishes: ["utensils"],  cook: ["cooking", "chef"], clean: ["brush", "spray", "sparkle"], hoover: ["vacuum"], dust: ["feather"], window: ["blinds"], floss: ["tooth"], stretch: ["stretching"], plant: ["sprout", "leaf", "flower"],
+  groceries: ["shopping"], basket: ["shopping"], sheets: ["bed"], duvet: ["bed"], sponge: ["bucket"], cupboard: ["cabinet"], cream: ["lotion"], shower: ["shower", "bath"], candle: ["flame"], money: ["wallet", "coins", "banknote"], bills: ["receipt", "wallet"], medicine: ["pill"], gym: ["dumbbell"], garden: ["shovel", "flower"], pet: ["paw", "dog", "cat"], shoes: ["footprints"], kids: ["baby"], tv: ["tv", "monitor"], tidy: ["archive", "box", "sofa"],
 };
 
 /** The pictures whose name has every word that is typed, or what it is also called. */

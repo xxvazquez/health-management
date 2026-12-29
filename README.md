@@ -77,7 +77,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 |---|---|
 | App | Next.js 16 (App Router, static export), React 19, TypeScript |
 | Styling | Plain CSS in `src/day/styles/`, one file for each area |
-| Printed sheets | pdf-lib, Inter, Lucide pictures |
+| Printed sheets | pdf-lib, Inter, the pictures of the tasks |
 | On the device | IndexedDB: the records and the changes still to send |
 | Database | Supabase (Postgres) |
 | Emails | A Supabase Edge Function, sent through Resend |

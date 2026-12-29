@@ -289,7 +289,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 node scripts/phosphor.mjs
 ```
 
-**Never edit by hand:** [`src/day/parts/phosphor.ts`](../src/day/parts/phosphor.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
+**Never edit by hand:** [`src/day/parts/phosphor.ts`](../src/day/parts/phosphor.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
 
 ### Shared piece or single screen?
 
@@ -470,6 +470,8 @@ Routines use the files of [Our home](#our-home-on-us). Only this is their own:
 | Their words, such as "Add a routine" | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) | `LISTS` |
 | Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routineSettings`, `setRoutines` |
 | The icons offered first | [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | `COMMON` |
+| The icon a name gets by itself | [`src/day/parts/pictures.tsx`](../src/day/parts/pictures.tsx) | `ABOUT` |
+| An icon that Lucide doesn't have | [`scripts/pictures.mjs`](../scripts/pictures.mjs) | `USED`, then run it |
 | The list of earlier habits | [`src/day/home/OldHabits.tsx`](../src/day/home/OldHabits.tsx) | |
 | What an earlier habit brings along | [`src/day/home/habits.ts`](../src/day/home/habits.ts) | `habitsFrom`, `asRoutine` |
 

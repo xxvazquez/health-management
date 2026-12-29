@@ -63,6 +63,7 @@ const USED = {
   print: "printer",
   onPaper: "clipboard-text",
   walk: "person-simple-walk",
+  steps: "footprints",
   cycle: "person-simple-bike",
   hike: "person-simple-hike",
   yoga: "person-simple-tai-chi",
