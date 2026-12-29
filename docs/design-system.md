@@ -200,6 +200,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
+- **The logo's colours** are those of the areas: misty green, blue, sand and pink, with the deep rose of the period in the large dot
 - Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
   - **Top:** a card in the cool grey of a chosen day, the title and the logo without its name. Below it, the day or the days it is about.
