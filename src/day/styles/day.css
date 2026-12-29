@@ -117,6 +117,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .quiet { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
 /* A page with only a message. */
 .day.alone { display: grid; place-content: center; justify-items: center; gap: var(--gap); text-align: center; }
+.day.alone .logo { margin-bottom: var(--gap); }
 .day.alone h1 { font-size: var(--page); }
 .day.alone .press { margin-top: var(--gap); padding: 0 var(--side); }
 /* Every warning. */

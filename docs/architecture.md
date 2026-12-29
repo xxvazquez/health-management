@@ -529,7 +529,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
 | `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |
 | `Fields` | Rows to fill in, on the sign-in page and in a sheet. What is wrong with one stands right below it |
-| `Alone` | A page with only a message and the way on |
+| `Alone` | A page with only the logo, a message and the way on |
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `useAdding`, `useWord` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
