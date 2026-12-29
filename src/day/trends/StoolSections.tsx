@@ -6,6 +6,7 @@ import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
 import { cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
+import { spanOf } from "./weeks";
 import { amountOf, cyclesOf, HOURS, hoursOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen, WAITS, waitsOf } from "./stools";
 
 export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
@@ -28,7 +29,7 @@ export function splitOf(name: string, all: Seen[], only: Kind | null) {
 }
 
 /** The same as one bar. */
-export const KindsBar = ({ name, all, only }: { name: string; all: Seen[]; only: Kind | null }) => <Shares {...splitOf(name, all, only)} tall />;
+export const KindsBar = ({ name, when = false, all, only }: { name: string; when?: boolean; all: Seen[]; only: Kind | null }) => <Shares {...splitOf(name, all, only)} name={when ? <small>{name}</small> : name} tall />;
 
 /** A phase with stools on fewer days than this says too little. */
 const LEAST_DAYS = 7;
@@ -39,7 +40,7 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
   if (change === null) return null;
   const alike = differences.filter((one) => Math.sign(one) === change).length;
   return (
-    <Section heading="With your cycle" keep="trends cycle" end={<small>{pastDays(first, last, today)}</small>}>
+    <Section heading="With your cycle" keep="trends cycle" end={<small>{spanOf(first, last, today)}</small>}>
       {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${alike} of ${differences.length} cycles`} />}
       {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
       <Footnote>Phases other than your period are estimated</Footnote>

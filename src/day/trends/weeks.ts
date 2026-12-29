@@ -54,8 +54,6 @@ export function beginOf(weeks: Weeks, week: number): string {
   const monday = weeks.monday(week);
   return monday > weeks.first ? monday : weeks.first;
 }
-/** The dates of the weeks from one up to another. */
-export const datesOf = (weeks: Weeks, from: number, last: number) => pastDays(beginOf(weeks, from), weeks.sunday(last), weeks.today);
 
 /** More weeks than this don't fit side by side. */
 export const MOST_BARS = 60;
@@ -77,14 +75,15 @@ export function daysOfWeeks(days: string[], weeks: Weeks, start: number) {
 /** Longer than three months the months count, not the days. */
 const QUARTER = 13;
 
-/** "14–20 Dec" for the weeks from `start` on, or "Jan – Dec 26" when they are many. */
-export function spanOf(weeks: Weeks, start: number): string {
-  const [from, to] = [weeks.monday(start), weeks.sunday(weeks.count - 1)];
-  if (weeks.count - start <= QUARTER) return pastDays(from, to, weeks.today);
-  const first = monthName(beginOf(weeks, start).slice(0, 7));
-  const last = monthName(to.slice(0, 7));
+/** "14–20 Dec" for a short time, or "Jan – Dec 26" for a long one. */
+export function spanOf(from: string, to: string, today: string): string {
+  if (daysBetween(from, to) < 7 * QUARTER) return pastDays(from, to, today);
+  const [first, last] = [from, to].map((day) => monthName(day.slice(0, 7)));
   return `${first.slice(-2) === last.slice(-2) ? first.slice(0, -3) : first} – ${last}`;
 }
+
+/** The same for the weeks from one up to another, or to the last. */
+export const spanOfWeeks = (weeks: Weeks, from: number, last = weeks.count - 1) => spanOf(beginOf(weeks, from), weeks.sunday(last), weeks.today);
 
 /** The Mondays of a short time. Else the months where they begin, only as many as have room, and the year in place of January once there are several. */
 export function monthsOf(weeks: Weeks, start: number) {

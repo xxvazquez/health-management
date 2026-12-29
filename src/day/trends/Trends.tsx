@@ -14,7 +14,7 @@ import { useWorkout } from "../workout/useWorkout";
 import { HomeWeeks } from "./HomeWeeks";
 import { RoutinesWeeks } from "./RoutinesWeeks";
 import { StoolWeeks } from "./StoolWeeks";
-import { spanOf, weeksOf } from "./weeks";
+import { spanOfWeeks, weeksOf } from "./weeks";
 import { WorkoutWeeks } from "./WorkoutWeeks";
 
 /** The cards here: the areas of Day, and what two people do at home. */
@@ -48,7 +48,7 @@ export function Trends({ today, only, onStool, children }: { today: string; only
         <>
           <div className="covers">
             <p>
-              {spanOf(weeks, weeks.count - lengthOf(choice.period, weeks.count))}
+              {spanOfWeeks(weeks, weeks.count - lengthOf(choice.period, weeks.count))}
               <PeriodChoice {...choice} />
             </p>
             <OwnPeriod {...choice} />

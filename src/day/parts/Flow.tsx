@@ -41,7 +41,7 @@ export function Flow({ above, below }: { above: Split; below: Split }) {
   ];
   return (
     <Whole look="flow">
-      <Titled name={above.name} end={above.end} />
+      <Titled name={<small>{above.name}</small>} end={above.end} />
       <div ref={box}>
         <svg width={wide} height={end + BAR} role="img" aria-label={`${above.name}: ${above.says}. ${below.name}: ${below.says}`}>
           {above.slices.map(({ tone, quiet }, i) => {
@@ -69,7 +69,7 @@ export function Flow({ above, below }: { above: Split; below: Split }) {
           })}
         </svg>
       </div>
-      <Titled name={below.name} end={below.end} />
+      <Titled name={<small>{below.name}</small>} end={below.end} />
     </Whole>
   );
 }

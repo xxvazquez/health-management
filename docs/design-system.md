@@ -68,7 +68,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "56% usual", "77.5 kg" |
 | 3. What I read and tap | `--text`, 15px | Headings of sections, names, and the answer at the right of a name, fields and their answers, buttons, numbers in a box | Symptoms, Bench Press, "42.5 kg", Save |
-| 4. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "26 Oct 26 – 7 Feb 27", kg |
+| 4. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", 6 months, kg |
 | 5. In or under a small box | `--tiny`, 11px | The name below an icon, how many times | Dinner by 21:00 |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
@@ -87,6 +87,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | Day with its weekday | "Thursday 24 Dec" |
 | Day of another year, on Trends | "26 Dec 25". One of this year has no year |
 | Month | "Dec 26": a year is always its last two numbers |
+| A period in Trends | "Jun – Dec 26" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter |
 | Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
 
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.

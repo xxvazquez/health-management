@@ -7,7 +7,7 @@ import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { amountOf, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
-import { beforeOf, datesOf, daysOfWeeks, mostOfWeeks, spanOf, weeksOf, whenOf } from "./weeks";
+import { beforeOf, daysOfWeeks, mostOfWeeks, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -184,7 +184,7 @@ describe("the weeks", () => {
 
   it("say the days of a short period, and only the months of a long one", () => {
     const weeks = weeksOf(["2026-01-02"], today);
-    expect([1, 26, weeks.count].map((count) => spanOf(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec 26", "Jan – Dec 26"]);
+    expect([1, 26, weeks.count].map((count) => spanOfWeeks(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec 26", "Jan – Dec 26"]);
   });
 
   it("offer only periods with records", () => {
@@ -195,11 +195,11 @@ describe("the weeks", () => {
     expect(nearest(10, "years", 105)).toEqual({ n: 2, unit: "years" });
   });
 
-  it("compare only with a time before that has records for at least half of it, and give its real dates", () => {
+  it("compare only with a time before that has records for at least half of it", () => {
     const weeks = weeksOf(["2026-01-02"], today);
     expect(weeks.count).toBe(51);
     expect([25, 17, 34, 0].map((start) => beforeOf(weeks, start))).toEqual([0, 0, 17, null]);
-    expect(datesOf(weeks, 0, 24).replace(/\s/g, " ")).toBe("2 Jan – 21 Jun");
+    expect(spanOfWeeks(weeks, 0, 24).replace(/\s/g, " ")).toBe("Jan – Jun 26");
   });
 
   it("count the stools of each kind by week", () => {

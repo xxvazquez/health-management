@@ -11,7 +11,7 @@ import { LEAST_FOR_PERCENT, percentOf, shareChange, shareOf } from "./statistics
 import { OverTime } from "./OverTime";
 import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, Rhythm, splitOf, stoolsIn, tenths } from "./StoolSections";
 import { KINDS, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
-import { beforeOf, datesOf, type Weeks } from "./weeks";
+import { beforeOf, spanOfWeeks, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** With the types each kind has, so that the colours need no explaining. */
@@ -56,9 +56,9 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
           <Reading value={most} when={mostOf} />
           <Legend label="Show only" kinds={COLOURS} chosen={(one) => one === kind} onPick={(one) => setKind(one === kind ? null : one)} />
           {before.length > 0 ? (
-            <Flow above={splitOf(datesOf(weeks, start, weeks.count - 1), now, kind)} below={splitOf(datesOf(weeks, from!, start - 1), before, kind)} />
+            <Flow above={splitOf(spanOfWeeks(weeks, start), now, kind)} below={splitOf(spanOfWeeks(weeks, from!, start - 1), before, kind)} />
           ) : (
-            <KindsBar name={datesOf(weeks, start, weeks.count - 1)} all={now} only={kind} />
+            <KindsBar when name={spanOfWeeks(weeks, start)} all={now} only={kind} />
           )}
           <OverTime key={start} stretches={stretches} today={weeks.today} only={kind} onOpen={onOpen} />
           <Rhythm all={all} start={start} today={weeks.today} />
