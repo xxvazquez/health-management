@@ -1,12 +1,12 @@
 /* The cards of Day, and the band at their top. */
-.day :is(.week, .covers, .card) { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.day :is(.weekly, .covers, .card) { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 /* What goes on from the top of the page: square there, and without a shadow on it. */
-.day :is(.week, .covers) { border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -20px -30px); }
+.day :is(.weekly, .covers) { border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -20px -30px); }
 .day .card { margin-top: 12px; padding-bottom: 6px; }
 .day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
 /* A heading that comes first stands right against the header, and its own line parts them. */
 .day .card > h2:has(+ section > h3, + .corner + section > h3) { box-shadow: none; }
-.day .card > h2:has(+ section > h3, + .corner + section > h3, + .corner + .row) { margin-bottom: 0; }
+.day .card > h2:has(+ section > h3, + .corner + section > h3, + .corner + .row, + .corner + section > .things) { margin-bottom: 0; }
 .day .card > .corner + .row { box-shadow: none; }
 .day .card > :is(h2, h2 + .corner) + section > h3 { margin-top: 0; }
 /* One that opens and closes: its arrow stands at the right, after the note. */

@@ -38,7 +38,7 @@ test.describe("day", () => {
     test.use({ expectedProblems: /ERR_(INTERNET_DISCONNECTED|FAILED)/ });
     test("a stool is saved by the first tap and still there after a reload, also offline", { tag: "@computer" }, async ({ page, context }) => {
       await page.goto("/day/");
-      const today = page.getByRole("region", { name: "This week" }).getByRole("button", { name: /^Type 7 at/ });
+      const today = page.getByRole("region", { name: "Stool: This week" }).getByRole("button", { name: /^Type 7 at/ });
       await expect(today).toHaveCount(0);
       await context.setOffline(true);
       await page.getByRole("button", { name: "Add stool type 7" }).click();
@@ -66,7 +66,7 @@ test.describe("day", () => {
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(sheet).toHaveCount(0);
     await loadAgain(page);
-    await expect(page.getByRole("region", { name: "This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Workout: This week" }).getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
   });
 
   test("Back closes only what is on top, and asks before changes are lost", async ({ page }) => {
@@ -146,12 +146,21 @@ test.describe("day", () => {
     expect(await lines()).toBe(1);
   });
 
-  test("an earlier day saves at once, and the wheels change its time", { tag: "@computer" }, async ({ page }) => {
+  test("an earlier day asks once before it records, and the wheels change its time", { tag: "@computer" }, async ({ page }) => {
     await page.goto("/day/");
-    const week = page.getByRole("region", { name: "This week" });
+    const week = page.getByRole("region", { name: "This week", exact: true });
     await chooseInWeek(week.getByRole("button", { pressed: false }).filter({ hasText: /^[A-Z]/ }).nth(2));
+    const sixes = page.getByRole("button", { name: /^Type 6 at/ });
+    const before = await sixes.count();
+    const asked = page.getByRole("alertdialog");
     await page.getByRole("button", { name: "Add stool type 6" }).click();
-    const sheet = page.getByRole("dialog");
+    await expect(asked).toContainText("That isn’t today");
+    await asked.getByRole("button", { name: "Cancel" }).click();
+    await expect(asked).toHaveCount(0);
+    await expect(sixes).toHaveCount(before);
+    await page.getByRole("button", { name: "Add stool type 6" }).click();
+    await asked.getByRole("button", { name: "Record" }).click();
+    const sheet = page.getByRole("dialog", { name: "Stool" });
     await sheet.getByRole("button", { name: /, \d\d:\d\d$/ }).click();
     for (const name of ["Hours", "Minutes"]) {
       const wheel = sheet.getByRole("spinbutton", { name });
@@ -159,21 +168,25 @@ test.describe("day", () => {
       await expect(wheel).toHaveAttribute("aria-valuenow", "9");
     }
     await sheet.getByRole("button", { name: "Done" }).click();
-    await expect(week.getByRole("button", { name: "Type 6 at 09:09" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Type 6 at 09:09" })).toBeVisible();
+    // The next one on that day asks nothing, and neither does opening what is there.
+    await page.getByRole("button", { name: "Overhead Press", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Overhead Press" })).toBeVisible();
+    await expect(asked).toHaveCount(0);
   });
 
   test("a sideways swipe moves the week, with the same weekday chosen", async ({ page }) => {
     await page.goto("/day/");
     const day = page.getByRole("button", { name: /^Calendar, / });
     await expect(day).toHaveText("Today");
-    const strip = page.locator(".week");
+    const strip = page.locator(".weekly .week");
     const box = (await strip.boundingBox())!;
     const swipe = async (by: number) => {
       await page.mouse.move(box.x + box.width / 2, box.y + 40);
       await page.mouse.wheel(by * box.width * 0.7, 0);
     };
     const chosen = () => strip.locator('.date[aria-pressed="true"]').getAttribute("aria-label");
-    // The last day of the week before shows whole, its stools included.
+    // The last day of the week before shows whole.
     const cut = await strip.evaluate((el) => {
       const { left, right } = el.getBoundingClientRect();
       const shown = [...el.querySelectorAll(".date, .box > span")].map((part) => part.getBoundingClientRect()).filter((part) => part.right > left + 5 && part.left < right - 5);
@@ -186,7 +199,7 @@ test.describe("day", () => {
     expect(await chosen()).not.toContain(` ${date}`);
     const before = (await chosen())!.split(/ (.*)/)[1];
     await swipe(-1);
-    await expect(page.getByRole("region", { name: / to / })).toBeVisible();
+    await expect(page.locator(".weekly").getByRole("region", { name: / to / })).toBeVisible();
     await expect.poll(() => strip.evaluate((el) => Math.round(-el.scrollLeft / el.firstElementChild!.clientWidth))).toBe(2);
     await expect.poll(chosen).toContain(weekday);
     await swipe(1);
@@ -194,6 +207,8 @@ test.describe("day", () => {
     await expect(day).toContainText(weekday.slice(0, 3));
     await swipe(1);
     await expect(day).toHaveText("Today");
+    // Only a tap on today opens the calendar, not a swipe that ends there.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     // A tap on it chooses that very day, whichever day was chosen.
     await chooseInWeek(strip.locator(".stretch:not([inert]) .date").first());
     await page.mouse.click(box.x + 15, box.y + 25);
@@ -202,22 +217,23 @@ test.describe("day", () => {
 
   test("the day before the week is whole, with no line at the card's edge", async ({ page }) => {
     await page.goto("/day/");
-    const strip = page.locator(".week");
+    const strip = page.locator(".weekly .week");
     await expect(strip.locator(".date").first()).toBeVisible();
     const box = (await strip.boundingBox())!;
     await page.mouse.click(box.x + 15, box.y + 25);
     await expect(page.getByRole("button", { name: /^Calendar, / })).not.toHaveText("Today");
     for (let i = 0; i < 4; i++) {
       await page.getByRole("button", { name: "Add stool type 4" }).click();
-      await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+      if (i === 0) await page.getByRole("alertdialog").getByRole("button", { name: "Record" }).click();
+      await page.getByRole("dialog", { name: "Stool" }).getByRole("button", { name: "Done" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
     await page.getByRole("button", { name: "Calendar" }).click();
     await page.getByRole("button", { name: "Today", exact: true }).click();
-    await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "This week", exact: true })).toBeVisible();
     for (const width of [360, 375, 393, 402, 430, 440]) {
       await page.setViewportSize({ width, height: 800 });
-      const seen = await strip.evaluate((el) => {
+      const seen = await page.getByRole("region", { name: "Stool: This week" }).evaluate((el) => {
         const edge = el.getBoundingClientRect();
         const inside = edge.left + el.clientLeft;
         const day = [...el.querySelectorAll(".stretch[inert] > div")].find((one) => one.getBoundingClientRect().right > inside + 5 && one.getBoundingClientRect().left < edge.right)!;
@@ -431,7 +447,7 @@ test.describe("day", () => {
     for (const [name, { type, tall, middle }] of Object.entries(sheets)) expect({ type, tall, middle }, name).toEqual({ type: cards[0].type, tall: sheets.Calendar.tall, middle: 0 });
   });
 
-  test("the words below the boxes keep to the margins and to themselves", async ({ page }) => {
+  test("the names in the rows keep to the margins and to themselves", async ({ page }) => {
     await page.goto("/day/");
     await page.evaluate(() => document.fonts.load("12px Inter"));
     await page.getByRole("button", { name: "Add stool type 4" }).click();
@@ -452,22 +468,21 @@ test.describe("day", () => {
             return new Set([...range.getClientRects()].map((one) => one.top)).size > 1;
           });
         };
-        const words = [...box.querySelectorAll(".tiles button")].flatMap((button) => {
-          const text = button.querySelector(".tile + span")?.firstChild;
+        const words = [...box.querySelectorAll(".things button")].flatMap((button) => {
+          const text = button.querySelector(".called")?.firstChild;
           if (!text) return [];
           const range = document.createRange();
           range.selectNodeContents(text);
-          return [{ word: text.textContent!, at: range.getBoundingClientRect(), split: [...button.querySelectorAll(".two")].some(splits) }];
+          return [{ word: text.textContent!, at: range.getBoundingClientRect(), split: [...button.querySelectorAll(".called")].some(splits) }];
         });
         return {
           count: words.length > 15,
-          cut: [...box.querySelectorAll(".two")].filter((name) => name.scrollHeight > name.clientHeight + 1).map((name) => name.textContent),
           outside: words.filter(({ at }) => at.left < edge.left + 15.5 || at.right > edge.right - 15.5).map(({ word }) => word),
           touching: words.filter(({ at }, i) => words[i + 1] && Math.abs(words[i + 1].at.top - at.top) < 2 && words[i + 1].at.left > at.left && words[i + 1].at.left - at.right < 4.5).map(({ word }) => word),
           broken: words.filter(({ split }) => split).map(({ word }) => word),
         };
       });
-      expect(wrong, `${width}px`).toEqual({ count: true, cut: [], outside: [], touching: [], broken: [] });
+      expect(wrong, `${width}px`).toEqual({ count: true, outside: [], touching: [], broken: [] });
     }
   });
 
@@ -593,7 +608,7 @@ test.describe("day", () => {
     await list.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     const word = page.getByRole("button", { name: kept, exact: true });
-    expect(await word.locator(".two").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
+    expect(await word.locator(".called").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
   test("the calendar is as high in every month, and Help as high as it was, but Settings after it has no empty space", async ({ page }) => {
@@ -613,12 +628,12 @@ test.describe("day", () => {
     const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
     const own = await height();
     await settings.getByRole("button", { name: "Help" }).click();
-    await expect(settings.getByText("Hold a box")).toBeVisible();
+    await expect(settings.getByText("Hold a row or a box")).toBeVisible();
     // A section that closes leaves the window where it is.
     const top = async () => (await settings.boundingBox())!.y;
     const before = await top();
     await settings.getByRole("button", { name: "Shortcuts" }).click();
-    await expect(settings.getByText("Hold a box")).toBeHidden();
+    await expect(settings.getByText("Hold a row or a box")).toBeHidden();
     expect(await top()).toBe(before);
     await settings.getByRole("button", { name: "Back" }).click();
     await expect(settings.getByRole("button", { name: "Help" })).toBeVisible();
@@ -627,21 +642,11 @@ test.describe("day", () => {
 
   test("no word is split when the phone's text is larger", async ({ page }) => {
     await page.goto("/day/");
-    await expect(page.locator(".card .tiles button").first()).toBeVisible();
-    // At the normal size five share a row, on a narrow phone too.
-    for (const width of [360, 375]) {
-      await page.setViewportSize({ width, height: 812 });
-      const tops = await page.locator(".card .tiles button").evaluateAll((boxes) => boxes.slice(0, 5).map((box) => box.getBoundingClientRect().top));
-      expect(new Set(tops).size, `${width}`).toBe(1);
-      expect(tops.length).toBe(5);
-    }
-    await page.addStyleTag({ content: "html:has(.day) { font-size: 22px !important; } .day .tiles button { overflow-wrap: normal !important; }" });
+    await page.addStyleTag({ content: "html:has(.day) { font-size: 22px !important; } .day .called { overflow-wrap: normal !important; }" });
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     await page.getByRole("button", { name: "Symptoms" }).click();
-    const split = await page.locator("dialog .tiles button").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 2).map((box) => box.textContent));
+    const split = await page.locator("dialog .called").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 2).map((box) => box.textContent));
     expect(split).toEqual([]);
-    const cut = await page.locator("dialog .two").evaluateAll((names) => names.filter((name) => name.scrollHeight > name.clientHeight + 2).map((name) => name.textContent));
-    expect(cut).toEqual([]);
     const spilt = await page.locator(".stretch:not([inert]) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
     expect(spilt).toEqual([]);
   });
@@ -824,7 +829,8 @@ test.describe("day", () => {
   test("Home marks a home task and makes the PDF of the sheets", async ({ page }) => {
     await page.goto("/demo/");
     await page.getByRole("button", { name: "Home", exact: true }).click();
-    await page.getByRole("button", { name: "Make the bed", exact: true }).click();
+    await page.getByRole("button", { name: /^Make the bed/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "You" }).click();
     await expect(page.getByRole("button", { name: "Make the bed, done by you" })).toBeVisible();
     await page.getByRole("button", { name: "Diary", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
@@ -843,15 +849,59 @@ test.describe("day", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test("the week in each card stands below the dates, follows a swipe, and stays closed on its own", async ({ page }) => {
+    await page.goto("/demo/");
+    const strips = page.locator(".week");
+    await expect(strips).toHaveCount(3);
+    /** How far the columns of the cards are from those of the dates, and how many boxes are cut off. */
+    const seen = () =>
+      page.evaluate(() => {
+        const [dates, ...cards] = [...document.querySelectorAll(".week")].map((strip) => [...strip.querySelectorAll(".stretch:not([inert]) > div")].map((day) => day.getBoundingClientRect()));
+        const boxes = [...document.querySelectorAll(".card .stretch:not([inert]) .box > span")].filter((box) => box.getBoundingClientRect().bottom > box.closest(".week")!.getBoundingClientRect().bottom);
+        return { off: cards.flatMap((days) => days.map((day, i) => Math.round(Math.max(Math.abs(day.left - dates[i].left), Math.abs(day.right - dates[i].right))))).filter((by) => by > 0).length, days: cards.map((days) => days.length), cut: boxes.length };
+      });
+    await expect.poll(seen).toEqual({ off: 0, days: [7, 7], cut: 0 });
+    // A swipe over any of them moves all three.
+    const places = () => strips.evaluateAll((all) => all.map((el) => Math.round(-el.scrollLeft / el.firstElementChild!.clientWidth)));
+    const card = (await strips.nth(1).boundingBox())!;
+    await page.mouse.move(card.x + card.width / 2, card.y + 20);
+    await page.mouse.wheel(-card.width * 0.7, 0);
+    await expect.poll(places).toEqual([1, 1, 1]);
+    await expect.poll(seen).toEqual({ off: 0, days: [7, 7], cut: 0 });
+
+    const heading = (area: string) => page.getByRole("region", { name: area, exact: true }).getByRole("button", { name: "History", exact: true });
+    await heading("Stool").click();
+    await expect(strips).toHaveCount(2);
+    await loadAgain(page);
+    await expect(heading("Stool")).toHaveAttribute("aria-expanded", "false");
+    await expect(heading("Workout")).toHaveAttribute("aria-expanded", "true");
+    await expect(strips).toHaveCount(2);
+  });
+
+  test("a tap on today opens the calendar, and one on another date only goes there", async ({ page }) => {
+    await page.goto("/demo/");
+    const dates = page.locator(".weekly .stretch:not([inert]) .date");
+    const shown = page.getByRole("button", { name: /^Calendar, / });
+    await dates.nth(3).click();
+    await expect(shown).not.toHaveText("Today");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await dates.last().click();
+    await expect(page.getByRole("dialog", { name: "Calendar" })).toBeVisible();
+    await expect(shown).toHaveText("Today");
+    await goBack(page);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(shown).toHaveText("Today");
+  });
+
   test("a tap that makes the page shorter doesn't move it", async ({ page }) => {
     await page.goto("/demo/");
-    const last = page.getByRole("switch", { name: "Last time" });
+    const last = page.getByRole("region", { name: "Routines" }).getByRole("button", { name: "Weekdays" });
     await expect(last).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const before = (await last.boundingBox())!.y;
-    for (const on of [true, false, true]) {
+    for (const on of [false, true, false]) {
       await last.press("Space");
-      await expect(last).toBeChecked({ checked: on });
+      await expect(last).toHaveAttribute("aria-expanded", String(on));
       expect(Math.round((await last.boundingBox())!.y - before)).toBe(0);
     }
   });

@@ -65,36 +65,35 @@ it("opens on Home from the link in an email, until one goes to Diary", async () 
   expect(screen.queryByRole("heading", { name: "Our home" })).not.toBeInTheDocument();
 });
 
-it("marks a task for whoever is chosen, never more often than it is planned, and takes it back", async () => {
+it("asks who did a task, never counts it more often than it is planned, and takes it back", async () => {
   put("di", { name: "Dishes", per_period: 3 });
   await start();
   const people = (all: (string | null)[]) => waitFor(() => expect(entries().map((row) => row.person_id)).toEqual(all));
-  await press("Bed");
+  const give = async (task: string | RegExp, who: string) => {
+    await press(task);
+    await press(who, await screen.findByRole("dialog"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  };
+  await give("Bed", "You");
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
-  // One never changes what the other did, but both can take the place of one.
-  await press("Partner");
+  // Closing the window without an answer changes nothing.
   await press("Bed, done by you");
-  await press("Both");
-  await press("Bed, done by you");
+  fireEvent(await screen.findByRole("dialog"), new Event("cancel", { cancelable: true }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await people([ME]);
+  // Both can take the place of one, and the same answer again takes it back.
+  await give("Bed, done by you", "Both");
   await people([null]);
-  await press("Bed, done by Both");
+  await give("Bed, done by Both", "Both");
   await people([]);
-  await press("You");
-  await press("Dishes");
+  await give("Dishes", "You");
   await people([ME]);
-  await press("Partner");
-  await press("Dishes, done by you");
+  expect(await screen.findByRole("button", { name: "Dishes, done by you" })).toHaveTextContent("1 of 3");
+  await give("Dishes, done by you", "Partner");
   await people([ME, "partner"]);
-  await press("Dishes, done by Both");
+  await give("Dishes, done by Both", "Partner");
   await people([ME, "partner", "partner"]);
-  await waitFor(() => expect(screen.getByRole("button", { name: "Dishes, done by Both" })).toHaveTextContent("3×"));
-  await press("Dishes, done by Both");
-  await people([ME]);
-  await press("You");
-  for (const count of [2, 3, 0]) {
-    await press("Dishes, done by you");
-    await people(Array(count).fill(ME));
-  }
+  await waitFor(() => expect(screen.getByRole("button", { name: "Dishes, done by Both" })).not.toHaveTextContent("of 3"));
 });
 
 it("gives a day of one person to both from paper, but never to the other person, and only on Save", async () => {
@@ -132,9 +131,9 @@ it("shows the same records, settings and colours to the partner", async () => {
   source = { ...source, owner: "partner" };
   render(<DayScreen open={async () => source} />);
   await press("Home");
-  const bed = await screen.findByRole("button", { name: "Bed, done by Partner" });
-  expect(bed).toHaveClass("c-me");
+  await screen.findByRole("button", { name: "Bed, done by Partner" });
   await press("Dishes");
+  await press("You", await screen.findByRole("dialog"));
   await waitFor(() => expect(entries().at(-1)).toMatchObject({ task_id: "di", person_id: "partner", added_by: "partner" }));
   await track("paper");
   await waitFor(() => expect(far.rows("home_settings")).toMatchObject([{ owner_id: ME, prefs: { tracking: "paper" } }]));
@@ -200,13 +199,31 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     did("y", "be", "2026-12-12");
     did("z", "ba", "2026-12-07", { covers: "week" });
     await start();
-    fireEvent.click(screen.getByRole("switch", { name: "Last time" }));
-    expect(await screen.findByRole("button", { name: "Bed, last Su 20 Dec, late" })).toHaveTextContent("Su 20 Dec");
+    expect(await screen.findByRole("button", { name: "Bed, last Sun 20 Dec, 4 days ago, late" })).toHaveTextContent("20 Dec · 4d");
     screen.getByRole("button", { name: "Dishes" });
     await press(/^Weekly/);
     screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec, late$/ });
     await press(/^Bed/);
+    await press("You", await screen.findByRole("dialog"));
     expect(await screen.findByRole("button", { name: "Bed, done by you" })).not.toHaveTextContent("Dec");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("stands every task below how often it comes, and says when it isn't for that day", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-27T12:00") });
+  try {
+    put("we", { name: "Lunch box", repeat: "weekdays" });
+    put("so", { name: "Plants", repeat: "daily", days: [1, 3] });
+    did("x", "we", "2026-12-25");
+    did("y", "so", "2026-12-22");
+    await start();
+    const below = async (heading: string) => within((await screen.findByRole("button", { name: heading })).closest("section")!);
+    expect((await below("Weekdays")).getByRole("button", { name: /^Lunch box, not today/ })).toHaveTextContent("Not today");
+    expect((await below("Daily")).queryByRole("button", { name: /Lunch box|Plants/ })).toBeNull();
+    // Thursday was missed, which still counts on Sunday.
+    expect((await below("Some days")).getByRole("button", { name: /^Plants.*late$/ })).toHaveTextContent("22 Dec · 5d");
   } finally {
     vi.useRealTimers();
   }
@@ -435,12 +452,11 @@ it("shows in the calendar on Home how many each of the two did", async () => {
   expect([...day.querySelectorAll("b")].map((part) => part.textContent)).toEqual(["3", "2"]);
 });
 
-it("opens its trends with one switch for the last time on the card, and Back leads to Home again", async () => {
+it("opens its trends, and Back leads to Home again", async () => {
   const lastWeek = addDays(weekStart(today), -3);
   did("a", "be", lastWeek);
   did("b", "di", lastWeek, { person_id: "partner" });
   await start();
-  expect(screen.getAllByRole("switch", { name: "Last time" })).toHaveLength(1);
   await press("Our home trends");
   await screen.findByText(/^2 times recorded/);
   expect(screen.getByRole("img", { name: "You 0, Partner 1" })).toBeVisible();

@@ -14,6 +14,7 @@ import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 import { Menu } from "./parts/Menu";
 import { SaveCopy } from "./SaveCopy";
+import { dateThem, isDated, type ListName } from "./home/home";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
@@ -77,6 +78,22 @@ function DaysShown() {
   );
 }
 
+const DATES: Record<ListName, string> = { routines: "Show routine dates", home: "Show home dates" };
+
+/** Whether routines and home tasks show when they were last done. */
+function ShowDates() {
+  const { rows, read } = useData();
+  const { failed, change } = useChanges();
+  return (
+    <>
+      {failed && <NotSaved />}
+      {(["routines", "home"] as const).map((list) => (
+        <Row key={list} picture={<Tile icon={list} />} name={DATES[list]} end={<Toggle says={DATES[list]} on={isDated(rows("user_preferences")[0], list)} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], list, on)])} />} />
+      ))}
+    </>
+  );
+}
+
 /** Without an account nobody is signed in and the records are sample data. */
 export function Settings({ account, unsent, unanswered, onClose }: { account?: Account; unsent: number; unanswered: number; onClose: () => void }) {
   const { arrived, rows } = useData();
@@ -97,6 +114,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           {/* Only once the settings are here, so that none is changed unseen. */}
           {arrived && row("Areas", "look", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
           {arrived && <DaysShown />}
+          {arrived && <ShowDates />}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
@@ -106,7 +124,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           ) : (
             <Row picture={<Initial />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
           )}
-          <Row picture={<Logo />} name={version} end={date && <When>{date}</When>} />
+          <Row picture={<Logo />} name="Version" end={<When>{[version, date].filter(Boolean).join(" · ")}</When>} />
         </>
       )}
       {leaving && (

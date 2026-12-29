@@ -14,7 +14,7 @@
 .day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
 /* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. */
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
-.day .body:has(> :is(.row, .legend, .facts, .fields, .edit):last-child, > section:last-child > :is(.row, .fields, .edit, h3):last-child) { padding-bottom: var(--foot); }
+.day .body:has(> :is(.row, .legend, .facts, .fields, .edit, .lines):last-child, > section:last-child > :is(.row, .fields, .edit, .things, h3):last-child) { padding-bottom: var(--foot); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); color: var(--head); font-size: var(--text); }
 /* Paler than the header, nearly grey, with a fine line where it begins. */
 .day :is(.body, .card) section > h3 { background: linear-gradient(color-mix(in srgb, var(--k) 20%, transparent) 0 0) 0 0 / 100% 1px no-repeat, color-mix(in srgb, color-mix(in srgb, var(--s) 70%, var(--days)) 45%, var(--card)); }
@@ -48,12 +48,14 @@
 .day .tools { --wide: calc(var(--box) - var(--gap)); display: flex; margin-left: calc((var(--icon) - var(--wide)) / 2 - 3px); }
 .day .sheet > header div:last-child:has(.tools) { display: flex; justify-content: flex-end; }
 .day .sheet > header .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
+/* Beside three of them the title has no room for an icon of its own. */
+.day .sheet > header:has(.tools > :nth-child(3)) h2 > svg { display: none; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
 /* Rows carry their own space, so a heading over them adds none. */
 /* Rows have their white inside, so a band beside them adds none. */
-.day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .exercise, .fields)) { margin-bottom: 0; }
-.day :is(.body, .card) :is(.edit, .row, .exercise, .fields, section:has(> :is(.edit, .row, .exercise, .fields, .circles):last-child)) + section > h3 { margin-top: 0; }
+.day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .exercise, .fields, .things, section)) { margin-bottom: 0; }
+.day :is(.body, .card) :is(.edit, .row, .exercise, .fields, section:has(> :is(.edit, .row, .exercise, .fields, .circles, .things, section):last-child)) + section > h3 { margin-top: 0; }
 /* On a heading that opens, left of its arrow. */
 .day h3:has(> .fold) { position: relative; }
 .day .fold + * { position: absolute; right: calc(var(--side) + 16px + var(--gap)); }

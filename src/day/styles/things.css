@@ -1,0 +1,46 @@
+/* Things with a name, one below the other: the icon to tap at the left, the answer at the right. */
+.day .things { --wide-tile: var(--tile); --dated: calc(5em + .65em * var(--figures)); position: relative; padding: 0 var(--side); }
+.day .things > div { position: relative; background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day .things > div + div::before { content: ""; position: absolute; inset: 0 0 auto calc(var(--wide-tile) + 10px); height: 1px; background: var(--line); }
+/* As white above the first and below the last as between two, so nothing around it adds any. */
+.day :is(.things button, .line) { display: flex; align-items: center; width: 100%; min-height: var(--box); border-radius: 0; }
+.day .things button { flex-wrap: wrap; gap: 0 10px; padding: 4px 0; }
+.day .things .tile { flex: none; width: var(--wide-tile); }
+.day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
+/* Two animals beside each other. Every tile of that list is as wide, so that the names begin on one line. */
+.day .things:has(.tile svg + svg) { --wide-tile: 56px; }
+.day .things .tile:has(svg + svg) { grid-auto-flow: column; }
+/* Smaller than the heading above it, and what is said about it smaller again. With larger text, what stands at the right goes below a name that would have no room for its words. */
+.day .called { flex: 1 0 8em; font-size: var(--item); line-height: 1.25; overflow-wrap: anywhere; }
+.day :is(.answer, .since) { flex: none; display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.day .answer { font-size: var(--label); color: var(--k); }
+.day .since { margin-left: auto; font-size: var(--tiny); color: var(--ink2); }
+.day .since.late { color: var(--bad); }
+/* "26 Dec · 2d": every part has a column of its own, at the same place in each row, and the last ends at the margin. */
+.day .dated { display: grid; grid-template-columns: 1.3em 2em .3em calc(.65em * var(--figures) + .65em); column-gap: .25em; width: var(--dated); }
+.day .dated > :is(:first-child, :last-child) { text-align: right; }
+/* On a narrow phone a name needs the white. */
+@media (max-width: 374px) { .day .things button { column-gap: 6px; } }
+/* A weight in the colour of its card, and behind a dot the day it was lifted, or right beside it a tick for this one. */
+.day .lifted { display: grid; grid-template-columns: auto .3em var(--dated); align-items: center; column-gap: .5em; }
+.day .lifted > :first-child { color: var(--k); text-align: right; }
+.day .lifted > svg { color: var(--k); }
+.day .lifted:has(> svg) { grid-template-columns: auto auto; column-gap: var(--gap); }
+/* A heading inside a group: quiet, without a band. */
+.day h4 { margin: 0; font-size: var(--label); font-weight: 400; color: var(--k); }
+.day h4 > .fold { width: 100%; padding: 0 var(--side); border-radius: 0; }
+.day section + section > h4 { box-shadow: inset 0 1px var(--line); }
+/* The weight window: what changes stands above, and the buttons keep their place at the bottom. */
+.day .body:has(> .lines) { flex: 1; display: flex; flex-direction: column; }
+.day .body:has(> .weigh) { padding-bottom: 0; }
+.day .line { justify-content: space-between; gap: var(--gap); padding: 0 var(--side); font-variant-numeric: tabular-nums; }
+.day .line > span:first-child { color: var(--ink2); }
+.day .lines > * + * { box-shadow: inset 0 1px var(--line); }
+/* Each weight of the day ends at the margin, as a button or, while it changes, as a field. */
+.day .line > :is(button[aria-pressed], label) { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-height: var(--box); }
+/* The line under the one that changes. With a single weight to read there is nothing to tell apart. */
+.day .line:is(:has(> [aria-pressed="false"]) ~ *, :has(~ .line > [aria-pressed="false"])) > [aria-pressed="true"] > span { color: var(--k); text-decoration: underline 2px var(--m); text-underline-offset: 6px; }
+.day .line input { width: calc(var(--letters-in) * 1ch); margin-right: 5px; padding: 4px 0 2px; outline: none; border-bottom: 2px solid var(--m); color: var(--k); text-align: right; }
+@supports (field-sizing: content) { .day .line input { width: auto; min-width: 1ch; field-sizing: content; } }
+.day .line input[aria-invalid="true"] { border-color: var(--bad); }
+.day .weigh { position: sticky; bottom: 0; margin-top: auto; padding: var(--gap) 0 max(var(--side), var(--foot)); background: color-mix(in srgb, var(--s) 28%, var(--card)); box-shadow: inset 0 1px color-mix(in srgb, var(--k) 20%, transparent); }

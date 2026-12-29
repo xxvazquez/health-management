@@ -1,32 +1,54 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { useData } from "@/data/DataProvider";
 import { Fold } from "./Fold";
+import { turnedParts, turnPart } from "./preferences";
+import { useChanges } from "./useSaving";
 
-const Kept = createContext<Map<string, boolean> | null>(null);
-/** Remembers which groups inside are open for as long as the app is, so that they are as they were left after looking at another place. */
+const Kept = createContext<{ turned: Record<string, boolean | undefined>; turn: (name: string) => void } | null>(null);
+/** Keeps which parts inside are open or closed as they were left, on every device of the person. */
 export function KeepSections({ children }: { children: ReactNode }) {
-  const [kept] = useState(() => new Map<string, boolean>());
-  return <Kept value={kept}>{children}</Kept>;
+  const { rows, read } = useData();
+  const { change } = useChanges();
+  /** What was turned here, at once and whatever arrives meanwhile. */
+  const [here, setHere] = useState<Record<string, boolean>>({});
+  const turned = { ...turnedParts(rows("user_preferences")[0]), ...here };
+  const turn = (name: string) => {
+    const next = !turned[name];
+    setHere((now) => ({ ...now, [name]: next }));
+    void change(async () => [turnPart((await read("user_preferences"))[0], name, next)]);
+  };
+  return <Kept value={{ turned, turn }}>{children}</Kept>;
 }
 
-/** A group with a band above it. Every one opens and closes with a tap on its name, wherever it is.
- * `end` stands at the right of the name, and only while it is open, or always if it is `steady`. It starts open unless `closed`, or as it was left with a name of its own to `keep` it by. */
-export function Section({ heading, end, steady = false, closed = false, label, className, keep, children }: { heading: ReactNode; end?: ReactNode; steady?: boolean; closed?: boolean; label?: string; className?: string; keep?: string; children: ReactNode }) {
+/** Whether something is open, and what turns it. It starts as `start`, and with a `name` it stays as it was left. */
+export function useKept(name: string | undefined, start: boolean): [boolean, () => void] {
   const kept = useContext(Kept);
-  const [open, setOpen] = useState((keep ? kept?.get(keep) : undefined) ?? !closed);
-  const turn = () => {
-    if (keep) kept?.set(keep, !open);
-    setOpen(!open);
-  };
+  const [open, setOpen] = useState(start);
+  if (!name || !kept) return [open, () => setOpen(!open)];
+  return [kept.turned[name] ? !start : start, () => kept.turn(name)];
+}
+
+/** A group with a band above it, or a `small` one inside another with only a line. Every one opens and closes with a tap on its name, wherever it is.
+ * `end` stands at the right of the name, and only while it is open, or always if it is `steady`. It starts open unless `closed`, or as it was left with a name of its own to `keep` it by. */
+export function Section({ heading, end, steady = false, closed = false, small = false, label, className, keep, children }: { heading: ReactNode; end?: ReactNode; steady?: boolean; closed?: boolean; small?: boolean; label?: string; className?: string; keep?: string; children: ReactNode }) {
+  const [open, turn] = useKept(keep, !closed);
+  const name = (
+    <Fold open={open} onTap={turn}>
+      {heading}
+    </Fold>
+  );
   return (
     <section aria-label={label} className={className}>
-      <h3>
-        <Fold open={open} onTap={turn}>
-          {heading}
-        </Fold>
-        {(open || steady) && end}
-      </h3>
+      {small ? (
+        <h4>{name}</h4>
+      ) : (
+        <h3>
+          {name}
+          {(open || steady) && end}
+        </h3>
+      )}
       {open && children}
     </section>
   );

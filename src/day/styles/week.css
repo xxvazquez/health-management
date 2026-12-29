@@ -13,10 +13,10 @@
 .day .days3 { --days-shown: 3; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
-.day .stretch { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(var(--days-shown), minmax(0, 1fr)); padding-top: 4px; border-bottom: 4px solid transparent; overflow: clip; }
+.day .stretch { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(var(--days-shown), minmax(0, 1fr)); padding-top: 4px; overflow: clip; }
 /* Only the days on screen give the strip its height. */
 .day .stretch[inert]:not(.beside) > div, .day .beside > :not(:last-child) { height: 0; min-height: 0; }
-.day .stretch > div { position: relative; min-height: 88px; padding-bottom: 5px; border-radius: var(--round-small); }
+.day .stretch > div { position: relative; min-height: 92px; padding-bottom: 9px; border-radius: var(--round-small) var(--round-small) 0 0; }
 /* Longer than any week is tall, and cut off where the strip ends. */
 .day .stretch > div::before { content: ""; position: absolute; top: var(--date); left: 0; width: 1px; height: 200vh; background: var(--grid); }
 .day .stretch > div[data-on] { background: linear-gradient(color-mix(in srgb, var(--on-place) 15%, transparent) var(--date), var(--in-day) var(--date)); }
@@ -39,8 +39,6 @@
 .day .days3 .box { height: 42px; }
 .day .days3 .box > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; height: 38px; }
 .day .days3 .box svg { flex: 0 0 100%; }
-/* Every kind begins on a line of its own, and a day without the first kind keeps that line free, so the same kind stands at the same height. */
-.day .kind:empty:has(~ .kind:not(:empty)) { height: 42px; }
 /* Three or four days are wide enough for two boxes of a kind beside each other. One without another beside it takes the whole line. */
 .day :is(.days3, .days4) .kind { --stool: calc(100% - 4px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 3px; }
 .day :is(.days3, .days4) .box:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -53,3 +51,15 @@
 .day .box.more > span { background: var(--s); }
 .day .box.same > span { background: color-mix(in srgb, var(--s) 65%, var(--card)); }
 .day .box.less > span { background: color-mix(in srgb, var(--s) 35%, var(--card)); }
+/* Dates alone, and boxes in a card, which stand below the same dates. */
+.day .stretch > div:has(> .date:only-child) { min-height: 0; padding-bottom: 0; }
+.day .stretch > div:has(> .date:only-child) > .date { margin-bottom: 0; }
+.day .card .week { --date: 0px; background: none; }
+.day .card .stretch { padding-top: 0; }
+.day .card .stretch > div { min-height: 48px; padding-block: 3px; }
+/* A chosen day at the edge goes on to the edge of the card, over the margin that the strip has as a border. */
+.day .week:has(.stretch:not([inert]) > div:last-child[data-on]) { --edge: right; }
+.day .week:not(.days7):has(.stretch:not([inert]) > div:first-child[data-on]) { --edge: left; }
+.day .week:has(.stretch:not([inert]) > div:last-child[data-on]), .day .week:not(.days7):has(.stretch:not([inert]) > div:first-child[data-on]) { background: linear-gradient(transparent 4px, color-mix(in srgb, var(--on-place) 15%, transparent) 4px calc(4px + var(--date)), var(--in-day) 0) var(--edge) / 4px 100% no-repeat border-box, linear-gradient(var(--ground) calc(4px + var(--date)), var(--card) 0) border-box; }
+.day .stretch > div:last-child, .day .stretch > div:last-child > .date { border-top-right-radius: 0; }
+.day .week:not(.days7) .stretch > div:first-child, .day .week:not(.days7) .stretch > div:first-child > .date { border-top-left-radius: 0; }

@@ -158,7 +158,7 @@ it("opens what is already done instead of adding it again, and takes another wei
   fireEvent.click(box);
   const panel = await sheet();
   expect(within(panel).queryByLabelText("Weight in kg")).toBeNull();
-  tap("Add another", panel);
+  tap("Add another weight", panel);
   fireEvent.change(await within(panel).findByLabelText("Weight in kg"), { target: { value: "65" } });
   tap("Done", panel);
   await closed();

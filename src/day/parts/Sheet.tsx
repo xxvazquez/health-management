@@ -62,8 +62,8 @@ export const Tools = ({ onBack, children }: { onBack?: () => void; children?: Re
   </span>
 );
 
-/** The left of the sheet of one record: Cancel while it is new, then Delete, and Edit while it is only read. */
-export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fresh: boolean; editing: boolean; onCancel: () => void; onDelete: () => void; onEdit: () => void }) =>
+/** The left of the sheet of one record: Cancel while it is new, then Delete, and Edit while it is only read. A plus after them, as in every header, adds another. */
+export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit, add }: { fresh: boolean; editing: boolean; onCancel: () => void; onDelete: () => void; onEdit: () => void; add?: { says: string; onAdd: () => void } }) =>
   fresh ? (
     <Word onClick={onCancel}>Cancel</Word>
   ) : (
@@ -74,6 +74,11 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit }: { fr
       {!editing && (
         <button aria-label="Edit" onClick={onEdit}>
           <Icon name="pencil" />
+        </button>
+      )}
+      {add && (
+        <button aria-label={add.says} onClick={add.onAdd}>
+          <Icon name="plus" />
         </button>
       )}
     </Tools>

@@ -89,9 +89,9 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card, the boxes in the week and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days at the top (`daysShown.ts`), Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
-| | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the week and the calendar, never its records |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the week that stands in their card |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days at the top (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
@@ -166,6 +166,10 @@ A row in Settings. It puts everything the account holds in the database into one
 | Your period | Marked in the calendar: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
 | An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and the arrow before it leads back to today. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
 | Days at the top | The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
+| A tap on a date | Goes to that day. On Diary a tap on today also opens the calendar; a swipe that ends there doesn't |
+| History, in Stool and Workout | What was recorded on those days, in columns right below the dates. A swipe over any of them moves all |
+| Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen, and again after another was chosen (`record` in `DayScreen`) |
+| Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
 | A time still to come | Isn't saved |
 | A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
 
@@ -200,8 +204,8 @@ Every section except Type can also be archived as a whole.
 | Done | Keeps the weight on screen |
 | Swipe, Back, a tap beside the sheet, leaving the app | Keeps a new weight only if it was changed, so looking records nothing |
 | Cancel | Takes a new weight away |
-| An exercise already done that day | Is marked. A tap opens what is recorded, with + for another weight, so nothing is added twice by mistake |
-| The week | One box per exercise a day, with its last weight. Archived exercises stay on the days they were done |
+| An exercise already done that day | Is marked. A tap opens what is recorded, with + in the header for another weight, so nothing is added twice by mistake |
+| History | One box per exercise a day, with its last weight. Archived exercises stay on the days they were done |
 
 | Unit | The boxes take away or add |
 |---|---|
@@ -237,9 +241,9 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 | | In the app | On paper |
 |---|---|---|
 | Records | One day at a time | A whole month at once, on the card |
-| A tap on a task | Marks it for the person chosen above | Marks all its circles up to today |
-| Planned twice a day | Counts to two, by everyone together | The next tap counts it twice |
-| The tap after that | Takes away what the person chosen did | Takes the marks away |
+| A tap on a task | Asks who did it: You, Partner or Both. Without a partner it marks it at once | Marks all its circles up to today |
+| Planned twice a day | Counts to two, by everyone together, and says "1 of 2" until then | The next tap counts it twice |
+| The same again | Takes away what that person did | Takes the marks away |
 | Saved | With every tap | With Save |
 
 In both, one person never changes what the other did, but Both takes the place of one (`give`).
@@ -259,7 +263,29 @@ In both, one person never changes what the other did, but Both takes the place o
 
 ### Last done, and late
 
-**Last**, in the row above the tasks or, with nobody to choose, on the first heading, shows when each task not done that day last was, such as "Sat 12 Dec" (`homeDates` in the preferences). One from a weekly sheet gives its week, and one never recorded says nothing.
+| A task or routine that is | Shows at the right |
+|---|---|
+| Done that day | A tick, or the animal of whoever did it |
+| Not done, but earlier | "26 Dec · 2d" |
+| Late | The same in red |
+| Not planned on that day, and not late | "Not today" |
+| From a weekly or monthly sheet | Its week or month |
+| Never recorded | Nothing |
+
+**Show routine dates** and **Show home dates** in Settings turn these dates off (`isDated`).
+
+### Under which heading
+
+A task stands below the first heading it fits, by how often it is planned (`GROUPS` in `home.ts`):
+
+| Heading | Holds |
+|---|---|
+| Daily | Every day |
+| Weekdays | Monday to Friday |
+| Some days | Only on some weekdays, or once in so many days |
+| Weekly, Monthly, A few times a year | As their name says |
+
+A group of more than six has smaller headings inside: the category of a home task, or the part of the day of a routine.
 
 ### In the calendar
 
@@ -484,7 +510,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. On Day and Home a card stays closed while the app is open |
+| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. A card stays open or closed as it was left |
 | `Top` | The top of a page: its title and what stands at the right |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
@@ -506,9 +532,12 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes and `Slim` |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
-| `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left while the app is open, also after another place: those on the cards and in Trends |
+| `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
-| `Boxes` | A group of choices in boxes that fill the row, 5 or 7 in each |
+| `Boxes`, `BoxRow` | A group of choices on a scale, in boxes that fill the row, 4, 5 or 7 in each |
+| `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
+| `Choices` | What both have in common: the heading, and holding one to move it |
+| `Dated` | A day in columns: "26 Dec · 2d" |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |

@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useData } from "@/data/DataProvider";
-import { Boxes, BoxRow } from "../parts/Boxes";
+import { BoxRow } from "../parts/Boxes";
 import { Word } from "../parts/Button";
-import { Facts } from "../parts/Facts";
-import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
-import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
-import { dayAndMonth, earlierDay, wholeDay } from "../time";
+import { dayAndMonth, earlierDay } from "../time";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { ANOTHER, amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
+import { amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
 
 interface At {
   id: string;
@@ -25,7 +22,7 @@ interface At {
 /** One exercise on one day. A new weight starts from the last one. Done keeps
  * it as it stands; every other way out keeps it only if it was changed, so that
  * looking records nothing. Cancel takes it away. A saved one opens to read, so that no tap
- * changes it by accident. */
+ * changes it by accident. The one that changes is typed in its own row, and the buttons below keep their place at the bottom. */
 export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: Exercise; day: string; today: string; id?: string; onClose: () => void }) {
   const { save } = useData();
   const { lifts } = useWorkout();
@@ -42,9 +39,11 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   const that = mine.filter((lift) => lift.date === day);
   const before = mine.filter((lift) => lift.date < day).at(-1);
   const stored = that.find((lift) => lift.id === at.id);
-  // Changing a weight makes it the newest. The boxes keep their places meanwhile.
+  // Changing a weight makes it the newest. The rows keep their places meanwhile.
   const [places, setPlaces] = useState(() => that.map((lift) => lift.id));
   const there = [...places.filter((other) => that.some((lift) => lift.id === other)), ...that.map((lift) => lift.id).filter((other) => !places.includes(other))];
+  /** Every weight of the day once, with the one being changed among them, also before it is saved. */
+  const shown = there.includes(at.id) ? there : [...there, at.id];
   const start = stored ?? that.at(-1) ?? before;
   const text = typed ?? (start ? String(start.weight_kg) : "");
 
@@ -106,13 +105,10 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   };
 
   if (gone) return null;
-  const facts = [
-    ...(!editing && stored ? [{ name: unit.title, value: amount(stored, exercise) }] : []),
-    ...(!editing ? [{ name: "Day", value: wholeDay(day) }] : []),
-    ...(before ? [{ name: "Previous", value: `${amount(before, exercise)}, ${dayAndMonth(before.date)}` }] : []),
-  ];
   const [more, less] = unit.steps;
-  const earlier = earlierDay(day, today);
+  const when = earlierDay(day, today) || "Today";
+  /** The field is as wide as what is in it, so that the unit stands right behind. */
+  const letters = { "--letters-in": Math.max(text.length, 1) } as CSSProperties;
   const by = (change: number) => (
     <button key={change} aria-label={`${Math.abs(change)} ${unit.short} ${change < 0 ? "less" : "more"}`} disabled={(readAmount(text) ?? 0) + change <= 0} onClick={() => step(change)}>
       <span className="tile">{`${change < 0 ? "−" : "+"}${Math.abs(change)}`}</span>
@@ -125,46 +121,52 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         icon={<ExerciseIcon name={exercise.name} size={20} />}
         tone="workout"
         onClose={() => void leave()}
-        left={<RecordTools fresh={at.fresh} editing={editing} onCancel={() => void remove()} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} />}
+        left={<RecordTools fresh={at.fresh} editing={editing} onCancel={() => void remove()} onDelete={() => setAsking(true)} onEdit={() => setEditing(true)} add={{ says: exercise.unit === "kg" ? "Add another weight" : "Add another", onAdd: () => void go() }} />}
         right={<Word onClick={() => void leave(true)}>Done</Word>}
       >
         {failed && <NotSaved onRetry={() => void store(true)} />}
+        <div className="lines">
+          {before && <p className="line"><span>Previous</span><span>{amount(before, exercise)} · {dayAndMonth(before.date)}</span></p>}
+          {shown.map((one, i) => (
+            <div key={one} className="line">
+              {i === 0 && <span>{when}</span>}
+              {editing && one === at.id ? (
+                <label>
+                  <input
+                    aria-label={`${unit.title} in ${unit.short}`}
+                    aria-invalid={wrong}
+                    inputMode="decimal"
+                    enterKeyHint="done"
+                    autoComplete="off"
+                    placeholder="0"
+                    style={letters}
+                    value={text}
+                    onFocus={(event) => event.target.select()}
+                    onChange={(event) => type(event.target.value)}
+                    onBlur={() => void store()}
+                    onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+                  />
+                  {unit.short}
+                </label>
+              ) : (
+                <button aria-pressed={one === at.id} onClick={() => one !== at.id && void go(one)}>
+                  <span>{amount(that.find((lift) => lift.id === one)!, exercise)}</span>
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
         {editing && (
-          <Section heading={unit.title} end={<small>{earlier && <span>{earlier}, </span>}{unit.short}</small>}>
-            <BoxRow label={unit.title}>
+          <div className="weigh">
+            {wrong && <Hint>Enter a number above 0.</Hint>}
+            <BoxRow label={unit.title} row={4}>
               {by(-more)}
               {by(-less)}
-              <input
-                className="tile amount"
-                aria-label={`${unit.title} in ${unit.short}`}
-                aria-invalid={wrong}
-                inputMode="decimal"
-                enterKeyHint="done"
-                autoComplete="off"
-                placeholder="0"
-                value={text}
-                onFocus={(event) => event.target.select()}
-                onChange={(event) => type(event.target.value)}
-                onBlur={() => void store()}
-                onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-              />
               {by(less)}
               {by(more)}
             </BoxRow>
-            {wrong && <Hint>Enter a number above 0.</Hint>}
-          </Section>
+          </div>
         )}
-        {there.length > 0 && (
-          <Boxes
-            heading={day === today ? "Today" : "That day"}
-            words={[...there, ...(stored ? [ANOTHER] : [])]}
-            chosen={[at.id]}
-            name={(word) => (word === ANOTHER ? "Add another" : amount(that.find((lift) => lift.id === word)!, exercise))}
-            inside={(word) => (word === ANOTHER ? <Icon name="plus" /> : that.find((lift) => lift.id === word)!.weight_kg)}
-            onPick={(word) => word !== at.id && void go(word === ANOTHER ? undefined : word)}
-          />
-        )}
-        {facts.length > 0 && <Facts facts={facts} />}
       </Sheet>
       {asking && stored && <Confirm question={`Delete ${amount(stored, exercise)}?`} action="Delete" onYes={() => void remove()} onNo={() => setAsking(false)} />}
     </>

@@ -7,7 +7,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --pt: calc(1rem / 16);
   --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #b9c1c2; --days: #ced3d4; --place: #d5e0ea; --on-place: #3d5064; --in-day: #f5f5f5;
   --bad: #7f4341; --bad-soft: #e5cfcd; --hardest: #b99d8f; --hard: #d3bfb5; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc; --me: #dcc3d6; --partner: #c7cdd3;
-  --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
+  --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
   --letters: var(--font-body), var(--font-more), sans-serif;
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
@@ -105,7 +105,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
 /* The name of the place and what belongs to it: one card with what stands below it, the week or the period of Trends. */
 .day .top { display: flex; align-items: center; height: var(--head-top); margin: 0 var(--side) 12px; padding: 0 var(--flush) 0 var(--side); border-radius: var(--round-card); background: var(--ground); box-shadow: var(--shadow); color: var(--on-place); }
-.day .top:has(+ :is(.week, .covers)) { margin-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
+.day .top:has(+ :is(.weekly, .covers)) { margin-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
 .day .top .icon { color: inherit; }
 .day .top h1 { margin-right: auto; font-size: var(--page); line-height: 1.12; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--label); color: var(--ink2); }

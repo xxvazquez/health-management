@@ -40,7 +40,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
 | `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
-| `--tiny` … `--page` | The five text sizes, which follow the iPhone's own text size setting |
+| `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
 ## Layout
 
@@ -48,10 +48,12 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 |---|---|
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
 | Groups of choices | Begin and end on those margins. Boxes share the width of the row, they never float in it |
+| Boxes or rows | What stands on a scale, such as a type, a size, a colour or minutes, is in boxes beside each other (`Boxes`). Everything with a name is in rows below each other (`Things`): its icon in a tile that gets darker once chosen, the name, and the answer at the right. The whole row takes the tap, and nothing empty waits to be filled |
+| Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d" |
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
-| Boxes in the week | Every kind, such as stool and workout, begins on a line of its own. A day without the first kind keeps that line free. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
+| Boxes in the week | Below the dates on Home, and below History in the cards of Stool and Workout, in the same columns and without a shade for the day chosen. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
@@ -68,8 +70,9 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "56% usual", "77.5 kg" |
 | 3. What I read and tap | `--text`, 15px | Headings of sections, names, and the answer at the right of a name, fields and their answers, buttons, numbers in a box | Symptoms, Bench Press, "42.5 kg", Save |
-| 4. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", 6 months, kg |
-| 5. In or under a small box | `--tiny`, 11px | The name below an icon, how many times | Dinner by 21:00 |
+| 4. One of many | `--item`, 13px | The name in a row of things to choose | Dinner by 21:00, Squat |
+| 5. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", 6 months, kg |
+| 6. When it was last | `--tiny`, 11px | The date at the right of such a row, how many times in a circle | "26 Dec · 2d" |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
 - **At the right of a name** the answer is `Value` in `parts/Row.tsx`, as large as the name and in the colour of its area. What is only said about it is small and grey: in "8 of 94 stools" only the 8 is large. No screen gives them a size of its own.
@@ -78,7 +81,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 - **What is typed into** is at least 16px, or an iPhone zooms in on it.
 - **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
 - **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
-- **Larger text on the phone:** fewer boxes share a row, so no word is split. Text in the week strip stops growing where it would no longer fit.
+- **Larger text on the phone:** what stands at the right of a row goes below its name, so no word is split. Text in the week strip stops growing where it would no longer fit.
 - **Long names** break between their words, "Tidy the / living room". Only one of 12 letters or more may get a hyphen, where the phone knows the language. One saved longer than its lines ends in "…" and is whole everywhere else.
 
 | Date | Such as |
@@ -127,7 +130,7 @@ While a record of an earlier day is added or changed, its day stands beside the 
 | Layer | Look |
 |---|---|
 | Page | `--sky`, plain |
-| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day, and the initial. On Trends the months it covers and the menu of the period stand below it on white. On Diary and Home the dates of the week are part of it, and the week goes on below them on white. The chosen day is a step darker |
+| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day, and the initial. On Trends the months it covers and the menu of the period stand below it on white. On Diary and Home the dates of the week are part of it, and on Home the week goes on below them on white. The chosen day is a step darker |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
@@ -150,8 +153,8 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Opens a thing of its own | Row with an arrow to the right | Help, an exercise in Trends |
 | Opens and closes what is below it | Heading with an arrow up or down | Symptoms, Weekly |
 | Chooses one of several | The value with two small arrows | Today, 6 months |
-| Turns something on or off | Switch | Last, Areas |
-| Records something | Box in the colour of its area, stronger once chosen | A type of stool, a routine |
+| Turns something on or off | Switch | Show home dates, Areas |
+| Records something | Box, or the tile of a row, in the colour of its area, stronger once chosen | A type of stool, a routine |
 
 - `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word below the first few of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.

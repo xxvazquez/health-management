@@ -150,6 +150,8 @@ describe("stool on Day", () => {
     fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${wholeDay(day)}$`) }));
     const before = momentOf(day, clockOf(new Date()));
     tap("Add stool type 5");
+    expect(stools()).toHaveLength(0);
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Record" }));
     const panel = await sheet();
     await waitFor(() => expect(stools()).toMatchObject([{ date: day, bristol_scores: [5] }]));
     expect([before, momentOf(day, clockOf(new Date()))]).toContain(stools()[0].logged_at);

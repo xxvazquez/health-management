@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { keep } from "../copy";
-import { Boxes } from "../parts/Boxes";
+import { Things } from "../parts/Things";
 import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
@@ -134,7 +134,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
         )}
       </Fields>
       {country && daily.length > 0 && (
-        <Boxes
+        <Things
           heading="Crossed out on bank holidays"
           words={daily.map(({ name }) => name)}
           chosen={off}
@@ -149,7 +149,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
         const page = (key: string) => some.find((other) => other.key === key)!;
         return (
           some.length > 0 && (
-            <Boxes
+            <Things
               key={name}
               heading={name}
               end={

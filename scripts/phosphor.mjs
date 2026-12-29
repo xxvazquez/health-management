@@ -12,6 +12,7 @@ const USED = {
   choose: "caret-up-down",
   latest: "arrow-line-right",
   plus: "plus",
+  done: "check",
   bin: "trash",
   archive: "archive",
   restore: "arrow-counter-clockwise",

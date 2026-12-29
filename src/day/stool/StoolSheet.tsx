@@ -6,6 +6,7 @@ import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, typ
 import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
+import { Things } from "../parts/Things";
 import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
@@ -173,11 +174,11 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   };
   // An archived section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
-  const part = (section: Part) =>
-    section === "note" ? (
-      <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />
-    ) : (
-      <Boxes
+  const part = (section: Part) => {
+    if (section === "note") return <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />;
+    const Group = parts[section].inside ? Boxes : Things;
+    return (
+      <Group
         key={section}
         heading={SECTIONS[section]}
         name={(word) => nameOf(section, word)}
@@ -190,7 +191,8 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
         closed={STOOL_SHEET.folded.includes(section) && opened[section].length === 0}
       />
     );
-  const laid = rowsOf(sections, (section) => section !== "note" && isShort(section, parts[section].words.length)).map((row) =>
+  };
+  const laid = rowsOf(sections, (section) => section !== "note" && !!parts[section].inside && isShort(section, parts[section].words.length)).map((row) =>
     row.length === 2 ? (
       <div key={row.join()} className="pair">
         {row.map(part)}

@@ -31,7 +31,7 @@
 .day .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
 .day .facts .dot { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
 /* So does a row, which has its own white. */
-.day .card:is(:has(> .row:last-child, > section:last-child > .exercise:last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
+.day .card:is(:has(> .row:last-child, > section:last-child > :is(.exercise, .things, section):last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
 /* Along the top of a sheet, where it is seen before anything is tapped. */
 .day .body > .hint + section > h3 { margin-top: 0; }
 .day .note { display: block; width: calc(100% - 2 * var(--side)); margin: 0 var(--side); padding: 12px; resize: none; field-sizing: content; max-height: 30vh; }

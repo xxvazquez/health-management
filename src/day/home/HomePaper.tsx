@@ -169,7 +169,7 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
       )}
       {people}
       {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
-        <Section key={group.name} heading={group.name} closed={group.name !== "Daily"} keep={`${list} ${group.name}`}>
+        <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
           {group.tasks.map(row)}
         </Section>
       ))}

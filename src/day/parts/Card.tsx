@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Fold } from "./Fold";
 import { Icon } from "./icons";
+import { useKept } from "./Section";
 
 /** What stands at the right of the header of a card. */
 const Corner = ({ children }: { children: ReactNode }) => <div className="corner">{children}</div>;
@@ -11,10 +12,10 @@ export interface Folding {
   onFold?: () => void;
 }
 
-/** A card on Diary or Home, open until its header is tapped. It stays closed while the app is open. */
-export function useFolding(): Folding {
-  const [folded, setFolded] = useState(false);
-  return { folded, onFold: () => setFolded((now) => !now) };
+/** A card on Diary or Home, open or closed as it was left. */
+export function useFolding(name: string): Folding {
+  const [open, turn] = useKept(`card ${name}`, true);
+  return { folded: !open, onFold: turn };
 }
 
 /** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. */

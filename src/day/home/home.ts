@@ -15,12 +15,14 @@ export type ListName = "home" | "routines";
 /** With more circles a task would be higher than a sheet. */
 export const MOST_TIMES = 15;
 
-/** The headings on the card, in Edit and when filling in from paper. */
-const GROUPS: { name: string; repeats: Repeat[] }[] = [
-  { name: "Daily", repeats: ["daily", "weekdays"] },
-  { name: "Weekly", repeats: ["weekly"] },
-  { name: "Monthly", repeats: ["monthly"] },
-  { name: "A few times a year", repeats: ["quarterly", "twice-yearly"] },
+/** The headings on the card, in Edit and when filling in from paper, and whether each starts open. A task stands below the first that it fits. */
+const GROUPS: { name: string; open?: true; fits: (task: HomeTask) => boolean }[] = [
+  { name: "Daily", open: true, fits: (task) => task.repeat === "daily" && (task.every ?? 1) < 2 && [0, 7].includes(task.days?.length ?? 0) },
+  { name: "Weekdays", open: true, fits: ({ repeat, days }) => repeat === "weekdays" && !days?.length },
+  { name: "Some days", open: true, fits: isDaily },
+  { name: "Weekly", fits: ({ repeat }) => repeat === "weekly" },
+  { name: "Monthly", fits: ({ repeat }) => repeat === "monthly" },
+  { name: "A few times a year", fits: () => true },
 ];
 
 export interface HomeTask {
@@ -116,8 +118,8 @@ export function doneFrom(rows: Row[], { me }: Us): Done[] {
     .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0 }));
 }
 
-const groupOf = (task: HomeTask) => GROUPS.find((group) => group.repeats.includes(task.repeat))!;
-export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => group.repeats.includes(task.repeat)) })).filter((group) => group.tasks.length > 0);
+const groupOf = (task: HomeTask) => GROUPS.find((group) => group.fits(task))!;
+export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => groupOf(task) === group) })).filter((group) => group.tasks.length > 0);
 
 const COVERS: Record<Repeat, Covers> = { daily: "day", weekdays: "day", weekly: "week", monthly: "month", quarterly: "quarter", "twice-yearly": "quarter" };
 /** What one circle on the sheet of this task stands for. */
@@ -131,6 +133,9 @@ export function plannedOn(task: HomeTask, day: string): boolean {
   if (task.days?.length && !task.days.includes(weekday(day))) return false;
   return task.repeat !== "weekdays" || weekday(day) < 5;
 }
+
+/** Whether one of the daily tasks isn't planned on that day, such as one of weekdays on a Sunday. */
+export const isOff = (task: HomeTask, day: string) => isDaily(task) && !plannedOn(task, day);
 
 /** The first day of the time around `day` that a circle of this kind stands for. */
 export function startOf(covers: Covers, day: string, started: string): string {
@@ -324,8 +329,8 @@ export const setRoutines = (preferences: Row | undefined, changed: Partial<ListS
 /** Each person has the same animal and colour on both phones: the first pair is of whoever's settings the home has. */
 export const looksOf = (rows: Row[], { partner }: Us): Record<Who, Who> => (partner && homeRow(rows)?.owner_id === partner ? { me: "partner", partner: "me", both: "both" } : { me: "me", partner: "partner", both: "both" });
 
-/** Whether each task of a list shows when it was last done. */
+/** Whether each task of a list shows when it was last done, which it does until that is turned off. */
 const DATED: Record<ListName, string> = { home: "homeDates", routines: "routineDates" };
-export const isDated = (preferences: Row | undefined, list: ListName) => prefsOf(preferences)[DATED[list]] === true;
+export const isDated = (preferences: Row | undefined, list: ListName) => prefsOf(preferences)[DATED[list]] !== false;
 export const dateThem = (preferences: Row | undefined, list: ListName, dated: boolean): Change => savePrefs(preferences, { [DATED[list]]: dated });
 export const partnerName = (preferences: Row | undefined) => text(((prefsOf(preferences).homeNames ?? {}) as Row).partner) || "Partner";

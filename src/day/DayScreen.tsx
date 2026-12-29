@@ -1,11 +1,11 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
 import { connected, openAccount, useAccount, useLink, type Account } from "./account";
-import { AREA_NAMES, isShown, type Area } from "./areas";
+import { AREA_NAMES, AREAS, isShown, type Area } from "./areas";
 import { Calendar } from "./Calendar";
 import { daysShown } from "./daysShown";
 import { useHomeDay, useRoutinesDay } from "./home/useHomeDay";
@@ -17,7 +17,8 @@ import { MenuButton } from "./parts/Menu";
 import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
 import { Row, Tile } from "./parts/Row";
-import { KeepSections } from "./parts/Section";
+import { KeepSections, Section } from "./parts/Section";
+import { Confirm } from "./parts/Sheet";
 import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
 import { Problems } from "./Problems";
@@ -134,13 +135,27 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   useBackCloses(from !== null, () => go(from!.place));
 
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
-  const pick = (date: string) => setChoice(date === today ? null : { day: date, on: today });
+  const pick = (date: string) => {
+    setSure(null);
+    setChoice(date === today ? null : { day: date, on: today });
+  };
+  /** The earlier day on which one meant to record. It is asked once, and again after another day was chosen. What isn't planned is asked each time. */
+  const [sure, setSure] = useState<string | null>(null);
+  const [asked, setAsked] = useState<{ day: string; then: () => void; unplanned?: string } | null>(null);
+  const record = (then: () => void, unplanned?: string) => (!unplanned && (day === today || sure === day) ? then() : setAsked({ day, then, unplanned }));
 
-  const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()) };
+  const strip = { days, day, today, onPick: pick };
+  /** What each day of the week holds, inside the card of its area. */
+  const week = (area: Area, boxes: (date: string) => ReactNode) => (
+    <Section heading="History" keep={`week ${area}`}>
+      <Week key={days} {...strip} of={AREAS[area].name} boxes={boxes} />
+    </Section>
+  );
+  const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()), record, week };
   const stool = useStoolDay({ ...chosen, onTrends: () => go("trends", "stool") });
   const workout = useWorkoutDay({ ...chosen, onTrends: () => go("trends", "workout") });
-  const routines = useRoutinesDay({ day, today, onTrends: () => go("trends", "routines") });
-  const home = useHomeDay({ day, today, onPick: pick, onTrends: () => go("trends", "home") });
+  const routines = useRoutinesDay({ day, today, record, onTrends: () => go("trends", "routines") });
+  const home = useHomeDay({ day, today, record, onPick: pick, onTrends: () => go("trends", "home") });
   const areas: Record<Area, OnDay> = { stool, workout, routines };
   const here = place === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] }));
 
@@ -167,9 +182,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
           </Top>
           {arrived ? (
             <>
-              <Week key={days} days={days} day={day} today={today} period={place === "day" ? period : NONE} onPick={pick}>
-                {(date) => here.map(({ name, boxes }) => <div key={name} className="kind">{boxes(date)}</div>)}
-              </Week>
+              <div className="weekly">
+                {place === "day" ? <Week key={days} {...strip} period={period} onToday={() => (pick(today), setOpen("calendar"))} /> : <Week key={days} {...strip} period={NONE} boxes={home.boxes} />}
+              </div>
               {here.map(({ name, card }) => (
                 <Fragment key={name}>{card}</Fragment>
               ))}
@@ -184,6 +199,20 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
+      {asked?.day === day && (
+        <Confirm
+          question={asked.unplanned ? `Record “${asked.unplanned}”?` : `Record for ${namedDay(day)}?`}
+          note={asked.unplanned ? `It isn’t planned for ${day === today ? "today" : namedDay(day)}.` : `That isn’t today, ${namedDay(today)}.`}
+          action="Record"
+          undoable
+          onYes={() => {
+            setSure(day);
+            setAsked(null);
+            asked.then();
+          }}
+          onNo={() => setAsked(null)}
+        />
+      )}
       {stool.sheets}
       {workout.sheets}
       {routines.sheets}

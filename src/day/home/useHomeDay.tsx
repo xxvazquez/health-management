@@ -13,26 +13,26 @@ import { HomePrint } from "./HomePrint";
 import { useHome, WhichList } from "./useHome";
 
 /** The card of one list and the windows it opens. */
-function useCard(list: ListName, { day, today, onTrends }: Pick<Chosen, "day" | "today"> & { onTrends?: () => void }): Pick<OnDay, "card" | "sheets"> {
+function useCard(list: ListName, { day, today, record, onTrends }: Pick<Chosen, "day" | "today" | "record"> & { onTrends?: () => void }): Pick<OnDay, "card" | "sheets"> {
   const [open, setOpen] = useState<"edit" | "print" | null>(null);
   /** Marked from paper and not saved yet. Kept here, so a look at another place doesn't lose them. */
   const [marks, setMarks] = useState<Marks>({});
   /** The month they were marked in, kept with them so that Save never holds what isn't shown. */
   const [month, setMonth] = useState<string | null>(null);
-  const folding = useFolding();
+  const folding = useFolding(list);
   const close = () => setOpen(null);
   const about = (what: ReactNode) => <WhichList value={list}>{what}</WhichList>;
   return {
-    card: about(<HomeCard day={day} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} marks={marks} onMark={setMarks} month={month ?? today.slice(0, 7)} onMonth={setMonth} />),
+    card: about(<HomeCard day={day} record={record} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} marks={marks} onMark={setMarks} month={month ?? today.slice(0, 7)} onMonth={setMonth} />),
     sheets: about(open === "edit" ? <HomeEdit onClose={close} /> : open === "print" && <HomePrint today={today} onClose={close} />),
   };
 }
 
-/** What a person does for themselves, on Diary. The week doesn't count it. */
-export const useRoutinesDay = (chosen: Pick<Chosen, "day" | "today" | "onTrends">): OnDay => ({ ...useCard("routines", chosen), boxes: () => null });
+/** What a person does for themselves, on Diary. */
+export const useRoutinesDay = (chosen: Pick<Chosen, "day" | "today" | "record" | "onTrends">): OnDay => useCard("routines", chosen);
 
 /** The home tasks on Home. A box in the week leads to its day. */
-export function useHomeDay({ onPick, onTrends, ...chosen }: Pick<Chosen, "day" | "today" | "onTrends"> & { onPick: (date: string) => void }): OnDay & { month: ComponentProps<typeof Calendar>["home"] } {
+export function useHomeDay({ onPick, onTrends, ...chosen }: Pick<Chosen, "day" | "today" | "record" | "onTrends"> & { onPick: (date: string) => void }): OnDay & { boxes: (date: string) => ReactNode; month: ComponentProps<typeof Calendar>["home"] } {
   const { counts, names, looks, us, done } = useHome("home");
   return {
     month: { counts, names, looks },

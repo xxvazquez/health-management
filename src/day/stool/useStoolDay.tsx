@@ -5,6 +5,7 @@ import { Card, useFolding } from "../parts/Card";
 import { DayBox } from "../parts/DayBox";
 import { NotSaved } from "../parts/NotSaved";
 import type { Chosen, OnDay } from "../parts/onDay";
+import { Section } from "../parts/Section";
 import { clockOf, dayOf, offsetAt } from "../time";
 import { band, clockIn, face, inOrder, timed, typeText, type Stool } from "./stool";
 import { StoolEdit } from "./StoolEdit";
@@ -14,7 +15,7 @@ import { StoolSheet, Types } from "./StoolSheet";
 type Open = "edit" | { id: string; fresh: boolean };
 
 /** Stool on Day. `onOpen` opens one of them, and `byDay` is for the calendar. */
-export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDay: Map<string, Stool[]>; onOpen: (stool: Stool) => void } {
+export function useStoolDay({ today, dayNow, record, week, onTrends }: Chosen): OnDay & { byDay: Map<string, Stool[]>; onOpen: (stool: Stool) => void } {
   const { rows, save } = useData();
   const stools = rows("stool_logs") as Stool[];
   const byDay = useMemo(() => {
@@ -23,7 +24,7 @@ export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDa
     return days;
   }, [stools]);
   const [open, setOpen] = useState<Open | null>(null);
-  const folding = useFolding();
+  const folding = useFolding("stool");
   const [failed, setFailed] = useState(false);
   const close = () => setOpen(null);
   const onOpen = ({ id }: Stool) => setOpen({ id, fresh: false });
@@ -52,12 +53,13 @@ export function useStoolDay({ today, dayNow, onTrends }: Chosen): OnDay & { byDa
   return {
     byDay,
     onOpen,
-    boxes: (date) =>
-      byDay.get(date)?.map((stool) => <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockIn(stool)} says={`${typeText(stool)} at ${clockIn(stool)}`} onOpen={() => onOpen(stool)} />),
     card: (
       <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" onEdit={() => setOpen("edit")} onTrends={onTrends} {...folding}>
-        {failed && <NotSaved hint="Tap the type again." />}
-        <Types label={(type) => `Add stool type ${type}`} onPick={(type) => void add(type)} />
+        {week("stool", (date) => byDay.get(date)?.map((stool) => <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockIn(stool)} says={`${typeText(stool)} at ${clockIn(stool)}`} onOpen={() => onOpen(stool)} />))}
+        <Section heading="Log" keep="stool log">
+          {failed && <NotSaved hint="Tap the type again." />}
+          <Types label={(type) => `Add stool type ${type}`} onPick={(type) => record(() => void add(type))} />
+        </Section>
       </Card>
     ),
     sheets: open === "edit" ? <StoolEdit onClose={close} /> : open && <StoolSheet key={open.id} id={open.id} fresh={open.fresh} today={today} onClose={close} />,

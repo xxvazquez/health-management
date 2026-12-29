@@ -6,12 +6,25 @@ import { addDays, dateOfMonth, dayAndMonth, daysBetween, wholeDay, write } from 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong place. */
 const DAYS = 3640;
 
+interface Days {
+  /** How many of them, as chosen in Settings. */
+  days: number;
+  day: string;
+  today: string;
+  onPick: (day: string) => void;
+}
+
+/** What each day holds, in the card of what is recorded. The dates stand at the top of the page, over the same columns. */
+type InCard = { of: string; boxes: (day: string) => ReactNode };
+/** The dates, with what each day holds below it if there is anything. `onToday` is what a tap on today does instead. */
+type WithDates = { of?: undefined; period: Set<string>; boxes?: (day: string) => ReactNode; onToday?: () => void };
+
 /** As many `days` as chosen in Settings with today last, and those before them a swipe to the right
  * away. Seven days are a week here, and so are fewer. Beside a whole one the last day of the
  * week before shows at the left. Weeks are counted back from this one, 0. The week on screen
- * always holds the chosen day: a swipe takes the day in the same place of the other week.
- * `children` gives what a day holds, in boxes. */
-export function Week({ days, day, today, period, onPick, children }: { days: number; day: string; today: string; period: Set<string>; onPick: (day: string) => void; children: (day: string) => ReactNode }) {
+ * always holds the chosen day: a swipe takes the day in the same place of the other week, and
+ * every strip on the page goes there. */
+export function Week({ days, day, today, onPick, boxes, ...which }: Days & (InCard | WithDates)) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const chosen = Math.floor(daysBetween(day, today) / days);
@@ -42,26 +55,39 @@ export function Week({ days, day, today, period, onPick, children }: { days: num
 
   const last = addDays(today, -days * chosen);
   // Weeks off screen take no taps themselves, so one on the day that shows lands on the strip.
-  const back = (event: MouseEvent) => {
+  const tapped = (event: MouseEvent) => {
     // The few pixels at the right belong to the week after.
     const { left, width: wide } = event.currentTarget.getBoundingClientRect();
     if (event.target === event.currentTarget && event.clientX < left + wide / 2) onPick(addDays(last, -days));
   };
 
+  const span = chosen === 0 ? (days === 7 ? "This week" : `Last ${days} days`) : `${dayAndMonth(addDays(last, 1 - days))} to ${dayAndMonth(last)}`;
+  /** One day: its date, or in a card only its name for a screen reader. */
+  const column = (date: string) => {
+    if (which.of !== undefined)
+      return (
+        <div key={date} role="group" aria-label={wholeDay(date)}>
+          <div className="kind">{boxes!(date)}</div>
+        </div>
+      );
+    const { period, onToday } = which;
+    const opens = date === today ? onToday : undefined;
+    return (
+      <div key={date} data-on={date === day || undefined}>
+        <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-haspopup={opens && "dialog"} aria-label={`${wholeDay(date)}${period.has(date) ? ", period" : ""}`} onClick={opens ?? (() => onPick(date))}>
+          {write(date, { weekday: "short" })}
+          <span>{dateOfMonth(date)}</span>
+        </button>
+        {boxes && <div className="kind">{boxes(date)}</div>}
+      </div>
+    );
+  };
+
   return (
-    <section className={`week days${days}`} aria-label={chosen === 0 ? (days === 7 ? "This week" : `Last ${days} days`) : `${dayAndMonth(addDays(last, 1 - days))} to ${dayAndMonth(last)}`} ref={strip} onClick={back} onScroll={moved} onScrollEnd={settle}>
+    <section className={`week days${days}`} aria-label={which.of ? `${which.of}: ${span}` : span} ref={strip} onClick={tapped} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(Math.ceil(DAYS / days), chosen + 2) }, (_, week) => (
         <div key={week} className={days === 7 && week === chosen + 1 ? "stretch beside" : "stretch"} inert={week !== chosen}>
-          {(week === chosen || Math.abs(week - near) < 2) &&
-            Array.from({ length: days }, (_, i) => addDays(today, i + 1 - days * (week + 1))).map((date) => (
-              <div key={date} data-on={date === day || undefined}>
-                <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-label={`${wholeDay(date)}${period.has(date) ? ", period" : ""}`} onClick={() => onPick(date)}>
-                  {write(date, { weekday: "short" })}
-                  <span>{dateOfMonth(date)}</span>
-                </button>
-                {children(date)}
-              </div>
-            ))}
+          {(week === chosen || Math.abs(week - near) < 2) && Array.from({ length: days }, (_, i) => addDays(today, i + 1 - days * (week + 1))).map(column)}
         </div>
       ))}
     </section>

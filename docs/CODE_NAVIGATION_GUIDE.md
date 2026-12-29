@@ -240,13 +240,14 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Value | Size | Used for |
 |---|---|---|
-| `--tiny` | 11 | Only in or under a small box |
+| `--tiny` | 11 | The date at the right of such a row, and in a small box |
 | `--label` | 12 | Counts, times and dates, graphs, the bar at the bottom |
+| `--item` | 13 | The name in a row of things to choose |
 | `--text` | 15 | Everything to read or tap, and headings of sections |
 | `--lead` | 18 | Titles of cards, sheets and windows, the wheels, a value read from a graph |
 | `--page` | 24 | The title of a page |
 
-There are only these five, and nothing is bold. A sixth size, a second font or anything bold is refused by [`src/day/reuse.test.ts`](../src/day/reuse.test.ts).
+There are only these six, and nothing is bold. A seventh size, a second font or anything bold is refused by [`src/day/reuse.test.ts`](../src/day/reuse.test.ts).
 
 ### Spacing, corners and shadows
 
@@ -267,6 +268,7 @@ There are only these five, and nothing is bold. A sixth size, a second font or a
 | `cards.css` | Cards on Diary, Trends and Home |
 | `windows.css` | Windows that slide up, and questions |
 | `boxes.css` | Boxes to choose from |
+| `things.css` | Rows of things with a name, their dates, and the weight window |
 | `lists.css` | Rows, fields, switches |
 | `week.css`, `calendar.css` | The week strip, the month |
 | `stool.css`, `home.css` | Only stool, only home tasks and routines |
@@ -314,7 +316,8 @@ flowchart TD
 | A card with its header | `Card.tsx` | Diary, Home, Trends |
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
-| Boxes to choose from | `Boxes.tsx` | Stool, workout, home, print |
+| Boxes on a scale | `Boxes.tsx` | Stool, workout, tasks |
+| Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, workout, routines, home, print |
 | Adding or changing a task, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, workout, routines and our home |
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
@@ -373,7 +376,7 @@ flowchart TD
 |---|---|
 | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the card about no connection |
 | [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top |
-| [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area hands over: boxes in the week, a card, its windows |
+| [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area is told, and what it hands over: a card and its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Diary |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Diary |
 | [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Diary, home tasks on Home |
