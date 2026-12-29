@@ -209,7 +209,7 @@ More about why it looks as it does: [design system](design-system.md).
 | `--sky` | The cool grey behind everything |
 | `--card` | Cards and windows |
 | `--ink`, `--ink2` | Text, and quieter text |
-| `--tap` | The green of what can be tapped |
+| `--tap` | The dark slate of what can be tapped |
 | `--bad`, `--bad-soft`, `--bad-ink` | Delete, warnings |
 | `--line`, `--grid` | Fine lines, chart lines |
 | `--late` | A home task that is late |
@@ -221,9 +221,9 @@ More about why it looks as it does: [design system](design-system.md).
 
 | | Paints | Stool | Workout | Routines | Our home |
 |---|---|---|---|---|---|
-| `--s` | The header | `#e3d6ca` | `#dcdfc4` | `#cddcd4` | `#e3d6e0` |
-| `--k` | Its icons | `#544038` | `#51562f` | `#3b5a4e` | `#5f4358` |
-| `--field`, `--m` | Its boxes, and a chosen one | mixed | mixed | mixed | mixed |
+| `--s` | The header, and what is chosen or done | `#a4bbba` | `#b0bccd` | `#d3c9b3` | `#dfc6c6` |
+| `--k` | Its icons | `#263235` | `#262f3a` | `#2c3438` | `#3a2c2e` |
+| `--field` | Its boxes | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -240,10 +240,10 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Value | Size | Used for |
 |---|---|---|
-| `--tiny` | 11 | The date at the right of such a row, and in a small box |
+| `--tiny` | 11 | The name below a box, and in a small box |
 | `--label` | 12 | Counts, times and dates, graphs, the bar at the bottom |
-| `--item` | 13 | The name in a row of things to choose |
-| `--text` | 15 | Everything to read or tap, and headings of sections |
+| `--item` | 13 | The name in a row, and headings of sections |
+| `--text` | 15 | Everything else to read or tap |
 | `--lead` | 18 | Titles of cards, sheets and windows, the wheels, a value read from a graph |
 | `--page` | 24 | The title of a page |
 
@@ -257,7 +257,7 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 | `--gap` | 8px | The space between things |
 | `--between` | 5px | The space between boxes |
 | `--box` | 44px | The height of anything to tap. Don't go lower: fingers need it |
-| `--round`, `--round-card`, `--round-small`, `--round-mark` | 10, 12, 8, 4px | Corners |
+| `--round`, `--round-card`, `--round-small`, `--round-mark` | 10, 16, 8, 4px | Corners |
 | `--shadow` | | The fine edge and soft shadow of a card |
 
 ### Which style file?
@@ -282,6 +282,7 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 |---|---|---|
 | Buttons, places, sections | [Phosphor](https://phosphoricons.com) | `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs), then run it |
 | Home | [Hugeicons](https://hugeicons.com) | [`src/day/parts/house.ts`](../src/day/parts/house.ts), then run [`scripts/icons.mjs`](../scripts/icons.mjs) for the emails |
+| Diary | Hugeicons | [`src/day/parts/feather.ts`](../src/day/parts/feather.ts) |
 | A stool type, a symptom, a detail | Phosphor or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
 | An exercise | Our own drawing, else an icon of the kind of movement or a barbell | `LIFTS`, `ALSO`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
 | A home task or routine | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
@@ -316,7 +317,7 @@ flowchart TD
 | A card with its header | `Card.tsx` | Diary, Home, Trends |
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
-| Boxes on a scale | `Boxes.tsx` | Stool, workout, tasks |
+| Boxes to choose from | `Boxes.tsx` | Stool, workout, tasks |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, workout, routines, home, print |
 | Adding or changing a task, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, workout, routines and our home |
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
@@ -430,7 +431,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 |---|---|
 | `workout.ts` | **Start here.** Units, steps, reading a typed number, adding and renaming |
 | `useWorkout.ts` | The exercises and weights, ready for the screen |
-| `useWorkoutDay.tsx` | The card, its boxes in the week and its windows |
+| `useWorkoutDay.tsx` | The card and its windows |
 | `WorkoutCard.tsx` | The exercises to tap |
 | `WorkoutSheet.tsx` | Entering a weight |
 | `WorkoutEdit.tsx`, `ExerciseSheet.tsx` | Edit workout, and one exercise |
@@ -739,15 +740,15 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 ### 1. Change a colour
 
-*Example: a stronger green for everything to tap.*
+*Example: another colour for everything to tap.*
 
-1. Open [`src/day/styles/day.css`](../src/day/styles/day.css) and find `--tap: #3a6456`.
+1. Open [`src/day/styles/day.css`](../src/day/styles/day.css) and find `--tap: #2c3438`.
 2. Change it.
 3. Change `tap` in `LOOK` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) to the same.
 4. Run `npx vitest run src/day/styles/styles.test.ts`.
 5. Look at Diary, Trends, Home and Settings.
 
-**Also affected:** the main button is mixed from the same green, and so is the button in emails.
+**Also affected:** the main button is mixed from the same colour, and so is the button in emails.
 
 ### 2. Change the font
 

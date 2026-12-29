@@ -26,7 +26,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | Part | What it does |
 |---|---|
 | **Dates** | The last seven days, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks; an arrow at the top goes back to today |
-| **History and Log** | In Stool and in Workout: what was recorded on those days, each stool with its hour and each exercise with its last weight, and below it what there is to record. Both open and close |
+| **History and Log** | In Stool: what was recorded on those days, each stool with its hour, and below it what there is to record. Both open and close. Workout has only Log, since each exercise says its last weight and date |
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |
 | **Calendar** | Stools with their hour, and period days, by month. Tap a day to open it, or the legend to see only some of them. Hold Period there to mark the days of your period. On Home it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
@@ -34,7 +34,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one, which stands beside its name. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
-| **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
+| **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late, and one of every day only after more than 2 days. On paper, fill in a whole month at once |
 | **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
 | **Our home** | The home tasks, on Home. In the app, choose who did it once, then tap each task done: its icon takes the colour of that person, or both colours. On paper, fill in a whole month at once |
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |

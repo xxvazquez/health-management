@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { AREAS } from "../areas";
-import { Amounts, Reading } from "../parts/Charts";
+import { Amounts, Footnote, Reading } from "../parts/Charts";
 import { Icon } from "../parts/icons";
 import { Row, Tile } from "../parts/Row";
 import { Section } from "../parts/Section";
 import { Sheet } from "../parts/Sheet";
 import { Tide } from "../parts/Tide";
-import { clockIn, face, typeText, type Stool } from "../stool/stool";
+import { clockIn, face, TYPES, typeText, type Stool } from "../stool/stool";
 import { TypeIcon } from "../stool/stoolIcons";
 import { addDays, monthName, pastDay, pastDays, shortMonth } from "../time";
 import { kindsOf, stoolsIn, tenths } from "./StoolSections";
-import { namesOf, type Kind, type Seen, type Stretch } from "./stools";
+import { middleHalf, namesOf, NORMAL, type Seen, type Stretch } from "./stools";
 
 /** A day, "Sept" for a whole month, or else the first and last day. */
 function spanOf(first: string, last: string, today: string): string {
@@ -27,18 +27,14 @@ function saysOf(stools: Seen[]): string {
   return parts.join(", ") || "no stools";
 }
 
-/** Usual ones above a line, hard and loose ones below, day by day, week by week or month by month. The one that is chosen opens to its stools. */
-export function OverTime({ stretches, today, only, onOpen }: { stretches: Stretch[]; today: string; only: Kind | null; onOpen: (stool: Stool) => void }) {
+/** Where the middle half of the stools lay among the types, day by day, week by week or month by month. The one that is chosen opens to its stools. */
+export function OverTime({ stretches, today, onOpen }: { stretches: Stretch[]; today: string; onOpen: (stool: Stool) => void }) {
   const [picked, setChosen] = useState(stretches.length - 1);
   const [open, setOpen] = useState(false);
   const chosen = Math.min(picked, stretches.length - 1);
   const { first, last, stools } = stretches[chosen];
   const when = spanOf(first, last, today);
   const says = saysOf(stools);
-  const reaches = stretches.map(({ stools }) => {
-    const [one, two, usual, loose] = kindsOf(stools).map((kind) => ({ ...kind, quiet: only !== null && kind.tone !== `t-${only}` }));
-    return { above: [usual], below: [two, one, loose] };
-  });
   return (
     <Section heading="Over time" keep="trends time">
       <button className="to-record" disabled={!stools.length} aria-label={`${when}, ${says}. Show them`} onClick={() => setOpen(true)}>
@@ -46,7 +42,11 @@ export function OverTime({ stretches, today, only, onOpen }: { stretches: Stretc
           {stools.length > 0 && <Icon name="next" size={16} />}
         </Reading>
       </button>
-      <Tide label="Stool over time" reaches={reaches} words={["Usual", "Hard and loose"]} names={namesOf(stretches)} joined={first !== last} chosen={chosen} says={`${when}, ${says}`} onChoose={setChosen} />
+      <Tide label="Stool over time" steps={TYPES.length} good={NORMAL} ranges={stretches.map(({ stools }) => middleHalf(stools))} names={namesOf(stretches)} chosen={chosen} says={`${when}, ${says}`} onChoose={setChosen} />
+      <Footnote>
+        <span>Middle half of the stools</span>
+        <span>Normal {NORMAL.join("–")}</span>
+      </Footnote>
       {open && (
         <Sheet title={when} icon={AREAS.stool.icon} tone="stool" onClose={() => setOpen(false)}>
           <Amounts>

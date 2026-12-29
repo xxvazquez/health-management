@@ -116,7 +116,7 @@ function sample(today: string, owner: string): [string, Row][] {
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),
     stool(3, "09:20", [3], {}),
-    stool(3, "19:05", [6], { symptoms: ["Urgency", "Mucus"], hygiene: ["Dirty", "Water and soap"] }),
+    stool(4, "19:05", [6], { symptoms: ["Urgency", "Mucus"], hygiene: ["Dirty", "Water and soap"] }),
     stool(5, "08:30", [4], { floatation: "Partially Floats", note: "After breakfast" }),
     stool(6, "10:15", [2], { amount: "3 pieces" }),
     stool(41, "09:05", [1, 6], { symptoms: ["Abdominal cramps"] }),

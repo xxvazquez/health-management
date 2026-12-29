@@ -31,7 +31,7 @@ export function Word({ bad, submit, href, replace, ...rest }: Props & { href?: s
 /** What is done to one row of a list, at its end: add, archive, bring back, delete. */
 export const Act = ({ icon, says, onClick }: { icon: IconName; says: string; onClick: () => void }) => (
   <button className="act" aria-label={says} onClick={onClick}>
-    <Icon name={icon} />
+    <Icon name={icon} size={16} />
   </button>
 );
 

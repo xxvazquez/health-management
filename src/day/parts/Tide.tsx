@@ -1,70 +1,52 @@
 "use client";
 
-import { Across, BOTTOM, Floor, HIGH, Names, NUMBERS, numbersAround, Slide, useWide, type Name } from "./Charts";
-import type { Slice } from "./Shares";
+import { useId } from "react";
+import { Across, BOTTOM, Here, HIGH, Names, NUMBERS, Slide, useWide, type Name } from "./Charts";
 
-/** One stretch of time: what stands above the line and what hangs below it, each from the line outwards. */
-export interface Reach {
-  above: Slice[];
-  below: Slice[];
-}
+/** Room above the highest step. */
+const TOP = 6;
+/** The thinnest the band gets, so that it stays in sight. */
+const THIN = 6;
 
-/** Room for a word at the left of each half. */
-const WORD = 20;
-
-const sum = (slices: Slice[]) => slices.reduce((all, { n }) => all + n, 0);
-/** Where each part begins and ends, counted from the line. */
-const layersOf = (slices: Slice[]) => slices.map((_, i) => ({ from: sum(slices.slice(0, i)), to: sum(slices.slice(0, i + 1)) }));
-
-/** How many of each kind over time, one half above a line and the other below. When `joined`, soft bands lead from a kind to itself in the next stretch, unless there is nothing in one of them.
+/** Where something lay on a scale from 1 to `steps` over time: one band from the lower to the upper end of each stretch, with colour only inside `good`. A stretch without any is null, and the band goes on to the next.
  * A finger or the arrow keys choose a stretch, and the screen says what was in it. */
-export function Tide({ label, reaches, words, names, joined, chosen, says, onChoose }: { label: string; reaches: Reach[]; words: [string, string]; names: Name[]; joined: boolean; chosen: number; says: string; onChoose: (at: number) => void }) {
+export function Tide({ label, steps, good, ranges, names, chosen, says, onChoose }: { label: string; steps: number; good: [number, number]; ranges: ([number, number] | null)[]; names: Name[]; chosen: number; says: string; onChoose: (at: number) => void }) {
   const [box, wide] = useWide<HTMLDivElement>();
-  const [up, down] = [Math.max(...reaches.map(({ above }) => sum(above))), Math.max(...reaches.map(({ below }) => sum(below)))];
-  // In whole steps, which are easy to read.
-  const step = Math.max(1, numbersAround(0, Math.max(up, down, 1))[1]);
-  const [most, least] = [Math.max(1, Math.ceil(up / step)) * step, Math.max(1, Math.ceil(down / step)) * step];
+  const clip = useId();
   const floor = HIGH - BOTTOM;
-  const unit = (floor - 2 * WORD) / (most + least);
-  const zero = WORD + most * unit;
+  const high = (floor - TOP) / steps;
+  // Each step is as high as the others, with its line in the middle.
+  const y = (value: number) => floor - high * (value - 0.5);
   const end = wide - NUMBERS;
-  const room = end / reaches.length;
-  const bar = Math.min(26, room * 0.56);
+  const room = end / ranges.length;
   const x = (at: number) => room * (at + 0.5);
-  const halves = [
-    { half: "above", way: -1 },
-    { half: "below", way: 1 },
-  ] as const;
-  const numbers = Array.from({ length: (most + least) / step + 1 }, (_, i) => i * step - least);
-  const empty = reaches.map(({ above, below }) => sum(above) + sum(below) === 0);
-  const inside = (at: number) => Math.min(reaches.length - 1, Math.max(0, at));
-  const height = (number: number) => zero - number * unit;
+  const inside = (at: number) => Math.min(ranges.length - 1, Math.max(0, at));
+  const points = ranges.flatMap((range, at) => {
+    if (!range) return [];
+    const [low, up] = [y(range[0]), y(range[1])];
+    const more = Math.max(0, THIN - (low - up)) / 2;
+    return [{ x: x(at), low: low + more, up: up - more }];
+  });
+  // One alone is as wide as its stretch.
+  const ends = points.length === 1 ? [-1, 1].map((side) => ({ ...points[0], x: points[0].x + (side * room) / 4 })) : points;
+  const along = (edge: "low" | "up", way: typeof ends) =>
+    way.map((point, i) => {
+      const before = way[i - 1];
+      const middle = before && (before.x + point.x) / 2;
+      return before ? `C${middle} ${before[edge]} ${middle} ${point[edge]} ${point.x} ${point[edge]}` : `${point.x} ${point[edge]}`;
+    }).join("");
+  const band = ends.length ? `M${along("up", ends)}L${along("low", ends.toReversed())}Z` : "";
+  const [from, to] = [y(good[1] + 0.5), y(good[0] - 0.5)];
   return (
-    <Slide box={box} look="tide" label={label} count={reaches.length} place={chosen} says={says} onRead={(left) => onChoose(inside(Math.floor(left / room)))} onPlace={onChoose} high={HIGH} wide={wide}>
-      <rect className="now" x={x(chosen) - room / 2} width={room} height={floor} />
-      <Across numbers={numbers} wide={wide} y={height} />
-      <Floor wide={end} y={zero} />
-      {halves.map(({ half, way }) =>
-        reaches.map((reach, at) => {
-          const here = layersOf(reach[half]);
-          const next = joined && reaches[at + 1] && !empty[at] && !empty[at + 1] ? layersOf(reaches[at + 1][half]) : null;
-          const y = (n: number) => zero + way * n * unit;
-          const [left, right] = [x(at) + bar / 2, x(at + 1) - bar / 2];
-          const mid = (left + right) / 2;
-          return reach[half].map(({ tone, quiet }, i) => {
-            const { from, to } = here[i];
-            const then = next?.[i];
-            return (
-              <g key={`${half} ${at} ${tone}`} className={quiet ? `${tone} behind` : tone}>
-                {then && (to > from || then.to > then.from) && <path d={`M${left} ${y(from)}C${mid} ${y(from)} ${mid} ${y(then.from)} ${right} ${y(then.from)}V${y(then.to)}C${mid} ${y(then.to)} ${mid} ${y(to)} ${left} ${y(to)}Z`} />}
-                {to > from && <rect x={x(at) - bar / 2} y={Math.min(y(from), y(to))} width={bar} height={(to - from) * unit} />}
-              </g>
-            );
-          });
-        }),
-      )}
-      <text y={12}>{words[0]}</text>
-      <text y={floor - 6}>{words[1]}</text>
+    <Slide box={box} look="tide" label={label} count={ranges.length} place={chosen} says={says} onRead={(left) => onChoose(inside(Math.floor(left / room)))} onPlace={onChoose} high={HIGH} wide={wide}>
+      <clipPath id={clip}>
+        <rect width={end} y={from} height={to - from} />
+      </clipPath>
+      <rect className="good" width={end} y={from} height={to - from} />
+      <Across numbers={Array.from({ length: steps }, (_, i) => i + 1)} wide={wide} y={y} />
+      <path d={band} />
+      <path className="good" d={band} clipPath={`url(#${clip})`} />
+      <Here x={x(chosen)} from={TOP} to={floor} />
       <Names names={names} x={x} y={floor} wide={end} />
     </Slide>
   );

@@ -1,5 +1,5 @@
 /* The seven types, below what they count as. */
-.day .types { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); margin: 0 var(--side); color: var(--k); }
+.day .types { margin: 0 var(--side); color: var(--k); }
 .day .types button { display: grid; justify-items: center; gap: 3px; font-size: var(--label); }
 .day .types .tile { width: 100%; height: var(--box); color: inherit; }
 .day .types button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); color: var(--k); }

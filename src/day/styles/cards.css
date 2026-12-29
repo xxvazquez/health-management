@@ -1,11 +1,12 @@
-/* The cards of Day, and the band at their top. */
-.day :is(.weekly, .covers, .card) { margin: 0 var(--side); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
-/* What goes on from the top of the page: square there, and without a shadow on it. */
-.day :is(.weekly, .covers) { border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -20px -30px); }
-.day .card { margin-top: 12px; padding-bottom: 6px; }
-.day .card > h2 { margin-bottom: var(--gap); padding: 0 var(--side); }
-/* A heading that comes first stands right against the header, and its own line parts them. */
-.day .card > h2:has(+ section > h3, + .corner + section > h3) { box-shadow: none; }
+/* The cards of Day: white, with round corners, and a soft shadow instead of a line. */
+.day :is(.card, .notice) { margin: 0 var(--side) 18px; border-radius: var(--round-card); background: var(--card); box-shadow: var(--float); overflow: hidden; }
+.day .covers { margin-bottom: var(--gap); }
+/* What belongs to the top stands on the page itself. */
+.day .weekly { margin: 0 var(--side) 12px; }
+.day .card { padding-bottom: 6px; }
+.day .card > h2 { min-height: calc(var(--box) + 6px); margin-bottom: var(--gap); padding: 0 var(--side); }
+/* Its icon stands at the margin, in a small box of the full colour that reaches around it. */
+.day .card > h2 > svg:first-child, .day .card > h2 .fold > svg:first-child { margin-right: 7px; border-radius: 3px; background: var(--s); box-shadow: 0 0 0 7px var(--s); color: var(--k); }
 .day .card > h2:has(+ section > h3, + .corner + section > h3, + .corner + .row, + .corner + section > .things) { margin-bottom: 0; }
 .day .card > .corner + .row { box-shadow: none; }
 .day .card > :is(h2, h2 + .corner) + section > h3 { margin-top: 0; }
@@ -16,7 +17,7 @@
 .day .card:has(> h2 > .fold[aria-expanded="false"]) { padding-bottom: 0; }
 .day .card > h2:has(> .fold[aria-expanded="false"]) { margin-bottom: 0; }
 .day .card { position: relative; }
-.day .corner { position: absolute; top: 0; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
+.day .corner { position: absolute; top: 3px; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
 /* The arrow of the header keeps its place at the margin, so what else is there stands before it. */
 .day .card > h2:has(> .fold) ~ .corner { right: calc(var(--side) + 20px); }
 .day .corner { color: var(--k); }

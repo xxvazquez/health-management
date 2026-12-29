@@ -10,7 +10,7 @@ export interface Chosen {
   /** Does what records something new. On an earlier day, or for what isn't planned on this one and is `unplanned` by that name, only after asking. */
   record: (then: () => void, unplanned?: string) => void;
   /** Its week, to stand first in its card, with what a day holds. */
-  week: (area: "stool" | "workout", boxes: (date: string) => ReactNode) => ReactNode;
+  week: (area: "stool", boxes: (date: string) => ReactNode) => ReactNode;
 }
 
 /** What each area brings. Its sheets are its own business, and open over any place. */

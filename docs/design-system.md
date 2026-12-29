@@ -21,7 +21,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
 | `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
 | `--c` | The colour of a band below the types |
-| `--gain` | The line of a graph and what is filled below it. Stool has its own brown, and Routines the middle of its two greens |
+| `--gain` | The line of a graph and what is filled below it. Each area has its own, a stronger tone of its header |
 | `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
 | `--ink` · `--ink2` | Text, quieter text |
 | `--sky` | The light cool grey the whole app stands on, the sign-in too |
@@ -47,16 +47,16 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | What | Rule |
 |---|---|
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
-| Groups of choices | Begin and end on those margins. Boxes share the width of the row, they never float in it |
-| Boxes or rows | What stands on a scale, such as a type, a size, a colour or minutes, is in boxes beside each other (`Boxes`). Everything with a name is in rows below each other (`Things`): its icon in a tile that gets darker once chosen, the name, and the answer at the right. The whole row takes the tap, and nothing empty waits to be filled |
+| Boxes to choose from | One size everywhere, that of a type of a stool: a seventh of the row wide and 44px high. One rule in `boxes.css` sets it for types, numbers, icons, colours, days and the days of a sheet |
+| Boxes or rows | What is chosen in a window is in boxes beside each other (`Boxes`), with its name below where there is one. Those with a name stand further apart, from one margin to the other. What is tracked on a card is in rows (`Things`): its icon in a tile that gets darker once done, the name, and the answer at the right. The whole row takes the tap, and nothing empty waits to be filled |
 | Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d". Once done: "Today · 11:30", the hour it was marked, or "28 Dec · 11:30" on an earlier day |
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
-| Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
-| Boxes in the week | Below the dates on Home, and below History in the cards of Stool and Workout, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day. With 3 to 6 days a unit stands beside its amount as long as both fit, and with 7 below it |
+| Rows | The same on a card, in a window and in Trends: the name in `--item`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below |
+| Boxes in the week | Below the dates on Home, and below History in the card of Stool, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
-| Period, month or the day at the top | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |
+| Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
@@ -69,9 +69,9 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 |---|---|---|---|
 | 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "56% usual", "77.5 kg" |
-| 3. What I read and tap | `--text`, 15px | Headings of sections, names, and the answer at the right of a name, fields and their answers, buttons, numbers in a box | Symptoms, Bench Press, "42.5 kg", Save |
-| 4. One of many | `--item`, 13px | The name in a row of things to choose | Dinner by 21:00, Squat |
-| 5. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. The words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", 6 months, kg |
+| 3. What I read and tap | `--text`, 15px | Names, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Save |
+| 4. One of many | `--item`, 13px | Headings of sections, the name in a row of things to choose, the day or the period at the top | Symptoms, Dinner by 21:00, 6 months |
+| 5. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. What stands in a box, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", "4–6", kg |
 | 6. When it was last | `--tiny`, 11px | The date at the right of such a row, how many times in a circle | "26 Dec · 2d" |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
@@ -147,7 +147,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 |---|---|---|
 | The main action of a screen | Green box | Sign in, Try again, Back to Lauva |
 | Answers a question, and something is lost | Red box | Delete, Discard, Sign out |
-| Answers a question, and nothing is lost | Grey box for the way out or two equal answers, green for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is green |
+| Answers a question, and nothing is lost | Grey box for the way out or two equal answers, slate for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is slate |
 | Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
 | Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12 tasks, Forgot password?, Try the demo, Sign out |
 | Adds something | A plus: in a header, at the end of a row, or in a tile before the name in an empty card | Add your exercises |
@@ -160,7 +160,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 - `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word below the first few of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
-- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, green, or red when something is lost.
+- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, slate, or red when something is lost.
 - Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
@@ -174,13 +174,14 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 ## Icons
 
-An icon is 20px and an outline. The three places at the bottom are 24px, and only the dark green of its lines and its word shows which one you are in.
+An icon is 20px and an outline. The three places at the bottom are 24px, and only the dark slate of its lines and its word shows which one you are in.
 
 | For | Comes from |
 |---|---|
 | Almost everything | [Phosphor](https://phosphoricons.com), regular. The one that is easiest to recognise wins. `scripts/phosphor.mjs` has the list and writes `src/day/parts/phosphor.ts` |
 | The heading of stool | A swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`) |
 | The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`), with lines as thick as Phosphor's |
+| The feather of Diary | Hugeicons, `quill-write-01` (`parts/feather.ts`), drawn as the house is |
 | The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
 | The lifts | Our own drawings (`ExerciseIcon.tsx`). One that moves the whole body, such as a walk, has the icon of it from Phosphor, and any other a barbell |
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
@@ -199,12 +200,12 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
-- Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name` green. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
+- Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
-  - **Top:** the mist blue card, the title and the logo without its name. Below it, the day or the days it is about.
+  - **Top:** a card in the cool grey of a chosen day, the title and the logo without its name. Below it, the day or the days it is about.
   - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.
   - **Page:** no colour behind the cards, so the light or dark background of the email app shows. Below its header a card is a light tint of that header, so it stands out on white.
-  - **Dark mode:** the same blue, mauve and green, deep and muted, with light letters and no shadows. Email apps that ignore it, such as Gmail, keep or change the light ones themselves.
+  - **Dark mode:** the same colours, deep and muted, with light letters and no shadows. Email apps that ignore it, such as Gmail, keep or change the light ones themselves.
   - **Side:** everything stands on the left, also in a wide window. Only the word on the button is in its middle, as in the app.
   - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
   - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Email apps keep a picture by its name, so a changed one gets a new name.

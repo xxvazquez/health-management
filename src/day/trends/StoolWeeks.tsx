@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
-import { Reading } from "../parts/Charts";
+import { Footnote, Reading } from "../parts/Charts";
 import { Flow } from "../parts/Flow";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
@@ -58,9 +58,12 @@ export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onO
           {before.length > 0 ? (
             <Flow above={splitOf(spanOfWeeks(weeks, start), now, kind)} below={splitOf(spanOfWeeks(weeks, from!, start - 1), before, kind)} />
           ) : (
-            <KindsBar when name={spanOfWeeks(weeks, start)} all={now} only={kind} />
+            <>
+              <KindsBar when name={spanOfWeeks(weeks, start)} all={now} only={kind} />
+              {start > 0 && <Footnote>Too few earlier records to compare</Footnote>}
+            </>
           )}
-          <OverTime key={start} stretches={stretches} today={weeks.today} only={kind} onOpen={onOpen} />
+          <OverTime key={start} stretches={stretches} today={weeks.today} onOpen={onOpen} />
           <Rhythm all={all} start={start} today={weeks.today} />
         </>
       ) : (

@@ -6,7 +6,6 @@ import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, typ
 import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
 import { rowsOf } from "../parts/layout";
-import { Things } from "../parts/Things";
 import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
@@ -164,21 +163,20 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
     size: { words: words("size", fixed("size")), inside: (word) => <WordIcon word={word} />, onPick: one("size") },
     colour: {
       words: words("colour", colours.words),
-      row: 7,
       inside: (word) => (colours.swatch(word) ? <i className="swatch" style={{ background: colours.swatch(word) }} /> : shown(word)),
       onPick: one("color"),
     },
     paper: { words: words("paper", offered("paper")), onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
     washed: { words: words("washed", offered("washed")), onPick: (word) => change({ hygiene: toggle(stool.hygiene, word) }) },
-    time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), row: 7, unit: "min", inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
+    time: { words: timesFor(fixed("time"), [...opened.time, ...chosen.time]), unit: "min", inside: (time) => time, onPick: (time) => change(chooseTime(stool, time)) },
   };
   // An archived section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
-  const part = (section: Part) => {
-    if (section === "note") return <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />;
-    const Group = parts[section].inside ? Boxes : Things;
-    return (
-      <Group
+  const part = (section: Part) =>
+    section === "note" ? (
+      <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />
+    ) : (
+      <Boxes
         key={section}
         heading={SECTIONS[section]}
         name={(word) => nameOf(section, word)}
@@ -191,7 +189,6 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
         closed={STOOL_SHEET.folded.includes(section) && opened[section].length === 0}
       />
     );
-  };
   const laid = rowsOf(sections, (section) => section !== "note" && !!parts[section].inside && isShort(section, parts[section].words.length)).map((row) =>
     row.length === 2 ? (
       <div key={row.join()} className="pair">

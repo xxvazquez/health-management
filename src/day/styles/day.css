@@ -1,34 +1,32 @@
 /* One colour per kind: --s its header, --field its boxes, --m a chosen one, --k its icons. */
 /* The whole app stands on this one colour. */
-html:has(.day) { --sky: #edf0f3; background: var(--sky); -webkit-text-size-adjust: 100%; }
+html:has(.day) { --sky: #f3f5f5; background: var(--sky); -webkit-text-size-adjust: 100%; }
 html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #374449; --ink2: #5a676c; --deep: #1f2b30; --tap: #3a6456; --name: #487667; --field: var(--sky); --line: #e0e0e0; --grid: #ebebeb; --on-day: #b9c1c2; --days: #ced3d4; --place: #d5e0ea; --on-place: #3d5064; --in-day: #f5f5f5;
-  --bad: #7f4341; --bad-soft: #e5cfcd; --hardest: #b99d8f; --hard: #d3bfb5; --usual: #e2c9a8; --loose: #9b9c9d; --period: #e5b0bc; --me: #dcc3d6; --partner: #c7cdd3;
+  --card: #fff; --ink: #2c3438; --ink2: #59656a; --deep: #2c3438; --tap: #2c3438; --name: #2c3438; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --place: #dde2e4; --on-place: #2c3438; --in-day: #f5f5f5;
+  --bad: #7f4341; --bad-soft: #e5cfcd; --hardest: #849a9b; --hard: #9db1b1; --usual: #cddad9; --loose: #dccba6; --period: #c39aa0; --me: #dfc6c6; --partner: #c3cdd3;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
   --letters: var(--font-body), var(--font-more), sans-serif;
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
   --side: 16px;
   /* How high every row, field, button, heading and top of a window is, and the least there is to tap; the bar at the bottom of the screen; an icon's tile, an icon, the space between things, and corners. */
-  --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 12px; --round-small: 8px; --round-mark: 4px;
+  --box: 44px; --bar: 52px; --tile: 32px; --icon: 20px; --gap: 8px; --between: 5px; --round: 10px; --round-card: 16px; --round-small: 8px; --round-mark: 4px;
   /* The top of the screen that the phone keeps for itself. */
   --top: env(safe-area-inset-top, 0px);
   /* What an iPhone needs for its own bar at the bottom: 13px of the 34 it asks for, and a little white. */
   --foot: max(0px, env(safe-area-inset-bottom, 0px) - 16px);
   /* The top of a page, which goes on in the dates of the week below it. */
   --head-top: max(var(--box) + 12px, 1.5 * var(--page));
-  /* The colour of both. */
-  --ground: color-mix(in srgb, var(--place) 75%, var(--days));
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
-  /* A card has a fine edge and a soft shadow below it. The bar at the bottom has the same shadow above it. */
-  --shadow: 0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e; --above: 0 -.5px var(--line), 0 -6px 18px -8px #33454b24; --lifted: 0 2px 10px #33454b33; --dim: #33454b40;
-  --off: #c8c8c8; --now: #b8231b; --bad-ink: #6b3331; --late: #e0bdb3; --gain: #8c9460;
+  /* A box to tap has a fine edge and a soft shadow below it, and a card floats a little above the page. The bar at the bottom has the same shadow above it. */
+  --shadow: 0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e; --above: 0 -.5px var(--line), 0 -6px 18px -8px #33454b24; --lifted: 0 2px 10px #33454b33; --dim: #2c343880; --float: 0 1px 2px #2229380f, 0 6px 16px -4px #2229381f, 0 18px 32px -16px #22293824;
+  --off: #c8c8c8; --now: #97443f; --bad-ink: #6b3331; --late: #e0bdb3;
   --s: #dedede; --m: #cdcdcd; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(var(--foot) + 24px);
@@ -49,31 +47,34 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
     .day { --top: calc(env(safe-area-inset-top, 0px) + 24px); }
   }
 }
-.day .c-stool { --s: #e3d6ca; --k: #544038; --gain: #b0917c; }
-.day .c-workout { --s: #dcdfc4; --k: #51562f; }
-.day .c-home { --s: #e3d6e0; --k: #5f4358; }
-.day .c-routines { --s: #cddcd4; --k: #3b5a4e; --gain: color-mix(in srgb, var(--s) 50%, var(--k)); }
+/* One colour for each area, and for nothing else: all as light and as muted as each other, and only the hue is different. */
+.day .c-stool { --s: #a4bbba; --k: #263235; --gain: #7f9899; }
+.day .c-workout { --s: #b0bccd; --k: #262f3a; --gain: #7a8ba5; }
+.day .c-home { --s: #dfc6c6; --k: #3a2c2e; --gain: #b28a8d; }
+.day .c-routines { --s: #d3c9b3; --k: #2c3438; --gain: #c9c0a9; }
 /* What belongs to the whole app, such as the calendar and Settings. */
-.day .c-app { --s: #b7cadc; --k: #3d5064; }
+.day .c-app { --s: #c6cfd2; --k: #2c3438; }
 /* Two people, never two shades of one colour, and both of them half and half. */
-.day .c-me { --s: var(--me); --k: #5f4358; }
-.day .c-partner { --s: var(--partner); --k: #33373a; }
+.day .c-me { --s: var(--me); --k: #3a2c2e; }
+.day .c-partner { --s: var(--partner); --k: #262f3a; }
 .day .c-both { --s: linear-gradient(135deg, var(--me) 50%, var(--partner) 50%); --k: #3d3a40; }
-/* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen a stronger one. A person keeps the colour of the week. */
-.day :is(.c-stool, .c-workout, .c-home, .c-routines) { --field: color-mix(in srgb, var(--s) 70%, var(--card)); --m: color-mix(in srgb, var(--s) 82%, var(--k)); --bar-soft: color-mix(in srgb, var(--gain) 62%, var(--card)); }
+/* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen or done exactly that of the box around its icon. A person keeps the colour of the week. */
+.day :is(.c-stool, .c-workout, .c-home, .c-routines) { --field: color-mix(in srgb, var(--s) 38%, var(--card)); --m: var(--s); --bar-soft: color-mix(in srgb, var(--gain) 62%, var(--card)); }
 .day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
 /* Routines are of one person, so what is done has their own colour and not that of who did it. */
-.day .c-routines .c-me { --k: #3b5a4e; --m: #a3c4b3; }
-.day .t-hard { --s: #d3bfb5; --m: #c6aea2; --k: #4a3a33; --c: var(--hard); }
+.day .c-routines .c-me { --s: inherit; --k: inherit; }
+.day .t-hard { --s: var(--hard); --m: var(--hard); --k: #22302f; --c: var(--hard); }
 .day .t-one { --c: var(--hardest); }
 .day .t-two { --c: var(--hard); }
-.day .t-usual { --s: #eedfca; --m: #e6d1b5; --k: #6b5340; --c: var(--usual); }
-.day .t-loose { --s: #bfc0c2; --m: #b9babb; --k: #33373a; --c: var(--loose); }
+.day .t-usual { --s: var(--usual); --m: #aec3c2; --k: #263235; --c: var(--usual); }
+.day .t-loose { --s: var(--loose); --m: var(--loose); --k: #37301e; --c: var(--loose); }
 .day .t-period { --s: var(--period); --c: var(--period); }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-size: inherit; }
 /* Nothing is bold: size and colour say what matters. */
 .day :is(h1, h2, h3, b, strong) { font-weight: 400; }
+/* An upright line between two things that stand side by side. */
+.day :is(.stretch > div, .pair section + section .tiles)::before { content: ""; position: absolute; left: 0; width: 1px; background: var(--line); }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
@@ -84,7 +85,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.icon, .grip, .act) { display: grid; place-items: center; width: var(--box); height: var(--box); }
 .day .icon { color: var(--tap); }
 /* What is tapped is a box, a word or an icon. A box is the main action or an answer, a word is everything else.
- * Green is to tap, red loses something, and the other answer is grey in every area. On a coloured header or heading, where green is hard to read, they have its colour. */
+ * Dark slate is to tap, red loses something, and the other answer is grey in every area. On a coloured header or heading they have its colour. */
 .day :is(.press, .word) { min-height: var(--box); }
 .day .press { justify-content: center; background: color-mix(in srgb, var(--days) 60%, var(--card)); box-shadow: var(--shadow); text-align: center; }
 .day .press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }
@@ -92,27 +93,31 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .word { color: var(--tap); }
 .day .word.bad { color: var(--bad); }
 .day :is(.sheet > header, .corner, .top, h3) .word { color: inherit; font-size: var(--text); }
+/* In a row an icon is as small as the arrow beside it, and still ends at the margin. */
 .day :is(.grip, .act) { color: var(--ink2); }
+.day .act svg { translate: 2px; }
+.day .grip svg { translate: -1.2px; }
 /* The title in the header of a card or a sheet. */
 .day :is(.card, .sheet > header) > h2 { display: flex; align-items: center; gap: var(--gap); font-size: var(--lead); }
-/* The header of a card, a sheet or a window: one flat colour, a little greyed and a step stronger than the headings inside, with a fine line where it ends. */
-.day :is(.card > h2, .sheet > header, .weekdays) { min-height: var(--box); background: color-mix(in srgb, color-mix(in srgb, var(--s) 86%, var(--k)) 80%, var(--days)); box-shadow: inset 0 -1px color-mix(in srgb, var(--k) 12%, transparent); color: var(--head); }
+/* The header of a card, a sheet or a window: the colour of its area, lighter than the box of its icon. */
+.day :is(.card > h2, .sheet > header, .weekdays) { min-height: var(--box); background: color-mix(in srgb, var(--s) 78%, var(--card)); color: var(--deep); }
 .day .tile { width: var(--tile); height: var(--tile); display: grid; place-items: center; border-radius: var(--round); background: var(--field); color: var(--k); }
 /* The letter of whoever is signed in. At the top it ends at the margin, as an icon there does. */
 .day .initial { border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--tap); }
 .day .top .icon:has(.initial) { margin-right: calc((var(--tile) - var(--icon)) / 2); }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
 .day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
-/* The name of the place and what belongs to it: one card with what stands below it, the week or the period of Trends. */
-.day .top { display: flex; align-items: center; height: var(--head-top); margin: 0 var(--side) 12px; padding: 0 var(--flush) 0 var(--side); border-radius: var(--round-card); background: var(--ground); box-shadow: var(--shadow); color: var(--on-place); }
-.day .top:has(+ :is(.weekly, .covers)) { margin-bottom: 0; border-radius: var(--round-card) var(--round-card) 0 0; }
+/* The name of the app and what belongs to every page, right on the page. The bar at the bottom says which place it is. */
+.day .top { display: flex; align-items: center; height: var(--head-top); padding: 0 var(--flush) 0 var(--side); color: var(--on-place); }
 .day .top .icon { color: inherit; }
-.day .top h1 { margin-right: auto; font-size: var(--page); line-height: 1.12; }
+.day .top h1 { flex: none; margin-right: auto; }
+/* The time looked at, before the menu that chooses it. Without room it takes two lines. */
+.day .top p { margin: 0 var(--gap); font-size: var(--label); line-height: 1.2; text-align: right; color: var(--ink2); }
+.day .top .lettering { display: block; width: 92px; color: inherit; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--label); color: var(--ink2); }
 /* Something to know, as a phone tells it: a small card that drops in. */
 .day > .quiet { width: fit-content; margin: var(--side) auto; padding: 0 var(--gap); }
 /* The first card of the page. It scrolls away with it. */
-.day .notice { margin: 0 var(--side) 12px; border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .day .notice .row { min-height: 52px; box-shadow: none; }
 .day .quiet { padding: var(--side); text-align: center; font-size: var(--label); color: var(--ink2); }
 /* A page with only a message. */

@@ -15,9 +15,9 @@
 /* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. */
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit, .lines):last-child, > section:last-child > :is(.row, .fields, .edit, .things, h3):last-child) { padding-bottom: var(--foot); }
-.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); color: var(--head); font-size: var(--text); }
-/* Paler than the header, nearly grey, with a fine line where it begins. */
-.day :is(.body, .card) section > h3 { background: linear-gradient(color-mix(in srgb, var(--k) 20%, transparent) 0 0) 0 0 / 100% 1px no-repeat, color-mix(in srgb, color-mix(in srgb, var(--s) 70%, var(--days)) 45%, var(--card)); }
+.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 46%, var(--card)); color: var(--ink); font-size: var(--item); }
+/* Paler than the header, with a fine line where the next one begins, from one edge to the other. */
+.day :is(.body, .card) > :is(section, .pair) + :is(section, .pair) :is(h3, section > h3) { box-shadow: inset 0 1px var(--line); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day h3 small > span { font-size: var(--text); }
 .day .body > section:first-child > h3 { margin-top: 0; }
@@ -35,9 +35,13 @@
 /* The name of a section that opens and closes. */
 .day .fold { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 /* Its arrow takes the tap up to the edge, and nothing beside it reaches in. */
-.day h3 > .fold { margin-right: calc(-1 * var(--side)); padding-right: var(--side); }
+/* A heading is lower than a row, and still as easy to tap. */
+.day h3 > .fold { min-height: calc(var(--box) - var(--gap)); margin-right: calc(-1 * var(--side)); padding-right: var(--side); }
+.day h3 > .fold::after { content: ""; position: absolute; inset: calc(var(--gap) / -2) 0; }
 .day :is(.fold > svg:last-child, .open svg) { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"] > svg:last-child, .open[aria-expanded="true"] svg) { transform: rotate(-90deg); }
+/* On a heading it is quieter than the words. */
+.day section > h3 .fold > svg { color: color-mix(in srgb, var(--ink2) 65%, var(--card)); }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
@@ -55,8 +59,7 @@
 .day .sheet > header:has(.tools > :nth-child(3)) h2 > svg { display: none; }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
-/* Rows carry their own space, so a heading over them adds none. */
-/* Rows have their white inside, so a band beside them adds none. */
+/* Rows carry their own space, so a heading beside them adds none. */
 .day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .exercise, .fields, .things, section)) { margin-bottom: 0; }
 .day :is(.body, .card) :is(.edit, .row, .exercise, .fields, section:has(> :is(.edit, .row, .exercise, .fields, .circles, .things, section):last-child)) + section > h3 { margin-top: 0; }
 /* On a heading that opens, left of its arrow. */

@@ -1,5 +1,4 @@
-/* The strip with the week. The dates go on in the colour of the top. */
-.day .week { background: linear-gradient(var(--ground) calc(4px + var(--date)), var(--card) 0) border-box; }
+/* The strip with the week. */
 .day .week { display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .day .week::-webkit-scrollbar { display: none; }
 /* A whole week has eight days of the same width: the seven and the whole day before it, whose own line is just out of sight.
@@ -17,15 +16,14 @@
 /* Only the days on screen give the strip its height. */
 .day .stretch[inert]:not(.beside) > div, .day .beside > :not(:last-child) { height: 0; min-height: 0; }
 .day .stretch > div { position: relative; min-height: 92px; padding-bottom: 9px; border-radius: var(--round-small) var(--round-small) 0 0; }
-/* Longer than any week is tall, and cut off where the strip ends. */
-.day .stretch > div::before { content: ""; position: absolute; top: var(--date); left: 0; width: 1px; height: 200vh; background: var(--grid); }
-.day .stretch > div[data-on] { background: linear-gradient(color-mix(in srgb, var(--on-place) 15%, transparent) var(--date), var(--in-day) var(--date)); }
-.day .stretch > :is(div[data-on], div[data-on] + div)::before, .day .week:not(.days7) .stretch > div:first-child::before { content: none; }
-.day button.date { width: 100%; height: var(--date); margin-bottom: 3px; border-radius: var(--round-small) var(--round-small) 0 0; line-height: 1.3; }
+/* A fine line between two days, so what was recorded stands in a column. Longer than any week is tall, and cut off where the strip ends. */
+.day .stretch > div::before { top: var(--date); height: 200vh; }
+.day .week:not(.days7) .stretch > div:first-child::before, .day .stretch > div:has(> .date:only-child)::before { content: none; }
+.day .date[aria-pressed="true"] { background: var(--place); }
+.day button.date { width: 100%; height: var(--date); margin-bottom: 3px; border-radius: var(--round); line-height: 1.3; }
 .day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
-/* On the colour of the top the grey, the green and the red of the rest are too pale. */
 .day button.date { color: var(--ink); }
-.day .date.now, .day .date.now span { color: color-mix(in srgb, var(--now) 80%, var(--deep)); }
+.day .date.now:not([aria-pressed="true"]), .day .date.now:not([aria-pressed="true"]) span { color: var(--now); }
 /* The period, a line as wide as the box under it. */
 .day :is(.date, .number).period::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; margin: 0 auto; border-radius: var(--round-mark); background: var(--period); }
 .day .date.period::before { bottom: 1px; width: var(--stool); }
@@ -34,29 +32,23 @@
 .day .box > span { width: var(--stool); height: 38px; border-radius: var(--round-small); }
 /* What is recorded, in the week and in the calendar: its icon over small letters that fit a column. */
 .day :is(.box > span, .cell) { display: grid; place-items: center; align-content: center; background: var(--s); color: var(--k); font-size: 10px; line-height: 12px; font-variant-numeric: tabular-nums; }
-.day .box:has(small) { height: 54px; }
-.day .box:has(small) > span { height: 50px; }
-/* With fewer days a box is as wide as its day, and an amount has its unit beside it as long as both fit. */
+/* The icon is finer and paler than the words under it. */
+.day :is(.box > span, .cell) svg { stroke-width: 1.55; opacity: .72; }
+/* With fewer days a box is as wide as its day. */
 .day .week:not(.days7) { --stool: calc(100% - 10px); }
 .day .week:not(.days7) .box { height: auto; padding: 2px 0; }
 .day .week:not(.days7) .box > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; height: auto; min-height: 38px; }
 .day .week:not(.days7) .box :is(svg, b) { flex: 0 0 100%; }
 /* The initial of a person, over how much they did. */
 .day .box b { font-size: var(--label); line-height: 1.4; }
-.day .box small { max-width: 100%; overflow: clip visible; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
 /* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
 .day .box.more > span { background: var(--s); }
 .day .box.same > span { background: color-mix(in srgb, var(--s) 65%, var(--card)); }
 .day .box.less > span { background: color-mix(in srgb, var(--s) 35%, var(--card)); }
-/* Dates alone, and boxes in a card, which stand below the same dates. */
+/* Dates alone. */
 .day .stretch > div:has(> .date:only-child) { min-height: 0; padding-bottom: 0; }
 .day .stretch > div:has(> .date:only-child) > .date { margin-bottom: 0; }
-.day .card .week { --date: 0px; background: none; }
+/* In a card the boxes stand below the same dates. */
+.day .card .week { --date: 0px; }
 .day .card .stretch { padding-top: 0; }
-.day .card .stretch > div { min-height: 48px; padding-block: 3px; }
-/* A chosen day at the edge goes on to the edge of the card, over the margin that the strip has as a border. */
-.day .week:has(.stretch:not([inert]) > div:last-child[data-on]) { --edge: right; }
-.day .week:not(.days7):has(.stretch:not([inert]) > div:first-child[data-on]) { --edge: left; }
-.day .week:has(.stretch:not([inert]) > div:last-child[data-on]), .day .week:not(.days7):has(.stretch:not([inert]) > div:first-child[data-on]) { background: linear-gradient(transparent 4px, color-mix(in srgb, var(--on-place) 15%, transparent) 4px calc(4px + var(--date)), var(--in-day) 0) var(--edge) / 4px 100% no-repeat border-box, linear-gradient(var(--ground) calc(4px + var(--date)), var(--card) 0) border-box; }
-.day .stretch > div:last-child, .day .stretch > div:last-child > .date { border-top-right-radius: 0; }
-.day .week:not(.days7) .stretch > div:first-child, .day .week:not(.days7) .stretch > div:first-child > .date { border-top-left-radius: 0; }
+.day .card .stretch > div { min-height: 48px; padding-block: 3px; border-radius: 0; }

@@ -557,7 +557,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ========================================================================
-Hugeicons, the house of Home and pictures for tasks
+Hugeicons, the house of Home, the feather of Diary and pictures for tasks
 ========================================================================
 
 MIT License

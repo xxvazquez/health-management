@@ -159,7 +159,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         {editing && (
           <div className="weigh">
             {wrong && <Hint>Enter a number above 0.</Hint>}
-            <BoxRow label={unit.title} row={4}>
+            <BoxRow label={unit.title}>
               {by(-more)}
               {by(-less)}
               {by(less)}

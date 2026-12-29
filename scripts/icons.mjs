@@ -60,8 +60,8 @@ await sharp(mark).resize({ width: 120, height: 96, fit: "contain", background: C
 // The house in the header of its card, as in the app, in the colour of that area.
 const house = readFileSync("src/day/parts/house.ts", "utf8").match(/"[^"]+"/g).map((line) => `<path d=${line}/>`).join("");
 const css = readFileSync("src/day/styles/day.css", "utf8");
-const [, mauve] = css.match(/\.c-home \{ --s: #\w+; --k: (#\w+)/);
-await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="60" height="60"><g fill="none" stroke="${mauve}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${house}</g></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-home.png");
+const [, colour] = css.match(/\.c-home \{ --s: #\w+; --k: (#\w+)/);
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="60" height="60"><g fill="none" stroke="${colour}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${house}</g></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-house.png");
 await (await square(96, 1, CLEAR)).toFile("src/app/icon.png");
 await (await square(180, 0.78, WHITE)).removeAlpha().toFile("public/apple-touch-icon.png");
 for (const size of [192, 512]) {

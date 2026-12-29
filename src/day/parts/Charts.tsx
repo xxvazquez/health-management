@@ -179,16 +179,19 @@ export function numbersAround(low: number, high: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
 }
 
+/** The line through what is chosen. */
+export const Here = ({ x, from, to }: { x: number; from: number; to: number }) => <line className="tick" x1={x} x2={x} y1={from} y2={to} />;
+
 /** The line a graph stands on. */
 export const Floor = ({ wide, y }: { wide: number; y: number }) => <line className="tick" x2={wide} y1={y} y2={y} />;
 
-/** A line across for each number, with the number at the right. Below zero they count up again. */
+/** A line across for each number, with the number at the right. */
 export const Across = ({ numbers, wide, y }: { numbers: number[]; wide: number; y: (number: number) => number }) =>
   numbers.map((number) => (
     <g key={number}>
       <line className="across" x2={wide - NUMBERS} y1={y(number)} y2={y(number)} />
       <text x={wide} y={y(number) + 4} textAnchor="end">
-        {Math.abs(number)}
+        {number}
       </text>
     </g>
   ));
@@ -227,7 +230,7 @@ export function Graph({ label, dots, from, to, names, line, chosen, says, onChoo
       {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
       <polyline points={dots.map(({ at, value }) => `${x(at)},${y(value)}`).join(" ")} />
       {dots.length < DOTS && dots.map(({ at, value }) => <circle key={at} cx={x(at)} cy={y(value)} r={1.5} />)}
-      <line className="tick" x1={x(chosen.at)} x2={x(chosen.at)} y1={TOP - 8} y2={floor} />
+      <Here x={x(chosen.at)} from={TOP - 8} to={floor} />
       <circle className="chosen" cx={x(chosen.at)} cy={y(chosen.value)} r={3} />
     </Slide>
   );

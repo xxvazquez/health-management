@@ -85,10 +85,10 @@ it("keeps the file ready when the share sheet is closed without choosing", async
   Object.assign(navigator, { share: undefined, canShare: undefined });
 });
 
-it("hides Workout from Day with its boxes in the week, and brings both back", async () => {
+it("hides Workout from Day with its exercises, and brings both back", async () => {
   render(<DemoScreen />);
   await screen.findByRole("heading", { name: "Workout" });
-  const lifts = () => screen.queryAllByRole("button", { name: / kg$/ }).length;
+  const lifts = () => screen.queryAllByText(/ kg$/).length;
   const before = lifts();
   expect(before).toBeGreaterThan(0);
   tap("Settings");

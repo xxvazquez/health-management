@@ -21,8 +21,9 @@
 .day .row > .all { margin-left: calc(-1 * var(--side)); }
 .day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 .day .open .when { display: flex; align-items: center; gap: var(--gap); }
-.day .circles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.day .circles.wide { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.day .circles { padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+/* The date of a week or the name of a month. */
+.day .circles.wide { font-size: var(--label); letter-spacing: -.02em; }
 .day .circles button { min-height: var(--box); background: var(--field); text-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; touch-action: pan-y; }
 .day .circles .off { background: linear-gradient(to top right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), linear-gradient(to bottom right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), var(--field); }
 .day .circles [aria-pressed="true"] { background: var(--m); color: var(--k); opacity: 1; }

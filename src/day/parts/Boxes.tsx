@@ -3,29 +3,30 @@
 import type { ReactNode } from "react";
 import { Choices, type ChoiceGroup, type Placed } from "./Choices";
 
-type Columns = 4 | 5 | 7;
-
 export interface BoxGroup extends ChoiceGroup {
-  /** Shown in the box. */
+  /** Shown in the box, with its name below. */
+  icon?: (word: string) => ReactNode;
+  /** Shown in the box instead, with nothing below. */
   inside?: (word: string) => ReactNode;
-  row?: Columns;
   /** What the numbers in the boxes count. */
   unit?: string;
 }
 
-const tiles = (row: Columns) => `tiles row${row}`;
+/** Boxes side by side. */
+export const BoxRow = ({ label, children }: { label: string; children: ReactNode }) => <div className="tiles" role="group" aria-label={label}>{children}</div>;
 
-/** Boxes side by side, filling the row. */
-export const BoxRow = ({ label, row = 5, children }: { label: string; row?: Columns; children: ReactNode }) => <div className={tiles(row)} role="group" aria-label={label}>{children}</div>;
-
-/** One group of choices on a scale, or of drawings. What has a name stands in `Things`. The boxes fill the row, five to
- * a row, or seven to line up with the types of a stool. */
-export function Boxes({ chosen, name = (word) => word, says = name, inside, row = 5, unit, end, ...rest }: BoxGroup & Placed) {
+/** One group of choices, every box as large as a type of a stool. */
+export function Boxes({ chosen, name = (word) => word, says = name, icon, inside, unit, end, ...rest }: BoxGroup & Placed) {
   return (
-    <Choices look={tiles(row)} end={unit ? <small>{unit}</small> : end} {...rest}>
+    <Choices look={inside ? "tiles" : "tiles named"} end={unit ? <small>{unit}</small> : end} {...rest}>
       {(word, pick) => (
         <button aria-label={says(word)} aria-pressed={chosen.includes(word)} onClick={pick}>
-          <span className="tile">{inside?.(word)}</span>
+          <span className="tile">{inside ? inside(word) : icon?.(word)}</span>
+          {!inside && (
+            <span>
+              <span className="two">{name(word)}</span>
+            </span>
+          )}
         </button>
       )}
     </Choices>

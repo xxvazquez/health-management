@@ -176,8 +176,13 @@ function dueOf(task: HomeTask, last: string): string {
   const next = Array.from({ length: 7 }, (_, i) => addDays(last, i + 1));
   return next.find((day) => plannedOn(task, day)) ?? next[6];
 }
+/** A routine has this many days before it is late, also one of every day. */
+const ROUTINE_WAITS = 2;
 /** Whether a task has waited longer than planned. One from a sheet counts from the end of its time. */
-export const isLate = (task: HomeTask, last: Done, day: string) => day > dueOf(task, endOf(last));
+export function isLate(task: HomeTask, last: Done, day: string): boolean {
+  const end = endOf(last);
+  return day > dueOf(task, end) && (task.shared || day > addDays(end, ROUTINE_WAITS));
+}
 
 /** The days the first email of a task never recorded can come: tomorrow, or a week later each time, for as long as it takes to come again. */
 export function firstEmails(task: HomeTask, today: string): string[] {

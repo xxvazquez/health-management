@@ -1,27 +1,24 @@
 /* Things with a name, one below the other: the icon to tap at the left, the answer at the right. */
-.day .things { --apart: 10px; --dated: calc(5em + .65em * var(--figures)); position: relative; padding: 0 var(--side); }
-.day .things > div { position: relative; background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.day .things > div + div::before { content: ""; position: absolute; inset: 0 0 auto calc(var(--tile) + var(--apart)); height: 1px; background: var(--line); }
+.day .things { --dated: calc(5em + .65em * var(--figures)); position: relative; padding: 0 var(--side); }
+.day .things > div { background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* As white above the first and below the last as between two, so nothing around it adds any. */
 .day :is(.things button, .line) { display: flex; align-items: center; width: 100%; min-height: var(--box); border-radius: 0; }
-.day .things button { flex-wrap: wrap; gap: 0 var(--apart); padding: 4px 0; }
+.day .things button { flex-wrap: wrap; gap: 0 var(--gap); padding: 4px 0; }
 .day .things .tile { position: relative; flex: none; font-size: var(--label); }
 /* What is done has a tick on its tile, which is a little darker, and the others are nearly white. */
 .day .things .tile { background: color-mix(in srgb, var(--s) 45%, var(--card)); }
 .day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
-.day .ticked { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--card); border-radius: 50%; background: var(--k); color: var(--card); }
+.day .ticked { position: absolute; right: -6px; bottom: -2px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--card); border-radius: 50%; background: var(--k); color: var(--card); }
 .day .ticked path { stroke: currentColor; stroke-width: 16; }
 /* Smaller than the heading above it, and what is said about it smaller again. With larger text, what stands at the right goes below a name that would have no room for its words. */
-.day .called { flex: 1 0 8em; font-size: var(--item); line-height: 1.25; overflow-wrap: anywhere; }
-.day :is(.answer, .since) { flex: none; display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.day .answer { font-size: var(--label); color: var(--k); }
-.day .since { margin-left: auto; font-size: var(--tiny); color: var(--ink2); }
+.day .called { flex: 1 0 8em; overflow-wrap: anywhere; }
+.day :is(.answer, .since) { flex: none; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.day .answer { color: var(--k); }
+.day .since { margin-left: auto; color: var(--ink2); }
 .day .since.late { color: var(--bad); }
 /* "26 Dec · 2d": every part has a column of its own, at the same place in each row, and the last ends at the margin. */
 .day .dated { display: grid; grid-template-columns: 1.3em 2em .3em calc(.65em * var(--figures) + .65em); column-gap: .25em; width: var(--dated); }
 .day .dated > :is(:first-child, :last-child) { text-align: right; }
-/* On a narrow phone a name needs the white. */
-@media (max-width: 374px) { .day .things { --apart: 6px; } }
 /* A weight in the colour of its card, and behind a dot the day it was lifted. One of this day has its hour there. */
 .day .lifted { display: grid; grid-template-columns: auto .3em var(--dated); align-items: center; column-gap: .5em; }
 .day .lifted > :first-child { color: var(--k); text-align: right; }
@@ -44,3 +41,4 @@
 @supports (field-sizing: content) { .day .line input { width: auto; min-width: 1ch; field-sizing: content; } }
 .day .line input[aria-invalid="true"] { border-color: var(--bad); }
 .day .weigh { position: sticky; bottom: 0; margin-top: auto; padding: var(--gap) 0 max(var(--side), var(--foot)); background: color-mix(in srgb, var(--s) 28%, var(--card)); box-shadow: inset 0 1px color-mix(in srgb, var(--k) 20%, transparent); }
+.day .weigh .tile { background: var(--card); letter-spacing: -.05em; white-space: nowrap; }

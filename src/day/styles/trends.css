@@ -1,7 +1,5 @@
 /* Trends. */
 /* Which months it is about. A period of one's own is chosen in a row below. */
-.day .covers > p { color: var(--ink2); }
-.day .covers > p, .day .covers .lookback { font-size: var(--label); }
 .day .covers .fields { box-shadow: inset 0 1px var(--line); }
 .day .body > .fields { box-shadow: inset 0 -1px var(--line); }
 .day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
@@ -23,7 +21,7 @@
 /* These have their white inside. */
 .day .card:has(> :is(.exercise, .graph)) { padding-bottom: 0; }
 .day .card:has(> :is(.exercise, .graph)) > h2 { margin-bottom: 0; }
-.day :is(.reading, .covers > p) { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
+.day .reading { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--side); }
 .day .to-record { display: block; width: 100%; }
 /* As high as a finger, so its words stand no lower than those of the other sections. */
 .day section > h3 + .to-record { margin-top: calc(-1 * var(--gap)); }

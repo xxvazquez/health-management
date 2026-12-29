@@ -2,8 +2,16 @@
 /* What is typed into. */
 .day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 .day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; }
-.day .row { grid-template-columns: var(--tile) minmax(0, 1fr) auto; box-shadow: inset 0 1px var(--line); }
-.day :is(.row:first-child, h3 + .row) { box-shadow: none; }
+/* The name of a thing in a list, on a card, in a window and in Trends, and what is said about it, which is smaller. */
+.day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p, .slims p) { font-size: var(--item); line-height: 1.25; }
+.day :is(.answer, .since, .row .when) { font-size: var(--label); font-variant-numeric: tabular-nums; }
+/* Between two of them a fine line, which begins where the names do and ends at the margin. */
+.day :is(.row, .things > div, .edit li) { position: relative; --from: calc(var(--side) + var(--tile) + var(--gap)); --to: var(--side); }
+.day .things > div { --from: calc(var(--tile) + var(--gap)); --to: 0px; }
+.day .edit.plain li { --from: var(--side); }
+.day .edit.movable li { --from: calc(var(--grip) + var(--tile) + 2 * var(--gap)); }
+.day :is(.row + .row, .things > div + div, .edit li + li)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
+.day .row { grid-template-columns: var(--tile) minmax(0, 1fr) auto; }
 /* A name with a note under it needs more white than one line does. */
 .day :is(.row, .exercise):has(> span > small) { padding-block: var(--gap); }
 .day .row .logo { width: var(--tile); }
@@ -12,9 +20,8 @@
 .day .row > :is(a, button) { margin: -4px 0; }
 /* As in a list to edit, the icon ends at the margin and not its area. */
 .day .row > .act { margin-right: calc((var(--icon) - var(--box)) / 2); }
-.day :is(.value, .row .when) { font-variant-numeric: tabular-nums; }
-.day .value { font-size: var(--text); color: var(--k); white-space: nowrap; }
-.day .row .when { font-size: var(--label); color: var(--ink2); }
+.day .value { font-variant-numeric: tabular-nums; color: var(--k); white-space: nowrap; }
+.day .row .when { color: var(--ink2); }
 .day .row > span { overflow-wrap: anywhere; }
 /* With nothing at the right, the text goes on to the margin. */
 .day .row > :nth-child(2):last-child { grid-column: 2 / -1; }
@@ -53,15 +60,12 @@
 /* The line below the last row begins at the text, as the ones between them do. */
 .day .fields + p:not([role]) { font-size: var(--label); }
 .day .edit { margin: 0; padding: 0; list-style: none; }
-/* Icons stand as far from what is above and below the list as boxes do from a band. */
-.day .edit:not(.plain):has(li) { padding-block: calc(var(--gap) + var(--between) - (var(--box) - var(--tile)) / 2); }
 /* The icon that archives is always last, in the middle of the area that takes the tap. */
 .day .edit li { display: grid; grid-template-columns: var(--tile) minmax(0, 1fr) var(--box); align-items: center; column-gap: var(--gap); min-height: var(--box); padding: 0 var(--flush) 0 var(--side); background: var(--card); }
 .day .edit.plain li { grid-template-columns: minmax(0, 1fr) var(--box); }
 /* The lines of the grip start at the margin. Its tap area reaches the edge, and a little over the icon beside it. */
-.day .edit.movable li { grid-template-columns: var(--tile) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
-.day .edit li + li { box-shadow: inset 0 1px var(--grid); }
-.day .edit .held { position: relative; box-shadow: var(--lifted); }
+.day .edit.movable li { --grip: 30px; grid-template-columns: var(--grip) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
+.day .edit .held { box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
 .day .edit .name svg { color: var(--ink2); }
 .day .edit .act { flex: none; }

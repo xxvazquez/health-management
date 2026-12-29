@@ -246,6 +246,9 @@ it("calls a task late once it has waited longer than planned", () => {
   // Days off don't count: from Friday to Monday, or from Monday to Thursday.
   from("weekdays", "2026-12-18", "2026-12-21", "2026-12-22");
   from("daily", "2026-12-21", "2026-12-24", "2026-12-25", { days: [0, 3] });
+  // A routine of every day can miss one.
+  from("daily", "2026-12-23", "2026-12-25", "2026-12-26", { shared: false });
+  from("weekly", "2026-12-18", "2026-12-25", "2026-12-26", { shared: false });
   from("weekly", "2026-12-23", "2027-01-06", "2027-01-07", { every: 2 });
   from("daily", "2026-12-15", "2026-12-25", "2026-12-26", { every: 10 });
   from("monthly", "2027-01-31", "2027-02-28", "2027-03-01");

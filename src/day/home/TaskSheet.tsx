@@ -83,7 +83,6 @@ export function TaskSheet({ task, field, tasks, done, taken, onDelete, onSave, o
           heading="Days"
           words={WEEKDAYS}
           chosen={days.map((day) => WEEKDAYS[day])}
-          row={7}
           inside={(word) => word}
           onPick={(word) => {
             const day = WEEKDAYS.indexOf(word);

@@ -24,7 +24,7 @@ export function useSort(items: { key: string; name: string }[], onOrder: (keys: 
     back: undoable && <Word onClick={() => onOrder(undoable.before)}>Undo</Word>,
     button: (
       <button aria-label={`Sort ${way}`} disabled={items.length < 2} onClick={sort}>
-        <Icon name="sort" />
+        <Icon name="sort" size={16} />
       </button>
     ),
   };

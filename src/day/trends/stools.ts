@@ -1,4 +1,4 @@
-import { band, clockIn, type Stool } from "../stool/stool";
+import { band, clockIn, TYPES, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
 import type { Part } from "./statistics";
 import type { Weeks } from "./weeks";
@@ -22,8 +22,12 @@ export interface Seen {
 
 const seen = (stool: Stool, week: number): Seen => ({ stool, week, parts: Object.fromEntries(KINDS.map(({ band }) => [band, stool.bristol_scores.filter((type) => kindOf(type) === band).length / stool.bristol_scores.length])) as Record<Kind, number> });
 
-/** How many of these are of one kind. Thirds that make a whole do so exactly. */
-export const amountOf = (all: Seen[], kind: Kind) => Math.round(all.reduce((sum, { parts }) => sum + parts[kind], 0) * 1e6) / 1e6;
+/** Thirds that make a whole do so exactly. */
+const added = (parts: number[]) => Math.round(parts.reduce((sum, part) => sum + part, 0) * 1e6) / 1e6;
+/** How many of these are of one kind. */
+export const amountOf = (all: Seen[], kind: Kind) => added(all.map(({ parts }) => parts[kind]));
+/** How many of these are of one type. A stool of two types is half of each. */
+export const amountOfType = (all: Seen[], type: number) => added(all.map(({ stool: { bristol_scores: types } }) => types.filter((one) => one === type).length / types.length));
 
 /** Every stool of these weeks, the earliest first. */
 export function stoolsOfWeeks(stools: Stool[], weeks: Weeks): Seen[] {
@@ -33,6 +37,24 @@ export function stoolsOfWeeks(stools: Stool[], weeks: Weeks): Seen[] {
       return week === null ? [] : [seen(stool, week)];
     })
     .sort((a, b) => (a.stool.logged_at < b.stool.logged_at ? -1 : 1));
+}
+
+/** The types with colour in the graph over time. */
+export const NORMAL: [number, number] = [3, 4];
+
+/** Between which types the middle half of these lies, a quarter being below and a quarter above. Each type reaches half a step to both sides, and what is of it is spread evenly over that. */
+export function middleHalf(all: Seen[]): [number, number] | null {
+  if (!all.length) return null;
+  const at = (part: number) => {
+    let left = part * all.length;
+    for (const type of TYPES) {
+      const n = amountOfType(all, type);
+      if (n > 0 && left <= n + 1e-6) return type - 0.5 + left / n;
+      left -= n;
+    }
+    return TYPES.length + 0.5;
+  };
+  return [at(0.25), at(0.75)];
 }
 
 /** How many stools of each recorded week are of one kind. */

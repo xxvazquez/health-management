@@ -4,26 +4,26 @@
 
 export const LOOK = {
   card: "#fff",
-  place: "#d5e0ea",
-  "on-place": "#3d5064",
-  days: "#ced3d4",
-  line: "#e0e0e0",
-  ink: "#374449",
-  ink2: "#5a676c",
-  deep: "#1f2b30",
-  tap: "#3a6456",
+  place: "#dde2e4",
+  "on-place": "#2c3438",
+  days: "#d3dadc",
+  line: "#e2e6e7",
+  ink: "#2c3438",
+  ink2: "#59656a",
+  deep: "#2c3438",
+  tap: "#2c3438",
   bad: "#7f4341",
   label: 12,
   text: 15,
   lead: 18,
   page: 24,
-  "round-card": 12,
+  "round-card": 16,
   side: 16,
   box: 44,
 };
 export const LINES = 1.36;
-/** How the flat colours of the headers are mixed: the top of a page, and the colour of an area with its dark one, then with grey. */
-export const SHARES = { ground: 0.75, area: 0.86, header: 0.8 };
+/** How much colour is in the header of an area and in the main button. The rest is white. */
+export const SHARES = { header: 0.78, button: 0.4 };
 
 /** An area of the app, as the header of its card shows it. */
 export interface Area {
@@ -33,7 +33,7 @@ export interface Area {
   s: string;
   k: string;
 }
-export const HOME: Area = { name: "Our home", icon: "email-home.png", s: "#e3d6e0", k: "#5f4358" };
+export const HOME: Area = { name: "Our home", icon: "email-house.png", s: "#dfc6c6", k: "#3a2c2e" };
 
 export const SITE = "https://lauva.pl";
 /** The letters of the app. Some email apps, Gmail too, only use the letters of the device. */
@@ -48,9 +48,9 @@ function mix(color: string, share: number, ground = LOOK.card): string {
 
 export const letters = (size: "label" | "text" | "lead" | "page", color: string) => `font-size:${LOOK[size]}px;line-height:${LINES};color:${color};`;
 /** The main button of the app. */
-const MAIN = mix(LOOK.tap, 0.4);
-/** A card and a button lift a little off the page, with a fine edge. */
-const SHADOW = "box-shadow:0 0 0 .5px #33454b24,0 1px 2px #33454b14,0 8px 18px -8px #33454b2e;";
+const MAIN = mix(LOOK.tap, SHARES.button);
+/** A button has a fine edge and a soft shadow, and a card floats a little above the page. */
+export const SHADOWS = { shadow: "0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e", float: "0 1px 2px #2229380f, 0 6px 16px -4px #2229381f, 0 18px 32px -16px #22293824" };
 const WIDE = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
 const NOTE = letters("label", LOOK.ink2);
 /** As wide as the cards of the app are at most. */
@@ -94,16 +94,16 @@ export interface EmailWords {
   /** At the end: why someone gets it. */
   why: string;
 }
-/** For an email app in dark mode: the dark colour of each header behind light letters. Without it, as in some email apps, the light ones stay. */
+/** For an email app in dark mode: the colour of each header, deep, behind light letters. Without it, as in some email apps, the light ones stay. */
 const NIGHT = "#1c1f21";
 const inDark = (area?: Area) => {
   const ground = (name: string, color: string, share: number) => `.${name}{background:${mix(color, share, NIGHT)}!important;}`;
   const words = (name: string, color: string) => `.${name}{color:${color}!important;}`;
-  const card = (name: string, color: string) => ground(name, color, 0.3) + ground(`${name}-head`, color, 0.9);
+  const card = (name: string, color: string) => ground(name, color, 0.1) + ground(`${name}-head`, color, 0.3);
   const rules = [
-    card("top", LOOK["on-place"]),
-    area ? card("area", area.k) : "",
-    ground("main", LOOK.tap, 0.9),
+    card("top", LOOK.place),
+    area ? card("area", area.s) : "",
+    ground("main", MAIN, 0.4),
     ".box{box-shadow:none!important;}",
     `.rule{border-color:${mix(LOOK.card, 0.14, NIGHT)}!important;}`,
     words("ink", mix(LOOK.card, 0.88, NIGHT)),
@@ -117,7 +117,7 @@ const inDark = (area?: Area) => {
 const tint = (header: string) => mix(header, 0.35);
 /** A card of the app: its header in one flat colour, and below it what is in it. */
 const cardOf = (name: "top" | "area", head: { height: number; color: string; inside: string }, body: string) =>
-  `<tr><td class="${name} box" bgcolor="${tint(head.color)}" style="background:${tint(head.color)};border-radius:${LOOK["round-card"]}px;overflow:hidden;${SHADOW}">` +
+  `<tr><td class="${name} box" bgcolor="${tint(head.color)}" style="background:${tint(head.color)};border-radius:${LOOK["round-card"]}px;overflow:hidden;box-shadow:${SHADOWS.float};">` +
   `${WIDE}><tr><td class="${name}-head" height="${head.height}" bgcolor="${head.color}" style="height:${head.height}px;padding:0 ${LOOK.side}px;background:${head.color};border-radius:${LOOK["round-card"]}px ${LOOK["round-card"]}px 0 0;">${head.inside}</td></tr></table>${body}</td></tr>`;
 const GAP = '<tr><td height="12" style="height:12px;font-size:0;line-height:0;">&nbsp;</td></tr>';
 
@@ -127,7 +127,7 @@ const topOf = (title: string, when: string) =>
     "top",
     {
       height: 56,
-      color: mix(LOOK.place, SHARES.ground, LOOK.days),
+      color: LOOK.place,
       inside:
         `${WIDE}><tr><td><h1 class="ink" style="margin:0;font-weight:400;${letters("page", LOOK["on-place"])}line-height:1.12;">${title}</h1></td>` +
         `<td width="30" align="right"><img src="${SITE}/icons/email-mark.png" width="30" height="24" alt="Lauva" style="display:block;${letters("label", LOOK["on-place"])}"></td></tr></table>`,
@@ -135,13 +135,13 @@ const topOf = (title: string, when: string) =>
     `${WIDE}><tr><td class="ink" height="${LOOK.box}" style="height:${LOOK.box}px;padding:4px ${LOOK.side}px;${letters("text", LOOK.ink)}">${when}</td></tr></table>`,
   );
 const areaOf = ({ area, items }: NonNullable<EmailWords["card"]>) => {
-  const color = mix(mix(area.s, SHARES.area, area.k), SHARES.header, LOOK.days);
+  const color = mix(area.s, SHARES.header);
   return cardOf(
     "area",
     {
       height: LOOK.box,
       color,
-      inside: `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28"><img src="${SITE}/icons/${area.icon}" width="20" height="20" alt="" class="icon" style="display:block;"></td><td><h2 class="ink" style="margin:0;font-weight:400;${letters("lead", mix(area.k, 0.78, LOOK.deep))}">${area.name}</h2></td></tr></table>`,
+      inside: `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28"><img src="${SITE}/icons/${area.icon}" width="20" height="20" alt="" class="icon" style="display:block;"></td><td><h2 class="ink" style="margin:0;font-weight:400;${letters("lead", LOOK.deep)}">${area.name}</h2></td></tr></table>`,
     },
     `${WIDE}>${items.map((item, i) => row(item, i ? color : "")).join("")}</table>`,
   );
@@ -154,5 +154,5 @@ export const emailPage = ({ title, when, card, open = "Open Lauva", link, why }:
   topOf(title, when) +
   GAP +
   (card ? areaOf(card) + GAP : "") +
-  `<tr><td class="main box" align="center" bgcolor="${MAIN}" style="mso-padding-alt:12px ${LOOK.side}px;background:${MAIN};border-radius:${LOOK["round-card"]}px;${SHADOW}"><a class="ink" href="${link}" target="_blank" style="display:block;padding:12px ${LOOK.side}px;text-decoration:none;${letters("text", LOOK.deep)}line-height:20px;">${open}</a></td></tr>` +
+  `<tr><td class="main box" align="center" bgcolor="${MAIN}" style="mso-padding-alt:12px ${LOOK.side}px;background:${MAIN};border-radius:${LOOK["round-card"]}px;box-shadow:${SHADOWS.shadow};"><a class="ink" href="${link}" target="_blank" style="display:block;padding:12px ${LOOK.side}px;text-decoration:none;${letters("text", LOOK.deep)}line-height:20px;">${open}</a></td></tr>` +
   `<tr><td class="note" style="padding:${LOOK.side}px ${LOOK.side}px 0;${NOTE}">${why}</td></tr></table>${outlook("</td></tr></table>")}</td></tr></table></body></html>`;

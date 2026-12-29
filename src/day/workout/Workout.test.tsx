@@ -46,9 +46,10 @@ const open = async () => {
 const tap = (name: string | RegExp, inside: HTMLElement = document.body) => fireEvent.click(within(inside).getByRole("button", { name }));
 const sheet = () => screen.findByRole("dialog");
 const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+const rowOf = (name = "Squat") => screen.getByRole("button", { name: new RegExp(`^${name}`), hidden: true });
 const weights = () => far.rows("workout_logs").map((row) => [row.date, row.weight_kg]);
 
-it("starts from the last weight, takes another and shows it in the week", async () => {
+it("starts from the last weight, takes another and shows it in its row", async () => {
   known();
   far.put("workout_logs", log("a", before, 60, 60));
   await open();
@@ -61,8 +62,7 @@ it("starts from the last weight, takes another and shows it in the week", async 
   tap("Done", panel);
   await closed();
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 62.5]]));
-  expect(screen.getByRole("button", { name: "Squat, 62.5 kg" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Squat, 60 kg" })).toBeVisible();
+  expect(rowOf()).toHaveTextContent("62.5 kg");
 });
 
 it("saves the last weight unchanged with Done, and nothing with Cancel", async () => {
@@ -163,8 +163,8 @@ it("opens what is already done instead of adding it again, and takes another wei
   tap("Done", panel);
   await closed();
   await waitFor(() => expect(weights()).toEqual([[today, 60], [today, 65]]));
-  expect(screen.getByRole("button", { name: "Squat, 65 kg" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Squat, 60 kg" })).toBeNull();
+  expect(rowOf()).toHaveTextContent("65 kg");
+  expect(rowOf()).not.toHaveTextContent("60 kg");
 });
 
 it("deletes only the weight that is chosen, after asking", async () => {
@@ -172,7 +172,8 @@ it("deletes only the weight that is chosen, after asking", async () => {
   far.put("workout_logs", log("a", today, 60, 60));
   far.put("workout_logs", log("b", today, 65, 50));
   await open();
-  fireEvent.click(await screen.findByRole("button", { name: "Squat, 65 kg" }));
+  await waitFor(() => expect(rowOf()).toHaveTextContent("65 kg"));
+  fireEvent.click(rowOf());
   const panel = await sheet();
   tap("60 kg", panel);
   await waitFor(() => expect(within(panel).getByRole("button", { name: "60 kg" })).toHaveAttribute("aria-pressed", "true"));
@@ -188,7 +189,8 @@ it("changes nothing when it is only opened and closed", async () => {
   known();
   far.put("workout_logs", log("a", today, 60, 60));
   await open();
-  fireEvent.click(await screen.findByRole("button", { name: "Squat, 60 kg" }));
+  await waitFor(() => expect(rowOf()).toHaveAttribute("aria-pressed", "true"));
+  fireEvent.click(rowOf());
   tap("Done", await sheet());
   await closed();
   expect(far.calls).toEqual([]);
@@ -310,7 +312,7 @@ it("opens an exercise to rename it, and changes its unit or deletes it only whil
   type(squat, "Back squat");
   save(squat);
   await waitFor(() => expect(item("sq")).toMatchObject({ name: "Back squat", unit: "kg" }));
-  expect(screen.getByRole("button", { name: "Back squat, 60 kg", hidden: true })).toBeInTheDocument();
+  expect(rowOf("Back squat")).toHaveTextContent("60 kg");
 
   const row = opened("Row");
   fireEvent.change(row.getByLabelText("Unit"), { target: { value: "minutes" } });

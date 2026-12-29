@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
 import { Dated, datedText, Marked } from "../parts/Dated";
@@ -10,7 +9,7 @@ import { useWorkout } from "./useWorkout";
 import { amount, savedOn, type Exercise, type Lift } from "./workout";
 
 /** The person's exercises, with the last weight before this day to start from. Those done on this day are marked, and open what was recorded. */
-export function WorkoutCard({ week, day, exercises, today, done, onPick, onEdit, onTrends, folding }: { week: ReactNode; day: string; today: string; exercises: Exercise[]; done: Lift[]; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
+export function WorkoutCard({ day, exercises, today, done, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const { lifts } = useWorkout();
   const lift = (id: string) => done.find((one) => one.item_id === id);
@@ -30,12 +29,12 @@ export function WorkoutCard({ week, day, exercises, today, done, onPick, onEdit,
       )
     );
   };
-  const offered = exercises.filter((exercise) => exercise.on);
+  /** An archived one still shows on a day it was done. */
+  const offered = exercises.filter((exercise) => exercise.on || lift(exercise.id));
   /** The longest count of days, for the width of its column. */
   const longest = Math.max(1, ...offered.map(({ id }) => before(id)).map((last) => (last ? daysBetween(last.date, day) : 1)));
   return (
     <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" onEdit={onEdit} onTrends={onTrends} {...folding}>
-      {week}
       {offered.length > 0 ? (
         <Things
           heading="Log"

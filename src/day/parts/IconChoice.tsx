@@ -28,7 +28,6 @@ export function IconChoice({ tone, common, chosen, onPick }: { tone: string; com
         heading="Icon"
         words={words}
         chosen={chosen ? [chosen] : []}
-        row={7}
         name={nameOf}
         inside={(key) => <Picture icon={key} name="" />}
         end={
@@ -74,7 +73,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const found = all && wanted ? search(all, wanted) : (all ?? []);
   const some = found.slice(0, shown);
   const shapes = new Map(some.map((one) => [one.key, one]));
-  const box = { chosen: chosen ? [chosen] : [], row: 7 as const, name: nameOf, onPick };
+  const box = { chosen: chosen ? [chosen] : [], name: nameOf, onPick };
   return (
     <Sheet title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
       <div className="search">

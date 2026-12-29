@@ -167,7 +167,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and the arrow before it leads back to today. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
 | Days at the top | The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
 | A tap on a date | Goes to that day. On Diary a tap on today also opens the calendar; a swipe that ends there doesn't |
-| History, in Stool and Workout | What was recorded on those days, in columns right below the dates. A swipe over any of them moves all |
+| History, in Stool | What was recorded on those days, in columns right below the dates. A swipe over either moves both |
 | Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen, and again after another was chosen (`record` in `DayScreen`) |
 | Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
 | A time still to come | Isn't saved |
@@ -205,7 +205,7 @@ Every section except Type can also be archived as a whole.
 | Swipe, Back, a tap beside the sheet, leaving the app | Keeps a new weight only if it was changed, so looking records nothing |
 | Cancel | Takes a new weight away |
 | An exercise already done that day | Is marked. A tap opens what is recorded, with + in the header for another weight, so nothing is added twice by mistake |
-| History | One box per exercise a day, with its last weight. Archived exercises stay on the days they were done |
+| An archived exercise | Still stands in the card on a day it was done |
 
 | Unit | The boxes take away or add |
 |---|---|
@@ -295,7 +295,7 @@ The date is red once the task is late (`isLate`):
 
 | Task | Late when |
 |---|---|
-| Every day, working days | A day it is planned on was missed |
+| Every day, working days | A day it is planned on was missed. A routine waits a day longer: it is late after more than 2 days |
 | Every week | More than 7 days have passed |
 | Every month, every 3 months, twice a year | The same date 1, 3 or 6 months on has passed |
 | Once in so many days, weeks or months | That many have passed |
@@ -409,7 +409,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 |---|---|---|
 | **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
 | **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7), with a band from each kind to the same one in the time before. A tap on a kind shows only that, here and in every graph of the card that has the kinds | The period and the time before |
-| **Over time** | Usual stools above a line, hard and loose ones below it, by day (up to 2 weeks), week (up to 3 months) or month. A tap chooses one, and the line above the graph opens its stools, each to its record | The period |
+| **Over time** | One band across the types 1 to 7, where the middle half of the stools lies: a quarter is below it and a quarter above. It has colour only in types 3 and 4 (`NORMAL`), and passes over a time without a stool. By day (up to 2 weeks), week (up to 3 months) or month. A tap chooses one, and the line above the graph opens its stools, each to its record | The period |
 | **Your rhythm** | How many days pass from one day with a stool to the next, the longest with its dates, and at what time of the day stools come | The period |
 | **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their months stand beside the heading |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
@@ -439,7 +439,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| The time before | As long as the period, or as long as there are records, but at least half of it. With less there is none to compare |
+| The time before | As long as the period, or as long as there are records, but at least half of it. With less there is none to compare, and a line below the bar says so |
 | Each stool | Counts once, split evenly between its types |
 | Percentages | Each rounded by itself, so 8 of 15 is always 53%. A row of them can add up to 99 or 101. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
@@ -515,7 +515,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
 | `Flow` | Two times one above the other, with a band from each kind to the same one |
-| `Tide` | Kinds over time, one half above a line and the other below |
+| `Tide` | One band over time along a scale, with colour only where it is good |
 | `Slide`, `Across`, `Floor` | In `Charts.tsx`, for every graph to slide over: the finger and the arrow keys, the lines with their numbers, and the line it stands on |
 | `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
@@ -534,7 +534,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
-| `Boxes`, `BoxRow` | A group of choices on a scale, in boxes that fill the row, 4, 5 or 7 in each |
+| `Boxes`, `BoxRow` | A group of choices in boxes, all as large as a type of a stool, with the name below where there is one |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Dated`, `Marked` | A day in columns: "26 Dec · 2d". What is done: "Today · 11:30" |

@@ -68,7 +68,6 @@ const USED = {
   cycle: "person-simple-bike",
   hike: "person-simple-hike",
   yoga: "person-simple-tai-chi",
-  diary: "notebook",
 };
 
 const read = async (path) => {

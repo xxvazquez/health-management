@@ -1,8 +1,8 @@
 /* What compares and shows time: the period and a graph, wherever they stand. */
 /* What is chosen, with the arrows of a menu. The menu itself lies over it, without being seen. */
-.day .lookback { gap: 4px; font: 400 var(--text) var(--letters); min-height: var(--box); border-radius: var(--round); color: var(--tap); white-space: nowrap; }
+.day .lookback { gap: 4px; font: 400 var(--item) var(--letters); min-height: var(--box); border-radius: var(--round); color: var(--tap); white-space: nowrap; }
 .day .lookback select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.day .top .lookback { margin-right: 0; }
+.day .top .lookback { flex: none; margin-right: 0; }
 .day :is(header, h3) .lookback { color: inherit; }
 .day header .lookback { width: fit-content; margin-left: calc(-1 * var(--gap)); }
 /* Sliding over it reads it, while the page still scrolls up and down. */
@@ -37,15 +37,17 @@
 .day .split-bar i { flex-basis: 0; text-align: center; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
 .day .split-bar + small { margin-top: 3px; }
 /* Two times one above the other, with a band from each kind to the same one below. */
-.day :is(.flow, .tide) :is(rect, path) { fill: var(--c); }
+.day .flow :is(rect, path) { fill: var(--c); }
 /* One drawing, with the corners of every other bar. */
 .day .flow svg { border-radius: var(--round-small); }
-.day :is(.flow, .tide) path { opacity: .35; }
+.day .flow path { opacity: .35; }
 .day .flow text { font-size: var(--label); fill: var(--deep); }
-.day :is(.flow, .tide, .split-bar) .behind { opacity: .18; }
+.day :is(.flow, .split-bar) .behind { opacity: .18; }
 .day .flow p:last-child { margin: 3px 0 0; }
-/* The stretch that is chosen. */
-.day .tide .now { fill: var(--field); opacity: .55; rx: var(--round-mark); }
+/* Where something lay on a scale, with colour only where it is good. */
+.day .tide path { fill: var(--grid); }
+.day .tide path.good { fill: var(--bar-soft); }
+.day .tide rect.good { fill: color-mix(in srgb, var(--gain) 14%, var(--card)); }
 /* What was marked, out of all. */
 .day .t-marked { --c: var(--bar-soft); }
 /* On which days of the week: the more often, the more colour. */
