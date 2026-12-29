@@ -15,9 +15,9 @@ export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
 export const tenths = (n: number) => `${Math.round(n * 10) / 10}`;
 
 /** How many of these are of each kind, from hard to loose. */
-export function kindsOf(all: Seen[]): (Slice & { name: string; text: string })[] {
+export function kindsOf(all: Seen[]): (Slice & { kind: string; name: string; text: string })[] {
   const numbers = KINDS.map(({ band }) => amountOf(all, band));
-  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? tenths(numbers[i]) : `${percentOf(numbers[i], all.length)}%` }));
+  return KINDS.map(({ band, name, types }, i) => ({ tone: `t-${band}`, kind: name.toLowerCase(), name: `${name} ${types}`, n: numbers[i], text: all.length < LEAST_FOR_PERCENT ? tenths(numbers[i]) : `${percentOf(numbers[i], all.length)}%` }));
 }
 
 /** Some stools split into their kinds. With `only` the others step back, and it says how many there are of that one. */

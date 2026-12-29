@@ -1,26 +1,22 @@
-import { band, clockIn, TYPES, type Stool } from "../stool/stool";
+import { band as bandOf, BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
 import type { Part } from "./statistics";
 import type { Weeks } from "./weeks";
 
-/** The kinds told apart here, from hard to loose. Types 1 and 2 are both hard, but one can turn into the other. */
-export const KINDS = [
-  { band: "one", name: "Hard", types: "1" },
-  { band: "two", name: "Hard", types: "2" },
-  { band: "usual", name: "Usual", types: "3–5" },
-  { band: "loose", name: "Loose", types: "6–7" },
-] as const;
-export type Kind = (typeof KINDS)[number]["band"];
-const kindOf = (type: number): Kind => (type === 1 ? "one" : type === 2 ? "two" : (band(type) as Kind));
+/** The kinds of stool, from hard to loose, each with its types. */
+export const KINDS = BANDS.map(({ band, name, types }) => ({ band, name, types: `${types[0]}–${types.at(-1)}` }));
+/** With the types each kind has, so that the colours need no explaining. */
+export const COLOURS = KINDS.map(({ band, name, types }) => ({ band, name: `${name} ${types}` }));
+export type Kind = (typeof BANDS)[number]["band"];
 
-/** A stool with the number of its week, and how much of it was of each kind: one of types 2 and 5 is half hard and half usual. Together they make one. */
+/** A stool with the number of its week, and how much of it was of each kind: one of types 2 and 5 is half hard and half loose. Together they make one. */
 export interface Seen {
   stool: Stool;
   week: number;
   parts: Record<Kind, number>;
 }
 
-const seen = (stool: Stool, week: number): Seen => ({ stool, week, parts: Object.fromEntries(KINDS.map(({ band }) => [band, stool.bristol_scores.filter((type) => kindOf(type) === band).length / stool.bristol_scores.length])) as Record<Kind, number> });
+const seen = (stool: Stool, week: number): Seen => ({ stool, week, parts: Object.fromEntries(KINDS.map(({ band }) => [band, stool.bristol_scores.filter((type) => bandOf(type) === band).length / stool.bristol_scores.length])) as Record<Kind, number> });
 
 /** Thirds that make a whole do so exactly. */
 const added = (parts: number[]) => Math.round(parts.reduce((sum, part) => sum + part, 0) * 1e6) / 1e6;
@@ -37,24 +33,6 @@ export function stoolsOfWeeks(stools: Stool[], weeks: Weeks): Seen[] {
       return week === null ? [] : [seen(stool, week)];
     })
     .sort((a, b) => (a.stool.logged_at < b.stool.logged_at ? -1 : 1));
-}
-
-/** The types with colour in the graph over time. */
-export const NORMAL: [number, number] = [3, 4];
-
-/** Between which types the middle half of these lies, a quarter being below and a quarter above. Each type reaches half a step to both sides, and what is of it is spread evenly over that. */
-export function middleHalf(all: Seen[]): [number, number] | null {
-  if (!all.length) return null;
-  const at = (part: number) => {
-    let left = part * all.length;
-    for (const type of TYPES) {
-      const n = amountOfType(all, type);
-      if (n > 0 && left <= n + 1e-6) return type - 0.5 + left / n;
-      left -= n;
-    }
-    return TYPES.length + 0.5;
-  };
-  return [at(0.25), at(0.75)];
 }
 
 /** How many stools of each recorded week are of one kind. */

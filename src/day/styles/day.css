@@ -6,7 +6,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
   --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50; --in-day: #f5f5f5;
-  --bad: #7f4341; --bad-soft: #d5b7b2; --hardest: #849a9b; --hard: #9db1b1; --usual: #cddad9; --loose: #dccba6; --period: #c39aa0; --me: #c2b2be; --partner: #b9cdd9;
+  --bad: #7f4341; --bad-soft: #d5b7b2; --hard: #c8aa9f; --usual: #a6c2b3; --loose: #ddcca2; --period: #c39aa0; --me: #c2b2be; --partner: #b9cdd9;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
   --letters: var(--font-body), var(--font-more), sans-serif;
@@ -63,11 +63,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
 /* Routines are of one person, so what is done has their own colour and not that of who did it. */
 .day .c-routines .c-me { --s: inherit; --k: inherit; }
-.day .t-hard { --s: var(--hard); --m: var(--hard); --k: #22302f; --c: var(--hard); }
-.day .t-one { --c: var(--hardest); }
-.day .t-two { --c: var(--hard); }
-.day .t-usual { --s: var(--usual); --m: #aec3c2; --k: #263235; --c: var(--usual); }
-.day .t-loose { --s: var(--loose); --m: var(--loose); --k: #37301e; --c: var(--loose); }
+.day .t-hard { --s: var(--hard); --m: var(--hard); --k: #4b362d; --c: var(--hard); }
+.day .t-usual { --s: var(--usual); --m: var(--usual); --k: #2f463b; --c: var(--usual); }
+.day .t-loose { --s: var(--loose); --m: var(--loose); --k: #4d4430; --c: var(--loose); }
 .day .t-period { --s: var(--period); --c: var(--period); }
 .day *, .day *::before, .day *::after { box-sizing: border-box; min-width: 0; }
 .day :is(h1, h2, h3, p) { margin: 0; font-size: inherit; }

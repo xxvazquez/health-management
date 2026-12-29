@@ -42,12 +42,15 @@
 .day .flow svg { border-radius: var(--round-small); }
 .day .flow path { opacity: .35; }
 .day .flow text { font-size: var(--label); fill: var(--deep); }
-.day :is(.flow, .split-bar) .behind { opacity: .18; }
 .day .flow p:last-child { margin: 3px 0 0; }
-/* Where something lay on a scale, with colour only where it is good. */
-.day .tide path { fill: var(--grid); }
-.day .tide path.good { fill: var(--bar-soft); }
-.day .tide rect.good { fill: color-mix(in srgb, var(--gain) 14%, var(--card)); }
+/* Kinds on top of each other over time. The bar that is chosen is stronger. */
+.day .stacks rect { fill: var(--c); opacity: .78; }
+.day .stacks .now rect { opacity: 1; }
+/* Every record on a scale, joined by a line. */
+.day .points path { fill: none; stroke: var(--on-day); stroke-width: 1.5; }
+.day .points circle { fill: var(--c); stroke: var(--card); stroke-width: 1; }
+/* What steps back behind the kind that is looked at. */
+.day :is(.flow, .split-bar, .stacks, .stacks .now, .points) .behind { opacity: .18; }
 /* What was marked, out of all. */
 .day .t-marked { --c: var(--bar-soft); }
 /* On which days of the week: the more often, the more colour. */

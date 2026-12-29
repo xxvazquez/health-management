@@ -6,7 +6,7 @@ import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
-import { amountOf, cyclesOf, hoursOf, marksOf, middleHalf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
+import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
 import { beforeOf, daysOfWeeks, mostOfWeeks, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
@@ -153,11 +153,9 @@ describe("the weeks", () => {
   it("split a stool of several types evenly between its kinds, and count it once", () => {
     const weeks = weeksOf(["2026-12-14"], today);
     const all = stoolsOfWeeks([stool("2026-12-14", 2, 5), stool("2026-12-15", 1, 7), stool("2026-12-16", 3, 4), stool("2026-12-17", 1, 2, 3)], weeks);
-    expect(all.map(({ parts }) => Object.values(parts))).toEqual([[0, 0.5, 0.5, 0], [0.5, 0, 0, 0.5], [0, 0, 1, 0], [1 / 3, 1 / 3, 1 / 3, 0]]);
+    expect(all.map(({ parts }) => Object.values(parts))).toEqual([[0.5, 0, 0.5], [0.5, 0, 0.5], [0, 1, 0], [2 / 3, 1 / 3, 0]]);
     expect(amountOf([all[3], all[3], all[3]], "usual")).toBe(1);
-    // A quarter below and a quarter above. Types 1 and 7 span all of it and never become a 4.
-    const of = (...days: number[][]) => middleHalf(days.map((bristol_scores) => ({ ...all[3], stool: { ...all[3].stool, bristol_scores } })));
-    expect([of(), of([4]), of([1, 7]), of([3], [3], [4], [4])]).toEqual([null, [3.75, 4.25], [1, 7], [3, 4]]);
+    expect([1, 2, 3, 4].map((type) => amountOfType([all[3], all[3], all[3]], type))).toEqual([1, 1, 1, 0]);
   });
 
   it("count what was marked and the minutes only where they were recorded", () => {

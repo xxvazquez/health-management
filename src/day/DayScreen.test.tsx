@@ -394,11 +394,11 @@ describe("the calendar", () => {
     expect(now()).toBe(", 2 stools at 05:00 and 06:00");
     tap("Hard", panel);
     tap("Loose", panel);
-    tap("Usual", panel);
+    tap("Normal", panel);
     expect(now()).toBe("");
     tap("Period", panel);
     expect(now()).toBe(", period");
-    tap("Usual", panel);
+    tap("Normal", panel);
     tap("Period", panel);
     expect(now()).toBe(", period, 2 stools at 05:00 and 06:00");
   });

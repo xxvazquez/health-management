@@ -407,15 +407,15 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | Part of the card | What it says | From when |
 |---|---|---|
-| **Header** | "Harder than before", "Looser than before" or "More usual than before". See the next section | The period and the time before |
-| **Bars** | The share of type 1, type 2, usual (3 to 5) and loose (6 and 7), with a band from each kind to the same one in the time before. A tap on a kind shows only that, here and in every graph of the card that has the kinds | The period and the time before |
-| **Over time** | One band across the types 1 to 7, where the middle half of the stools lies: a quarter is below it and a quarter above. It has colour only in types 3 and 4 (`NORMAL`), and passes over a time without a stool. By day (up to 2 weeks), week (up to 3 months) or month. A tap chooses one, and the line above the graph opens its stools, each to its record | The period |
+| **Header** | "Harder than before", "Looser than before" or "More normal now". See the next section | The period and the time before |
+| **Bars** | The share of hard (1 and 2), normal (3 and 4) and loose (5 to 7), with a band from each kind to the same one in the time before. A tap on a kind shows only that, here and in every graph of the card that has the kinds | The period and the time before |
+| **Over time** | How many stools of each kind, in one bar for each week (up to 3 months) or month, normal at the bottom. For up to 2 weeks every stool is a point on its day and type, joined by a line. A tap chooses one, and the line above the graph opens its stools with how many there were of each type, each to its record | The period |
 | **Your rhythm** | How many days pass from one day with a stool to the next, the longest with its dates, and at what time of the day stools come | The period |
 | **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their months stand beside the heading |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
 | **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
 
-- **A stool of two types** counts once, half as each: one of types 2 and 5 is half hard and half usual, so there can be "4.5 hard". One of three types is split in three. There is never an average type on the screen, because it can be one that was never recorded.
+- **A stool of two types** counts once, half as each: one of types 2 and 5 is half hard and half loose, so there can be "4.5 hard". One of three types is split in three. There is never an average type on the screen, because it can be one that was never recorded.
 - **What isn't marked is unknown.** Symptoms are only counted, never compared with stools without them or with anything else.
 - **Every stool is taken to be recorded,** so a day without one counts as a day without a stool. This holds for stool only, never for its symptoms.
 - **Fewer than 7 days of a month** at either end of the period go together with the month beside them, so that month doesn't look nearly empty.
@@ -435,7 +435,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 - **"Harder before your period · 11 of 12 cycles"** compares the average type of the luteal phase with that of the follicular one, cycle by cycle. It is told from 6 cycles on, when they differ by at least half a type and chance does as much in at most 5% (a sign-flip test).
 - **Fewer than 6 such cycles:** the section isn't there. A phase with stools on fewer than 7 days says "too few".
 
-### Usual stools against the time before
+### Normal stools against the time before
 
 | What | Rule |
 |---|---|
@@ -444,7 +444,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Percentages | Each rounded by itself, so 8 of 15 is always 53%. A row of them can add up to 99 or 101. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
 | The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
-| Less usual | "Looser" when at least half of what usual lost went to loose, else "Harder" |
+| Less normal | "Looser" when at least half of what normal lost went to loose, else "Harder" |
 | Otherwise | "No clear difference", or nothing when there are too few weeks |
 
 ### Routines in Trends
@@ -515,7 +515,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
 | `Flow` | Two times one above the other, with a band from each kind to the same one |
-| `Tide` | One band over time along a scale, with colour only where it is good |
+| `Stacks` | Kinds on top of each other over time, a bar for each stretch |
+| `Points` | Every record on a scale, joined by a line |
 | `Slide`, `Across`, `Floor` | In `Charts.tsx`, for every graph to slide over: the finger and the arrow keys, the lines with their numbers, and the line it stands on |
 | `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |

@@ -8,7 +8,7 @@ import { addDays, dayOf, momentOf, weekday } from "./time";
 
 const KEY = "lauva-day-trial";
 
-/** The types of older stools by how many days ago, each list from its day on: hard at first, then uneven, then mostly usual. */
+/** The types of older stools by how many days ago, each list from its day on: hard at first, then uneven, then mostly normal. */
 const OLDER: [number, number[][]][] = [
   [320, [[2], [1], [3], [2], [1, 2], [4], [2]]],
   [140, [[4], [2], [6], [3], [1, 2], [7], [4], [2]]],
@@ -111,7 +111,7 @@ function sample(today: string, owner: string): [string, Row][] {
         // Harder in the two weeks before a period.
         const before = (ago - 13) % 28;
         const harder = before > 0 && before < 13;
-        return stool(ago, i % 3 ? "08:40" : "17:25", types[i % types.length].map((type) => (harder ? Math.max(1, type - 1) : type)), more);
+        return stool(ago, i % 3 ? "08:40" : "17:25", [...new Set(types[i % types.length].map((type) => (harder ? Math.max(1, type - 1) : type)))], more);
       }),
     stool(1, "08:10", [4], { size: "Medium", color: "Brown" }),
     stool(2, "07:45", [1, 2], { symptoms: ["Incomplete evacuation"], characteristics: ["Straining"], time_on_toilet_minutes: 15, amount: "4–6 pellets" }),

@@ -131,7 +131,7 @@ flowchart TB
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
 | The colour of Stool, Workout, Routines or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home` |
-| The colour of hard, usual and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
+| The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
 | The font | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `--letters` |
 | Text sizes | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--tiny` to `--page` |
@@ -159,7 +159,7 @@ flowchart TB
 |---|---|---|
 | Symptoms, colours, details of a stool | **First the app:** Diary → Stool → Edit. Then [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BUILT_IN` |
 | The order of the stool sheet | **First the app:** Diary → Stool → Edit. Then [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts) | `SECTIONS` |
-| What counts as hard, usual, loose | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BANDS` |
+| What counts as hard, normal, loose | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BANDS` |
 | Units of an exercise and its − and + steps | [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNITS`, `UNIT` |
 | The exercises themselves | **Only the app:** Diary → Workout → Edit | They are records, not code |
 | How often a home task can come | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `REPEATS`, `UNITS` |
@@ -324,7 +324,7 @@ flowchart TD
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
 | The title at the top | `Top.tsx` | Diary, Trends, Home |
-| Charts | `Charts.tsx`, `Flow.tsx`, `Tide.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
+| Charts | `Charts.tsx`, `Flow.tsx`, `Stacks.tsx`, `Points.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 
 The full list is in [shared parts](architecture.md#shared-parts).
@@ -496,7 +496,7 @@ Routines use the files of [Our home](#our-home-on-us). Only this is their own:
 | [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
 | [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |
 | [`src/day/parts/Charts.tsx`](../src/day/parts/Charts.tsx) | Drawing a chart |
-| [`src/day/parts/Flow.tsx`](../src/day/parts/Flow.tsx), [`src/day/parts/Tide.tsx`](../src/day/parts/Tide.tsx) | Drawing the two charts of stool: beside the time before, and over time |
+| [`src/day/parts/Flow.tsx`](../src/day/parts/Flow.tsx), [`src/day/parts/Stacks.tsx`](../src/day/parts/Stacks.tsx), [`src/day/parts/Points.tsx`](../src/day/parts/Points.tsx) | Drawing the charts of stool: beside the time before, over time in bars, and stool by stool |
 | [`src/day/parts/period.ts`](../src/day/parts/period.ts), [`src/day/parts/PeriodChoice.tsx`](../src/day/parts/PeriodChoice.tsx) | The periods, and choosing one |
 
 The rules behind the numbers are in [business logic](#7-business-logic).
@@ -606,7 +606,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 
 | Rule | Where |
 |---|---|
-| Hard is 1–2, usual 3–5, loose 6–7 | `BANDS` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
+| Hard is 1–2, normal 3–4, loose 5–7 | `BANDS` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
 | A stool with several types shows the one furthest from 4 | `furthest`, `face` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
 | A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastByDay` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
 | A typed number must be above zero | `readAmount` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
@@ -622,7 +622,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | Only whole weeks, up to the last one | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | For an exercise, the most of each week counts | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
-| The least change of the share of usual stools worth telling | `LEAST_SHARE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| The least change of the share of normal stools worth telling | `LEAST_SHARE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | From how many records a percentage is written | `LEAST_FOR_PERCENT` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | How long the time before must be | `beforeOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |

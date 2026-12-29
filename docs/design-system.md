@@ -68,7 +68,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | Step | Size | What it is | Such as |
 |---|---|---|---|
 | 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
-| 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "56% usual", "77.5 kg" |
+| 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "47% normal", "77.5 kg" |
 | 3. What I read and tap | `--text`, 15px | Names, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Save |
 | 4. One of many | `--item`, 13px | Headings of sections, the name in a row of things to choose, the day or the period at the top | Symptoms, Dinner by 21:00, 6 months |
 | 5. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. What stands in a box, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", "4–6", kg |
@@ -101,7 +101,7 @@ While a record of an earlier day is added or changed, its day stands beside the 
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
-- The seven stool types have only the icon in the box, with the number below it and Hard, Usual and Loose above.
+- The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above.
 - What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
 - The initial is white on the coloured top of a page, and that soft blue on its white row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.

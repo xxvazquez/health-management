@@ -104,11 +104,11 @@ export const namesFrom = (preferences: Row | undefined): Naming => (section, wor
 /** The Bristol types by how hard they are. */
 export const BANDS = [
   { band: "hard", name: "Hard", types: [1, 2] },
-  { band: "usual", name: "Usual", types: [3, 4, 5] },
-  { band: "loose", name: "Loose", types: [6, 7] },
-];
-export const TYPES = BANDS.flatMap(({ types }) => types);
-export const band = (type: number) => BANDS.find(({ types }) => types.includes(type))!.band;
+  { band: "usual", name: "Normal", types: [3, 4] },
+  { band: "loose", name: "Loose", types: [5, 6, 7] },
+] as const;
+export const TYPES: number[] = BANDS.flatMap(({ types }) => [...types]);
+export const band = (type: number) => BANDS.find(({ types }) => (types as readonly number[]).includes(type))!.band;
 
 /** The type that stands for several: the one furthest from 4, the most usual. */
 export const furthest = (types: number[]) => types.reduce((a, b) => (Math.abs(b - 4) > Math.abs(a - 4) ? b : a));
