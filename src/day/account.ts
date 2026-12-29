@@ -14,6 +14,8 @@ export interface Account {
   id: string;
   email: string;
 }
+/** Whose records these are: the first letter of their email, or D for the demo. */
+export const initialOf = (account?: Account) => (account?.email ?? "Demo").charAt(0).toUpperCase();
 
 /** What the link in a password email brought: a new password to set, a link too old to use, or nothing. */
 export type Link = "new password" | "expired" | null;

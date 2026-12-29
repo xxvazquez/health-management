@@ -36,7 +36,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
 | **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
-| **Our home** | The home tasks, on Home. In the app, tap one and say who did it: you, your partner or both. On paper, fill in a whole month at once |
+| **Our home** | The home tasks, on Home. In the app, choose who did it once, then tap each task done: its icon takes the colour of that person, or both colours. On paper, fill in a whole month at once |
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Print** | The sheets of a month as one PDF, for routines or for home tasks, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Home |

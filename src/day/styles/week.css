@@ -40,7 +40,9 @@
 .day .week:not(.days7) { --stool: calc(100% - 10px); }
 .day .week:not(.days7) .box { height: auto; padding: 2px 0; }
 .day .week:not(.days7) .box > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; height: auto; min-height: 38px; }
-.day .week:not(.days7) .box svg { flex: 0 0 100%; }
+.day .week:not(.days7) .box :is(svg, b) { flex: 0 0 100%; }
+/* The initial of a person, over how much they did. */
+.day .box b { font-size: var(--label); line-height: 1.4; }
 .day .box small { max-width: 100%; overflow: clip visible; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
 /* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
 .day .box.more > span { background: var(--s); }

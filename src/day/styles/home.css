@@ -1,6 +1,6 @@
 /* The home tasks, and a month from paper. */
 /* As much white above as below it, whatever follows. */
-/* On a narrow phone, or with larger text, the animals go below the month. */
+/* On a narrow phone, or with larger text, who did it goes below the month. */
 .day :is(.slims, .unsaved) { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
 .day :is(.slims, .unsaved) + section > h3 { margin-top: var(--between); }
 .day :is(.slims, .unsaved) > * { flex: none; }

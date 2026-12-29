@@ -14,7 +14,6 @@ import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
 import { daysBetween } from "../time";
-import { Animals } from "./Animals";
 import { doneFrom, inGroups, isLate, isOff, lastDone, markedAt, mostADay, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
@@ -32,10 +31,10 @@ function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
 }
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
- * this day, and with a partner first asks who did it; on paper a month is filled in afterwards. */
+ * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards. */
 export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who" | "months" | "people">) {
   const { read } = useData();
-  const { list, words, us, tasks, done, names, looks, paper, dated } = useHome();
+  const { list, words, us, tasks, done, names, initials, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
   const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
@@ -57,7 +56,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
   /** The same with every part in its column, and for one done on this day the hour it was marked. A sheet of a week or more doesn't say on which day, so that has no count of days. */
   const since = (task: HomeTask) => {
     if (off(task)) return "Not today";
-    if (dated && !sheet(task) && that(task).length) return <Marked date={day} clock={markedAt(that(task))} />;
+    if (dated && !sheet(task) && that(task).length) return <Marked date={day} today={sheets.today} clock={markedAt(that(task))} />;
     const one = sheet(task) ?? waited(task);
     return one && (one.covers === "day" ? <Dated date={one.date} day={day} /> : writeDone(one, day));
   };
@@ -81,25 +80,22 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
   const people = !alone && (
     <div className="slims">
       <p>Done by</p>
-      <WhoBoxes names={names} looks={looks} who={who} onPick={setWho} />
+      <WhoBoxes names={names} initials={initials} looks={looks} who={who} onPick={setWho} />
     </div>
   );
 
   /** Who did it on this day, once for each time. */
   const byOf = (task: HomeTask) => that(task).flatMap((one) => Array<Who>(Math.max(1, one.amount)).fill(one.who));
   const give = (task: HomeTask, by: Who) => change(async () => tap(doneFrom(await read("home_task_entries"), us), task, day, by, us));
-  /** The task for which the window asks who did it. */
+  /** The task that whoever is chosen can't change, because the other did it. A window shows who did, and can change it. */
   const [giving, setGiving] = useState<HomeTask | null>(null);
   const pick = (task: HomeTask) => {
     if (sheet(task)) return setAsked(task);
-    const go = () => (us.partner ? setGiving(task) : void give(task, "me"));
+    const by = us.partner ? who : "me";
+    if (!tap(done, task, day, by, us).length) return setGiving(task);
+    const go = () => void give(task, by);
     if (that(task).length) go();
     else record(go, off(task) ? task.name : undefined);
-  };
-  /** The animals of whoever did it, for two people. */
-  const answer = (task: HomeTask) => {
-    const by = byOf(task);
-    return us.partner && (["me", "partner"] as const).filter((one) => by.includes(one) || by.includes("both")).map((one) => <Animals key={one} who={looks[one]} size={20} />);
   };
 
   return (
@@ -121,7 +117,9 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
         <AddRow name={`Add your ${words.many}`} onClick={onEdit} />
       ) : paper ? (
         <HomePaper {...sheets} who={who} months={months} people={people} />
-      ) : null}
+      ) : (
+        people
+      )}
       {filled && (
         <Confirm
           question="Take it away?"
@@ -150,11 +148,11 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
                 says={(id) => says(byId(id))}
                 about={(id) => about(byId(id))}
                 icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />}
+                tone={(id) => (us.partner ? `c-${looks[whoDid(that(byId(id)))!]}` : "")}
                 last={(id) => since(byId(id))}
                 late={(id) => late(byId(id))}
                 days={longest}
                 count={(id) => ({ n: byOf(byId(id)).length, most: mostADay(byId(id)) })}
-                answer={(id) => answer(byId(id))}
                 onPick={(id) => pick(byId(id))}
               />
             ))}
@@ -167,7 +165,8 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
             words={WHO}
             chosen={byOf(giving)}
             name={(one) => names[one as Who]}
-            icon={(one) => <Animals who={looks[one as Who]} size={20} />}
+            icon={(one) => initials[one as Who]}
+            tone={(one) => `c-${looks[one as Who]}`}
             count={(one) => ({ n: byOf(giving).filter((by) => by === one).length, most: mostADay(giving) })}
             onPick={(one) => {
               void give(giving, one as Who);

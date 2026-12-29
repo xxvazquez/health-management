@@ -157,10 +157,12 @@ export const within = (done: Done[], task: HomeTask, covers: Covers, start: stri
 /** What was filled in from a weekly or longer sheet for the time around this day. */
 export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
 
-/** The hour the last of these was marked, if that was on their own day: the hour of another day says nothing about this one. */
+/** What stands for the hour of something marked on a later day. It is only shown, never saved. */
+const LATER = "23:59";
+/** The hour the last of these was marked. */
 export function markedAt(done: Done[]): string {
-  const at = done.flatMap((one) => (one.covers === "day" && one.at && dayOf(new Date(one.at)) === one.date ? [Date.parse(one.at)] : []));
-  return at.length ? clockOf(new Date(Math.max(...at)).toISOString()) : "";
+  const last = done.filter((one) => one.covers === "day" && one.at).sort((a, b) => Date.parse(b.at!) - Date.parse(a.at!))[0];
+  return last ? (dayOf(new Date(last.at!)) === last.date ? clockOf(last.at) : LATER) : "";
 }
 
 /** The day one was done, for a small box: "Tu 22 Dec". */
@@ -334,7 +336,7 @@ export function routineSettings(preferences: Row | undefined, homes: Row[]): Lis
 }
 export const setRoutines = (preferences: Row | undefined, changed: Partial<ListSettings>): Change => savePrefs(preferences, { routines: { ...ownRoutines(preferences), ...changed } });
 
-/** Each person has the same animal and colour on both phones: the first pair is of whoever's settings the home has. */
+/** Each person has the same colour on both phones: the first pair is of whoever's settings the home has. */
 export const looksOf = (rows: Row[], { partner }: Us): Record<Who, Who> => (partner && homeRow(rows)?.owner_id === partner ? { me: "partner", partner: "me", both: "both" } : { me: "me", partner: "partner", both: "both" });
 
 /** Whether each task of a list shows when it was last done, which it does until that is turned off. */

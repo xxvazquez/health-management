@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
-import { connected, openAccount, useAccount, useLink, type Account } from "./account";
+import { connected, initialOf, openAccount, useAccount, useLink, type Account } from "./account";
 import { AREA_NAMES, AREAS, isShown, type Area } from "./areas";
 import { Calendar } from "./Calendar";
 import { daysShown } from "./daysShown";
@@ -24,6 +24,7 @@ import { Top } from "./parts/Top";
 import { Problems } from "./Problems";
 import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
+import { MyInitial } from "./home/useHome";
 import { useStoolDay } from "./stool/useStoolDay";
 import { dayOf, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
@@ -70,7 +71,9 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
       {source && (
         <DataProvider source={source} tables={TABLES}>
           <KeepSections>
-            <Day account={account} first={first} />
+            <MyInitial value={initialOf(account)}>
+              <Day account={account} first={first} />
+            </MyInitial>
           </KeepSections>
           {source.example && <Quiet>Demo · Sample data</Quiet>}
         </DataProvider>

@@ -49,7 +49,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
 | Groups of choices | Begin and end on those margins. Boxes share the width of the row, they never float in it |
 | Boxes or rows | What stands on a scale, such as a type, a size, a colour or minutes, is in boxes beside each other (`Boxes`). Everything with a name is in rows below each other (`Things`): its icon in a tile that gets darker once chosen, the name, and the answer at the right. The whole row takes the tap, and nothing empty waits to be filled |
-| Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d". Once done: "28 Dec · 11:30", the hour it was marked |
+| Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d". Once done: "Today · 11:30", the hour it was marked, or "28 Dec · 11:30" on an earlier day |
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
@@ -185,7 +185,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | The lifts | Our own drawings (`ExerciseIcon.tsx`). One that moves the whole body, such as a walk, has the icon of it from Phosphor, and any other a barbell |
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
-| The two people | Lucide's panda and our own zebra (`home/Animals.tsx`) |
+| The two people | No icon: a colour each, and their initial where one chooses who did it and in the week |
 
 - Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as Phosphor's, 1.25px at any size (`Drawing`).
 - More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest. The balls of Size are filled, because their size is what they say.

@@ -65,33 +65,32 @@ it("opens on Home from the link in an email, until one goes to Diary", async () 
   expect(screen.queryByRole("heading", { name: "Our home" })).not.toBeInTheDocument();
 });
 
-it("asks who did a task, never counts it more often than it is planned, and takes it back", async () => {
+it("marks a task with one tap for whoever is chosen, never more often than it is planned, and takes it back", async () => {
   put("di", { name: "Dishes", per_period: 3 });
   await start();
   const people = (all: (string | null)[]) => waitFor(() => expect(entries().map((row) => row.person_id)).toEqual(all));
-  const give = async (task: string | RegExp, who: string) => {
-    await press(task);
-    await press(who, await screen.findByRole("dialog"));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  };
-  await give("Bed", "You");
+  await press("Bed");
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
-  // Closing the window without an answer changes nothing.
+  // What one did, the other can't change by a tap: a window shows who did it, and closing it changes nothing.
+  await press("Partner");
   await press("Bed, done by you");
   fireEvent(await screen.findByRole("dialog"), new Event("cancel", { cancelable: true }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await people([ME]);
-  // Both can take the place of one, and the same answer again takes it back.
-  await give("Bed, done by you", "Both");
+  // Both take the place of one, and another tap takes it back.
+  await press("Both");
+  await press("Bed, done by you");
   await people([null]);
-  await give("Bed, done by Both", "Both");
+  await press("Bed, done by Both");
   await people([]);
-  await give("Dishes", "You");
+  await press("You");
+  await press("Dishes");
   await people([ME]);
   expect(await screen.findByRole("button", { name: "Dishes, done by you" })).toHaveTextContent("1 of 3");
-  await give("Dishes, done by you", "Partner");
+  await press("Partner");
+  await press("Dishes, done by you");
   await people([ME, "partner"]);
-  await give("Dishes, done by Both", "Partner");
+  await press("Dishes, done by Both");
   await people([ME, "partner", "partner"]);
   await waitFor(() => expect(screen.getByRole("button", { name: "Dishes, done by Both" })).not.toHaveTextContent("of 3"));
 });
@@ -133,7 +132,6 @@ it("shows the same records, settings and colours to the partner", async () => {
   await press("Home");
   await screen.findByRole("button", { name: "Bed, done by Partner" });
   await press("Dishes");
-  await press("You", await screen.findByRole("dialog"));
   await waitFor(() => expect(entries().at(-1)).toMatchObject({ task_id: "di", person_id: "partner", added_by: "partner" }));
   await track("paper");
   await waitFor(() => expect(far.rows("home_settings")).toMatchObject([{ owner_id: ME, prefs: { tracking: "paper" } }]));
@@ -204,8 +202,7 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     await press(/^Weekly/);
     screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec, late$/ });
     await press(/^Bed/);
-    await press("You", await screen.findByRole("dialog"));
-    expect(await screen.findByRole("button", { name: "Bed, done by you" })).toHaveTextContent("24 Dec · 12:00");
+    expect(await screen.findByRole("button", { name: "Bed, done by you" })).toHaveTextContent("Today · 12:00");
   } finally {
     vi.useRealTimers();
   }
@@ -229,13 +226,13 @@ it("stands every task below how often it comes, and says when it isn't for that 
   }
 });
 
-it("gives the hour a task was marked, but never that of a later day", () => {
+it("gives the hour a task was marked, and the end of its day when that was on a later one", () => {
   const one = (at?: string) => ({ id: "d", taskId: "t", who: "me" as const, date: "2026-12-28", covers: "day" as const, amount: 1, at });
   const at = (day: string, clock: string) => one(momentOf(day, clock));
   expect(markedAt([at("2026-12-28", "11:30"), at("2026-12-28", "18:05")])).toBe("18:05");
   // After midnight still belongs to the day before, until 3.
   expect(markedAt([at("2026-12-28", "01:15")])).toBe("01:15");
-  expect([markedAt([at("2026-12-29", "09:00")]), markedAt([one()])]).toEqual(["", ""]);
+  expect([markedAt([at("2026-12-29", "09:00")]), markedAt([one()])]).toEqual(["23:59", ""]);
 });
 
 it("calls a task late once it has waited longer than planned", () => {

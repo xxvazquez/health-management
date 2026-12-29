@@ -285,7 +285,7 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 | A stool type, a symptom, a detail | Phosphor or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
 | An exercise | Our own drawing, else an icon of the kind of movement or a barbell | `LIFTS`, `ALSO`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
 | A home task or routine | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
-| The two people | Panda and zebra | `ANIMALS` in [`src/day/home/Animals.tsx`](../src/day/home/Animals.tsx) |
+| The two people | Their initials, not an icon | `initials` in [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) |
 
 ```bash
 node scripts/phosphor.mjs

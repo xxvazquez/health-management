@@ -231,7 +231,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
-- An animal and its colour belong to a person, so they are the same on both phones (`looksOf`).
+- Each person has a colour, the same on both phones (`looksOf`), and an initial: the first letter of their own email, and of the name they gave the other one (`MyInitial`, `partnerName`).
 - Home has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
 
 ### In the app or on paper
@@ -241,9 +241,9 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 | | In the app | On paper |
 |---|---|---|
 | Records | One day at a time | A whole month at once, on the card |
-| A tap on a task | Asks who did it: You, Partner or Both. Without a partner it marks it at once | Marks all its circles up to today |
+| A tap on a task | Marks it at once for whoever is chosen after "Done by". If the other one did it already, a window shows who did and can change it | Marks all its circles up to today |
 | Planned twice a day | Counts to two, by everyone together, and says "1 of 2" until then | The next tap counts it twice |
-| The same again | Takes away what that person did | Takes the marks away |
+| The same again | Takes away what that person did, or both together | Takes the marks away |
 | Saved | With every tap | With Save |
 
 In both, one person never changes what the other did, but Both takes the place of one (`give`).
@@ -265,7 +265,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 | A task or routine that is | Shows at the right |
 |---|---|
-| Done that day | A tick on its icon, and the date and the hour it was marked at the right: "28 Dec · 11:30". For two people the animal of whoever did it stands before that. Marked on a later day, it has only the date (`markedAt`). Before all planned times are done it says "1 of 2" and has no tick |
+| Done that day | A tick on its icon, and the hour it was marked at the right: "Today · 11:30", or "28 Dec · 11:30" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
 | Not done, but earlier | "26 Dec · 2d" |
 | Late | The same in red |
 | Not planned on that day, and not late | "Not today" |
@@ -537,7 +537,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Boxes`, `BoxRow` | A group of choices on a scale, in boxes that fill the row, 4, 5 or 7 in each |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
-| `Dated` | A day in columns: "26 Dec · 2d" |
+| `Dated`, `Marked` | A day in columns: "26 Dec · 2d". What is done: "Today · 11:30" |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |

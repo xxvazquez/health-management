@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
-import { Dated, datedText } from "../parts/Dated";
+import { Dated, datedText, Marked } from "../parts/Dated";
 import { AddRow } from "../parts/Row";
 import { Things } from "../parts/Things";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { daysBetween } from "../time";
 import { useWorkout } from "./useWorkout";
-import { amount, type Exercise, type Lift } from "./workout";
+import { amount, savedOn, type Exercise, type Lift } from "./workout";
 
 /** The person's exercises, with the last weight before this day to start from. Those done on this day are marked, and open what was recorded. */
-export function WorkoutCard({ week, day, exercises, done, onPick, onEdit, onTrends, folding }: { week: ReactNode; day: string; exercises: Exercise[]; done: Lift[]; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
+export function WorkoutCard({ week, day, exercises, today, done, onPick, onEdit, onTrends, folding }: { week: ReactNode; day: string; today: string; exercises: Exercise[]; done: Lift[]; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const { lifts } = useWorkout();
   const lift = (id: string) => done.find((one) => one.item_id === id);
@@ -19,13 +19,13 @@ export function WorkoutCard({ week, day, exercises, done, onPick, onEdit, onTren
     const [now, last] = [lift(id), before(id)];
     return now ? amount(now, byId(id)) : last && `last ${amount(last, byId(id))}, ${datedText(last.date, day)}`;
   };
-  /** The weight and what stands behind it: the day of the last one in its column. That of this day stands alone. */
+  /** The weight and what stands behind it: the day of the last one in its column. That of this day has the hour it was saved. */
   const weight = (id: string) => {
     const one = lift(id) ?? before(id);
     return (
       one && (
         <span className="lifted">
-          <span>{amount(one, byId(id))}</span> {!lift(id) && <><span>·</span> <Dated date={one.date} day={day} /></>}
+          <span>{amount(one, byId(id))}</span> <span>·</span> {lift(id) ? <Marked date={day} today={today} clock={savedOn(one)} /> : <Dated date={one.date} day={day} />}
         </span>
       )
     );

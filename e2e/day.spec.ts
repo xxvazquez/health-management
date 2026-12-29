@@ -830,7 +830,6 @@ test.describe("day", () => {
     await page.goto("/demo/");
     await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByRole("button", { name: /^Make the bed/ }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "You" }).click();
     await expect(page.getByRole("button", { name: "Make the bed, done by you" })).toBeVisible();
     await page.getByRole("button", { name: "Diary", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();

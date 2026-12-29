@@ -1,3 +1,4 @@
+import { clockOf, dayOf } from "../time";
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { inOrderOf, savePrefs, withOrder } from "../parts/preferences";
@@ -67,6 +68,8 @@ export function exercisesFrom(items: Row[], preferences: Row | undefined): Exerc
 }
 export const saveExerciseOrder = (preferences: Row | undefined, ids: string[]): Change => savePrefs(preferences, withOrder(preferences, ORDER, ids));
 
+/** The hour a weight was last saved. Nothing when that was on a later day, which can be a correction. */
+export const savedOn = (lift: Lift) => (savedAt(lift) && dayOf(new Date(savedAt(lift))) === lift.date ? clockOf(lift.updated_at) : "");
 const savedAt = (lift: Lift) => Date.parse(String(lift.updated_at)) || 0;
 
 /** Every weight of these exercises, oldest first. Within a day only the time of saving tells which came last. */

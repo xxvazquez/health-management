@@ -23,7 +23,7 @@ export function useWorkoutDay({ day, today, record, week, onTrends }: Chosen): O
       return <DayBox key={last.item_id} tone="c-workout" icon={<ExerciseIcon name={exercise.name} size={18} />} text={last.weight_kg} unit={unitOf(exercise.unit).short} says={`${exercise.name}, ${amount(last, exercise)}`} onOpen={() => setOpen({ exercise, day: date, id: last.id })} />;
     });
   return {
-    card: <WorkoutCard week={exercises.length > 0 && week("workout", boxes)} day={day} exercises={exercises} done={byDay.get(day) ?? []} onPick={(exercise, saved) => (saved ? setOpen({ exercise, day, id: saved.id }) : record(() => setOpen({ exercise, day })))} onEdit={() => setOpen("edit")} onTrends={onTrends} folding={folding} />,
+    card: <WorkoutCard week={exercises.length > 0 && week("workout", boxes)} day={day} today={today} exercises={exercises} done={byDay.get(day) ?? []} onPick={(exercise, saved) => (saved ? setOpen({ exercise, day, id: saved.id }) : record(() => setOpen({ exercise, day })))} onEdit={() => setOpen("edit")} onTrends={onTrends} folding={folding} />,
     sheets: open === "edit" ? <WorkoutEdit today={today} onClose={close} /> : open && <WorkoutSheet key={`${open.exercise.id} ${open.day}`} exercise={open.exercise} day={open.day} today={today} id={open.id} onClose={close} />,
   };
 }

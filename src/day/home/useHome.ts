@@ -11,10 +11,14 @@ export const LISTS = {
 /** The list that a card and its windows are about. */
 export const WhichList = createContext<ListName>("home");
 
+/** The initial of the person whose phone this is. */
+export const MyInitial = createContext("");
+
 /** One list of tasks, and what was done. Routines have no partner, so nothing asks who did them. */
 export function useHome(given?: ListName) {
   const { rows, read, owner } = useData();
   const here = useContext(WhichList);
+  const mine = useContext(MyInitial);
   const list = given ?? here;
   const [items, entries, preferences, links, homes] = [rows("home_tasks"), rows("home_task_entries"), rows("user_preferences")[0], rows("partner_links"), rows("home_settings")];
   return useMemo(() => {
@@ -24,6 +28,8 @@ export function useHome(given?: ListName) {
     const known = new Set(tasks.map((task) => task.id));
     const done = doneFrom(entries, us).filter((one) => known.has(one.taskId));
     const names: Record<Who, string> = { me: "You", partner: partnerName(preferences), both: "Both" };
+    const theirs = names.partner.charAt(0).toUpperCase();
+    const initials: Record<Who, string> = { me: mine, partner: theirs, both: `${mine} ${theirs}` };
     const settings = home ? homeSettings(homes) : routineSettings(preferences, homes);
     /** Changes some settings of this list, from what is stored at that moment. */
     const set = async (changed: (now: ListSettings) => Partial<ListSettings>) => {
@@ -32,6 +38,6 @@ export function useHome(given?: ListName) {
       const [now] = await read("user_preferences");
       return setRoutines(now, changed(routineSettings(now, stored)));
     };
-    return { list, words: LISTS[list], us, tasks, done, names, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
-  }, [items, entries, preferences, links, homes, owner, list, read]);
+    return { list, words: LISTS[list], us, tasks, done, names, initials, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
+  }, [items, entries, preferences, links, homes, owner, list, read, mine]);
 }

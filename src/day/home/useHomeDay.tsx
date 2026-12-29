@@ -4,7 +4,6 @@ import { DayBox } from "../parts/DayBox";
 import type { Calendar } from "../Calendar";
 import type { Chosen, OnDay } from "../parts/onDay";
 import { dayAndMonth } from "../time";
-import { Animals } from "./Animals";
 import type { ListName } from "./home";
 import { HomeCard } from "./HomeCard";
 import { HomeEdit } from "./HomeEdit";
@@ -33,14 +32,14 @@ export const useRoutinesDay = (chosen: Pick<Chosen, "day" | "today" | "record" |
 
 /** The home tasks on Home. A box in the week leads to its day. */
 export function useHomeDay({ onPick, onTrends, ...chosen }: Pick<Chosen, "day" | "today" | "record" | "onTrends"> & { onPick: (date: string) => void }): OnDay & { boxes: (date: string) => ReactNode; month: ComponentProps<typeof Calendar>["home"] } {
-  const { counts, names, looks, us, done } = useHome("home");
+  const { counts, names, initials, looks, us, done } = useHome("home");
   return {
     month: { counts, names, looks },
     boxes: (date) =>
       (["me", "partner"] as const).map((who) => {
         const n = counts.get(date)?.[who];
         const other = counts.get(date)?.[who === "me" ? "partner" : "me"] ?? 0;
-        return n ? <DayBox key={who} tone={`c-${looks[who]}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<Animals who={looks[who]} size={18} />} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => onPick(date)} /> : null;
+        return n ? <DayBox key={who} tone={`c-${looks[who]}${n > other ? " more" : n < other ? " less" : " same"}`} icon={<b>{initials[who]}</b>} text={n} says={`${names[who]}, ${n} done, ${dayAndMonth(date)}`} onOpen={() => onPick(date)} /> : null;
       }),
     ...useCard("home", { ...chosen, onTrends: us.partner && done.length > 0 ? onTrends : undefined }),
   };

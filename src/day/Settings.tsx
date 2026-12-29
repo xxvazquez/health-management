@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { appVersion } from "@/lib/appVersion";
-import { connected, signOut, type Account } from "./account";
+import { connected, initialOf, signOut, type Account } from "./account";
 import { AREA_NAMES, AREAS, isShown, showArea } from "./areas";
 import { Help } from "./Help";
 import { Word } from "./parts/Button";
@@ -18,8 +18,7 @@ import { dateThem, isDated, type ListName } from "./home/home";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
-/** Whose records these are: the first letter of their email, or D for the demo. */
-const Initial = ({ account }: { account?: Account }) => <span className="tile initial">{(account?.email ?? "Demo").charAt(0).toUpperCase()}</span>;
+const Initial = ({ account }: { account?: Account }) => <span className="tile initial">{initialOf(account)}</span>;
 
 /** The initial at the top right, that opens Settings. While nobody is signed in, the way to sign in stands before it. */
 export function OpenSettings({ account, onOpen }: { account?: Account; onOpen: () => void }) {

@@ -94,14 +94,13 @@
 .day .fields input:not(.switch) { -webkit-background-clip: text; background-clip: text; }
 .day .fields input:autofill { -webkit-text-fill-color: var(--ink); }
 /* The circles of a sheet of paper, by day, or by week or month. */
-/* A choice in a slim line: as high to tap as anything, but slim to look at. */
+/* A choice in a slim line: as high to tap as anything, but slim to look at. What isn't chosen has its own colour too, only paler. */
 .day .slim { display: flex; gap: var(--between); padding: 0 var(--side); }
 .day .slim button { flex: 1; min-width: 0; min-height: var(--box); }
-.day .slim span { display: block; overflow: hidden; padding: 6px var(--gap); border-radius: var(--round); background: var(--field); text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
+.day .slim span { display: block; overflow: hidden; padding: 6px var(--gap); border-radius: var(--round); background: linear-gradient(rgb(255 255 255 / .6) 0 0), var(--s); text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); }
 .day .slim [aria-pressed="true"] span { background: var(--m); color: var(--k); }
-/* An icon needs no more than there is to tap. */
-.day .slim button:has(svg) { flex: none; min-width: var(--box); }
-.day .slim span:has(svg) { display: flex; justify-content: center; gap: var(--between); }
+/* An initial needs no more than there is to tap. */
+.day .slims .slim button { flex: none; min-width: var(--box); }
 /* What a heading turns on or off. A finger has the usual height, without making the heading higher. */
 .day .toggle { display: flex; align-items: center; gap: var(--gap); min-height: var(--box); margin: -6px calc(-1 * var(--gap)); padding: 0 var(--gap); font-size: var(--label); }
 .day input.switch { position: relative; width: 30px; height: 18px; border-radius: var(--round-card); background: var(--off); }
