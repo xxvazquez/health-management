@@ -165,6 +165,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
+- The arrow of a heading takes the tap in the last 44px, up to the edge. A word or an icon beside it, such as sort or tick all, begins where that ends, so that neither is tapped by mistake.
 
 ## Warnings
 
