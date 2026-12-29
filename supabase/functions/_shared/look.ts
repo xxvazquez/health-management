@@ -33,7 +33,7 @@ export interface Area {
   s: string;
   k: string;
 }
-export const HOME: Area = { name: "Our home", icon: "email-house.png", s: "#dfc6c6", k: "#3a2c2e" };
+export const HOME: Area = { name: "Our home", icon: "email-house.png", s: "#c2b2be", k: "#51444e" };
 
 export const SITE = "https://lauva.pl";
 /** The letters of the app. Some email apps, Gmail too, only use the letters of the device. */

@@ -221,8 +221,8 @@ More about why it looks as it does: [design system](design-system.md).
 
 | | Paints | Stool | Workout | Routines | Our home |
 |---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#a4bbba` | `#b0bccd` | `#d3c9b3` | `#dfc6c6` |
-| `--k` | Its icons | `#263235` | `#262f3a` | `#2c3438` | `#3a2c2e` |
+| `--s` | The header, and what is chosen or done | `#a4bbba` | `#b0bccd` | `#d3c9b3` | `#c2b2be` |
+| `--k` | Its icons | `#263235` | `#262f3a` | `#2c3438` | `#51444e` |
 | `--field` | Its boxes | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.

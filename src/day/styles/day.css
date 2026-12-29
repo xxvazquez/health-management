@@ -6,7 +6,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
   --card: #fff; --ink: #2c3438; --ink2: #59656a; --deep: #2c3438; --tap: #2c3438; --name: #2c3438; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --place: #dde2e4; --on-place: #2c3438; --in-day: #f5f5f5;
-  --bad: #7f4341; --bad-soft: #e5cfcd; --hardest: #849a9b; --hard: #9db1b1; --usual: #cddad9; --loose: #dccba6; --period: #c39aa0; --me: #dfc6c6; --partner: #c3cdd3;
+  --bad: #7f4341; --bad-soft: #d5b7b2; --hardest: #849a9b; --hard: #9db1b1; --usual: #cddad9; --loose: #dccba6; --period: #c39aa0; --me: #c2b2be; --partner: #c3cdd3;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
   --letters: var(--font-body), var(--font-more), sans-serif;
@@ -50,12 +50,12 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* One colour for each area, and for nothing else: all as light and as muted as each other, and only the hue is different. */
 .day .c-stool { --s: #a4bbba; --k: #263235; --gain: #7f9899; }
 .day .c-workout { --s: #b0bccd; --k: #262f3a; --gain: #7a8ba5; }
-.day .c-home { --s: #dfc6c6; --k: #3a2c2e; --gain: #b28a8d; }
+.day .c-home { --s: #c2b2be; --k: #51444e; --gain: #917e8b; }
 .day .c-routines { --s: #d3c9b3; --k: #2c3438; --gain: #c9c0a9; }
 /* What belongs to the whole app, such as the calendar and Settings. */
 .day .c-app { --s: #c6cfd2; --k: #2c3438; }
 /* Two people, never two shades of one colour, and both of them half and half. */
-.day .c-me { --s: var(--me); --k: #3a2c2e; }
+.day .c-me { --s: var(--me); --k: #51444e; }
 .day .c-partner { --s: var(--partner); --k: #262f3a; }
 .day .c-both { --s: linear-gradient(135deg, var(--me) 50%, var(--partner) 50%); --k: #3d3a40; }
 /* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen or done exactly that of the box around its icon. A person keeps the colour of the week. */
@@ -89,7 +89,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day :is(.press, .word) { min-height: var(--box); }
 .day .press { justify-content: center; background: color-mix(in srgb, var(--days) 60%, var(--card)); box-shadow: var(--shadow); text-align: center; }
 .day .press.main { background: color-mix(in srgb, var(--tap) 40%, var(--card)); color: var(--deep); }
-.day .press.bad { background: var(--bad-soft); color: var(--bad); }
+.day .press.bad { background: var(--bad-soft); color: var(--bad-ink); }
 .day .word { color: var(--tap); }
 .day .word.bad { color: var(--bad); }
 .day :is(.sheet > header, .corner, .top, h3) .word { color: inherit; font-size: var(--text); }
