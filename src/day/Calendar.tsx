@@ -10,15 +10,15 @@ import { TypeIcon } from "./stool/stoolIcons";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { useChanges } from "./parts/useSaving";
 import type { Counts, Who } from "./home/home";
-import { band, BANDS, face, furthest, type Stool } from "./stool/stool";
+import { band, BANDS, clockIn, face, furthest, type Stool } from "./stool/stool";
 import { dateOfMonth, dayAndMonth, monthDays, WEEKDAYS } from "./time";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 type Kind = (typeof KINDS)[number]["band"];
 
 /** Stool and period by month. The month is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
- * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon is the
- * type furthest from 4, over a dot for each, up to four. On Home it has the `home` tasks instead: how many each person did, in their colours.
+ * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon and the hour are
+ * those of the type furthest from 4, beside a dot for each, up to four. On Home it has the `home` tasks instead: how many each person did, in their colours.
  * With `recording`, holding Period in the legend turns it into marking: a tap on a day then makes it one of the period, or takes that away, until the next tap on the legend. */
 export function Calendar({ day, today, stools, period, recording = false, home, onPick, onClose }: { day: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(day.slice(0, 7));
@@ -58,19 +58,22 @@ export function Calendar({ day, today, stools, period, recording = false, home, 
           <div key={week.find(Boolean)}>
             {week.map((date, i) => {
               if (!date) return <i key={i} />;
-              const faces = stools?.get(date)?.map(face).filter((type) => shows(band(type))) ?? [];
+              const seen = stools?.get(date)?.filter((stool) => shows(band(face(stool)))) ?? [];
+              const faces = seen.map(face);
               const bleeding = period.has(date) && shows("period");
               const top = faces.length ? furthest(faces) : null;
+              const shown = seen.find((stool) => face(stool) === top);
               const did = (["me", "partner"] as const).flatMap((who) => (home?.counts.get(date)?.[who] ? [{ who, n: home.counts.get(date)![who] }] : []));
-              const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"}`, ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
+              const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
                   <span className={bleeding ? "number period" : "number"}>{dateOfMonth(date)}</span>
                   <span className={top === null ? "cell" : `cell t-${band(top)}`}>
                     {did.length > 0 && <span className="split">{did.map(({ who, n }) => <b key={who} className={`c-${home!.looks[who]}`}>{n}</b>)}</span>}
-                    {top !== null && <TypeIcon type={top} size={20} />}
+                    {top !== null && <TypeIcon type={top} size={18} />}
+                    {shown && <time>{clockIn(shown)}</time>}
                     {faces.length > 1 && (
-                      <span>
+                      <span className="dots">
                         {faces.slice(0, 4).map((type, k) => (
                           <u key={k} className={`t-${band(type)}`} />
                         ))}

@@ -106,7 +106,7 @@ it("has one font, and nothing bold", () => {
 
 it("takes every text size from the six there are", () => {
   // The hour under a stool, which has no room to grow, and what is typed into, where less than 16px makes an iPhone zoom in.
-  const own = [".day .box > span", ".day :is(.fields, .sign-in, .search) input, .day .lookback select"];
+  const own = [".day :is(.box > span, .cell)", ".day :is(.fields, .sign-in, .search) input, .day .lookback select"];
   const found = rules
     .filter(({ selector }) => selector.startsWith(".day") && !own.includes(selector))
     .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|item|text|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));

@@ -387,11 +387,11 @@ describe("the calendar", () => {
     tap(/^Calendar, /);
     const panel = await sheet();
     const now = () => within(panel).getAllByRole("button", { pressed: true })[0].getAttribute("aria-label")!.replace(/^[^,]+/, "");
-    expect(now()).toBe(", period, 2 stools");
+    expect(now()).toBe(", period, 2 stools at 05:00 and 06:00");
     tap("Hard", panel);
-    expect(now()).toBe(", 1 stool");
+    expect(now()).toBe(", 1 stool at 05:00");
     tap("Loose", panel);
-    expect(now()).toBe(", 2 stools");
+    expect(now()).toBe(", 2 stools at 05:00 and 06:00");
     tap("Hard", panel);
     tap("Loose", panel);
     tap("Usual", panel);
@@ -400,7 +400,7 @@ describe("the calendar", () => {
     expect(now()).toBe(", period");
     tap("Usual", panel);
     tap("Period", panel);
-    expect(now()).toBe(", period, 2 stools");
+    expect(now()).toBe(", period, 2 stools at 05:00 and 06:00");
   });
 
   it("adds one stool however quickly the type is tapped", async () => {

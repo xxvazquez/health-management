@@ -12,16 +12,18 @@
 /* Another day that is chosen. Today is only red. */
 .day [aria-pressed="true"]:not(.now) > .number { background: var(--days); }
 .day .days .now { color: var(--now); }
-.day .cell { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: calc(var(--box) - var(--less)); margin: 4px 0; border-radius: var(--round); background: var(--s); color: var(--k); }
+.day .cell { position: relative; width: calc(100% - 7px); height: calc(var(--box) - var(--less)); margin: 4px 0; border-radius: var(--round); }
+/* A lower box keeps its hour off the edge: the drawings have room above and below. */
+.day .six .cell > svg { margin-block: -3px; }
 .day .cell:not([class*="t-"]) { --s: var(--field); }
 /* What each person did, side by side. */
-.day .cell > .split { position: static; gap: 0; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; font-size: var(--label); }
+.day .cell > .split { display: flex; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; font-size: var(--label); }
 .day .split b { flex: 1; display: grid; place-items: center; background: var(--s); color: var(--k); }
 /* A day to come has a paler one. */
 .day .days :disabled > .cell { opacity: .35; }
 .day .number.period::before { bottom: -2px; }
-.day .cell > span { position: absolute; bottom: 4px; display: flex; gap: 3px; }
-.day .six .cell > span { bottom: 1px; }
+/* A dot for each of several stools, one below the other beside the icon and the hour. */
+.day .dots { position: absolute; top: 4px; right: 3px; display: grid; gap: 1px; }
 .day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
 .day .days + .legend { margin-top: 4px; }
 .day .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--side); padding: 0 var(--side); }
