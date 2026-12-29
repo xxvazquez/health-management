@@ -222,7 +222,7 @@ More about why it looks as it does: [design system](design-system.md).
 | | Paints | Stool | Workout | Routines | Our home |
 |---|---|---|---|---|---|
 | `--s` | The header, and what is chosen or done | `#a4bbba` | `#b0bccd` | `#d3c9b3` | `#c2b2be` |
-| `--k` | Its icons | `#263235` | `#262f3a` | `#2c3438` | `#51444e` |
+| `--k` | Its icons | `#3a4a49` | `#3d495a` | `#4f4a3e` | `#51444e` |
 | `--field` | Its boxes | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
@@ -740,15 +740,15 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 ### 1. Change a colour
 
-*Example: another colour for everything to tap.*
+*Example: another colour for the main button.*
 
-1. Open [`src/day/styles/day.css`](../src/day/styles/day.css) and find `--tap: #2c3438`.
+1. Open [`src/day/styles/day.css`](../src/day/styles/day.css) and find `--app: #c6cfd2`.
 2. Change it.
-3. Change `tap` in `LOOK` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) to the same.
+3. Change `app` in `LOOK` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) to the same.
 4. Run `npx vitest run src/day/styles/styles.test.ts`.
 5. Look at Diary, Trends, Home and Settings.
 
-**Also affected:** the main button is mixed from the same colour, and so is the button in emails.
+**Also affected:** the main button in emails, and the headers of what belongs to the whole app, such as Settings and the calendar.
 
 ### 2. Change the font
 

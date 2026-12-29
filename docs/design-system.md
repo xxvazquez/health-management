@@ -147,7 +147,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 |---|---|---|
 | The main action of a screen | Green box | Sign in, Try again, Back to Lauva |
 | Answers a question, and something is lost | Red box | Delete, Discard, Sign out |
-| Answers a question, and nothing is lost | Grey box for the way out or two equal answers, slate for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is slate |
+| Answers a question, and nothing is lost | Pale grey box for the way out or two equal answers, the blue-grey of the app (`--app`) for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is blue-grey |
 | Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
 | Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12 tasks, Forgot password?, Try the demo, Sign out |
 | Adds something | A plus: in a header, at the end of a row, or in a tile before the name in an empty card | Add your exercises |
@@ -160,7 +160,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 - `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word below the first few of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
-- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, plain grey (Cancel, Keep editing), and what it is for at the right, slate, or red when something is lost.
+- A small window only asks a question. It ends in two boxes of the same size: the way out at the left, pale grey (Cancel, Keep editing), and what it is for at the right, blue-grey, or red when something is lost.
 - Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.

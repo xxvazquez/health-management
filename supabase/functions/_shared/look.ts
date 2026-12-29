@@ -5,13 +5,12 @@
 export const LOOK = {
   card: "#fff",
   place: "#dde2e4",
-  "on-place": "#2c3438",
-  days: "#d3dadc",
+  "on-place": "#3d4a50",
+  app: "#c6cfd2",
   line: "#e2e6e7",
-  ink: "#2c3438",
+  ink: "#3d4a50",
   ink2: "#59656a",
-  deep: "#2c3438",
-  tap: "#2c3438",
+  deep: "#3d4a50",
   bad: "#7f4341",
   label: 12,
   text: 15,
@@ -22,8 +21,8 @@ export const LOOK = {
   box: 44,
 };
 export const LINES = 1.36;
-/** How much colour is in the header of an area and in the main button. The rest is white. */
-export const SHARES = { header: 0.78, button: 0.4 };
+/** How much colour is in the header of an area. The rest is white. */
+export const SHARES = { header: 0.78 };
 
 /** An area of the app, as the header of its card shows it. */
 export interface Area {
@@ -47,8 +46,6 @@ function mix(color: string, share: number, ground = LOOK.card): string {
 }
 
 export const letters = (size: "label" | "text" | "lead" | "page", color: string) => `font-size:${LOOK[size]}px;line-height:${LINES};color:${color};`;
-/** The main button of the app. */
-const MAIN = mix(LOOK.tap, SHARES.button);
 /** A button has a fine edge and a soft shadow, and a card floats a little above the page. */
 export const SHADOWS = { shadow: "0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e", float: "0 1px 2px #2229380f, 0 6px 16px -4px #2229381f, 0 18px 32px -16px #22293824" };
 const WIDE = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
@@ -103,7 +100,7 @@ const inDark = (area?: Area) => {
   const rules = [
     card("top", LOOK.place),
     area ? card("area", area.s) : "",
-    ground("main", MAIN, 0.4),
+    ground("main", LOOK.app, 0.3),
     ".box{box-shadow:none!important;}",
     `.rule{border-color:${mix(LOOK.card, 0.14, NIGHT)}!important;}`,
     words("ink", mix(LOOK.card, 0.88, NIGHT)),
@@ -154,5 +151,5 @@ export const emailPage = ({ title, when, card, open = "Open Lauva", link, why }:
   topOf(title, when) +
   GAP +
   (card ? areaOf(card) + GAP : "") +
-  `<tr><td class="main box" align="center" bgcolor="${MAIN}" style="mso-padding-alt:12px ${LOOK.side}px;background:${MAIN};border-radius:${LOOK["round-card"]}px;box-shadow:${SHADOWS.shadow};"><a class="ink" href="${link}" target="_blank" style="display:block;padding:12px ${LOOK.side}px;text-decoration:none;${letters("text", LOOK.deep)}line-height:20px;">${open}</a></td></tr>` +
+  `<tr><td class="main box" align="center" bgcolor="${LOOK.app}" style="mso-padding-alt:12px ${LOOK.side}px;background:${LOOK.app};border-radius:${LOOK["round-card"]}px;box-shadow:${SHADOWS.shadow};"><a class="ink" href="${link}" target="_blank" style="display:block;padding:12px ${LOOK.side}px;text-decoration:none;${letters("text", LOOK.deep)}line-height:20px;">${open}</a></td></tr>` +
   `<tr><td class="note" style="padding:${LOOK.side}px ${LOOK.side}px 0;${NOTE}">${why}</td></tr></table>${outlook("</td></tr></table>")}</td></tr></table></body></html>`;
