@@ -131,7 +131,7 @@ src/
 supabase/schema.sql   the database
 e2e/                  browser tests
 supabase/functions/   home-reminders sends the emails
-scripts/              make the icons, the lettering and the licences
+scripts/              make the icons, the lettering, the palette and the licences
 docs/                 the detail behind this page
 ```
 
@@ -168,6 +168,7 @@ Schema changes aren't deployed: run them in Supabase's SQL editor **before** pus
 | [Architecture](docs/architecture.md) | Files, saving, days and times, Edit stool, testing, backups |
 | [Data model](docs/data-model.md) | What is stored, and where |
 | [Design system](docs/design-system.md) | Colours, sizes and icons |
+| [Palette](docs/palette.md) | Every colour as a picture, with its code |
 
 ---
 

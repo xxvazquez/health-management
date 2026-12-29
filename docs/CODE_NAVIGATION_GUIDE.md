@@ -956,6 +956,7 @@ Look at it as narrow as a phone: 375 pixels.
 | A table or column | [`docs/data-model.md`](data-model.md) |
 | How saving, emails or publishing work | [`docs/architecture.md`](architecture.md) |
 | A colour, size or icon rule | [`docs/design-system.md`](design-system.md) |
+| The picture of all colours | [`docs/palette.md`](palette.md), drawn by [`scripts/palette.mjs`](../scripts/palette.mjs) |
 
 ### 4. Publish
 

@@ -99,15 +99,17 @@ While a record of an earlier day is added or changed, its day stands beside the 
 
 ## Colour
 
+Every colour with its name and code is on the [palette](palette.md).
+
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
 - The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above.
-- What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
-- The initial is white on the coloured top of a page, and that soft blue on its white row in Settings.
+- What belongs to the whole app, such as the calendar and Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
+- The initial is white on the coloured top of a page, and that blue-grey on its white row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - On Home a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
-- What two people did has two colours, mauve and charcoal, never two shades of one. What they did together is half of each.
+- What two people did has two colours, mauve and blue, never two shades of one. What they did together is half of each.
 
 ## Charts
 
@@ -145,7 +147,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 | What it does | How it looks | Such as |
 |---|---|---|
-| The main action of a screen | Green box | Sign in, Try again, Back to Lauva |
+| The main action of a screen | Box in the light blue-grey of the app | Sign in, Try again, Back to Lauva |
 | Answers a question, and something is lost | Red box | Delete, Discard, Sign out |
 | Answers a question, and nothing is lost | Pale grey box for the way out or two equal answers, the blue-grey of the app (`--app`) for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is blue-grey |
 | Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
@@ -162,7 +164,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
 - A small window only asks a question. It ends in two boxes of the same size: the way out at the left, pale grey (Cancel, Keep editing), and what it is for at the right, blue-grey, or red when something is lost.
 - Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.
-- A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
+- A colour never makes another kind. The main box has the light blue-grey of the app. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
 - The arrow of a heading takes the tap up to the edge of the screen. The area of a word or an icon beside it, such as sort, ends before that, so that neither is tapped by mistake.
@@ -202,6 +204,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
 - **The logo's colours** are those of the areas: misty green, blue, sand and mauve, with the deep rose of the period in the large dot
+- `docs/images/palette.svg` is the [palette](palette.md), drawn from `day.css` by `node scripts/palette.mjs`. Run it after changing a colour or the logo
 - Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
   - **Top:** a card in the cool grey of a chosen day, the title and the logo without its name. Below it, the day or the days it is about.
