@@ -155,7 +155,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               end={
                 <OnBand>
                   {kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
-                  <Word onClick={() => pick(some.map(({ key }) => key), on.length < some.length)}>{on.length < some.length ? "All" : "None"}</Word>
+                  {some.length > 1 && <Word onClick={() => pick(some.map(({ key }) => key), on.length < some.length)}>{on.length < some.length ? "Tick all" : "Untick all"}</Word>}
                 </OnBand>
               }
               words={some.map(({ key }) => key)}
