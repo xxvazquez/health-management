@@ -151,7 +151,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
 | Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12 tasks, Forgot password?, Try the demo, Sign out |
 | Adds something | A plus: in a header, at the end of a row, or in a tile before the name in an empty card | Add your exercises |
-| Does something to what is on screen | Its own icon | Back, sort, edit, move, archive, delete, print, tick all |
+| Does something to what is on screen | Its own icon | Back, sort, edit, move, archive, delete, print |
 | Opens a thing of its own | Row with an arrow to the right | Help, an exercise in Trends |
 | Opens and closes what is below it | Heading with an arrow up or down | Symptoms, Weekly |
 | Chooses one of several | The value with two small arrows | Today, 6 months |
@@ -165,7 +165,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - A colour never makes another kind. Green is to tap, and the main box is filled with it. Red loses something or leaves. The other answer is grey, the same in every area.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
-- The arrow of a heading takes the tap in the last 44px, up to the edge. A word or an icon beside it, such as sort or tick all, begins where that ends, so that neither is tapped by mistake.
+- The arrow of a heading takes the tap up to the edge of the screen. The area of a word or an icon beside it, such as sort, ends before that, so that neither is tapped by mistake.
 
 ## Warnings
 

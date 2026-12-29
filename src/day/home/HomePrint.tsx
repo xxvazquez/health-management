@@ -7,7 +7,6 @@ import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
 import { Hint, Quiet } from "../parts/Message";
-import { OnBand } from "../parts/Section";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { addMonths, monthName } from "../time";
@@ -52,8 +51,8 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
     setReady(null);
     void change(async () => [await set(changed)]);
   };
-  const pick = (keys: string[], on: boolean) => {
-    setPicked((before) => ({ ...before, ...Object.fromEntries(keys.map((key) => [key, on])) }));
+  const pick = (key: string, on: boolean) => {
+    setPicked((before) => ({ ...before, [key]: on }));
     setReady(null);
   };
 
@@ -146,28 +145,18 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       {KINDS.map(({ name, kinds }) => {
         const some = pages.filter((page) => kinds.includes(page.kind));
         const on = some.filter((page) => isPicked(page.key, page.kind));
-        const whole = on.length === some.length;
         const page = (key: string) => some.find((other) => other.key === key)!;
         return (
           some.length > 0 && (
             <Things
               key={name}
               heading={name}
-              end={
-                <OnBand>
-                  {kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
-                  {some.length > 1 && (
-                    <button aria-label={`${whole ? "Untick" : "Tick"} all`} onClick={() => pick(some.map(({ key }) => key), !whole)}>
-                      <Icon name={whole ? "allTicked" : on.length ? "someTicked" : "noneTicked"} />
-                    </button>
-                  )}
-                </OnBand>
-              }
+              end={kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
               words={some.map(({ key }) => key)}
               chosen={on.map(({ key }) => key)}
               name={(key) => page(key).name}
               icon={(key) => pictureOf(page(key))}
-              onPick={(key) => pick([key], !isPicked(key, page(key).kind))}
+              onPick={(key) => pick(key, !isPicked(key, page(key).kind))}
             />
           )
         );
