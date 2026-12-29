@@ -53,7 +53,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
-| Boxes in the week | Below the dates on Home, and below History in the cards of Stool and Workout, in the same columns and without a shade for the day chosen. With three or four days two boxes of a kind stand beside each other, and one alone takes the whole line |
+| Boxes in the week | Below the dates on Home, and below History in the cards of Stool and Workout, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day. With 3 to 6 days a unit stands beside its amount as long as both fit, and with 7 below it |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: green, or in the colour of the header when it stands in one, as Done does |

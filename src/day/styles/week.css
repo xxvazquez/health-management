@@ -34,18 +34,11 @@
 .day .box > span { display: grid; place-items: center; align-content: center; width: var(--stool); height: 38px; border-radius: var(--round-small); background: var(--s); color: var(--k); font-size: 10px; line-height: 12px; font-variant-numeric: tabular-nums; }
 .day .box:has(small) { height: 54px; }
 .day .box:has(small) > span { height: 50px; }
-/* With fewer days a box is as wide as its day, and an amount has room for its unit beside it. */
+/* With fewer days a box is as wide as its day, and an amount has its unit beside it as long as both fit. */
 .day .week:not(.days7) { --stool: calc(100% - 10px); }
-.day .days3 .box { height: 42px; }
-.day .days3 .box > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; height: 38px; }
-.day .days3 .box svg { flex: 0 0 100%; }
-/* Three or four days are wide enough for two boxes of a kind beside each other. One without another beside it takes the whole line. */
-.day :is(.days3, .days4) .kind { --stool: calc(100% - 4px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 3px; }
-.day :is(.days3, .days4) .box:last-child:nth-child(odd) { grid-column: 1 / -1; }
-/* Boxes on one line are equally high, with a unit or without. */
-.day .days4 .box { align-items: stretch; height: auto; min-height: 42px; padding: 2px 0; }
-.day .days4 .box:has(small) { min-height: 54px; }
-.day .days4 .box > span { height: auto; }
+.day .week:not(.days7) .box { height: auto; padding: 2px 0; }
+.day .week:not(.days7) .box > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; height: auto; min-height: 38px; }
+.day .week:not(.days7) .box svg { flex: 0 0 100%; }
 .day .box small { max-width: 100%; overflow: clip visible; color: inherit; font-size: inherit; line-height: inherit; text-overflow: ellipsis; }
 /* Whoever did more that day has the full colour, the other a pale one, and both the one between when it is the same. */
 .day .box.more > span { background: var(--s); }
