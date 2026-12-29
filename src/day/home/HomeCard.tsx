@@ -60,8 +60,8 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
     const one = sheet(task) ?? waited(task);
     return one && (one.covers === "day" ? <Dated date={one.date} day={day} /> : writeDone(one, day));
   };
-  /** The longest count of days in the card, for the width of its column. */
-  const longest = Math.max(1, ...offered.map((task) => waited(task)).filter((one) => one?.covers === "day").map((one) => daysBetween(one!.date, day)));
+  /** The longest count of days in a section, for the width of its column. */
+  const longest = (tasks: HomeTask[]) => Math.max(1, ...tasks.map((task) => waited(task)).filter((one) => one?.covers === "day").map((one) => daysBetween(one!.date, day)));
   const late = (task: HomeTask) => {
     const last = waited(task);
     return last !== undefined && isLate(task, last, day);
@@ -151,7 +151,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
                 tone={(id) => (us.partner ? `c-${looks[whoDid(that(byId(id)))!]}` : "")}
                 last={(id) => since(byId(id))}
                 late={(id) => late(byId(id))}
-                days={longest}
+                days={longest(group.tasks)}
                 count={(id) => ({ n: byOf(byId(id)).length, most: mostADay(byId(id)) })}
                 onPick={(id) => pick(byId(id))}
               />

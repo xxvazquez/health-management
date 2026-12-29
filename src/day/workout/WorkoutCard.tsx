@@ -31,8 +31,8 @@ export function WorkoutCard({ day, exercises, today, done, onPick, onEdit, onTre
   };
   /** An archived one still shows on a day it was done. */
   const offered = exercises.filter((exercise) => exercise.on || lift(exercise.id));
-  /** The longest count of days, for the width of its column. */
-  const longest = Math.max(1, ...offered.map(({ id }) => before(id)).map((last) => (last ? daysBetween(last.date, day) : 1)));
+  /** The longest count of days in the rows that show one, for the width of its column. */
+  const longest = Math.max(1, ...offered.map(({ id }) => (lift(id) ? undefined : before(id))).map((last) => (last ? daysBetween(last.date, day) : 1)));
   return (
     <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" onEdit={onEdit} onTrends={onTrends} {...folding}>
       {offered.length > 0 ? (
