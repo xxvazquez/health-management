@@ -146,6 +146,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       {KINDS.map(({ name, kinds }) => {
         const some = pages.filter((page) => kinds.includes(page.kind));
         const on = some.filter((page) => isPicked(page.key, page.kind));
+        const whole = on.length === some.length;
         const page = (key: string) => some.find((other) => other.key === key)!;
         return (
           some.length > 0 && (
@@ -155,7 +156,11 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               end={
                 <OnBand>
                   {kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
-                  {some.length > 1 && <Word onClick={() => pick(some.map(({ key }) => key), on.length < some.length)}>{on.length < some.length ? "Tick all" : "Untick all"}</Word>}
+                  {some.length > 1 && (
+                    <button aria-label={`${whole ? "Untick" : "Tick"} all`} onClick={() => pick(some.map(({ key }) => key), !whole)}>
+                      <Icon name={whole ? "allTicked" : on.length ? "someTicked" : "noneTicked"} />
+                    </button>
+                  )}
                 </OnBand>
               }
               words={some.map(({ key }) => key)}

@@ -150,7 +150,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
 | Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12 tasks, Forgot password?, Try the demo, Sign out |
 | Adds something | A plus: in a header, at the end of a row, or in a tile before the name in an empty card | Add your exercises |
-| Does something to what is on screen | Its own icon | Back, sort, edit, move, archive, delete, print |
+| Does something to what is on screen | Its own icon | Back, sort, edit, move, archive, delete, print, tick all |
 | Opens a thing of its own | Row with an arrow to the right | Help, an exercise in Trends |
 | Opens and closes what is below it | Heading with an arrow up or down | Symptoms, Weekly |
 | Chooses one of several | The value with two small arrows | Today, 6 months |
