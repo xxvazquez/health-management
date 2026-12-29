@@ -348,7 +348,7 @@ flowchart LR
 | Paper | A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws it has its own measures, apart from `styles/` |
 | Months | Last month, this one and the 12 after it, whole or from the 17th |
 | Pages | A task's category names its page, and its heading groups it there. Its note is printed below its name, unless **Print** on the note is off |
-| Chosen from the start | Daily pages always. Longer ones in a month when a new sheet of theirs begins |
+| Chosen from the start | Every page, also after another month is chosen. A tap leaves one out |
 | Weekly and yearly sheets | The first one printed sets the date that later ones count from |
 
 - Where the phone doesn't share the PDF after the first tap, Share asks for another.

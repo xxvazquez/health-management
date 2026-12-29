@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sheetPages, splitPage, startsIn, weekBlocks, weekColumns, yearBlock } from "./sheets";
+import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sheetPages, splitPage, weekBlocks, weekColumns, yearBlock } from "./sheets";
 import { normalisePath } from "./sheetsPdf";
 import { changeTask, tasksFrom, type HomeTask } from "./home";
 
@@ -89,12 +89,6 @@ describe("blocks", () => {
     expect(weekBlocks("2027-03-01", "2026-12-14", false)).toEqual(["2026-12-14", "2027-03-29"]);
     expect(yearBlock("2027-11-01", "2026-12-14")).toBe("2026-12-01");
     expect(yearBlock("2027-12-01", "2026-12-14")).toBe("2027-12-01");
-  });
-  it("knows when a new sheet starts", () => {
-    expect(startsIn("weekly", "2027-01-01", "2026-12-14")).toBe(false);
-    expect(startsIn("weekly", "2027-03-01", "2026-12-14")).toBe(true);
-    expect(startsIn("monthly", "2027-12-01", "2026-12-14")).toBe(true);
-    expect(startsIn("daily", "2027-05-01", "2026-12-14")).toBe(true);
   });
   it("names each kind's span, with the months as in the app", () => {
     expect(kindSpan("weekly", "2027-01-01", { started: "2026-12-14", fromHalf: false }).replace(/\s/g, " ")).toBe("14 Dec 26 – 28 Mar 27");

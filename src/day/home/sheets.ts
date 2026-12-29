@@ -259,18 +259,6 @@ export function kindSpan(kind: Exclude<SheetKind, "daily">, month: string, { sta
   return writeSpan(first, monthAfter(first, 11), { month: "short", year: "2-digit" });
 }
 
-/** Does a new block of this kind start in the month? Daily sheets always do. */
-export function startsIn(kind: SheetKind, month: string, started: string): boolean {
-  if (kind === "daily") return true;
-  const first = monthStart(month);
-  const next = monthAfter(first, 1);
-  if (kind === "weekly") {
-    const block = weekBlock(addDays(next, -1), started);
-    return block >= first && block < next;
-  }
-  return yearBlock(first, started) === first;
-}
-
 /** The PDF's file name. */
 export function sheetFileName(name: string, month: string, fromHalf: boolean): string {
   return `${name} – ${monthOf(month)}${fromHalf ? " (from 17th)" : ""}.pdf`;

@@ -12,7 +12,7 @@ import { useChanges } from "../parts/useSaving";
 import { addMonths, monthName } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
 import { Picture } from "../parts/pictures";
-import { kindSpan, paperPages, sheetFileName, sheetPages, startsIn, type SheetKind, type SheetPage } from "./sheets";
+import { kindSpan, paperPages, sheetFileName, sheetPages, type SheetKind, type SheetPage } from "./sheets";
 import type { ListSettings } from "./home";
 import { useHome } from "./useHome";
 
@@ -41,8 +41,9 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const pages = useMemo(() => sheetPages(tasks), [tasks]);
   const first = `${month}-01`;
   const started = settings.started ?? first;
-  const isPicked = (key: string, kind: SheetKind) => picked[key] ?? startsIn(kind, first, started);
-  const chosen = pages.filter((page) => isPicked(page.key, page.kind));
+  /** Every page, until one is left out. */
+  const isPicked = (key: string) => picked[key] ?? true;
+  const chosen = pages.filter((page) => isPicked(page.key));
   const daily = pages.filter((page) => page.kind === "daily");
   const country = settings.country ?? "";
   const off = country ? daily.map((page) => page.name).filter((name) => settings.holidaysOff?.includes(name)) : [];
@@ -144,7 +145,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       {pages.length === 0 && <Quiet>No {words.many} to print yet.</Quiet>}
       {KINDS.map(({ name, kinds }) => {
         const some = pages.filter((page) => kinds.includes(page.kind));
-        const on = some.filter((page) => isPicked(page.key, page.kind));
+        const on = some.filter((page) => isPicked(page.key));
         const page = (key: string) => some.find((other) => other.key === key)!;
         return (
           some.length > 0 && (
@@ -156,7 +157,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               chosen={on.map(({ key }) => key)}
               name={(key) => page(key).name}
               icon={(key) => pictureOf(page(key))}
-              onPick={(key) => pick(key, !isPicked(key, page(key).kind))}
+              onPick={(key) => pick(key, !isPicked(key))}
             />
           )
         );
