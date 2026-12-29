@@ -100,6 +100,7 @@ While a record of an earlier day is added or changed, its day stands beside the 
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
+- The seven stool types have only the icon in the box, with the number below it and Hard, Usual and Loose above.
 - What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
 - The initial is white on the coloured top of a page, and that soft blue on its white row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool, with the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.

@@ -212,16 +212,18 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
 export function Types({ chosen = [], label, onPick }: { chosen?: number[]; label: (type: number) => string; onPick: (type: number) => void }) {
   return (
     <>
+      <div className="bands" aria-hidden="true">
+        <BandNames />
+      </div>
       <div className="types">
         {TYPES.map((type) => (
           <button key={type} className={`t-${band(type)}`} aria-label={label(type)} aria-pressed={chosen.length ? chosen.includes(type) : undefined} onClick={() => onPick(type)}>
-            <TypeIcon type={type} size={28} />
+            <span className="tile">
+              <TypeIcon type={type} size={28} />
+            </span>
             {type}
           </button>
         ))}
-      </div>
-      <div className="bands" aria-hidden="true">
-        <BandNames />
       </div>
     </>
   );
