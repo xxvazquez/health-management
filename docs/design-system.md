@@ -185,7 +185,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
 | The two people | Lucide's panda and our own zebra (`home/Animals.tsx`) |
 
-- Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as Phosphor's.
+- Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as Phosphor's, 1.25px at any size (`Drawing`).
 - More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest. The balls of Size are filled, because their size is what they say.
 
 ## What the tests guard
