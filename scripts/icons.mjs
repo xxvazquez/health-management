@@ -56,7 +56,7 @@ async function square(size, share, background) {
 await sharp(mark).resize({ width: 384 }).webp({ quality: 92 }).toFile("public/logo.webp");
 // The logo at the top of an email. Email apps keep a picture by its name, so a
 // different one needs a new name. Four times as large as it is shown, for sharp screens.
-await sharp(mark).resize({ width: 120, height: 96, fit: "contain", background: CLEAR }).png({ compressionLevel: 9 }).toFile("public/icons/email-mark.png");
+await sharp(mark).resize({ width: 120, height: 96, fit: "contain", background: CLEAR }).png({ compressionLevel: 9 }).toFile("public/icons/email-logo.png");
 // The house in the header of its card, as in the app, in the colour of that area.
 const house = readFileSync("src/day/parts/house.ts", "utf8").match(/"[^"]+"/g).map((line) => `<path d=${line}/>`).join("");
 const css = readFileSync("src/day/styles/day.css", "utf8");
