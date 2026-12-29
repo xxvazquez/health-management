@@ -4,7 +4,7 @@ import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone 
 import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, namedDay, shortDay, WEEKDAYS, weekday, weekStart } from "../time";
+import { addDays, clockOf, dayOf, namedDay, shortDay, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, yearBlock } from "./sheets";
 
 export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
@@ -69,6 +69,8 @@ export interface Done {
   date: string;
   covers: Covers;
   amount: number;
+  /** The moment it was marked, which can be on a later day. */
+  at?: string;
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -115,7 +117,7 @@ export function usFrom(links: Row[], me: string): Us {
 export function doneFrom(rows: Row[], { me }: Us): Done[] {
   return rows
     .filter((row) => text(row.date) && text(row.covers))
-    .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0 }));
+    .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0, at: text(row.created_at) || undefined }));
 }
 
 const groupOf = (task: HomeTask) => GROUPS.find((group) => group.fits(task))!;
@@ -154,6 +156,12 @@ export const within = (done: Done[], task: HomeTask, covers: Covers, start: stri
 
 /** What was filled in from a weekly or longer sheet for the time around this day. */
 export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
+
+/** The hour the last of these was marked, if that was on their own day: the hour of another day says nothing about this one. */
+export function markedAt(done: Done[]): string {
+  const at = done.flatMap((one) => (one.covers === "day" && one.at && dayOf(new Date(one.at)) === one.date ? [Date.parse(one.at)] : []));
+  return at.length ? clockOf(new Date(Math.max(...at)).toISOString()) : "";
+}
 
 /** The day one was done, for a small box: "Tu 22 Dec". */
 export const writeDone = (one: Done, day: string) => written(one, day, shortDay);

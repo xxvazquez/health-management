@@ -8,8 +8,8 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
-import { addDays, dayOf, weekStart } from "../time";
-import { isLate, nextEmail, type Covers, type Done, type HomeTask, type Repeat } from "./home";
+import { addDays, dayOf, momentOf, weekStart } from "../time";
+import { isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat } from "./home";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -205,7 +205,7 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec, late$/ });
     await press(/^Bed/);
     await press("You", await screen.findByRole("dialog"));
-    expect(await screen.findByRole("button", { name: "Bed, done by you" })).not.toHaveTextContent("Dec");
+    expect(await screen.findByRole("button", { name: "Bed, done by you" })).toHaveTextContent("24 Dec · 12:00");
   } finally {
     vi.useRealTimers();
   }
@@ -227,6 +227,15 @@ it("stands every task below how often it comes, and says when it isn't for that 
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("gives the hour a task was marked, but never that of a later day", () => {
+  const one = (at?: string) => ({ id: "d", taskId: "t", who: "me" as const, date: "2026-12-28", covers: "day" as const, amount: 1, at });
+  const at = (day: string, clock: string) => one(momentOf(day, clock));
+  expect(markedAt([at("2026-12-28", "11:30"), at("2026-12-28", "18:05")])).toBe("18:05");
+  // After midnight still belongs to the day before, until 3.
+  expect(markedAt([at("2026-12-28", "01:15")])).toBe("01:15");
+  expect([markedAt([at("2026-12-29", "09:00")]), markedAt([one()])]).toEqual(["", ""]);
 });
 
 it("calls a task late once it has waited longer than planned", () => {

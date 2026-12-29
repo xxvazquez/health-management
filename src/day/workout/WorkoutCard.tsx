@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
 import { Dated, datedText } from "../parts/Dated";
-import { Icon } from "../parts/icons";
 import { AddRow } from "../parts/Row";
 import { Things } from "../parts/Things";
 import { ExerciseIcon } from "./ExerciseIcon";
@@ -20,13 +19,13 @@ export function WorkoutCard({ week, day, exercises, done, onPick, onEdit, onTren
     const [now, last] = [lift(id), before(id)];
     return now ? amount(now, byId(id)) : last && `last ${amount(last, byId(id))}, ${datedText(last.date, day)}`;
   };
-  /** The weight and what stands behind it, the day of the last one in its column, or right beside it a tick for one of this day. */
+  /** The weight and what stands behind it: the day of the last one in its column. That of this day stands alone. */
   const weight = (id: string) => {
     const one = lift(id) ?? before(id);
     return (
       one && (
         <span className="lifted">
-          <span>{amount(one, byId(id))}</span> {lift(id) ? <Icon name="done" /> : <><span>·</span> <Dated date={one.date} day={day} /></>}
+          <span>{amount(one, byId(id))}</span> {!lift(id) && <><span>·</span> <Dated date={one.date} day={day} /></>}
         </span>
       )
     );
@@ -49,7 +48,6 @@ export function WorkoutCard({ week, day, exercises, done, onPick, onEdit, onTren
           icon={(id) => <ExerciseIcon name={byId(id).name} />}
           last={weight}
           days={longest}
-          answer={() => null}
           onPick={(id) => onPick(byId(id), lift(id))}
         />
       ) : (

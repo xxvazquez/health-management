@@ -3,7 +3,7 @@
 import { useState, type ComponentProps } from "react";
 import { useData } from "@/data/DataProvider";
 import { Card, type Folding } from "../parts/Card";
-import { Dated, datedText } from "../parts/Dated";
+import { Dated, datedText, Marked } from "../parts/Dated";
 import { Icon } from "../parts/icons";
 import { Month } from "../parts/Month";
 import { NotSaved } from "../parts/NotSaved";
@@ -11,11 +11,11 @@ import { Picture } from "../parts/pictures";
 import { AddRow } from "../parts/Row";
 import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
-import { Answer, Done, Things } from "../parts/Things";
+import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
 import { daysBetween } from "../time";
 import { Animals } from "./Animals";
-import { doneFrom, inGroups, isLate, isOff, lastDone, mostADay, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
+import { doneFrom, inGroups, isLate, isOff, lastDone, markedAt, mostADay, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
 import { useHome } from "./useHome";
@@ -54,9 +54,10 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
     const last = waited(task);
     return last ? (last.covers === "day" ? datedText(last.date, day) : writeDone(last, day)) : null;
   };
-  /** The same with every part in its column. A sheet of a week or more doesn't say on which day, so that has no count of days. */
+  /** The same with every part in its column, and for one done on this day the hour it was marked. A sheet of a week or more doesn't say on which day, so that has no count of days. */
   const since = (task: HomeTask) => {
     if (off(task)) return "Not today";
+    if (dated && !sheet(task) && that(task).length) return <Marked date={day} clock={markedAt(that(task))} />;
     const one = sheet(task) ?? waited(task);
     return one && (one.covers === "day" ? <Dated date={one.date} day={day} /> : writeDone(one, day));
   };
@@ -74,6 +75,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
     const last = earlier(task);
     return [task.name, off(task) && "not today", last && `last ${last}`, late(task) && "late"].filter(Boolean).join(", ");
   };
+  const about = (task: HomeTask) => (dated && markedAt(that(task)) ? `at ${markedAt(that(task))}` : undefined);
   const months = <Month month={sheets.month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={sheets.onMonth} />;
   const alone = !us.partner;
   const people = !alone && (
@@ -94,20 +96,10 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
     if (that(task).length) go();
     else record(go, off(task) ? task.name : undefined);
   };
+  /** The animals of whoever did it, for two people. */
   const answer = (task: HomeTask) => {
     const by = byOf(task);
-    const most = mostADay(task);
-    if (!us.partner) return <Done n={by.length} most={most} />;
-    return (
-      by.length > 0 && (
-        <Answer>
-          {(["me", "partner"] as const).filter((one) => by.includes(one) || by.includes("both")).map((one) => (
-            <Animals key={one} who={looks[one]} size={20} />
-          ))}
-          {by.length < most && `${by.length} of ${most}`}
-        </Answer>
-      )
-    );
+    return us.partner && (["me", "partner"] as const).filter((one) => by.includes(one) || by.includes("both")).map((one) => <Animals key={one} who={looks[one]} size={20} />);
   };
 
   return (
@@ -156,10 +148,12 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
                 chosen={part.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}
                 name={(id) => byId(id).name}
                 says={(id) => says(byId(id))}
+                about={(id) => about(byId(id))}
                 icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />}
                 last={(id) => since(byId(id))}
                 late={(id) => late(byId(id))}
                 days={longest}
+                count={(id) => ({ n: byOf(byId(id)).length, most: mostADay(byId(id)) })}
                 answer={(id) => answer(byId(id))}
                 onPick={(id) => pick(byId(id))}
               />
@@ -174,7 +168,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
             chosen={byOf(giving)}
             name={(one) => names[one as Who]}
             icon={(one) => <Animals who={looks[one as Who]} size={20} />}
-            answer={(one) => <Done n={byOf(giving).filter((by) => by === one).length} most={mostADay(giving)} />}
+            count={(one) => ({ n: byOf(giving).filter((by) => by === one).length, most: mostADay(giving) })}
             onPick={(one) => {
               void give(giving, one as Who);
               setGiving(null);

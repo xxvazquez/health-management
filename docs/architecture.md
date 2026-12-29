@@ -265,7 +265,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 | A task or routine that is | Shows at the right |
 |---|---|
-| Done that day | A tick, or the animal of whoever did it |
+| Done that day | A tick on its icon, and the date and the hour it was marked at the right: "28 Dec · 11:30". For two people the animal of whoever did it stands before that. Marked on a later day, it has only the date (`markedAt`). Before all planned times are done it says "1 of 2" and has no tick |
 | Not done, but earlier | "26 Dec · 2d" |
 | Late | The same in red |
 | Not planned on that day, and not late | "Not today" |

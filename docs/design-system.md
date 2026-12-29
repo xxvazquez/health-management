@@ -49,7 +49,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
 | Groups of choices | Begin and end on those margins. Boxes share the width of the row, they never float in it |
 | Boxes or rows | What stands on a scale, such as a type, a size, a colour or minutes, is in boxes beside each other (`Boxes`). Everything with a name is in rows below each other (`Things`): its icon in a tile that gets darker once chosen, the name, and the answer at the right. The whole row takes the tap, and nothing empty waits to be filled |
-| Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d" |
+| Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d". Once done: "28 Dec · 11:30", the hour it was marked |
 | White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Lines of a list | A divider between them. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below, so it is a little higher than 44px |
@@ -100,6 +100,7 @@ While a record of an earlier day is added or changed, its day stands beside the 
 ## Colour
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
+- In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
 - The seven stool types have only the icon in the box, with the number below it and Hard, Usual and Loose above.
 - What belongs to the whole app, such as the calendar and Settings, has a header in a soft blue (`.c-app`), never the grey of the page.
 - The initial is white on the coloured top of a page, and that soft blue on its white row in Settings.

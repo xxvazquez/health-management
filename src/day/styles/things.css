@@ -5,8 +5,12 @@
 /* As white above the first and below the last as between two, so nothing around it adds any. */
 .day :is(.things button, .line) { display: flex; align-items: center; width: 100%; min-height: var(--box); border-radius: 0; }
 .day .things button { flex-wrap: wrap; gap: 0 10px; padding: 4px 0; }
-.day .things .tile { flex: none; width: var(--wide-tile); }
+.day .things .tile { position: relative; flex: none; width: var(--wide-tile); }
+/* What is done has a tick on its tile, which is a little darker, and the others are nearly white. */
+.day .things .tile { background: color-mix(in srgb, var(--s) 45%, var(--card)); }
 .day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
+.day .ticked { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--card); border-radius: 50%; background: var(--k); color: var(--card); }
+.day .ticked path { stroke: currentColor; stroke-width: 16; }
 /* Two animals beside each other. Every tile of that list is as wide, so that the names begin on one line. */
 .day .things:has(.tile svg + svg) { --wide-tile: 56px; }
 .day .things .tile:has(svg + svg) { grid-auto-flow: column; }
@@ -21,11 +25,10 @@
 .day .dated > :is(:first-child, :last-child) { text-align: right; }
 /* On a narrow phone a name needs the white. */
 @media (max-width: 374px) { .day .things button { column-gap: 6px; } }
-/* A weight in the colour of its card, and behind a dot the day it was lifted, or right beside it a tick for this one. */
+/* A weight in the colour of its card, and behind a dot the day it was lifted. The one of this day stands alone. */
 .day .lifted { display: grid; grid-template-columns: auto .3em var(--dated); align-items: center; column-gap: .5em; }
 .day .lifted > :first-child { color: var(--k); text-align: right; }
-.day .lifted > svg { color: var(--k); }
-.day .lifted:has(> svg) { grid-template-columns: auto auto; column-gap: var(--gap); }
+.day .lifted:has(> :only-child) { display: block; }
 /* A heading inside a group: quiet, without a band. */
 .day h4 { margin: 0; font-size: var(--label); font-weight: 400; color: var(--k); }
 .day h4 > .fold { width: 100%; padding: 0 var(--side); border-radius: 0; }
