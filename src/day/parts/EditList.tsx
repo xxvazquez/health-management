@@ -80,7 +80,7 @@ export function EditList({
                 <li key={key} ref={rowRef(key)} className={dragging === key ? "held" : undefined}>
                   {onOrder && (
                     <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
-                      <Icon name="grip" size={16} share={0.8} />
+                      <Icon name="grip" size={16} share={0.9} />
                     </button>
                   )}
                   {row(item)}

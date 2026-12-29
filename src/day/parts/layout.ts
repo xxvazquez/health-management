@@ -35,19 +35,6 @@ export function layoutOf<S extends string>(sheet: Arrangeable<S>, preferences: R
 
 export const saveLayout = <S extends string>(sheet: Arrangeable<S>, preferences: Row | undefined, layout: Layout<S>): Change[] => [savePrefs(preferences, { [sheet.name]: layout })];
 
-export const FITS_BESIDE = 3;
-
-/** The rows of the sheet: one section, or two short ones that follow each other. */
-export function rowsOf<S extends string>(sections: S[], short: (section: S) => boolean): S[][] {
-  const rows: S[][] = [];
-  for (const section of sections) {
-    const last = rows.at(-1);
-    if (last?.length === 1 && short(section) && short(last[0])) last.push(section);
-    else rows.push([section]);
-  }
-  return rows;
-}
-
 /** An arrangement in words. */
 export function layoutFacts<S extends string>(sheet: Arrangeable<S>, layout: Layout<S>): Fact[] {
   const names = (sections: S[]) => sections.map((section) => sheet.sections[section]).join(", ");

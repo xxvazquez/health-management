@@ -136,7 +136,7 @@ flowchart TB
 | The font | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `--letters` |
 | Text sizes | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--tiny` to `--page` |
 | Spacing, corners, heights | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--side`, `--gap`, `--round`, `--box` |
-| An icon | [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) | `USED` |
+| An icon | [`scripts/hugeicons.mjs`](../scripts/hugeicons.mjs) | `USED` |
 | The logo, the app icon or the pictures of the emails | [`docs/images/logo.webp`](images/logo.webp) | then run [`scripts/icons.mjs`](../scripts/icons.mjs) |
 
 ### Screens
@@ -280,19 +280,19 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 
 | Icon of | Comes from | Change it in |
 |---|---|---|
-| Buttons, places, sections | [Phosphor](https://phosphoricons.com) | `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs), then run it |
+| Buttons, places, sections | [Hugeicons](https://hugeicons.com) | `USED` in [`scripts/hugeicons.mjs`](../scripts/hugeicons.mjs), then run it |
 | Home | [Hugeicons](https://hugeicons.com) | [`src/day/parts/house.ts`](../src/day/parts/house.ts), then run [`scripts/icons.mjs`](../scripts/icons.mjs) for the emails |
 | Diary | Hugeicons | [`src/day/parts/feather.ts`](../src/day/parts/feather.ts) |
-| A stool type, a symptom, a detail | Phosphor or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
-| An exercise | Our own drawing, else an icon of the kind of movement or a barbell | `LIFTS`, `ALSO`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
+| A stool type, a symptom, a detail | Hugeicons or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
+| An exercise | Hugeicons: its lift, else the kind of movement or a dumbbell | `LIFTS`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
 | A home task or routine | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
 | The two people | Their initials, not an icon | `initials` in [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) |
 
 ```bash
-node scripts/phosphor.mjs
+node scripts/hugeicons.mjs
 ```
 
-**Never edit by hand:** [`src/day/parts/phosphor.ts`](../src/day/parts/phosphor.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
+**Never edit by hand:** [`src/day/parts/hugeicons.ts`](../src/day/parts/hugeicons.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
 
 ### Shared piece or single screen?
 
@@ -413,7 +413,8 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | Colour | `BUILT_IN.color`, `SWATCHES` | Archive only | `color` |
 | Paper | `PAPER` | Yes | `hygiene` |
 | Cleaned with | `WASHED` | Yes | `hygiene` |
-| Pellets, Pieces, Size | `PELLETS`, `PIECES`, `SIZES` | Archive only | `amount`, `piece_amount`, `size` |
+| Size | `SIZES` | Archive only | `size` |
+| Pellets, Pieces | Not asked: shown only on a stool that has them (`NOT_ASKED`) | No | `amount`, `piece_amount` |
 | Time on toilet | `TIMES` | Archive only | `time_on_toilet_minutes`, `time_on_toilet_or_more` |
 
 > **Symptoms are symptoms of a stool.** Lauva has no separate list of general symptoms.
@@ -422,7 +423,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 
 - **My own list wins.** Once I change a list in the app, it is copied into `stool_options` and `BUILT_IN` no longer counts for me. A symptom added to the code then shows only for people who never changed that list.
 - **A stool keeps the word itself.** Renaming a word in `BUILT_IN` leaves older stools with the old word. Rename in the app instead, or give the stored word another name in `SHOWN`.
-- **Pellets, Pieces and Size are checked by the database too.** A new amount needs a [database change](#6-change-the-database) first.
+- **Size is checked by the database too.** A new one needs a [database change](#6-change-the-database) first.
 - **Paper and Cleaned with share one column.** The app tells them apart by the words in the paper list.
 
 ### Workout
@@ -435,12 +436,12 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | `WorkoutCard.tsx` | The exercises to tap |
 | `WorkoutSheet.tsx` | Entering a weight |
 | `WorkoutEdit.tsx`, `ExerciseSheet.tsx` | Edit workout, and one exercise |
-| `ExerciseIcon.tsx` | The drawings |
+| `ExerciseIcon.tsx` | Which icon each exercise has |
 
 **Be careful**
 
 - **The number is always in `weight_kg`,** also when it is minutes or repetitions. The unit is on the exercise. So changing the unit of an exercise with records would change what they mean, and the app doesn't allow it.
-- **An exercise is matched to its drawing by name.** Another name can be added in `ALSO` in `ExerciseIcon.tsx`.
+- **An exercise is matched to its icon by name.** Another name can be added in `LIFTS` in `ExerciseIcon.tsx`.
 - **Steps are left out on purpose:** `isSteps` in `workout.ts`.
 
 ### Our home, on Home
@@ -765,7 +766,7 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 1. Add the word to `BUILT_IN.symptom` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts).
 2. Give it an icon: a line in `WORDS` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx). Without one it gets the general icon.
-3. If the icon is new, add it to `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) and run `node scripts/phosphor.mjs`.
+3. If the icon is new, add it to `USED` in [`scripts/hugeicons.mjs`](../scripts/hugeicons.mjs) and run `node scripts/hugeicons.mjs`.
 4. Run `npx vitest related --run src/day/stool/stool.ts`.
 
 **To remove one:** archive it in the app. Stools that have it keep it.
@@ -820,7 +821,7 @@ flowchart LR
 ### 7. Add a place to the bottom bar
 
 1. In [`src/day/parts/Places.tsx`](../src/day/parts/Places.tsx), add its name to `Place` and a line to `PLACES`.
-2. If the icon is new, add it to `USED` in [`scripts/phosphor.mjs`](../scripts/phosphor.mjs) and run `node scripts/phosphor.mjs`.
+2. If the icon is new, add it to `USED` in [`scripts/hugeicons.mjs`](../scripts/hugeicons.mjs) and run `node scripts/hugeicons.mjs`.
 3. Build the page in a folder of its own in [`src/day/`](../src/day/). [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) is a good example.
 4. In `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), show it when `place` is the new one, as is done for `trends`.
 5. For an address of its own, copy [`src/app/trends/page.tsx`](../src/app/trends/page.tsx). `go` in `DayScreen.tsx` tidies the address of Trends only, so it needs the new one too.
@@ -894,7 +895,7 @@ Change all of them together:
 |---|---|---|
 | Colours and text sizes of emails | [`src/day/styles/day.css`](../src/day/styles/day.css), [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | Yes |
 | The cool grey behind everything | `--sky` in [`src/day/styles/day.css`](../src/day/styles/day.css), `themeColor` in [`src/app/layout.tsx`](../src/app/layout.tsx), two colours in [`public/manifest.webmanifest`](../public/manifest.webmanifest) | No |
-| Amounts and sizes of a stool | `PELLETS`, `PIECES`, `SIZES` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
+| Sizes of a stool | `SIZES` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
 | Which kinds of words there are | `Kind` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` of `stool_options` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
 | The list of tables | [`src/data/tables.ts`](../src/data/tables.ts), [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), [`src/lib/exportData.ts`](../src/lib/exportData.ts), [`supabase/schema.sql`](../supabase/schema.sql) | Only the copy of my records |
 | The areas | [`src/day/areas.tsx`](../src/day/areas.tsx), `RECORDS` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | No |

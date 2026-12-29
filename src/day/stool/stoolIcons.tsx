@@ -32,7 +32,7 @@ const WORDS: Record<string, IconName> = {
 };
 /** The body from behind, for what is felt there. */
 const BEHIND = "M64 24C64 64 32 84 32 132V232M192 24C192 64 224 84 224 132V232M64 144C84 164 120 160 128 132C136 160 172 164 192 144M128 132V84";
-/** Words no icon set has a clear picture for, drawn in lines as thick as Phosphor's, on its square of 256. */
+/** Words no icon set has a clear picture for, drawn in lines as thick as those of the icons, on a square of 256. */
 const DRAWN: Record<string, string> = {
   "Abdominal cramps": "M60 28C60 76 36 92 36 140C36 176 52 196 52 228M196 28C196 76 220 92 220 140C220 176 204 196 204 228M144 80L108 132H148L112 184",
   "Anal cramping": `${BEHIND}M80 216L104 188L128 220L152 188L176 216`,
@@ -47,12 +47,9 @@ const TINT: Record<string, string> = {
   Dirty: "M104 120H232V216H104Z",
   "Very Dirty": "M64 40H192C212 40 232 74 232 120V216H104V120C104 70 80 40 64 40Z",
 };
-/** The same ball, larger each time. */
-const SIZE: Record<string, number> = { Small: 0.4, Medium: 0.7, Large: 1 };
 
 /** The icon of a word for a stool. The person's own words share one. */
 export function WordIcon({ word }: { word: string }) {
-  if (word in SIZE) return <Icon name="ball" share={SIZE[word]} />;
   if (word in TINT)
     return (
       <Icon name="paper">

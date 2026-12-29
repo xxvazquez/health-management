@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { Choices, type ChoiceGroup, type Placed } from "./Choices";
-import { Icon } from "./icons";
+import { Ticked } from "./Ticked";
 
 export interface ThingGroup extends ChoiceGroup {
   icon?: (word: string) => ReactNode;
@@ -18,11 +18,12 @@ export interface ThingGroup extends ChoiceGroup {
 }
 
 /** Things with a name, one below the other: the icon is what one taps, with the whole row around it. Once done it has a tick and is a little darker, and before that the right says how many of the planned times are.
+ * `beside` puts them in two columns where their names have room: those it names at the right, or else the second half.
  * `days` is the longest count of days, so that its column is as wide in every row and no wider. */
-export function Things({ chosen, name = (word) => word, says = name, icon, tone, about, last, late, count, days = 1, ...rest }: ThingGroup & Placed & { days?: number }) {
+export function Things({ chosen, name = (word) => word, says = name, icon, tone, about, last, late, count, beside, days = 1, ...rest }: ThingGroup & Placed & { beside?: boolean | ((word: string) => boolean); days?: number }) {
   const columns = { "--figures": String(days).length } as CSSProperties;
   return (
-    <Choices look="things" style={columns} {...rest}>
+    <Choices look={beside ? "things twos" : "things"} style={columns} onRight={beside ? (word, order) => (beside === true ? order.indexOf(word) >= order.length / 2 : beside(word)) : undefined} {...rest}>
       {(word, pick) => {
         const on = chosen.includes(word);
         const before = last?.(word);
@@ -32,11 +33,7 @@ export function Things({ chosen, name = (word) => word, says = name, icon, tone,
           <button aria-label={says(word)} aria-description={about?.(word)} aria-pressed={on} onClick={pick}>
             <span className={`tile${on && tone ? ` ${tone(word)}` : ""}`}>
               {icon?.(word)}
-              {on && !some && (
-                <span className="ticked">
-                  <Icon name="done" size={10} />
-                </span>
-              )}
+              {on && !some && <Ticked />}
             </span>
             <span className="called">{name(word)}</span>
             {some && <span className="answer">{some}</span>}

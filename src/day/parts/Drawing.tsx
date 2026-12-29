@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** How thick a line is on screen: that of a Phosphor icon of 20px, so that a larger drawing isn't bolder. */
+/** How thick a line is on screen: that of an icon of 20px, so that a larger drawing isn't bolder. */
 const LINE = 1.25;
 
 /** The frame for a drawing of Lauva's own, for what no icon set has, or for one made on a square of another `side`. `trim` cuts the empty edge around it, so it is as large as the icons beside it. */

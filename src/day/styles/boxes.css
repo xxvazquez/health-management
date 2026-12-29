@@ -1,32 +1,14 @@
 /* Choices in boxes, and holding one to move it. */
-/* Two side by side are closed when both are. One of them says nothing about the other. */
-.day :not(.pair) > section:has(> h3 > .fold[aria-expanded="false"]) + :is(section, .pair) h3,
-.day .pair:not(:has(> section > h3 > .fold[aria-expanded="true"])) + :is(section, .pair) h3 { margin-top: 0; }
-/* Every box to choose from has one size, a seventh of the row: the types of a stool, numbers, icons, colours and days. */
+.day section:has(> h3 > .fold[aria-expanded="false"]) + section h3 { margin-top: 0; }
+/* Every box to choose from has one size, a seventh of the row: the types of a stool, numbers, icons and days. One with a word is as wide as two. */
 .day :is(.types, .tiles, .circles) { --one: calc((100% - 6 * var(--between)) / 7); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); }
 .day .tiles { position: relative; row-gap: 6px; padding: 0 var(--side); }
-/* A name is wider than its box, so those stand further apart, from one margin to the other. With larger text fewer fit in a row. */
-.day :is(.named, .fits) { --word: calc(56 * var(--pt)); }
-.day .tiles.named { grid-template-columns: repeat(auto-fill, var(--one)); column-gap: max((100% - 5 * var(--one)) / 4 - .1px, var(--word) - var(--one) + var(--between)); justify-content: space-between; }
-.day .named .tile + span { justify-self: center; width: min(100% + 2 * var(--side), max(150%, var(--word))); }
 /* What takes away stands at the left margin, what adds at the right. */
 .day .weigh .tiles > :nth-child(3) { grid-column-start: 6; }
-/* Two groups of three share a row: the first three places and the last three, with a line in the one between. */
-.day .pair { display: grid; grid-template-columns: calc(var(--side) + (100% - 2 * var(--side) + var(--between)) * 4 / 7) 1fr; }
-.day .pair .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-right: var(--between); }
-.day .pair section + section .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--side) 0 0; }
-/* The line between them is as tall as the boxes, clear of the headings. */
-.day .pair section + section .tiles::before { top: var(--between); left: calc((100% - var(--side) + 4 * var(--between)) / -6); height: var(--box); }
-.day .pair section + section h3 { padding-left: 0; }
+.day .wide > div { grid-column: span 2; }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; color: var(--ink2); }
-/* A name below a box, there or being measured. */
 .day :is(.tiles button, .fits) { font-size: var(--tiny); letter-spacing: -.02em; line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
-@media (max-width: 374px) { .day .tiles button { --lines: 3; } }
-/* Other phones draw the same letters a little wider than an iPhone. */
-@supports not (font: -apple-system-body) { .day .tiles button { --lines: 3; } }
-/* A line of text brings its own space below, so the word gives some back: as much white below it as above the box. */
-.day .tiles .tile + span { margin-bottom: -2px; }
 .day .tiles .tile { width: 100%; height: var(--box); font-size: var(--label); letter-spacing: normal; color: var(--k); font-variant-numeric: tabular-nums; }
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
@@ -34,11 +16,10 @@
 .day .circles button { position: relative; }
 /* How many times, in a circle of a month. */
 .day .count { display: block; font-size: var(--tiny); line-height: 1; }
-/* A name has two lines, and a third only on a narrow phone or one that isn't an iPhone. One saved longer than that ends in "…". `fits` measures a new one while it is typed, as wide as a box is on the smallest iPhone. */
-.day .two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
-.day .fits { position: fixed; visibility: hidden; width: var(--word); height: 2.4em; }
+/* Measures a new name while it is typed, in two short lines. */
+.day .fits { position: fixed; visibility: hidden; width: calc(56 * var(--pt)); height: 2.4em; }
 /* A word goes to the next line whole. Only one of 12 letters or more may get a hyphen. */
-.day :is(.two, .fits) { -webkit-hyphenate-limit-before: 8; hyphenate-limit-chars: 12 8 3; }
+.day .fits { -webkit-hyphenate-limit-before: 8; hyphenate-limit-chars: 12 8 3; }
 /* A number between the boxes that make it less or more. */
 /* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
 .day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); font-size: var(--text); text-align: center; }
@@ -52,7 +33,9 @@
 .day .arranging .held .tile { animation: none; box-shadow: var(--lifted); }
 @keyframes day-loose { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .day .arranging .tile { animation: none; } }
-/* A colour stands in its box as an icon does. */
+/* A colour is as large as an icon with its edge. */
 .day .swatch { width: 24px; height: 24px; border-radius: var(--round-mark); }
-/* A chosen one has a darker box than others, so that a pale one stays apart from it. */
-.day .tiles [aria-pressed="true"] .tile:has(.swatch) { background: color-mix(in srgb, var(--s) 65%, var(--k)); }
+/* To choose, it stands without a box around it. The tap area stays as large as a box. */
+.day .tiles .tile:has(> .swatch) { background: none; }
+.day .tiles .swatch { position: relative; }
+.day .swatch .ticked { right: -9px; bottom: -7px; }

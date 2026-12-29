@@ -16,8 +16,8 @@ export function useAdding() {
   return { adding, field, toggle, close: () => setAdding(false) };
 }
 
-/** A word being typed, as long as it fits below a box, or up to `most` characters
- * for one that never stands there. One that was longer already can only get shorter.
+/** A word being typed, as long as it fits in two short lines, or up to `most` characters
+ * for one that is not a name. One that was longer already can only get shorter.
  * A longer one stays as typed, but isn't `fine` until it is shorter: it is never saved cut off.
  * `tooLong` can say where the rest goes. */
 export function useWord(most?: number, start = "", tooLong = "Too long") {

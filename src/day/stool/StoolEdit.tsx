@@ -9,13 +9,13 @@ import { Confirm, Sheet, Tools } from "../parts/Sheet";
 import { useSort } from "../parts/useSort";
 import { useAdding } from "../parts/useWord";
 import { sameWord } from "../parts/words";
-import { canDelete, choicesOf, FIXED, isFixed, isList, isOwn, reordered, SECTIONS, whereIs, withName, withWord, type OwnSection, type Section } from "./arrange";
+import { canDelete, choicesOf, FIXED, isFixed, isList, isOwn, NOT_ASKED, type OwnSection, reordered, type Section, SECTIONS, whereIs, withName, withWord } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
 import { WordSheet } from "./WordSheet";
 import { flip, useStoolSetup } from "./useStoolSetup";
 
-const PICTURE: Record<Section, IconName> = { symptom: "symptoms", how: "look", pellets: "pellets", pieces: "pieces", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
+const PICTURE: Partial<Record<Section, IconName>> = { symptom: "symptoms", how: "look", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
 
 /** The order of the stool sheet, what is archived, and the person's own choices in it. */
 export function StoolEdit({ onClose }: { onClose: () => void }) {
@@ -60,7 +60,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
         {failed && <NotSaved />}
         {section === null ? (
           <EditList
-            items={layout.order.map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
+            items={layout.order.filter((key) => !NOT_ASKED.includes(key)).map((key) => ({ key, name: SECTIONS[key], on: !layout.hidden.includes(key), icon: <Icon name={PICTURE[key]} />, onOpen: isList(key) || isFixed(key) ? () => setSection(key) : undefined }))}
             onArchive={(key, archived) => void arrange((now) => ({ ...now, hidden: flip(now.hidden, key as Section, archived) }))}
             onOrder={(order) => arrange((now) => ({ ...now, order: order as Section[] }))}
           />

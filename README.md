@@ -30,7 +30,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |
 | **Calendar** | Stools with their hour, and period days, by month. Tap a day to open it, or the legend to see only some of them. Hold Period there to mark the days of your period. On Home it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
-| **Stool details** | Hour, symptoms, how it was, pellets, pieces, size, colour, paper, cleaned with, time and a note. Every tap is saved |
+| **Stool details** | Hour, symptoms, how it was, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Workout** | Tap an exercise to add a weight, starting from the last one, which stands beside its name. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { canDelete, choicesOf, saveChoices, STOOL_SHEET, whereIs, withName, withWord } from "./arrange";
-import { layoutFacts, layoutOf, rowsOf } from "../parts/layout";
+import { layoutFacts, layoutOf } from "../parts/layout";
 import { clockIn, coloursFrom, choosePellets, choosePieces, hasDetails, face, inOrder, namesFrom, timed, togglePaper, toggleType, withStored, wordsOf, type Stool } from "./stool";
 import { addDays, clockOf, dayOf, momentOf, monthDays } from "../time";
 
@@ -105,14 +105,6 @@ describe("arranging the stool sheet", () => {
     expect(layout.hidden).toEqual(["paper"]);
   });
 
-  it("puts two short sections that follow each other on one row", () => {
-    const short = (section: string) => section !== "symptom";
-    expect(rowsOf(["symptom", "pieces", "size"], short)).toEqual([["symptom"], ["pieces", "size"]]);
-    expect(rowsOf(["pieces", "symptom", "size"], short)).toEqual([["pieces"], ["symptom"], ["size"]]);
-    expect(rowsOf(["pieces", "size"], () => false)).toEqual([["pieces"], ["size"]]);
-    expect(rowsOf(["pieces", "size", "washed"], short)).toEqual([["pieces", "size"], ["washed"]]);
-  });
-
   it("archives a colour without losing how any of them looks", () => {
     const now = choicesOf("colour", [], undefined);
     const changes = saveChoices("colour", now.map((choice) => ({ ...choice, on: choice.label !== "Green" })), [], undefined);
@@ -139,11 +131,11 @@ describe("arranging the stool sheet", () => {
 
   it("makes the built-in list the person's own with the first change, then changes only what changed", () => {
     const first = saveChoices("washed", choicesOf("washed", [], undefined).map((choice, i) => ({ ...choice, on: i > 0 })), [], undefined);
-    expect(first).toMatchObject([{ row: { kind: "washed", label: "Water", is_archived: true } }, { row: { label: "Water and soap", is_archived: false } }, { row: { label: "Wet wipes" } }]);
+    expect(first).toMatchObject([{ row: { kind: "washed", label: "Water and soap", is_archived: true } }, { row: { label: "Wet wipes", is_archived: false } }]);
     const own = first.map((change) => ("row" in change ? change.row : {}));
-    const [water, ...rest] = choicesOf("washed", own, undefined);
-    expect(saveChoices("washed", [{ ...water, on: true }, ...rest], own, undefined)).toEqual([{ table: "stool_options", edit: { id: water.id, is_archived: false } }]);
-    expect(saveChoices("washed", [...rest, water], own, { prefs: { theme: "x" } })).toMatchObject([{ table: "user_preferences", row: { prefs: { theme: "x", orders: { "stool:washed": [rest[0].id, rest[1].id, water.id] } } } }]);
+    const [soap, wipes] = choicesOf("washed", own, undefined);
+    expect(saveChoices("washed", [{ ...soap, on: true }, wipes], own, undefined)).toEqual([{ table: "stool_options", edit: { id: soap.id, is_archived: false } }]);
+    expect(saveChoices("washed", [wipes, soap], own, { prefs: { theme: "x" } })).toMatchObject([{ table: "user_preferences", row: { prefs: { theme: "x", orders: { "stool:washed": [wipes.id, soap.id] } } } }]);
   });
 
   it("renames a word without touching what is stored", () => {

@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { choicesOf, FIXED, isOwn, isShort, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
+import { choicesOf, FIXED, isOwn, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
 import { Icon } from "../parts/icons";
-import { rowsOf } from "../parts/layout";
 import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
+import { Things } from "../parts/Things";
+import { Ticked } from "../parts/Ticked";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, shown, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
@@ -158,12 +159,19 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
       words: words("how", offered("how")),
       onPick: (word) => (floats.includes(word) ? one("floatation")(word) : change({ characteristics: toggle(stool.characteristics, word) })),
     },
-    pellets: { words: words("pellets", fixed("pellets")), inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
-    pieces: { words: words("pieces", fixed("pieces")), inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
-    size: { words: words("size", fixed("size")), inside: (word) => <WordIcon word={word} />, onPick: one("size") },
+    pellets: { words: words("pellets", []), inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
+    pieces: { words: words("pieces", []), inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
+    size: { words: words("size", fixed("size")), inside: shown, wide: true, onPick: one("size") },
     colour: {
       words: words("colour", colours.words),
-      inside: (word) => (colours.swatch(word) ? <i className="swatch" style={{ background: colours.swatch(word) }} /> : shown(word)),
+      inside: (word) =>
+        colours.swatch(word) ? (
+          <i className="swatch" style={{ background: colours.swatch(word) }}>
+            {chosen.colour.includes(word) && <Ticked />}
+          </i>
+        ) : (
+          shown(word)
+        ),
       onPick: one("color"),
     },
     paper: { words: words("paper", offered("paper")), onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
@@ -172,36 +180,25 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   };
   // An archived section still shows on a stool that was opened with something in it.
   const sections = layout.order.filter((section) => (!layout.hidden.includes(section) || opened[section].length > 0) && (section === "note" || parts[section].words.length > 0));
-  const part = (section: Part) =>
-    section === "note" ? (
-      <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />
-    ) : (
-      <Boxes
-        key={section}
-        heading={SECTIONS[section]}
-        name={(word) => nameOf(section, word)}
-        icon={(word) => <WordIcon word={word} />}
-        chosen={chosen[section]}
-        {...parts[section]}
-        arranging={arranging}
-        onHold={onHold}
-        onMove={isOwn(section) ? (order) => editChoices(section, (now) => reordered(now, order)) : undefined}
-        closed={STOOL_SHEET.folded.includes(section) && opened[section].length === 0}
-      />
-    );
-  const laid = rowsOf(sections, (section) => section !== "note" && !!parts[section].inside && isShort(section, parts[section].words.length)).map((row) =>
-    row.length === 2 ? (
-      <div key={row.join()} className="pair">
-        {row.map(part)}
-      </div>
-    ) : (
-      part(row[0])
-    ),
-  );
+  const part = (section: Part) => {
+    if (section === "note") return <Note key="note" note={stool.note ?? ""} onNote={onNote} onLeft={onNoteLeft} />;
+    const group = {
+      heading: SECTIONS[section],
+      name: (word: string) => nameOf(section, word),
+      chosen: chosen[section],
+      ...parts[section],
+      arranging,
+      onHold,
+      onMove: isOwn(section) ? (order: string[]) => editChoices(section, (now) => reordered(now, order)) : undefined,
+      closed: STOOL_SHEET.folded.includes(section) && opened[section].length === 0,
+    };
+    // What has a name is a row, as in Routines. What is on a scale is in boxes, as the types.
+    return parts[section].inside ? <Boxes key={section} {...group} /> : <Things key={section} beside={section !== "how" || ((word) => floats.includes(word))} icon={(word) => <WordIcon word={word} />} {...group} />;
+  };
   return (
     <>
       {failed && <NotSaved />}
-      {laid}
+      {sections.map(part)}
     </>
   );
 }

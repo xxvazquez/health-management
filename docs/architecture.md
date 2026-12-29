@@ -105,7 +105,7 @@ flowchart LR
 | | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
-| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the drawings |
+| | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the icon of each |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
@@ -180,13 +180,14 @@ A row in Settings. It puts everything the account holds in the database into one
 | Type | 1–7 | Not changed: it is always first |
 | Symptoms, Details, Paper, Cleaned with | The person's own words | Moved. Words added, renamed, moved, sorted A–Z or Z–A, archived, or deleted if no stool has them |
 | Colour | Seven colours | Moved, choices archived |
-| Pellets, Pieces, Size, Time on toilet | A fixed scale | Moved, choices archived |
+| Size, Time on toilet | A fixed scale | Moved, choices archived |
 | Note | A text | Moved |
 
 Every section except Type can also be archived as a whole.
 
 - **Hour:** stands beside Type and is not in Edit.
-- **Rows:** two sections that follow each other and have up to three choices each share a row.
+- **Rows or boxes:** what has a name, such as a symptom, is a row to tap (`Things`), as in Routines. What is on a scale, such as size or colour, is in boxes (`Boxes`), as the types.
+- **Two columns:** rows are read from top to bottom, and Details has whether it floats at the right.
 - **Symptoms:** closed on every new stool (`folded` in `STOOL_SHEET`), open on one that has any.
 - **Arranging on a stool:** hold one of the person's own words, then drag it. Done ends it, and until then Cancel, Delete and Edit are away.
 - **Archived:** choices and sections stand at the end of their list, each with a way back to its own place. Stools that have an archived word still show it.
@@ -535,7 +536,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
-| `Boxes`, `BoxRow` | A group of choices in boxes, all as large as a type of a stool, with the name below where there is one |
+| `Boxes`, `BoxRow` | A group of choices in boxes, all as large as a type of a stool, for what is on a scale |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Dated`, `Marked` | A day in columns: "26 Dec · 2d". What is done: "Today · 11:30" |

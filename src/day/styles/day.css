@@ -72,7 +72,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* Nothing is bold: size and colour say what matters. */
 .day :is(h1, h2, h3, b, strong) { font-weight: 400; }
 /* An upright line between two things that stand side by side. */
-.day :is(.stretch > div, .pair section + section .tiles)::before { content: ""; position: absolute; left: 0; width: 1px; background: var(--line); }
+.day .stretch > div::before { content: ""; position: absolute; left: 0; width: 1px; background: var(--line); }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }

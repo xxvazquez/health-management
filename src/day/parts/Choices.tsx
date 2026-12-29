@@ -30,13 +30,13 @@ export interface Placed {
   onHold?: () => void;
 }
 
-/** The choices of one group, which can be held and moved. `children` draws one, and nothing is chosen while they are moved. */
-export function Choices({ words, onPick, onMove, heading, label = heading, arranging = false, onHold, look, style, children, ...section }: Pick<ChoiceGroup, "words" | "onPick" | "onMove"> & Placed & { look: string; style?: CSSProperties; children: (word: string, pick: () => void) => ReactNode }) {
+/** The choices of one group, which can be held and moved. `children` draws one, and nothing is chosen while they are moved. `onRight` says which stand in the right one of two columns. */
+export function Choices({ words, onPick, onMove, heading, label = heading, arranging = false, onHold, look, style, onRight, children, ...section }: Pick<ChoiceGroup, "words" | "onPick" | "onMove"> & Placed & { look: string; style?: CSSProperties; onRight?: (word: string, order: string[]) => boolean; children: (word: string, pick: () => void) => ReactNode }) {
   const { order, dragged, group } = useHold({ words, arranging, onHold: onMove && onHold, onMove });
   const choices = (
     <div className={`${look}${arranging && onMove ? " arranging" : ""}`} role="group" aria-label={label} style={style} {...group}>
       {order.map((word) => (
-        <div key={word} data-word={word} className={dragged === word ? "held" : undefined}>
+        <div key={word} data-word={word} className={[dragged === word && "held", onRight?.(word, order) && "right"].filter(Boolean).join(" ") || undefined}>
           {children(word, () => !arranging && onPick(word))}
         </div>
       ))}

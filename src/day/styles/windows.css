@@ -17,7 +17,7 @@
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit, .lines):last-child, > section:last-child > :is(.row, .fields, .edit, .things, h3):last-child) { padding-bottom: var(--foot); }
 .day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); background: color-mix(in srgb, var(--s) 46%, var(--card)); color: var(--ink); font-size: var(--item); }
 /* Paler than the header, with a fine line where the next one begins, from one edge to the other. */
-.day :is(.body, .card) > :is(section, .pair) + :is(section, .pair) :is(h3, section > h3) { box-shadow: inset 0 1px var(--line); }
+.day :is(.body, .card) > section + section > h3 { box-shadow: inset 0 1px var(--line); }
 .day :is(.body, .card) section > h3 small { color: inherit; }
 .day h3 small > span { font-size: var(--text); }
 .day .body > section:first-child > h3 { margin-top: 0; }
@@ -58,7 +58,7 @@
 /* Beside three of them the title has no room for an icon of its own. */
 .day .sheet > header:has(.tools > :nth-child(3)) h2 > svg { display: none; }
 /* The arrow is narrower than the other icons. */
-.day .tools [aria-label="Back"] svg { transform: translateX(-3px); }
+.day .tools [aria-label="Back"] svg { transform: translateX(-4.5px); }
 /* Rows carry their own space, so a heading beside them adds none. */
 .day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .exercise, .fields, .things, section)) { margin-bottom: 0; }
 .day :is(.body, .card) :is(.edit, .row, .exercise, .fields, section:has(> :is(.edit, .row, .exercise, .fields, .circles, .things, section):last-child)) + section > h3 { margin-top: 0; }

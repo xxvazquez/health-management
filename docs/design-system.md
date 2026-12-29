@@ -47,10 +47,10 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | What | Rule |
 |---|---|
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
-| Boxes to choose from | One size everywhere, that of a type of a stool: a seventh of the row wide and 44px high. One rule in `boxes.css` sets it for types, numbers, icons, colours, days and the days of a sheet |
-| Boxes or rows | What is chosen in a window is in boxes beside each other (`Boxes`), with its name below where there is one. Those with a name stand further apart, from one margin to the other. What is tracked on a card is in rows (`Things`): its icon in a tile that gets darker once done, the name, and the answer at the right. The whole row takes the tap, and nothing empty waits to be filled |
+| Boxes to choose from | One size everywhere, that of a type of a stool: a seventh of the row wide and 44px high. One with a word, such as Medium, is as wide as two, and a colour stands without a box. One rule in `boxes.css` sets it for types, numbers, icons, days and the days of a sheet |
+| Boxes or rows | What has a name is in rows, on a card and in a window alike (`Things`): the icon, the name and, once chosen, a tick. In a window two stand in a line (`beside`), and one with large text. What is on a scale is in boxes beside each other (`Boxes`), with nothing below |
 | Dates in rows | "26 Dec · 2d", red once late: the date, and how many days ago that was. Every part has the same place in each row, and the end stands on the margin. A weight comes before it, in the colour of its card: "42.5 kg · 26 Dec · 2d". Once done: "Today · 11:30", the hour it was marked, or "28 Dec · 11:30" on an earlier day |
-| White around boxes | The same above a group and below it, or below its words. `Boxes` sets it for every group |
+| White around boxes | The same above a group and below it. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Rows | The same on a card, in a window and in Trends: the name in `--item`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below |
 | Boxes in the week | Below the dates on Home, and below History in the card of Stool, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day |
@@ -178,18 +178,19 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 
 | For | Comes from |
 |---|---|
-| Almost everything | [Phosphor](https://phosphoricons.com), regular. The one that is easiest to recognise wins. `scripts/phosphor.mjs` has the list and writes `src/day/parts/phosphor.ts` |
+| Almost everything, the lifts included | [Hugeicons](https://hugeicons.com), stroke rounded: soft corners, no fills. `scripts/hugeicons.mjs` has the list and writes `src/day/parts/hugeicons.ts` |
 | The heading of stool | A swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`) |
-| The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`), with lines as thick as Phosphor's |
+| The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`) |
 | The feather of Diary | Hugeicons, `quill-write-01` (`parts/feather.ts`), drawn as the house is |
 | The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
-| The lifts | Our own drawings (`ExerciseIcon.tsx`). One that moves the whole body, such as a walk, has the icon of it from Phosphor, and any other a barbell |
+| An exercise without an icon of its own | The one for its movement, such as a walk, else a dumbbell (`ExerciseIcon.tsx`) |
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
 | The two people | No icon: a colour each, and their initial where one chooses who did it and in the week |
 
-- Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as Phosphor's, 1.25px at any size (`Drawing`).
-- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest. The balls of Size are filled, because their size is what they say.
+- Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as those of the icons, 1.25px at any size (`Drawing`).
+- Icons are never black, bold or square: soft slate (`--k`), thin lines and round corners.
+- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest.
 
 ## What the tests guard
 

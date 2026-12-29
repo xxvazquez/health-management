@@ -1,10 +1,10 @@
 import { equal } from "@/data/merge";
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { FITS_BESIDE, type Arrangeable } from "../parts/layout";
+import type { Arrangeable } from "../parts/layout";
 import { inOrderOf, namesIn, savePrefs, withNames, withOrder } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { BUILT_IN, listName, listOf, namesFrom, PELLETS, PIECES, shown, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
+import { BUILT_IN, listName, listOf, namesFrom, shown, SIZES, SWATCHES, TIMES, type Choice, type Kind, type Stool } from "./stool";
 
 /** What can be arranged on the stool sheet. The types always come first. */
 export const SECTIONS = {
@@ -21,6 +21,8 @@ export const SECTIONS = {
 } as const;
 export type Section = keyof typeof SECTIONS;
 export const STOOL_SHEET: Arrangeable<Section> = { name: "stoolSheet", sections: SECTIONS, folded: ["symptom"] };
+/** Shown only on a stool that has them, and never offered. */
+export const NOT_ASKED: readonly Section[] = ["pellets", "pieces"];
 
 /** Sections whose choices are the person's own to add and remove. */
 export const OWN = { symptom: ["symptom"], how: ["characteristic", "floatation"], paper: ["paper"], washed: ["washed"] } as const satisfies Partial<Record<Section, readonly Kind[]>>;
@@ -37,7 +39,7 @@ export const isList = (section: Section): section is ListSection => section in L
 
 /** Sections on a scale. Their choices can be archived, never added or moved,
  * so that every record keeps its place on the same scale. */
-export const FIXED = { pellets: PELLETS, pieces: PIECES, size: SIZES, time: TIMES } as const satisfies Partial<Record<Section, readonly string[]>>;
+export const FIXED = { size: SIZES, time: TIMES } as const satisfies Partial<Record<Section, readonly string[]>>;
 export type FixedSection = keyof typeof FIXED;
 export const isFixed = (section: Section): section is FixedSection => section in FIXED;
 
@@ -109,6 +111,3 @@ export function reordered(choices: Choice[], words: string[]): Choice[] {
   const next = words.flatMap((word) => choices.filter((choice) => choice.label === word));
   return choices.map((choice) => (words.includes(choice.label) ? next.shift()! : choice));
 }
-
-/** Two sections can share a row while both have few choices and neither can be closed. */
-export const isShort = (section: Section, choices: number) => choices <= FITS_BESIDE && !STOOL_SHEET.folded.includes(section);

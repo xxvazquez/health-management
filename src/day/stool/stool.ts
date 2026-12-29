@@ -25,15 +25,13 @@ export interface Stool extends Row {
   note?: string | null;
 }
 
-export const PELLETS = ["1 pellet", "2–3 pellets", "4–6 pellets", "7–9 pellets", "10+ pellets"];
-export const PIECES = ["1–2 pieces", "3 pieces", "4+ pieces"];
 /** Records from before can hold "2–3 pieces" and "More than 3 pieces". */
 const inPieces = (amount: string | null | undefined) => Boolean(amount?.endsWith("pieces"));
 export const SIZES = ["Small", "Medium", "Large"];
 const PAPER = ["Clean", "Slightly Dirty", "Dirty", "Very Dirty"];
 /** Every grade of paper, the person's own included. */
 export const paperWordsOf = (options: Row[]) => [...PAPER, ...options.filter((option) => option.kind === "paper").map((option) => String(option.label))];
-const WASHED = ["Water", "Water and soap", "Wet wipes"];
+const WASHED = ["Water and soap", "Wet wipes"];
 export const TIMES = ["5", "10", "15", "20", "25", "30", "30+"];
 
 /** What a person can have a list of their own for. */

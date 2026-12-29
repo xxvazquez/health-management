@@ -1,6 +1,12 @@
 /* Things with a name, one below the other: the icon to tap at the left, the answer at the right. */
 .day .things { --dated: calc(5em + .65em * var(--figures)); position: relative; padding: 0 var(--side); }
 .day .things > div { background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Two columns, each read from top to bottom, or one where the text is too large for that. */
+.day .twos { display: grid; grid-template-columns: repeat(auto-fill, minmax(max((100% - var(--gap)) / 2, var(--tile) + var(--gap) + 96 * var(--pt)), 1fr)); grid-auto-flow: dense; column-gap: var(--gap); }
+.day .twos > div { grid-column: 1; }
+.day .twos > .right { grid-column: -2 / -1; }
+/* Each has its line above it, and those of the first row are cut off, however many stand there. */
+.day .twos:not(.arranging) { clip-path: inset(1px 0 0); }
 /* As white above the first and below the last as between two, so nothing around it adds any. */
 .day :is(.things button, .line) { display: flex; align-items: center; width: 100%; min-height: var(--box); border-radius: 0; }
 .day .things button { flex-wrap: wrap; gap: 0 var(--gap); padding: 4px 0; }
@@ -9,9 +15,10 @@
 .day .things .tile { background: color-mix(in srgb, var(--s) 45%, var(--card)); }
 .day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
 .day .ticked { position: absolute; right: -6px; bottom: -2px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--card); border-radius: 50%; background: var(--k); color: var(--card); }
-.day .ticked path { stroke: currentColor; stroke-width: 16; }
+.day .ticked path { stroke-width: 2.5; }
 /* Smaller than the heading above it, and what is said about it smaller again. With larger text, what stands at the right goes below a name that would have no room for its words. */
 .day .called { flex: 1 0 8em; overflow-wrap: anywhere; }
+.day .twos .called { flex: 1 1 0; }
 .day :is(.answer, .since) { flex: none; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .day .answer { color: var(--k); }
 .day .since { margin-left: auto; color: var(--ink2); }
