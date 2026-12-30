@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, readAmount, unitFrom, unitsOf, unitTaken } from "./workout";
+import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, unitFrom, unitsOf, unitTaken } from "./workout";
 
 const items = [
   { id: "sq", name: "Squat", unit: "kg", is_archived: false },
@@ -24,10 +24,6 @@ it("gives each day the last weight of every exercise, those switched off include
   ];
   const days = lastByDay(liftsFrom(logs, exercises), exercises);
   expect([...days].map(([day, lifts]) => [day, lifts.map((lift) => lift.weight_kg)])).toEqual([["2026-12-21", [70]], ["2026-12-23", [40, 62.5]]]);
-});
-
-it.each([["62,5", 62.5], [" 61.25 ", 61.25], ["60", 60], ["0", null], ["", null], ["-5", null], ["6o", null], ["1e3", null]])("reads %j as %j", (text, value) => {
-  expect(readAmount(text)).toBe(value);
 });
 
 it("adds an exercise once, and switches one back on instead of adding it again", () => {

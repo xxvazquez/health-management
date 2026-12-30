@@ -47,6 +47,7 @@ const tap = (name: string | RegExp, inside: HTMLElement = document.body) => fire
 const sheet = () => screen.findByRole("dialog");
 const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 const rowOf = (name = "Squat") => screen.getByRole("button", { name: new RegExp(`^${name}`), hidden: true });
+const wheelIn = (panel: HTMLElement) => within(panel).getByRole("spinbutton");
 const weights = () => far.rows("workout_logs").map((row) => [row.date, row.weight_kg]);
 
 it("starts from the last weight, takes another and shows it in its row", async () => {
@@ -55,11 +56,10 @@ it("starts from the last weight, takes another and shows it in its row", async (
   await open();
   fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
   const panel = await sheet();
-  const field = within(panel).getByLabelText("Weight in kg");
-  expect(field).toHaveValue("60");
+  expect(wheelIn(panel)).toHaveAttribute("aria-valuetext", "60 kg");
   tap("1.25 kg more", panel);
   tap("1.25 kg more", panel);
-  expect(field).toHaveValue("62.5");
+  expect(wheelIn(panel)).toHaveAttribute("aria-valuetext", "62.5 kg");
   tap("Done", panel);
   await closed();
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 62.5]]));
@@ -83,18 +83,17 @@ it("saves the last weight unchanged with Done, and nothing with Cancel", async (
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 60]]));
 });
 
-it("rolls to a number far away, and records nothing when the wheel is only opened", async () => {
+it("rolls to a number far away, and records nothing when the wheel is only seen", async () => {
   known();
   far.put("workout_logs", log("a", before, 60, 60));
   await open();
   const roll = async () => {
     fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
     const panel = await sheet();
-    fireEvent.click(within(panel).getByLabelText("Weight in kg"));
-    return { panel, wheel: within(panel).getByRole("spinbutton", { name: "Weight" }) };
+    return { panel, wheel: wheelIn(panel) };
   };
   const looked = await roll();
-  expect(looked.wheel).toHaveAttribute("aria-valuetext", "60");
+  expect(looked.wheel).toHaveAttribute("aria-valuetext", "60 kg");
   fireEvent.scroll(looked.wheel);
   await new Promise((done) => setTimeout(done, 200));
   fireEvent.click(looked.panel);
@@ -102,9 +101,25 @@ it("rolls to a number far away, and records nothing when the wheel is only opene
   expect(weights()).toEqual([[before, 60]]);
   const { panel, wheel } = await roll();
   const rows = [...wheel.children].map((row) => row.textContent);
-  wheel.scrollTop = (wheel.scrollTop / rows.indexOf("60")) * rows.indexOf("100");
+  wheel.scrollTop = (wheel.scrollTop / rows.indexOf("60 kg")) * rows.indexOf("100 kg");
   fireEvent.scroll(wheel);
-  await waitFor(() => expect(within(panel).getByLabelText("Weight in kg")).toHaveValue("100"));
+  await waitFor(() => expect(wheel).toHaveAttribute("aria-valuetext", "100 kg"));
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 100]]));
+});
+
+it("keeps the weight seen when Done is tapped while the wheel still turns", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, 60));
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+  const panel = await sheet();
+  const wheel = wheelIn(panel);
+  const rows = [...wheel.children].map((row) => row.textContent);
+  wheel.scrollTop = (wheel.scrollTop / rows.indexOf("60 kg")) * rows.indexOf("100 kg");
+  fireEvent.scroll(wheel);
+  fireEvent.pointerDown(within(panel).getByRole("button", { name: "Done" }));
   tap("Done", panel);
   await closed();
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 100]]));
@@ -121,9 +136,6 @@ it("records nothing when an exercise is only looked at", async () => {
   fireEvent.click(await look());
   await closed();
   const panel = await look();
-  const field = within(panel).getByLabelText("Weight in kg");
-  fireEvent.focus(field);
-  fireEvent.blur(field);
   Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
   fireEvent(document, new Event("visibilitychange"));
   Reflect.deleteProperty(document, "visibilityState");
@@ -162,20 +174,18 @@ it("makes up no weight for an exercise without one", async () => {
   await open();
   fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
   let panel = await sheet();
-  expect(within(panel).getByLabelText("Weight in kg")).toHaveValue("");
+  expect(wheelIn(panel)).toHaveAttribute("aria-valuetext", "0 kg");
   tap("Done", panel);
   await closed();
   expect(weights()).toEqual([]);
   tap("Squat");
   panel = await sheet();
-  const field = within(panel).getByLabelText("Weight in kg");
-  fireEvent.change(field, { target: { value: "abc" } });
-  tap("Done", panel);
-  expect(await within(panel).findByRole("alert")).toHaveTextContent("Enter a number above 0.");
-  fireEvent.change(field, { target: { value: "61,25" } });
+  expect(within(panel).getByRole("button", { name: "1.25 kg less" })).toBeDisabled();
+  tap("1.25 kg more", panel);
+  tap("1.25 kg more", panel);
   tap("Done", panel);
   await closed();
-  await waitFor(() => expect(weights()).toEqual([[today, 61.25]]));
+  await waitFor(() => expect(weights()).toEqual([[today, 2.5]]));
 });
 
 it("opens what is already done instead of adding it again, and takes another weight", async () => {
@@ -186,13 +196,13 @@ it("opens what is already done instead of adding it again, and takes another wei
   await waitFor(() => expect(box).toHaveAttribute("aria-pressed", "true"));
   fireEvent.click(box);
   const panel = await sheet();
-  expect(within(panel).queryByLabelText("Weight in kg")).toBeNull();
+  expect(within(panel).queryByRole("spinbutton")).toBeNull();
   tap("Add another weight", panel);
-  fireEvent.change(await within(panel).findByLabelText("Weight in kg"), { target: { value: "65" } });
+  fireEvent.click(await within(panel).findByRole("button", { name: "1.25 kg more" }));
   tap("Done", panel);
   await closed();
-  await waitFor(() => expect(weights()).toEqual([[today, 60], [today, 65]]));
-  expect(rowOf()).toHaveTextContent("65 kg");
+  await waitFor(() => expect(weights()).toEqual([[today, 60], [today, 61.25]]));
+  expect(rowOf()).toHaveTextContent("61.25 kg");
   expect(rowOf()).not.toHaveTextContent("60 kg");
 });
 

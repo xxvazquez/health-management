@@ -323,6 +323,7 @@ flowchart TD
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The wheels | `Wheels.tsx`, `HourField.tsx` | Stool, workout, reminders, weekly email |
 | The title at the top | `Top.tsx` | Diary, Trends, Home |
+| − and + around a number | `Stepper.tsx` | Workout |
 | Charts | `Charts.tsx`, `Flow.tsx`, `Stacks.tsx`, `Points.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 
@@ -429,7 +430,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 
 | File in [`src/day/workout/`](../src/day/workout/) | Responsible for |
 |---|---|
-| `workout.ts` | **Start here.** Units, steps, reading a typed number, adding and renaming |
+| `workout.ts` | **Start here.** Units, steps, the numbers on the wheel, adding and renaming |
 | `useWorkout.ts` | The exercises and weights, ready for the screen |
 | `useWorkoutDay.tsx` | The card and its windows |
 | `WorkoutCard.tsx` | The exercises to tap |
@@ -609,7 +610,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | Hard is 1–2, normal 3–4, loose 5–7 | `BANDS` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
 | A stool with several types shows the one furthest from 4 | `furthest`, `face` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
 | A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastByDay` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
-| A typed number must be above zero | `readAmount` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
+| A weight is always above zero | `step` in [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `amountsFrom` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
 | The same name can't be used twice | `nameTaken` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and in [`src/day/home/home.ts`](../src/day/home/home.ts), `sameWord` in [`src/day/parts/words.ts`](../src/day/parts/words.ts) |
 | A task can be planned at most 15 times | `MOST_TIMES` in [`src/day/home/home.ts`](../src/day/home/home.ts) |
 | When a task is due again | `dueAfter` in [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) |

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { two } from "../time";
+import { STILL_PX } from "./useHold";
 
 const ROW = 34;
 const upTo = (count: number) => Array.from({ length: count }, (_, index) => two(index));
@@ -27,6 +28,37 @@ export function Wheels({ clock, onChange }: { clock: string; onChange: (clock: s
   );
 }
 
+/** A finger rolls a wheel by itself. This does the same for a mouse, also outside the wheel, and swallows the click that ends it. */
+function useMouseDrag() {
+  const dragged = useRef(false);
+  const stop = useRef<AbortController | null>(null);
+  useEffect(() => () => stop.current?.abort(), []);
+  return {
+    onPointerDown: ({ pointerType, button, clientY: from, currentTarget: wheel }: PointerEvent) => {
+      dragged.current = false;
+      if (pointerType !== "mouse" || button !== 0) return;
+      const top = wheel.scrollTop;
+      stop.current?.abort();
+      const following = new AbortController();
+      stop.current = following;
+      const { signal } = following;
+      const end = () => following.abort();
+      const move = ({ clientY }: { clientY: number }) => {
+        if (!dragged.current && Math.abs(from - clientY) <= STILL_PX) return;
+        dragged.current = true;
+        wheel.scrollTo({ top: top + from - clientY });
+      };
+      window.addEventListener("pointermove", move, { signal });
+      window.addEventListener("pointerup", end, { signal });
+      window.addEventListener("pointercancel", end, { signal });
+    },
+    onClickCapture: (event: MouseEvent) => {
+      if (dragged.current) event.stopPropagation();
+      dragged.current = false;
+    },
+  };
+}
+
 interface OfWheel {
   name: string;
   words: string[];
@@ -34,9 +66,9 @@ interface OfWheel {
   onChange: (value: number) => void;
 }
 
-/** A wheel on its own. */
-export const OneWheel = (wheel: OfWheel) => (
-  <div className="wheels">
+/** A wheel as high as a row, which shows only the chosen one. */
+export const RowWheel = (wheel: OfWheel) => (
+  <div className="low">
     <Wheel {...wheel} />
   </div>
 );
@@ -45,11 +77,33 @@ export const OneWheel = (wheel: OfWheel) => (
 function Wheel({ name, words, value, onChange }: OfWheel) {
   const box = useRef<HTMLDivElement>(null);
   const settled = useRef(0);
+  /** Chooses what the wheel shows, also while it still turns. */
+  const settle = useRef(() => {});
   const last = words.length - 1;
-  useEffect(() => {
+  // Before it is drawn, so that another list never shows at the wrong place.
+  useLayoutEffect(() => {
     if (box.current && value >= 0 && Math.round(box.current.scrollTop / ROW) !== value) box.current.scrollTop = value * ROW;
-  }, [value]);
-  useEffect(() => () => window.clearTimeout(settled.current), []);
+  }, [value, words]);
+  useEffect(() => {
+    settle.current = () => {
+      window.clearTimeout(settled.current);
+      if (!box.current) return;
+      const index = Math.min(last, Math.max(0, Math.round(box.current.scrollTop / ROW)));
+      if (index === value) return;
+      box.current.scrollTop = index * ROW;
+      onChange(index);
+    };
+  });
+  // A tap elsewhere, such as on Done, keeps what is seen and never what was there before.
+  useEffect(() => {
+    const tapped = ({ target }: Event) => !box.current?.contains(target as Node) && settle.current();
+    window.addEventListener("pointerdown", tapped, true);
+    return () => {
+      window.clearTimeout(settled.current);
+      window.removeEventListener("pointerdown", tapped, true);
+    };
+  }, []);
+  const drag = useMouseDrag();
   const go = (index: number) => box.current?.scrollTo({ top: Math.min(last, Math.max(0, index)) * ROW });
   return (
     <div
@@ -62,10 +116,10 @@ function Wheel({ name, words, value, onChange }: OfWheel) {
       aria-valuemax={last}
       aria-valuenow={value}
       aria-valuetext={words[value]}
-      onScroll={(event) => {
-        const index = Math.min(last, Math.max(0, Math.round(event.currentTarget.scrollTop / ROW)));
+      {...drag}
+      onScroll={() => {
         window.clearTimeout(settled.current);
-        settled.current = window.setTimeout(() => onChange(index), 120);
+        settled.current = window.setTimeout(() => settle.current(), 120);
       }}
       onKeyDown={(event) => {
         const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[event.key];

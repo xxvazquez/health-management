@@ -46,7 +46,7 @@ export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${l
 /** The amounts on the wheel: all that less and more can reach from this one, and far beyond it. */
 export const amountsFrom = (value: number, step: number) => {
   const below = Math.ceil(rounded(value / step)) - 1;
-  return Array.from({ length: Math.max(200, below + 60) }, (_, i) => String(rounded(value + (i - below) * step)));
+  return Array.from({ length: Math.max(200, below + 60) }, (_, i) => rounded(value + (i - below) * step));
 };
 
 /** Counted by the phone, not lifted. */
@@ -94,13 +94,6 @@ export function lastByDay(lifts: Lift[], exercises: Exercise[]): Map<string, Lif
 
 /** Two decimals, so that 1.25 can be added again and again. */
 export const rounded = (value: number) => Math.round(value * 100) / 100;
-
-/** The weight typed, or null when it isn't one. */
-export function readAmount(text: string): number | null {
-  const plain = text.trim().replace(",", ".");
-  const value = Number(plain);
-  return /^\d+(\.\d*)?$|^\.\d+$/.test(plain) && value > 0 && value < 10_000 ? rounded(value) : null;
-}
 
 const sameName = (item: Row, name: string) => sameWord(String(item.name), name);
 

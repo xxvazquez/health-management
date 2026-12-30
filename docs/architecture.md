@@ -202,7 +202,7 @@ Every section except Type can also be archived as a whole.
 
 | What | Rule |
 |---|---|
-| Opening an exercise | It starts from the last weight recorded, that day or before. Without one the field is empty: no weight is made up |
+| Opening an exercise | It starts from the last weight recorded, that day or before. Without one it says 0, which is never saved: no weight is made up |
 | Done | Keeps the weight on screen |
 | Swipe, Back, a tap beside the sheet, leaving the app | Keeps a new weight only if it was changed, so looking records nothing |
 | Cancel | Takes a new weight away |
@@ -213,8 +213,9 @@ Every section except Type can also be archived as a whole.
 |---|---|
 | A little | − and + beside it, one step for each tap |
 | More | Hold − or +, and it goes on by itself |
-| A lot, such as 15 to 55 min | Tap the number and roll the wheel |
-| To any number | Tap it once more and type it, with a point or a comma. An empty one is typed at once |
+| A lot, such as 15 to 55 min | Slide the number itself up or down, like a wheel. A mouse drags it |
+| To one between two steps | It isn't possible. No keyboard opens |
+| Done while it still rolls | Keeps the number seen |
 
 | Unit | One step |
 |---|---|
@@ -574,7 +575,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
-| `Wheels`, `OneWheel` | Hours and minutes to scroll, and one wheel of any words, such as weights |
+| `Wheels`, `RowWheel` | Hours and minutes to scroll, and a wheel as high as a row, such as the weights. A tap elsewhere keeps what is seen |
+| `Stepper` | − and + with what they change between them, as one field in the colour of its area |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |
 | `words.ts` | Whether two typed words are the same, and lists from A to Z |

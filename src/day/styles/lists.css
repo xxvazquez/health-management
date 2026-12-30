@@ -49,8 +49,8 @@
 .day .wheel { position: relative; width: 72px; height: 170px; padding: 68px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: var(--round); mask: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
 .day .wheel::-webkit-scrollbar { display: none; }
 .day .wheel span { display: grid; place-items: center; height: 34px; scroll-snap-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; cursor: pointer; }
-/* A wheel on its own rolls wherever the thumb is. */
-.day .wheel:only-child { width: 100%; }
+/* In a row it is no higher than the row, and shows only the chosen one. */
+.day .low .wheel { width: 100%; height: var(--box); padding: calc((var(--box) - 34px) / 2) 0; mask: none; }
 .day .wheel .on { color: var(--ink); }
 .day .problem > p { padding: 0 var(--side) var(--gap); }
 .day .problem > p + :is(.facts, .compared) { box-shadow: inset 0 1px var(--line); }

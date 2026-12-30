@@ -44,13 +44,14 @@
 .day .line > button[aria-pressed] { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-height: var(--box); }
 /* The one that changes, among others of that day. With a single weight to read there is nothing to tell apart. */
 .day .line:is(:has(> [aria-pressed="false"]) ~ *, :has(~ .line > [aria-pressed="false"])) > [aria-pressed="true"] > span { margin-right: calc(-1 * var(--gap)); padding: 4px var(--gap); border-radius: var(--round-small); background: var(--field); color: var(--k); }
-/* Less, the weight and more. The weight has the same room whatever it is, so that no button moves under the finger. */
-.day .stepper { flex: none; display: flex; align-items: center; margin-left: auto; margin-right: calc((var(--tile) - var(--box)) / 2); }
-.day .stepper > button { display: grid; place-items: center; width: var(--box); height: var(--box); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.day .stepper > button:active .tile { background: var(--m); }
-.day .stepper label { display: flex; align-items: center; justify-content: center; min-width: 6.3em; min-height: var(--box); color: var(--k); }
-.day .stepper input { width: calc(var(--letters-in) * 1ch); margin-right: .3em; outline: none; text-align: right; }
-@supports (field-sizing: content) { .day .stepper input { width: auto; min-width: 1ch; field-sizing: content; } }
-.day .stepper label svg { margin-left: 4px; color: var(--ink2); }
-.day .stepper input[inputmode="none"] { caret-color: transparent; cursor: pointer; }
-.day .stepper input[aria-invalid="true"] { color: var(--bad); }
+/* Less, the weight and more, as one field with a button at each end. The buttons act, so they are darker than the weight between them. It rolls, and has the same room whatever it is, so that no button moves under the finger. */
+.day .stepper { --edge: calc((var(--box) - var(--tile)) / 2); position: relative; flex: none; display: flex; align-items: center; margin-left: auto; margin-right: calc(-1 * var(--edge)); }
+.day .stepper::before { content: ""; position: absolute; inset: var(--edge); border-radius: var(--round); background: var(--field); }
+.day .stepper > button { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day .stepper .tile { background: var(--s); }
+.day .stepper > button:active .tile { background: var(--bar-soft); }
+.day .rolled { width: 6.4em; height: var(--box); color: var(--k); }
+.day .rolled .low { position: relative; }
+.day .rolled .wheel { cursor: ns-resize; clip-path: inset(var(--edge) 0); -webkit-user-select: none; user-select: none; }
+.day .rolled .wheel span { color: inherit; cursor: inherit; }
+.day .rolled.empty .wheel span { color: var(--ink2); }

@@ -92,6 +92,8 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit, add }:
  * With `onBack`, on such a page, the phone's Back leads there instead of closing. */
 export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  /** Whether the press began beside the sheet: one that only ends there never closes it. */
+  const outside = useRef(true);
   const drag = useRef<number | null>(null);
   const heading = useId();
   useOpen(dialog);
@@ -111,7 +113,10 @@ export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => event.target === dialog.current && onClose()}
+      onPointerDown={(event) => {
+        outside.current = event.target === dialog.current;
+      }}
+      onClick={(event) => event.target === dialog.current && outside.current && onClose()}
     >
       <header
         onPointerDown={(event) => {
