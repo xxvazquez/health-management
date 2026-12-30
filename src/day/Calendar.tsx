@@ -2,26 +2,28 @@
 
 import { useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
+import { DayCell, Weekdays } from "./parts/DayCell";
 import { Icon } from "./parts/icons";
 import { Legend } from "./parts/Legend";
 import { Month } from "./parts/Month";
 import { NotSaved } from "./parts/NotSaved";
+import { Split } from "./parts/Split";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { useChanges } from "./parts/useSaving";
-import { didOn, type Counts, type Who } from "./home/home";
+import { sidesOf, type Counts, type Who } from "./home/home";
 import { band, BANDS, clockIn, face, furthest, type Stool } from "./stool/stool";
-import { dateOfMonth, dayAndMonth, monthDays, WEEKDAYS } from "./time";
+import { dateOfMonth, dayAndMonth, monthDays } from "./time";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 type Kind = (typeof KINDS)[number]["band"];
 
-/** Stool and period by month. The month is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
+/** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
  * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon and the hour are
  * those of the type furthest from 4, beside a dot for each, up to four. On Home it has the `home` tasks instead: how many each person did, in their colours.
  * With `recording`, holding Period in the legend turns it into marking: a tap on a day then makes it one of the period, or takes that away, until the next tap on the legend. */
-export function Calendar({ day, today, stools, period, recording = false, home, onPick, onClose }: { day: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
-  const [month, setMonth] = useState(day.slice(0, 7));
+export function Calendar({ day, start, today, stools, period, recording = false, home, onPick, onClose }: { day: string; start?: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
+  const [month, setMonth] = useState(start ?? day.slice(0, 7));
   const [only, setOnly] = useState<readonly Kind[]>([]);
   const { read } = useData();
   const { failed, change } = useChanges();
@@ -49,11 +51,7 @@ export function Calendar({ day, today, stools, period, recording = false, home, 
     <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />} also={day !== today && <Tools><button aria-label="Today" onClick={() => onPick(today)}><Icon name="latest" /></button></Tools>}>
       {failed && <NotSaved />}
       <div className={weeks.length > 5 ? "days six" : "days"}>
-        <div className="weekdays">
-          {WEEKDAYS.map((name) => (
-            <small key={name}>{name}</small>
-          ))}
-        </div>
+        <Weekdays />
         {weeks.map((week) => (
           <div key={week.find(Boolean)}>
             {week.map((date, i) => {
@@ -63,13 +61,13 @@ export function Calendar({ day, today, stools, period, recording = false, home, 
               const bleeding = period.has(date) && shows("period");
               const top = faces.length ? furthest(faces) : null;
               const shown = seen.find((stool) => face(stool) === top);
-              const did = home ? didOn(date, home.counts, home.looks) : [];
+              const each = home?.counts.get(date);
+              const did = home && each ? sidesOf(each, home.looks) : [];
               const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
-                  <span className={bleeding ? "number period" : "number"}>{dateOfMonth(date)}</span>
-                  <span className={top === null ? "cell" : `cell t-${band(top)}`}>
-                    {did.length > 0 && <span className="split">{did.map(({ who, n, tone }) => <b key={who} className={tone}>{n}</b>)}</span>}
+                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={top === null ? undefined : `t-${band(top)}`}>
+                    {did.length > 0 && <Split did={did} />}
                     {top !== null && <TypeIcon type={top} size={18} />}
                     {shown && <time>{clockIn(shown)}</time>}
                     {faces.length > 1 && (
@@ -79,7 +77,7 @@ export function Calendar({ day, today, stools, period, recording = false, home, 
                         ))}
                       </span>
                     )}
-                  </span>
+                  </DayCell>
                 </button>
               );
             })}

@@ -59,7 +59,7 @@ it("gives a look to one file only", () => {
   const anywhere = /^(icon|tile|swatch|failed|on|now|held|[ct]-.*)$/;
   // The white behind the fields of the sign-in, which has no header, and the ground of a page with only a message.
   // A day of the period has its line in the calendar as in the week.
-  const own = ["SignIn.tsx card", "parts/Alone.tsx day", "Calendar.tsx period"];
+  const own = ["SignIn.tsx card", "parts/Alone.tsx day", "parts/DayCell.tsx period"];
   const found = code.flatMap(({ file, text }) =>
     [...text.matchAll(/className=(?:"([^"]*)"|\{([^\n]*?)\}(?=[\s>]))/g)]
       .flatMap(([, plain, worked]) => (plain !== undefined ? [plain] : [...worked.matchAll(/"([^"]*)"|`([^`]*)`/g)].map(([, a, b]) => a ?? [b.replace(/\S*\$\{[^?}]*\}\S*|\$\{.*?\}/g, " "), ...[...b.matchAll(/"([^"]*)"/g)].map(([, word]) => word)].join(" "))))

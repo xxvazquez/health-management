@@ -1,15 +1,25 @@
 /* The home tasks, and a month from paper. */
-/* Who the next taps are for: a letter among the icons of the header, as plain as they are. */
-.day .who { display: grid; place-items: center; min-width: var(--box); min-height: var(--box); font-size: var(--lead); white-space: nowrap; }
+/* Who the next taps are for: a letter in the same box as the days in the list below it. */
+.day .who { display: grid; place-items: center; min-width: var(--box); min-height: var(--box); }
+.day .card .who span { min-width: calc(28 * var(--pt)); padding: 4px 6px; font-size: var(--item); }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }
 .day .row > .all { margin-left: calc(-1 * var(--side)); }
 .day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 .day .open .when { display: flex; align-items: center; gap: var(--gap); }
-.day .circles { padding: 4px var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.day .circles { --numbers: 19px; --less: 18px; gap: 0; padding: 0 var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 /* The date of a week or the name of a month. */
 .day .circles.wide { font-size: var(--label); letter-spacing: -.02em; }
-.day .circles button { min-height: var(--box); background: var(--field); text-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; touch-action: pan-y; }
-.day .circles .off { background: linear-gradient(to top right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), linear-gradient(to bottom right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), var(--field); }
-.day .circles [aria-pressed="true"] { background: var(--m); color: var(--k); opacity: 1; }
+.day .circles button { color: var(--ink2); touch-action: pan-y; }
+.day .circles .number { font-size: var(--label); }
+.day .circles .cell { margin: 0 0 4px; }
+/* A single box, at the right of its row. */
+.day .circles.single { display: block; margin-block: calc(-1 * var(--white)); padding: 0; }
+.day .circles.single button { display: flex; align-items: center; gap: var(--gap); min-height: var(--box); }
+.day .circles.single .number { width: auto; }
+.day .circles.single .cell { width: calc(var(--box) - 6px); margin: 0; }
+/* The weekdays from side to side of the card, and a line between two weeks. */
+.day .circles .weekdays { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 0; margin: 4px calc(-1 * var(--side)) 0; padding: 3px var(--side); background: color-mix(in srgb, var(--band) 60%, var(--card)); text-align: center; }
+.day .weekdays ~ :nth-child(n + 9) { border-top: 1px solid var(--grid); }
+.day .circles .off > .cell { background: linear-gradient(to top right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), linear-gradient(to bottom right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), var(--field); }

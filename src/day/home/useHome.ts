@@ -29,7 +29,7 @@ export function useHome(given?: ListName) {
     const done = doneFrom(entries, us).filter((one) => known.has(one.taskId));
     const names: Record<Who, string> = { me: "You", partner: partnerName(preferences), both: "Both" };
     const theirs = names.partner.charAt(0).toUpperCase();
-    const initials: Record<Who, string> = { me: mine, partner: theirs, both: `${mine} ${theirs}` };
+    const initials: Record<Who, string> = { me: mine, partner: theirs, both: `${mine} | ${theirs}` };
     const settings = home ? homeSettings(homes) : routineSettings(preferences, homes);
     /** Changes some settings of this list, from what is stored at that moment. */
     const set = async (changed: (now: ListSettings) => Partial<ListSettings>) => {

@@ -22,7 +22,8 @@ const GROUPS: { name: string; open?: true; fits: (task: HomeTask) => boolean }[]
   { name: "Some days", open: true, fits: isDaily },
   { name: "Weekly", fits: ({ repeat }) => repeat === "weekly" },
   { name: "Monthly", fits: ({ repeat }) => repeat === "monthly" },
-  { name: "A few times a year", fits: () => true },
+  { name: REPEATS.quarterly, fits: ({ repeat }) => repeat === "quarterly" },
+  { name: REPEATS["twice-yearly"], fits: () => true },
 ];
 
 export interface HomeTask {
@@ -225,6 +226,9 @@ export function nextOf(by: Who[], who: Who, most: number): number {
   return own < (who === "both" ? most : most - others) ? own + 1 : 0;
 }
 
+/** Whether there is no room for this person, because all of it is someone else's. */
+export const isOthers = (by: Who[], who: Who, most: number) => who !== "both" && by.length >= most && !by.includes(who);
+
 /** A tap on a task: done once more by that person, until it is done as often as it is planned, by everyone together.
  * The next tap takes away what that person did. One already filled in from paper for that time isn't added again. */
 export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us): Change[] {
@@ -239,17 +243,17 @@ export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us)
 /** The same records, for the same days, as done by both. */
 export const together = (done: Done[], us: Us): Change[] => done.flatMap((one) => [removeDone(one), addDone(one.taskId, "both", one.date, one.covers, one.amount, us)]);
 
-export type Counts = Map<string, { me: number; partner: number }>;
-/** Who did how much on a day, and in which colour: whoever did more has the full one, the other a pale one, and both the one between when it is the same. */
-export const didOn = (date: string, counts: Counts, looks: Record<Who, Who>) =>
-  (["me", "partner"] as const).flatMap((who) => {
-    const day = counts.get(date);
-    return day?.[who] ? [{ who, n: day[who], tone: `c-${looks[who]}${day.me === day.partner ? "" : day[who] === Math.max(day.me, day.partner) ? " more" : " less"}` }] : [];
-  });
+type Each = { me: number; partner: number };
+export type Counts = Map<string, Each>;
+/** Who did how much, and in which colour: the full one, and a pale one for whoever did less. */
+export const sidesOf = (each: Each, looks: Record<Who, Who>) =>
+  (["me", "partner"] as const).flatMap((who) => (each[who] ? [{ who, n: each[who], tone: `c-${looks[who]}${each[who] < Math.max(each.me, each.partner) ? " less" : ""}` }] : []));
+/** How many times each did it. Together counts for both. */
+export const eachOf = (by: Who[]): Each => ({ me: by.filter((one) => one !== "partner").length, partner: by.filter((one) => one !== "me").length });
 /** How many times each did something on each day. Together counts for both. */
 export function countsByDay(done: Done[], tasks: HomeTask[]): Counts {
   const known = new Set(tasks.map((task) => task.id));
-  const days = new Map<string, { me: number; partner: number }>();
+  const days: Counts = new Map();
   for (const one of done) {
     if (one.covers !== "day" || !known.has(one.taskId)) continue;
     const now = days.get(one.date) ?? { me: 0, partner: 0 };

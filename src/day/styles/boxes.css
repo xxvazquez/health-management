@@ -11,9 +11,6 @@
 .day .tiles [aria-pressed="true"] { color: var(--ink); }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
-.day .circles button { position: relative; }
-/* How many times, in a circle of a month. */
-.day .count { display: block; font-size: var(--tiny); line-height: 1; }
 /* Measures a new name while it is typed, in two short lines. */
 .day .fits { position: fixed; visibility: hidden; width: calc(56 * var(--pt)); height: 2.4em; }
 /* A word goes to the next line whole. Only one of 12 letters or more may get a hyphen. */

@@ -30,7 +30,7 @@ function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards. */
-export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who" | "day">) {
+export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who">) {
   const { read } = useData();
   const { list, words, us, tasks, done, names, initials, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
@@ -104,15 +104,17 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
       tools={
         <>
           {us.partner && offered.length > 0 && <WhoBox names={names} initials={initials} who={who} onPick={setWho} />}
-          <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
-            <Icon name="print" />
-          </button>
+          {paper && (
+            <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
+              <Icon name="print" />
+            </button>
+          )}
         </>
       }
     >
       {failed && <NotSaved />}
       {offered.length === 0 && <AddRow name={`Add your ${words.many}`} onClick={onEdit} />}
-      {offered.length > 0 && paper && <HomePaper {...sheets} day={day} who={who} />}
+      {offered.length > 0 && paper && <HomePaper {...sheets} who={who} />}
       {filled && (
         <Confirm
           question="Take it away?"

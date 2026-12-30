@@ -26,7 +26,8 @@
 /* How long ago, or the date, in a box with room for the widest one, "28 Sept". Words that fill a box look larger, so they are a step smaller. All of its row's height takes the tap. */
 .day .things > div:has(> .ago) { display: flex; gap: var(--gap); }
 .day .things .ago { flex: none; width: calc(52 * var(--pt)); padding: 0; justify-content: center; }
-.day .ago span { width: 100%; padding: 4px 0; border-radius: var(--round-small); background: var(--field); font-size: var(--tiny); line-height: 1.36; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink2); }
+.day :is(.ago, .who) span { padding: 4px 0; border-radius: var(--round-small); background: var(--field); font-size: var(--tiny); line-height: 1.36; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
+.day .ago span { width: 100%; }
 .day .ago.overdue span { background: color-mix(in srgb, var(--bad-soft) 55%, var(--card)); color: var(--bad-ink); }
 /* A weight is what matters in its row: as large as the name, and darker than what is said about it. */
 .day .lifted { font-size: var(--item); color: var(--k); }

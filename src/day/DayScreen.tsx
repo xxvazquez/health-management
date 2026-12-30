@@ -14,6 +14,7 @@ import { Icon } from "./parts/icons";
 import { keepPlace } from "./parts/keepPlace";
 import { Hint, Quiet } from "./parts/Message";
 import { MenuButton } from "./parts/Menu";
+import { Month } from "./parts/Month";
 import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
 import { keepLeft, leftBy, useLeft } from "./parts/useLeft";
@@ -193,19 +194,30 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     return (
       <>
         <Top title={placeName(one)}>
-          {day !== today && (
+          {one === "day" && day !== today && (
             <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
               <Icon name="latest" />
             </button>
           )}
-          <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => setOpen("calendar")} />
+          {one === "shared" && home.paper ? (
+            <>
+              <button className="icon" aria-label={`Calendar, ${shownDay}`} onClick={() => setOpen("calendar")}>
+                <Icon name="calendar" />
+              </button>
+              <Month {...home.paper} last={today.slice(0, 7)} />
+            </>
+          ) : (
+            <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => setOpen("calendar")} />
+          )}
           {settings}
         </Top>
         {arrived ? (
           <>
-            <div className="weekly">
-              <Week key={days} {...strip} period={one === "day" ? period : NONE} onToday={() => (pick(today), setOpen("calendar"))} />
-            </div>
+            {one === "day" && (
+              <div className="weekly">
+                <Week key={days} {...strip} period={period} onToday={() => (pick(today), setOpen("calendar"))} />
+              </div>
+            )}
             {cards.map(({ name, card }) => (
               <Fragment key={name}>{card}</Fragment>
             ))}
@@ -227,7 +239,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       ))}
       {from && trends(from.card)}
       <Places now={place} onGo={go} />
-      {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), close())} onClose={close} />}
+      {open === "calendar" && <Calendar day={day} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {asked?.day === day && (

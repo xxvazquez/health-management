@@ -176,9 +176,9 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Marked in the calendar: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
-| An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and the arrow before it leads back to today. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
-| Days at the top | The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
-| A tap on a date | Goes to that day. On Diary a tap on today also opens the calendar; a swipe that ends there doesn't |
+| An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and on Diary the arrow before it leads back to today. On Home the calendar does. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
+| Days at the top | On Diary. The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
+| A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
 | History, in Stool | What was recorded on those days, in columns right below the dates. A swipe over either moves both |
 | Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen, and again after another was chosen (`record` in `DayScreen`) |
 | Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
@@ -251,12 +251,12 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - Each person has a colour, the same on both phones (`looksOf`), and an initial: the first letter of their own email, and of the name they gave the other one (`MyInitial`, `partnerName`).
-- A plain letter in the header of the card says who the next taps are for. Each tap on it goes on: one, the other, both (`WhoBox`).
-- Home has the same date and week as Day, chosen at the top or in the calendar. The week has only the dates. How many each did a day stands [in the calendar](#in-the-calendar).
+- A letter in a box in the header of the card says who the next taps are for. Each tap on it goes on: one, the other, both (`WhoBox`).
+- Home has the same date as Diary, chosen in the calendar, which opens from the date at the top, or on paper from the icon beside the month. The row of days is only on Diary. How many each did a day stands [in the calendar](#in-the-calendar).
 
 ### In the app or on paper
 
-**Track on paper** in Edit our home is a switch, the same for both people. Off, tasks are tracked in the app. Changing it keeps everything recorded.
+**Track on paper** in Edit our home is a switch, the same for both people. Off, tasks are tracked in the app and the header has no print button. Changing it keeps everything recorded.
 
 | | In the app | On paper |
 |---|---|---|
@@ -266,17 +266,19 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 | The same again | Takes away what that person did, or both together | Takes the marks away |
 | Saved | With every tap | With every tap |
 
-In both, one person never changes what the other did, but Both takes the place of one (`give`).
+In both, one person never changes what was recorded for the other, but Both takes the place of one (`give`).
 
 **On paper:**
 
-- The month is that of the day chosen at the top. Another month is reached through the calendar.
+- **Month** starts at the month of the chosen day. On Home it stands at the top of the page in place of the date, with a calendar icon beside it that opens that month. For routines it is the first row of the card. Another one is picked there, back to the first record and at least a year. Choosing another day goes back to its month.
+- A box marked since the app was opened goes to the other person with a tap, once they are chosen in the header. Sliding does so only when it begins on such a box.
 - A second tap on a box takes away only what was filled in since the app was opened (`Filled`), also after a look at Diary.
-- A box has a colour once all its circles up to today are filled in.
-- The name of a task opens its circles. Those without a sticker are taken out by a tap or by sliding.
+- An opened day task has the weekdays above it and a line between the weeks. Each day stands above its box, and the box shows how often each person did it, as in the calendar: once together counts for both.
+- The icon of a task has the colour of who did it and a tick once all its circles up to today are filled in.
+- The name of a task opens its circles. A task of once a month or a season has only one, which stands on its row; a season says its months, such as "Oct – Dec". Those without a sticker are taken out by a tap or by sliding. A tap counts when the finger lifts, so scrolling from a box marks nothing.
 - What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back. Otherwise a tap on such a circle asks before it is taken away.
 - A circle left empty isn't recorded: it doesn't mean "not done".
-- A circle of a weekly or monthly sheet doesn't say on which day. So an entry keeps what it `covers`, no day is made up, and it isn't in the week at the top.
+- A circle of a weekly or monthly sheet doesn't say on which day. So an entry keeps what it `covers`, no day is made up, and it isn't in the calendar.
 
 **A task filled in from a sheet, seen in the app:** it counts as done for that week or month and can't be added again. A tap asks whether to take it away.
 
@@ -304,13 +306,13 @@ A task stands below the first heading it fits, by how often it is planned (`GROU
 | Daily | Every day |
 | Weekdays | Monday to Friday |
 | Some days | Only on some weekdays, or once in so many days |
-| Weekly, Monthly, A few times a year | As their name says |
+| Weekly, Monthly, Every 3 months, Twice a year | As their name says |
 
 A group of more than six has smaller headings inside: the category of a home task, or the part of the day of a routine.
 
 ### In the calendar
 
-On Home each day says how many tasks each person did, in their colours (`didOn`). Whoever did more has the full colour, the other a pale one, and both one in between when it is the same. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
+On Home each day says how many tasks each person did, in their colours (`sidesOf`). Whoever did less has a pale one, and both have the full one when it is the same. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
 
 The date is red once the task is late (`isLate`):
 
@@ -565,7 +567,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar: a menu back to the oldest record, and never less than a year |
-| `Count` | How many times, inside a box |
+| `DayCell` | A day with its box below, the same in the calendar and on paper |
+| `Split` | How often each person did something, in the halves of a box, on paper and in the calendar |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters |
 | `Note` | A note, the same for every record |

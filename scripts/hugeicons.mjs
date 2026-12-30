@@ -10,7 +10,7 @@ const USED = {
   back: "arrow-left-01",
   next: "arrow-right-01",
   choose: "unfold-more",
-  latest: "arrow-right-to-line",
+  latest: "arrow-right-03",
   plus: "plus-sign",
   minus: "minus-sign",
   done: "tick-02",

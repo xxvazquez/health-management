@@ -9,7 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { addDays, dayOf, momentOf, weekStart } from "../time";
-import { isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat } from "./home";
+import { isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf } from "./home";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -108,7 +108,7 @@ it("gives a day of one person to both from paper, but never to the other person,
     await press(/^Bed/);
     const circles = within(await screen.findByRole("group", { name: "Bed" }));
     const tapDay = (day: number) => fireEvent.click(circles.getByRole("button", { name: `${day} Dec` }), { detail: 0 });
-    const colours = (...all: [number, string][]) => waitFor(() => expect(all.map(([day]) => [day, circles.getByRole("button", { name: `${day} Dec` }).className])).toEqual(all));
+    const colours = (...all: [number, string][]) => waitFor(() => expect(all.map(([day]) => [day, [...circles.getByRole("button", { name: `${day} Dec` }).querySelectorAll("b")].map((half) => half.className).join(" ")])).toEqual(all));
     tapDay(4);
     await colours([3, "c-partner"], [4, "c-me"]);
     await nextPerson("Partner");
@@ -120,7 +120,7 @@ it("gives a day of one person to both from paper, but never to the other person,
     await nextPerson("Both");
     tapDay(3);
     tapDay(4);
-    await colours([3, "c-both"], [4, "c-both"]);
+    await colours([3, "c-me c-partner"], [4, "c-me c-partner"]);
     tapDay(3);
     await colours([3, "c-partner"]);
     await waitFor(() => expect(entries().map((row) => [row.date, row.person_id]).sort()).toEqual([["2026-12-03", "partner"], ["2026-12-04", null]]));
@@ -421,6 +421,44 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
   }
 });
 
+it("marks a season from paper on its row, gives it to the other one, and takes it back", async () => {
+  put("Mattress", { repeat: "quarterly" });
+  await start(true);
+  await press("Every 3 months");
+  const box = () => within(screen.getByRole("group", { name: "Mattress" })).getByRole("button", { name: /^season from/ });
+  fireEvent.click(box(), { detail: 0 });
+  await waitFor(() => expect(entries()).toMatchObject([{ task_id: "Mattress", covers: "quarter", person_id: ME }]));
+  await waitFor(() => expect(box()).toHaveAttribute("aria-pressed", "true"));
+  // Marked for the wrong person: a tap for the other one gives it to them.
+  await press("Done by You");
+  fireEvent.click(box(), { detail: 0 });
+  await waitFor(() => expect(entries()).toMatchObject([{ person_id: "partner" }]));
+  await press("All of Mattress");
+  await waitFor(() => expect(entries()).toHaveLength(0));
+  // A finger that scrolls the page from a box marks nothing, and one that lifts does.
+  document.elementFromPoint = () => box();
+  fireEvent.pointerDown(box());
+  fireEvent.pointerCancel(box());
+  fireEvent.pointerDown(box());
+  expect(box()).toHaveAttribute("aria-pressed", "false");
+  fireEvent.pointerUp(box());
+  await waitFor(() => expect(entries()).toMatchObject([{ person_id: "partner" }]));
+  Reflect.deleteProperty(document, "elementFromPoint");
+});
+
+it("fills in an earlier month from paper, picked at the top", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    await start(true);
+    fireEvent.change(await screen.findByRole("combobox", { name: "Month" }), { target: { value: "2026-11" } });
+    await press("All of Bed");
+    await waitFor(() => expect(entries()).toHaveLength(30), { timeout: 3000 });
+    expect(entries().every((row) => row.task_id === "be" && String(row.date).startsWith("2026-11"))).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("takes back what was filled in on paper, also after a look at Diary, and never what was there before", async () => {
   did("x", "be", `${today.slice(0, 7)}-01`, { person_id: "partner" });
   await start(true);
@@ -437,7 +475,7 @@ it("fills in the month of the chosen day", async () => {
   try {
     await start(true);
     await press(/^Calendar, /);
-    fireEvent.change(screen.getByLabelText("Month"), { target: { value: "2026-11" } });
+    fireEvent.change(within(await screen.findByRole("dialog")).getByLabelText("Month"), { target: { value: "2026-11" } });
     await press(/^10 Nov/);
     await press("All of Bed");
     await waitFor(() => expect(entries()).toHaveLength(30));
@@ -477,6 +515,12 @@ it("opens its trends, and Back leads to Home again", async () => {
   await screen.findByRole("button", { name: "Edit our home" });
 });
 
+it("gives each their own half of a box, a pale one for whoever did less, and a time together to both", () => {
+  const looks = { me: "me", partner: "partner", both: "both" } as const;
+  expect(sidesOf(eachOf(["me", "partner", "partner"]), looks)).toEqual([{ who: "me", n: 1, tone: "c-me less" }, { who: "partner", n: 2, tone: "c-partner" }]);
+  expect(sidesOf(eachOf(["both"]), looks).map(({ n, tone }) => [n, tone])).toEqual([[1, "c-me"], [1, "c-partner"]]);
+});
+
 /** Two routines beside the home tasks, on Diary. */
 const startRoutines = async () => {
   put("re", { name: "Read", is_shared: false });
@@ -495,8 +539,10 @@ it("keeps routines on Diary and home tasks on Home, each with its own choice of 
   await press("Read, done by you", card);
   await waitFor(() => expect(entries()).toEqual([]));
 
+  expect(within(card).queryByRole("button", { name: "Print the sheets" })).toBeNull();
   await press("Edit routines");
   fireEvent.click(await screen.findByRole("switch", { name: "Track on paper" }));
+  expect(await within(card).findByRole("button", { name: "Print the sheets", hidden: true })).toBeInTheDocument();
   await press("Add a routine");
   const added = screen.getByRole("dialog", { name: "New routine" });
   fireEvent.change(within(added).getByLabelText("Name"), { target: { value: "Long walk" } });

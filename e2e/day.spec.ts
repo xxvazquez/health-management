@@ -790,10 +790,15 @@ test.describe("day", () => {
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
     await page.getByRole("button", { name: "Home", exact: true }).click();
 
+    // Sheets are only printed by who tracks on paper.
+    await expect(page.getByRole("button", { name: "Print the sheets" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Edit our home" }).click();
+    await page.getByRole("switch", { name: "Track on paper" }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.getByRole("button", { name: "Print the sheets" }).click();
     // A band stands right against rows, which have their white inside.
     const band = await page.evaluate(() => document.querySelector("dialog h3")!.getBoundingClientRect().top - document.querySelector("dialog .fields")!.getBoundingClientRect().bottom);
-    expect(Math.round(band)).toBe(0);
+    expect(Math.abs(Math.round(band))).toBe(0);
     // Without the phone's share window the file is saved.
     await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: () => false }));
     const saved = page.waitForEvent("download");
