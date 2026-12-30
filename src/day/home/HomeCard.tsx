@@ -3,7 +3,7 @@
 import { useState, type ComponentProps } from "react";
 import { useData } from "@/data/DataProvider";
 import { Card, type Folding } from "../parts/Card";
-import { Dated, datedText, Marked } from "../parts/Dated";
+import { Ago, datedText } from "../parts/Dated";
 import { Icon } from "../parts/icons";
 import { Month } from "../parts/Month";
 import { NotSaved } from "../parts/NotSaved";
@@ -13,7 +13,6 @@ import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
-import { daysBetween } from "../time";
 import { doneFrom, inGroups, isLate, isOff, lastDone, markedAt, mostADay, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
@@ -53,15 +52,20 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
     const last = waited(task);
     return last ? (last.covers === "day" ? datedText(last.date, day) : writeDone(last, day)) : null;
   };
-  /** The same with every part in its column, and for one done on this day the hour it was marked. A sheet of a week or more doesn't say on which day, so that has no count of days. */
+  /** What stands before the box with the days: the hour it was marked on this day, or the week or month of a sheet, which doesn't say on which day. */
   const since = (task: HomeTask) => {
     if (off(task)) return "Not today";
-    if (dated && !sheet(task) && that(task).length) return <Marked date={day} today={sheets.today} clock={markedAt(that(task))} />;
+    if (dated && !sheet(task) && that(task).length) return markedAt(that(task));
     const one = sheet(task) ?? waited(task);
-    return one && (one.covers === "day" ? <Dated date={one.date} day={day} /> : writeDone(one, day));
+    return one && one.covers !== "day" && writeDone(one, day);
   };
-  /** The longest count of days in a section, for the width of its column. */
-  const longest = (tasks: HomeTask[]) => Math.max(1, ...tasks.map((task) => waited(task)).filter((one) => one?.covers === "day").map((one) => daysBetween(one!.date, day)));
+  /** How long ago it was done last, when the day is known. */
+  const [dates, setDates] = useState(false);
+  const ago = (task: HomeTask) => {
+    const last = off(task) ? undefined : (sheet(task) ?? waited(task));
+    const date = dated && !sheet(task) && that(task).length ? day : last?.covers === "day" && last.date;
+    return date && <Ago date={date} day={day} today={sheets.today} late={late(task)} dates={dates} onTurn={() => setDates(!dates)} />;
+  };
   const late = (task: HomeTask) => {
     const last = waited(task);
     return last !== undefined && isLate(task, last, day);
@@ -151,7 +155,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
                 tone={(id) => (us.partner ? `c-${looks[whoDid(that(byId(id)))!]}` : "")}
                 last={(id) => since(byId(id))}
                 late={(id) => late(byId(id))}
-                days={longest(group.tasks)}
+                ago={(id) => ago(byId(id))}
                 count={(id) => ({ n: byOf(byId(id)).length, most: mostADay(byId(id)) })}
                 onPick={(id) => pick(byId(id))}
               />

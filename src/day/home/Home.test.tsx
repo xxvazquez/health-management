@@ -197,12 +197,20 @@ it("says when a task that isn't done yet was last done, and never makes up a day
     did("y", "be", "2026-12-12");
     did("z", "ba", "2026-12-07", { covers: "week" });
     await start();
-    expect(await screen.findByRole("button", { name: "Bed, last Sun 20 Dec, 4 days ago, late" })).toHaveTextContent("20 Dec · 4d");
+    await screen.findByRole("button", { name: "Bed, last Sun 20 Dec, 4 days ago, late" });
+    // The days have a tap of their own, which shows the date and records nothing.
+    const before = entries().length;
+    expect(screen.getByRole("button", { name: "Sun 20 Dec, 4 days ago. Show dates" })).toHaveTextContent(/^4d$/);
+    await press("Sun 20 Dec, 4 days ago. Show dates");
+    expect(screen.getByRole("button", { name: "Sun 20 Dec, 4 days ago. Show days" })).toHaveTextContent(/^20 Dec$/);
+    expect(entries()).toHaveLength(before);
     screen.getByRole("button", { name: "Dishes" });
     await press(/^Weekly/);
     screen.getByRole("button", { name: /^Bathroom, last 7\D+13 Dec, late$/ });
     await press(/^Bed/);
-    expect(await screen.findByRole("button", { name: "Bed, done by you" })).toHaveTextContent("Today · 12:00");
+    const bed = await screen.findByRole("button", { name: "Bed, done by you" });
+    expect(bed).toHaveTextContent("12:00");
+    expect(within(bed.parentElement!).getByRole("button", { name: /^Today/ })).toHaveTextContent("24 Dec");
   } finally {
     vi.useRealTimers();
   }
@@ -220,7 +228,8 @@ it("stands every task below how often it comes, and says when it isn't for that 
     expect((await below("Weekdays")).getByRole("button", { name: /^Lunch box, not today/ })).toHaveTextContent("Not today");
     expect((await below("Daily")).queryByRole("button", { name: /Lunch box|Plants/ })).toBeNull();
     // Thursday was missed, which still counts on Sunday.
-    expect((await below("Some days")).getByRole("button", { name: /^Plants.*late$/ })).toHaveTextContent("22 Dec · 5d");
+    (await below("Some days")).getByRole("button", { name: /^Plants.*late$/ });
+    expect((await below("Some days")).getByRole("button", { name: /^Tue 22 Dec/ })).toHaveTextContent(/^5d$/);
   } finally {
     vi.useRealTimers();
   }

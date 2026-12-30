@@ -1,5 +1,5 @@
 /* Things with a name, one below the other: the icon to tap at the left, the answer at the right. */
-.day .things { --dated: calc(5em + .65em * var(--figures)); position: relative; padding: 0 var(--side); }
+.day .things { position: relative; padding: 0 var(--side); }
 .day .things > div { background: var(--card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Two columns, each read from top to bottom, or one where the text is too large for that. */
 .day .twos { display: grid; grid-template-columns: repeat(auto-fill, minmax(max((100% - var(--gap)) / 2, var(--tile) + var(--gap) + 96 * var(--pt)), 1fr)); grid-auto-flow: dense; column-gap: var(--gap); }
@@ -23,13 +23,14 @@
 .day .answer { color: var(--k); }
 .day .since { margin-left: auto; color: var(--ink2); }
 .day .since.late { color: var(--bad); }
-/* "26 Dec · 2d": every part has a column of its own, at the same place in each row, and the last ends at the margin. */
-.day .dated { display: grid; grid-template-columns: 1.3em 2em .3em calc(.65em * var(--figures) + .65em); column-gap: .25em; width: var(--dated); }
-.day .dated > :is(:first-child, :last-child) { text-align: right; }
-/* A weight in the colour of its card, and behind a dot the day it was lifted. One of this day has its hour there. */
-.day .lifted { display: grid; grid-template-columns: auto .3em var(--dated); align-items: center; column-gap: .5em; }
-.day .lifted > :first-child { color: var(--k); text-align: right; }
-.day .lifted:has(> .marked) { grid-template-columns: auto .3em auto; }
+/* How long ago, or the date, in a box with room for the widest one, "28 Sept". Words that fill a box look larger, so they are a step smaller. All of its row's height takes the tap. */
+.day .things > div:has(> .ago) { display: flex; gap: var(--gap); }
+.day .things .ago { flex: none; width: calc(52 * var(--pt)); padding: 0; justify-content: center; }
+.day .ago span { width: 100%; padding: 4px 0; border-radius: var(--round-small); background: var(--field); font-size: var(--tiny); line-height: 1.36; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink2); }
+.day .ago.overdue span { background: color-mix(in srgb, var(--bad-soft) 55%, var(--card)); color: var(--bad-ink); }
+/* A weight is what matters in its row: as large as the name, and darker than what is said about it. */
+.day .lifted { font-size: var(--item); color: var(--k); }
+.day .called:has(~ .since > .lifted) { flex-basis: 6em; }
 /* A heading inside a group: quiet, without a band. */
 .day h4 { margin: 0; font-size: var(--label); font-weight: 400; color: var(--k); }
 .day h4 > .fold { width: 100%; padding: 0 var(--side); border-radius: 0; }

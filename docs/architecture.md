@@ -267,12 +267,14 @@ In both, one person never changes what the other did, but Both takes the place o
 
 | A task or routine that is | Shows at the right |
 |---|---|
-| Done that day | A tick on its icon, and the hour it was marked at the right: "Today · 11:30", or "28 Dec · 11:30" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
-| Not done, but earlier | "26 Dec · 2d" |
+| Done that day | A tick on its icon, the hour it was marked, and "Today" in a small box, or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
+| Not done, but earlier | "2d" in a small box. A tap on it shows the date there, "26 Dec", in every row of the card, and records nothing (`Ago`) |
 | Late | The same in red |
 | Not planned on that day, and not late | "Not today" |
 | From a weekly or monthly sheet | Its week or month |
 | Never recorded | Nothing |
+
+An exercise has the same box, with its weight in front instead of an hour.
 
 **Show routine dates** and **Show home dates** in Settings turn these dates off (`isDated`).
 
@@ -542,7 +544,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Boxes`, `BoxRow` | A group of choices in boxes, all as large as a type of a stool, for what is on a scale |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
-| `Dated`, `Marked` | A day in columns: "26 Dec · 2d". What is done: "Today · 11:30" |
+| `Ago` | How long ago, "2d" or "Today", or the date after a tap |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
