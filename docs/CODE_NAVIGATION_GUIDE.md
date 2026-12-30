@@ -467,7 +467,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 
 ### Routines, on Diary
 
-Routines use the files of [Our home](#our-home-on-us). Only this is their own:
+Routines use the files of [Our home](#our-home-on-home). Only this is their own:
 
 | I want to change | Open | Look for |
 |---|---|---|

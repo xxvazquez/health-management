@@ -67,7 +67,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 
 | Step | Size | What it is | Such as |
 |---|---|---|---|
-| 1. Where am I | `--page`, 24px | The title of the page | Diary, Trends |
+| 1. The only message | `--page`, 24px | The title of a page with nothing else on it | A page that doesn't exist |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "47% normal", "77.5 kg" |
 | 3. What I read and tap | `--text`, 15px | Names, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Save |
 | 4. One of many | `--item`, 13px | Headings of sections, the name in a row of things to choose, the day or the period at the top | Symptoms, Dinner by 21:00, 6 months |
@@ -87,11 +87,10 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | Date | Such as |
 |---|---|
 | Day | "24 Dec" |
-| Day with its weekday | "Thursday 24 Dec" |
+| Day with its weekday | "Sat 12 Dec". In full, "Thursday 24 Dec", as the name of a record |
 | Day of another year, on Trends | "26 Dec 25". One of this year has no year |
 | Month | "Dec 26": a year is always its last two numbers |
 | A period in Trends | "Jun – Dec 26" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter |
-| Alone below a box | "Tu 22 Dec", with two letters so that Tuesday and Thursday differ |
 
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
 
@@ -105,7 +104,7 @@ Every colour with its name and code is on the [palette](palette.md).
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
 - The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above.
 - What belongs to the whole app, such as the calendar and Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
-- The initial is white on the coloured top of a page, and that blue-grey on its white row in Settings.
+- The initial is dark on a white circle at the top of a page, and on that blue-grey in its row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - On Home a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
@@ -117,7 +116,7 @@ Every colour with its name and code is on the [palette](palette.md).
 |---|---|
 | Graph | A line with both axes: numbers at the right, days, weeks or months below. The dashed line is the trend over the period, drawn only when there is one |
 | Kinds beside the time before | Two split bars as one drawing, with a pale band from each kind to the same one below. What the colours mean stands above, from margin to margin, with the types of each |
-| Kinds over time | What is good stands above a line and the rest hangs below it, a column for each day, week or month. Weeks and months are joined by pale bands. The chosen one has a pale strip behind it, and the row above opens its records |
+| Kinds over time | One bar for each week or month with the kinds on top of each other, normal at the bottom. For up to 2 weeks a line through every stool on its type. The chosen bar is stronger, and the row above opens its records |
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |
@@ -126,7 +125,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Shares | A bar split in the colours of its parts, with 2px of white between them, with the number inside where it fits |
 | Value above a graph | `--lead`, in the colour of the card, with its time in grey beside it |
 | Below a graph | At most a few words, one thing at the left and one at the right. Never a sentence that explains what is seen |
-| Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
+| Legend | Above a graph, from margin to margin, each name beside its colour. A tap shows only that and its share |
 | All of a long list | The first 5, and "All 12" at the right of the heading, where "All" stands beside Icon. Then "Fewer" in the same place |
 | Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |
 
@@ -135,7 +134,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Layer | Look |
 |---|---|
 | Page | `--sky`, plain |
-| Top of a page | One card in a mist blue (`--place`, `--on-place`), paler than the calendar and Settings that open from it, and never the colour of a section: the name of the place, the day, and the initial. On Trends the months it covers and the menu of the period stand below it on white. On Diary and Home the dates of the week are part of it, and on Home the week goes on below them on white. The chosen day is a step darker |
+| Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. On Diary and Home the dates of the week stand below it, and the chosen day has a grey-blue behind it (`--place`) |
 | Card | White, with a fine edge and a soft shadow below it |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
@@ -206,7 +205,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
 - **The logo's colours** are those of the areas: misty green, blue, sand and mauve, with the deep rose of the period in the large dot
 - `docs/images/palette.svg` is the [palette](palette.md), drawn from `day.css` by `node scripts/palette.mjs`. Run it after changing a colour or the logo
-- Under the logo the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
+- Under the logo, and at the top of every page, the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
   - **Top:** a card in the cool grey of a chosen day, the title and the logo without its name. Below it, the day or the days it is about.
   - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.

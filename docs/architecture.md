@@ -77,6 +77,7 @@ flowchart LR
 | `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
 | | `error.tsx`, `not-found.tsx` | What stands in for a page that crashed or doesn't exist. Both use `Alone` |
 | | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
+| | `FieldZoom.tsx` | Keeps an iPhone from zooming in on a field |
 | `src/testing/` | `leaveScreen.ts` | For tests only: takes a screen away once what it had started is done |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
 | | `exportData.ts` | Every table of a person, for Save a copy |
@@ -89,7 +90,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the week that stands in their card |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool the week that stands in its card |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days at the top (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
@@ -372,7 +373,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 | Trends | Who did how much | On how many days of a week, [and what changed](#routines-in-trends) |
 | PDF | "Home sheets" | "Routine sheets" |
 
-- **On paper** the month stands on the first heading, where Last does in the app, because there is nobody to choose beside it.
+- **On paper** the month stands above the first heading, with Cancel and Save beside it. Nobody has to be chosen.
 - **Only on paper:** a routine of this kind stands on the printed sheets and in Edit, never on the card.
 - **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. The plus brings one over with its days: [data model → Routines](data-model.md#routines).
 - **Added twice or on two phones,** a habit still comes over once, because everything keeps its id.
@@ -512,7 +513,9 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | Part | For |
 |---|---|
 | `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. A card stays open or closed as it was left |
-| `Top` | The top of a page: its title and what stands at the right |
+| `Top` | The top of a page: the name of the app and what stands at the right. A screen reader says the title of the page |
+| `Name`, `Logo` | The name in the letters of the logo, and the logo |
+| `Ticked` | The tick on the corner of what is done or chosen |
 | `HourField` | The hour an email comes |
 | `PeriodChoice`, `OwnPeriod`, `period.ts` | How far back to look: a menu, the row for a period of one's own, and what the records allow |
 | `Flow` | Two times one above the other, with a band from each kind to the same one |
@@ -544,7 +547,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
 | `Count` | How many times, inside a box |
-| `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as Last |
+| `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters |
 | `Slim` | One choice in a slim line, such as who did it |
 | `Note` | A note, the same for every record |
@@ -563,7 +566,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Alone` | A page with only the logo, a message and the way on |
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
-| `useAdding`, `useWord` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
+| `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels` | Hours and minutes to scroll |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |
@@ -576,7 +579,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 - a button with a word that isn't a `Press` or a `Word`
 - the same class in two files, or four lines of code copied to another file, anywhere in `src/`
 - five declarations that two rules in `styles/` share
-- a colour, size or space typed into a component, or a text size that isn't one of the five
+- a colour, size or space typed into a component, or a text size that isn't one of the six
 
 What may stand in two places is listed in the test, with the reason. A browser test compares the headers and margins as they appear on screen. A new card is compared by itself; a new sheet has to be added to that test.
 
