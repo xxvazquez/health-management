@@ -213,6 +213,7 @@ More about why it looks as it does: [design system](design-system.md).
 | `--bad`, `--bad-soft`, `--bad-ink` | Delete, warnings |
 | `--line`, `--grid` | Fine lines, chart lines |
 | `--hard`, `--usual`, `--loose` | The kinds of stool in charts |
+| `--on-kind` | The letters on them |
 | `--period` | The line of a period |
 | `--me`, `--partner` | The two people |
 
@@ -220,9 +221,10 @@ More about why it looks as it does: [design system](design-system.md).
 
 | | Paints | Stool | Workout | Routines | Our home |
 |---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#a4bbba` | `#b0bccd` | `#d3c9b3` | `#c2b2be` |
-| `--k` | Its icons | `#3a4a49` | `#3d495a` | `#4f4a3e` | `#51444e` |
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b0bccd` | `#d3c9b3` | `#85a9a3` |
+| `--k` | Its icons | `#343b38` | `#3d495a` | `#4f4a3e` | `#263836` |
 | `--field` | Its boxes | mixed | mixed | mixed | mixed |
+| `--band` | The headings of its sections | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -322,8 +324,8 @@ flowchart TD
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The wheels | `Wheels.tsx`, `HourField.tsx` | Stool, workout, reminders, weekly email |
-| The title at the top | `Top.tsx` | Diary, Trends, Home |
 | − and + around a number | `Stepper.tsx` | Workout |
+| The title at the top | `Top.tsx` | Diary, Trends, Home |
 | Charts | `Charts.tsx`, `Flow.tsx`, `Stacks.tsx`, `Points.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 

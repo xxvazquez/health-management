@@ -27,6 +27,7 @@ it("gives the emails the app's own colours and measures", () => {
   for (const [name, value] of Object.entries(SHADOWS)) expect(token(name)).toBe(value);
   expect(css).toContain(`.c-home { --s: ${HOME.s}; --k: ${HOME.k};`);
   expect(css).toContain(`font: 400 var(--text) / ${LINES} `);
-  expect(css).toContain(`.weekdays) { min-height: var(--box); background: color-mix(in srgb, var(--s) ${SHARES.header * 100}%, var(--card))`);
+  expect(css).toContain(`--bar-tone: color-mix(in srgb, var(--s) ${SHARES.header * 100}%, var(--card));`);
+  expect(css).toContain(`.weekdays) { min-height: var(--box); background: var(--bar-tone);`);
   expect(css).toContain(`.press.main { background: var(--app); color: var(--deep); }`);
 });

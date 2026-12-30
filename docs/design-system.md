@@ -102,7 +102,7 @@ Every colour with its name and code is on the [palette](palette.md).
 
 - Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
-- The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above.
+- The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above. Each box has the colour of its kind, and once one is chosen the others are paler.
 - What belongs to the whole app, such as the calendar and Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
 - The initial is dark on a white circle at the top of a page, and on that blue-grey in its row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
@@ -204,7 +204,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
-- **The logo's colours** are those of the areas: misty green, blue, sand and mauve, with the deep rose of the period in the large dot
+- **The logo's colours** are misty green, blue, sand and mauve, with the deep rose of the period in the large dot
 - `docs/images/palette.svg` is the [palette](palette.md), drawn from `day.css` by `node scripts/palette.mjs`. Run it after changing a colour or the logo
 - Under the logo, and at the top of every page, the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:

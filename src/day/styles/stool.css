@@ -1,9 +1,10 @@
 /* The seven types, below what they count as. */
 .day .types { margin: 0 var(--side); color: var(--k); }
 .day .types button { display: grid; justify-items: center; gap: 3px; font-size: var(--label); }
-.day .types .tile { width: 100%; height: var(--box); color: inherit; }
-.day .types button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); color: var(--k); }
-.day .bands { display: grid; grid-template-columns: 2fr 3fr 2fr; margin: 0 var(--side) 6px; font-size: var(--label); color: var(--ink2); }
+.day .types .tile { width: 100%; height: var(--box); background: var(--m); color: var(--k); }
+/* Once some are chosen, the others step back. */
+.day .types button:is(:active, [aria-pressed="false"]) .tile { background: color-mix(in srgb, var(--m) 32%, var(--card)); }
+.day .bands { display: grid; grid-template-columns: 2fr 2fr 3fr; margin: 0 var(--side) 6px; font-size: var(--label); color: var(--ink2); }
 .day :is(.bands span, .legend button) { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .day :is(.bands span, .legend button)::before { content: ""; width: 9px; height: 9px; border-radius: var(--round-mark); background: var(--c); }
 .day .bands span + span { border-left: 1px solid var(--grid); }

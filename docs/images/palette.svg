@@ -6,15 +6,15 @@
 <text x="40" y="190" font-size="18" fill="#3d4a50">Areas</text>
 <text x="40" y="210" font-size="13" fill="#59656a">The large colour is the header. Below it: the line of a graph, and the icons.</text>
 <rect x="40" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M40 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#a4bbba"/>
+<path d="M40 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#b8a496"/>
 <text x="54" y="352" font-size="18" fill="#3d4a50">Stool</text>
-<text x="54" y="374" font-size="13" fill="#3d4a50">Misty green · #a4bbba</text>
-<rect x="54" y="390" width="22" height="22" fill="#7f9899" rx="6"/>
+<text x="54" y="374" font-size="13" fill="#3d4a50">Taupe · #b8a496</text>
+<rect x="54" y="390" width="22" height="22" fill="#96806f" rx="6"/>
 <text x="86" y="406" font-size="13" fill="#59656a">Graph</text>
-<text x="176" y="406" font-size="13" fill="#3d4a50">#7f9899</text>
-<rect x="54" y="420" width="22" height="22" fill="#3a4a49" rx="6"/>
+<text x="176" y="406" font-size="13" fill="#3d4a50">#96806f</text>
+<rect x="54" y="420" width="22" height="22" fill="#343b38" rx="6"/>
 <text x="86" y="436" font-size="13" fill="#59656a">Icons</text>
-<text x="176" y="436" font-size="13" fill="#3d4a50">#3a4a49</text>
+<text x="176" y="436" font-size="13" fill="#3d4a50">#343b38</text>
 <rect x="264" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
 <path d="M264 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#b0bccd"/>
 <text x="278" y="352" font-size="18" fill="#3d4a50">Workout</text>
@@ -36,31 +36,31 @@
 <text x="534" y="436" font-size="13" fill="#59656a">Icons</text>
 <text x="624" y="436" font-size="13" fill="#3d4a50">#4f4a3e</text>
 <rect x="712" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M712 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#c2b2be"/>
+<path d="M712 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#85a9a3"/>
 <text x="726" y="352" font-size="18" fill="#3d4a50">Our home</text>
-<text x="726" y="374" font-size="13" fill="#3d4a50">Mauve · #c2b2be</text>
-<rect x="726" y="390" width="22" height="22" fill="#917e8b" rx="6"/>
+<text x="726" y="374" font-size="13" fill="#3d4a50">Soft green · #85a9a3</text>
+<rect x="726" y="390" width="22" height="22" fill="#66897f" rx="6"/>
 <text x="758" y="406" font-size="13" fill="#59656a">Graph</text>
-<text x="848" y="406" font-size="13" fill="#3d4a50">#917e8b</text>
-<rect x="726" y="420" width="22" height="22" fill="#51444e" rx="6"/>
+<text x="848" y="406" font-size="13" fill="#3d4a50">#66897f</text>
+<rect x="726" y="420" width="22" height="22" fill="#263836" rx="6"/>
 <text x="758" y="436" font-size="13" fill="#59656a">Icons</text>
-<text x="848" y="436" font-size="13" fill="#3d4a50">#51444e</text>
+<text x="848" y="436" font-size="13" fill="#3d4a50">#263836</text>
 <text x="40" y="512" font-size="18" fill="#3d4a50">Stool</text>
 <text x="40" y="532" font-size="13" fill="#59656a">The only things with colours of their own inside an area.</text>
 <rect x="40" y="548" width="208" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M40 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#c8aa9f"/>
+<path d="M40 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#d6bcb2"/>
 <text x="54" y="648" font-size="15" fill="#3d4a50">Hard</text>
-<text x="54" y="669" font-size="13" fill="#3d4a50">#c8aa9f</text>
+<text x="54" y="669" font-size="13" fill="#3d4a50">#d6bcb2</text>
 <text x="54" y="689" font-size="12" fill="#59656a">Types on the hard side</text>
 <rect x="264" y="548" width="208" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M264 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#a6c2b3"/>
+<path d="M264 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#c6c7ae"/>
 <text x="278" y="648" font-size="15" fill="#3d4a50">Normal</text>
-<text x="278" y="669" font-size="13" fill="#3d4a50">#a6c2b3</text>
+<text x="278" y="669" font-size="13" fill="#3d4a50">#c6c7ae</text>
 <text x="278" y="689" font-size="12" fill="#59656a">Types in the middle</text>
 <rect x="488" y="548" width="208" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M488 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#ddcca2"/>
+<path d="M488 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#e4d6b6"/>
 <text x="502" y="648" font-size="15" fill="#3d4a50">Loose</text>
-<text x="502" y="669" font-size="13" fill="#3d4a50">#ddcca2</text>
+<text x="502" y="669" font-size="13" fill="#3d4a50">#e4d6b6</text>
 <text x="502" y="689" font-size="12" fill="#59656a">Types on the loose side</text>
 <rect x="712" y="548" width="208" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
 <path d="M712 624v-60a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v60z" fill="#c39aa0"/>
@@ -69,16 +69,16 @@
 <text x="726" y="689" font-size="12" fill="#59656a">Days of the period</text>
 <text x="40" y="760" font-size="18" fill="#3d4a50">People</text>
 <text x="40" y="780" font-size="13" fill="#59656a">Who did a task at home.</text>
-<linearGradient id="both" x2="1" y2="1"><stop offset=".5" stop-color="#a5b9c9"/><stop offset=".5" stop-color="#c7d0c0"/></linearGradient>
+<linearGradient id="both" x2="1" y2="0"><stop offset=".5" stop-color="#c3d2e4"/><stop offset=".5" stop-color="#a0bcb7"/></linearGradient>
 <rect x="40" y="796" width="282.6666666666667" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M40 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#a5b9c9"/>
+<path d="M40 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#c3d2e4"/>
 <text x="54" y="896" font-size="15" fill="#3d4a50">Me</text>
-<text x="54" y="917" font-size="13" fill="#3d4a50">#a5b9c9</text>
+<text x="54" y="917" font-size="13" fill="#3d4a50">#c3d2e4</text>
 <text x="54" y="937" font-size="12" fill="#59656a">What I did</text>
 <rect x="338.6666666666667" y="796" width="282.6666666666667" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M338.6666666666667 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#c7d0c0"/>
+<path d="M338.6666666666667 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#a0bcb7"/>
 <text x="352.6666666666667" y="896" font-size="15" fill="#3d4a50">My partner</text>
-<text x="352.6666666666667" y="917" font-size="13" fill="#3d4a50">#c7d0c0</text>
+<text x="352.6666666666667" y="917" font-size="13" fill="#3d4a50">#a0bcb7</text>
 <text x="352.6666666666667" y="937" font-size="12" fill="#59656a">What my partner did</text>
 <rect x="637.3333333333334" y="796" width="282.6666666666667" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
 <path d="M637.3333333333334 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="url(#both)"/>

@@ -32,10 +32,10 @@
 .day .lifted { font-size: var(--item); color: var(--k); }
 .day .called:has(~ .since > .lifted) { flex-basis: 6em; }
 /* A heading inside a group: a band as high as that of the group, and paler. */
-.day h4 { margin: 0; background: color-mix(in srgb, var(--s) 20%, var(--card)); font-size: var(--label); font-weight: 400; color: var(--k); }
+.day h4 { margin: 0; background: color-mix(in srgb, var(--band) 60%, var(--card)); font-size: var(--label); font-weight: 400; color: var(--k); }
 /* Its name begins where those of the things below it do. */
 .day h4 > .fold { width: 100%; margin-right: 0; padding: 0 var(--side) 0 calc(var(--side) + var(--tile) + var(--gap)); border-radius: 0; }
-.day section + section > h4 { box-shadow: inset 0 1px var(--line); }
+.day section + section > h4 { box-shadow: inset 0 1px var(--card); }
 .day .line { justify-content: space-between; gap: var(--gap); padding: 0 var(--side); font-variant-numeric: tabular-nums; }
 .day .line > span:first-child { color: var(--ink2); }
 .day .lines { padding: var(--between) 0; }

@@ -35,13 +35,15 @@
 /* Its height is odd, as that of the numbers is, so there is as much above them as below. */
 .day .split-bar.tall { height: 27px; line-height: 27px; }
 .day .split-bar i { flex-basis: 0; text-align: center; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
+/* Numbers on a kind of stool are as dark as the times in its boxes. */
+.day .split-bar :is(.t-hard, .t-usual, .t-loose) { color: var(--on-kind); }
 .day .split-bar + small { margin-top: 3px; }
 /* Two times one above the other, with a band from each kind to the same one below. */
 .day .flow :is(rect, path) { fill: var(--c); }
 /* One drawing, with the corners of every other bar. */
 .day .flow svg { border-radius: var(--round-small); }
 .day .flow path { opacity: .35; }
-.day .flow text { font-size: var(--label); fill: var(--deep); }
+.day .flow text { font-size: var(--label); fill: var(--on-kind); }
 .day .flow p:last-child { margin: 3px 0 0; }
 /* Kinds on top of each other over time. The bar that is chosen is stronger. */
 .day .stacks rect { fill: var(--c); opacity: .78; }

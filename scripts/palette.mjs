@@ -52,7 +52,7 @@ y += 132;
 
 heading("Areas", "The large colour is the header. Below it: the line of a graph, and the icons.");
 {
-  const list = [["Stool", "stool", "Misty green"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Mauve"]];
+  const list = [["Stool", "stool", "Taupe"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"]];
   const w = (INNER - GAP * 3) / 4;
   list.forEach(([name, key, words], i) => {
     const x = SIDE + i * (w + GAP);
@@ -78,7 +78,7 @@ heading("People", "Who did a task at home.");
 {
   const me = token("me");
   const partner = token("partner");
-  parts.push(`<linearGradient id="both" x2="1" y2="1"><stop offset=".5" stop-color="${me}"/><stop offset=".5" stop-color="${partner}"/></linearGradient>`);
+  parts.push(`<linearGradient id="both" x2="1" y2="0"><stop offset=".5" stop-color="${me}"/><stop offset=".5" stop-color="${partner}"/></linearGradient>`);
   swatches([["Me", me, "What I did"], ["My partner", partner, "What my partner did"], ["Together", "url(#both)", "Half of each", "Both colours"]]);
 }
 
