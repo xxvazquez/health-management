@@ -26,9 +26,11 @@
 /* As high as a finger, so its words stand no lower than those of the other sections. */
 .day section > h3 + .to-record { margin-top: calc(-1 * var(--gap)); }
 /* What was read stands out from when it was. */
-.day .reading p { font-size: var(--lead); color: var(--k); }
+.day .reading p { font-size: var(--lead); color: var(--k); text-wrap: balance; }
+/* It runs on in the same sentence, so the dot between them never stands alone at the end or the start of a line. */
+.day .reading small { display: inline; }
 /* A note that doesn't fit beside it goes below as a whole. */
-.day :is(.reading small, .value + small) { display: inline-block; }
+.day .value + small { display: inline-block; }
 /* Two people side by side, each with their share. */
 .day .people { display: flex; justify-content: space-between; padding: 0 var(--side) var(--gap); }
 .day .people p:last-child { text-align: right; }
