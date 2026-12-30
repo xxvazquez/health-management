@@ -130,9 +130,6 @@ export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group
 const COVERS: Record<Repeat, Covers> = { daily: "day", weekdays: "day", weekly: "week", monthly: "month", quarterly: "quarter", "twice-yearly": "quarter" };
 /** What one circle on the sheet of this task stands for. */
 export const coversOf = (task: HomeTask) => COVERS[task.repeat];
-/** Several times on one day only makes sense for a task of every day. */
-export const mostADay = (task: HomeTask) => (isDaily(task) ? task.perPeriod : 1);
-
 /** Whether the task is planned on that day. */
 export function plannedOn(task: HomeTask, day: string): boolean {
   if (!isOn(task, day)) return false;
@@ -157,6 +154,28 @@ export const within = (done: Done[], task: HomeTask, covers: Covers, start: stri
   const end = after(covers, start);
   return done.filter((one) => one.taskId === task.id && one.date >= start && one.date < end);
 };
+
+/** The time around `day` in which a task is planned so many times: its day, week, month, season or half year, or several of them. */
+function turnOf(task: HomeTask, day: string, started?: string): { start: string; end: string } {
+  if (isDaily(task)) return { start: day, end: addDays(day, 1) };
+  const covers = coversOf(task);
+  const half = task.repeat === "twice-yearly";
+  const long = half ? 2 : Math.max(1, task.every ?? 1);
+  const first = started && started <= day ? started : `${day.slice(0, 4)}-01-01`;
+  let start = startOf(covers, day, first);
+  if (half) for (let next = yearBlock(day, first); next <= day; next = after(covers, after(covers, next))) start = next;
+  else for (let i = 1; i < long && !isOn(task, start); i++) start = startOf(covers, addDays(start, -1), first);
+  let end = start;
+  for (let i = 0; i < long; i++) end = after(covers, end);
+  return { start, end };
+}
+/** How often a task was done in the time it is planned for, of how many times, and how many there is room for on `day`: once always, whatever the other days have. */
+export function countOf(done: Done[], task: HomeTask, day: string, started?: string): { n: number; most: number; room: number } {
+  const { start, end } = turnOf(task, day, started);
+  const all = done.filter((one) => one.taskId === task.id && one.date >= start && one.date < end);
+  const others = times(all.filter((one) => one.covers !== "day" || one.date !== day));
+  return { n: times(all), most: task.perPeriod, room: Math.max(1, task.perPeriod - others) };
+}
 
 /** What was filled in from a weekly or longer sheet for the time around this day. */
 export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
@@ -231,11 +250,12 @@ export const isOthers = (by: Who[], who: Who, most: number) => who !== "both" &&
 
 /** A tap on a task: done once more by that person, until it is done as often as it is planned, by everyone together.
  * The next tap takes away what that person did. One already filled in from paper for that time isn't added again. */
-export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us): Change[] {
+export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us, started?: string): Change[] {
   if (onSheet(done, task, day)) return [];
   const all = done.filter((one) => one.taskId === task.id && one.covers === "day" && one.date === day);
   const by = all.flatMap((one) => Array<Who>(one.amount).fill(one.who));
-  const next = give(by, who, mostADay(task), nextOf(by, who, mostADay(task)));
+  const { room } = countOf(done, task, day, started);
+  const next = give(by, who, room, nextOf(by, who, room));
   if (next.length > by.length) return [addDone(task.id, who, day, "day", 1, us)];
   if (next.length < by.length) return all.filter((one) => one.who === who).map(removeDone);
   return whoOf(next) === whoOf(by) ? [] : together(all, us);

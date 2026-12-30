@@ -263,7 +263,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 |---|---|---|
 | Records | One day at a time | A whole month at once, on the card |
 | A tap on a task | Marks it at once for whoever the initial in the header shows. If the other one did it already, a window shows who did and can change it | Marks all its circles up to today |
-| Planned twice a day | Counts to two, by everyone together, and says "1 of 2" until then | The next tap counts it twice |
+| Planned several times | Counts up to that, by everyone together, and says "1 of 2" until then. Of a task of 7 times a month the whole month counts (`countOf`), and a day always has room for one | The next tap counts it once more |
 | The same again | Takes away what that person did, or both together | Takes the marks away |
 | Saved | With every tap | With every tap |
 

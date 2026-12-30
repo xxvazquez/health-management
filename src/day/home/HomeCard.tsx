@@ -12,7 +12,7 @@ import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
-import { doneFrom, inGroups, isLate, isOff, lastDone, markedAt, mostADay, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
+import { countOf, doneFrom, inGroups, isLate, isOff, lastDone, markedAt, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
 import { useHome } from "./useHome";
@@ -32,7 +32,7 @@ function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
  * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards. */
 export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who">) {
   const { read } = useData();
-  const { list, words, us, tasks, done, names, initials, looks, paper, dated } = useHome();
+  const { list, words, us, tasks, done, names, initials, looks, paper, dated, settings } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
   const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
@@ -81,13 +81,13 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
 
   /** Who did it on this day, once for each time. */
   const byOf = (task: HomeTask) => that(task).flatMap((one) => Array<Who>(Math.max(1, one.amount)).fill(one.who));
-  const give = (task: HomeTask, by: Who) => change(async () => tap(doneFrom(await read("home_task_entries"), us), task, day, by, us));
+  const give = (task: HomeTask, by: Who) => change(async () => tap(doneFrom(await read("home_task_entries"), us), task, day, by, us, settings.started));
   /** The task that whoever is chosen can't change, because the other did it. A window shows who did, and can change it. */
   const [giving, setGiving] = useState<HomeTask | null>(null);
   const pick = (task: HomeTask) => {
     if (sheet(task)) return setAsked(task);
     const by = us.partner ? who : "me";
-    if (!tap(done, task, day, by, us).length) return setGiving(task);
+    if (!tap(done, task, day, by, us, settings.started).length) return setGiving(task);
     const go = () => void give(task, by);
     if (that(task).length) go();
     else record(go, off(task) ? task.name : undefined);
@@ -147,7 +147,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
                 last={(id) => since(byId(id))}
                 late={(id) => late(byId(id))}
                 ago={(id) => ago(byId(id))}
-                count={(id) => ({ n: byOf(byId(id)).length, most: mostADay(byId(id)) })}
+                count={(id) => (sheet(byId(id)) ? { n: 1, most: 1 } : countOf(done, byId(id), day, settings.started))}
                 onPick={(id) => pick(byId(id))}
               />
             ))}
@@ -162,7 +162,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
             name={(one) => names[one as Who]}
             icon={(one) => initials[one as Who]}
             tone={(one) => `c-${looks[one as Who]}`}
-            count={(one) => ({ n: byOf(giving).filter((by) => by === one).length, most: mostADay(giving) })}
+            count={(one) => ({ n: byOf(giving).filter((by) => by === one).length, most: countOf(done, giving, day, settings.started).room })}
             onPick={(one) => {
               void give(giving, one as Who);
               setGiving(null);

@@ -9,7 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { addDays, dayOf, momentOf, weekStart } from "../time";
-import { isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf } from "./home";
+import { countOf, isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf } from "./home";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -98,6 +98,42 @@ it("marks a task with one tap for whoever is chosen, never more often than it is
   await press("Dishes, done by Both");
   await people([ME, "partner", "partner"]);
   await waitFor(() => expect(screen.getByRole("button", { name: "Dishes, done by Both" })).not.toHaveTextContent("of 3"));
+});
+
+it("counts a task of several times a month over the month, and takes back only that day", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    put("wi", { name: "Windows", repeat: "monthly", per_period: 3 });
+    did("nov", "wi", "2026-11-30");
+    did("dec", "wi", "2026-12-03");
+    await start();
+    fireEvent.click(await screen.findByRole("button", { name: "Monthly" }));
+    const row = () => screen.findByRole("button", { name: /^Windows/ });
+    const says = (text: string) => waitFor(async () => expect(await row()).toHaveTextContent(text));
+    await says("1 of 3");
+    fireEvent.click(await row());
+    await says("2 of 3");
+    fireEvent.click(await row());
+    await waitFor(async () => expect(await row()).not.toHaveTextContent("of 3"));
+    await waitFor(() => expect(entries()).toHaveLength(4));
+    fireEvent.click(await row());
+    await waitFor(() => expect(entries().map((row) => row.id).sort()).toEqual(["dec", "nov"]));
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("knows the time a task is planned for", () => {
+  const task = (more: Partial<HomeTask>) => ({ id: "t", perPeriod: 3, ...more }) as HomeTask;
+  const on = (...dates: string[]) => dates.map((date, i): Done => ({ id: `${i}`, taskId: "t", who: "me", date, covers: "day", amount: 1 }));
+  const n = (more: Partial<HomeTask>, day: string, ...dates: string[]) => countOf(on(...dates), task(more), day).n;
+  expect(n({ repeat: "daily" }, "2026-12-24", "2026-12-23", "2026-12-24")).toBe(1);
+  expect(n({ repeat: "weekly" }, "2026-12-24", "2026-12-20", "2026-12-21", "2026-12-27", "2026-12-28")).toBe(2);
+  expect(n({ repeat: "monthly", every: 2, starts: "2026-11-05" }, "2026-12-24", "2026-10-31", "2026-11-01", "2026-12-31", "2027-01-01")).toBe(2);
+  expect(n({ repeat: "quarterly" }, "2026-12-24", "2026-09-30", "2026-10-01")).toBe(1);
+  expect(n({ repeat: "twice-yearly" }, "2026-12-24", "2026-06-30", "2026-07-01")).toBe(1);
+  // A day always has room for one more than was planned.
+  expect(countOf(on("2026-12-01", "2026-12-02", "2026-12-03"), task({ repeat: "monthly" }), "2026-12-24").room).toBe(1);
 });
 
 it("gives a day of one person to both from paper, but never to the other person, and gives it back", async () => {
