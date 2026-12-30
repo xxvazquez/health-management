@@ -14,7 +14,7 @@ import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 import { Menu } from "./parts/Menu";
 import { SaveCopy } from "./SaveCopy";
-import { dateThem, isDated, type ListName } from "./home/home";
+import { DATES, dateThem, isDated } from "./home/home";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
@@ -76,8 +76,6 @@ function DaysShown() {
     </>
   );
 }
-
-const DATES: Record<ListName, string> = { routines: "Show routine dates", home: "Show home dates" };
 
 /** Whether routines and home tasks show when they were last done. */
 function ShowDates() {

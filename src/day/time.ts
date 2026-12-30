@@ -42,8 +42,6 @@ export function savedAt(moment: unknown): string {
 /** Sorts clock times through a day, the hours after midnight last. */
 export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_STARTS ? `1${clock}` : `0${clock}`);
 
-/** "Tu 22 Dec", only for the small last dates in a row of boxes. Two letters, so that Tuesday and Thursday differ. */
-export const shortDay = (day: string) => `${write(day, { weekday: "short" }).slice(0, 2)} ${dayAndMonth(day)}`;
 /** "26 Dec", or "26 Dec 25" when it wasn't in the year of `today`. */
 export const pastDay = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
 /** The day of a record that isn't of today, as it stands in its sheet: "Wed 23 Dec", or "26 Dec 25" of another year. */

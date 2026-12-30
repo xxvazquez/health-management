@@ -7,7 +7,7 @@ import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { doneFrom, homeSettings, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
+import { DATES, doneFrom, homeSettings, isDated, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
 import { useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
@@ -21,6 +21,7 @@ import { Confirm, Sheet } from "./parts/Sheet";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
 import { savedAt, wholeDay } from "./time";
+import { weeklyText } from "./WeeklyEmail";
 import { useWorkout } from "./workout/useWorkout";
 import { amount, exercisesFrom, type Lift } from "./workout/workout";
 
@@ -111,6 +112,8 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days at the top", value: String(daysShown(preferences)) },
+    ...(["routines", "home"] as const).map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
+    { name: "Weekly email", value: weeklyText(preferences) },
     ...named(AREAS.routines.name, settingsFacts(routineSettings(preferences, []))),
   ];
 }

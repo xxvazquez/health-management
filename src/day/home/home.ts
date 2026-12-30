@@ -4,7 +4,7 @@ import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone 
 import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { sameWord, tidy } from "../parts/words";
-import { addDays, clockOf, dayOf, namedDay, shortDay, WEEKDAYS, weekday, weekStart } from "../time";
+import { addDays, clockOf, dayOf, namedDay, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, yearBlock } from "./sheets";
 
 export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
@@ -166,7 +166,7 @@ export function markedAt(done: Done[]): string {
 }
 
 /** The day one was done, for a small box: "Tu 22 Dec". */
-export const writeDone = (one: Done, day: string) => written(one, day, shortDay);
+export const writeDone = (one: Done, day: string) => written(one, day, namedDay);
 /** The last time a task was done, up to that day. */
 export const lastDone = (done: Done[], task: HomeTask, day: string) => lastOf(done.filter((one) => one.taskId === task.id), day);
 
@@ -346,6 +346,8 @@ export const looksOf = (rows: Row[], { partner }: Us): Record<Who, Who> => (part
 
 /** Whether each task of a list shows when it was last done, which it does until that is turned off. */
 const DATED: Record<ListName, string> = { home: "homeDates", routines: "routineDates" };
+/** What Settings calls it. */
+export const DATES: Record<ListName, string> = { routines: "Show routine dates", home: "Show home dates" };
 export const isDated = (preferences: Row | undefined, list: ListName) => prefsOf(preferences)[DATED[list]] !== false;
 export const dateThem = (preferences: Row | undefined, list: ListName, dated: boolean): Change => savePrefs(preferences, { [DATED[list]]: dated });
 export const partnerName = (preferences: Row | undefined) => text(((prefsOf(preferences).homeNames ?? {}) as Row).partner) || "Partner";

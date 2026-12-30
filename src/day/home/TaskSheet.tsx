@@ -40,7 +40,7 @@ export function TaskSheet({ task, field, tasks, done, taken, onDelete, onSave, o
   const [today] = useState(() => dayOf(new Date()));
   const every = words.every ?? 1;
   const own = every > 1;
-  const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts });
+  const come = (repeat: Repeat, every: number, starts = today) => set(every > 1 ? { repeat, every, starts } : { repeat, every, starts: task?.starts });
   const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
     if (name.isIn(taken(name.word, words.repeat))) return undefined;
@@ -87,7 +87,7 @@ export function TaskSheet({ task, field, tasks, done, taken, onDelete, onSave, o
           onPick={(word) => {
             const day = WEEKDAYS.indexOf(word);
             const next = days.includes(day) ? days.filter((other) => other !== day) : [...days, day].sort();
-            if (next.length) set({ days: next });
+            if (next.length) set({ days: next.length === 7 ? [] : next });
           }}
         />
       )}
