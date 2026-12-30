@@ -1,7 +1,6 @@
 /* The home tasks, and a month from paper. */
-/* Who the next taps are for, among the icons of the header. */
-.day .who { display: grid; place-items: center; min-width: var(--box); min-height: var(--box); }
-.day .who span { min-width: var(--tile); padding: 5px 6px; border-radius: var(--round-small); background: var(--s); box-shadow: var(--shadow); color: var(--k); text-align: center; white-space: nowrap; }
+/* Who the next taps are for: a letter among the icons of the header, as plain as they are. */
+.day .who { display: grid; place-items: center; min-width: var(--box); min-height: var(--box); font-size: var(--lead); white-space: nowrap; }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }

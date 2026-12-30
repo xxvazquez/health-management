@@ -108,7 +108,7 @@ Every colour with its name and code is on the [palette](palette.md).
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - On Home a day of the calendar is split between the two people, each with how many tasks they did: the full colour for whoever did more, a pale one for the other. A day of one person is whole.
-- What two people did has two soft colours that go with the mauve of the home, lilac and dusty rose, with dark letters on them. What they did together is half of each.
+- What two people did has two soft colours, blue and sage, with the dark grey of the text on them. What they did together is half of each.
 
 ## Charts
 

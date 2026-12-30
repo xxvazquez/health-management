@@ -103,7 +103,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
       {...folding}
       tools={
         <>
-          {us.partner && offered.length > 0 && <WhoBox names={names} initials={initials} looks={looks} who={who} onPick={setWho} />}
+          {us.partner && offered.length > 0 && <WhoBox names={names} initials={initials} who={who} onPick={setWho} />}
           <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
             <Icon name="print" />
           </button>

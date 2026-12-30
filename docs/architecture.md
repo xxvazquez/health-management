@@ -239,7 +239,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - Each person has a colour, the same on both phones (`looksOf`), and an initial: the first letter of their own email, and of the name they gave the other one (`MyInitial`, `partnerName`).
-- One box in the header of the card shows whose initial the next taps are for. Each tap on it goes on: one, the other, both (`WhoBox`).
+- A plain letter in the header of the card says who the next taps are for. Each tap on it goes on: one, the other, both (`WhoBox`).
 - Home has the same date and week as Day, chosen at the top or in the calendar. The week has only the dates. How many each did a day stands [in the calendar](#in-the-calendar).
 
 ### In the app or on paper
