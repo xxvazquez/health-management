@@ -236,7 +236,7 @@ it("deletes only the weight that is chosen, after asking", async () => {
   fireEvent.click(rowOf());
   const panel = await sheet();
   tap("60 kg", panel);
-  await waitFor(() => expect(within(panel).getByRole("button", { name: "60 kg" })).toHaveAttribute("aria-pressed", "true"));
+  await waitFor(() => expect(within(panel).getAllByRole("spinbutton").map((wheel) => wheel.getAttribute("aria-valuetext"))).toEqual(["60 kg", "60 kg"]));
   tap("Delete", panel);
   const question = await screen.findByRole("alertdialog");
   expect(question).toHaveTextContent("Delete 60 kg?");

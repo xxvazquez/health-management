@@ -84,7 +84,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   const gone = at.kept !== undefined && !stored;
   useCloseWhenGone(gone, onClose);
 
-  /** Goes to another weight of that day, or with none given to a new one. */
+  /** Goes to another weight of that day with its wheel open, or with none given to a new one. */
   const go = async (other?: string) => {
     if (!(await store())) return;
     const next: At = { id: other ?? crypto.randomUUID(), kept: that.find((lift) => lift.id === other)?.weight_kg, fresh: other === undefined };
@@ -92,8 +92,8 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     setPlaces(there.includes(at.id) ? there : [...there, at.id]);
     setAt(next);
     setChosen(latest.current.value);
-    setOpen(false);
-    if (!other) setEditing(true);
+    setEditing(true);
+    setOpen(other !== undefined);
   };
   /** A tap on a saved weight, which opened to read. */
   const change = () => {
