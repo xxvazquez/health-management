@@ -38,12 +38,12 @@
 .day .fold { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
 /* Its arrow takes the tap up to the edge, and nothing beside it reaches in. */
 /* A heading is lower than a row, and still as easy to tap. */
-.day h3 > .fold { min-height: calc(var(--box) - var(--gap)); margin-right: calc(-1 * var(--side)); padding-right: var(--side); }
-.day h3 > .fold::after { content: ""; position: absolute; inset: calc(var(--gap) / -2) 0; }
+.day :is(h3, h4) > .fold { min-height: calc(var(--box) - var(--gap)); margin-right: calc(-1 * var(--side)); padding-right: var(--side); }
+.day :is(h3, h4) > .fold::after { content: ""; position: absolute; inset: calc(var(--gap) / -2) 0; }
 .day :is(.fold > svg:last-child, .open svg) { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"] > svg:last-child, .open[aria-expanded="true"] svg) { transform: rotate(-90deg); }
 /* On a heading it is quieter than the words. */
-.day section > h3 .fold > svg { color: color-mix(in srgb, var(--ink2) 65%, var(--card)); }
+.day section > :is(h3, h4) .fold > svg { color: color-mix(in srgb, var(--ink2) 65%, var(--card)); }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }
@@ -65,5 +65,5 @@
 .day :is(.body, .card) section > h3:has(+ :is(.edit, .row, .exercise, .fields, .things, section)) { margin-bottom: 0; }
 .day :is(.body, .card) :is(.edit, .row, .exercise, .fields, section:has(> :is(.edit, .row, .exercise, .fields, .circles, .things, section):last-child)) + section > h3 { margin-top: 0; }
 /* On a heading that opens, left of its arrow. */
-.day h3:has(> .fold) { position: relative; }
+.day :is(h3, h4):has(> .fold) { position: relative; }
 .day .fold + * { position: absolute; right: calc(var(--side) + 16px + var(--gap)); }

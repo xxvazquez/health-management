@@ -30,7 +30,7 @@ export function useKept(name: string | undefined, start: boolean): [boolean, () 
   return [kept.turned[name] ? !start : start, () => kept.turn(name)];
 }
 
-/** A group with a band above it, or a `small` one inside another with only a line. Every one opens and closes with a tap on its name, wherever it is.
+/** A group with a band above it, or a `small` one inside another with a paler band. Every one opens and closes with a tap on its name, wherever it is.
  * `end` stands at the right of the name, and only while it is open, or always if it is `steady`. It starts open unless `closed`, or as it was left with a name of its own to `keep` it by. */
 export function Section({ heading, end, steady = false, closed = false, small = false, label, className, keep, children }: { heading: ReactNode; end?: ReactNode; steady?: boolean; closed?: boolean; small?: boolean; label?: string; className?: string; keep?: string; children: ReactNode }) {
   const [open, turn] = useKept(keep, !closed);
