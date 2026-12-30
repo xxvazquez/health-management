@@ -13,12 +13,11 @@ import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
-import { useAdding } from "../parts/useWord";
-import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask } from "./home";
+import { useForm } from "../parts/unsaved";
+import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask, type TaskWords } from "./home";
 import { Picture } from "../parts/pictures";
 import { OldHabits } from "./OldHabits";
 import { TaskSheet } from "./TaskSheet";
-import { keepUnsaved, unsavedIn } from "./unsaved";
 import { useHome } from "./useHome";
 
 /** The tasks of one frequency, with a sort of their own. */
@@ -42,12 +41,10 @@ function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTa
 
 /** Where the tasks of a list are tracked, which there are, in what order, and new ones. A tap on one opens it. */
 export function HomeEdit({ onClose }: { onClose: () => void }) {
-  const { read, owner } = useData();
+  const { read } = useData();
   const { failed, change } = useChanges();
   const { list: which, words, tasks, done, used, paper, set } = useHome();
-  const [unsaved, setUnsaved] = useState(() => unsavedIn(owner, which, tasks));
-  const [opened, setOpened] = useState<HomeTask | null>(() => tasks.find(({ id }) => id === unsaved?.id) ?? null);
-  const { adding, field, toggle, close } = useAdding(unsaved !== null && !unsaved.id);
+  const { left, opened, setOpened, adding, field, toggle, leave } = useForm<Partial<TaskWords>, HomeTask>(which, (id) => tasks.find((task) => task.id === id));
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   const stored = async () => tasksFrom(await read("home_tasks"), which);
   const order = (ids: string[]) => change(async () => orderTasks(await stored(), ids));
@@ -68,12 +65,6 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   );
   const archived = tasks.filter((task) => task.archived);
   const task = opened ?? undefined;
-  const leave = () => {
-    keepUnsaved(owner, null);
-    setUnsaved(null);
-    setOpened(null);
-    close();
-  };
   return (
     <>
       <Sheet
@@ -110,7 +101,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         <TaskSheet
           key={task?.id}
           task={task}
-          unsaved={unsaved?.words}
+          unsaved={left}
           field={field}
           tasks={tasks}
           done={done}

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
-import { useData } from "@/data/DataProvider";
+import { useState, type RefObject } from "react";
 import { Boxes } from "../parts/Boxes";
 import { Field, Fields } from "../parts/Fields";
 import { FormSheet } from "../parts/FormSheet";
@@ -13,11 +12,11 @@ import { OwnChoice } from "../parts/OwnChoice";
 import { Section } from "../parts/Section";
 import { Toggle } from "../parts/Toggle";
 import { useWord } from "../parts/useWord";
+import { useKeepUnsaved } from "../parts/unsaved";
 import { sortedBy } from "../parts/words";
 import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
-import { keepUnsaved } from "./unsaved";
 import { useHome } from "./useHome";
 import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
 
@@ -32,7 +31,6 @@ const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perP
 /** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. `unsaved` is what was left of it when the app closed. */
 export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; unsaved?: Partial<TaskWords>; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
   const { list, words: { short } } = useHome();
-  const { owner } = useData();
   const before: TaskWords = task ?? NEW;
   const [words, setWords] = useState<TaskWords>({ ...before, ...unsaved });
   /** The emails are only of what two people share. */
@@ -53,8 +51,7 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
   const typed: TaskWords = { ...words, name: name.word };
   const differs = Object.fromEntries((Object.keys(typed) as (keyof TaskWords)[]).filter((key) => String(typed[key] ?? "") !== String(before[key] ?? "")).map((key) => [key, typed[key]]));
   const changed = Object.keys(differs).length > 0;
-  const left = changed ? JSON.stringify(differs) : null;
-  useEffect(() => keepUnsaved(owner, left ? { list, id: task?.id, words: JSON.parse(left) as Partial<TaskWords> } : null), [owner, list, task?.id, left]);
+  useKeepUnsaved(list, task?.id, changed ? differs : null);
   return (
     <FormSheet title={`${task ? "Edit" : "New"} ${short}`} tone={list} ready={name.fine} changed={() => changed} onDelete={onDelete} onSave={save} onClose={onClose}>
       <Fields>

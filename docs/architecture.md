@@ -111,7 +111,7 @@ flowchart LR
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
 | | `useHome.ts` | One list, the home tasks or the routines (`WhichList`): its tasks, what was done, its people, words and settings |
-| | `HomeCard`, `HomeEdit`, `TaskSheet`, `unsaved.ts`, `Turns`, `Reminder` | The card of a list, its Edit, one task, what isn't saved of it yet, a frequency of one's own, its email |
+| | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
 | | `HomePaper`, `Circles`, `WhoBox` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
@@ -139,6 +139,7 @@ flowchart LR
 | The place that is open is tapped again | It goes to the top |
 | The phone closes the app, or it is loaded again | On the same day: the place, how far down each was, the chosen day, and the period and the folded cards of Trends (`useLeft`, on this device only) |
 | A new day | It starts afresh, on Diary and today |
+| The phone closes the app while a task, an exercise or a stool choice isn't saved | The form opens again as it was, also on another day, a home task on Home. Save, Discard and Delete take it away |
 | A link from an email, or `/trends` | Opens what it is for |
 
 ## Without a connection
@@ -359,7 +360,6 @@ flowchart LR
 ### Edit our home
 
 - Each frequency is sorted by itself. The order is the same on the card and in the month from paper.
-- **Not saved yet:** every change in the form of a task is kept on the device at once (`unsaved.ts`), for each person apart. If the phone closes the app, the form opens again as it was, a home task on Home. Save, Discard and Delete take it away. Of an existing task only what was changed is kept, so a change from the other phone stays.
 - A task can be deleted only while nothing is recorded for it. The database refuses it too, in case the other person just recorded something. The phone then says so, and Discard keeps the task.
 
 ### Print
@@ -586,6 +586,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `useLeft` | A state that is still there when the app opens again on the same day |
+| `unsaved.ts` | `useForm` says which form is open over a list, and `useKeepUnsaved` keeps what it holds on the device with every change, for each person apart. Of something that exists only what differs is kept, so a change from the other phone stays |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels`, `OneWheel`, `RowWheel` | Hours and minutes to scroll, one wheel of any words, such as the weights, and one as high as a row. A tap elsewhere keeps what is seen |
 | `Stepper` | − and + with what they change between them, as one field in the colour of its area |

@@ -383,6 +383,7 @@ flowchart TD
 | [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Diary, home tasks on Home |
 | [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
 | [`src/day/parts/back.ts`](../src/day/parts/back.ts) | The phone's Back closes only the top window (`useBackCloses`) |
+| [`src/day/parts/unsaved.ts`](../src/day/parts/unsaved.ts) | What isn't saved yet of a task, an exercise or a stool choice, kept in case the phone closes the app |
 | [`src/day/parts/useLeft.ts`](../src/day/parts/useLeft.ts) | How the screen was left, for when the phone closes the app |
 
 To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8](#8-add-a-window-that-slides-up).
@@ -455,7 +456,6 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBox.tsx`](../src/day/home/WhoBox.tsx) | The card on Home, its circles, who did it |
 | [`src/day/home/HomePaper.tsx`](../src/day/home/HomePaper.tsx) | Filling in a month from paper |
 | [`src/day/home/HomeEdit.tsx`](../src/day/home/HomeEdit.tsx), [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | Edit our home, and one task |
-| [`src/day/home/unsaved.ts`](../src/day/home/unsaved.ts) | What isn't saved of a task yet, kept in case the phone closes the app |
 | [`src/day/home/Turns.tsx`](../src/day/home/Turns.tsx), [`src/day/home/Reminder.tsx`](../src/day/home/Reminder.tsx) | Which week a task starts in, its email reminder |
 | [`src/day/home/HomePrint.tsx`](../src/day/home/HomePrint.tsx) | Choosing what to print |
 | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) | **What** stands on which printed sheet |

@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useData } from "@/data/DataProvider";
 import { useFolding } from "../parts/Card";
 import type { Chosen, OnDay } from "../parts/onDay";
+import { unsavedIn } from "../parts/unsaved";
 import { useWorkout } from "./useWorkout";
 import type { Exercise } from "./workout";
 import { WorkoutCard } from "./WorkoutCard";
@@ -12,7 +14,9 @@ type Open = "edit" | { exercise: Exercise; id?: string };
 /** Workout on Day. */
 export function useWorkoutDay({ day, today, record, onTrends }: Chosen): OnDay {
   const { exercises, byDay } = useWorkout();
-  const [open, setOpen] = useState<Open | null>(null);
+  const { owner } = useData();
+  // An exercise that was being written when the phone closed the app opens again.
+  const [open, setOpen] = useState<Open | null>(() => (unsavedIn(owner, "workout", (id) => exercises.some((exercise) => exercise.id === id)) ? "edit" : null));
   const folding = useFolding("workout");
   const close = () => setOpen(null);
   return {

@@ -49,6 +49,11 @@ export function choicesOf(section: ListSection, options: Row[], preferences: Row
   return inOrderOf(preferences, listName(section), all, (choice) => choice.id);
 }
 
+/** What tells a choice from all others, also after it got another name. */
+export const keyOf = ({ kind, label }: Choice) => `${kind} ${label}`;
+/** One of the person's own choices, by that. */
+export const choiceBy = (key: string, options: Row[], preferences: Row | undefined) => (Object.keys(OWN) as OwnSection[]).flatMap((section) => choicesOf(section, options, preferences)).find((choice) => keyOf(choice) === key);
+
 const same = (a: Choice, b: Choice) => a.kind === b.kind && a.label === b.label;
 
 /** Saves a section's choices as given. The built-in list becomes records of

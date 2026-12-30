@@ -6,7 +6,7 @@ import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import { leaveScreen } from "@/testing/leaveScreen";
-import { DayScreen } from "../DayScreen";
+import { DayScreen } from "./DayScreen";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -75,6 +75,20 @@ it("keeps only what was changed of a task, so a change from the other phone stay
   await waitFor(() => expect(far.rows("home_tasks")[0]).toMatchObject({ name: "Wash up", per_period: 3 }));
 });
 
+it("never puts what was typed for a task that is gone into a new one", async () => {
+  await editHome();
+  await press("Edit Dishes");
+  fireEvent.change(within(await sheet("Edit task")).getByLabelText("Name"), { target: { value: "Wash up" } });
+  cleanup();
+  await source.store.save(ME, [{ table: "home_tasks", remove: { id: "di" } }]);
+  open();
+  await press("Home");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  await press("Edit our home");
+  await press("Add a home task");
+  expect(within(await sheet("New task")).getByLabelText("Name")).toHaveValue("");
+});
+
 it("forgets what was discarded, and shows it to nobody else", async () => {
   await editHome();
   await press("Add a home task");
@@ -89,5 +103,39 @@ it("forgets what was discarded, and shows it to nobody else", async () => {
   await press("Discard");
   again();
   await screen.findByRole("button", { name: "Home" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("opens a new exercise again with its own unit, and a stool choice in its section", async () => {
+  open();
+  await press("Edit workout");
+  await press("Add an exercise");
+  let form = await sheet("New exercise");
+  fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Rope" } });
+  fireEvent.change(within(form).getByLabelText("Unit"), { target: { value: "Other…" } });
+  fireEvent.change(within(form).getByLabelText("Your unit"), { target: { value: "jumps" } });
+  again();
+  form = await sheet("New exercise");
+  expect(within(form).getByLabelText("Name")).toHaveValue("Rope");
+  expect(within(form).getByLabelText("Your unit")).toHaveValue("jumps");
+  await press("Save", form);
+  await waitFor(() => expect(far.rows("workout_items").map((row) => row.name)).toEqual(["Rope"]));
+  again();
+  await press("Edit stool");
+  await press("Edit Paper");
+  await press("Add to Paper");
+  fireEvent.change(within(await sheet("New choice")).getByLabelText("Name"), { target: { value: "Two sheets" } });
+  again();
+  await press("Save", await sheet("New choice"));
+  await within(await sheet("Paper")).findByText("Two sheets");
+  await press("Edit Two sheets");
+  fireEvent.change(within(await sheet("Edit choice")).getByLabelText("Name"), { target: { value: "Three sheets" } });
+  again();
+  form = await sheet("Edit choice");
+  expect(within(form).getByLabelText("Name")).toHaveValue("Three sheets");
+  await press("Back", form);
+  await press("Discard");
+  again();
+  await screen.findByRole("button", { name: "Edit stool" });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });

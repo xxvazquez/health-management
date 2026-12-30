@@ -10,9 +10,9 @@ import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
-import { useAdding } from "../parts/useWord";
+import { useForm } from "../parts/unsaved";
 import { ExerciseIcon } from "./ExerciseIcon";
-import { ExerciseSheet } from "./ExerciseSheet";
+import { ExerciseSheet, type ExerciseWords } from "./ExerciseSheet";
 import { useWorkout } from "./useWorkout";
 import { addExercise, changeExercise, heldIn, heldInUnit, nameTaken, saveExerciseOrder, unitsOf, type Exercise } from "./workout";
 
@@ -21,8 +21,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
   const { rows, read } = useData();
   const { failed, change } = useChanges();
   const { exercises, lifts } = useWorkout();
-  const { adding, field, toggle, close } = useAdding();
-  const [opened, setOpened] = useState<Exercise | null>(null);
+  const { left, opened, setOpened, adding, field, toggle, leave } = useForm<ExerciseWords, Exercise>("workout", (id) => exercises.find((exercise) => exercise.id === id));
   const [deleting, setDeleting] = useState<Exercise | null>(null);
 
   const unused = (exercise: Exercise) => !lifts.some((lift) => lift.item_id === exercise.id);
@@ -67,29 +66,31 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
       </Sheet>
       {adding && (
         <ExerciseSheet
+          unsaved={left}
           field={field}
           units={unitsOf(exercises)}
           taken={(name, unit) => heldIn(rows("workout_items"), name) ?? heldInUnit(exercises, lifts, name, unit)}
           onSave={async (name, unit) => {
             const saved = await add(name, unit);
-            if (saved) close();
+            if (saved) leave();
             return saved;
           }}
-          onClose={close}
+          onClose={leave}
         />
       )}
       {opened && (
         <ExerciseSheet
           exercise={opened}
+          unsaved={left}
           units={unitsOf(exercises)}
           taken={(name) => nameTaken(rows("workout_items"), opened.id, name)}
-          onDelete={unused(opened) ? () => (setOpened(null), setDeleting(opened)) : undefined}
+          onDelete={unused(opened) ? () => (leave(), setDeleting(opened)) : undefined}
           onSave={async (name, unit) => {
             const saved = await change(async () => [changeExercise(opened.id, name, unit)]);
-            if (saved) setOpened(null);
+            if (saved) leave();
             return saved;
           }}
-          onClose={() => setOpened(null)}
+          onClose={leave}
         />
       )}
       <ConfirmUnused thing={deleting} onDelete={(id) => void change(async () => [{ table: "workout_items", remove: { id } }])} onDone={() => setDeleting(null)} />

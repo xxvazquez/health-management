@@ -6,7 +6,9 @@ import { DayBox } from "../parts/DayBox";
 import { NotSaved } from "../parts/NotSaved";
 import type { Chosen, OnDay } from "../parts/onDay";
 import { Section } from "../parts/Section";
+import { unsavedIn } from "../parts/unsaved";
 import { clockOf, dayOf, offsetAt } from "../time";
+import { choiceBy } from "./arrange";
 import { band, clockIn, face, inOrder, timed, typeText, type Stool } from "./stool";
 import { StoolEdit } from "./StoolEdit";
 import { TypeIcon } from "./stoolIcons";
@@ -16,14 +18,15 @@ type Open = "edit" | { id: string; fresh: boolean };
 
 /** Stool on Day. `onOpen` opens one of them, and `byDay` is for the calendar. */
 export function useStoolDay({ today, dayNow, record, week, onTrends }: Chosen): OnDay & { byDay: Map<string, Stool[]>; onOpen: (stool: Stool) => void } {
-  const { rows, save } = useData();
+  const { owner, rows, save } = useData();
   const stools = rows("stool_logs") as Stool[];
   const byDay = useMemo(() => {
     const days = new Map<string, Stool[]>();
     for (const stool of inOrder(stools)) days.set(stool.date, [...(days.get(stool.date) ?? []), stool]);
     return days;
   }, [stools]);
-  const [open, setOpen] = useState<Open | null>(null);
+  // A choice that was being written when the phone closed the app opens again.
+  const [open, setOpen] = useState<Open | null>(() => (unsavedIn(owner, "stool", (id) => choiceBy(id, rows("stool_options"), rows("user_preferences")[0]) !== undefined) ? "edit" : null));
   const folding = useFolding("stool");
   const [failed, setFailed] = useState(false);
   const close = () => setOpen(null);

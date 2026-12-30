@@ -7,12 +7,12 @@ import { Icon, type IconName } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, Sheet, Tools } from "../parts/Sheet";
 import { useSort } from "../parts/useSort";
-import { useAdding } from "../parts/useWord";
+import { useForm } from "../parts/unsaved";
 import { sameWord } from "../parts/words";
-import { canDelete, choicesOf, FIXED, isFixed, isList, isOwn, NOT_ASKED, type OwnSection, reordered, type Section, SECTIONS, whereIs, withName, withWord } from "./arrange";
+import { canDelete, choiceBy, choicesOf, FIXED, isFixed, isList, isOwn, keyOf, NOT_ASKED, type OwnSection, reordered, type Section, SECTIONS, whereIs, withName, withWord } from "./arrange";
 import { coloursFrom, shown, type Choice, type Stool } from "./stool";
 import { WordIcon } from "./stoolIcons";
-import { WordSheet } from "./WordSheet";
+import { WordSheet, type ChoiceWords } from "./WordSheet";
 import { flip, useStoolSetup } from "./useStoolSetup";
 
 const PICTURE: Partial<Record<Section, IconName>> = { symptom: "symptoms", how: "look", size: "size", colour: "colour", paper: "paper", washed: "soap", time: "timer", note: "note" };
@@ -21,10 +21,9 @@ const PICTURE: Partial<Record<Section, IconName>> = { symptom: "symptoms", how: 
 export function StoolEdit({ onClose }: { onClose: () => void }) {
   const { rows } = useData();
   const { options, preferences, layout, failed, arrange, editChoices, offer } = useStoolSetup();
-  const [section, setSection] = useState<Section | null>(null);
-  const { adding, field, toggle, close } = useAdding();
+  const { left, opened, setOpened, adding, field, toggle, leave: leaveChoice } = useForm<ChoiceWords, Choice>("stool", (id) => choiceBy(id, options, preferences));
+  const [section, setSection] = useState<Section | null>(left?.section ?? null);
   const colours = coloursFrom(options, preferences);
-  const [opened, setOpened] = useState<Choice | null>(null);
   const [deleting, setDeleting] = useState<Choice | null>(null);
   /** Where a new word already is. An archived one is brought back instead. */
   const taken = (own: OwnSection, word: string) => (choicesOf(own, options, preferences).some((choice) => !choice.on && sameWord(choice.name, word)) ? null : whereIs(own, word, options, preferences));
@@ -101,27 +100,31 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
       </Sheet>
       {own && adding && (
         <WordSheet
+          section={own}
+          unsaved={left}
           field={field}
           taken={(word) => taken(own, word)}
           onSave={async (word) => {
             const saved = await editChoices(own, (now) => withWord(own, now, word) ?? now);
-            if (saved) close();
+            if (saved) leaveChoice();
             return saved;
           }}
-          onClose={close}
+          onClose={leaveChoice}
         />
       )}
       {own && opened && (
         <WordSheet
+          section={own}
           choice={opened}
+          unsaved={left}
           taken={(name) => whereIs(own, name, options, preferences, opened)}
-          onDelete={unused(opened) ? () => (setOpened(null), setDeleting(opened)) : undefined}
+          onDelete={unused(opened) ? () => (leaveChoice(), setDeleting(opened)) : undefined}
           onSave={async (name) => {
             const saved = await editChoices(own, (now) => withName(now, opened, name));
-            if (saved) setOpened(null);
+            if (saved) leaveChoice();
             return saved;
           }}
-          onClose={() => setOpened(null)}
+          onClose={leaveChoice}
         />
       )}
       {own && deleting && (
@@ -140,5 +143,4 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   );
 }
 
-const keyOf = (choice: Choice) => `${choice.kind} ${choice.label}`;
 const said = (section: Section, word: string) => (section === "time" ? `${word} minutes` : word);
