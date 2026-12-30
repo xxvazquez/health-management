@@ -20,10 +20,12 @@ export interface ThingGroup extends ChoiceGroup {
 }
 
 /** Things with a name, one below the other: the icon is what one taps, with the whole row around it. Once done it has a tick and is a little darker, and before that the right says how many of the planned times are.
- * `beside` puts them in two columns where their names have room: those it names at the right, or else the second half. */
+ * `beside` puts them in two columns where their names have room: those it names at the right, or else the second half. Two or three have two columns as well. */
 export function Things({ chosen, name = (word) => word, says = name, icon, tone, about, last, late, count, beside, ago, ...rest }: ThingGroup & Placed & { beside?: boolean | ((word: string) => boolean) }) {
+  // Those named go to the right only while both columns get something.
+  const right = (word: string, order: string[]) => (typeof beside === "function" && order.some(beside) && !order.every(beside) ? beside(word) : order.indexOf(word) >= order.length / 2);
   return (
-    <Choices look={beside ? "things twos" : "things"} onRight={beside ? (word, order) => (beside === true ? order.indexOf(word) >= order.length / 2 : beside(word)) : undefined} {...rest}>
+    <Choices look={beside ? "things twos" : "things"} onRight={beside ? right : undefined} {...rest}>
       {(word, pick) => {
         const on = chosen.includes(word);
         const before = last?.(word);

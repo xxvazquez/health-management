@@ -47,12 +47,12 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | What | Rule |
 |---|---|
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
-| Boxes to choose from | One size everywhere, that of a type of a stool: a seventh of the row wide and 44px high. One with a word, such as Medium, is as wide as two, and a colour stands without a box. One rule in `boxes.css` sets it for types, numbers, icons, days and the days of a sheet |
-| Boxes or rows | What has a name is in rows, on a card and in a window alike (`Things`): the icon, the name and, once chosen, a tick. In a window two stand in a line (`beside`), and one with large text. What is on a scale is in boxes beside each other (`Boxes`), with nothing below |
+| Boxes to choose from | In every form as low as the icon of a row (32px), seven to a line and with a tick once chosen. Numbers and days fill the row, right below the types, and icons are square. The space around a box takes the tap, 44px high. Only the types of a stool are larger, a seventh of the row wide and 44px high. The rules are in `boxes.css` and `stool.css` |
+| Boxes or rows | What has a name is in rows, on a card and in a window alike (`Things`): the icon, the name and, once chosen, a tick. In a window two stand in a line (`beside`), and one with large text. What says all by itself, a number, a day or an icon to pick, is in boxes beside each other (`Boxes`) |
 | Days in rows | "2d" in a small box at the margin, pale red once late. A tap turns it into the date, "26 Dec", in every row of the card, and back. The box has one width with room for the widest date, so nothing moves. A weight stands before it, as large as the name and darker, and a task once done has the hour it was marked there. What was done today says "Today" in the box, and on an earlier day that is open its date |
 | White around boxes | The same above a group and below it. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
-| Rows | The same on a card, in a window and in Trends: the name in `--item`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below |
+| Rows | The same on a card, in a window and in Trends: the name in `--item`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin, also in a form. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below |
 | Boxes in the week | Below History in the card of Stool, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
@@ -78,7 +78,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 - **At the right of a name** the answer is `Value` in `parts/Row.tsx`, as large as the name and in the colour of its area. What is only said about it is small and grey: in "8 of 94 stools" only the 8 is large. No screen gives them a size of its own.
 - **A note** beside an answer goes below it as a whole when there is no room.
 - **Rank** comes from place and colour, then size. Nothing is bold.
-- **What is typed into** is at least 16px, or an iPhone zooms in on it.
+- **A form** has one size for what it asks and for every answer, typed or chosen (`--typed`): 15px, and 16px on an iPhone, which zooms in on a field with less.
 - **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
 - **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
 - **Larger text on the phone:** what stands at the right of a row goes below its name, so no word is split. A long title of a sheet takes two lines rather than touch the words beside it. Text in the week strip stops growing where it would no longer fit.
@@ -100,7 +100,7 @@ While a record of an earlier day is added or changed, its day stands beside the 
 
 Every colour with its name and code is on the [palette](palette.md).
 
-- Every box has the colour of its section, and a chosen one a stronger shade of it. Nothing chosen gets an outline.
+- Every box has the colour of its section, and a chosen one that of the header with a small tick on its corner, so the words on it stay easy to read. Nothing chosen gets an outline.
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
 - The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above. Each box has the colour of its kind, and once one is chosen the others are paler.
 - What belongs to the whole app, such as the calendar and Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.

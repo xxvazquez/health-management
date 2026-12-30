@@ -10,11 +10,10 @@ import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
-import { Things } from "../parts/Things";
-import { Ticked } from "../parts/Ticked";
+import { Things, type ThingGroup } from "../parts/Things";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
-import { StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
-import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, shown, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
+import { SizeIcon, StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
+import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
 import { earlierDay } from "../time";
@@ -153,7 +152,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
   // What it held when it was opened stays on offer, so a slip can be taken back.
   const [opened] = useState(chosen);
   const words = (section: Part, onOffer: string[]) => withStored(onOffer, [...opened[section], ...chosen[section]]);
-  const parts: Record<Exclude<Part, "note">, Omit<BoxGroup, "chosen">> = {
+  const parts: Record<Exclude<Part, "note">, Omit<BoxGroup & ThingGroup, "chosen">> = {
     symptom: { words: words("symptom", offered("symptom")), onPick: (word) => change({ symptoms: toggle(stool.symptoms, word) }) },
     how: {
       words: words("how", offered("how")),
@@ -161,17 +160,10 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
     },
     pellets: { words: words("pellets", []), inside: shorter, onPick: (word) => change(choosePellets(stool, word)) },
     pieces: { words: words("pieces", []), inside: shorter, onPick: (word) => change(choosePieces(stool, word)) },
-    size: { words: words("size", fixed("size")), inside: shown, wide: true, onPick: one("size") },
+    size: { words: words("size", fixed("size")), icon: (word) => <SizeIcon size={word} />, onPick: one("size") },
     colour: {
       words: words("colour", colours.words),
-      inside: (word) =>
-        colours.swatch(word) ? (
-          <i className="swatch" style={{ background: colours.swatch(word) }}>
-            {chosen.colour.includes(word) && <Ticked />}
-          </i>
-        ) : (
-          shown(word)
-        ),
+      icon: (word) => (colours.swatch(word) ? <i className="swatch" style={{ background: colours.swatch(word) }} /> : <WordIcon word={word} />),
       onPick: one("color"),
     },
     paper: { words: words("paper", offered("paper")), onPick: (word) => change({ hygiene: togglePaper(stool.hygiene, word, paperWords) }) },
@@ -192,7 +184,7 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
       onMove: isOwn(section) ? (order: string[]) => editChoices(section, (now) => reordered(now, order)) : undefined,
       closed: STOOL_SHEET.folded.includes(section) && opened[section].length === 0,
     };
-    // What has a name is a row, as in Routines. What is on a scale is in boxes, as the types.
+    // What has a name is a row, as in Routines. A number says all by itself, so it is in a box.
     return parts[section].inside ? <Boxes key={section} {...group} /> : <Things key={section} beside={section !== "how" || ((word) => floats.includes(word))} icon={(word) => <WordIcon word={word} />} {...group} />;
   };
   return (

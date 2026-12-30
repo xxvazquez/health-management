@@ -10,7 +10,6 @@
 .day .c-stool .legend { justify-content: space-between; }
 .day section > h3 + .reading { padding-bottom: var(--gap); }
 .day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto; }
-.day .exercise + .exercise { box-shadow: inset 0 1px var(--line); }
 .day .exercise svg { color: var(--ink2); }
 .day .exercise > span { overflow-wrap: anywhere; }
 /* Words of two sizes at both ends stand on one line. */

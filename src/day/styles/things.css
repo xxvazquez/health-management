@@ -10,7 +10,7 @@
 /* As white above the first and below the last as between two, so nothing around it adds any. */
 .day :is(.things button, .line) { display: flex; align-items: center; width: 100%; min-height: var(--box); border-radius: 0; }
 .day .things button { flex-wrap: wrap; gap: 0 var(--gap); padding: 4px 0; }
-.day .things .tile { position: relative; flex: none; font-size: var(--label); }
+.day :is(.things, .all) .tile { position: relative; flex: none; font-size: var(--label); }
 /* What is done has a tick on its tile, which is a little darker, and the others are nearly white. */
 .day .things .tile { background: color-mix(in srgb, var(--s) 45%, var(--card)); }
 .day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
@@ -40,7 +40,6 @@
 .day .line { justify-content: space-between; gap: var(--gap); padding: 0 var(--side); font-variant-numeric: tabular-nums; }
 .day .line > span:first-child { color: var(--ink2); }
 .day .lines { padding: var(--between) 0; }
-.day .lines > * + * { box-shadow: inset 0 1px var(--line); }
 /* Each weight of the day ends at the margin. */
 .day .line > button[aria-pressed] { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-height: var(--box); }
 /* The one that changes, among others of that day. With a single weight to read there is nothing to tell apart. */

@@ -66,10 +66,14 @@ export function WordIcon({ word }: { word: string }) {
 }
 
 /** Stool as a whole, never one of its types. The outline is Tabler's "poo" without its face. */
-export const StoolIcon = () => (
-  <Drawing size={20} side={24} trim={1.5}>
+export const StoolIcon = ({ size = 20 }: { size?: number }) => (
+  <Drawing size={size} side={24} trim={1.5}>
     <path d="M11 4c2 0 3.5 1.5 3.5 4h.164a2.5 2.5 0 0 1 2.196 3.32a3 3 0 0 1 1.615 3.063a3 3 0 0 1-1.299 5.607h-10.176a3 3 0 0 1-1.474-5.613a3 3 0 0 1 1.615-3.062a2.5 2.5 0 0 1 2.195-3.32h.164c1.5 0 2.5-2 1.5-4M16.9 11.3c-1.2 1-3.4 1.4-5.9 1.2M18.5 14.4c-1.8 1.6-5 2.2-8.5 1.9" />
   </Drawing>
 );
+
+const SIZE: Record<string, number> = { Small: 12, Medium: 17, Large: 22 };
+/** How large it was, as the icon of a stool in that size. */
+export const SizeIcon = ({ size }: { size: string }) => <StoolIcon size={SIZE[size]} />;
 
 export const TypeIcon = ({ type, size }: { type: number; size?: number }) => <Drawing size={size}>{TYPES[type]}</Drawing>;

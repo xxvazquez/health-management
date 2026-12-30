@@ -29,7 +29,7 @@ export function IconChoice({ tone, common, chosen, onPick }: { tone: string; com
         words={words}
         chosen={chosen ? [chosen] : []}
         name={nameOf}
-        inside={(key) => <Picture icon={key} name="" />}
+        inside={(key) => <Picture icon={key} name="" size={20} />}
         end={
           <OnBand>
             <Word onClick={() => setOpen(true)}>All</Word>
@@ -90,7 +90,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
           }}
         />
       </div>
-      {!wanted && <Boxes {...box} heading="Common" words={common} inside={(key) => <Picture icon={key} name="" />} />}
+      {!wanted && <Boxes {...box} heading="Common" words={common} inside={(key) => <Picture icon={key} name="" size={20} />} />}
       {failed && <Quiet>Couldn’t load all icons. Connect to the internet and try again.</Quiet>}
       {some.length > 0 && (
         <Boxes
@@ -100,7 +100,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
           words={some.map(({ key }) => key)}
           inside={(key) => {
             const { Shape } = shapes.get(key)!;
-            return <Shape size={24} strokeWidth={1.4} />;
+            return <Shape size={20} strokeWidth={1.5} />;
           }}
         />
       )}

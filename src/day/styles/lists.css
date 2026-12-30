@@ -9,8 +9,12 @@
 .day :is(.row, .things > div, .edit li) { position: relative; --from: calc(var(--side) + var(--tile) + var(--gap)); --to: var(--side); }
 .day .things > div { --from: calc(var(--tile) + var(--gap)); --to: 0px; }
 .day .edit.plain li { --from: var(--side); }
+.day .fields label { --from: 0px; --to: var(--side); }
+.day :is(.lines > *, .exercise, .facts > .long) { position: relative; --from: var(--side); --to: var(--side); }
+.day .facts > dt:not(.long) { position: relative; --from: var(--side); --to: 0px; }
+.day .facts > dd:not(.long) { position: relative; --from: 0px; --to: var(--side); }
 .day .edit.movable li { --from: calc(var(--grip) + var(--tile) + 2 * var(--gap)); }
-.day :is(.row + .row, .things > div + div, .twos > div, .edit li + li)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
+.day :is(.row + .row, .things > div + div, .twos > div, .edit li + li, .fields :is(label, .hint) + label, .facts > :nth-child(n + 3):not(dd.long), .lines > * + .line, .exercise + .exercise)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
 .day .row { --white: 4px; padding-block: var(--white); grid-template-columns: var(--tile) minmax(0, 1fr) auto; }
 /* A name with a note under it needs more white than one line does. */
 .day :is(.row, .exercise):has(> span > small) { --white: var(--gap); padding-block: var(--white); }
@@ -30,10 +34,9 @@
 /* A record to read. */
 .day .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 0; }
 .day .facts > * { min-height: var(--box); padding: 12px var(--side) 12px 0; }
-.day .facts > :nth-child(n + 3) { box-shadow: inset 0 1px var(--line); }
 .day .facts .long { grid-column: 1 / -1; }
 .day .facts dt.long { min-height: 0; padding-bottom: 0; }
-.day .facts dd.long { padding: 2px var(--side) 12px; box-shadow: none; text-align: left; }
+.day .facts dd.long { padding: 2px var(--side) 12px; text-align: left; }
 .day .facts svg { display: inline-block; margin: -2px 6px -2px 0; vertical-align: middle; }
 .day .facts dt { padding-left: var(--side); }
 .day .facts dd { margin: 0; color: var(--ink2); text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
@@ -78,17 +81,16 @@
 .day .search { padding: 12px var(--side) 4px; }
 .day .search input { width: 100%; }
 .day .search ::-webkit-search-cancel-button { filter: grayscale(1); }
-/* What is typed into, large enough that an iPhone doesn't zoom in on it. */
-.day :is(.fields, .sign-in, .search) input, .day .lookback select { font-size: max(16px, var(--text)); }
+/* What is typed into, and all that stands with it, has one size. */
+.day :is(.fields, .search input, .lookback select) { font-size: var(--typed); }
 /* What is asked for is quiet at the left, and the answer stands out at the right. */
 .day .fields label > span:first-child { color: var(--ink2); }
-.day .fields label { display: flex; gap: var(--side); align-items: center; margin-left: var(--side); }
+.day .fields label { position: relative; display: flex; gap: var(--side); align-items: center; margin-left: var(--side); }
 .day .fields label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
-.day .fields :is(label, .hint) + label { box-shadow: inset 0 1px var(--line); }
 /* What is wrong with a field stands below its answer. */
 .day .fields .hint { margin: calc(-1 * var(--gap)) 0 0; padding-top: 0; justify-content: end; }
-/* The arrow has 4px of its own space at the right, and ends at the margin without it. */
-.day .fields label svg { margin-right: calc(var(--side) - 4px); color: var(--ink2); }
+/* The arrow stands right below those of the headings. */
+.day .fields label svg { margin-right: var(--side); color: var(--ink2); }
 .day .fields :is(input, select) { flex: 1; min-width: 0; min-height: var(--box); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
 .day .fields select:not(:last-child) { padding-right: 0; }
 /* A switch keeps its own size, at the margin. */

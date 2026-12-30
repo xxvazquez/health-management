@@ -136,6 +136,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       </Fields>
       {country && daily.length > 0 && (
         <Things
+          beside
           heading="Crossed out on bank holidays"
           words={daily.map(({ name }) => name)}
           chosen={off}
@@ -152,6 +153,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           some.length > 0 && (
             <Things
               key={name}
+              beside
               heading={name}
               end={kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
               words={some.map(({ key }) => key)}

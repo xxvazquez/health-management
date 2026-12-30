@@ -198,7 +198,7 @@ A row in Settings. It puts everything the account holds in the database into one
 Every section except Type can also be archived as a whole.
 
 - **Hour:** stands beside Type and is not in Edit.
-- **Rows or boxes:** what has a name, such as a symptom, is a row to tap (`Things`), as in Routines. What is on a scale, such as size or colour, is in boxes (`Boxes`), as the types.
+- **Rows or boxes:** what has a name, such as a symptom, is a row to tap (`Things`), as in Routines. So are size and colour. Minutes are numbers, in small boxes (`Boxes`). Only the types are large.
 - **Two columns:** rows are read from top to bottom, and Details has whether it floats at the right.
 - **Symptoms:** closed on every new stool (`folded` in `STOOL_SHEET`), open on one that has any.
 - **Arranging on a stool:** hold one of the person's own words, then drag it. Done ends it, and until then Cancel, Delete and Edit are away.
@@ -560,7 +560,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
-| `Boxes` | A group of choices in boxes, all as large as a type of a stool, for what is on a scale |
+| `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap |

@@ -522,7 +522,7 @@ test.describe("day", () => {
     await page.mouse.move(...(await middle(before[0])));
     await page.mouse.down();
     await expect(group).toHaveClass(/arranging/);
-    await expect(sheet.locator(".tiles.arranging").filter({ has: page.getByRole("button", { name: "Brown", exact: true }) })).toHaveCount(0);
+    await expect(sheet.locator(".arranging").filter({ has: page.getByRole("button", { name: "Brown", exact: true }) })).toHaveCount(0);
     await page.mouse.move(...target, { steps: 8 });
     await page.mouse.up();
     // Beside Done, Cancel would throw the new stool away.
@@ -711,13 +711,13 @@ test.describe("day", () => {
         return {
           rows: [...new Set(lefts(box.querySelectorAll(".things .tile")))],
           types: lefts(box.querySelectorAll(".types .tile")),
-          boxes: [...box.querySelectorAll(".tiles:not(.wide)")].map((group) => lefts(group.querySelectorAll(".tile"))),
+          boxes: [...box.querySelectorAll(".tiles")].map((group) => lefts(group.querySelectorAll(".tile"))),
         };
       });
       // One column, or two where the names have room.
       expect(rows[0], `${width}px`).toBe(16);
       expect(rows.length).toBeLessThanOrEqual(2);
-      expect(boxes).toHaveLength(2);
+      expect(boxes).toHaveLength(1);
       // Every box stands right below one of the types.
       for (const group of boxes) expect(group, `${width}px`).toEqual(types.slice(0, group.length));
     }
