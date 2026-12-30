@@ -38,8 +38,11 @@ type Outcome = { confirmed: Row | null } | { problem: Problem };
 /** To the microsecond, however the time is written. */
 const moment = (time: unknown) => `${Date.parse(String(time))} ${(/\.(\d+)/.exec(String(time))?.[1] ?? "").padEnd(6, "0")}`;
 
+/** What a new record without a version of its own is noted as once it is sent. */
+const FIRST = "first";
+
 /** Whether the server's record is this device's own earlier change. */
-const isOurs = (entry: Entry, theirs: Row) => entry.sent.some((version) => moment(version) === moment(theirs.updated_at));
+const isOurs = (entry: Entry, theirs: Row) => entry.sent.includes(FIRST) || entry.sent.some((version) => moment(version) === moment(theirs.updated_at));
 
 async function deliver(server: Server, entry: Entry): Promise<Outcome> {
   const { table } = entry;
@@ -95,7 +98,7 @@ export async function send(store: Store, server: Server, owner: string): Promise
       // As it is now: since the line was read it may have been changed, or taken away before it ever left.
       let entry = place;
       const there = await store.revise(place, (now) => {
-        const version = now.row?.updated_at;
+        const version = now.row?.updated_at ?? (now.row && !now.base && !TABLES[now.table].versioned ? FIRST : undefined);
         return (entry = typeof version === "string" && !now.sent.includes(version) ? { ...now, sent: [...now.sent, version] } : now);
       });
       if (!there || entry.problem || entry.order === undefined) continue;

@@ -22,7 +22,7 @@ export interface Entry {
   order?: number;
   /** Changes with every edit, so an answer to an older one is recognised. */
   edit: number;
-  /** Versions sent without hearing back. One of them may have arrived. */
+  /** Versions sent without hearing back, also of a record that has none of its own. One of them may have arrived. */
   sent: string[];
   problem?: Problem;
 }

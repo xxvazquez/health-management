@@ -465,6 +465,31 @@ describe("a refused change", () => {
   });
 });
 
+describe("a home task marked and taken back at once", () => {
+  const entry: Row = { id: "e", task_id: "h", date: "2026-12-24", covers: "day", amount: 1 };
+  const unmark = () => store.save(ME, [{ table: "home_task_entries", remove: { id: "e" } }]);
+  beforeEach(async () => {
+    await put(ONE.home_tasks, store, "home_tasks");
+    await syncAll();
+    await put(entry, store, "home_task_entries");
+  });
+
+  it("is gone when it was taken back while it was on its way", async () => {
+    far.state.meanwhile = unmark;
+    await syncAll();
+    await syncAll();
+    expect([far.rows("home_task_entries"), await store.rows(ME, "home_task_entries"), await store.waiting(ME)]).toEqual([[], [], []]);
+  });
+
+  it("is gone when nobody heard that it had arrived", async () => {
+    far.state.lose = { when: "after", times: 1 };
+    await syncAll().catch(() => undefined);
+    await unmark();
+    await syncAll();
+    expect([far.rows("home_task_entries"), await store.rows(ME, "home_task_entries"), await store.waiting(ME)]).toEqual([[], [], []]);
+  });
+});
+
 describe("settings, which are one record", () => {
   const set = (prefs: Row, on = store) => on.save(ME, [{ table: "user_preferences", row: { prefs } }]);
   const prefs = () => far.rows("user_preferences")[0]?.prefs;
