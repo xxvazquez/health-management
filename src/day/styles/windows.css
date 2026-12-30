@@ -6,12 +6,14 @@
 @keyframes day-up { from { transform: translateY(100%); } }
 .day .sheet.leaving { z-index: 3; animation: none; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
-.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: var(--gap) var(--side) 0; touch-action: none; }
+.day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); gap: var(--gap); align-items: center; padding: var(--gap) var(--side) 0; touch-action: none; }
 .day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
-.day .sheet > header h2 { justify-content: center; white-space: nowrap; }
+/* The title has two lines where the words beside it leave no room for one. */
+.day .sheet > header h2 { justify-content: center; line-height: 1.2; text-align: center; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header .word + .word { margin-left: var(--gap); }
-.day .sheet > header div:last-child { text-align: right; white-space: nowrap; }
+.day .sheet > header div { white-space: nowrap; }
+.day .sheet > header div:last-child { text-align: right; }
 /* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. */
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit, .lines):last-child, > section:last-child > :is(.row, .fields, .edit, .things, h3):last-child) { padding-bottom: var(--foot); }
