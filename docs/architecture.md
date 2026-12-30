@@ -528,7 +528,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
 | `useDiscard` | Asks before leaving would lose what was typed or chosen |
-| `Press`, `Word`, `ShowAll`, `Act` | A box to tap and a word to tap, the only two buttons with words, the word that shows all of a long list, and the icon at the end of a row |
+| `Press`, `Word`, `ShowAll`, `Act` | A box to tap and a word to tap, the only two buttons with words, the word on a heading that shows all of a long list, and the icon at the end of a row |
 | `Facts` | What a record holds, to read |
 | `Compared` | Two versions of a record beside each other, with only what differs |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |

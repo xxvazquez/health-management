@@ -56,11 +56,10 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
               ))}
             </Section>
           )}
-          <Section heading="By task" keep="trends task">
+          <Section heading="By task" keep="trends task" end={<ShowAll count={list.length} whole={whole} onTurn={setWhole} />}>
             {(whole ? list : list.slice(0, FEW)).map(({ task, share }) => (
               <Shares key={task.id} name={task.name} value={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} note={<><span>{timesOf(share.all)}{share.both > 0 && `, ${share.both} together`}</span><span>{task.archived ? "archived" : `planned ${planOf(task)}`}</span></>} />
             ))}
-            <ShowAll count={list.length} things="tasks" whole={whole} onTurn={setWhole} />
           </Section>
           {months.length > 1 && (
             <Section heading="Month by month" keep="trends month">

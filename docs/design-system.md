@@ -127,6 +127,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Value above a graph | `--lead`, in the colour of the card, with its time in grey beside it |
 | Below a graph | At most a few words, one thing at the left and one at the right. Never a sentence that explains what is seen |
 | Legend | At the left of a graph, each name beside its part of the scale. A tap shows only that and its share |
+| All of a long list | The first 5, and "All 12" at the right of the heading, where "All" stands beside Icon. Then "Fewer" in the same place |
 | Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |
 
 ## Depth
@@ -151,7 +152,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Answers a question, and something is lost | Red box | Delete, Discard, Sign out |
 | Answers a question, and nothing is lost | Pale grey box for the way out or two equal answers, the blue-grey of the app (`--app`) for what was asked | Cancel, Keep editing, Keep old, Keep new. Archive is blue-grey |
 | Ends or leaves a sheet | Word in its header | Done, Save, Cancel |
-| Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12 tasks, Forgot password?, Try the demo, Sign out |
+| Shows more, or goes elsewhere | Word, in red when it leaves the account | All 12, Forgot password?, Try the demo, Sign out |
 | Adds something | A plus: in a header, at the end of a row, or in a tile before the name in an empty card | Add your exercises |
 | Does something to what is on screen | Its own icon | Back, sort, edit, move, archive, delete, print |
 | Opens a thing of its own | Row with an arrow to the right | Help, an exercise in Trends |
@@ -160,7 +161,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Turns something on or off | Switch | Show home dates, Areas |
 | Records something | Box, or the tile of a row, in the colour of its area, stronger once chosen | A type of stool, a routine |
 
-- `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word below the first few of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
+- `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word on the heading of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
 - A small window only asks a question. It ends in two boxes of the same size: the way out at the left, pale grey (Cancel, Keep editing), and what it is for at the right, blue-grey, or red when something is lost.
 - Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.

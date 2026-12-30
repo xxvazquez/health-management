@@ -41,7 +41,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
     <Card title={AREAS.routines.name} icon={AREAS.routines.icon} tone="routines" {...folding}>
       {!daily.length && !rare.length && <Quiet>No routines recorded in these weeks</Quiet>}
       {daily.length > 0 && (
-        <Section heading="Days a week" keep="trends days">
+        <Section heading="Days a week" keep="trends days" end={<ShowAll count={daily.length} whole={whole} onTurn={setWhole} />}>
           {shown.map((one, i) => {
             const { task, usual, days, points, trend } = one;
             const { bars, each, from } = columnsOf(points, weeks, start);
@@ -69,7 +69,6 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
               </Told>
             );
           })}
-          <ShowAll count={daily.length} things="routines" whole={whole} onTurn={setWhole} />
         </Section>
       )}
       {byDay.length > 0 && (

@@ -54,13 +54,12 @@ export function CameWith({ all, naming, today }: { all: Seen[]; naming: Naming; 
   const marks = useMemo(() => marksOf(all), [all]);
   if (!marks.length) return null;
   return (
-    <Section heading="What came with it" keep="trends came">
+    <Section heading="What came with it" keep="trends came" end={<ShowAll count={marks.length} whole={whole} onTurn={setWhole} />}>
       {(whole ? marks : marks.slice(0, FEW)).map(({ section, word, days }) => {
         const name = naming(section, word);
         const end = `of ${stoolsIn(all.length)}`;
         return <Shares key={word} name={name} value={days.length} end={end} says={`${name}, ${days.length} ${end}`} slices={[{ tone: "t-marked", n: days.length }, { tone: "t-rest", n: all.length - days.length }]} note={days.length > 1 ? pastDays(days[0], days.at(-1)!, today) : pastDay(days[0], today)} />;
       })}
-      <ShowAll count={marks.length} whole={whole} onTurn={setWhole} />
     </Section>
   );
 }

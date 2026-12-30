@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
+import { OnBand } from "./Section";
 
 interface Props {
   /** Something is lost, or left. */
@@ -37,6 +38,10 @@ export const Act = ({ icon, says, onClick }: { icon: IconName; says: string; onC
 
 /** How many of a long list are there before one asks for all. */
 export const FEW = 5;
-/** Below the first few of a list: shows all of it, and the few again. */
-export const ShowAll = ({ count, things = "", whole, onTurn }: { count: number; things?: string; whole: boolean; onTurn: (whole: boolean) => void }) =>
-  count > FEW && <Word onClick={() => onTurn(!whole)}>{`${whole ? "Fewer" : `All ${count}`} ${things}`.trim()}</Word>;
+/** On the heading of a long list: shows all of it, and the few again. */
+export const ShowAll = ({ count, whole, onTurn }: { count: number; whole: boolean; onTurn: (whole: boolean) => void }) =>
+  count > FEW && (
+    <OnBand>
+      <Word onClick={() => onTurn(!whole)}>{whole ? "Fewer" : `All ${count}`}</Word>
+    </OnBand>
+  );

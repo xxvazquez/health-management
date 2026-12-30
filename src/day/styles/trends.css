@@ -36,6 +36,8 @@
 /* How many days, above the exercises. */
 .day .amounts { padding: var(--gap) 0 12px; }
 .day section > h3 + .amounts { padding-top: 0; }
+/* The number over the tallest column stays clear of the words above it. */
+.day .reading + .columns { margin-top: var(--between); }
 /* A heading has a line of its own above it, a list has none. */
 .day .amounts:has(+ .exercise) { box-shadow: inset 0 -1px var(--line); }
 .day .amounts > p { padding: 2px var(--side) 0; }
@@ -44,4 +46,3 @@
 .day :is(.card > section, .body > section:not(:last-child)) > :is(.shares, .footnote, .often, .amounts):last-child, .day :is(.card, .body) > :is(.shares, .amounts):has(+ section) { padding-bottom: 0; }
 /* As much where the card ends. */
 .day .card:has(> section:last-child > :is(.shares, .footnote, .often, .amounts):last-child) { padding-bottom: var(--gap); }
-.day .card section > .word { padding: 0 var(--side); }
