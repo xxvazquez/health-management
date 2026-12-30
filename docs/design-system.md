@@ -139,7 +139,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
 | Smaller heading inside a section | A band as high as the one above it and paler, with its name in line with the names below it, such as Kitchen inside Daily |
-| Bar at the bottom | White, with the same soft shadow above it |
+| Bar at the bottom | White, with the same soft shadow above it. On an iPhone the icons stand 4px lower, clear of its upper edge |
 | Boxes inside a card | Flat, in the colour of the section |
 
 ## What can be tapped

@@ -129,9 +129,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* Only the width is given, so both keep their own proportions. */
 .day :is(.logo, .lettering) { width: 116px; height: auto; }
 .day .lettering { overflow: visible; color: var(--name); }
-/* The places of the app, over whatever scrolls below them. */
+/* The places of the app, over whatever scrolls below them. Above the line of an iPhone they stand a little lower, so the icons keep clear of the edge. */
 /* The last card ends above the bar. */
 .day:has(.places) { padding-bottom: calc(var(--foot) + var(--bar) + 24px); }
-.day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding-bottom: var(--foot); background: var(--card); box-shadow: var(--above); }
+.day .places { position: fixed; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; padding: min(4px, var(--foot)) 0 max(0px, var(--foot) - 4px); background: var(--card); box-shadow: var(--above); }
 .day .places button { gap: 2px; width: 110px; min-height: var(--bar); }
 .day .places [aria-current] { color: var(--tap); }
