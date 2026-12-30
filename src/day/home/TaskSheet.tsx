@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import { useData } from "@/data/DataProvider";
 import { Boxes } from "../parts/Boxes";
 import { Field, Fields } from "../parts/Fields";
 import { FormSheet } from "../parts/FormSheet";
@@ -16,6 +17,7 @@ import { sortedBy } from "../parts/words";
 import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
+import { keepUnsaved } from "./unsaved";
 import { useHome } from "./useHome";
 import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
 
@@ -27,13 +29,15 @@ const COMMON: Record<ListName, string[]> = {
 const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], section: "", icon: null };
 
-/** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. */
-export function TaskSheet({ task, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
+/** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. `unsaved` is what was left of it when the app closed. */
+export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; unsaved?: Partial<TaskWords>; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
   const { list, words: { short } } = useHome();
-  const [words, setWords] = useState<TaskWords>(task ?? NEW);
+  const { owner } = useData();
+  const before: TaskWords = task ?? NEW;
+  const [words, setWords] = useState<TaskWords>({ ...before, ...unsaved });
   /** The emails are only of what two people share. */
   const reminds = (one: HomeTask) => list === "home" && canRemind(one);
-  const name = useWord(undefined, task?.name, "Too long. Put the rest in the note.");
+  const name = useWord(undefined, task?.name, "Too long. Put the rest in the note.", unsaved?.name);
   const set = (changed: Partial<TaskWords>) => setWords((now) => ({ ...now, ...changed }));
   const used = (of: (task: HomeTask) => string | undefined) => sortedBy([...new Set(tasks.map((other) => of(other) ?? "").filter(Boolean))], (word) => word);
   const days = words.days?.length ? words.days : [0, 1, 2, 3, 4, 5, 6];
@@ -46,9 +50,13 @@ export function TaskSheet({ task, field, tasks, done, taken, onDelete, onSave, o
     if (name.isIn(taken(name.word, words.repeat))) return undefined;
     return onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: reminds(now) ? words.remindFrom : "" });
   };
-  const changed = () => name.word !== (task?.name ?? "") || (Object.keys(words) as (keyof TaskWords)[]).some((key) => String(words[key] ?? "") !== String((task ?? NEW)[key] ?? ""));
+  const typed: TaskWords = { ...words, name: name.word };
+  const differs = Object.fromEntries((Object.keys(typed) as (keyof TaskWords)[]).filter((key) => String(typed[key] ?? "") !== String(before[key] ?? "")).map((key) => [key, typed[key]]));
+  const changed = Object.keys(differs).length > 0;
+  const left = changed ? JSON.stringify(differs) : null;
+  useEffect(() => keepUnsaved(owner, left ? { list, id: task?.id, words: JSON.parse(left) as Partial<TaskWords> } : null), [owner, list, task?.id, left]);
   return (
-    <FormSheet title={`${task ? "Edit" : "New"} ${short}`} tone={list} ready={name.fine} changed={changed} onDelete={onDelete} onSave={save} onClose={onClose}>
+    <FormSheet title={`${task ? "Edit" : "New"} ${short}`} tone={list} ready={name.fine} changed={() => changed} onDelete={onDelete} onSave={save} onClose={onClose}>
       <Fields>
         <Field label="Name" wrong={name.wrong}>
           <input ref={field} aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />

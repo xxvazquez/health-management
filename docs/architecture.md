@@ -111,7 +111,7 @@ flowchart LR
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
 | | `useHome.ts` | One list, the home tasks or the routines (`WhichList`): its tasks, what was done, its people, words and settings |
-| | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
+| | `HomeCard`, `HomeEdit`, `TaskSheet`, `unsaved.ts`, `Turns`, `Reminder` | The card of a list, its Edit, one task, what isn't saved of it yet, a frequency of one's own, its email |
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
 | | `HomePaper`, `Circles`, `WhoBox` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
@@ -349,6 +349,7 @@ flowchart LR
 ### Edit our home
 
 - Each frequency is sorted by itself. The order is the same on the card and in the month from paper.
+- **Not saved yet:** every change in the form of a task is kept on the device at once (`unsaved.ts`), for each person apart. If the phone closes the app, the form opens again as it was, a home task on Home. Save, Discard and Delete take it away. Of an existing task only what was changed is kept, so a change from the other phone stays.
 - A task can be deleted only while nothing is recorded for it. The database refuses it too, in case the other person just recorded something. The phone then says so, and Discard keeps the task.
 
 ### Print

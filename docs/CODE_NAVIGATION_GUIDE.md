@@ -454,6 +454,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBox.tsx`](../src/day/home/WhoBox.tsx) | The card on Home, its circles, who did it |
 | [`src/day/home/HomePaper.tsx`](../src/day/home/HomePaper.tsx) | Filling in a month from paper |
 | [`src/day/home/HomeEdit.tsx`](../src/day/home/HomeEdit.tsx), [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | Edit our home, and one task |
+| [`src/day/home/unsaved.ts`](../src/day/home/unsaved.ts) | What isn't saved of a task yet, kept in case the phone closes the app |
 | [`src/day/home/Turns.tsx`](../src/day/home/Turns.tsx), [`src/day/home/Reminder.tsx`](../src/day/home/Reminder.tsx) | Which week a task starts in, its email reminder |
 | [`src/day/home/HomePrint.tsx`](../src/day/home/HomePrint.tsx) | Choosing what to print |
 | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) | **What** stands on which printed sheet |

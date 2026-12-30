@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useData } from "@/data/DataProvider";
 import { useFolding } from "../parts/Card";
 import type { Calendar } from "../Calendar";
 import type { Chosen, OnDay } from "../parts/onDay";
@@ -7,11 +8,15 @@ import { HomeCard } from "./HomeCard";
 import { HomeEdit } from "./HomeEdit";
 import type { Filled } from "./HomePaper";
 import { HomePrint } from "./HomePrint";
+import { unsavedIn } from "./unsaved";
 import { useHome, WhichList } from "./useHome";
 
 /** The card of one list and the windows it opens. */
 function useCard(list: ListName, { day, today, record, onTrends }: Pick<Chosen, "day" | "today" | "record"> & { onTrends?: () => void }): Pick<OnDay, "card" | "sheets"> {
-  const [open, setOpen] = useState<"edit" | "print" | null>(null);
+  const { owner } = useData();
+  const { tasks } = useHome(list);
+  // A task that was being written when the phone closed the app opens again.
+  const [open, setOpen] = useState<"edit" | "print" | null>(() => (unsavedIn(owner, list, tasks) ? "edit" : null));
   /** Kept here, so that a second tap still takes back what was filled in from paper after a look at another place. */
   const [filled] = useState<Filled>(() => new Map());
   const folding = useFolding(list);

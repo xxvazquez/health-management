@@ -24,6 +24,7 @@ import { Top } from "./parts/Top";
 import { Problems } from "./Problems";
 import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
+import { unsavedIn } from "./home/unsaved";
 import { MyInitial } from "./home/useHome";
 import { useStoolDay } from "./stool/useStoolDay";
 import { dayOf, namedDay } from "./time";
@@ -101,7 +102,7 @@ function useToday(): string {
 type Open = "calendar" | "problems" | "settings";
 
 function Day({ account, first }: { account?: Account; first: Place }) {
-  const { rows, waiting, arrived, unreachable } = useData();
+  const { owner, rows, waiting, arrived, unreachable } = useData();
   const today = useToday();
   /** Null follows today. An earlier day stays chosen only until the day ends,
    * so that nothing is added to it by mistake the next morning. */
@@ -110,8 +111,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const day = picked ?? today;
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  // The link in an email of home reminders ends in #shared.
-  const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" ? "shared" : first));
+  // The link in an email of home reminders ends in #shared. A home task that wasn't saved opens again on Home.
+  const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" || unsavedIn(owner, "home") ? "shared" : first));
   const preferences = rows("user_preferences")[0];
   const days = daysShown(preferences);
   const shownAreas = AREA_NAMES.filter((area) => isShown(preferences, area));
