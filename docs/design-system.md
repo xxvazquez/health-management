@@ -70,7 +70,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | 1. The only message | `--page`, 24px | The title of a page with nothing else on it | A page that doesn't exist |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "47% normal", "77.5 kg" |
 | 3. What I read and tap | `--text`, 15px | Names, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Save |
-| 4. One of many | `--item`, 13px | Headings of sections, the name in a row of things to choose, the day or the period at the top | Symptoms, Dinner by 21:00, 6 months |
+| 4. One of many | `--item`, 13px | Headings of sections and the word beside one, the name in a row of things to choose, the day or the period at the top | Symptoms, "All 6", Dinner by 21:00, 6 months |
 | 5. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. What stands in a box, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", "4–6", kg |
 | 6. The smallest | `--tiny`, 11px | How many times in a circle, how long ago in its box: words that fill a box look larger than beside it | "3", "2d", "26 Dec" |
 

@@ -90,7 +90,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .press.bad { background: var(--bad-soft); color: var(--bad-ink); }
 .day .word { color: var(--tap); }
 .day .word.bad { color: var(--bad); }
-.day :is(.sheet > header, .corner, .top, h3) .word { color: inherit; font-size: var(--text); }
+.day :is(.sheet > header, .corner, .top, h3) .word { color: inherit; }
 /* In a row an icon is as small as the arrow beside it, and still ends at the margin. */
 .day :is(.grip, .act) { color: var(--ink2); }
 .day .act svg { translate: 2px; }
