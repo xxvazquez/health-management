@@ -212,7 +212,6 @@ More about why it looks as it does: [design system](design-system.md).
 | `--tap` | The dark slate of what can be tapped |
 | `--bad`, `--bad-soft`, `--bad-ink` | Delete, warnings |
 | `--line`, `--grid` | Fine lines, chart lines |
-| `--late` | A home task that is late |
 | `--hard`, `--usual`, `--loose` | The kinds of stool in charts |
 | `--period` | The line of a period |
 | `--me`, `--partner` | The two people |

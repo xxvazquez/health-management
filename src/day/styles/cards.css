@@ -1,7 +1,6 @@
 /* The cards of Day: white, with round corners, and a soft shadow instead of a line. */
 .day :is(.card, .notice) { margin: 0 var(--side) 18px; border-radius: var(--round-card); background: var(--card); box-shadow: var(--float); overflow: hidden; }
 .day .covers { margin-bottom: var(--gap); }
-/* What belongs to the top stands on the page itself. */
 .day .weekly { margin: 0 var(--side) 12px; }
 .day .card { padding-bottom: 6px; }
 .day .card > h2 { min-height: calc(var(--box) + 6px); margin-bottom: var(--gap); padding: 0 var(--side); }

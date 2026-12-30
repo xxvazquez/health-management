@@ -5,7 +5,7 @@ html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50; --in-day: #f5f5f5;
+  --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50;
   --bad: #7f4341; --bad-soft: #d5b7b2; --hard: #c8aa9f; --usual: #a6c2b3; --loose: #ddcca2; --period: #c39aa0; --me: #c2b2be; --partner: #b9cdd9;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
@@ -26,7 +26,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   /* A box to tap has a fine edge and a soft shadow below it, and a card floats a little above the page. The bar at the bottom has the same shadow above it. */
   --shadow: 0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e; --above: 0 -.5px var(--line), 0 -6px 18px -8px #33454b24; --lifted: 0 2px 10px #33454b33; --dim: #2c343880; --float: 0 1px 2px #2229380f, 0 6px 16px -4px #2229381f, 0 18px 32px -16px #22293824;
-  --off: #c8c8c8; --now: #97443f; --bad-ink: #6b3331; --late: #e0bdb3;
+  --off: #c8c8c8; --now: #97443f; --bad-ink: #6b3331;
   --s: #dedede; --m: #cdcdcd; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(var(--foot) + 24px);
@@ -113,7 +113,6 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .top p { margin: 0 var(--gap); font-size: var(--label); line-height: 1.2; text-align: right; color: var(--ink2); }
 .day .top .lettering { display: block; width: 92px; color: inherit; }
 .day :is(button.date, .places button) { display: grid; justify-items: center; align-content: center; font-size: var(--label); color: var(--ink2); }
-/* Something to know, as a phone tells it: a small card that drops in. */
 .day > .quiet { width: fit-content; margin: var(--side) auto; padding: 0 var(--gap); }
 /* The first card of the page. It scrolls away with it. */
 .day .notice .row { min-height: 52px; box-shadow: none; }

@@ -1,7 +1,7 @@
 /* Choices in boxes, and holding one to move it. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) + section h3 { margin-top: 0; }
 /* Every box to choose from has one size, a seventh of the row: the types of a stool, numbers, icons and days. One with a word is as wide as two. */
-.day :is(.types, .tiles, .circles) { --one: calc((100% - 6 * var(--between)) / 7); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); }
+.day :is(.types, .tiles, .circles) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); }
 .day .tiles { position: relative; row-gap: 6px; padding: 0 var(--side); }
 /* What takes away stands at the left margin, what adds at the right. */
 .day .weigh .tiles > :nth-child(3) { grid-column-start: 6; }

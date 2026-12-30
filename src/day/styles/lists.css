@@ -11,13 +11,14 @@
 .day .edit.plain li { --from: var(--side); }
 .day .edit.movable li { --from: calc(var(--grip) + var(--tile) + 2 * var(--gap)); }
 .day :is(.row + .row, .things > div + div, .twos > div, .edit li + li)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
-.day .row { grid-template-columns: var(--tile) minmax(0, 1fr) auto; }
+.day .row { --white: 4px; padding-block: var(--white); grid-template-columns: var(--tile) minmax(0, 1fr) auto; }
 /* A name with a note under it needs more white than one line does. */
-.day :is(.row, .exercise):has(> span > small) { padding-block: var(--gap); }
+.day :is(.row, .exercise):has(> span > small) { --white: var(--gap); padding-block: var(--white); }
 .day .row .logo { width: var(--tile); }
 /* On a white row the initial has the colour of the header above it. */
 .day .row .initial { background: var(--s); box-shadow: none; color: var(--k); }
-.day .row > :is(a, button) { margin: -4px 0; }
+/* What is tapped reaches over that white, so the row is no higher for it. */
+.day .row > :is(a, button, .lookback) { margin-block: calc(-1 * var(--white)); }
 /* As in a list to edit, the icon ends at the margin and not its area. */
 .day .row > .act { margin-right: calc((var(--icon) - var(--box)) / 2); }
 .day .value { font-variant-numeric: tabular-nums; color: var(--k); white-space: nowrap; }
@@ -57,7 +58,6 @@
 .day .compared :is(th, td):first-child { padding: 3px calc(var(--gap) / 2) 3px var(--side); }
 .day .compared :is(th, span) { color: var(--ink2); }
 .day .choose { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: var(--gap) var(--side); }
-/* The line below the last row begins at the text, as the ones between them do. */
 .day .fields + p:not([role]) { font-size: var(--label); }
 .day .edit { margin: 0; padding: 0; list-style: none; }
 /* The icon that archives is always last, in the middle of the area that takes the tap. */
@@ -97,7 +97,6 @@
 /* What a password manager fills in looks like what is typed: the yellow or blue of the browser stays behind the letters. */
 .day .fields input:not(.switch) { -webkit-background-clip: text; background-clip: text; }
 .day .fields input:autofill { -webkit-text-fill-color: var(--ink); }
-/* The circles of a sheet of paper, by day, or by week or month. */
 /* A choice in a slim line: as high to tap as anything, but slim to look at. What isn't chosen has its own colour too, only paler. */
 .day .slim { display: flex; gap: var(--between); padding: 0 var(--side); }
 .day .slim button { flex: 1; min-width: 0; min-height: var(--box); }

@@ -29,7 +29,6 @@ const USED = {
   records: "database",
   help: "help-circle",
   hold: "tap-01",
-  beside: "layout-2-column",
   night: "moon-02",
   devices: "laptop-phone-sync",
   password: "key-01",
