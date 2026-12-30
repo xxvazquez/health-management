@@ -55,3 +55,5 @@
 .day .rolled .wheel { cursor: ns-resize; clip-path: inset(var(--edge) 0); -webkit-user-select: none; user-select: none; }
 .day .rolled .wheel span { color: inherit; cursor: inherit; }
 .day .rolled.empty .wheel span { color: var(--ink2); }
+/* The open wheel has the size of the weight below it. */
+.day .lines .wheels { margin: 0; box-shadow: none; font-size: var(--text); }

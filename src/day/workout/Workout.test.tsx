@@ -109,6 +109,27 @@ it("rolls to a number far away, and records nothing when the wheel is only seen"
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 100]]));
 });
 
+it("opens the wheel with a tap on the weight, follows it, and closes it with another tap", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, 60));
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+  const panel = await sheet();
+  const weight = wheelIn(panel);
+  fireEvent.click(weight);
+  const opened = within(panel).getAllByRole("spinbutton")[1];
+  expect(panel.querySelector("input")).toBeNull();
+  const rows = [...opened.children].map((row) => row.textContent);
+  opened.scrollTop = (opened.scrollTop / rows.indexOf("60 kg")) * rows.indexOf("75 kg");
+  fireEvent.scroll(opened);
+  await waitFor(() => expect(weight).toHaveAttribute("aria-valuetext", "75 kg"));
+  fireEvent.click(weight);
+  expect(within(panel).getAllByRole("spinbutton")).toHaveLength(1);
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 75]]));
+});
+
 it("keeps the weight seen when Done is tapped while the wheel still turns", async () => {
   known();
   far.put("workout_logs", log("a", before, 60, 60));

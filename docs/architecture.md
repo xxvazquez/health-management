@@ -213,7 +213,7 @@ Every section except Type can also be archived as a whole.
 |---|---|
 | A little | − and + beside it, one step for each tap |
 | More | Hold − or +, and it goes on by itself |
-| A lot, such as 15 to 55 min | Slide the number itself up or down, like a wheel. A mouse drags it |
+| A lot, such as 15 to 55 min | Tap the number: the wheel opens above it, and another tap closes it. Sliding the number itself rolls it too. A mouse drags both |
 | To one between two steps | It isn't possible. No keyboard opens |
 | Done while it still rolls | Keeps the number seen |
 
@@ -575,7 +575,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
-| `Wheels`, `RowWheel` | Hours and minutes to scroll, and a wheel as high as a row, such as the weights. A tap elsewhere keeps what is seen |
+| `Wheels`, `OneWheel`, `RowWheel` | Hours and minutes to scroll, one wheel of any words, such as the weights, and one as high as a row. A tap elsewhere keeps what is seen |
 | `Stepper` | − and + with what they change between them, as one field in the colour of its area |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
 import { NotSaved } from "../parts/NotSaved";
@@ -8,7 +8,7 @@ import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { Stepper } from "../parts/Stepper";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { dayAndMonth, earlierDay } from "../time";
-import { RowWheel } from "../parts/Wheels";
+import { OneWheel, RowWheel } from "../parts/Wheels";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
 import { amount, amountsFrom, rounded, unitOf, type Exercise } from "./workout";
@@ -22,13 +22,14 @@ interface At {
 /** One exercise on one day. A new weight starts from the last one. Done keeps
  * it as it stands; every other way out keeps it only if it was changed, so that
  * looking records nothing. Cancel takes it away. A saved one opens to read, so that no tap
- * changes it by accident. The one that changes has less and more beside it, and the number itself rolls. */
+ * changes it by accident. The one that changes has less and more beside it, and the number itself rolls. A tap on it opens the wheel above, so that the number stays under the finger. */
 export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: Exercise; day: string; today: string; id?: string; onClose: () => void }) {
   const { save } = useData();
   const { lifts } = useWorkout();
   /** The weight on screen. `kept` is its saved value, once it is a record. */
   const [at, setAt] = useState<At>(() => ({ id: id ?? crypto.randomUUID(), kept: lifts.find((lift) => lift.id === id)?.weight_kg, fresh: id === undefined }));
   const [editing, setEditing] = useState(id === undefined);
+  const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<number | null>(null);
   const { failed, inTurn } = useInTurn();
   const [asking, setAsking] = useState(false);
@@ -91,7 +92,13 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     setPlaces(there.includes(at.id) ? there : [...there, at.id]);
     setAt(next);
     setChosen(latest.current.value);
+    setOpen(false);
     if (!other) setEditing(true);
+  };
+  /** A tap on a saved weight, which opened to read. */
+  const change = () => {
+    setEditing(true);
+    setOpen(true);
   };
   const leave = async (asked = false) => {
     if (await store(asked)) onClose();
@@ -107,9 +114,11 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
 
   if (gone) return null;
   const when = earlierDay(day, today) || "Today";
+  const rolls = { name: unit.title, words: wheel.map((one) => `${one} ${unit.short}`), value: wheel.indexOf(value ?? 0), onChange: (index: number) => roll(wheel[index]) };
   return (
     <>
       <Sheet
+        page={open ? "wheel" : undefined}
         title={exercise.name}
         icon={<ExerciseIcon name={exercise.name} size={20} />}
         tone="workout"
@@ -120,25 +129,28 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         {failed && <NotSaved onRetry={() => void store(true)} />}
         <div className="lines">
           {shown.map((one, i) => (
-            <div key={one} className="line">
-              {i === 0 && (
-                <span>
-                  {when}
-                  {before && <small>Previous {amount(before, exercise)} · {dayAndMonth(before.date)}</small>}
-                </span>
-              )}
-              {editing && one === at.id ? (
-                <Stepper by={`${unit.step} ${unit.short}`} least={(value ?? 0) <= unit.step} onLess={() => step(-unit.step)} onMore={() => step(unit.step)} onEnd={() => void store()}>
-                  <div className={value === null ? "rolled empty" : "rolled"}>
-                    <RowWheel name={unit.title} words={wheel.map((one) => `${one} ${unit.short}`)} value={wheel.indexOf(value ?? 0)} onChange={(index) => roll(wheel[index])} />
-                  </div>
-                </Stepper>
-              ) : (
-                <button aria-pressed={one === at.id} onClick={() => (one === at.id ? setEditing(true) : void go(one))}>
-                  <span>{amount(that.find((lift) => lift.id === one)!, exercise)}</span>
-                </button>
-              )}
-            </div>
+            <Fragment key={one}>
+              {editing && open && one === at.id && <OneWheel {...rolls} />}
+              <div className="line">
+                {i === 0 && (
+                  <span>
+                    {when}
+                    {before && <small>Previous {amount(before, exercise)} · {dayAndMonth(before.date)}</small>}
+                  </span>
+                )}
+                {editing && one === at.id ? (
+                  <Stepper by={`${unit.step} ${unit.short}`} least={(value ?? 0) <= unit.step} onLess={() => step(-unit.step)} onMore={() => step(unit.step)} onEnd={() => void store()}>
+                    <div className={value === null ? "rolled empty" : "rolled"}>
+                      <RowWheel {...rolls} onTap={() => setOpen(!open)} />
+                    </div>
+                  </Stepper>
+                ) : (
+                  <button aria-pressed={one === at.id} onClick={() => (one === at.id ? change() : void go(one))}>
+                    <span>{amount(that.find((lift) => lift.id === one)!, exercise)}</span>
+                  </button>
+                )}
+              </div>
+            </Fragment>
           ))}
         </div>
       </Sheet>

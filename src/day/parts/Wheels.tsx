@@ -64,7 +64,16 @@ interface OfWheel {
   words: string[];
   value: number;
   onChange: (value: number) => void;
+  /** What a tap on the wheel does besides choosing. */
+  onTap?: () => void;
 }
+
+/** One wheel with the words around the chosen one in sight. */
+export const OneWheel = (wheel: OfWheel) => (
+  <div className="wheels">
+    <Wheel {...wheel} />
+  </div>
+);
 
 /** A wheel as high as a row, which shows only the chosen one. */
 export const RowWheel = (wheel: OfWheel) => (
@@ -74,7 +83,7 @@ export const RowWheel = (wheel: OfWheel) => (
 );
 
 /** One wheel of words. `value` is the place of the chosen one, or -1 for one that isn't on it. The wheel follows when it changes elsewhere. */
-function Wheel({ name, words, value, onChange }: OfWheel) {
+function Wheel({ name, words, value, onChange, onTap }: OfWheel) {
   const box = useRef<HTMLDivElement>(null);
   const settled = useRef(0);
   /** Chooses what the wheel shows, also while it still turns. */
@@ -116,6 +125,7 @@ function Wheel({ name, words, value, onChange }: OfWheel) {
       aria-valuemax={last}
       aria-valuenow={value}
       aria-valuetext={words[value]}
+      onClick={onTap}
       {...drag}
       onScroll={() => {
         window.clearTimeout(settled.current);
