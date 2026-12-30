@@ -188,7 +188,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | An exercise without an icon of its own | The one for its movement, such as a walk, else a dumbbell (`ExerciseIcon.tsx`) |
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
-| The two people | No icon: a colour each, and their initial where one chooses who did it and in the week |
+| The two people | No icon: a colour each, never paler, and their initial where one chooses who did it and in the week. The chosen one has a tick |
 
 - Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as those of the icons, 1.25px at any size (`Drawing`).
 - Icons are never black, bold or square: soft slate (`--k`), thin lines and round corners.

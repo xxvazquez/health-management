@@ -257,7 +257,7 @@ In both, one person never changes what the other did, but Both takes the place o
 
 **On paper:**
 
-- Cancel and Save always stand beside the month, grey until something is marked, so the header keeps its icons and nothing moves.
+- Cancel and Save stand in the header, in place of its icons, only while something is marked and not saved (`useUnsaved`). Nothing else moves.
 - What is marked stays while looking at Day, and the app asks before clearing it.
 - Save holds the marks of every month. Those of a month that isn't shown stand below the month, as "Also not saved yet: Nov 26", and a tap shows them. The month stays as chosen when leaving Home or Day.
 - A box has a colour once all its circles up to today are filled in.
@@ -380,7 +380,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 | Trends | Who did how much | On how many days of a week, [and what changed](#routines-in-trends) |
 | PDF | "Home sheets" | "Routine sheets" |
 
-- **On paper** the month stands above the first heading, with Cancel and Save beside it. Nobody has to be chosen.
+- **On paper** the month stands above the first heading. Nobody has to be chosen.
 - **Only on paper:** a routine of this kind stands on the printed sheets and in Edit, never on the card.
 - **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. The plus brings one over with its days: [data model → Routines](data-model.md#routines).
 - **Added twice or on two phones,** a habit still comes over once, because everything keeps its id.

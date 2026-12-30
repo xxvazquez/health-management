@@ -407,7 +407,7 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
     expect(entries().some((row) => row.task_id === "be" && row.date === "2026-12-10")).toBe(false);
     expect(entries().filter((row) => row.task_id === "ba").map((row) => [row.date, row.covers])).toEqual([["2026-12-07", "week"], ["2026-12-14", "week"], ["2026-12-21", "week"]]);
     expect(entries().filter((row) => row.task_id === "di").map((row) => row.amount).sort()).toEqual([...Array(22).fill(1), 2]);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeDisabled());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Save" })).toBeNull());
   } finally {
     vi.useRealTimers();
   }
@@ -425,7 +425,7 @@ it("keeps what was marked on paper while looking at Day, and asks before it is l
   await press("Cancel");
   await press("Clear", await screen.findByRole("alertdialog"));
   await waitFor(() => expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "false"));
-  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   expect(entries()).toEqual([]);
 });
 

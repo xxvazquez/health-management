@@ -1,18 +1,11 @@
 /* The home tasks, and a month from paper. */
-/* As much white above as below it, whatever follows. */
-/* On a narrow phone, or with larger text, who did it goes below the month. */
-.day :is(.slims, .unsaved) { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
-.day :is(.slims, .unsaved) + section > h3 { margin-top: var(--between); }
-.day :is(.slims, .unsaved) > * { flex: none; }
+/* What the tasks follow, in one row: the month on paper at the left, and who did them at the right. */
+.day .slims { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
+.day .slims + section > h3 { margin-top: var(--between); }
+.day .slims > * { flex: none; }
 .day .slims p { padding-left: var(--side); }
 .day .slims .slim { margin-left: auto; }
-.day .slims p + .slim { margin-left: 0; padding: 0 var(--gap); }
-.day .slims .toggle { margin-left: auto; padding-right: var(--side); }
-.day .unsaved .lookback { margin: 0 0 0 calc(var(--side) - var(--gap)); }
-/* Cancel and Save at the right, under the icons of the header. */
-.day .unsaved { padding-right: calc(var(--side) - var(--gap)); }
-.day .unsaved > :first-child { margin-right: auto; }
-.day .unsaved .word { padding: 0 var(--gap); }
+.day .slims .lookback { margin: 0 0 0 calc(var(--side) - var(--gap)); }
 .day .elsewhere { display: flex; flex-wrap: wrap; align-items: center; padding: 0 var(--side); color: var(--ink2); }
 .day .elsewhere .word { padding: 0 var(--gap); }
 /* A task on paper: its box marks all of it, its name opens it. */

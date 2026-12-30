@@ -14,7 +14,7 @@ import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
 import { doneFrom, inGroups, isLate, isOff, lastDone, markedAt, mostADay, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
-import { HomePaper } from "./HomePaper";
+import { HomePaper, useUnsaved } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
 import { useHome } from "./useHome";
 import { WhoBoxes } from "./WhoBoxes";
@@ -31,7 +31,7 @@ function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards. */
-export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who" | "months" | "people">) {
+export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who">) {
   const { read } = useData();
   const { list, words, us, tasks, done, names, initials, looks, paper, dated } = useHome();
   const { failed, change } = useChanges();
@@ -80,13 +80,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
   };
   const about = (task: HomeTask) => (dated && markedAt(that(task)) ? `at ${markedAt(that(task))}` : undefined);
   const months = <Month month={sheets.month} last={sheets.today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={sheets.onMonth} />;
-  const alone = !us.partner;
-  const people = !alone && (
-    <div className="slims">
-      <p>Done by</p>
-      <WhoBoxes names={names} initials={initials} looks={looks} who={who} onPick={setWho} />
-    </div>
-  );
+  const unsaved = useUnsaved(sheets.marks, sheets.onMark);
 
   /** Who did it on this day, once for each time. */
   const byOf = (task: HomeTask) => that(task).flatMap((one) => Array<Who>(Math.max(1, one.amount)).fill(one.who));
@@ -110,6 +104,7 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
       onEdit={onEdit}
       onTrends={onTrends}
       {...folding}
+      instead={unsaved.words}
       tools={
         <button className="icon" aria-label="Print the sheets" onClick={onPrint}>
           <Icon name="print" />
@@ -117,13 +112,15 @@ export function HomeCard({ day, record, onEdit, onPrint, onTrends, folding, ...s
       }
     >
       {failed && <NotSaved />}
-      {offered.length === 0 ? (
-        <AddRow name={`Add your ${words.many}`} onClick={onEdit} />
-      ) : paper ? (
-        <HomePaper {...sheets} who={who} months={months} people={people} />
-      ) : (
-        people
+      {unsaved.asks}
+      {offered.length === 0 && <AddRow name={`Add your ${words.many}`} onClick={onEdit} />}
+      {offered.length > 0 && (paper || us.partner) && (
+        <div className="slims">
+          {paper ? months : <p>Done by</p>}
+          {us.partner && <WhoBoxes names={names} initials={initials} looks={looks} who={who} onPick={setWho} />}
+        </div>
       )}
+      {offered.length > 0 && paper && <HomePaper {...sheets} who={who} />}
       {filled && (
         <Confirm
           question="Take it away?"

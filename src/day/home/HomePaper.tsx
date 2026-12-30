@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { Fragment, useState, type Dispatch, type SetStateAction } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
 import { Section } from "../parts/Section";
@@ -21,21 +21,71 @@ import { useHome } from "./useHome";
 export type Marks = Record<string, { task: HomeTask; date: string; by: Who[] }>;
 const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
 
+/** What was marked from paper and isn't saved yet: `words` to save or clear it, only while there is something, and `asks`, what is said and asked about it. */
+export function useUnsaved(marks: Marks, setMarks: Dispatch<SetStateAction<Marks>>) {
+  const { read, save } = useData();
+  const { us } = useHome();
+  const { failed, inTurn } = useInTurn();
+  const [clearing, setClearing] = useState(false);
+  const some = Object.keys(marks).length > 0;
+  useBackCloses(some, () => setClearing(true));
+  const [saving, setSaving] = useState(false);
+  const finish = async () => {
+    if (saving) return;
+    setSaving(true);
+    const saved = await inTurn(async () => {
+      const stored = doneFrom(await read("home_task_entries"), us);
+      await save(
+        Object.values(marks).flatMap(({ task, date, by }) => {
+          const before = within(stored, task, coversOf(task), date);
+          if (before.length) return whoOf(by) === "both" && whoDid(before) !== "both" ? together(before, us) : [];
+          return WHO.flatMap((one) => {
+            const amount = by.filter((other) => other === one).length;
+            return amount ? [addDone(task.id, one, date, coversOf(task), amount, us)] : [];
+          });
+        }),
+      );
+      return true;
+    });
+    if (saved) setMarks({});
+    setSaving(false);
+  };
+  return {
+    words: some && (
+      <>
+        <Word disabled={saving} onClick={() => setClearing(true)}>Cancel</Word>
+        <Word disabled={saving} onClick={() => void finish()}>Save</Word>
+      </>
+    ),
+    asks: (
+      <>
+        {failed && <NotSaved />}
+        {clearing && (
+          <Confirm
+            question="Clear what you marked?"
+            note="Nothing of it is saved yet."
+            action="Clear"
+            refuse="Keep editing"
+            onYes={() => {
+              setMarks({});
+              setClearing(false);
+            }}
+            onNo={() => setClearing(false)}
+          />
+        )}
+      </>
+    ),
+  };
+}
+
 /** A month of the paper sheets. A tap on the box of a task marks all its
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
- * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save.
+ * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save (`useUnsaved`).
  * What was recorded before stays, unless Both is given to a circle that one person had.
- * Save and Cancel always stand beside the choice of the `months`, so nothing moves when something is marked. `people` is the choice of who did it.
  * The marks are kept by whoever shows this, so that they outlast it. Months that hold some but aren't shown are named, because Save takes them too. */
-export function HomePaper({ today, month, who, months, people, marks, onMark: setMarks, onMonth }: { today: string; month: string; onMonth: (month: string) => void; who: Who; months: ReactNode; people: ReactNode; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
-  const { read, save } = useData();
-  const { list, us, tasks, done, settings, looks } = useHome();
-  const { failed, inTurn } = useInTurn();
+export function HomePaper({ today, month, who, marks, onMark: setMarks, onMonth }: { today: string; month: string; onMonth: (month: string) => void; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
+  const { list, tasks, done, settings, looks } = useHome();
   const [opened, setOpened] = useState<string | null>(null);
-  const [clearing, setClearing] = useState(false);
-  const count = Object.keys(marks).length;
-  useBackCloses(count > 0, () => setClearing(true));
-
   const started = settings.started ?? today;
   const { days, lead } = monthDays(month);
   /** The first day of every circle of this task that begins in the month. */
@@ -67,28 +117,6 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
       }
       return next;
     });
-
-  const [saving, setSaving] = useState(false);
-  const finish = async () => {
-    if (saving) return;
-    setSaving(true);
-    const saved = await inTurn(async () => {
-      const stored = doneFrom(await read("home_task_entries"), us);
-      await save(
-        Object.values(marks).flatMap(({ task, date, by }) => {
-          const before = within(stored, task, coversOf(task), date);
-          if (before.length) return whoOf(by) === "both" && whoDid(before) !== "both" ? together(before, us) : [];
-          return WHO.flatMap((one) => {
-            const amount = by.filter((other) => other === one).length;
-            return amount ? [addDone(task.id, one, date, coversOf(task), amount, us)] : [];
-          });
-        }),
-      );
-      return true;
-    });
-    if (saved) setMarks({});
-    setSaving(false);
-  };
 
   /** The other months with marks in them. One of a season may begin in a month before this one and still be shown. */
   const elsewhere = [...new Set(Object.values(marks).filter(({ task, date }) => !circles(task).includes(date)).map(({ date }) => date.slice(0, 7)))].sort();
@@ -153,12 +181,6 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
 
   return (
     <>
-      {failed && <NotSaved />}
-      <div className="unsaved">
-        {months}
-        <Word disabled={!count || saving} onClick={() => setClearing(true)}>Cancel</Word>
-        <Word disabled={!count || saving} onClick={() => void finish()}>Save</Word>
-      </div>
       {elsewhere.length > 0 && (
         <p className="elsewhere">
           Also not saved yet:
@@ -167,25 +189,11 @@ export function HomePaper({ today, month, who, months, people, marks, onMark: se
           ))}
         </p>
       )}
-      {people}
       {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
         <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
           {group.tasks.map(row)}
         </Section>
       ))}
-      {clearing && (
-        <Confirm
-          question="Clear what you marked?"
-          note="Nothing of it is saved yet."
-          action="Clear"
-          refuse="Keep editing"
-          onYes={() => {
-            setMarks({});
-            setClearing(false);
-          }}
-          onNo={() => setClearing(false)}
-        />
-      )}
     </>
   );
 }
