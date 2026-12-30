@@ -16,15 +16,15 @@ interface Days {
 
 /** What each day holds, in the card of what is recorded. The dates stand at the top of the page, over the same columns. */
 type InCard = { of: string; boxes: (day: string) => ReactNode };
-/** The dates, with what each day holds below it if there is anything. `onToday` is what a tap on today does instead. */
-type WithDates = { of?: undefined; period: Set<string>; boxes?: (day: string) => ReactNode; onToday?: () => void };
+/** Only the dates. `onToday` is what a tap on today does instead. */
+type WithDates = { of?: undefined; period: Set<string>; onToday?: () => void };
 
 /** As many `days` as chosen in Settings with today last, and those before them a swipe to the right
  * away. Seven days are a week here, and so are fewer. Beside a whole one the last day of the
  * week before shows at the left. Weeks are counted back from this one, 0. The week on screen
  * always holds the chosen day: a swipe takes the day in the same place of the other week, and
  * every strip on the page goes there. */
-export function Week({ days, day, today, onPick, boxes, ...which }: Days & (InCard | WithDates)) {
+export function Week({ days, day, today, onPick, ...which }: Days & (InCard | WithDates)) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const chosen = Math.floor(daysBetween(day, today) / days);
@@ -67,7 +67,7 @@ export function Week({ days, day, today, onPick, boxes, ...which }: Days & (InCa
     if (which.of !== undefined)
       return (
         <div key={date} role="group" aria-label={wholeDay(date)}>
-          <div className="kind">{boxes!(date)}</div>
+          <div className="kind">{which.boxes(date)}</div>
         </div>
       );
     const { period, onToday } = which;
@@ -78,7 +78,6 @@ export function Week({ days, day, today, onPick, boxes, ...which }: Days & (InCa
           {write(date, { weekday: "short" })}
           <span>{dateOfMonth(date)}</span>
         </button>
-        {boxes && <div className="kind">{boxes(date)}</div>}
       </div>
     );
   };

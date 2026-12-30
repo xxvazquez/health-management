@@ -18,8 +18,8 @@ export function useFolding(name: string): Folding {
   return { folded: !open, onFold: turn };
 }
 
-/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. What must be answered first stands `instead` of all of these. With `onFold` a tap on its header opens and closes it. */
-export function Card({ title, icon, tone, tools, instead, note, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; instead?: ReactNode; note?: ReactNode; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
+/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. */
+export function Card({ title, icon, tone, tools, note, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
   const header = (
     <>
       {icon}
@@ -38,9 +38,7 @@ export function Card({ title, icon, tone, tools, instead, note, folded = false, 
           header
         )}
       </h2>
-      {instead ? (
-        <Corner>{instead}</Corner>
-      ) : onEdit && (
+      {onEdit && (
         <Corner>
           {tools}
           <button className="icon" aria-label={`Edit ${title.toLowerCase()}`} onClick={onEdit}>

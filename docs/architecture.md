@@ -113,7 +113,7 @@ flowchart LR
 | | `useHome.ts` | One list, the home tasks or the routines (`WhichList`): its tasks, what was done, its people, words and settings |
 | | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
-| | `HomePaper`, `Circles`, `WhoBoxes` | A month filled in from paper, the circles of one task, who did it |
+| | `HomePaper`, `Circles`, `WhoBox` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
 
 ## Saving
@@ -239,7 +239,8 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - Different changes of the two to one task go together. Only the same thing changed twice is asked about.
 - The other one's changes arrive when the app is opened or the connection returns.
 - Each person has a colour, the same on both phones (`looksOf`), and an initial: the first letter of their own email, and of the name they gave the other one (`MyInitial`, `partnerName`).
-- Home has the same date and week as Day, chosen at the top or in the calendar. The week shows how many each person did a day, and whoever did more has the stronger colour. What both did together counts for each.
+- One box in the header of the card shows whose initial the next taps are for. Each tap on it goes on: one, the other, both (`WhoBox`).
+- Home has the same date and week as Day, chosen at the top or in the calendar. The week has only the dates. How many each did a day stands [in the calendar](#in-the-calendar).
 
 ### In the app or on paper
 
@@ -248,21 +249,20 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 | | In the app | On paper |
 |---|---|---|
 | Records | One day at a time | A whole month at once, on the card |
-| A tap on a task | Marks it at once for whoever is chosen after "Done by". If the other one did it already, a window shows who did and can change it | Marks all its circles up to today |
+| A tap on a task | Marks it at once for whoever the initial in the header shows. If the other one did it already, a window shows who did and can change it | Marks all its circles up to today |
 | Planned twice a day | Counts to two, by everyone together, and says "1 of 2" until then | The next tap counts it twice |
 | The same again | Takes away what that person did, or both together | Takes the marks away |
-| Saved | With every tap | With Save |
+| Saved | With every tap | With every tap |
 
 In both, one person never changes what the other did, but Both takes the place of one (`give`).
 
 **On paper:**
 
-- Cancel and Save stand in the header, in place of its icons, only while something is marked and not saved (`useUnsaved`). Nothing else moves.
-- What is marked stays while looking at Day, and the app asks before clearing it.
-- Save holds the marks of every month. Those of a month that isn't shown stand below the month, as "Also not saved yet: Nov 26", and a tap shows them. The month stays as chosen when leaving Home or Day.
+- The month is that of the day chosen at the top. Another month is reached through the calendar.
+- A second tap on a box takes away only what was filled in since the app was opened (`Filled`), also after a look at Diary.
 - A box has a colour once all its circles up to today are filled in.
 - The name of a task opens its circles. Those without a sticker are taken out by a tap or by sliding.
-- What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back.
+- What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back. Otherwise a tap on such a circle asks before it is taken away.
 - A circle left empty isn't recorded: it doesn't mean "not done".
 - A circle of a weekly or monthly sheet doesn't say on which day. So an entry keeps what it `covers`, no day is made up, and it isn't in the week at the top.
 
@@ -298,7 +298,7 @@ A group of more than six has smaller headings inside: the category of a home tas
 
 ### In the calendar
 
-On Home each day says how many tasks each person did, in their colours. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
+On Home each day says how many tasks each person did, in their colours (`didOn`). Whoever did more has the full colour, the other a pale one, and both one in between when it is the same. One done together counts for both. A week, month or quarter from a paper sheet has no day, so it stands on none.
 
 The date is red once the task is late (`isLate`):
 
@@ -380,7 +380,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 | Trends | Who did how much | On how many days of a week, [and what changed](#routines-in-trends) |
 | PDF | "Home sheets" | "Routine sheets" |
 
-- **On paper** the month stands above the first heading. Nobody has to be chosen.
+- **On paper** nobody has to be chosen.
 - **Only on paper:** a routine of this kind stands on the printed sheets and in Edit, never on the card.
 - **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. The plus brings one over with its days: [data model → Routines](data-model.md#routines).
 - **Added twice or on two phones,** a habit still comes over once, because everything keeps its id.
@@ -542,7 +542,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Facts` | What a record holds, to read |
 | `Compared` | Two versions of a record beside each other, with only what differs |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
-| `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes and `Slim` |
+| `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
@@ -552,11 +552,10 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
-| `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
+| `Month` | Which month, in the calendar: a menu back to the oldest record, and never less than a year |
 | `Count` | How many times, inside a box |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters |
-| `Slim` | One choice in a slim line, such as who did it |
 | `Note` | A note, the same for every record |
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |

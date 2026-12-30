@@ -9,7 +9,7 @@ import { NotSaved } from "./parts/NotSaved";
 import { TypeIcon } from "./stool/stoolIcons";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { useChanges } from "./parts/useSaving";
-import type { Counts, Who } from "./home/home";
+import { didOn, type Counts, type Who } from "./home/home";
 import { band, BANDS, clockIn, face, furthest, type Stool } from "./stool/stool";
 import { dateOfMonth, dayAndMonth, monthDays, WEEKDAYS } from "./time";
 
@@ -63,13 +63,13 @@ export function Calendar({ day, today, stools, period, recording = false, home, 
               const bleeding = period.has(date) && shows("period");
               const top = faces.length ? furthest(faces) : null;
               const shown = seen.find((stool) => face(stool) === top);
-              const did = (["me", "partner"] as const).flatMap((who) => (home?.counts.get(date)?.[who] ? [{ who, n: home.counts.get(date)![who] }] : []));
+              const did = home ? didOn(date, home.counts, home.looks) : [];
               const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
                   <span className={bleeding ? "number period" : "number"}>{dateOfMonth(date)}</span>
                   <span className={top === null ? "cell" : `cell t-${band(top)}`}>
-                    {did.length > 0 && <span className="split">{did.map(({ who, n }) => <b key={who} className={`c-${home!.looks[who]}`}>{n}</b>)}</span>}
+                    {did.length > 0 && <span className="split">{did.map(({ who, n, tone }) => <b key={who} className={tone}>{n}</b>)}</span>}
                     {top !== null && <TypeIcon type={top} size={18} />}
                     {shown && <time>{clockIn(shown)}</time>}
                     {faces.length > 1 && (

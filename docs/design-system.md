@@ -19,7 +19,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Token | For |
 |---|---|
 | `--s` · `--k` | A kind's colour, its icons. Set once per kind, such as `.c-stool` |
-| `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps the colour they have in the week |
+| `--m` | What is chosen: a stronger shade of the section. A type of stool has one of its own, and a person keeps their own colour |
 | `--c` | The colour of a band below the types |
 | `--gain` | The line of a graph and what is filled below it. Each area has its own, a stronger tone of its header |
 | `--bar-soft` | The bars of a graph: `--gain`, much paler, because a bar has far more colour than a line |
@@ -53,7 +53,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | White around boxes | The same above a group and below it. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Rows | The same on a card, in a window and in Trends: the name in `--item`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below |
-| Boxes in the week | Below the dates on Home, and below History in the card of Stool, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day |
+| Boxes in the week | Below History in the card of Stool, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
@@ -107,8 +107,8 @@ Every colour with its name and code is on the [palette](palette.md).
 - The initial is dark on a white circle at the top of a page, and on that blue-grey in its row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
-- On Home a day of the calendar is split between the two people, each half in their colour with how many tasks they did. A day of one person is whole.
-- What two people did has two colours, mauve and blue, never two shades of one. What they did together is half of each.
+- On Home a day of the calendar is split between the two people, each with how many tasks they did: the full colour for whoever did more, a pale one for the other. A day of one person is whole.
+- What two people did has two colours, teal and clay, which no area has and which stand out on any background, with white on them. What they did together is half of each.
 
 ## Charts
 
@@ -188,11 +188,11 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | An exercise without an icon of its own | The one for its movement, such as a walk, else a dumbbell (`ExerciseIcon.tsx`) |
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
-| The two people | No icon: a colour each, never paler, and their initial where one chooses who did it and in the week. The chosen one has a tick |
+| The two people | No icon: a colour each, and their initial in the header of Our home, where one chooses who did it |
 
 - Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as those of the icons, 1.25px at any size (`Drawing`).
 - Icons are never black, bold or square: soft slate (`--k`), thin lines and round corners.
-- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest.
+- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest. Only a task that one of two people did has their full colour.
 
 ## What the tests guard
 

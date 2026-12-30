@@ -1,89 +1,36 @@
 "use client";
 
-import { Fragment, useState, type Dispatch, type SetStateAction } from "react";
+import { Fragment, useState } from "react";
 import { useData } from "@/data/DataProvider";
-import { Word } from "../parts/Button";
+import type { Change } from "@/data/store";
 import { Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { Line, When } from "../parts/Row";
-import { useBackCloses } from "../parts/back";
 import { Confirm } from "../parts/Sheet";
-import { useInTurn } from "../parts/useSaving";
-import { addDays, dateOfMonth, dayAndMonth, monthDays, monthName, write } from "../time";
+import { useChanges } from "../parts/useSaving";
+import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
-import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, startOf, together, WHO, whoDid, whoOf, within, type HomeTask, type Who } from "./home";
+import { addDone, after, coversOf, doneFrom, give, inGroups, nextOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
 import { circlesOf, isOn } from "./sheets";
 import { useHome } from "./useHome";
 
-/** Who did it, with one for each time. */
-export type Marks = Record<string, { task: HomeTask; date: string; by: Who[] }>;
 const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
+/** What was filled in here since the app was opened, by circle: its own records, and what was there before. */
+export type Filled = Map<string, { ids: Set<string>; before: Done[] }>;
 
-/** What was marked from paper and isn't saved yet: `words` to save or clear it, only while there is something, and `asks`, what is said and asked about it. */
-export function useUnsaved(marks: Marks, setMarks: Dispatch<SetStateAction<Marks>>) {
-  const { read, save } = useData();
-  const { us } = useHome();
-  const { failed, inTurn } = useInTurn();
-  const [clearing, setClearing] = useState(false);
-  const some = Object.keys(marks).length > 0;
-  useBackCloses(some, () => setClearing(true));
-  const [saving, setSaving] = useState(false);
-  const finish = async () => {
-    if (saving) return;
-    setSaving(true);
-    const saved = await inTurn(async () => {
-      const stored = doneFrom(await read("home_task_entries"), us);
-      await save(
-        Object.values(marks).flatMap(({ task, date, by }) => {
-          const before = within(stored, task, coversOf(task), date);
-          if (before.length) return whoOf(by) === "both" && whoDid(before) !== "both" ? together(before, us) : [];
-          return WHO.flatMap((one) => {
-            const amount = by.filter((other) => other === one).length;
-            return amount ? [addDone(task.id, one, date, coversOf(task), amount, us)] : [];
-          });
-        }),
-      );
-      return true;
-    });
-    if (saved) setMarks({});
-    setSaving(false);
-  };
-  return {
-    words: some && (
-      <>
-        <Word disabled={saving} onClick={() => setClearing(true)}>Cancel</Word>
-        <Word disabled={saving} onClick={() => void finish()}>Save</Word>
-      </>
-    ),
-    asks: (
-      <>
-        {failed && <NotSaved />}
-        {clearing && (
-          <Confirm
-            question="Clear what you marked?"
-            note="Nothing of it is saved yet."
-            action="Clear"
-            refuse="Keep editing"
-            onYes={() => {
-              setMarks({});
-              setClearing(false);
-            }}
-            onNo={() => setClearing(false)}
-          />
-        )}
-      </>
-    ),
-  };
-}
-
-/** A month of the paper sheets. A tap on the box of a task marks all its
+/** The month of the chosen day, as on the paper sheets. A tap on the box of a task marks all its
  * circles, and after the last time it is planned another takes them away. Its name opens them, to take out the
- * ones without a sticker; a finger slides over several. Only what was marked is recorded, and not before Save (`useUnsaved`).
- * What was recorded before stays, unless Both is given to a circle that one person had.
- * The marks are kept by whoever shows this, so that they outlast it. Months that hold some but aren't shown are named, because Save takes them too. */
-export function HomePaper({ today, month, who, marks, onMark: setMarks, onMonth }: { today: string; month: string; onMonth: (month: string) => void; who: Who; marks: Marks; onMark: Dispatch<SetStateAction<Marks>> }) {
+ * ones without a sticker; a finger slides over several. Every tap is saved, and only what was marked is recorded.
+ * A second tap takes away only what was `filled` in here. What was recorded before stays, unless Both is given to a circle that one person had, or a tap on it is confirmed. */
+export function HomePaper({ today, day, who, filled }: { today: string; day: string; who: Who; filled: Filled }) {
+  const month = day.slice(0, 7);
+  const { read } = useData();
+  const { failed, change } = useChanges();
+  const { us } = useHome();
+  /** One recorded before, for which a tap asks whether to take it away. */
+  const [asked, setAsked] = useState<{ task: HomeTask; date: string } | null>(null);
   const { list, tasks, done, settings, looks } = useHome();
   const [opened, setOpened] = useState<string | null>(null);
   const started = settings.started ?? today;
@@ -96,8 +43,9 @@ export function HomePaper({ today, month, who, marks, onMark: setMarks, onMonth 
     return days.filter((day) => startOf(covers, day, started) === day);
   };
   const there = (task: HomeTask, date: string) => within(done, task, coversOf(task), date);
-  const recorded = (task: HomeTask, date: string) => whoDid(there(task, date));
-  const byOf = (task: HomeTask, date: string) => marks[keyOf(task, date)]?.by ?? there(task, date).flatMap((one) => Array<Who>(one.amount).fill(one.who));
+  /** Who had it before anything was filled in here. */
+  const recorded = (task: HomeTask, date: string) => whoDid(filled.get(keyOf(task, date))?.before ?? there(task, date));
+  const byOf = (task: HomeTask, date: string) => there(task, date).flatMap((one) => Array<Who>(one.amount).fill(one.who));
   const open = (task: HomeTask, date: string) => date <= today && !recorded(task, date) && (coversOf(task) !== "day" || !isOn(task, date) || plannedOn(task, date));
   /** Crossed out on paper: only marked by a tap of its own, for a task done outside its turn. */
   const off = (task: HomeTask, date: string) => !isOn(task, date) && !byOf(task, date).length;
@@ -106,20 +54,32 @@ export function HomePaper({ today, month, who, marks, onMark: setMarks, onMonth 
   const shareable = (task: HomeTask, date: string) => who === "both" && ["me", "partner"].includes(recorded(task, date) ?? "");
 
   const put = (task: HomeTask, dates: string[], amount: number) =>
-    setMarks((now) => {
-      const next = { ...now };
-      for (const date of dates) {
+    change(async () => {
+      const stored = doneFrom(await read("home_task_entries"), us);
+      return dates.flatMap((date) => {
         const key = keyOf(task, date);
-        const by = give(byOf(task, date), who, circlesOf(task), amount);
+        const now = within(stored, task, coversOf(task), date);
+        const own = now.filter((one) => filled.get(key)?.ids.has(one.id));
+        const mine = own.length > 0 && filled.get(key);
+        const add = (one: Who, times: number) => addDone(task.id, one, date, coversOf(task), times, us);
+        const keep = (changes: Change[], before: Done[]) => {
+          filled.set(key, { before, ids: new Set(changes.flatMap((one) => ("row" in one && one.row ? [String(one.row.id)] : []))) });
+          return changes;
+        };
+        if (!mine && now.length) return who === "both" && whoDid(now) !== "both" ? keep(together(now, us), now) : [];
+        // Marked meanwhile on another phone.
+        if (own.length < now.length) return [];
         // Another tap on one that was recorded gives it back as it was.
-        if (!by.length || (recorded(task, date) && now[key])) delete next[key];
-        else next[key] = { task, date, by };
-      }
-      return next;
+        if (mine && mine.before.length) {
+          filled.delete(key);
+          return [...own.map(removeDone), ...mine.before.map((one) => add(one.who, one.amount))];
+        }
+        const by = give(own.flatMap((one) => Array<Who>(one.amount).fill(one.who)), who, circlesOf(task), amount);
+        const added = keep(WHO.filter((one) => by.includes(one)).map((one) => add(one, by.filter((other) => other === one).length)), []);
+        if (!by.length) filled.delete(key);
+        return [...own.map(removeDone), ...added];
+      });
     });
-
-  /** The other months with marks in them. One of a season may begin in a month before this one and still be shown. */
-  const elsewhere = [...new Set(Object.values(marks).filter(({ task, date }) => !circles(task).includes(date)).map(({ date }) => date.slice(0, 7)))].sort();
 
   const label = (task: HomeTask, date: string) => {
     const covers = coversOf(task);
@@ -171,8 +131,9 @@ export function HomePaper({ today, month, who, marks, onMark: setMarks, onMonth 
             who={who}
             looks={looks}
             lead={coversOf(task) === "day" ? lead : undefined}
-            circles={all.map((date) => ({ date, label: label(task, date), says: spoken(task, date), by: byOf(task, date), off: off(task, date), free: open(task, date) || shareable(task, date) }))}
-            onPut={(date, amount) => put(task, [date], amount)}
+            circles={all.map((date) => ({ date, label: label(task, date), says: spoken(task, date), by: byOf(task, date), off: off(task, date), free: open(task, date) || shareable(task, date), asks: !open(task, date) && !shareable(task, date) && byOf(task, date).length > 0 }))}
+            onPut={(date, amount) => void put(task, [date], amount)}
+            onAsk={(date) => setAsked({ task, date })}
           />
         )}
       </Fragment>
@@ -181,19 +142,25 @@ export function HomePaper({ today, month, who, marks, onMark: setMarks, onMonth 
 
   return (
     <>
-      {elsewhere.length > 0 && (
-        <p className="elsewhere">
-          Also not saved yet:
-          {elsewhere.map((one) => (
-            <Word key={one} onClick={() => onMonth(one)}>{monthName(one)}</Word>
-          ))}
-        </p>
-      )}
+      {failed && <NotSaved />}
       {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
         <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
           {group.tasks.map(row)}
         </Section>
       ))}
+      {asked && (
+        <Confirm
+          question="Take it away?"
+          note={`${asked.task.name}, ${spoken(asked.task, asked.date)}, was recorded before.`}
+          action="Take away"
+          onYes={() => {
+            const { task, date } = asked;
+            void change(async () => within(doneFrom(await read("home_task_entries"), us), task, coversOf(task), date).map(removeDone));
+            setAsked(null);
+          }}
+          onNo={() => setAsked(null)}
+        />
+      )}
     </>
   );
 }

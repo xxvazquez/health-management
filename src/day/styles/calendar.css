@@ -17,8 +17,11 @@
 .day .six .cell > svg { margin-block: -3px; }
 .day .cell:not([class*="t-"]) { --s: var(--field); }
 /* What each person did, side by side. */
-.day .cell > .split { display: flex; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; font-size: var(--label); }
-.day .split b { flex: 1; display: grid; place-items: center; background: var(--s); color: var(--k); }
+.day .cell > .split { position: absolute; inset: 0; display: flex; overflow: hidden; border-radius: inherit; font-size: var(--label); }
+.day .split b { flex: 1; display: grid; place-items: center; background: color-mix(in srgb, var(--s) 36%, var(--card)); color: var(--k); }
+/* Whoever did more has the full colour, the other a pale one, and both the one between when it is the same. */
+.day .split .more { background: var(--s); color: var(--on); }
+.day .split .less { background: color-mix(in srgb, var(--s) 16%, var(--card)); }
 /* A day to come has a paler one. */
 .day .days :disabled > .cell { opacity: .35; }
 .day .number.period::before { bottom: -2px; }

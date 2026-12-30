@@ -12,6 +12,8 @@ interface Circle {
   by: Who[];
   /** Whether a tap can change it. */
   free: boolean;
+  /** Recorded before: a tap asks whether to take it away. */
+  asks: boolean;
   /** Crossed out: it isn't planned then, and a sliding finger leaves it out. */
   off: boolean;
 }
@@ -21,7 +23,7 @@ const at = (event: PointerEvent) => document.elementFromPoint(event.clientX, eve
 /** The circles of one task on paper, with up to `most` stickers in each. Every
  * tap adds one, and the one after the last takes them away. A finger that
  * slides gives the others the same. Days stand under each other by weekday, after so many empty places. */
-export function Circles({ label, circles, most, lead, who, looks, onPut }: { label: string; circles: Circle[]; most: number; lead?: number; who: Who; looks: Record<Who, Who>; onPut: (date: string, amount: number) => void }) {
+export function Circles({ label, circles, most, lead, who, looks, onPut, onAsk }: { label: string; circles: Circle[]; most: number; lead?: number; who: Who; looks: Record<Who, Who>; onPut: (date: string, amount: number) => void; onAsk: (date: string) => void }) {
   /** While a finger slides: how many it gives. */
   const sliding = useRef<{ amount: number; last: string } | null>(null);
   const next = ({ by }: Circle) => nextOf(by, who, most);
@@ -53,7 +55,7 @@ export function Circles({ label, circles, most, lead, who, looks, onPut }: { lab
     >
       {circles.map((circle, i) => (
         // A finger is followed above. The click of a keyboard has no detail.
-        <button key={circle.date} aria-label={`${circle.says}${most > 1 && circle.by.length ? `, ${circle.by.length} of ${most}` : ""}${circle.off ? ", not planned" : ""}`} aria-pressed={circle.by.length > 0} data-circle={circle.date} className={circle.by.length ? `c-${looks[whoOf(circle.by)!]}` : circle.off ? "off" : undefined} style={i === 0 && lead ? { gridColumnStart: lead + 1 } : undefined} disabled={!circle.free} onClick={(event) => event.detail === 0 && onPut(circle.date, next(circle))}>
+        <button key={circle.date} aria-label={`${circle.says}${most > 1 && circle.by.length ? `, ${circle.by.length} of ${most}` : ""}${circle.off ? ", not planned" : ""}`} aria-pressed={circle.by.length > 0} data-circle={circle.date} className={circle.by.length ? `c-${looks[whoOf(circle.by)!]}` : circle.off ? "off" : undefined} style={i === 0 && lead ? { gridColumnStart: lead + 1 } : undefined} disabled={!circle.free && !circle.asks} onClick={(event) => (circle.asks ? onAsk(circle.date) : event.detail === 0 && onPut(circle.date, next(circle)))}>
           {circle.label}
           <Count n={most > 1 && circle.by.length ? circle.by.length : null} />
         </button>

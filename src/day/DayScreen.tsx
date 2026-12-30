@@ -158,7 +158,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const stool = useStoolDay({ ...chosen, onTrends: () => go("trends", "stool") });
   const workout = useWorkoutDay({ ...chosen, onTrends: () => go("trends", "workout") });
   const routines = useRoutinesDay({ day, today, record, onTrends: () => go("trends", "routines") });
-  const home = useHomeDay({ day, today, record, onPick: pick, onTrends: () => go("trends", "home") });
+  const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const areas: Record<Area, OnDay> = { stool, workout, routines };
   const here = place === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] }));
 
@@ -186,7 +186,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
           {arrived ? (
             <>
               <div className="weekly">
-                {place === "day" ? <Week key={days} {...strip} period={period} onToday={() => (pick(today), setOpen("calendar"))} /> : <Week key={days} {...strip} period={NONE} boxes={home.boxes} />}
+                <Week key={days} {...strip} period={place === "day" ? period : NONE} onToday={() => (pick(today), setOpen("calendar"))} />
               </div>
               {here.map(({ name, card }) => (
                 <Fragment key={name}>{card}</Fragment>

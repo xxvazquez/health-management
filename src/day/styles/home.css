@@ -1,13 +1,7 @@
 /* The home tasks, and a month from paper. */
-/* What the tasks follow, in one row: the month on paper at the left, and who did them at the right. */
-.day .slims { display: flex; flex-wrap: wrap; align-items: center; margin-top: -3px; }
-.day .slims + section > h3 { margin-top: var(--between); }
-.day .slims > * { flex: none; }
-.day .slims p { padding-left: var(--side); }
-.day .slims .slim { margin-left: auto; }
-.day .slims .lookback { margin: 0 0 0 calc(var(--side) - var(--gap)); }
-.day .elsewhere { display: flex; flex-wrap: wrap; align-items: center; padding: 0 var(--side); color: var(--ink2); }
-.day .elsewhere .word { padding: 0 var(--gap); }
+/* Who the next taps are for, among the icons of the header. */
+.day .who { display: grid; place-items: center; min-width: var(--box); min-height: var(--box); }
+.day .who span { min-width: var(--tile); padding: 5px 6px; border-radius: var(--round-small); background: var(--s); color: var(--on); text-align: center; white-space: nowrap; }
 /* A task on paper: its box marks all of it, its name opens it. */
 .day .all { display: grid; align-items: center; width: calc(var(--side) + var(--tile) + var(--gap)); min-height: var(--box); padding-left: var(--side); }
 .day .all:disabled { opacity: 1; }
@@ -19,4 +13,4 @@
 .day .circles.wide { font-size: var(--label); letter-spacing: -.02em; }
 .day .circles button { min-height: var(--box); background: var(--field); text-align: center; color: var(--ink2); font-variant-numeric: tabular-nums; touch-action: pan-y; }
 .day .circles .off { background: linear-gradient(to top right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), linear-gradient(to bottom right, transparent calc(50% - .5px), var(--on-day) 0 calc(50% + .5px), transparent 0), var(--field); }
-.day .circles [aria-pressed="true"] { background: var(--m); color: var(--k); opacity: 1; }
+.day .circles [aria-pressed="true"] { background: var(--m); color: var(--on, var(--k)); opacity: 1; }

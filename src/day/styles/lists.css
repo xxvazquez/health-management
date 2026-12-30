@@ -3,7 +3,7 @@
 .day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 .day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; }
 /* The name of a thing in a list, on a card, in a window and in Trends, and what is said about it, which is smaller. */
-.day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p, .slims p) { font-size: var(--item); line-height: 1.25; }
+.day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p) { font-size: var(--item); line-height: 1.25; }
 .day :is(.answer, .since, .row .when) { font-size: var(--label); font-variant-numeric: tabular-nums; }
 /* Between two of them a fine line, which begins where the names do and ends at the margin. */
 .day :is(.row, .things > div, .edit li) { position: relative; --from: calc(var(--side) + var(--tile) + var(--gap)); --to: var(--side); }
@@ -99,12 +99,6 @@
 /* What a password manager fills in looks like what is typed: the yellow or blue of the browser stays behind the letters. */
 .day .fields input:not(.switch) { -webkit-background-clip: text; background-clip: text; }
 .day .fields input:autofill { -webkit-text-fill-color: var(--ink); }
-/* A choice in a slim line: as high to tap as anything, but slim to look at. Each has its whole colour, and the chosen one a tick. */
-.day .slim { display: flex; gap: var(--gap); padding: 0 var(--side); }
-.day .slim button { flex: 1; min-width: 0; min-height: var(--box); }
-.day .slim button > span { position: relative; display: block; padding: 6px var(--gap); border-radius: var(--round); background: var(--s); text-align: center; white-space: nowrap; color: var(--k); }
-/* An initial needs no more than there is to tap. */
-.day .slims .slim button { flex: none; min-width: var(--box); }
 /* What a heading turns on or off. A finger has the usual height, without making the heading higher. */
 .day .toggle { display: flex; align-items: center; gap: var(--gap); min-height: var(--box); margin: -6px calc(-1 * var(--gap)); padding: 0 var(--gap); font-size: var(--label); }
 .day input.switch { position: relative; width: 30px; height: 18px; border-radius: var(--round-card); background: var(--off); }

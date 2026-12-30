@@ -240,6 +240,12 @@ export function tap(done: Done[], task: HomeTask, day: string, who: Who, us: Us)
 export const together = (done: Done[], us: Us): Change[] => done.flatMap((one) => [removeDone(one), addDone(one.taskId, "both", one.date, one.covers, one.amount, us)]);
 
 export type Counts = Map<string, { me: number; partner: number }>;
+/** Who did how much on a day, and in which colour: whoever did more has the full one, the other a pale one, and both the one between when it is the same. */
+export const didOn = (date: string, counts: Counts, looks: Record<Who, Who>) =>
+  (["me", "partner"] as const).flatMap((who) => {
+    const day = counts.get(date);
+    return day?.[who] ? [{ who, n: day[who], tone: `c-${looks[who]}${day.me === day.partner ? "" : day[who] === Math.max(day.me, day.partner) ? " more" : " less"}` }] : [];
+  });
 /** How many times each did something on each day. Together counts for both. */
 export function countsByDay(done: Done[], tasks: HomeTask[]): Counts {
   const known = new Set(tasks.map((task) => task.id));

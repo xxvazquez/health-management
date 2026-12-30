@@ -450,7 +450,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/home/home.ts`](../src/day/home/home.ts) | **Start here.** Tasks, who did what, late or not, settings of the home |
 | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | How often a task comes and when it is late. **Shared with the emails** |
 | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts), [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | The records, ready for the screen; the card and its windows |
-| [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBoxes.tsx`](../src/day/home/WhoBoxes.tsx) | The card on Home, its circles, who did it |
+| [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx), [`src/day/home/Circles.tsx`](../src/day/home/Circles.tsx), [`src/day/home/WhoBox.tsx`](../src/day/home/WhoBox.tsx) | The card on Home, its circles, who did it |
 | [`src/day/home/HomePaper.tsx`](../src/day/home/HomePaper.tsx) | Filling in a month from paper |
 | [`src/day/home/HomeEdit.tsx`](../src/day/home/HomeEdit.tsx), [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | Edit our home, and one task |
 | [`src/day/home/Turns.tsx`](../src/day/home/Turns.tsx), [`src/day/home/Reminder.tsx`](../src/day/home/Reminder.tsx) | Which week a task starts in, its email reminder |

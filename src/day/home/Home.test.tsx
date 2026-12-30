@@ -41,6 +41,11 @@ const put = (id: string, more: Row) => far.put("home_tasks", { id, user_id: ME, 
 const did = (id: string, task_id: string, date: string, more: Row = {}) => far.put("home_task_entries", { id, user_id: ME, task_id, person_id: ME, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, ...more });
 const press = async (name: string | RegExp, inside?: HTMLElement) => fireEvent.click(await (inside ? within(inside) : screen).findByRole("button", { name }));
 const entries = () => far.rows("home_task_entries");
+/** Goes on to the next one who does the tasks, and it must be this one. */
+const nextPerson = async (name: string) => {
+  await press(/^Done by/);
+  await screen.findByRole("button", { name: `Done by ${name}` });
+};
 const start = async (paper = false) => {
   if (paper) far.put("home_settings", { owner_id: ME, user_id: ME, prefs: { tracking: "paper" }, updated_at: "2026-12-01T08:00:00Z" });
   render(<DayScreen open={async () => source} />);
@@ -72,22 +77,22 @@ it("marks a task with one tap for whoever is chosen, never more often than it is
   await press("Bed");
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
   // What one did, the other can't change by a tap: a window shows who did it, and closing it changes nothing.
-  await press("Partner");
+  await nextPerson("Partner");
   await press("Bed, done by you");
   fireEvent(await screen.findByRole("dialog"), new Event("cancel", { cancelable: true }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await people([ME]);
   // Both take the place of one, and another tap takes it back.
-  await press("Both");
+  await nextPerson("Both");
   await press("Bed, done by you");
   await people([null]);
   await press("Bed, done by Both");
   await people([]);
-  await press("You");
+  await nextPerson("You");
   await press("Dishes");
   await people([ME]);
   expect(await screen.findByRole("button", { name: "Dishes, done by you" })).toHaveTextContent("1 of 3");
-  await press("Partner");
+  await nextPerson("Partner");
   await press("Dishes, done by you");
   await people([ME, "partner"]);
   await press("Dishes, done by Both");
@@ -95,7 +100,7 @@ it("marks a task with one tap for whoever is chosen, never more often than it is
   await waitFor(() => expect(screen.getByRole("button", { name: "Dishes, done by Both" })).not.toHaveTextContent("of 3"));
 });
 
-it("gives a day of one person to both from paper, but never to the other person, and only on Save", async () => {
+it("gives a day of one person to both from paper, but never to the other person, and gives it back", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
   try {
     did("x", "be", "2026-12-03", { person_id: "partner" });
@@ -103,21 +108,23 @@ it("gives a day of one person to both from paper, but never to the other person,
     await press(/^Bed/);
     const circles = within(await screen.findByRole("group", { name: "Bed" }));
     const tapDay = (day: number) => fireEvent.click(circles.getByRole("button", { name: `${day} Dec` }), { detail: 0 });
-    const colour = (day: number) => circles.getByRole("button", { name: `${day} Dec` }).className;
+    const colours = (...all: [number, string][]) => waitFor(() => expect(all.map(([day]) => [day, circles.getByRole("button", { name: `${day} Dec` }).className])).toEqual(all));
     tapDay(4);
-    await press("Partner");
+    await colours([3, "c-partner"], [4, "c-me"]);
+    await nextPerson("Partner");
     tapDay(4);
-    expect([colour(3), colour(4)]).toEqual(["c-partner", "c-me"]);
-    expect(circles.getByRole("button", { name: "3 Dec" })).toBeDisabled();
-    await press("Both");
+    await colours([3, "c-partner"], [4, "c-me"]);
+    // What was there before only goes after asking.
+    fireEvent.click(circles.getByRole("button", { name: "3 Dec" }));
+    await press("Cancel", await screen.findByRole("alertdialog"));
+    await nextPerson("Both");
     tapDay(3);
     tapDay(4);
-    expect([colour(3), colour(4)]).toEqual(["c-both", "c-both"]);
+    await colours([3, "c-both"], [4, "c-both"]);
     tapDay(3);
-    expect(colour(3)).toBe("c-partner");
+    await colours([3, "c-partner"]);
+    await waitFor(() => expect(entries().map((row) => [row.date, row.person_id]).sort()).toEqual([["2026-12-03", "partner"], ["2026-12-04", null]]));
     tapDay(3);
-    expect(entries()).toMatchObject([{ id: "x" }]);
-    await press("Save");
     await waitFor(() => expect(entries().map((row) => [row.date, row.person_id]).sort()).toEqual([["2026-12-03", null], ["2026-12-04", null]]));
   } finally {
     vi.useRealTimers();
@@ -156,7 +163,7 @@ it("says in words what the two changed differently", async () => {
 it("asks nothing about a partner when there is none", async () => {
   far.drop("partner_links", { id: "k", user_id: ME });
   await start();
-  expect(screen.queryByRole("button", { name: "Both" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Done by/ })).toBeNull();
   await press("Bed");
   await waitFor(() => expect(entries()).toMatchObject([{ person_id: ME }]));
 });
@@ -375,77 +382,64 @@ it("switches to paper and back without losing anything", async () => {
   expect(entries()).toHaveLength(1);
 });
 
-it("fills in a month from paper with one tap a task, leaves out what is taken out, and saves only on Save", async () => {
+it("fills in a month from paper with one tap a task, leaves out what is taken out, and saves every tap", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
   try {
     did("x", "be", "2026-12-03", { person_id: "partner" });
     await start(true);
+    const days = (text: string) => waitFor(() => expect(screen.getByRole("button", { name: /^Bed/ })).toHaveTextContent(text));
     await press("All of Bed");
+    await days("24 days");
     expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: /^Bed/ })).toHaveTextContent("24 days");
     await press("All of Bed");
-    expect(screen.getByRole("button", { name: /^Bed/ })).toHaveTextContent("1 day");
+    await days("1 day");
     await press("All of Bed");
+    await days("24 days");
     await press(/^Bed/);
     const circles = within(await screen.findByRole("group", { name: "Bed" }));
-    expect(circles.getByRole("button", { name: "3 Dec" })).toBeDisabled();
+    // What was there before only goes after asking.
+    fireEvent.click(circles.getByRole("button", { name: "3 Dec" }));
+    await press("Cancel", await screen.findByRole("alertdialog"));
     expect(circles.getByRole("button", { name: "25 Dec" })).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(circles.getByRole("button", { name: "10 Dec" }), { detail: 0 });
     await press("Weekly");
     await press("All of Bathroom");
-    expect(entries()).toHaveLength(1);
     await press("All of Dishes");
     await press(/^Dishes/);
     const dishes = within(await screen.findByRole("group", { name: "Dishes" }));
-    fireEvent.click(dishes.getByRole("button", { name: "1 Dec, 1 of 2" }), { detail: 0 });
-    fireEvent.click(dishes.getByRole("button", { name: "2 Dec, 1 of 2" }), { detail: 0 });
-    fireEvent.click(dishes.getByRole("button", { name: "2 Dec, 2 of 2" }), { detail: 0 });
-    await press("Save");
+    fireEvent.click(await dishes.findByRole("button", { name: "1 Dec, 1 of 2" }), { detail: 0 });
+    fireEvent.click(await dishes.findByRole("button", { name: "2 Dec, 1 of 2" }), { detail: 0 });
+    fireEvent.click(await dishes.findByRole("button", { name: "2 Dec, 2 of 2" }), { detail: 0 });
     // 24 days, without the one there was, the one taken out, and with the weeks of 7, 14 and 21 December.
-    await waitFor(() => expect(entries()).toHaveLength(1 + 22 + 3 + 23));
+    await waitFor(() => expect(entries()).toHaveLength(1 + 22 + 3 + 23), { timeout: 3000 });
     expect(entries().filter((row) => row.task_id === "be" && row.date === "2026-12-03")).toMatchObject([{ person_id: "partner" }]);
     expect(entries().some((row) => row.task_id === "be" && row.date === "2026-12-10")).toBe(false);
     expect(entries().filter((row) => row.task_id === "ba").map((row) => [row.date, row.covers])).toEqual([["2026-12-07", "week"], ["2026-12-14", "week"], ["2026-12-21", "week"]]);
     expect(entries().filter((row) => row.task_id === "di").map((row) => row.amount).sort()).toEqual([...Array(22).fill(1), 2]);
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Save" })).toBeNull());
   } finally {
     vi.useRealTimers();
   }
 });
 
-it("keeps what was marked on paper while looking at Day, and asks before it is lost", async () => {
+it("takes back what was filled in on paper, also after a look at Diary, and never what was there before", async () => {
+  did("x", "be", `${today.slice(0, 7)}-01`, { person_id: "partner" });
   await start(true);
   await press("All of Bed");
+  await waitFor(() => expect(entries()).toHaveLength(Number(today.slice(8))));
   await press("Diary");
   await press("Home");
-  expect(await screen.findByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
-  await press("Cancel");
-  await press("Keep editing", await screen.findByRole("alertdialog"));
-  expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
-  await press("Cancel");
-  await press("Clear", await screen.findByRole("alertdialog"));
-  await waitFor(() => expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "false"));
-  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-  expect(entries()).toEqual([]);
+  await press("All of Bed");
+  await waitFor(() => expect(entries()).toMatchObject([{ id: "x", person_id: "partner" }]));
 });
 
-it("never holds marks of a month that isn't shown without saying so", async () => {
+it("fills in the month of the chosen day", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
   try {
     await start(true);
-    const month = () => screen.getByLabelText("Month");
-    fireEvent.change(month(), { target: { value: "2026-11" } });
+    await press(/^Calendar, /);
+    fireEvent.change(screen.getByLabelText("Month"), { target: { value: "2026-11" } });
+    await press(/^10 Nov/);
     await press("All of Bed");
-    await press("Diary");
-    await press("Home");
-    await waitFor(() => expect(month()).toHaveValue("2026-11"));
-    expect(screen.getByRole("button", { name: "All of Bed" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.queryByText(/Also not saved yet/)).toBeNull();
-    fireEvent.change(month(), { target: { value: "2026-12" } });
-    expect(screen.getByText(/Also not saved yet/)).toBeVisible();
-    await press("Nov 26");
-    expect(month()).toHaveValue("2026-11");
-    await press("Save");
     await waitFor(() => expect(entries()).toHaveLength(30));
     expect(entries().every((row) => String(row.date).startsWith("2026-11"))).toBe(true);
   } finally {
@@ -495,7 +489,7 @@ it("keeps routines on Diary and home tasks on Home, each with its own choice of 
   const card = await startRoutines();
   expect(within(card).queryByRole("button", { name: "Bed" })).toBeNull();
   expect(within(card).queryByRole("button", { name: "Vitamin D" })).toBeNull();
-  expect(within(card).queryByRole("button", { name: "Both" })).toBeNull();
+  expect(within(card).queryByRole("button", { name: /^Done by/ })).toBeNull();
   await press("Read", card);
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "re", person_id: ME, date: today, covers: "day", amount: 1 }]));
   await press("Read, done by you", card);
@@ -513,7 +507,6 @@ it("keeps routines on Diary and home tasks on Home, each with its own choice of 
   await waitFor(() => expect(far.rows("home_tasks").at(-1)).toMatchObject({ name: "Long walk", is_shared: false }));
   await press("Done");
   await press("All of Read", card);
-  await press("Save", card);
   await waitFor(() => expect(entries().length).toBeGreaterThan(0));
   expect(entries().every((row) => row.task_id === "re" && row.person_id === ME)).toBe(true);
 
