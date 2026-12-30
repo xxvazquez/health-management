@@ -628,12 +628,12 @@ test.describe("day", () => {
     const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
     const own = await height();
     await settings.getByRole("button", { name: "Help" }).click();
-    await expect(settings.getByText("Hold a row or a box")).toBeVisible();
+    await expect(settings.getByText("Hold a row")).toBeVisible();
     // A section that closes leaves the window where it is.
     const top = async () => (await settings.boundingBox())!.y;
     const before = await top();
     await settings.getByRole("button", { name: "Shortcuts" }).click();
-    await expect(settings.getByText("Hold a row or a box")).toBeHidden();
+    await expect(settings.getByText("Hold a row")).toBeHidden();
     expect(await top()).toBe(before);
     await settings.getByRole("button", { name: "Back" }).click();
     await expect(settings.getByRole("button", { name: "Help" })).toBeVisible();
