@@ -22,6 +22,9 @@ export function KeepSections({ children }: { children: ReactNode }) {
   return <Kept value={{ turned, turn }}>{children}</Kept>;
 }
 
+/** What the headings of a window are kept by. */
+export const InWindow = createContext<string | undefined>(undefined);
+
 /** Whether something is open, and what turns it. It starts as `start`, and with a `name` it stays as it was left. */
 export function useKept(name: string | undefined, start: boolean): [boolean, () => void] {
   const kept = useContext(Kept);
@@ -31,9 +34,10 @@ export function useKept(name: string | undefined, start: boolean): [boolean, () 
 }
 
 /** A group with a band above it, or a `small` one inside another with a paler band. Every one opens and closes with a tap on its name, wherever it is.
- * `end` stands at the right of the name, and only while it is open, or always if it is `steady`. It starts open unless `closed`, or as it was left with a name of its own to `keep` it by. */
-export function Section({ heading, end, steady = false, closed = false, small = false, label, className, keep, children }: { heading: ReactNode; end?: ReactNode; steady?: boolean; closed?: boolean; small?: boolean; label?: string; className?: string; keep?: string; children: ReactNode }) {
-  const [open, turn] = useKept(keep, !closed);
+ * `end` stands at the right of the name, and only while it is open, or always if it is `steady`. It starts open unless `closed`, or as it was left with a name of its own to `keep` it by. In a window its heading is that name, unless `keep` is null. */
+export function Section({ heading, end, steady = false, closed = false, small = false, label, className, keep, children }: { heading: ReactNode; end?: ReactNode; steady?: boolean; closed?: boolean; small?: boolean; label?: string; className?: string; keep?: string | null; children: ReactNode }) {
+  const inside = useContext(InWindow);
+  const [open, turn] = useKept(keep === undefined && inside && typeof heading === "string" ? `${inside} ${heading}` : (keep ?? undefined), !closed);
   const name = (
     <Fold open={open} onTap={turn}>
       {heading}

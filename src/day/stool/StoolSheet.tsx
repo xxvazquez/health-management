@@ -183,6 +183,8 @@ function Details({ stool, change, arranging, onHold, onNote, onNoteLeft }: { sto
       onHold,
       onMove: isOwn(section) ? (order: string[]) => editChoices(section, (now) => reordered(now, order)) : undefined,
       closed: STOOL_SHEET.folded.includes(section) && opened[section].length === 0,
+      // One that starts closed goes by what the stool has.
+      keep: STOOL_SHEET.folded.includes(section) ? null : undefined,
     };
     // What has a name is a row, as in Routines. A number says all by itself, so it is in a box.
     return parts[section].inside ? <Boxes key={section} {...group} /> : <Things key={section} beside={section !== "how" || ((word) => floats.includes(word))} icon={(word) => <WordIcon word={word} />} {...group} />;

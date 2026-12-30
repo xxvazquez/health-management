@@ -25,7 +25,7 @@ export interface Placed {
   steady?: boolean;
   small?: boolean;
   closed?: boolean;
-  keep?: string;
+  keep?: string | null;
   arranging?: boolean;
   onHold?: () => void;
 }

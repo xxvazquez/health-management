@@ -200,6 +200,7 @@ Every section except Type can also be archived as a whole.
 - **Hour:** stands beside Type and is not in Edit.
 - **Rows or boxes:** what has a name, such as a symptom, is a row to tap (`Things`), as in Routines. So are size and colour. Minutes are numbers, in small boxes (`Boxes`). Only the types are large.
 - **Two columns:** rows are read from top to bottom, and Details has whether it floats at the right.
+- **Headings in a window** stay open or closed as they were left, the same in every form of that area (`InWindow` in `Section.tsx`).
 - **Symptoms:** closed on every new stool (`folded` in `STOOL_SHEET`), open on one that has any.
 - **Arranging on a stool:** hold one of the person's own words, then drag it. Done ends it, and until then Cancel, Delete and Edit are away.
 - **Archived:** choices and sections stand at the end of their list, each with a way back to its own place. Stools that have an archived word still show it.

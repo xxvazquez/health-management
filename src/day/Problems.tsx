@@ -56,7 +56,7 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
           const row = entry.row ?? theirs;
           const sides = sidesOf(entry, theirs);
           return (
-            <Section key={`${entry.table}${entry.key}`} className={`problem c-${toneOf(entry)}`} heading={titleOf(entry, row)}>
+            <Section key={`${entry.table}${entry.key}`} keep={null} className={`problem c-${toneOf(entry)}`} heading={titleOf(entry, row)}>
               {!(problem.kind === "clash" && entry.row && theirs) && <p>{whatHappened(entry)}</p>}
               <Versions entry={entry} sides={sides} />
               {problem.kind === "clash" ? (

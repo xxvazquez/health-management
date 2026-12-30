@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, ty
 import { useBackCloses } from "./back";
 import { Press, Word } from "./Button";
 import { Icon } from "./icons";
+import { InWindow } from "./Section";
 
 /** Focus goes to the panel itself: on its first button, a tap would leave a ring there. */
 function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
@@ -144,7 +145,9 @@ export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left
         </h2>
         <div>{right}</div>
       </header>
-      <div className="body" onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && onEnter?.()}>{children}</div>
+      <div className="body" onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && onEnter?.()}>
+        <InWindow value={`in ${tone}`}>{children}</InWindow>
+      </div>
     </dialog>
   );
 }

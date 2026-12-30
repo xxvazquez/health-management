@@ -699,6 +699,18 @@ test.describe("day", () => {
     }
   });
 
+  test("a heading in a form stays closed the next time", async ({ page }) => {
+    await page.goto("/day/");
+    const open = async () => {
+      await page.getByRole("button", { name: "Add stool type 4" }).click();
+      return page.getByRole("dialog", { name: "Stool" }).getByRole("button", { name: "Note", exact: true });
+    };
+    await (await open()).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(await open()).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("rows and boxes keep to the same lines", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Add stool type 4" }).click();

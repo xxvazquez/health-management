@@ -155,6 +155,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               key={name}
               beside
               heading={name}
+              keep={`print ${name}`}
               end={kinds[0] !== "daily" && <small>{kindSpan(kinds[0], first, { started, fromHalf: half })}</small>}
               words={some.map(({ key }) => key)}
               chosen={on.map(({ key }) => key)}
