@@ -131,6 +131,16 @@ flowchart LR
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
 | Loading is careful | It asks only for the tables the screen shows. It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 
+## Every screen stays as it was left
+
+| When | What stays |
+|---|---|
+| Another place is opened at the bottom | Everything: how far down it was, the period, what is folded, and who is chosen. A place that was looked at stays in the page, hidden (`Activity` in `DayScreen`) |
+| The place that is open is tapped again | It goes to the top |
+| The phone closes the app, or it is loaded again | On the same day: the place, how far down each was, the chosen day, and the period and the folded cards of Trends (`useLeft`, on this device only) |
+| A new day | It starts afresh, on Diary and today |
+| A link from an email, or `/trends` | Opens what it is for |
+
 ## Without a connection
 
 | When | What happens |
@@ -575,6 +585,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Alone` | A page with only the logo, a message and the way on |
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
+| `useLeft` | A state that is still there when the app opens again on the same day |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels`, `OneWheel`, `RowWheel` | Hours and minutes to scroll, one wheel of any words, such as the weights, and one as high as a row. A tap elsewhere keeps what is seen |
 | `Stepper` | − and + with what they change between them, as one field in the colour of its area |

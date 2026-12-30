@@ -874,6 +874,8 @@ test.describe("day", () => {
     await expect.poll(under).toBe(0);
     for (const name of ["Settings", "Calendar", "Edit stool"]) {
       await page.goto("/day/");
+      // It opens on Trends, as it was left.
+      await page.getByRole("button", { name: "Diary", exact: true }).click();
       await button(name).click();
       await expect.poll(under).toBe(0);
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Activity, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
@@ -16,6 +16,7 @@ import { Hint, Quiet } from "./parts/Message";
 import { MenuButton } from "./parts/Menu";
 import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
+import { keepLeft, leftBy, useLeft } from "./parts/useLeft";
 import { Row, Tile } from "./parts/Row";
 import { KeepSections, Section } from "./parts/Section";
 import { Confirm } from "./parts/Sheet";
@@ -106,36 +107,51 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const today = useToday();
   /** Null follows today. An earlier day stays chosen only until the day ends,
    * so that nothing is added to it by mistake the next morning. */
-  const [choice, setChoice] = useState<{ day: string; on: string } | null>(null);
+  const [choice, setChoice] = useLeft<{ day: string; on: string } | null>("day", null);
   const picked = choice?.on === today ? choice.day : null;
   const day = picked ?? today;
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
   // The link in an email of home reminders ends in #shared. A home task that wasn't saved opens again on Home.
-  const [place, setPlace] = useState<Place>(() => (window.location.hash === "#shared" || unsavedIn(owner, "home") ? "shared" : first));
+  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || unsavedIn(owner, "home") ? "shared" : first === "day" ? undefined : first));
+  const [place, setPlace] = useLeft<Place>("place", first, led);
+  /** The places that were looked at. Each stays as it was left while another is shown. */
+  const [seen, setSeen] = useState<Place[]>([place]);
   const preferences = rows("user_preferences")[0];
   const days = daysShown(preferences);
   const shownAreas = AREA_NAMES.filter((area) => isShown(preferences, area));
-  /** The card that opened its trends, on which place, and how far down that was. The way back leads there again. */
-  const [from, setFrom] = useState<{ card: Trended; place: Place; at: number } | null>(null);
-  const landing = useRef(0);
+  /** The card that opened its trends, and on which place. The way back leads there again. */
+  const [from, setFrom] = useLeft<{ card: Trended; place: Place } | null>("card", null, led && null);
+  const view = from ? "card" : place;
+  /** How far down each view was left. */
+  const spots = useRef<Partial<Record<typeof view, number>>>({});
   const go = (next: Place, card?: Trended) => {
-    landing.current = from && next === from.place ? from.at : 0;
-    // Otherwise the browser moves the page once more after Back.
-    if (card) window.history.scrollRestoration = "manual";
-    setFrom(card ? { card, place, at: window.scrollY } : null);
+    spots.current[view] = window.scrollY;
+    if (card) spots.current.card = 0;
+    setFrom(card ? { card, place } : null);
     setPlace(next);
+    if (!card) setSeen((now) => (now.includes(next) ? now : [...now, next]));
     // Loading again then stays where one went.
     const { hash, pathname } = window.location;
     if (hash || pathname.includes("/trends")) window.history.replaceState(window.history.state, "", pathname.replace(/trends\/?$/, ""));
-    if (next === place) window.scrollTo(0, 0);
+    if (next === place && !from) window.scrollTo(0, 0);
   };
-  const shown = useRef(place);
+  const shown = useRef<typeof view | null>(null);
   useLayoutEffect(() => {
-    if (shown.current === place) return;
-    shown.current = place;
-    window.scrollTo(0, landing.current);
-  }, [place]);
+    if (!shown.current) spots.current = { ...(leftBy(owner).spots as typeof spots.current | undefined) };
+    if (shown.current === view) return;
+    shown.current = view;
+    window.scrollTo(0, spots.current[view] ?? 0);
+  }, [owner, view]);
+  useEffect(() => {
+    // Otherwise the browser moves the page once more after Back or a reload.
+    window.history.scrollRestoration = "manual";
+    const leaving = () => {
+      if (document.visibilityState === "hidden") keepLeft(owner, "spots", { ...spots.current, [view]: window.scrollY });
+    };
+    document.addEventListener("visibilitychange", leaving);
+    return () => document.removeEventListener("visibilitychange", leaving);
+  }, [owner, view]);
   useBackCloses(from !== null, () => go(from!.place));
 
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
@@ -161,44 +177,55 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const routines = useRoutinesDay({ day, today, record, onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const areas: Record<Area, OnDay> = { stool, workout, routines };
-  const here = place === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] }));
+  const cardsOf = (one: Place) => (one === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
 
   const problems = waiting.filter((entry) => entry.problem);
-  /** The place, as at the bottom. */
-  const title = placeName(place);
   const shownDay = day === today ? "Today" : namedDay(day);
   const settings = <OpenSettings account={account} onOpen={() => setOpen("settings")} />;
+  const trends = (only?: Trended) => (
+    <Trends today={today} only={only} onStool={stool.onOpen}>
+      {settings}
+    </Trends>
+  );
+  /** Diary or Home on the chosen day. */
+  const dayOn = (one: Place) => {
+    const cards = cardsOf(one);
+    return (
+      <>
+        <Top title={placeName(one)}>
+          {day !== today && (
+            <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
+              <Icon name="latest" />
+            </button>
+          )}
+          <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => setOpen("calendar")} />
+          {settings}
+        </Top>
+        {arrived ? (
+          <>
+            <div className="weekly">
+              <Week key={days} {...strip} period={one === "day" ? period : NONE} onToday={() => (pick(today), setOpen("calendar"))} />
+            </div>
+            {cards.map(({ name, card }) => (
+              <Fragment key={name}>{card}</Fragment>
+            ))}
+            {cards.length === 0 && <Quiet>Everything here is hidden. Settings brings it back.</Quiet>}
+          </>
+        ) : (
+          <Arriving />
+        )}
+      </>
+    );
+  };
   return (
     <>
       <Unsent waiting={waiting.length - problems.length} unreachable={unreachable} problems={problems} onOpen={() => setOpen("problems")} />
-      {place === "trends" ? (
-        <Trends today={today} only={from?.card} onStool={stool.onOpen}>{settings}</Trends>
-      ) : (
-        <>
-          <Top title={title}>
-            {day !== today && (
-              <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
-                <Icon name="latest" />
-              </button>
-            )}
-            <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => setOpen("calendar")} />
-            {settings}
-          </Top>
-          {arrived ? (
-            <>
-              <div className="weekly">
-                <Week key={days} {...strip} period={place === "day" ? period : NONE} onToday={() => (pick(today), setOpen("calendar"))} />
-              </div>
-              {here.map(({ name, card }) => (
-                <Fragment key={name}>{card}</Fragment>
-              ))}
-              {here.length === 0 && <Quiet>Everything here is hidden. Settings brings it back.</Quiet>}
-            </>
-          ) : (
-            <Arriving />
-          )}
-        </>
-      )}
+      {seen.map((one) => (
+        <Activity key={one} mode={one === view ? "visible" : "hidden"}>
+          {one === "trends" ? trends() : dayOn(one)}
+        </Activity>
+      ))}
+      {from && trends(from.card)}
       <Places now={place} onGo={go} />
       {open === "calendar" && <Calendar day={day} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}

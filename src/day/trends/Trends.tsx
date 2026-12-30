@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { isShown, type Area } from "../areas";
 import { useHome } from "../home/useHome";
@@ -9,6 +9,7 @@ import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import { OwnPeriod, PeriodChoice, type Chosen } from "../parts/PeriodChoice";
 import { Top } from "../parts/Top";
+import { useLeft } from "../parts/useLeft";
 import { namesFrom, type Stool } from "../stool/stool";
 import { useWorkout } from "../workout/useWorkout";
 import { HomeWeeks } from "./HomeWeeks";
@@ -35,8 +36,8 @@ export function Trends({ today, only, onStool, children }: { today: string; only
   // Who did what says something only of two people.
   const homeShown = home.us.partner !== undefined && home.done.length > 0;
   const weeks = weeksOf([...(stoolShown ? stools : []), ...(workoutShown ? lifts : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => date), today);
-  const [chosen, setChosen] = useState<Chosen>({ period: { n: 6, unit: "months" }, own: false });
-  const [folded, setFolded] = useState<Trended[]>(only ? CARDS.filter((card) => card !== only) : []);
+  const [chosen, setChosen] = useLeft<Chosen>(only ? undefined : "trends period", { period: { n: 6, unit: "months" }, own: false });
+  const [folded, setFolded] = useLeft<Trended[]>(only ? undefined : "trends folded", only ? CARDS.filter((card) => card !== only) : []);
   const folding = (area: Trended) => ({ folded: folded.includes(area), onFold: () => setFolded((now) => (now.includes(area) ? now.filter((one) => one !== area) : [...now, area])) });
   // With fewer records than that there is only everything.
   const covered = chosen.period === null || lengthOf(chosen.period, Infinity) <= weeks.count;

@@ -383,6 +383,7 @@ flowchart TD
 | [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Diary, home tasks on Home |
 | [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
 | [`src/day/parts/back.ts`](../src/day/parts/back.ts) | The phone's Back closes only the top window (`useBackCloses`) |
+| [`src/day/parts/useLeft.ts`](../src/day/parts/useLeft.ts) | How the screen was left, for when the phone closes the app |
 
 To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8](#8-add-a-window-that-slides-up).
 

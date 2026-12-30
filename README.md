@@ -42,6 +42,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Home |
 | **Weekly email** | Off until turned on in Settings. On Mondays it says that Trends has a new week, with a link and nothing that was recorded |
 | **Trends** | Stools by kind beside the time before and over time, how often and at what time they come, how they go with the cycle, what came with them and how long they took. On how many days there was a workout, how each exercise changed, how many days a week you do each routine, and who did what at home. Over a week, 6 months, everything or a period of your own |
+| **As you left it** | Diary, Trends and Home stay where and how they were when you go to another one, and also when the phone closes the app, until the day ends. A task not saved yet opens again too |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, you see what differs, and when each was saved, and keep the old or the new one |
 | **Settings** | Which areas Diary shows, how many days stand at the top, the weekly email, a copy of all your records in one file, Help, and your account with Sign out |
