@@ -93,6 +93,19 @@ function Wheel({ name, words, value, onChange, onTap }: OfWheel) {
   useLayoutEffect(() => {
     if (box.current && value >= 0 && Math.round(box.current.scrollTop / ROW) !== value) box.current.scrollTop = value * ROW;
   }, [value, words]);
+  // A sheet opens after what is in it is drawn, and until then a wheel stays at its start.
+  const place = useRef(value);
+  useLayoutEffect(() => {
+    place.current = value;
+  }, [value]);
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(() => {
+      if (box.current && place.current >= 0) box.current.scrollTop = place.current * ROW;
+    });
+    seen.observe(box.current!);
+    return () => seen.disconnect();
+  }, []);
   useEffect(() => {
     settle.current = () => {
       window.clearTimeout(settled.current);

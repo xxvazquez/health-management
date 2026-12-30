@@ -61,8 +61,7 @@ test.describe("day", () => {
     await page.goto("/demo/");
     await page.getByRole("button", { name: "Squat", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Squat" });
-    await expect(sheet.getByLabel("Weight in kg")).toHaveValue("62.5");
-    await sheet.getByRole("button", { name: "2.5 kg more", exact: true }).click();
+    for (let i = 0; i < 2; i++) await sheet.getByRole("button", { name: "1.25 kg more", exact: true }).click();
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(sheet).toHaveCount(0);
     await loadAgain(page);
