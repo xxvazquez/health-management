@@ -27,6 +27,13 @@ describe("sheetPages", () => {
     ]);
   });
 
+  it("makes one page of a category, whatever its capitals", () => {
+    const row = (id: string, category: string) => ({ id, name: id, category, is_shared: true, repeat: "daily", sort_order: Number(id) });
+    const pages = (...rows: ReturnType<typeof row>[]) => sheetPages(tasksFrom(rows)).map(({ name, sections }) => [name, sections[0].rows.length]);
+    expect(pages(row("1", "kitchen"), row("2", "Kitchen "), row("3", "Kitchen"), row("4", "Kitchen"))).toEqual([["Kitchen", 4]]);
+    expect(pages(row("1", "Kitchen"), row("2", "kitchen"), row("3", "Bathroom"))).toEqual([["Kitchen", 2], ["Bathroom", 1]]);
+  });
+
   it("leaves a note that is only for the app off the paper", () => {
     const [{ sections }] = sheetPages([task({ note: "Blue cloth" }), task({ note: "Blue cloth", noteInApp: true })]);
     expect(sections[0].rows.map((row) => row.note)).toEqual(["Blue cloth", ""]);

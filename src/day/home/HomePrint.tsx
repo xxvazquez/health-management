@@ -9,6 +9,7 @@ import { Icon } from "../parts/icons";
 import { Hint, Quiet } from "../parts/Message";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
+import { sameWord } from "../parts/words";
 import { addMonths, monthName } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
 import { Picture } from "../parts/pictures";
@@ -46,7 +47,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const chosen = pages.filter((page) => isPicked(page.key));
   const daily = pages.filter((page) => page.kind === "daily");
   const country = settings.country ?? "";
-  const off = country ? daily.map((page) => page.name).filter((name) => settings.holidaysOff?.includes(name)) : [];
+  const off = country ? daily.map((page) => page.name).filter((name) => settings.holidaysOff?.some((other) => sameWord(other, name))) : [];
   const store = (changed: (now: ListSettings) => Partial<ListSettings>) => {
     setWrong("");
     setReady(null);
@@ -139,7 +140,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           words={daily.map(({ name }) => name)}
           chosen={off}
           icon={(name) => pictureOf(daily.find((page) => page.name === name)!)}
-          onPick={(name) => store(({ holidaysOff = [] }) => ({ holidaysOff: holidaysOff.includes(name) ? holidaysOff.filter((other) => other !== name) : [...holidaysOff, name] }))}
+          onPick={(name) => store(({ holidaysOff = [] }) => ({ holidaysOff: off.includes(name) ? holidaysOff.filter((other) => !sameWord(other, name)) : [...holidaysOff, name] }))}
         />
       )}
       {pages.length === 0 && <Quiet>No {words.many} to print yet.</Quiet>}

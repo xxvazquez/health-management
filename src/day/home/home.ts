@@ -3,7 +3,7 @@ import type { Row } from "@/data/tables";
 import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
-import { sameWord, tidy } from "../parts/words";
+import { inOneSpelling, sameWord, tidy } from "../parts/words";
 import { addDays, clockOf, dayOf, namedDay, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, yearBlock } from "./sheets";
 
@@ -78,7 +78,7 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 /** Every task of one list in its order, the archived ones included. */
 export function tasksFrom(rows: Row[], list: ListName = "home"): HomeTask[] {
   const shared = list === "home";
-  return rows
+  const tasks = rows
     .filter((row) => (row.is_shared === true) === shared && !(shared && row.print_only) && text(row.repeat) in REPEATS)
     .map((row) => ({
       id: String(row.id),
@@ -101,6 +101,9 @@ export function tasksFrom(rows: Row[], list: ListName = "home"): HomeTask[] {
       paperOnly: row.print_only === true,
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : 1));
+  const category = inOneSpelling(tasks.map((task) => task.category));
+  const section = inOneSpelling(tasks.map((task) => task.section));
+  return tasks.map((task) => ({ ...task, category: category(task.category), section: section(task.section) }));
 }
 
 /** The two who share the home, by their accounts. Without a partner there is only one. */
