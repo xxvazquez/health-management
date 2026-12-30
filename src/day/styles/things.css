@@ -13,7 +13,7 @@
 .day .things .tile { position: relative; flex: none; font-size: var(--label); }
 /* What is done has a tick on its tile, which is a little darker, and the others are nearly white. */
 .day .things .tile { background: color-mix(in srgb, var(--s) 45%, var(--card)); }
-.day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); color: var(--on, var(--k)); }
+.day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
 .day .ticked { position: absolute; right: -6px; bottom: -2px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--card); border-radius: 50%; background: var(--k); color: var(--card); }
 .day .ticked path { stroke-width: 2.5; }
 /* Smaller than the heading above it, and what is said about it smaller again. With larger text, what stands at the right goes below a name that would have no room for its words. */

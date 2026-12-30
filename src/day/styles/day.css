@@ -6,7 +6,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
   --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50;
-  --bad: #7f4341; --bad-soft: #d5b7b2; --hard: #c8aa9f; --usual: #a6c2b3; --loose: #ddcca2; --period: #c39aa0; --me: #437479; --partner: #a0634c;
+  --bad: #7f4341; --bad-soft: #d5b7b2; --hard: #c8aa9f; --usual: #a6c2b3; --loose: #ddcca2; --period: #c39aa0; --me: #b8b0d2; --partner: #e0b3b8;
   --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
   --letters: var(--font-body), var(--font-more), sans-serif;
@@ -54,15 +54,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-routines { --s: #d3c9b3; --k: #4f4a3e; --gain: #968f7d; }
 /* What belongs to the whole app, such as the calendar and Settings. */
 .day .c-app { --s: var(--app); --k: #3d4a50; }
-/* Two people, teal and clay: colours of no area, strong enough for any background, with white on them. Both of them are half and half. */
-.day .c-me { --s: var(--me); --k: #315a5e; --on: var(--card); }
-.day .c-partner { --s: var(--partner); --k: #7c4836; --on: var(--card); }
-.day .c-both { --s: linear-gradient(135deg, var(--me) 50%, var(--partner) 50%); --k: #4b454c; --on: var(--card); }
+/* Two people, lilac and dusty rose: the mauve of the home, once towards violet and once towards pink, and as soft. Both of them are half and half. */
+.day .c-me { --s: var(--me); --k: #443f5e; }
+.day .c-partner { --s: var(--partner); --k: #5f3a41; }
+.day .c-both { --s: linear-gradient(135deg, var(--me) 50%, var(--partner) 50%); --k: #3d4a50; }
 /* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen or done exactly that of the box around its icon. A person keeps the colour of the week. */
 .day :is(.c-stool, .c-workout, .c-home, .c-routines) { --field: color-mix(in srgb, var(--s) 38%, var(--card)); --m: var(--s); --bar-soft: color-mix(in srgb, var(--gain) 62%, var(--card)); }
 .day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
 /* Routines are of one person, so what is done has their own colour and not that of who did it. */
-.day .c-routines .c-me { --s: inherit; --k: inherit; --on: inherit; }
+.day .c-routines .c-me { --s: inherit; --k: inherit; }
 .day .t-hard { --s: var(--hard); --m: var(--hard); --k: #4b362d; --c: var(--hard); }
 .day .t-usual { --s: var(--usual); --m: var(--usual); --k: #2f463b; --c: var(--usual); }
 .day .t-loose { --s: var(--loose); --m: var(--loose); --k: #4d4430; --c: var(--loose); }
@@ -104,7 +104,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .initial { border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--tap); }
 .day .top .icon:has(.initial) { margin-right: calc((var(--tile) - var(--icon)) / 2); }
 /* What is chosen has the stronger colour of its section. Only the types of a stool have colours of their own. */
-.day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--on, var(--k)); }
+.day :is(.tile.on, .tiles [aria-pressed="true"] .tile) { background: var(--m); color: var(--k); }
 /* The name of the app and what belongs to every page, right on the page. The bar at the bottom says which place it is. */
 .day .top { display: flex; align-items: center; height: var(--head-top); padding: 0 var(--flush) 0 var(--side); color: var(--on-place); }
 .day .top .icon { color: inherit; }

@@ -108,7 +108,7 @@ Every colour with its name and code is on the [palette](palette.md).
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
 - On Home a day of the calendar is split between the two people, each with how many tasks they did: the full colour for whoever did more, a pale one for the other. A day of one person is whole.
-- What two people did has two colours, teal and clay, which no area has and which stand out on any background, with white on them. What they did together is half of each.
+- What two people did has two soft colours that go with the mauve of the home, lilac and dusty rose, with dark letters on them. What they did together is half of each.
 
 ## Charts
 
@@ -192,7 +192,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 
 - Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as those of the icons, 1.25px at any size (`Drawing`).
 - Icons are never black, bold or square: soft slate (`--k`), thin lines and round corners.
-- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest. Only a task that one of two people did has their full colour.
+- More of something is shown with more of a pale tint, as on the paper, because a dark, filled icon stands out from the rest.
 
 ## What the tests guard
 

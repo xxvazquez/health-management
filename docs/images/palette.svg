@@ -69,16 +69,16 @@
 <text x="726" y="689" font-size="12" fill="#59656a">Days of the period</text>
 <text x="40" y="760" font-size="18" fill="#3d4a50">People</text>
 <text x="40" y="780" font-size="13" fill="#59656a">Who did a task at home.</text>
-<linearGradient id="both" x2="1" y2="1"><stop offset=".5" stop-color="#437479"/><stop offset=".5" stop-color="#a0634c"/></linearGradient>
+<linearGradient id="both" x2="1" y2="1"><stop offset=".5" stop-color="#b8b0d2"/><stop offset=".5" stop-color="#e0b3b8"/></linearGradient>
 <rect x="40" y="796" width="282.6666666666667" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M40 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#437479"/>
+<path d="M40 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#b8b0d2"/>
 <text x="54" y="896" font-size="15" fill="#3d4a50">Me</text>
-<text x="54" y="917" font-size="13" fill="#3d4a50">#437479</text>
+<text x="54" y="917" font-size="13" fill="#3d4a50">#b8b0d2</text>
 <text x="54" y="937" font-size="12" fill="#59656a">What I did</text>
 <rect x="338.6666666666667" y="796" width="282.6666666666667" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M338.6666666666667 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#a0634c"/>
+<path d="M338.6666666666667 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="#e0b3b8"/>
 <text x="352.6666666666667" y="896" font-size="15" fill="#3d4a50">My partner</text>
-<text x="352.6666666666667" y="917" font-size="13" fill="#3d4a50">#a0634c</text>
+<text x="352.6666666666667" y="917" font-size="13" fill="#3d4a50">#e0b3b8</text>
 <text x="352.6666666666667" y="937" font-size="12" fill="#59656a">What my partner did</text>
 <rect x="637.3333333333334" y="796" width="282.6666666666667" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>
 <path d="M637.3333333333334 872v-60a16 16 0 0 1 16-16h250.66666666666669a16 16 0 0 1 16 16v60z" fill="url(#both)"/>
