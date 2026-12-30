@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useData } from "@/data/DataProvider";
-import { BoxRow } from "../parts/Boxes";
 import { Word } from "../parts/Button";
+import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
+import { useRepeat } from "../parts/useRepeat";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { dayAndMonth, earlierDay } from "../time";
+import { OneWheel } from "../parts/Wheels";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, readAmount, rounded, unitOf, type Exercise } from "./workout";
+import { amount, amountsFrom, readAmount, rounded, unitOf, type Exercise } from "./workout";
 
 interface At {
   id: string;
@@ -22,7 +24,7 @@ interface At {
 /** One exercise on one day. A new weight starts from the last one. Done keeps
  * it as it stands; every other way out keeps it only if it was changed, so that
  * looking records nothing. Cancel takes it away. A saved one opens to read, so that no tap
- * changes it by accident. The one that changes is typed in its own row, and the buttons below keep their place at the bottom. */
+ * changes it by accident. The one that changes has less and more beside it, and a tap on the number opens a wheel for a large change. A second tap types it. */
 export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: Exercise; day: string; today: string; id?: string; onClose: () => void }) {
   const { save } = useData();
   const { lifts } = useWorkout();
@@ -31,6 +33,9 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   const [editing, setEditing] = useState(id === undefined);
   const [typed, setTyped] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
+  /** What is on the wheel, while it is open. */
+  const [wheel, setWheel] = useState<string[] | null>(null);
+  const [typing, setTyping] = useState(false);
   const { failed, inTurn } = useInTurn();
   const [asking, setAsking] = useState(false);
   const unit = unitOf(exercise.unit);
@@ -75,9 +80,28 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     const next = (readAmount(latest.current.text) ?? 0) + by;
     if (next <= 0) return;
     type(String(rounded(next)));
-    void store();
   };
 
+  const roll = (next: string) => {
+    if (next === latest.current.text) return;
+    type(next);
+    void store();
+  };
+  /** The first tap opens the wheel and the second the keyboard, as in the clock of a phone. Without a number there is nothing to roll from, so it is typed. */
+  const tapNumber = (field: HTMLInputElement) => {
+    const value = readAmount(text);
+    if (typing) return;
+    if (!wheel && value !== null) return setWheel(amountsFrom(value, unit.step));
+    // The keyboard of a phone only comes with a new focus.
+    field.inputMode = "decimal";
+    field.blur();
+    field.focus();
+    field.select();
+    setTyping(true);
+  };
+
+  const less = useRepeat(() => step(-unit.step), () => void store());
+  const more = useRepeat(() => step(unit.step), () => void store());
   useStoreWhenHidden(store);
   const gone = at.kept !== undefined && !stored;
   useCloseWhenGone(gone, onClose);
@@ -90,6 +114,8 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     setPlaces(there.includes(at.id) ? there : [...there, at.id]);
     setAt(next);
     setTyped(latest.current.text);
+    const value = readAmount(latest.current.text);
+    setWheel(wheel && value !== null ? amountsFrom(value, unit.step) : null);
     if (!other) setEditing(true);
   };
   const leave = async (asked = false) => {
@@ -105,15 +131,9 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   };
 
   if (gone) return null;
-  const [more, less] = unit.steps;
   const when = earlierDay(day, today) || "Today";
   /** The field is as wide as what is in it, so that the unit stands right behind. */
   const letters = { "--letters-in": Math.max(text.length, 1) } as CSSProperties;
-  const by = (change: number) => (
-    <button key={change} aria-label={`${Math.abs(change)} ${unit.short} ${change < 0 ? "less" : "more"}`} disabled={(readAmount(text) ?? 0) + change <= 0} onClick={() => step(change)}>
-      <span className="tile">{`${change < 0 ? "−" : "+"}${Math.abs(change)}`}</span>
-    </button>
-  );
   return (
     <>
       <Sheet
@@ -126,28 +146,45 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
       >
         {failed && <NotSaved onRetry={() => void store(true)} />}
         <div className="lines">
-          {before && <p className="line"><span>Previous</span><span>{amount(before, exercise)} · {dayAndMonth(before.date)}</span></p>}
           {shown.map((one, i) => (
             <div key={one} className="line">
-              {i === 0 && <span>{when}</span>}
+              {i === 0 && (
+                <span>
+                  {when}
+                  {before && <small>Previous {amount(before, exercise)} · {dayAndMonth(before.date)}</small>}
+                </span>
+              )}
               {editing && one === at.id ? (
-                <label>
-                  <input
-                    aria-label={`${unit.title} in ${unit.short}`}
-                    aria-invalid={wrong}
-                    inputMode="decimal"
-                    enterKeyHint="done"
-                    autoComplete="off"
-                    placeholder="0"
-                    style={letters}
-                    value={text}
-                    onFocus={(event) => event.target.select()}
-                    onChange={(event) => type(event.target.value)}
-                    onBlur={() => void store()}
-                    onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-                  />
-                  {unit.short}
-                </label>
+                <div className="stepper">
+                  <button aria-label={`${unit.step} ${unit.short} less`} disabled={(readAmount(text) ?? 0) <= unit.step} {...less}>
+                    <span className="tile"><Icon name="minus" size={16} /></span>
+                  </button>
+                  <label>
+                    <input
+                      aria-label={`${unit.title} in ${unit.short}`}
+                      aria-invalid={wrong}
+                      inputMode={typing || !text ? "decimal" : "none"}
+                      enterKeyHint="done"
+                      autoComplete="off"
+                      placeholder="0"
+                      style={letters}
+                      value={text}
+                      onFocus={() => !text && setTyping(true)}
+                      onClick={(event) => tapNumber(event.currentTarget)}
+                      onChange={(event) => type(event.target.value)}
+                      onBlur={() => {
+                        setTyping(false);
+                        void store();
+                      }}
+                      onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+                    />
+                    {unit.short}
+                    <Icon name="choose" size={14} />
+                  </label>
+                  <button aria-label={`${unit.step} ${unit.short} more`} {...more}>
+                    <span className="tile"><Icon name="plus" size={16} /></span>
+                  </button>
+                </div>
               ) : (
                 <button aria-pressed={one === at.id} onClick={() => one !== at.id && void go(one)}>
                   <span>{amount(that.find((lift) => lift.id === one)!, exercise)}</span>
@@ -156,17 +193,8 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
             </div>
           ))}
         </div>
-        {editing && (
-          <div className="weigh">
-            {wrong && <Hint>Enter a number above 0.</Hint>}
-            <BoxRow label={unit.title}>
-              {by(-more)}
-              {by(-less)}
-              {by(less)}
-              {by(more)}
-            </BoxRow>
-          </div>
-        )}
+        {editing && wrong && <Hint>Enter a number above 0.</Hint>}
+        {editing && wheel && <OneWheel name={unit.title} words={wheel} value={wheel.indexOf(String(readAmount(text)))} onChange={(index) => roll(wheel[index])} />}
       </Sheet>
       {asking && stored && <Confirm question={`Delete ${amount(stored, exercise)}?`} action="Delete" onYes={() => void remove()} onNo={() => setAsking(false)} />}
     </>

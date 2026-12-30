@@ -3,8 +3,6 @@
 /* Every box to choose from has one size, a seventh of the row: the types of a stool, numbers, icons and days. One with a word is as wide as two. */
 .day :is(.types, .tiles, .circles) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); }
 .day .tiles { position: relative; row-gap: 6px; padding: 0 var(--side); }
-/* What takes away stands at the left margin, what adds at the right. */
-.day .weigh .tiles > :nth-child(3) { grid-column-start: 6; }
 .day .wide > div { grid-column: span 2; }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .tiles button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--between); padding: var(--between) 0; text-align: center; color: var(--ink2); }

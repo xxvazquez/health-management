@@ -12,6 +12,7 @@ const USED = {
   choose: "unfold-more",
   latest: "arrow-right-to-line",
   plus: "plus-sign",
+  minus: "minus-sign",
   done: "tick-02",
   bin: "delete-02",
   archive: "archive",

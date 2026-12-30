@@ -316,12 +316,12 @@ flowchart TD
 | A card with its header | `Card.tsx` | Diary, Home, Trends |
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
-| Boxes to choose from | `Boxes.tsx` | Stool, workout, tasks |
+| Boxes to choose from | `Boxes.tsx` | Stool, tasks |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, workout, routines, home, print |
 | Adding or changing a task, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, workout, routines and our home |
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
-| The time wheels | `Wheels.tsx`, `HourField.tsx` | Stool, reminders, weekly email |
+| The wheels | `Wheels.tsx`, `HourField.tsx` | Stool, workout, reminders, weekly email |
 | The title at the top | `Top.tsx` | Diary, Trends, Home |
 | Charts | `Charts.tsx`, `Flow.tsx`, `Stacks.tsx`, `Points.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
 | Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
@@ -772,10 +772,10 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 ### 4. Change the steps or units of an exercise
 
-*Example: 5 kg at a time instead of 2.5.*
+*Example: 2.5 kg at a time instead of 1.25.*
 
 1. Open [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and find `UNIT`.
-2. In the line `kg`, change `steps: [2.5, 1.25]`: the large step, then the small one.
+2. In the line `kg`, change `step: 1.25`: what one tap on − or + does, and one place on the wheel.
 3. To always offer another unit, add it to `UNITS` and give it a line in `UNIT`. Its short name has at most 6 letters (`LONGEST_UNIT`).
 4. Run `npx vitest related --run src/day/workout/workout.ts`.
 

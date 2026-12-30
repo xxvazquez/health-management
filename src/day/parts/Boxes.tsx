@@ -12,9 +12,6 @@ export interface BoxGroup extends ChoiceGroup {
   unit?: string;
 }
 
-/** Boxes side by side. */
-export const BoxRow = ({ label, children }: { label: string; children: ReactNode }) => <div className="tiles" role="group" aria-label={label}>{children}</div>;
-
 /** One group of choices, every box as large as a type of a stool. */
 export function Boxes({ chosen, name = (word) => word, says = name, inside = name, wide, unit, end, ...rest }: BoxGroup & Placed) {
   return (

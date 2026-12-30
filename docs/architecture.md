@@ -209,13 +209,18 @@ Every section except Type can also be archived as a whole.
 | An exercise already done that day | Is marked. A tap opens what is recorded, with + in the header for another weight, so nothing is added twice by mistake |
 | An archived exercise | Still stands in the card on a day it was done |
 
-| Unit | The boxes take away or add |
+| To change the number | How |
 |---|---|
-| kg | 2.5 and 1.25 |
-| Hours | 1 and 0.25 |
-| Anything else | 5 and 1 |
+| A little | − and + beside it, one step for each tap |
+| More | Hold − or +, and it goes on by itself |
+| A lot, such as 15 to 55 min | Tap the number and roll the wheel |
+| To any number | Tap it once more and type it, with a point or a comma. An empty one is typed at once |
 
-Any other number is typed, with a point or a comma.
+| Unit | One step |
+|---|---|
+| kg | 1.25 |
+| Hours | 0.25 |
+| Anything else | 1 |
 
 ### Edit workout
 
@@ -541,7 +546,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
-| `Boxes`, `BoxRow` | A group of choices in boxes, all as large as a type of a stool, for what is on a scale |
+| `Boxes` | A group of choices in boxes, all as large as a type of a stool, for what is on a scale |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap |
@@ -556,6 +561,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |
 | `useHold` | Holding a box to move it |
+| `useRepeat` | A button that goes on while it is held, such as − and + of a weight |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
@@ -569,7 +575,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
-| `Wheels` | Hours and minutes to scroll |
+| `Wheels`, `OneWheel` | Hours and minutes to scroll, and one wheel of any words, such as weights |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |
 | `words.ts` | Whether two typed words are the same, and lists from A to Z |

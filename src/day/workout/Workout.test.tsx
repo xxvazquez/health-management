@@ -57,7 +57,8 @@ it("starts from the last weight, takes another and shows it in its row", async (
   const panel = await sheet();
   const field = within(panel).getByLabelText("Weight in kg");
   expect(field).toHaveValue("60");
-  tap("2.5 kg more", panel);
+  tap("1.25 kg more", panel);
+  tap("1.25 kg more", panel);
   expect(field).toHaveValue("62.5");
   tap("Done", panel);
   await closed();
@@ -82,6 +83,33 @@ it("saves the last weight unchanged with Done, and nothing with Cancel", async (
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 60]]));
 });
 
+it("rolls to a number far away, and records nothing when the wheel is only opened", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, 60));
+  await open();
+  const roll = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Squat" }));
+    const panel = await sheet();
+    fireEvent.click(within(panel).getByLabelText("Weight in kg"));
+    return { panel, wheel: within(panel).getByRole("spinbutton", { name: "Weight" }) };
+  };
+  const looked = await roll();
+  expect(looked.wheel).toHaveAttribute("aria-valuetext", "60");
+  fireEvent.scroll(looked.wheel);
+  await new Promise((done) => setTimeout(done, 200));
+  fireEvent.click(looked.panel);
+  await closed();
+  expect(weights()).toEqual([[before, 60]]);
+  const { panel, wheel } = await roll();
+  const rows = [...wheel.children].map((row) => row.textContent);
+  wheel.scrollTop = (wheel.scrollTop / rows.indexOf("60")) * rows.indexOf("100");
+  fireEvent.scroll(wheel);
+  await waitFor(() => expect(within(panel).getByLabelText("Weight in kg")).toHaveValue("100"));
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 100]]));
+});
+
 it("records nothing when an exercise is only looked at", async () => {
   known();
   far.put("workout_logs", log("a", before, 60, 60));
@@ -103,7 +131,8 @@ it("records nothing when an exercise is only looked at", async () => {
   await closed();
   expect(await source.store.rows(ME, "workout_logs")).toHaveLength(1);
   const changed = await look();
-  tap("2.5 kg more", changed);
+  tap("1.25 kg more", changed);
+  tap("1.25 kg more", changed);
   fireEvent.click(changed);
   await closed();
   await waitFor(() => expect(weights()).toEqual([[before, 60], [today, 62.5]]));

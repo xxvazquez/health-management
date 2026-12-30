@@ -35,18 +35,21 @@
 .day h4 { margin: 0; font-size: var(--label); font-weight: 400; color: var(--k); }
 .day h4 > .fold { width: 100%; padding: 0 var(--side); border-radius: 0; }
 .day section + section > h4 { box-shadow: inset 0 1px var(--line); }
-/* The weight window: what changes stands above, and the buttons keep their place at the bottom. */
-.day .body:has(> .lines) { flex: 1; display: flex; flex-direction: column; }
-.day .body:has(> .weigh) { padding-bottom: 0; }
 .day .line { justify-content: space-between; gap: var(--gap); padding: 0 var(--side); font-variant-numeric: tabular-nums; }
 .day .line > span:first-child { color: var(--ink2); }
+.day .lines { padding: var(--between) 0; }
 .day .lines > * + * { box-shadow: inset 0 1px var(--line); }
-/* Each weight of the day ends at the margin, as a button or, while it changes, as a field. */
-.day .line > :is(button[aria-pressed], label) { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-height: var(--box); }
-/* The line under the one that changes. With a single weight to read there is nothing to tell apart. */
-.day .line:is(:has(> [aria-pressed="false"]) ~ *, :has(~ .line > [aria-pressed="false"])) > [aria-pressed="true"] > span { color: var(--k); text-decoration: underline 2px var(--m); text-underline-offset: 6px; }
-.day .line input { width: calc(var(--letters-in) * 1ch); margin-right: 5px; padding: 4px 0 2px; outline: none; border-bottom: 2px solid var(--m); color: var(--k); text-align: right; }
-@supports (field-sizing: content) { .day .line input { width: auto; min-width: 1ch; field-sizing: content; } }
-.day .line input[aria-invalid="true"] { border-color: var(--bad); }
-.day .weigh { position: sticky; bottom: 0; margin-top: auto; padding: var(--gap) 0 max(var(--side), var(--foot)); background: color-mix(in srgb, var(--s) 28%, var(--card)); box-shadow: inset 0 1px color-mix(in srgb, var(--k) 20%, transparent); }
-.day .weigh .tile { background: var(--card); letter-spacing: -.05em; white-space: nowrap; }
+/* Each weight of the day ends at the margin. */
+.day .line > button[aria-pressed] { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-height: var(--box); }
+/* The one that changes, among others of that day. With a single weight to read there is nothing to tell apart. */
+.day .line:is(:has(> [aria-pressed="false"]) ~ *, :has(~ .line > [aria-pressed="false"])) > [aria-pressed="true"] > span { margin-right: calc(-1 * var(--gap)); padding: 4px var(--gap); border-radius: var(--round-small); background: var(--field); color: var(--k); }
+/* Less, the weight and more. The weight has the same room whatever it is, so that no button moves under the finger. */
+.day .stepper { flex: none; display: flex; align-items: center; margin-left: auto; margin-right: calc((var(--tile) - var(--box)) / 2); }
+.day .stepper > button { display: grid; place-items: center; width: var(--box); height: var(--box); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day .stepper > button:active .tile { background: var(--m); }
+.day .stepper label { display: flex; align-items: center; justify-content: center; min-width: 6.3em; min-height: var(--box); color: var(--k); }
+.day .stepper input { width: calc(var(--letters-in) * 1ch); margin-right: .3em; outline: none; text-align: right; }
+@supports (field-sizing: content) { .day .stepper input { width: auto; min-width: 1ch; field-sizing: content; } }
+.day .stepper label svg { margin-left: 4px; color: var(--ink2); }
+.day .stepper input[inputmode="none"] { caret-color: transparent; cursor: pointer; }
+.day .stepper input[aria-invalid="true"] { color: var(--bad); }

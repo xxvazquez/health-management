@@ -29,19 +29,25 @@ export const UNITS = ["kg", "minutes", "reps"];
 interface Counted {
   short: string;
   title: string;
-  steps: [number, number];
+  step: number;
   up: string;
   down: string;
   best: string;
 }
 const UNIT: Record<string, Counted> = {
-  kg: { short: "kg", title: "Weight", steps: [2.5, 1.25], up: "heavier", down: "lighter", best: "heaviest" },
-  minutes: { short: "min", title: "Time", steps: [5, 1], up: "longer", down: "shorter", best: "longest" },
-  hours: { short: "h", title: "Time", steps: [1, 0.25], up: "longer", down: "shorter", best: "longest" },
-  reps: { short: "reps", title: "Repetitions", steps: [5, 1], up: "more", down: "fewer", best: "most" },
+  kg: { short: "kg", title: "Weight", step: 1.25, up: "heavier", down: "lighter", best: "heaviest" },
+  minutes: { short: "min", title: "Time", step: 1, up: "longer", down: "shorter", best: "longest" },
+  hours: { short: "h", title: "Time", step: 0.25, up: "longer", down: "shorter", best: "longest" },
+  reps: { short: "reps", title: "Repetitions", step: 1, up: "more", down: "fewer", best: "most" },
 };
-export const unitOf = (unit: string): Counted => UNIT[unit] ?? { short: unit, title: "Amount", steps: [5, 1], up: "more", down: "less", best: "most" };
+export const unitOf = (unit: string): Counted => UNIT[unit] ?? { short: unit, title: "Amount", step: 1, up: "more", down: "less", best: "most" };
 export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${lift.weight_kg === 1 && exercise.unit === "reps" ? "rep" : unitOf(exercise.unit).short}`;
+
+/** The amounts on the wheel: all that less and more can reach from this one, and far beyond it. */
+export const amountsFrom = (value: number, step: number) => {
+  const below = Math.ceil(rounded(value / step)) - 1;
+  return Array.from({ length: Math.max(200, below + 60) }, (_, i) => String(rounded(value + (i - below) * step)));
+};
 
 /** Counted by the phone, not lifted. */
 const STEPS = "steps";
