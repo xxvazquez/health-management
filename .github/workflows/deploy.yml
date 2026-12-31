@@ -47,12 +47,13 @@ jobs:
 
       - name: Build static export
         # lauva.pl serves from the root, so NEXT_PUBLIC_BASE_PATH stays unset.
-        # Both values are public by design: what protects the records is
-        # Row Level Security.
+        # These values are public by design: what protects the records is
+        # Row Level Security. Without the VAPID key there are no notifications.
         env:
           LAUVA_LIVE: "yes"
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
         # Without them the site would be built as the demo.
         run: |
           : "${NEXT_PUBLIC_SUPABASE_URL:?This secret is missing}" "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?This secret is missing}"

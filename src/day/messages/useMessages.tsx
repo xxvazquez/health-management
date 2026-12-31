@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useData } from "@/data/DataProvider";
+import { remindOf } from "@/lib/push";
 import { usFrom } from "../home/home";
 import { ShowAll } from "../parts/Button";
 import { Card, useFolding } from "../parts/Card";
@@ -9,11 +10,12 @@ import type { OnDay } from "../parts/onDay";
 import { AddRow, Row, Tile, When } from "../parts/Row";
 import { Section } from "../parts/Section";
 import { useForm } from "../parts/unsaved";
-import { useChanges, useCloseWhenGone } from "../parts/useSaving";
+import { useChanges } from "../parts/useSaving";
 import { Conversation } from "./Conversation";
 import { begin, KIND_ICONS, lastOf, talksFrom, whenOf, type Talk, type Words } from "./messages";
 import { NewMessage } from "./NewMessage";
 import { useDrafts } from "./useDrafts";
+import { calledTo, useNotifying } from "./useNotifying";
 
 /** How often it looks for new messages while a conversation is open, and while none is. */
 const OPEN_MS = 10_000;
@@ -23,17 +25,16 @@ const FEW = 3;
 const NOTES = ["notes"] as const;
 
 /** What two linked people write to each other: the card on Home, its windows, and how many conversations have something new.
- * Someone without a partner has no card. */
-export function useMessages(today: string): OnDay & { fresh: number } {
+ * Someone without a partner has no card. `onCalled` brings Home up for a tap on a notification. With sample data nobody is notified. */
+export function useMessages(today: string, sample: boolean, onCalled: () => void): OnDay & { fresh: number } {
   const { owner, rows, waiting, look } = useData();
   const [notes, links] = [rows("notes"), rows("partner_links")];
   const { partner } = usFrom(links, owner);
   const talks = useMemo(() => talksFrom(notes, owner, new Set(waiting.flatMap(({ table, base, row }) => (table === "notes" && !base && row ? [String(row.id)] : [])))), [notes, owner, waiting]);
   const fresh = talks.filter((talk) => talk.unread).length;
-  const [opened, setOpened] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(calledTo);
   const close = useCallback(() => setOpened(null), []);
   const open = talks.find((talk) => talk.id === opened);
-  useCloseWhenGone(opened !== null && !open, close);
   const { change } = useChanges();
   const { drafts, write } = useDrafts();
   const { left, adding, field, toggle, leave } = useForm<Words, never>("messages", () => undefined);
@@ -41,6 +42,11 @@ export function useMessages(today: string): OnDay & { fresh: number } {
   const [whole, setWhole] = useState(false);
 
   const active = partner !== undefined;
+  const call = (talk: string | null) => {
+    onCalled();
+    setOpened(talk);
+  };
+  useNotifying(active && !sample ? owner : undefined, fresh, call, () => void look(NOTES));
   const often = open ? OPEN_MS : CLOSED_MS;
   useEffect(() => {
     if (!active) return;
@@ -106,7 +112,7 @@ export function useMessages(today: string): OnDay & { fresh: number } {
     ),
     sheets: (
       <>
-        {open && <Conversation key={open.id} talk={open} partner={partner} today={today} draft={drafts[open.id]} onDraft={(draft) => write(open.id, draft)} onClose={close} />}
+        {open && <Conversation key={open.id} talk={open} partner={partner} today={today} draft={drafts[open.id]} onDraft={(draft) => write(open.id, draft)} onRemind={async () => (sample ? "reminded" : remindOf(open.id))} onClose={close} />}
         {adding && active && <NewMessage unsaved={left} field={field} onSend={send} onClose={leave} />}
       </>
     ),

@@ -30,6 +30,7 @@ import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { MyInitial } from "./home/useHome";
 import { useMessages } from "./messages/useMessages";
+import { calledTo } from "./messages/useNotifying";
 import { useStoolDay } from "./stool/useStoolDay";
 import { dayOf, earlierDay, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
@@ -121,8 +122,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const dayIn = (area?: Dated) => (area ? (choices[area] ?? today) : day);
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  // The link in an email of home reminders ends in #shared. A home task or a message that wasn't saved opens again on Home.
-  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || unsavedIn(owner, "home") || unsavedIn(owner, "messages") ? "shared" : first === "day" ? undefined : first));
+  // The link in an email of home reminders ends in #shared, and a notification names its message. A home task or a message that wasn't saved opens again on Home.
+  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || calledTo() || unsavedIn(owner, "home") || unsavedIn(owner, "messages") ? "shared" : first === "day" ? undefined : first));
   const [place, setPlace] = useLeft<Place>("place", first, led);
   /** The places that were looked at. Each stays as it was left while another is shown. */
   const [seen, setSeen] = useState<Place[]>([place]);
@@ -235,7 +236,10 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const routines = useRoutinesDay({ ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
-  const messages = useMessages(today);
+  const messages = useMessages(today, !account, () => {
+    setOpen(null);
+    go("shared");
+  });
   const areas: Record<Area, OnDay> = { stool, workout, routines };
   const cardsOf = (one: Place) => (one === "shared" ? [{ name: "messages", ...messages }, { name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
 

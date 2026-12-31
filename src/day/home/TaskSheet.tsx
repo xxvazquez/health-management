@@ -42,7 +42,8 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
   const [today] = useState(() => dayOf(new Date()));
   const every = words.every ?? 1;
   const own = every > 1;
-  const come = (repeat: Repeat, every: number, starts = today) => set(every > 1 ? { repeat, every, starts } : { repeat, every, starts: task?.starts });
+  /** Working days are all five, so days chosen for every day end there. */
+  const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts: every > 1 ? starts : task?.starts, ...(repeat === "weekdays" && { days: [] }) });
   const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
     if (name.isIn(taken(name.word, words.repeat))) return undefined;

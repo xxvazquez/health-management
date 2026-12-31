@@ -36,6 +36,7 @@
 .day .quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* Whether the last message was read, quieter than all else. */
 .day .seen { margin-top: 3px; padding: 0 12px; color: color-mix(in srgb, var(--ink2) 88%, var(--card)); }
+.day .seen .word { margin: -14px 0; padding: 0 4px; }
 /* Reactions sit on the upper corner of the bubble, on the side of the other person, one over the other. */
 .day .said:has(.faces) { padding-top: 21px; }
 .day .faces { position: absolute; top: -18px; right: -14px; display: flex; }

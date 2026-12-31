@@ -7,6 +7,7 @@ import { Help } from "./Help";
 import { Word } from "./parts/Button";
 import { Icon, type IconName } from "./parts/icons";
 import { Logo } from "./parts/Name";
+import { Notifications } from "./Notifications";
 import { NotSaved } from "./parts/NotSaved";
 import { Row, Tile, When } from "./parts/Row";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
@@ -113,6 +114,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           {arrived && <DaysShown />}
           {arrived && <ShowDates />}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
+          {account && arrived && <Notifications />}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
           {/* Low in the list, so that Sign out is far from Done. */}

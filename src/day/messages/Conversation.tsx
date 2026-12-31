@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
+import type { Reminded } from "@/lib/push";
 import { useBackCloses } from "../parts/back";
+import { Word } from "../parts/Button";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
@@ -11,14 +13,16 @@ import { TextBox } from "../parts/TextBox";
 import { useLongPress } from "../parts/useLongPress";
 import { useChanges } from "../parts/useSaving";
 import { dayOf, clockOf } from "../time";
-import { answer, dayName, FACES, favour, pieces, react, removeTalk, see, stateOf, type Face, type Message, type Talk } from "./messages";
+import { answer, dayName, FACES, favour, lastOf, pieces, react, removeTalk, see, stateOf, type Face, type Message, type Talk } from "./messages";
 import type { Draft } from "./useDrafts";
 
 /** Two taps this close to each other are one double tap. */
 const TWICE_MS = 350;
+/** What became of a reminder, beside "Sent". */
+const REMINDED: Record<Reminded, string> = { reminded: "Reminded", read: "Just read", nowhere: "Notifications are off there", failed: "Not reminded. Try again later" };
 
 /** One conversation, the newest message at the bottom, with what is typed below it. Without a `partner` it is only read. */
-export function Conversation({ talk, partner, today, draft, onDraft, onClose }: { talk: Talk; partner?: string; today: string; draft?: Draft; onDraft: (draft: Draft | null) => void; onClose: () => void }) {
+export function Conversation({ talk, partner, today, draft, onDraft, onRemind, onClose }: { talk: Talk; partner?: string; today: string; draft?: Draft; onDraft: (draft: Draft | null) => void; onRemind: () => Promise<Reminded>; onClose: () => void }) {
   const { owner, read } = useData();
   const { failed, change } = useChanges();
   const { change: quietly } = useChanges();
@@ -44,6 +48,22 @@ export function Conversation({ talk, partner, today, draft, onDraft, onClose }: 
     // Only another message is a reason to look again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [talk]);
+
+  /** Of which message, so that the next one can be reminded of too. */
+  const [reminded, setReminded] = useState<{ of: string; went?: Reminded } | null>(null);
+  const of = lastOf(talk).id;
+  const asked = reminded?.of === of ? reminded : null;
+  const remind = async () => {
+    setReminded({ of });
+    setReminded({ of, went: await onRemind() });
+  };
+  const reminder =
+    partner && state === "Sent" ? (
+      <>
+        {" · "}
+        {asked?.went ? REMINDED[asked.went] : <Word disabled={asked !== null} onClick={() => void remind()}>Remind</Word>}
+      </>
+    ) : null;
 
   const type = () => words.current?.closest("dialog")?.querySelector("textarea")?.focus();
   const send = async () => {
@@ -119,7 +139,7 @@ export function Conversation({ talk, partner, today, draft, onDraft, onClose }: 
                 <Said
                   message={message}
                   quote={message.quote ? talk.said.find(({ id }) => id === message.quote) : undefined}
-                  state={i === talk.said.length - 1 ? state : null}
+                  state={i === talk.said.length - 1 && state ? <>{state}{reminder}</> : null}
                   picked={picked === message.id}
                   onPick={picked ? undefined : () => setPicked(message.id)}
                   onFace={(face) => void change(async () => react(message, face))}
@@ -145,7 +165,7 @@ export function Conversation({ talk, partner, today, draft, onDraft, onClose }: 
 const placeOf = (id: string) => `message-${id}`;
 
 /** One message. Holding it, or tapping it twice, opens its reactions, with Copy and Reply. */
-function Said({ message, quote, state, picked, onPick, onFace, onReply }: { message: Message; quote?: Message; state: string | null; picked: boolean; onPick?: () => void; onFace: (face: Face) => void; onReply?: () => void }) {
+function Said({ message, quote, state, picked, onPick, onFace, onReply }: { message: Message; quote?: Message; state: ReactNode; picked: boolean; onPick?: () => void; onFace: (face: Face) => void; onReply?: () => void }) {
   const { id, mine, text, at, myFace, theirFace } = message;
   const hold = useLongPress(() => onPick?.());
   const tapped = useRef(0);

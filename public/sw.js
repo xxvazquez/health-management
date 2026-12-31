@@ -1,4 +1,4 @@
-// Lets the app open without a connection.
+// Lets the app open without a connection, and shows its notifications.
 // deploy.yml puts the commit in place of __BUILD_ID__, so every version has a
 // cache of its own and the one before is cleared.
 const CACHE = "lauva-shell-__BUILD_ID__";
@@ -55,4 +55,36 @@ self.addEventListener("fetch", (event) => {
   event.waitUntil(fresh.catch(() => undefined));
   const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS)).then(() => kept(request)).then((page) => page ?? fresh);
   event.respondWith(Promise.race([fresh.catch(async (error) => (await kept(request)) ?? Promise.reject(error)), slow]));
+});
+
+const windows = () => self.clients.matchAll({ type: "window", includeUncontrolled: true });
+
+self.addEventListener("push", (event) => {
+  let told = {};
+  try {
+    told = event.data?.json() ?? {};
+  } catch {
+    // Without readable words it still has to show something.
+  }
+  event.waitUntil(
+    Promise.all([
+      // Android draws the badge from its shape alone.
+      self.registration.showNotification(told.title ?? "Lauva", { body: told.body ?? "", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: told.tag, renotify: Boolean(told.tag), data: { talk: told.talk } }),
+      told.badge && Promise.resolve(self.navigator.setAppBadge?.(told.badge)).catch(() => undefined),
+      // An open app looks for the message at once.
+      windows().then((open) => open.forEach((one) => one.postMessage({ look: true }))),
+    ]),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const { talk } = event.notification.data ?? {};
+  event.waitUntil(
+    windows().then(async ([open]) => {
+      if (!open) return self.clients.openWindow(talk ? `/#message=${talk}` : "/#shared");
+      open.postMessage({ talk: talk ?? null });
+      return open.focus();
+    }),
+  );
 });

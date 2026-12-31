@@ -10,15 +10,22 @@
 // in Settings and recorded something in it. Nothing notes that it was sent: it
 // goes out only within an hour, where that key keeps it to one.
 //
+// Once a day, from 9 in the morning, it also reminds the phones of whoever still
+// has an unread message. notes_digest_state keeps the day that was looked at.
+//
 // Called with {"example": "<address>"}, it only sends that address the email
 // with made-up tasks, and with "weekly": true the one of Mondays. It needs the same key as the scheduled call.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isScheduledCall, secretKey } from "../_shared/keys.ts";
+import { canPush, nameFor, pushTo, unreadOf } from "../_shared/push.ts";
+import { unreadTold } from "../_shared/unread.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
 import { isWeekly, recordsShown, weekBefore, weeklyEmail, type Area } from "./weekly.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
+/** From when on the phones are reminded of unread messages. */
+const UNREAD_AT = "09:00";
 const timeZone = Deno.env.get("DIGEST_TIMEZONE") || "Europe/Warsaw";
 
 function read<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -52,7 +59,7 @@ async function remind(): Promise<number> {
   if (!due.length) return 0;
 
   // Those of two linked people go out together, whoever added them.
-  const links = read(await supabase.from("partner_links").select("user_a_id, user_b_id"));
+  const links = read(await supabase.from("partner_links").select("user_a_id, user_b_id")) as { user_a_id: string; user_b_id: string }[];
   const homes = new Map<string, { people: string[]; due: Due[] }>();
   for (const one of due) {
     const owner = one.task.owner_id;
@@ -98,6 +105,26 @@ async function tellOfWeek(): Promise<number> {
   return sent.filter(Boolean).length;
 }
 
+/** Looks once a day, so a message of the afternoon waits until the next morning. */
+async function remindOfUnread(): Promise<number> {
+  const now = localNow(timeZone);
+  if (!canPush || now.clock < UNREAD_AT) return 0;
+  const phones = read(await supabase.from("push_subscriptions").select("user_id")) as { user_id: string }[];
+  const looked = read(await supabase.from("notes_digest_state").select("user_id").eq("last_sent_date", now.day)) as { user_id: string }[];
+  const people = [...new Set(phones.map(({ user_id }) => user_id))].filter((person) => !looked.some(({ user_id }) => user_id === person));
+  const sent = await Promise.all(
+    people.map(async (person) => {
+      const unread = await unreadOf(supabase, person);
+      // Noted first: a reminder too few is better than one every 15 minutes.
+      read(await supabase.from("notes_digest_state").upsert({ user_id: person, last_sent_date: now.day, updated_at: new Date().toISOString() }).select("user_id"));
+      if (!unread.length) return 0;
+      const [{ sender_id, recipient_id }] = unread;
+      return pushTo(supabase, person, unreadTold(await nameFor(supabase, person, sender_id === person ? recipient_id : sender_id), unread.map(({ id }) => id)));
+    }),
+  );
+  return sent.reduce((sum, n) => sum + n, 0);
+}
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!isScheduledCall(request)) return new Response("Unauthorized", { status: 401 });
@@ -109,7 +136,7 @@ Deno.serve(async (request) => {
       return Response.json({ sent: Number(await send(example, day, weekly ? weeklyEmail(day) : exampleOf(day))) });
     }
     // One that fails doesn't keep the other from going out.
-    const runs = await Promise.allSettled([remind(), tellOfWeek()]);
+    const runs = await Promise.allSettled([remind(), tellOfWeek(), remindOfUnread()]);
     const failed = runs.find((run) => run.status === "rejected");
     if (failed) throw failed.reason;
     return Response.json({ sent: runs.reduce((sum, run) => sum + (run.status === "fulfilled" ? run.value : 0), 0) });

@@ -386,6 +386,16 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
 });
 
 it("takes a frequency of one's own, and which week it starts", async () => {
+it("plans a task of some days on all five once it is for working days", async () => {
+  put("be", { name: "Bed", sort_order: 1, days: [0, 2] });
+  await start();
+  await press("Edit our home");
+  await press("Edit Bed");
+  fireEvent.change(await screen.findByLabelText("How often"), { target: { value: "weekdays" } });
+  await press("Save");
+  await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ repeat: "weekdays", days: [] }));
+});
+
   await start();
   await press("Edit our home");
   await press("Add a home task");

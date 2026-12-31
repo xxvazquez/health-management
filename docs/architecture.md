@@ -76,7 +76,7 @@ flowchart LR
 |---|---|---|
 | `src/app/` | `layout.tsx` | The document around every page: the letters, the colour of the phone's bars, what the page may load |
 | | `error.tsx`, `not-found.tsx` | What stands in for a page that crashed or doesn't exist. Both use `Alone` |
-| | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection) |
+| | `ServiceWorker.tsx`, `public/sw.js` | [Opening without a connection](#without-a-connection), and showing [notifications](#notifications) |
 | | `FieldZoom.tsx` | Keeps an iPhone from zooming in on a field |
 | `src/testing/` | `leaveScreen.ts` | For tests only: takes a screen away once what it had started is done |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
@@ -91,9 +91,10 @@ flowchart LR
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
 | | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
+| | `Notifications.tsx` | Turns [notifications](#notifications) off or on, for this device |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
 | | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |
@@ -118,6 +119,7 @@ flowchart LR
 | `src/day/messages/` | `messages.ts` | The rules: the conversations out of the records, what is new, sent or read, what each tap changes |
 | | `useMessages.tsx` | The card on Home, its windows, and how often it looks for new messages |
 | | `Conversation`, `NewMessage`, `useDrafts.ts` | One conversation, beginning one, what was typed and not sent |
+| | `useNotifying.ts` | [Notifications](#notifications) while the app is open: a tap on one, the number on the icon |
 
 ## Saving
 
@@ -356,7 +358,7 @@ The date is red once the task is late (`isLate`):
 
 ### How often
 
-- A task of every day can be planned on some weekdays only (**Days**).
+- A task of every day can be planned on some weekdays only (**Days**). Choosing Working days ends that: it is all five.
 - **Other…** makes a task come once in so many days, weeks or months, from one of the person's choice (`every`, `starts_on`). Doing it late doesn't move the next ones.
 - Such a task stays on its daily, weekly or monthly sheet, with the circles in between crossed out (`isOn`). In the month from paper those are only marked by a tap of their own.
 - Times goes up to 15, because more circles are higher than a sheet.
@@ -424,6 +426,40 @@ Two linked people write to each other in conversations on Home. Without a link t
 | Drafts | What was typed stays on the device, one for each conversation (`localStorage`) |
 | Reactions and favourites | They never ask which version to keep: each person writes only their own reaction, and the last tap on a favourite counts |
 | Deleting | The whole conversation, for both people, after a question. An answer to one that was deleted stands under Needs your answer, with its words |
+
+### Notifications
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
+flowchart LR
+    A("A message is saved") --> F("notify-message")
+    R("Remind") --> F
+    C("Every morning from 9:00") --> H("home-reminders")
+    F --> W("sw.js<br/>on each device of the other person")
+    H --> W
+    W --> T("A tap opens the conversation")
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef mail fill:#e5b0bc,stroke:#cf8f9e,color:#5b2f3a,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    class C,W step
+    class F,H mail
+    class A,R,T screen
+```
+
+| What | Rule |
+|---|---|
+| Says | The name that the reader gave the other person, or the beginning of that one's email. Never the words: a locked phone shows it to anyone |
+| Off or on | On, for each device apart. The phone asks once, at the first tap in the app, only with a linked partner. Off is kept on the device (`localStorage`) |
+| Where | Any browser with web push. On an iPhone only the installed app. The switch is hidden where it can't work, and says so when the device blocks it |
+| Several of one conversation | The newest takes the place of the one before |
+| Number on the icon | How many conversations have something new. The app corrects it whenever it is open, and with nothing new takes the shown notifications away |
+| Reminder | Once a day, for what is still unread at the first run after 9:00, in the time zone of the email reminder |
+| Remind | Beside "Sent" below the last own message. It says when the other person has no device with notifications |
+| Signing out | The device is forgotten first, so the next person there never sees who writes |
+
+- **If it fails:** the message is there all the same, and the next morning reminds of it.
+- **Keys:** a pair for web push (VAPID). The app has the public one (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), the Edge Functions both and `VAPID_SUBJECT`. All three are secrets in GitHub, passed on by `deploy.yml` and `deploy-functions.yml`.
+- **Rules:** `supabase/functions/_shared/unread.ts` (what is unread, what the reminder says) and `src/lib/push.ts` (this device).
 
 ## Routines
 
@@ -687,6 +723,7 @@ When CI fails, the `smoke-test-results` artifact holds each screenshot and trace
 
 - `deploy.yml` publishes to GitHub Pages from `main`, only once every `check.yml` and `check-supabase.yml` job has passed.
 - It stops if the secrets `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` are missing, because a build without them is the demo.
+- Without the secret `NEXT_PUBLIC_VAPID_PUBLIC_KEY` the app is built without [notifications](#notifications).
 - GitHub Pages can't set response headers, so the Content Security Policy is a `<meta>` tag in `src/app/layout.tsx`. It lets the page reach only its own files, its own Supabase project and date.nager.at, for the bank holidays.
 
 ## Database backups

@@ -10,7 +10,7 @@ on:
 
 # Changing a secret's value in GitHub does NOT re-run this workflow —
 # there's no such trigger event. If you add/rotate RESEND_API_KEY,
-# NOTES_FROM, REMINDERS_FROM or DIGEST_TIMEZONE without also touching a file under supabase/functions/, the live Edge
+# NOTES_FROM, REMINDERS_FROM, DIGEST_TIMEZONE or one of the VAPID keys without also touching a file under supabase/functions/, the live Edge
 # Functions keep running with whatever they last had (or nothing, if this
 # has never run) until you manually run this workflow from the Actions tab.
 #
@@ -20,6 +20,9 @@ on:
 # the Resend account's own address, so emails to anyone else are rejected.
 # DIGEST_TIMEZONE (optional) is the time zone of the reminder hours;
 # home-reminders defaults to Europe/Warsaw.
+#
+# The VAPID keys sign the notifications of messages. The public one is also
+# built into the app (deploy.yml), so both must be of the same pair.
 
 jobs:
   deploy:
@@ -63,9 +66,12 @@ jobs:
           NOTES_FROM: ${{ secrets.NOTES_FROM }}
           REMINDERS_FROM: ${{ secrets.REMINDERS_FROM }}
           DIGEST_TIMEZONE: ${{ secrets.DIGEST_TIMEZONE }}
+          VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: |
           args=()
-          for key in RESEND_API_KEY NOTES_FROM REMINDERS_FROM DIGEST_TIMEZONE; do
+          for key in RESEND_API_KEY NOTES_FROM REMINDERS_FROM DIGEST_TIMEZONE VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT; do
             val="${!key}"
             [ -n "$val" ] && args+=("$key=$val")
           done

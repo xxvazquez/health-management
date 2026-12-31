@@ -762,25 +762,15 @@ create index supplement_logs_user_date_idx on public.supplement_logs (user_id, d
 create index habit_logs_user_date_idx on public.habit_logs (user_id, date);
 create index symptom_logs_user_date_idx on public.symptom_logs (user_id, date);
 
--- One row per user: the push subscription for whichever device they last
--- enabled notifications on (enabling on a second device overwrites the
--- first — one subscription per user, not per device, is enough for now).
--- Row presence = enabled; the Manage page deletes it to disable. This is
--- purely the delivery mechanism (endpoint/keys/timezone) — the schedule
--- itself is per-item (see reminder_time/reminder_last_sent_date on
--- supplement_items/habit_items above).
--- RLS below covers the user's own read/write from the app.
--- One row per device: a user can have push enabled on several devices
--- (phone, laptop) and every one of theirs gets sent to, never a partner's.
+-- One row per device on which a person gets notifications of messages. The app
+-- adds it when they are turned on there, and takes it away when they are turned
+-- off or the person signs out. notify-message and home-reminders send to it.
 create table public.push_subscriptions (
   user_id uuid not null default auth.uid(),
   endpoint text not null,
   p256dh text not null,
   auth_key text not null,
-  -- IANA name (e.g. "Europe/Warsaw"), captured client-side at subscribe
-  -- time and refreshed on every app load if it's drifted — lets the cron
-  -- job work out this user's local time without guessing a single fixed
-  -- UTC time for everyone.
+  -- The time zone of the device, such as "Europe/Warsaw".
   timezone text not null,
   updated_at timestamp with time zone not null default now(),
   constraint push_subscriptions_pkey primary key (user_id, endpoint),
@@ -821,8 +811,8 @@ create table public.journal_entries (
 
 create index journal_entries_user_date_idx on public.journal_entries (user_id, date desc, created_at desc);
 
--- One row per user: the last date they were sent their daily unread-notes
--- digest email. A client only ever reads its own row.
+-- One row per person: the last day home-reminders looked whether they have an
+-- unread message to be reminded of. The app doesn't use it.
 create table public.notes_digest_state (
   user_id uuid primary key default auth.uid() references auth.users(id),
   last_sent_date date,

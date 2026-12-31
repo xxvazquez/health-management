@@ -8,6 +8,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { leaveScreen } from "@/testing/leaveScreen";
 import { DayScreen } from "../DayScreen";
+import { isUnread, unreadTold } from "../../../supabase/functions/_shared/unread";
 import { pieces, stateOf, talksFrom } from "./messages";
 
 const [ME, HER] = ["me", "partner"];
@@ -63,6 +64,25 @@ it("puts the latest first, and knows what is new, read and only on its way", () 
   expect(state({ recipient_read_at: "2026-12-05T10:05:00Z" })).toMatch(/^Read Sat 5 Dec, \d\d:05$/);
 });
 
+it("reminds the phone of whoever hasn't seen the last message, without its words", () => {
+  const thread = { sender_id: ME, recipient_id: HER, last_message_at: "2026-12-02T10:00:00+00:00", sender_read_at: null, recipient_read_at: "2026-12-02T10:00:00.5Z" };
+  expect([ME, HER].map((person) => isUnread(thread, person))).toEqual([true, false]);
+  expect(unreadTold("Sam", ["a"])).toEqual({ title: "Sam", body: "A message you haven’t read yet", tag: "unread", talk: "a", badge: 1 });
+  expect(unreadTold("Sam", ["a", "b"])).toMatchObject({ body: "2 conversations you haven’t read yet", talk: undefined, badge: 2 });
+});
+
+it("reminds of a message only while it isn't read", async () => {
+  far.put("notes", note("plan", ME, "2026-12-03T10:00:00Z", "Shall we go?", { subject: "Plan" }));
+  await start();
+  await press(/^Keys/);
+  expect(within(await talkOf("In the blue bowl")).queryByRole("button", { name: "Remind" })).toBeNull();
+  await press("Done", await sheet("Messages"));
+  await press(/^Plan/);
+  const talk = await talkOf("Shall we go?");
+  await press("Remind", talk);
+  expect(await within(talk).findByText(/Sent · Reminded/)).toBeInTheDocument();
+});
+
 it("makes only web addresses a link, without the full stop after them", () => {
   expect(pieces("See https://lauva.pl/day. Or javascript:x")).toEqual(["See ", "https://lauva.pl/day", ". Or javascript:x"]);
 });
@@ -82,7 +102,7 @@ it("says how many are new until they are opened, and answers with Enter only onc
   await waitFor(() => expect(box).toHaveValue(""));
   await waitFor(() => expect(bodies()).toEqual(["They go out tonight", "In the blue bowl", "Got it"]));
   expect(far.rows("notes")[2]).toMatchObject({ sender_id: ME, recipient_id: HER, thread_root_id: "bins" });
-  expect(await within(talk).findByText("Sent")).toBeInTheDocument();
+  expect(await within(talk).findByText(/^Sent/)).toBeInTheDocument();
 });
 
 it("keeps what was typed in a conversation, and a new message, when the phone closes the app", async () => {

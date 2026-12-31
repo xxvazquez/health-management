@@ -213,6 +213,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 ## Assets
 
 - `docs/images/logo.webp` is the logo as designed. `node scripts/icons.mjs` makes everything else from it: `public/logo.webp` (see-through, for use on a screen), `public/icons/`, `public/apple-touch-icon.png` and `src/app/icon.png`. Never edit those by hand
+- `public/icons/badge-96.png` is the small white shape Android shows for a notification. The script doesn't make it
 - **The logo's colours** are misty green, blue, sand and mauve, with the deep rose of the period in the large dot
 - `docs/images/palette.svg` is the [palette](palette.md), drawn from `day.css` by `node scripts/palette.mjs`. Run it after changing a colour or the logo
 - Under the logo, and at the top of every page, the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".

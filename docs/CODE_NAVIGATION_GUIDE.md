@@ -178,6 +178,8 @@ flowchart TB
 | When a new day begins | [`src/day/time.ts`](../src/day/time.ts) | `DAY_STARTS` |
 | The words of the home reminder | [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) | `emailOf` |
 | The words of the weekly email | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `weeklyEmail` |
+| The words of a notification | [`supabase/functions/notify-message/index.ts`](../supabase/functions/notify-message/index.ts) | `Sent you a message` |
+| The words of the morning reminder of messages | [`supabase/functions/_shared/unread.ts`](../supabase/functions/_shared/unread.ts) | `unreadTold` |
 | How emails look | [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | `LOOK`, `emailPage` |
 | What "Save a copy" holds | [`src/lib/exportData.ts`](../src/lib/exportData.ts) | `TABLES` |
 
@@ -356,7 +358,7 @@ flowchart TD
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
     T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
-    BAR --> SET("Settings.tsx → Areas, Weekly email, Help")
+    BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
@@ -484,6 +486,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/messages/Conversation.tsx`](../src/day/messages/Conversation.tsx) | One conversation: bubbles, reactions, copy, reply, sending |
 | [`src/day/messages/NewMessage.tsx`](../src/day/messages/NewMessage.tsx) | Beginning a conversation |
 | [`src/day/messages/useDrafts.ts`](../src/day/messages/useDrafts.ts) | What was typed and not sent, on this phone |
+| [`src/day/messages/useNotifying.ts`](../src/day/messages/useNotifying.ts), [`src/lib/push.ts`](../src/lib/push.ts) | Notifications on this phone: asking, off and on, a tap on one, the number on the icon |
 | [`src/day/styles/messages.css`](../src/day/styles/messages.css) | How all of it looks |
 
 **Be careful**
@@ -538,6 +541,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 |---|---|
 | [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list, and its pages Areas, Weekly email and Help |
 | [`src/day/WeeklyEmail.tsx`](../src/day/WeeklyEmail.tsx) | Turning the weekly email on, and its hour |
+| [`src/day/Notifications.tsx`](../src/day/Notifications.tsx) | Turning notifications of messages off or on |
 | [`src/day/SaveCopy.tsx`](../src/day/SaveCopy.tsx), [`src/day/copy.ts`](../src/day/copy.ts), [`src/lib/exportData.ts`](../src/lib/exportData.ts) | A file with all my records |
 | [`src/day/Help.tsx`](../src/day/Help.tsx) | The tips |
 | [`src/day/SignIn.tsx`](../src/day/SignIn.tsx), [`src/day/account.ts`](../src/day/account.ts) | Signing in, a forgotten password, and the messages when it fails (`WRONG`) |
@@ -598,6 +602,8 @@ flowchart LR
 | `home_settings` | App or paper, start date, country | Home, print |
 | `partner_links` | Which two people are linked | Home, Messages |
 | `notes` | What two people write to each other | Messages |
+| `push_subscriptions` | The devices that get notifications | Messages, Settings |
+| `notes_digest_state` | When the unread messages were last looked at | The morning reminder |
 | `period_logs` | Days of a period | Week, calendar |
 | `user_preferences` | My arrangement, names and settings | Everywhere |
 
@@ -666,13 +672,14 @@ flowchart LR
     CLOCK("Every 15 minutes") --> INDEX("index.ts<br/>decides and sends")
     INDEX --> DUE("due.ts<br/>home reminder")
     INDEX --> WEEK("weekly.ts<br/>weekly email")
+    INDEX --> PUSH("unread.ts<br/>unread messages, to the phone")
     DUE --> LOOKF("look.ts<br/>how it looks")
     WEEK --> LOOKF
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef mail fill:#e5b0bc,stroke:#cf8f9e,color:#5b2f3a,rx:12,ry:12
     classDef look fill:#dcdfc4,stroke:#bfc49b,color:#51562f,rx:12,ry:12
     class CLOCK step
-    class INDEX,DUE,WEEK mail
+    class INDEX,DUE,WEEK,PUSH mail
     class LOOKF look
 ```
 
@@ -681,6 +688,7 @@ flowchart LR
 | Which hour a reminder starts with, or that it repeats after 7 days | `REMIND_AT`, `AGAIN` in [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) |
 | Its words | `TITLE`, `WHY`, `emailOf` in [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) |
 | The day and words of the weekly email | `MONDAY`, `TITLE`, `weeklyEmail` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) |
+| From when the phones are reminded of unread messages | `UNREAD_AT` in [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
 | Sending | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
 | How often it looks | The schedule in Supabase, written at the end of [`supabase/schema.sql`](../supabase/schema.sql) |
 
@@ -714,7 +722,7 @@ flowchart LR
 | Adding or changing on Diary, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
 | Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
-| Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx) |
+| Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx), [`src/lib/push.test.ts`](../src/lib/push.test.ts) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
 | Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts) |
@@ -759,6 +767,7 @@ The browser tests need a special build first: see [testing](architecture.md#test
 | A symptom I added in the code doesn't show | My own list wins, see [Stool](#stool) |
 | My change isn't on the phone | Was it pushed, and did the checks pass? Then close and open the app once |
 | No email came | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts), and the function's log in Supabase |
+| No notification came | Settings → Message notifications on that phone, then the log of `notify-message` in Supabase |
 | A test says `make it a part` | I built something that is already in [`src/day/parts/`](../src/day/parts/) |
 | A test says a colour or size is typed again | Use the name from [`src/day/styles/day.css`](../src/day/styles/day.css) instead |
 

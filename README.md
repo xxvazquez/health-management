@@ -41,6 +41,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Messages** | Conversations with your partner, on Home: the last ones and your favourites, with "New" on what you haven't read and how many at the bottom bar |
 | **One conversation** | Write below it and send with Enter. Tap a message twice, or hold it, to react, copy or reply. Below the last one it says whether it was sent or read. What you didn't send stays as a draft on this phone |
+| **Notifications** | Your phone says who wrote, never what. A tap opens the conversation, and the app's icon shows how many are new. What is still unread comes back once the next morning, and **Remind** under a message asks again. Off or on for each device in Settings. On an iPhone only in the installed app |
 | **Print** | The sheets of a month as one PDF, for routines or for home tasks, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Home |
 | **Weekly email** | Off until turned on in Settings. On Mondays it says that Trends has a new week, with a link and nothing that was recorded |
@@ -48,7 +49,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **As you left it** | Diary, Trends and Home stay where and how they were when you go to another one, and also when the phone closes the app, until the day ends. A task, an exercise or a stool choice not saved yet opens again too |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, you see what differs, and when each was saved, and keep the old or the new one |
-| **Settings** | Which areas Diary shows, how many days stand at the top, the weekly email, a copy of all your records in one file, Help, and your account with Sign out |
+| **Settings** | Which areas Diary shows, how many days stand at the top, the weekly email, notifications of messages, a copy of all your records in one file, Help, and your account with Sign out |
 
 ---
 
@@ -135,7 +136,7 @@ src/
   lib/                sign-in, the copy of all records, reordering a list, the version
 supabase/schema.sql   the database
 e2e/                  browser tests
-supabase/functions/   home-reminders sends the emails
+supabase/functions/   home-reminders sends the emails, notify-message the notifications
 scripts/              make the icons, the lettering, the palette and the licences
 docs/                 the detail behind this page
 ```

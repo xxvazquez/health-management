@@ -51,8 +51,8 @@ function version(table: TableName, base: Row): Row {
   return TABLES[table].versioned ? { ...identity(table, base), updated_at: base.updated_at } : outgoing(table, base);
 }
 
-/** The only place that writes to the database. */
-export function supabaseServer(client: SupabaseClient): Server {
+/** The only place that writes records to the database. `onAdded` hears of each new one that is there. */
+export function supabaseServer(client: SupabaseClient, onAdded?: (table: TableName, row: Row) => void): Server {
   const signal = () => AbortSignal.timeout(TIMEOUT_MS);
   /** To a stranger the database answers "no such record", not "no". Taken as
    * an answer, that would make records disappear here. */
@@ -84,7 +84,9 @@ export function supabaseServer(client: SupabaseClient): Server {
     },
     async insert(table, row) {
       await as(row.user_id);
-      return arriving(table, row.user_id, read((await client.from(table).insert(outgoing(table, row)).select().abortSignal(signal()).single()) as Answer<Row>));
+      const added = read((await client.from(table).insert(outgoing(table, row)).select().abortSignal(signal()).single()) as Answer<Row>);
+      onAdded?.(table, added);
+      return arriving(table, row.user_id, added);
     },
     async update(table, base, row) {
       await as(base.user_id);

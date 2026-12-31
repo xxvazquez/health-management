@@ -26,6 +26,8 @@ What Lauva stores for **stool**, **workout**, **routines**, **home tasks** and *
 | `home_settings` | What the two set for their home | Changed |
 | `partner_links` | Which two people are linked | Only read |
 | `notes` | The [messages](#messages) two linked people write to each other | Added, deleted. Of a sent one only the read hour, the favourite and the reactions change |
+| `push_subscriptions` | The devices on which a person gets [notifications](architecture.md#notifications), and the address of each | Added when the app opens, deleted when they are turned off or on signing out |
+| `notes_digest_state` | The last day `home-reminders` looked for unread messages of a person | Not used by the app |
 | `habit_items`, `habit_logs` | Earlier habits, and the days they were marked | Only read, to make a [routine](#routines) of one |
 | `period_logs` | One row per day of a period. `intensity` is empty for a day marked in the calendar | Recorded in the calendar, and shown as a line there and in the week |
 
