@@ -146,6 +146,7 @@ flowchart LR
 
 | When | What happens |
 |---|---|
+| Signing in | It says that there is no connection |
 | The app is opened offline | It opens after one earlier visit: the service worker (`public/sw.js`) has kept the page and its files, and the records are on the device |
 | Signing out | The person's records leave the device. With a change that isn't sent yet, all of them stay until the next sign-in |
 | The sign-in is too old and can't be renewed | The person still sees their records. Only a no from the server leads to the sign-in page |

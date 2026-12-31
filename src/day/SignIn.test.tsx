@@ -25,6 +25,9 @@ it("asks to sign in, says when it is wrong, and opens Day without sample data", 
   auth.signInWithPassword.mockResolvedValueOnce({ error: { code: "invalid_credentials" } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("don’t match");
+  auth.signInWithPassword.mockResolvedValueOnce({ error: { status: 0 } });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("No connection"));
   expect(auth.signInWithPassword).toHaveBeenLastCalledWith({ email: "me@example.com", password: "secret" });
 
   auth.signInWithPassword.mockImplementationOnce(async () => {

@@ -14,3 +14,6 @@ const inWords = new Intl.Collator(undefined, { sensitivity: "base", numeric: tru
 /** From A to Z, by the word each is known by. */
 export const sortedBy = <T,>(items: T[], word: (item: T) => string): T[] => [...items].sort((a, b) => inWords.compare(word(a), word(b)));
 export const isSortedBy = <T,>(items: T[], word: (item: T) => string): boolean => sortedBy(items, word).every((item, i) => item === items[i]);
+
+/** When something needs the internet and it can't be reached. */
+export const NO_CONNECTION = "No connection. Try again once you’re connected.";

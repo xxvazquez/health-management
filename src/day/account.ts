@@ -6,6 +6,7 @@ import { supabaseServer } from "@/data/server";
 import { openStore } from "@/data/store";
 import { supabase, supabaseUrl } from "@/lib/supabase/client";
 import { savedSession } from "@/lib/supabase/savedSession";
+import { NO_CONNECTION } from "./parts/words";
 
 /** Without a real project Day shows sample data. */
 export const connected = Boolean(supabase && supabaseUrl && !new URL(supabaseUrl).hostname.endsWith(".invalid"));
@@ -65,8 +66,11 @@ const WRONG: Record<string, string> = {
   weak_password: "That password is too easy to guess. Try a longer one.",
   same_password: "That’s the password you already have.",
 };
-/** What went wrong in words, or null when nothing did. */
-const inWords = (error: { code?: string } | null, otherwise: string) => (error ? (WRONG[error.code ?? ""] ?? `${otherwise} Try again in a moment.`) : null);
+/** What went wrong in words, or null when nothing did. A status of 0 means that no answer came at all. */
+const inWords = (error: { code?: string; status?: number } | null, otherwise: string) => {
+  if (!error) return null;
+  return error.status === 0 ? NO_CONNECTION : (WRONG[error.code ?? ""] ?? `${otherwise} Try again in a moment.`);
+};
 
 export async function signIn(email: string, password: string): Promise<string | null> {
   const { error } = await supabase!.auth.signInWithPassword({ email, password });
