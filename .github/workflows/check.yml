@@ -1,6 +1,6 @@
 name: Check
 
-# On main, deploy.yml runs these checks itself and publishes only if they pass.
+# On main, deploy.yml and deploy-functions.yml run these checks themselves and publish only if they pass.
 on:
   push:
     branches: ["feature/**"]

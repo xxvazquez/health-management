@@ -957,7 +957,7 @@ Change all of them together:
 - **`/log`,** because an icon on a phone may still open it.
 - **The name `weight_kg`,** although it also holds minutes.
 - **Tables the app doesn't show.**
-- **The checks before publishing** in [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
+- **The checks before publishing** in [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) and [`.github/workflows/deploy-functions.yml`](../.github/workflows/deploy-functions.yml).
 - **`CONTENT_SECURITY_POLICY` in [`src/app/layout.tsx`](../src/app/layout.tsx).** It lists who the app may talk to. A new outside service doesn't work until it is added there.
 
 ---
@@ -1013,7 +1013,7 @@ Look at it as narrow as a phone: 375 pixels.
 | What I push to `main` | What happens |
 |---|---|
 | Anything | All checks run, and only if they pass is it live at lauva.pl |
-| Something in [`supabase/functions/`](../supabase/functions/) | The emails and notifications are updated as well. ⚠️ This doesn't wait for the checks, so run them before pushing |
+| Something in [`supabase/functions/`](../supabase/functions/) | The emails and notifications are updated as well, also only if all checks pass |
 | Something in [`supabase/schema.sql`](../supabase/schema.sql) | **Nothing.** I run the SQL myself, before pushing |
 
 ---
@@ -1025,4 +1025,4 @@ This guide is compared with the code every Monday.
 | Date | What changed |
 |---|---|
 | 26 December 2026 | First version |
-| 31 December 2026 | Added graph colours, the period card, notifications and more tests and database checks. Corrected how a new area gets its colour, and that emails don't wait for the checks |
+| 31 December 2026 | Added graph colours, the period card, notifications and more tests and database checks. Corrected how a new area gets its colour |

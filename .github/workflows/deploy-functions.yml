@@ -24,8 +24,23 @@ on:
 # The VAPID keys sign the notifications of messages. The public one is also
 # built into the app (deploy.yml), so both must be of the same pair.
 
+concurrency:
+  group: functions
+  cancel-in-progress: true
+
 jobs:
+  checks:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+
+  supabase-checks:
+    uses: ./.github/workflows/check-supabase.yml
+    permissions:
+      contents: read
+
   deploy:
+    needs: [checks, supabase-checks]
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
