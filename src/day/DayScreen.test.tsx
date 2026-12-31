@@ -328,7 +328,9 @@ describe("the calendar", () => {
     expect(screen.queryByRole("region", { name: "Stool: This week" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Workout: This week" })).toBeNull();
     tap(/^Calendar, /);
-    tap("Today", await sheet());
+    const month = await sheet();
+    fireEvent.change(within(month).getByRole("combobox", { name: "Month" }), { target: { value: today.slice(0, 7) } });
+    tap(new RegExp(`^${dayAndMonth(today)}`), month);
     const week = await screen.findByRole("region", { name: "Stool: This week" });
     expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
     // A day chosen in one card changes neither the other nor the top, and leads back from there.

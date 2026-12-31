@@ -9,7 +9,7 @@ import { Month } from "./parts/Month";
 import { NotSaved } from "./parts/NotSaved";
 import { Split } from "./parts/Split";
 import { TypeIcon } from "./stool/stoolIcons";
-import { Confirm, Sheet, Tools } from "./parts/Sheet";
+import { Confirm, Sheet } from "./parts/Sheet";
 import { useChanges } from "./parts/useSaving";
 import { sidesOf, type Counts, type Who } from "./home/home";
 import { band, BANDS, clockIn, face, furthest, type Stool } from "./stool/stool";
@@ -48,7 +48,7 @@ export function Calendar({ day, start, today, stools, period, recording = false,
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
   return (
-    <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />} also={day !== today && <Tools><button aria-label="Today" onClick={() => onPick(today)}><Icon name="latest" /></button></Tools>}>
+    <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
       {failed && <NotSaved />}
       <div className={weeks.length > 5 ? "days six" : "days"}>
         <Weekdays />
