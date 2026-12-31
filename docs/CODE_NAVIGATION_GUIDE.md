@@ -462,6 +462,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/home/HomePrint.tsx`](../src/day/home/HomePrint.tsx) | Choosing what to print |
 | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) | **What** stands on which printed sheet |
 | [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | **How** the sheet is drawn, with its own colours and sizes |
+| [`src/day/home/printer.ts`](../src/day/home/printer.ts) | Fetches the PDF code ahead of time, so printing works offline |
 | [`src/day/home/holidays.ts`](../src/day/home/holidays.ts) | Bank holidays, from date.nager.at |
 
 **Be careful**

@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { useFolding } from "../parts/Card";
 import type { Calendar } from "../Calendar";
@@ -10,7 +10,11 @@ import { HomeCard } from "./HomeCard";
 import { HomeEdit } from "./HomeEdit";
 import type { Filled } from "./HomePaper";
 import { HomePrint } from "./HomePrint";
+import { keepPrinter } from "./printer";
 import { useHome, WhichList } from "./useHome";
+
+/** Opening the app comes first. */
+const PRINTER_MS = 2000;
 
 type Paper = Pick<ComponentProps<typeof Month>, "month" | "recorded" | "onPick">;
 
@@ -27,6 +31,12 @@ function useCard(list: ListName, { day, today, record, onTrends }: Pick<Chosen, 
   /** Kept here, so that a second tap still takes back what was filled in from paper after a look at another place. */
   const [filled] = useState<Filled>(() => new Map());
   const folding = useFolding(list);
+  const pictures = tasks.flatMap(({ icon }) => icon ?? []).join(" ");
+  useEffect(() => {
+    if (!paper) return;
+    const timer = window.setTimeout(() => void keepPrinter(pictures.split(" ").filter(Boolean)).catch(() => undefined), PRINTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [paper, pictures]);
   const close = () => setOpen(null);
   const about = (what: ReactNode) => <WhichList value={list}>{what}</WhichList>;
   return {

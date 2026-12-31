@@ -114,7 +114,7 @@ flowchart LR
 | | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
 | | `HomePaper`, `Circles`, `WhoBox` | A month filled in from paper, the circles of one task, who did it |
-| | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, bank holidays |
+| | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `printer.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, keeping what draws it for offline, bank holidays |
 
 ## Saving
 
@@ -147,8 +147,9 @@ flowchart LR
 
 | When | What happens |
 |---|---|
-| Signing in | It says that there is no connection |
 | The app is opened offline | It opens after one earlier visit: the service worker (`public/sw.js`) has kept the page and its files, and the records are on the device |
+| The sheets are printed | Who tracks on paper can make even the first PDF: shortly after opening with a connection, what draws it is fetched and kept (`keepPrinter` in `printer.ts`). If it still can't be loaded, Print says that there is no connection, or offers to load Lauva again |
+| Signing in | It says that there is no connection |
 | Signing out | The person's records leave the device. With a change that isn't sent yet, all of them stay until the next sign-in |
 | The sign-in is too old and can't be renewed | The person still sees their records. Only a no from the server leads to the sign-in page |
 | The server can't be reached | A line at the top says how many are only on this phone. With none waiting it says that the records may not be the latest |

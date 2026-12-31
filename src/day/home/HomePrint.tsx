@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { keep } from "../copy";
 import { Things } from "../parts/Things";
 import { Word } from "../parts/Button";
@@ -9,12 +9,13 @@ import { Icon } from "../parts/icons";
 import { Hint, Quiet } from "../parts/Message";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
-import { sameWord } from "../parts/words";
+import { NO_CONNECTION, sameWord } from "../parts/words";
 import { addMonths, monthName } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
 import { Picture } from "../parts/pictures";
 import { kindSpan, paperPages, sheetFileName, sheetPages, type SheetKind, type SheetPage } from "./sheets";
 import type { ListSettings } from "./home";
+import { loadPrinter } from "./printer";
 import { useHome } from "./useHome";
 
 const KINDS: { name: string; kinds: SheetKind[] }[] = [
@@ -34,7 +35,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const [half, setHalf] = useState(false);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
-  const [wrong, setWrong] = useState("");
+  const [wrong, setWrong] = useState<ReactNode>(null);
   const countries = useMemo(() => holidayCountries(), []);
   /** Made, but not shared or saved yet. */
   const [ready, setReady] = useState<File | null>(null);
@@ -49,7 +50,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const country = settings.country ?? "";
   const off = country ? daily.map((page) => page.name).filter((name) => settings.holidaysOff?.some((other) => sameWord(other, name))) : [];
   const store = (changed: (now: ListSettings) => Partial<ListSettings>) => {
-    setWrong("");
+    setWrong(null);
     setReady(null);
     void change(async () => [await set(changed)]);
   };
@@ -61,7 +62,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const make = async () => {
     if (busy) return;
     setBusy(true);
-    setWrong("");
+    setWrong(null);
     try {
       let file = ready;
       if (!file) {
@@ -70,8 +71,20 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           setWrong("Couldn’t get the bank holidays. Try again, or choose None.");
           return setBusy(false);
         }
-        const { buildSheetsPdf } = await import("./sheetsPdf");
-        const bytes = await buildSheetsPdf(words.file, paperPages(chosen, first, { started, fromHalf: half }), (day, category) => off.includes(category) && days.has(day));
+        const printer = await loadPrinter().catch(() => null);
+        if (!printer) {
+          setWrong(
+            navigator.onLine ? (
+              <>
+                Lauva has to load again to print. <Word onClick={() => window.location.reload()}>Load again</Word>
+              </>
+            ) : (
+              NO_CONNECTION
+            ),
+          );
+          return setBusy(false);
+        }
+        const bytes = await printer.buildSheetsPdf(words.file, paperPages(chosen, first, { started, fromHalf: half }), (day, category) => off.includes(category) && days.has(day));
         file = new File([bytes as BlobPart], sheetFileName(words.file, first, half), { type: "application/pdf" });
       }
       // The next weekly and yearly sheets follow on from the first ones printed.
@@ -80,7 +93,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
       if (await keep(file)) onClose();
       else setReady(file);
     } catch {
-      setWrong("Couldn’t make the PDF. Try again.");
+      setWrong(navigator.onLine ? "Couldn’t make the PDF. Try again." : NO_CONNECTION);
     }
     setBusy(false);
   };

@@ -312,8 +312,16 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
   }
 }
 
+const FONTS = ["Inter-Regular.ttf", "Inter-Light.ttf", "Inter-Bold.ttf"];
+const fontFile = (name: string) => `/fonts/${name}`;
+
+/** Fetches the letters that aren't kept yet, so that the service worker keeps them. */
+export async function keepFonts() {
+  for (const name of FONTS) if (!(await caches.match(fontFile(name)))) await fetch(fontFile(name));
+}
+
 async function fontBytes(name: string): Promise<ArrayBuffer> {
-  const response = await fetch(`/fonts/${name}`);
+  const response = await fetch(fontFile(name));
   if (!response.ok) throw new Error(`Font ${name}: ${response.status}`);
   return response.arrayBuffer();
 }
@@ -322,7 +330,7 @@ async function fontBytes(name: string): Promise<ArrayBuffer> {
 export async function buildSheetsPdf(title: string, papers: PaperPage[], isOff: (iso: string, category: string) => boolean): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  const [regular, light, bold] = await Promise.all(["Inter-Regular.ttf", "Inter-Light.ttf", "Inter-Bold.ttf"].map(async (f) => doc.embedFont(await fontBytes(f), { subset: false })));
+  const [regular, light, bold] = await Promise.all(FONTS.map(async (f) => doc.embedFont(await fontBytes(f), { subset: false })));
   const keys = new Set<string>();
   for (const p of papers) {
     for (const s of p.part) for (const t of s.rows) if (t.icon) keys.add(t.icon);

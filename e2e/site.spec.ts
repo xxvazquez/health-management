@@ -20,6 +20,24 @@ test.describe("without a connection", () => {
     await page.getByRole("button", { name: "Add stool type 4" }).click();
     await expect(page.getByRole("dialog", { name: "Stool" })).toBeVisible();
   });
+
+  test("the first PDF of the sheets can be made", async ({ page, context }) => {
+    await page.goto("/demo/");
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByRole("button", { name: "Edit our home" }).click();
+    await page.getByRole("switch", { name: "Track on paper" }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    // The last of the letters comes after the file that draws.
+    await expect.poll(() => page.evaluate(async () => Boolean(await caches.match("/fonts/Inter-Bold.ttf")))).toBe(true);
+    await context.setOffline(true);
+    // Only what is kept is left after loading again.
+    await page.reload();
+    await page.getByRole("button", { name: "Print the sheets" }).click();
+    await page.evaluate(() => Object.defineProperty(navigator, "canShare", { value: () => false }));
+    const saved = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Make PDF" }).click();
+    expect((await saved).suggestedFilename()).toMatch(/\.pdf$/);
+  });
 });
 
 test.describe("an address that doesn't exist", () => {
