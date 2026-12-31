@@ -56,6 +56,15 @@ const ONE: Record<TableName, Row> = {
   user_preferences: { prefs: { sections: ["stool"] } },
 };
 
+it("tells another window with the same records what changed", async () => {
+  const window = await openStore(`phone-${n}`);
+  const told = vi.fn();
+  window.onChange(told);
+  await put(stool());
+  await vi.waitFor(() => expect(told).toHaveBeenCalledOnce());
+  window.close();
+});
+
 describe("every kind of record", () => {
   it.each(TABLE_NAMES)("%s is added offline, sent, changed and deleted", async (table) => {
     far.put("categories", { ...ONE.categories, user_id: ME });

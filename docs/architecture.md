@@ -129,6 +129,7 @@ flowchart LR
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
 | Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records |
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
+| Two windows agree | A change stored in one shows at once in another on the same device (`BroadcastChannel` in `store.ts`) |
 | Loading is careful | It asks only for the tables the screen shows. It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 
 ## Every screen stays as it was left

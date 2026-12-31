@@ -91,7 +91,14 @@ export async function openStore(name = "lauva-day") {
     }
   }
   const listeners = new Set<() => void>();
-  const changed = () => listeners.forEach((listener) => listener());
+  const tell = () => listeners.forEach((listener) => listener());
+  /** Other windows with the same records open. A message never comes back to the one that sent it. */
+  const windows = "BroadcastChannel" in globalThis ? new BroadcastChannel(name) : null;
+  if (windows) windows.onmessage = tell;
+  const changed = () => {
+    tell();
+    if (!closed) windows?.postMessage(null);
+  };
 
   /** Stores every change or none of them. */
   async function save(owner: string, changes: Change[]): Promise<void> {
@@ -266,6 +273,7 @@ export async function openStore(name = "lauva-day") {
     },
     close() {
       closed = true;
+      windows?.close();
       connection.then((db) => db.close(), () => undefined);
     },
   };
