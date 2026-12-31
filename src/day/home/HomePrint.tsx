@@ -6,7 +6,7 @@ import { Things } from "../parts/Things";
 import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
-import { Hint, Quiet } from "../parts/Message";
+import { Hint, NotLoaded, Quiet } from "../parts/Message";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { NO_CONNECTION, sameWord } from "../parts/words";
@@ -73,15 +73,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
         }
         const printer = await loadPrinter().catch(() => null);
         if (!printer) {
-          setWrong(
-            navigator.onLine ? (
-              <>
-                Lauva has to load again to print. <Word onClick={() => window.location.reload()}>Load again</Word>
-              </>
-            ) : (
-              NO_CONNECTION
-            ),
-          );
+          setWrong(<NotLoaded to="print" />);
           return setBusy(false);
         }
         const bytes = await printer.buildSheetsPdf(words.file, paperPages(chosen, first, { started, fromHalf: half }), (day, category) => off.includes(category) && days.has(day));

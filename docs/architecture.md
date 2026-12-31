@@ -634,7 +634,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |
 | `Fields` | Rows to fill in, on the sign-in page and in a sheet. What is wrong with one stands right below it |
 | `Alone` | A page with only the logo, a message and the way on |
-| `Hint`, `Quiet` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; and something quiet to know |
+| `Hint`, `Quiet`, `NotLoaded` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; something quiet to know; and what to do when a part of the app did not load |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |
 | `useLeft` | A state that is still there when the app opens again on the same day |
 | `unsaved.ts` | `useForm` says which form is open over a list, and `useKeepUnsaved` keeps what it holds on the device with every change, for each person apart. Of something that exists only what differs is kept, so a change from the other phone stays |

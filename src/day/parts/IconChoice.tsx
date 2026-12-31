@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useState } from "react";
 import { Boxes } from "./Boxes";
 import { Word } from "./Button";
-import { Quiet } from "./Message";
+import { NotLoaded, Quiet } from "./Message";
 import { loadLibrary, nameOf, Picture, search, type Found } from "./pictures";
 import { OnBand } from "./Section";
 import { Sheet, Tools } from "./Sheet";
@@ -91,7 +91,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
         />
       </div>
       {!wanted && <Boxes {...box} heading="Common" words={common} inside={(key) => <Picture icon={key} name="" size={20} />} />}
-      {failed && <Quiet>Couldn’t load all icons. Connect to the internet and try again.</Quiet>}
+      {failed && <Quiet><NotLoaded to="show all icons" /></Quiet>}
       {some.length > 0 && (
         <Boxes
           {...box}
