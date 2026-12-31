@@ -43,11 +43,15 @@
 /* Dates alone. */
 .day .stretch > div:has(> .date:only-child) { min-height: 0; padding-bottom: 0; }
 .day .stretch > div:has(> .date:only-child) > .date { margin-bottom: 0; }
-/* In a card the boxes stand below the same dates. */
-.day .card .week { --date: 0px; }
-.day .card .stretch { padding-top: 0; }
-.day .card .stretch > div { min-height: 48px; padding-block: 3px; border-radius: 0; }
-/* The day chosen, in the grey of its date and paler, so its boxes stand out. */
-.day .card .stretch > [data-on] { background: color-mix(in srgb, var(--place) 60%, var(--card)); }
+/* In a card the dates stand in a band like that of a heading, from one edge to the other, and what was recorded on white below it. */
+.day .card .week { --bar: calc(var(--date) + 4px); background: linear-gradient(var(--band) calc(var(--bar) + 4px), transparent 0) border-box; }
+.day .card .stretch > div { min-height: calc(var(--bar) + 54px); padding-bottom: 3px; border-radius: 0; }
+.day .card .stretch > div::before { top: var(--bar); }
+.day .card button.date { margin-bottom: 11px; }
+.day .card .date[aria-pressed="true"] { background: var(--bar-tone); }
+/* The line of the period, on the white right below the band. */
+.day .card .date.period::before { bottom: -10px; }
+/* Below the date chosen its column is grey, paler than any box in it. */
+.day .card .stretch > [data-on] { background: linear-gradient(transparent var(--bar), color-mix(in srgb, var(--place) 60%, var(--card)) 0); }
 /* The place of something that was not done that day. */
 .day .week .box:empty { height: 42px; }

@@ -56,7 +56,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | White around boxes | The same above a group and below it. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
 | Rows | The same on a card, in a window and in Trends: the name in `--text`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin, also in a form. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. In a list to edit the arrow stands right before the icon that archives. One with a note under its name has 8px above and below |
-| Boxes in the week | Below History in the cards of Stool and Workout, in the same columns. That of the day chosen has the grey of its date at the top, paler so the boxes stand out. One box to a line, as wide as its day. In Workout an exercise keeps its line on every day, and a day without it has an empty place there |
+| Dates and boxes in a card | The dates of Stool and of Workout stand in a band in the colour of a heading, right below the header. The chosen one has the colour of the header behind it, and its column below is pale grey, so the boxes stand out. One box to a line, as wide as its day. The period is a line right below the band. In Workout an exercise keeps its line on every day, and a day without it has an empty place there |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
@@ -138,7 +138,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Layer | Look |
 |---|---|
 | Page | `--sky`, plain |
-| Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. On Diary and Home the dates of the week stand below it, and the chosen day has a grey-blue behind it (`--place`) |
+| Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. With Stool and Workout both hidden the dates stand below it on Diary, and the chosen day has a grey-blue behind it (`--place`) |
 | Card | White, with a fine edge and a soft shadow below it. On the sign-in it has the lighter shadow of the button |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |

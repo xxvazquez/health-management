@@ -64,9 +64,9 @@ function DaysShown() {
       {failed && <NotSaved />}
       <Row
         picture={<Tile icon="calendar" />}
-        name="Days at the top"
+        name="Days shown"
         end={
-          <Menu label="Days at the top" shown={String(now)} onPick={(days) => void change(async () => [showDays((await read("user_preferences"))[0], Number(days))])}>
+          <Menu label="Days shown" shown={String(now)} onPick={(days) => void change(async () => [showDays((await read("user_preferences"))[0], Number(days))])}>
             {DAYS_SHOWN.map((days) => (
               <option key={days}>{days}</option>
             ))}

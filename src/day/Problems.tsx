@@ -111,7 +111,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     ...(Object.keys(OWN) as OwnSection[]).map((section) => ({ name: SECTIONS[section], value: choicesOf(section, rows("stool_options"), preferences).map((choice) => choice.name).join(", ") })),
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
-    { name: "Days at the top", value: String(daysShown(preferences)) },
+    { name: "Days shown", value: String(daysShown(preferences)) },
     ...(["routines", "home"] as const).map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
     { name: "Weekly email", value: weeklyText(preferences) },
     ...named(AREAS.routines.name, settingsFacts(routineSettings(preferences, []))),

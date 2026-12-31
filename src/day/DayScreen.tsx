@@ -19,7 +19,7 @@ import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
 import { keepLeft, leftBy, useLeft } from "./parts/useLeft";
 import { Row, Tile } from "./parts/Row";
-import { KeepSections, Section } from "./parts/Section";
+import { KeepSections } from "./parts/Section";
 import { Confirm } from "./parts/Sheet";
 import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
@@ -29,7 +29,7 @@ import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { MyInitial } from "./home/useHome";
 import { useStoolDay } from "./stool/useStoolDay";
-import { dayOf, namedDay } from "./time";
+import { dayOf, menuMonth, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
 import { openTrial } from "./trial";
 import { Week, type Boxes } from "./Week";
@@ -87,6 +87,18 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
 
 const NONE = new Set<string>();
 
+/** The areas with dates of their own in their card. */
+const DATED = ["stool", "workout"] as const;
+type Dated = (typeof DATED)[number];
+/** The day chosen at the top, and any chosen since in the card of an area, on the day `on`. */
+type Choice = { on: string; day: string } & Partial<Record<Dated, string>>;
+
+const Back = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <button className="icon" aria-label={label} onClick={onClick}>
+    <Icon name="latest" />
+  </button>
+);
+
 function useToday(): string {
   const [today, setToday] = useState(() => dayOf(new Date()));
   useEffect(() => {
@@ -106,11 +118,12 @@ type Open = "calendar" | "problems" | "settings";
 function Day({ account, first }: { account?: Account; first: Place }) {
   const { owner, rows, waiting, arrived, unreachable } = useData();
   const today = useToday();
-  /** Null follows today. An earlier day stays chosen only until the day ends,
+  /** An earlier day stays chosen only until the day ends,
    * so that nothing is added to it by mistake the next morning. */
-  const [choice, setChoice] = useLeft<{ day: string; on: string } | null>("day", null);
-  const picked = choice?.on === today ? choice.day : null;
-  const day = picked ?? today;
+  const [choice, setChoice] = useLeft<Choice | null>("day", null);
+  const choices: Choice = choice?.on === today ? choice : { on: today, day: today };
+  const { day } = choices;
+  const dayIn = (area?: Dated) => (area && choices[area]) ?? day;
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
   // The link in an email of home reminders ends in #shared. A home task that wasn't saved opens again on Home.
@@ -156,25 +169,40 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   useBackCloses(from !== null, () => go(from!.place));
 
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
-  const pick = (date: string) => {
-    setSure(null);
-    setChoice(date === today ? null : { day: date, on: today });
+  /** Chooses a day in the card of an area, or at the top for the whole page. */
+  const pick = (date: string, area?: Dated) => {
+    setSure((now) => (area ? { ...now, [area]: undefined } : {}));
+    setChoice(area ? { ...choices, [area]: date } : { on: today, day: date });
   };
-  /** The earlier day on which one meant to record. It is asked once, and again after another day was chosen. What isn't planned is asked each time. */
-  const [sure, setSure] = useState<string | null>(null);
-  const [asked, setAsked] = useState<{ day: string; then: () => void; unplanned?: string } | null>(null);
-  const record = (then: () => void, unplanned?: string) => (!unplanned && (day === today || sure === day) ? then() : setAsked({ day, then, unplanned }));
+  /** The earlier day on which one meant to record, in the card of an area or in the others. It is asked once, and again after another day was chosen. What isn't planned is asked each time. */
+  const [sure, setSure] = useState<Partial<Record<Dated | "page", string>>>({});
+  const [asked, setAsked] = useState<{ day: string; area?: Dated; then: () => void; unplanned?: string } | null>(null);
+  const recordIn = (area?: Dated) => (then: () => void, unplanned?: string) => {
+    const on = dayIn(area);
+    if (!unplanned && (on === today || sure[area ?? "page"] === on)) then();
+    else setAsked({ day: on, area, then, unplanned });
+  };
+  /** The calendar opened from the dates of a card chooses a day only for that one. */
+  const [calendarOf, setCalendarOf] = useState<Dated | undefined>();
+  const openCalendar = (area?: Dated) => {
+    setCalendarOf(area);
+    setOpen("calendar");
+  };
 
-  const strip = { days, day, today, onPick: pick };
-  /** What each day of the week holds, inside the card of its area. */
-  const week = (area: Area, boxes: Boxes) => (
-    <Section heading="History" keep={`week ${area}`}>
-      <Week key={days} {...strip} of={AREAS[area].name} boxes={boxes} />
-    </Section>
-  );
-  const chosen = { day, today, dayNow: () => picked ?? dayOf(new Date()), record, week };
-  const stool = useStoolDay({ ...chosen, onTrends: () => go("trends", "stool") });
-  const workout = useWorkoutDay({ ...chosen, onTrends: () => go("trends", "workout") });
+  /** The dates to choose from, with what each day holds when it stands in the card of an `area`. */
+  const week = (area?: Dated, boxes?: Boxes) => <Week key={days} days={days} day={dayIn(area)} today={today} onPick={(date) => pick(date, area)} period={period} onToday={() => (pick(today, area), openCalendar(area))} of={area && AREAS[area].name} boxes={boxes} />;
+  const chosenIn = (area: Dated) => {
+    const on = dayIn(area);
+    return { day: on, today, dayNow: () => (on === today ? dayOf(new Date()) : on), record: recordIn(area), week: (boxes: Boxes) => week(area, boxes), back: on !== today && (
+        <>
+          <small>{menuMonth(on.slice(0, 7), today)}</small>
+          <Back label={`${AREAS[area].name}: back to today`} onClick={() => pick(today, area)} />
+        </>
+      ) };
+  };
+  const record = recordIn();
+  const stool = useStoolDay({ ...chosenIn("stool"), onTrends: () => go("trends", "stool") });
+  const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const routines = useRoutinesDay({ day, today, record, onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const areas: Record<Area, OnDay> = { stool, workout, routines };
@@ -195,29 +223,23 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       <>
         <Top title={placeName(one)}>
           {one === "day" && day !== today && (
-            <button className="icon" aria-label="Back to today" onClick={() => pick(today)}>
-              <Icon name="latest" />
-            </button>
+            <Back label="Back to today" onClick={() => pick(today)} />
           )}
           {one === "shared" && home.paper ? (
             <>
-              <button className="icon" aria-label={`Calendar, ${shownDay}`} onClick={() => setOpen("calendar")}>
+              <button className="icon" aria-label={`Calendar, ${shownDay}`} onClick={() => openCalendar()}>
                 <Icon name="calendar" />
               </button>
               <Month {...home.paper} last={today.slice(0, 7)} />
             </>
           ) : (
-            <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => setOpen("calendar")} />
+            <MenuButton label={`Calendar, ${shownDay}`} shown={shownDay} disabled={!arrived} onClick={() => openCalendar()} />
           )}
           {settings}
         </Top>
         {arrived ? (
           <>
-            {one === "day" && (
-              <div className="weekly">
-                <Week key={days} {...strip} period={period} onToday={() => (pick(today), setOpen("calendar"))} />
-              </div>
-            )}
+            {one === "day" && !DATED.some((area) => shownAreas.includes(area)) && <div className="weekly">{week()}</div>}
             {cards.map(({ name, card }) => (
               <Fragment key={name}>{card}</Fragment>
             ))}
@@ -239,17 +261,17 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       ))}
       {from && trends(from.card)}
       <Places now={place} onGo={go} />
-      {open === "calendar" && <Calendar day={day} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
+      {open === "calendar" && <Calendar day={dayIn(calendarOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, calendarOf), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
-      {asked?.day === day && (
+      {asked?.day === dayIn(asked?.area) && (
         <Confirm
-          question={asked.unplanned ? `Record “${asked.unplanned}”?` : `Record for ${namedDay(day)}?`}
-          note={asked.unplanned ? `It isn’t planned for ${day === today ? "today" : namedDay(day)}.` : `That isn’t today, ${namedDay(today)}.`}
+          question={asked.unplanned ? `Record “${asked.unplanned}”?` : `Record for ${namedDay(asked.day)}?`}
+          note={asked.unplanned ? `It isn’t planned for ${asked.day === today ? "today" : namedDay(asked.day)}.` : `That isn’t today, ${namedDay(today)}.`}
           action="Record"
           undoable
           onYes={() => {
-            setSure(day);
+            setSure((now) => ({ ...now, [asked.area ?? "page"]: asked.day }));
             setAsked(null);
             asked.then();
           }}

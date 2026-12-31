@@ -90,8 +90,8 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the week that stands in their cards |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days at the top (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
@@ -179,11 +179,11 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Marked in the calendar: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
-| An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and on Diary the arrow before it leads back to today. On Home the calendar does. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
-| Days at the top | On Diary. The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
+| An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and on Diary the arrow before it leads back to today. It is the day of Routines and of the whole page: choosing one there moves Stool and Workout too. On Home the calendar does. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
+| Dates in Stool and Workout | Each card has its own (`Week`): the last seven days, or 3 to 6 as chosen in Settings. A tap or a swipe there chooses a day only for that card, and so does the calendar opened with a tap on its today. While it isn't today, the header says the month and has an arrow back. With both areas hidden the dates stand at the top of Diary |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
-| History, in Stool and Workout | What was recorded on those days, in columns right below the dates. A swipe over either moves both |
-| Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen, and again after another was chosen (`record` in `DayScreen`) |
+| Below the dates | What was recorded on those days, each in the column of its date |
+| Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen in that card, and again after another was chosen (`recordIn` in `DayScreen`) |
 | Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
 | A time still to come | Isn't saved |
 | A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
@@ -224,11 +224,11 @@ Every section except Type can also be archived as a whole.
 | An exercise already done that day | Is marked. A tap opens what is recorded, with + in the header for another weight, so nothing is added twice by mistake |
 | An archived exercise | Still stands in the card on a day it was done |
 
-### History and the arrow
+### The dates and the arrow
 
 | What | Rule |
 |---|---|
-| A box in History | The last number of an exercise on that day, without its unit. A tap opens it, also on another day than the one chosen |
+| A box below a date | The last number of an exercise on that day, without its unit. A tap opens it, also on another day than the one chosen |
 | Its line | The same on every day, in the order of the rows below it (`linesOf`). An exercise without any record has none, and an archived one only in a week it was done |
 | The weight in a row | Today the last one, also of an earlier day. On an earlier day only what was done on it, so an exercise not done then stands without a weight |
 | The arrow beside a weight | Up or down when it is more or less than the last weight of the day before it on which the exercise was done (`moreThanBefore`). The same, or the first one, has none |
@@ -266,7 +266,7 @@ Two linked people (`partner_links`) have one list. Both see, change and record e
 - The other one's changes arrive when the app is opened or the connection returns.
 - Each person has a colour, the same on both phones (`looksOf`), and an initial: the first letter of their own email, and of the name they gave the other one (`MyInitial`, `partnerName`).
 - A letter in a box in the header of the card says who the next taps are for. Each tap on it goes on: one, the other, both (`WhoBox`).
-- Home has the same date as Diary, chosen in the calendar, which opens from the date at the top, or on paper from the icon beside the month. The row of days is only on Diary. How many each did a day stands [in the calendar](#in-the-calendar).
+- Home has the same date as Diary, chosen in the calendar, which opens from the date at the top, or on paper from the icon beside the month. A row of days is only on Diary. How many each did a day stands [in the calendar](#in-the-calendar).
 
 ### In the app or on paper
 

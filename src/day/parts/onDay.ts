@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Boxes } from "../Week";
 
-/** What each area is told about the day that is chosen. */
+/** What each area is told about the day that is chosen for it. */
 export interface Chosen {
   day: string;
   today: string;
@@ -10,8 +10,10 @@ export interface Chosen {
   onTrends: () => void;
   /** Does what records something new. On an earlier day, or for what isn't planned on this one and is `unplanned` by that name, only after asking. */
   record: (then: () => void, unplanned?: string) => void;
-  /** Its week, to stand first in its card, with what a day holds. */
-  week: (area: "stool" | "workout", boxes: Boxes) => ReactNode;
+  /** The dates to choose from, to stand first in its card, with what each day holds. */
+  week: (boxes: Boxes) => ReactNode;
+  /** The month and the way back to today, for the header of its card, while another day is chosen. */
+  back: ReactNode;
 }
 
 /** What each area brings. Its sheets are its own business, and open over any place. */

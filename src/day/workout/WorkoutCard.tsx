@@ -11,8 +11,8 @@ import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
 import { amount, changeText, linesOf, moreThanBefore, type Exercise, type Lift } from "./workout";
 
-/** The person's exercises: what was done on the days at the top, and below it each with its weight and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
-export function WorkoutCard({ day, today, exercises, done, week, onOpen, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
+/** The person's exercises: the dates with what was done on them, and below it each with its weight and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
+export function WorkoutCard({ day, today, exercises, done, week, back, onOpen, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; back: ReactNode; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const { lifts, byDay } = useWorkout();
   const lift = (id: string) => done.find((one) => one.item_id === id);
@@ -47,8 +47,8 @@ export function WorkoutCard({ day, today, exercises, done, week, onOpen, onPick,
   /** An archived one still shows on a day it was done. */
   const offered = exercises.filter((exercise) => exercise.on || lift(exercise.id));
   return (
-    <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" onEdit={onEdit} onTrends={onTrends} {...folding}>
-      {lifts.length > 0 && week(boxes)}
+    <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" tools={back} onEdit={onEdit} onTrends={onTrends} {...folding}>
+      {week(boxes)}
       {offered.length > 0 ? (
         <Things
           heading="Log"

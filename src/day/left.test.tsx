@@ -59,7 +59,7 @@ it("finds each place as far down and as it was left, and a second tap on it goes
 
 it("opens as it was left after the phone closed the app, and afresh on another day", async () => {
   open();
-  await press(new RegExp(`^${wholeDay(addDays(today, -2))}`));
+  fireEvent.click(within(await screen.findByRole("region", { name: "Workout: This week" })).getByRole("button", { name: new RegExp(`^${wholeDay(addDays(today, -2))}`) }));
   await goTo("Trends");
   fireEvent.change(await period(), { target: { value: "Everything" } });
   window.scrollY = 300;
@@ -70,11 +70,11 @@ it("opens as it was left after the phone closed the app, and afresh on another d
   expect(await period()).toHaveValue("Everything");
   expect(window.scrollY).toBe(300);
   await goTo("Diary");
-  expect(await screen.findByRole("button", { name: "Back to today" })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: "Workout: back to today" })).toBeInTheDocument();
   cleanup();
   const left = JSON.parse(window.localStorage.getItem("lauva-left")!) as object;
   window.localStorage.setItem("lauva-left", JSON.stringify({ ...left, on: addDays(today, -1) }));
   open();
   await screen.findByRole("button", { name: "Calendar, Today" });
-  expect(screen.queryByRole("button", { name: "Back to today" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Workout: back to today" })).not.toBeInTheDocument();
 });

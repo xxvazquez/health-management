@@ -12,21 +12,23 @@ interface Days {
   day: string;
   today: string;
   onPick: (day: string) => void;
+  /** The days of the period, with a line under their date. */
+  period: Set<string>;
+  /** What a tap on today does instead. */
+  onToday?: () => void;
+  /** The card it stands in, and what each day holds there. */
+  of?: string;
+  boxes?: Boxes;
 }
 
 /** What a day holds, told with which days it is shown. */
 export type Boxes = (day: string, week: string[]) => ReactNode;
-/** What each day holds, in the card of what is recorded. The dates stand at the top of the page, over the same columns. */
-type InCard = { of: string; boxes: Boxes };
-/** Only the dates. `onToday` is what a tap on today does instead. */
-type WithDates = { of?: undefined; period: Set<string>; onToday?: () => void };
 
 /** As many `days` as chosen in Settings with today last, and those before them a swipe to the right
  * away. Seven days are a week here, and so are fewer. Beside a whole one the last day of the
  * week before shows at the left. Weeks are counted back from this one, 0. The week on screen
- * always holds the chosen day: a swipe takes the day in the same place of the other week, and
- * every strip on the page goes there. */
-export function Week({ days, day, today, onPick, ...which }: Days & (InCard | WithDates)) {
+ * always holds the chosen day: a swipe takes the day in the same place of the other week. */
+export function Week({ days, day, today, onPick, period, onToday, of, boxes }: Days) {
   const strip = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const chosen = Math.floor(daysBetween(day, today) / days);
@@ -64,28 +66,22 @@ export function Week({ days, day, today, onPick, ...which }: Days & (InCard | Wi
   };
 
   const span = chosen === 0 ? (days === 7 ? "This week" : `Last ${days} days`) : `${dayAndMonth(addDays(last, 1 - days))} to ${dayAndMonth(last)}`;
-  /** One day: its date, or in a card only its name for a screen reader. */
+  /** One day: its date, and in a card what it holds. */
   const column = (date: string, _: number, shown: string[]) => {
-    if (which.of !== undefined)
-      return (
-        <div key={date} data-on={date === day || undefined} role="group" aria-label={wholeDay(date)}>
-          <div className="kind">{which.boxes(date, shown)}</div>
-        </div>
-      );
-    const { period, onToday } = which;
     const opens = date === today ? onToday : undefined;
     return (
-      <div key={date} data-on={date === day || undefined}>
+      <div key={date} data-on={date === day || undefined} role={boxes && "group"} aria-label={boxes && wholeDay(date)}>
         <button className={`date${date === today ? " now" : ""}${period.has(date) ? " period" : ""}`} aria-pressed={date === day} aria-haspopup={opens && "dialog"} aria-label={`${wholeDay(date)}${period.has(date) ? ", period" : ""}`} onClick={opens ?? (() => onPick(date))}>
           {write(date, { weekday: "short" })}
           <span>{dateOfMonth(date)}</span>
         </button>
+        {boxes && <div className="kind">{boxes(date, shown)}</div>}
       </div>
     );
   };
 
   return (
-    <section className={`week days${days}`} aria-label={which.of ? `${which.of}: ${span}` : span} ref={strip} onClick={tapped} onScroll={moved} onScrollEnd={settle}>
+    <section className={`week days${days}`} aria-label={of ? `${of}: ${span}` : span} ref={strip} onClick={tapped} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(Math.ceil(DAYS / days), chosen + 2) }, (_, week) => (
         <div key={week} className={days === 7 && week === chosen + 1 ? "stretch beside" : "stretch"} inert={week !== chosen}>
           {(week === chosen || Math.abs(week - near) < 2) && Array.from({ length: days }, (_, i) => addDays(today, i + 1 - days * (week + 1))).map(column)}

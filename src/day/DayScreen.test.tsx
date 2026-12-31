@@ -43,6 +43,8 @@ const open = async () => {
   await waitFor(async () => expect(await source.store.rows(ME, "stool_logs")).toHaveLength(far.rows("stool_logs").length));
 };
 const tap = (name: string | RegExp, within1: HTMLElement = document.body) => fireEvent.click(within(within1).getByRole("button", { name }));
+/** The dates in the card of an area. */
+const datesOf = (area: string) => within(screen.getByRole("region", { name: new RegExp(`^${area}: `) }));
 const sheet = () => screen.findByRole("dialog");
 /** The saved stool on screen, opened to change it. */
 const change = async () => {
@@ -147,7 +149,7 @@ describe("stool on Day", () => {
   it("on an earlier day starts at the hour it is now, and takes another from the wheels", async () => {
     await open();
     const day = addDays(today, -2);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${wholeDay(day)}$`) }));
+    fireEvent.click(datesOf("Stool").getByRole("button", { name: wholeDay(day) }));
     const before = momentOf(day, clockOf(new Date()));
     tap("Add stool type 5");
     expect(stools()).toHaveLength(0);
@@ -171,17 +173,15 @@ describe("stool on Day", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${today}T20:00`) });
     try {
       await open();
-      const long = (day: string) => new RegExp(`^${wholeDay(day)}$`);
-      const shown = () => screen.getByRole("button", { name: /^Calendar, / });
-      fireEvent.click(screen.getByRole("button", { name: long(addDays(today, -2)) }));
-      const chosen = shown().textContent;
-      expect(chosen).toBe(namedDay(addDays(today, -2)));
+      const chosen = () => datesOf("Stool").getAllByRole("button", { pressed: true }).map((one) => one.getAttribute("aria-label"));
+      fireEvent.click(datesOf("Stool").getByRole("button", { name: wholeDay(addDays(today, -2)) }));
+      expect(chosen()).toEqual([wholeDay(addDays(today, -2))]);
       vi.setSystemTime(new Date(`${addDays(today, 1)}T02:30`));
       fireEvent(document, new Event("visibilitychange"));
-      expect(shown()).toHaveTextContent(chosen!);
+      expect(chosen()).toEqual([wholeDay(addDays(today, -2))]);
       vi.setSystemTime(new Date(`${addDays(today, 1)}T08:00`));
       fireEvent(document, new Event("visibilitychange"));
-      expect(shown()).toHaveTextContent(/^Today$/);
+      expect(chosen()).toEqual([wholeDay(addDays(today, 1))]);
       tap("Add stool type 4");
       await sheet();
       await waitFor(() => expect(stools()).toMatchObject([{ date: addDays(today, 1) }]));
@@ -325,21 +325,38 @@ describe("the calendar", () => {
     expect(within(opened).getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
     tap("Done", opened);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.queryByRole("region", { name: "This week" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Stool: This week" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Workout: This week" })).toBeNull();
     tap(/^Calendar, /);
     tap("Today", await sheet());
-    const week = await screen.findByRole("region", { name: "This week" });
+    const week = await screen.findByRole("region", { name: "Stool: This week" });
     expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
+    // A day chosen in one card changes neither the other nor the top, and leads back from there.
+    const on = (area: string) => datesOf(area).getByRole("button", { pressed: true }).getAttribute("aria-label");
     tap(wholeDay(addDays(today, -1)), week);
-    expect(screen.getByRole("button", { name: `Calendar, ${namedDay(addDays(today, -1))}` })).toBeVisible();
-    tap("Back to today");
+    expect([on("Stool"), on("Workout")]).toEqual([wholeDay(addDays(today, -1)), wholeDay(today)]);
     expect(screen.getByRole("button", { name: "Calendar, Today" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Workout: back to today" })).toBeNull();
+    tap("Stool: back to today");
+    expect(on("Stool")).toBe(wholeDay(today));
+    // The calendar opened from a card is only for that card.
+    tap(wholeDay(today), screen.getByRole("region", { name: "Workout: This week" }));
+    const calendar = await sheet();
+    fireEvent.change(within(calendar).getByRole("combobox", { name: "Month" }), { target: { value: day.slice(0, 7) } });
+    fireEvent.click(within(calendar).getByRole("button", { name: /1 stool/ }));
+    expect([on("Stool"), on("Workout")]).toEqual([wholeDay(today), wholeDay(day)]);
+  });
+
+  it("keeps the dates at the top when no card with dates is shown", async () => {
+    far.put("user_preferences", { user_id: "me", prefs: { hiddenOnDay: { stool: true, workout: true } }, updated_at: momentOf(today, "05:00") });
+    render(<DayScreen open={async () => source} />);
+    expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
   });
 
   it("marks a day of the period, in the week too", async () => {
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
-    expect(await screen.findByRole("button", { name: /, period$/ })).toBeVisible();
+    expect(await screen.findAllByRole("button", { name: /, period$/ })).toHaveLength(2);
     tap(/^Calendar, /);
     expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
   });
