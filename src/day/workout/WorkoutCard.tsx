@@ -1,36 +1,54 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
-import { Ago, datedText } from "../parts/Dated";
+import { datedText } from "../parts/Dated";
+import { DayBox, NoBox } from "../parts/DayBox";
+import { Icon } from "../parts/icons";
 import { AddRow } from "../parts/Row";
 import { Things } from "../parts/Things";
+import type { Boxes } from "../Week";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, type Exercise, type Lift } from "./workout";
+import { amount, changeText, linesOf, moreThanBefore, type Exercise, type Lift } from "./workout";
 
-/** The person's exercises, with the last weight before this day to start from. Those done on this day are marked, and open what was recorded. */
-export function WorkoutCard({ day, exercises, today, done, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
+/** The person's exercises: what was done on the days at the top, and below it each with the last weight, up to this day, and whether that was more or less than the time before. Those done on this day are marked, and open what was recorded. */
+export function WorkoutCard({ day, exercises, done, week, onOpen, onPick, onEdit, onTrends, folding }: { day: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
-  const { lifts } = useWorkout();
+  const { lifts, byDay } = useWorkout();
   const lift = (id: string) => done.find((one) => one.item_id === id);
   const before = (id: string) => (lift(id) ? undefined : lifts.filter((one) => one.item_id === id && one.date < day).at(-1));
   const about = (id: string) => {
     const [now, last] = [lift(id), before(id)];
-    return now ? amount(now, byId(id)) : last && `last ${amount(last, byId(id))}, ${datedText(last.date, day)}`;
-  };
-  const [dates, setDates] = useState(false);
-  const ago = (id: string) => {
-    const one = lift(id) ?? before(id);
-    return one && <Ago date={one.date} day={day} today={today} dates={dates} onTurn={() => setDates(!dates)} />;
+    const one = now ?? last;
+    const change = one && moreThanBefore(lifts, one);
+    return one && [now ? amount(now, byId(id)) : `last ${amount(one, byId(id))}, ${datedText(one.date, day)}`, typeof change === "number" && changeText(change, byId(id))].filter(Boolean).join(", ");
   };
   const weight = (id: string) => {
     const one = lift(id) ?? before(id);
-    return one && <span className="lifted">{amount(one, byId(id))}</span>;
+    if (!one) return undefined;
+    const change = moreThanBefore(lifts, one);
+    return (
+      <>
+        <span className="lifted">{amount(one, byId(id))}</span>
+        <span className={change && change < 0 ? "compare less" : "compare"}>{!!change && <Icon name={change > 0 ? "up" : "down"} size={16} />}</span>
+      </>
+    );
+  };
+  /** What was done on a day, each exercise on its own line. */
+  const boxes: Boxes = (date, shown) => {
+    const lines = linesOf(exercises, lifts, shown);
+    const that = new Map(byDay.get(date)?.map((one) => [one.item_id, one]));
+    const end = lines.findLastIndex((exercise) => that.has(exercise.id)) + 1;
+    return lines.slice(0, end).map((exercise) => {
+      const one = that.get(exercise.id);
+      return one ? <DayBox key={exercise.id} icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} says={`${exercise.name}, ${amount(one, exercise)}`} onOpen={() => onOpen(exercise, one)} /> : <NoBox key={exercise.id} />;
+    });
   };
   /** An archived one still shows on a day it was done. */
   const offered = exercises.filter((exercise) => exercise.on || lift(exercise.id));
   return (
     <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" onEdit={onEdit} onTrends={onTrends} {...folding}>
+      {lifts.length > 0 && week(boxes)}
       {offered.length > 0 ? (
         <Things
           heading="Log"
@@ -42,7 +60,6 @@ export function WorkoutCard({ day, exercises, today, done, onPick, onEdit, onTre
           about={about}
           icon={(id) => <ExerciseIcon name={byId(id).name} />}
           last={weight}
-          ago={ago}
           onPick={(id) => onPick(byId(id), lift(id))}
         />
       ) : (

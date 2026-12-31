@@ -29,7 +29,8 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
-| `--now` | Today, in the week and in the calendar: red |
+| `--now` | Today, in the week and in the calendar, and what is late: red |
+| `--more`, `--less` | The arrow beside a weight: green up, clay down |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
 | `--top` | What the phone keeps for itself at the top of the screen. In the installed iPhone app 24px more, because iOS blurs the first 35px of the page |
@@ -50,11 +51,12 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
 | Boxes to choose from | In every form as low as the icon of a row (32px), seven to a line and with a tick once chosen. Numbers and days fill the row, right below the types, and icons are square. The space around a box takes the tap, 44px high. Only the types of a stool are larger, a seventh of the row wide and 44px high. The rules are in `boxes.css` and `stool.css` |
 | Boxes or rows | What has a name is in rows, on a card and in a window alike (`Things`): the icon, the name and, once chosen, a tick. In a window two stand in a line (`beside`), and one with large text. What says all by itself, a number, a day or an icon to pick, is in boxes beside each other (`Boxes`) |
-| Days in rows | "2d" in a small box at the margin, pale red once late. A tap turns it into the date, "26 Dec", in every row of the card, and back. The box has one width with room for the widest date, so nothing moves. A weight stands before it, as large as the name and darker, and a task once done has the hour it was marked there. What was done today says "Today" in the box, and on an earlier day that is open its date |
+| Days in rows | "2d" at the margin, small and grey, never in a box. Once late it is red (`--now`) with the icon of a warning before it. A tap turns it into the date, "26 Dec", in every row of the card, and back. A task once done has the hour it was marked before it. What was done today says "Today", and on an earlier day that is open its date |
+| Weights in rows | As large as the name, with a small arrow at the margin when it changed: up in green (`--more`), down in clay (`--less`), never in the red of what is late. The place of the arrow is always kept, so the weights stand below each other |
 | White around boxes | The same above a group and below it. `Boxes` sets it for every group |
 | Bands | 8px from boxes, and right against rows, which have their white inside, 8px above and below, in Trends as in every list. A closed one stands against the next, with a line between them. One rule in `windows.css` sets it for every sheet |
-| Rows | The same on a card, in a window and in Trends: the name in `--item`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin, also in a form. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. One with a note under its name has 8px above and below |
-| Boxes in the week | Below History in the card of Stool, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day |
+| Rows | The same on a card, in a window and in Trends: the name in `--text`, what is said about it in `--label`, and icons of 16px at the right. The line between two begins where the names do and ends at the margin, also in a form. One rule in `lists.css` sets it. One that opens has an arrow at the right that turns. In a list to edit the arrow stands right before the icon that archives. One with a note under its name has 8px above and below |
+| Boxes in the week | Below History in the cards of Stool and Workout, in the same columns and without a shade for the day chosen. One box to a line, as wide as its day. In Workout an exercise keeps its line on every day, and a day without it has an empty place there |
 | Two versions of a record | Beside each other, only what differs, each right above its own button. The older one stands at the left, with its date and time |
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
@@ -70,10 +72,10 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 |---|---|---|---|
 | 1. The only message | `--page`, 24px | The title of a page with nothing else on it | A page that doesn't exist |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "47% normal", "77.5 kg" |
-| 3. What I read and tap | `--text`, 15px | Names, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Save |
-| 4. One of many | `--item`, 13px | Headings of sections and the word beside one, the name in a row of things to choose, the day or the period at the top | Symptoms, "All 6", Dinner by 21:00, 6 months |
-| 5. What is said about it | `--label`, 12px | Counts, dates, units and notes, mostly in grey, also beside a heading. What stands in a box, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", "4–6", kg |
-| 6. The smallest | `--tiny`, 11px | How many times in a circle, how long ago in its box: words that fill a box look larger than beside it | "3", "2d", "26 Dec" |
+| 3. What I read and tap | `--text`, 15px | Names, also in every row, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Dinner by 21:00, Save |
+| 4. One of many | `--item`, 13px | Headings of sections and the word beside one, the day or the period at the top. Always smaller than the names below them | Symptoms, "All 6", 6 months |
+| 5. What is said about it | `--label`, 12px | Counts, dates, how long ago, units and notes, mostly in grey, also beside a heading. What stands in a box, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", "4–6", kg |
+| 6. The smallest | `--tiny`, 11px | What fills a small box, where words look larger than beside it | "D" |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
 - **At the right of a name** the answer is `Value` in `parts/Row.tsx`, as large as the name and in the colour of its area. What is only said about it is small and grey: in "8 of 94 stools" only the 8 is large. No screen gives them a size of its own.
@@ -90,7 +92,8 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | Day | "24 Dec" |
 | Day with its weekday | "Sat 12 Dec". In full, "Thursday 24 Dec", as the name of a record |
 | Day of another year, on Trends | "26 Dec 25". One of this year has no year |
-| Month | "Dec 26": a year is always its last two numbers |
+| Month by itself, in a menu | "Dec", or "Dec 25" of another year (`menuMonth`) |
+| Month on a sheet or in a graph | "Dec 26": a year is always its last two numbers |
 | A period in Trends | "Jun – Dec 26" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter |
 
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
@@ -107,7 +110,7 @@ Every colour with its name and code is on the [palette](palette.md).
 - What belongs to the whole app, such as the calendar and Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
 - The initial is dark on a white circle at the top of a page, and on that blue-grey in its row in Settings.
 - In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
-- The legend of the calendar filters: tap one or several to see only those. With none chosen all show.
+- The legend of the calendar filters: tap one or several to see only those. With none chosen all show. The names of the others stay as easy to read, and only their colours fade.
 - On Home a day of the calendar is split between the two people, each with how many tasks they did, and pale for whoever did less. A day of one person is whole.
 - What two people did has two soft colours, a light blue and the deeper green of the header of Our home, with the dark grey of the text on them. What both did is a half for each, with a thin white line between. Where it is counted, each half has the number of that person, and is pale for whoever did less (`Split`), on paper as in the calendar. On paper the boxes are lower, so that an opened month needs little scrolling.
 

@@ -241,9 +241,9 @@ More about why it looks as it does: [design system](design-system.md).
 
 | Value | Size | Used for |
 |---|---|---|
-| `--tiny` | 11 | The name below a box, and in a small box |
+| `--tiny` | 11 | The letter in a small box |
 | `--label` | 12 | Counts, times and dates, graphs, the bar at the bottom |
-| `--item` | 13 | The name in a row, and headings of sections |
+| `--item` | 13 | Headings of sections, the day or period at the top |
 | `--text` | 15 | Everything else to read or tap |
 | `--lead` | 18 | Titles of cards, sheets and windows, the wheels, a value read from a graph |
 | `--page` | 24 | The title of a page |
@@ -437,7 +437,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | `workout.ts` | **Start here.** Units, steps, the numbers on the wheel, adding and renaming |
 | `useWorkout.ts` | The exercises and weights, ready for the screen |
 | `useWorkoutDay.tsx` | The card and its windows |
-| `WorkoutCard.tsx` | The exercises to tap |
+| `WorkoutCard.tsx` | The exercises to tap, their boxes in the week and the arrow beside a weight |
 | `WorkoutSheet.tsx` | Entering a weight |
 | `WorkoutEdit.tsx`, `ExerciseSheet.tsx` | Edit workout, and one exercise |
 | `ExerciseIcon.tsx` | Which icon each exercise has |

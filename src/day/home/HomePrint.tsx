@@ -10,7 +10,7 @@ import { Hint, Quiet } from "../parts/Message";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { NO_CONNECTION, sameWord } from "../parts/words";
-import { addMonths, monthName } from "../time";
+import { addMonths, menuMonth } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
 import { Picture } from "../parts/pictures";
 import { kindSpan, paperPages, sheetFileName, sheetPages, type SheetKind, type SheetPage } from "./sheets";
@@ -117,7 +117,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           <select value={month} onChange={(event) => (setMonth(event.target.value), setPicked({}), setReady(null))}>
             {Array.from({ length: 14 }, (_, i) => addMonths(now, i - 1)).map((one) => (
               <option key={one} value={one}>
-                {monthName(one)}
+                {menuMonth(one, now)}
               </option>
             ))}
           </select>

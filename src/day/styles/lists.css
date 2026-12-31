@@ -3,7 +3,7 @@
 .day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
 .day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; }
 /* The name of a thing in a list, on a card, in a window and in Trends, and what is said about it, which is smaller. */
-.day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p) { font-size: var(--item); line-height: 1.25; }
+.day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p) { font-size: var(--text); line-height: 1.33; }
 .day :is(.answer, .since, .row .when) { font-size: var(--label); font-variant-numeric: tabular-nums; }
 /* Between two of them a fine line, which begins where the names do and ends at the margin. */
 .day :is(.row, .things > div, .edit li) { position: relative; --from: calc(var(--side) + var(--tile) + var(--gap)); --to: var(--side); }
@@ -38,8 +38,8 @@
 .day .facts dt.long { min-height: 0; padding-bottom: 0; }
 .day .facts dd.long { padding: 2px var(--side) 12px; text-align: left; }
 .day .facts svg { display: inline-block; margin: -2px 6px -2px 0; vertical-align: middle; }
-.day .facts dt { padding-left: var(--side); }
-.day .facts dd { margin: 0; color: var(--ink2); text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
+.day .facts dt { padding-left: var(--side); color: var(--ink2); }
+.day .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
 .day .facts .dot { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
 /* So does a row, which has its own white. */
 .day .card:is(:has(> .row:last-child, > section:last-child > :is(.exercise, .things, section):last-child), :has(> section:last-child > h3 > .fold[aria-expanded="false"])) { padding-bottom: 0; }
@@ -74,7 +74,9 @@
 .day .edit.movable li { --grip: 30px; grid-template-columns: var(--grip) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
 .day .edit .held { box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
+/* Its arrow stands right before the icon that archives, whose area is wider than what is seen of it. */
 .day .edit .name svg { color: var(--ink2); }
+.day .edit .name > svg { margin-right: calc((var(--icon) - var(--box)) / 2); }
 .day .edit .act { flex: none; }
 .day .grip { position: relative; }
 .day .search input { padding: 0 12px; }

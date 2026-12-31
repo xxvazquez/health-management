@@ -34,4 +34,5 @@
 .day .legend button::before { background: var(--s); }
 .day .legend .t-period::before { width: 14px; height: 4px; }
 .day .legend [aria-pressed="true"] { color: var(--ink); }
-.day .legend:has([aria-pressed="true"]) [aria-pressed="false"] { opacity: .4; }
+/* What isn't chosen can still be, so only its colour steps back. */
+.day .legend:has([aria-pressed="true"]) [aria-pressed="false"]::before { opacity: .4; }

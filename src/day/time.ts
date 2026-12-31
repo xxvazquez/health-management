@@ -59,6 +59,8 @@ export const weekStart = (day: string) => addDays(day, -weekday(day));
 export const shortMonth = (month: string) => write(`${month}-01`, { month: "short" });
 /** "Dec 26": a year is always its last two numbers. */
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "2-digit" });
+/** A month to choose: "Dec", or "Dec 25" when it isn't in the year of `today`. */
+export const menuMonth = (month: string, today: string) => (month.slice(0, 4) === today.slice(0, 4) ? shortMonth(month) : monthName(month));
 
 /** Every day of the month, with how many empty places come before a Monday start. */
 export function monthDays(month: string): { lead: number; days: string[] } {

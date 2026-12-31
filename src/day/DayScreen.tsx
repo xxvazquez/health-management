@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Activity, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DataProvider, useData, type Source } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import type { TableName } from "@/data/tables";
@@ -32,7 +32,7 @@ import { useStoolDay } from "./stool/useStoolDay";
 import { dayOf, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
 import { openTrial } from "./trial";
-import { Week } from "./Week";
+import { Week, type Boxes } from "./Week";
 import { useWorkoutDay } from "./workout/useWorkoutDay";
 import "./styles/index.css";
 
@@ -167,7 +167,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
 
   const strip = { days, day, today, onPick: pick };
   /** What each day of the week holds, inside the card of its area. */
-  const week = (area: Area, boxes: (date: string) => ReactNode) => (
+  const week = (area: Area, boxes: Boxes) => (
     <Section heading="History" keep={`week ${area}`}>
       <Week key={days} {...strip} of={AREAS[area].name} boxes={boxes} />
     </Section>

@@ -779,18 +779,19 @@ test.describe("day", () => {
     }
     const contrast = await page.evaluate(() => {
       const light = (colour: string) => {
-        const [r, g, b] = colour.match(/[\d.]+/g)!.map((part) => Number(part) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+        // A mixed colour comes as color(srgb 0.7 0.7 0.8), any other as rgb(180, 180, 200).
+        const [r, g, b] = colour.match(/[\d.]+/g)!.map((part) => Number(part) / (colour.startsWith("color(") ? 1 : 255)).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
-      const all = [...document.querySelectorAll(".day .box")].map((box) => {
-        const style = getComputedStyle(box.firstElementChild!);
+      const all = [...document.querySelectorAll(".day .box > span")].map((box) => {
+        const style = getComputedStyle(box);
         const [a, b] = [light(style.color), light(style.backgroundColor)].sort((x, y) => y - x);
-        return [box.className, Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10] as const;
+        return [box.parentElement!.className, Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10] as const;
       });
       return Object.fromEntries(all);
     });
-    expect(Object.keys(contrast).sort()).toEqual(["box t-hard", "box t-loose", "box t-usual"]);
-    for (const ratio of Object.values(contrast)) expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(Object.keys(contrast).sort()).toEqual(["box ", "box t-hard", "box t-loose", "box t-usual"]);
+    for (const [box, ratio] of Object.entries(contrast)) expect(ratio, box).toBeGreaterThanOrEqual(4.5);
   });
 
   test("Home marks a home task and makes the PDF of the sheets", async ({ page }) => {
@@ -820,10 +821,10 @@ test.describe("day", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test("the week in the card of Stool stands below the dates, follows a swipe, and stays closed on its own", async ({ page }) => {
+  test("the weeks in the cards stand below the dates, follow a swipe, and stay closed on their own", async ({ page }) => {
     await page.goto("/demo/");
     const strips = page.locator(".week");
-    await expect(strips).toHaveCount(2);
+    await expect(strips).toHaveCount(3);
     /** How far the columns of the cards are from those of the dates, and how many boxes are cut off. */
     const seen = () =>
       page.evaluate(() => {
@@ -831,21 +832,21 @@ test.describe("day", () => {
         const boxes = [...document.querySelectorAll(".card .stretch:not([inert]) .box > span")].filter((box) => box.getBoundingClientRect().bottom > box.closest(".week")!.getBoundingClientRect().bottom);
         return { off: cards.flatMap((days) => days.map((day, i) => Math.round(Math.max(Math.abs(day.left - dates[i].left), Math.abs(day.right - dates[i].right))))).filter((by) => by > 0).length, days: cards.map((days) => days.length), cut: boxes.length };
       });
-    await expect.poll(seen).toEqual({ off: 0, days: [7], cut: 0 });
-    // A swipe over either moves both.
+    await expect.poll(seen).toEqual({ off: 0, days: [7, 7], cut: 0 });
+    // A swipe over one moves all.
     const places = () => strips.evaluateAll((all) => all.map((el) => Math.round(-el.scrollLeft / el.firstElementChild!.clientWidth)));
     const card = (await strips.nth(1).boundingBox())!;
     await page.mouse.move(card.x + card.width / 2, card.y + 20);
     await page.mouse.wheel(-card.width * 0.7, 0);
-    await expect.poll(places).toEqual([1, 1]);
-    await expect.poll(seen).toEqual({ off: 0, days: [7], cut: 0 });
+    await expect.poll(places).toEqual([1, 1, 1]);
+    await expect.poll(seen).toEqual({ off: 0, days: [7, 7], cut: 0 });
 
     const heading = (area: string) => page.getByRole("region", { name: area, exact: true }).getByRole("button", { name: "History", exact: true });
     await heading("Stool").click();
-    await expect(strips).toHaveCount(1);
+    await expect(strips).toHaveCount(2);
     await loadAgain(page);
     await expect(heading("Stool")).toHaveAttribute("aria-expanded", "false");
-    await expect(strips).toHaveCount(1);
+    await expect(strips).toHaveCount(2);
   });
 
   test("a tap on today opens the calendar, and one on another date only goes there", async ({ page }) => {

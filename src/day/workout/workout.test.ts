@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, unitFrom, unitsOf, unitTaken } from "./workout";
+import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, linesOf, moreThanBefore, unitFrom, unitsOf, unitTaken } from "./workout";
 
 const items = [
   { id: "sq", name: "Squat", unit: "kg", is_archived: false },
@@ -42,4 +42,17 @@ it("offers the units the exercises have, and takes a word for one there is alrea
   expect(units).toEqual(["kg", "minutes", "reps", "km"]);
   expect(["KM", " min ", "h", "laps"].map((word) => unitFrom(word, units))).toEqual(["km", "minutes", "hours", "laps"]);
   expect([unitTaken("Steps"), unitTaken("km")]).toEqual(["Apple Health", null]);
+});
+
+it("compares a weight with the last one of the day before it, never with another of its own day", () => {
+  const exercises = exercisesFrom(items, undefined);
+  const lifts = liftsFrom([log("1", "sq", "2026-12-21", 40, "2026-12-21T18:00:00Z"), log("2", "sq", "2026-12-21", 45, "2026-12-21T18:10:00Z"), log("3", "sq", "2026-12-23", 50, "2026-12-23T18:00:00Z"), log("4", "sq", "2026-12-23", 42, "2026-12-23T18:10:00Z")], exercises);
+  expect(lifts.map((lift) => moreThanBefore(lifts, lift))).toEqual([null, null, 5, -3]);
+});
+
+it("gives each exercise its line in the order of the card, and an archived one only in a week it was done", () => {
+  const exercises = exercisesFrom([...items, { id: "de", name: "Deadlift", unit: "kg", is_archived: false }], undefined);
+  const lifts = liftsFrom([log("1", "be", "2026-12-21", 40, "2026-12-21T18:00:00Z"), log("2", "sq", "2026-12-23", 60, "2026-12-23T18:00:00Z")], exercises);
+  const lines = (...days: string[]) => linesOf(exercises, lifts, days).map(({ id }) => id);
+  expect([lines("2026-12-20", "2026-12-21"), lines("2026-12-23")]).toEqual([["be", "sq"], ["sq"]]);
 });

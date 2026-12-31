@@ -43,7 +43,7 @@
 .day :is(.fold > svg:last-child, .open svg) { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"] > svg:last-child, .open[aria-expanded="true"] svg) { transform: rotate(-90deg); }
 /* On a heading it is quieter than the words. */
-.day section > :is(h3, h4) .fold > svg { color: color-mix(in srgb, var(--ink2) 65%, var(--card)); }
+.day section > :is(h3, h4) .fold > svg { color: var(--ink2); }
 .day .time::after { content: ""; position: absolute; inset: -6px 0; }
 /* A closed one stands against the next, and ends the card when it is the last. */
 .day section:has(> h3 > .fold[aria-expanded="false"]) > h3 { margin-bottom: 0; }

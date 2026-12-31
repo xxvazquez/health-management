@@ -1,4 +1,4 @@
-import { addMonths, monthName } from "../time";
+import { addMonths, menuMonth } from "../time";
 import { Menu } from "./Menu";
 
 /** Which month: this one, `last`, and the ones before it, back to the oldest of the `recorded` days and never less than a year. */
@@ -8,9 +8,9 @@ export function Month({ month, last, recorded, onPick }: { month: string; last: 
   const months = [last];
   while (months[months.length - 1] > first) months.push(addMonths(months[months.length - 1], -1));
   return (
-    <Menu label="Month" shown={monthName(month)} value={month} onPick={onPick}>
+    <Menu label="Month" shown={menuMonth(month, last)} value={month} onPick={onPick}>
       {months.map((one) => (
-        <option key={one} value={one}>{monthName(one)}</option>
+        <option key={one} value={one}>{menuMonth(one, last)}</option>
       ))}
     </Menu>
   );

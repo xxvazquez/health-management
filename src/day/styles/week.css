@@ -29,6 +29,7 @@
 .day .date.period::before { bottom: 1px; width: var(--stool); }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
+.day .c-workout .box > span { background: var(--m); }
 .day .box > span { width: var(--stool); height: 38px; border-radius: var(--round-small); }
 /* What is recorded, in the week and in the calendar: its icon over small letters that fit a column. */
 .day :is(.box > span, .cell) { display: grid; place-items: center; align-content: center; background: var(--s); color: var(--k); font-size: 10px; line-height: 12px; font-variant-numeric: tabular-nums; }
@@ -46,3 +47,5 @@
 .day .card .week { --date: 0px; }
 .day .card .stretch { padding-top: 0; }
 .day .card .stretch > div { min-height: 48px; padding-block: 3px; border-radius: 0; }
+/* The place of something that was not done that day. */
+.day .week .box:empty { height: 42px; }

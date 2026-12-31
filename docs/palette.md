@@ -1,6 +1,6 @@
 # Palette
 
-![The colours of Lauva: one for each area, for stool, for people, for the app itself, and for text and warnings](images/palette.svg)
+![The colours of Lauva: one for each area, for stool, for people, for the arrows of Workout, for the app itself, and for text and warnings](images/palette.svg)
 
 | To | Do this |
 |---|---|

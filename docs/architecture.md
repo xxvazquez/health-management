@@ -90,7 +90,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool the week that stands in its card |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the week that stands in their cards |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days at the top (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
@@ -105,7 +105,7 @@ flowchart LR
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `stoolIcons` | One stool to fill in, one to read, Edit stool, the drawings |
 | | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
-| `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, new exercises |
+| `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the icon of each |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 | `src/day/trends/` | | [Trends](#trends) |
@@ -182,7 +182,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and on Diary the arrow before it leads back to today. On Home the calendar does. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
 | Days at the top | On Diary. The last seven, or 3 to 6 as chosen in Settings. A swipe goes back by as many |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
-| History, in Stool | What was recorded on those days, in columns right below the dates. A swipe over either moves both |
+| History, in Stool and Workout | What was recorded on those days, in columns right below the dates. A swipe over either moves both |
 | Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen, and again after another was chosen (`record` in `DayScreen`) |
 | Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
 | A time still to come | Isn't saved |
@@ -223,6 +223,15 @@ Every section except Type can also be archived as a whole.
 | Cancel | Takes a new weight away |
 | An exercise already done that day | Is marked. A tap opens what is recorded, with + in the header for another weight, so nothing is added twice by mistake |
 | An archived exercise | Still stands in the card on a day it was done |
+
+### History and the arrow
+
+| What | Rule |
+|---|---|
+| A box in History | The last number of an exercise on that day, without its unit. A tap opens it, also on another day than the one chosen |
+| Its line | The same on every day, in the order of the rows below it (`linesOf`). An exercise without any record has none, and an archived one only in a week it was done |
+| The arrow beside a weight | Up or down when it is more or less than the last weight of the day before it on which the exercise was done (`moreThanBefore`). The same, or the first one, has none |
+| Several weights on a day | The last one counts, and is never compared with another of its own day |
 
 | To change the number | How |
 |---|---|
@@ -290,9 +299,9 @@ In both, one person never changes what was recorded for the other, but Both take
 
 | A task or routine that is | Shows at the right |
 |---|---|
-| Done that day | A tick on its icon, the hour it was marked, and "Today" in a small box, or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). It is the hour on the clock where it was marked, also elsewhere, as for a stool. One without `utc_offset` shows by the clock of the phone. For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
-| Not done, but earlier | "2d" in a small box. A tap on it shows the date there, "26 Dec", in every row of the card, and records nothing (`Ago`) |
-| Late | The same in red |
+| Done that day | A tick on its icon, the hour it was marked, and "Today", or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). It is the hour on the clock where it was marked, also elsewhere, as for a stool. One without `utc_offset` shows by the clock of the phone. For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
+| Not done, but earlier | "2d". A tap on it shows the date there, "26 Dec", in every row of the card, and records nothing (`Ago`) |
+| Late | The same in red, with the icon of a warning |
 | Not planned on that day, and not late | "Not today" |
 | From a weekly or monthly sheet | Its week or month |
 | Never recorded | Nothing |
@@ -567,7 +576,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |
-| `Ago` | How long ago, "2d" or "Today", or the date after a tap |
+| `Ago` | How long ago, "2d" or "Today", or the date after a tap, in red with an icon once late |
+| `DayBox`, `NoBox` | One record in the week, and the empty place of something that has the same line on every day |
 | `Places` | The buttons at the bottom, one for each place of the app |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar: a menu back to the oldest record, and never less than a year |

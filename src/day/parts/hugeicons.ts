@@ -10,6 +10,10 @@ export const HUGEICONS = {
   choose: ["M18 14s-4.419 5-6 5s-6-5-6-5m12-4s-4.419-5-6-5s-6 5-6 5"],
   // arrow-right-03
   latest: ["M20 18V6","M16 12H4m8-4s4 2.946 4 4s-4 4-4 4"],
+  // arrow-up-02
+  up: ["M12 5.5V19m6-8s-4.419-6-6-6s-6 6-6 6"],
+  // arrow-down-02
+  down: ["M12 18.502v-13.5m6 8s-4.419 6-6 6s-6-6-6-6"],
   // plus-sign
   plus: ["M12 4v16m8-8H4"],
   // minus-sign

@@ -92,6 +92,24 @@ export function lastByDay(lifts: Lift[], exercises: Exercise[]): Map<string, Lif
   return new Map([...days].map(([day, last]) => [day, [...last.values()].sort((a, b) => place.get(a.item_id)! - place.get(b.item_id)!)]));
 }
 
+/** The exercises that have a line of their own in the week, in the order of the card, so that each has the same one every day: those with a record, and an archived one only when it was done on one of the `days`. */
+export function linesOf(exercises: Exercise[], lifts: Lift[], days: string[]): Exercise[] {
+  const of = (some: Lift[]) => new Set(some.map((lift) => lift.item_id));
+  const [ever, now] = [of(lifts), of(lifts.filter((lift) => days.includes(lift.date)))];
+  return exercises.filter((exercise) => (exercise.on ? ever : now).has(exercise.id));
+}
+
+/** How much more this weight is than the last one of the day before it on which the exercise was done. Null for the first. */
+export function moreThanBefore(lifts: Lift[], lift: Lift): number | null {
+  const before = lifts.filter((one) => one.item_id === lift.item_id && one.date < lift.date).at(-1);
+  return before ? rounded(lift.weight_kg - before.weight_kg) : null;
+}
+/** "2.5 kg heavier than the time before". */
+export function changeText(change: number, exercise: Exercise): string {
+  const { short, up, down } = unitOf(exercise.unit);
+  return change === 0 ? "the same as the time before" : `${Math.abs(change)} ${short} ${change > 0 ? up : down} than the time before`;
+}
+
 /** Two decimals, so that 1.25 can be added again and again. */
 export const rounded = (value: number) => Math.round(value * 100) / 100;
 

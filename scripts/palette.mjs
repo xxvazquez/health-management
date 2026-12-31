@@ -5,8 +5,8 @@ import sharp from "sharp";
 const css = readFileSync("src/day/styles/day.css", "utf8");
 const token = (name) => css.match(new RegExp(`--${name}: (#\\w+)`))[1];
 const area = (name) => {
-  const [, s, k, gain] = css.match(new RegExp(`\\.c-${name} \\{ --s: (#\\w+); --k: (#\\w+); --gain: (#\\w+)`));
-  return { s, k, gain };
+  const [, s, k, gain] = css.match(new RegExp(`\\.c-${name} \\{ --s: (#\\w+); --k: (#\\w+|var\\(--ink\\)); --gain: (#\\w+)`));
+  return { s, k: k.startsWith("#") ? k : token("ink"), gain };
 };
 
 const WIDTH = 960;
@@ -84,6 +84,9 @@ heading("People", "Who did a task at home.");
 
 heading("The app itself", "Everything that belongs to no area.");
 swatches([["Page", token("sky"), "Behind everything"], ["Card", token("card"), "Every card"], ["Top of a page", token("place"), "Its title and week"], ["App", token("app"), "Main button, Settings"], ["Line", token("line"), "Between two rows"]]);
+
+heading("Workout", "The arrow beside a weight.");
+swatches([["More", token("more"), "More than the time before"], ["Less", token("less"), "Less than the time before"]]);
 
 heading("Text and warnings", "Red only means today, late, wrong or lost.");
 swatches([["Text", ink, "And all to tap"], ["Quiet text", quiet, "Dates and notes"], ["Today", token("now"), "In week and calendar"], ["Wrong", token("bad"), "Words of a warning"], ["Delete", token("bad-soft"), "Its button"]]);

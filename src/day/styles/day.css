@@ -28,7 +28,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   /* A box to tap has a fine edge and a soft shadow below it, and a card floats a little above the page. The bar at the bottom has the same shadow above it. */
   --shadow: 0 0 0 .5px #33454b24, 0 1px 2px #33454b14, 0 8px 18px -8px #33454b2e; --above: 0 -.5px var(--line), 0 -6px 18px -8px #33454b24; --lifted: 0 2px 10px #33454b33; --dim: #2c343880; --float: 0 1px 2px #2229380f, 0 6px 16px -4px #2229381f, 0 18px 32px -16px #22293824;
-  --off: #c8c8c8; --now: #97443f; --bad-ink: #6b3331;
+  --off: #c8c8c8; --now: #97443f; --more: #4b7a5c; --less: #a05f22; --bad-ink: #6b3331;
   --s: #dedede; --m: #cdcdcd; --k: #44545f;
   --head: color-mix(in srgb, var(--k) 78%, var(--deep));
   box-sizing: border-box; max-width: 440px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--top) + var(--gap)) 0 calc(var(--foot) + 24px);
@@ -50,10 +50,10 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   }
 }
 /* One colour for each area, and for nothing else: all as muted as each other. The green of the home is a little deeper, because the page is close to a pale green. */
-.day .c-stool { --s: #b8a496; --k: #343b38; --gain: #96806f; }
-.day .c-workout { --s: #b0bccd; --k: #3d495a; --gain: #7a8ba5; }
+.day .c-stool { --s: #b8a496; --k: var(--ink); --gain: #96806f; }
+.day .c-workout { --s: #b0bccd; --k: var(--ink); --gain: #7a8ba5; }
 .day .c-home { --s: #85a9a3; --k: #263836; --gain: #66897f; }
-.day .c-routines { --s: #d3c9b3; --k: #4f4a3e; --gain: #968f7d; }
+.day .c-routines { --s: #d3c9b3; --k: var(--ink); --gain: #968f7d; }
 /* What belongs to the whole app, such as the calendar and Settings. */
 .day .c-app { --s: var(--app); --k: #3d4a50; }
 /* Two people, a light blue and the deeper green of the header of the home, with the dark grey of the text on them. Both of them are half and half, with a thin white line between. */

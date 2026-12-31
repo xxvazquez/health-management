@@ -46,7 +46,7 @@ const open = async () => {
 const tap = (name: string | RegExp, inside: HTMLElement = document.body) => fireEvent.click(within(inside).getByRole("button", { name }));
 const sheet = () => screen.findByRole("dialog");
 const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-const rowOf = (name = "Squat") => screen.getByRole("button", { name: new RegExp(`^${name}`), hidden: true });
+const rowOf = (name = "Squat") => screen.getByRole("button", { name, hidden: true });
 const wheelIn = (panel: HTMLElement) => within(panel).getByRole("spinbutton");
 const weights = () => far.rows("workout_logs").map((row) => [row.date, row.weight_kg]);
 
@@ -394,4 +394,25 @@ it("says what is different when two devices arranged the exercises differently",
   fireEvent.click(await screen.findByRole("button", { name: /1 change needs your answer/ }));
   const panel = within(await sheet());
   expect(await panel.findByRole("row", { name: "Exercises: Bench Press, Squat Exercises: Squat, Bench Press" })).toBeVisible();
+});
+
+it("keeps every exercise on its own line in the week, and opens what was done on another day", async () => {
+  known();
+  for (const [id, name] of [["be", "Bench Press"], ["de", "Deadlift"]]) far.put("workout_items", { id, user_id: ME, name, category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("workout_logs", log("a", before, 60, 60));
+  far.put("workout_logs", { ...log("b", before, 40, 60), item_id: "be" });
+  far.put("workout_logs", log("c", addDays(today, -1), 62.5, 50));
+  await open();
+  const week = within(await screen.findByRole("region", { name: "Workout: This week" }));
+  const box = await week.findByRole("button", { name: "Squat, 62.5 kg" });
+  const line = (one: Element) => [...one.parentElement!.children].indexOf(one);
+  expect(line(week.getByRole("button", { name: "Bench Press, 40 kg" }))).toBe(0);
+  expect([line(week.getByRole("button", { name: "Squat, 60 kg" })), line(box)]).toEqual([1, 1]);
+  fireEvent.click(box);
+  const panel = await sheet();
+  expect(panel).toHaveTextContent("62.5 kg");
+  expect(within(panel).queryByRole("spinbutton")).toBeNull();
+  fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
+  await closed();
+  expect(far.calls).toEqual([]);
 });

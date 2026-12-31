@@ -14,8 +14,10 @@ interface Days {
   onPick: (day: string) => void;
 }
 
+/** What a day holds, told with which days it is shown. */
+export type Boxes = (day: string, week: string[]) => ReactNode;
 /** What each day holds, in the card of what is recorded. The dates stand at the top of the page, over the same columns. */
-type InCard = { of: string; boxes: (day: string) => ReactNode };
+type InCard = { of: string; boxes: Boxes };
 /** Only the dates. `onToday` is what a tap on today does instead. */
 type WithDates = { of?: undefined; period: Set<string>; onToday?: () => void };
 
@@ -63,11 +65,11 @@ export function Week({ days, day, today, onPick, ...which }: Days & (InCard | Wi
 
   const span = chosen === 0 ? (days === 7 ? "This week" : `Last ${days} days`) : `${dayAndMonth(addDays(last, 1 - days))} to ${dayAndMonth(last)}`;
   /** One day: its date, or in a card only its name for a screen reader. */
-  const column = (date: string) => {
+  const column = (date: string, _: number, shown: string[]) => {
     if (which.of !== undefined)
       return (
         <div key={date} role="group" aria-label={wholeDay(date)}>
-          <div className="kind">{which.boxes(date)}</div>
+          <div className="kind">{which.boxes(date, shown)}</div>
         </div>
       );
     const { period, onToday } = which;

@@ -11,6 +11,8 @@ const USED = {
   next: "arrow-right-01",
   choose: "unfold-more",
   latest: "arrow-right-03",
+  up: "arrow-up-02",
+  down: "arrow-down-02",
   plus: "plus-sign",
   minus: "minus-sign",
   done: "tick-02",
