@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Fold } from "./Fold";
 import { Icon } from "./icons";
 import { useKept } from "./Section";
@@ -20,6 +20,7 @@ export function useFolding(name: string): Folding {
 
 /** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. */
 export function Card({ title, icon, tone, tools, note, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
+  const heading = useId();
   const header = (
     <>
       {icon}
@@ -28,8 +29,8 @@ export function Card({ title, icon, tone, tools, note, folded = false, onFold, o
     </>
   );
   return (
-    <section className={`card c-${tone}`} aria-labelledby={tone}>
-      <h2 id={tone}>
+    <section className={`card c-${tone}`} aria-labelledby={heading}>
+      <h2 id={heading}>
         {onFold ? (
           <Fold open={!folded} onTap={onFold}>
             {header}
