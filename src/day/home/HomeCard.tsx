@@ -86,12 +86,13 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
   /** Who did it on this day, once for each time. */
   const byOf = (task: HomeTask) => that(task).flatMap((one) => Array<Who>(Math.max(1, one.amount)).fill(one.who));
   const give = (task: HomeTask, by: Who) => change(async () => tap(doneFrom(await read("home_task_entries"), us), task, day, by, us, settings.started));
-  /** The task that whoever is chosen can't change, because the other did it. A window shows who did, and can change it. */
+  const canGive = (task: HomeTask, by: Who) => tap(done, task, day, by, us, settings.started).length > 0;
+  /** The task that whoever is chosen can't change, because the other did it. A window shows who did, and offers only what changes it. */
   const [giving, setGiving] = useState<HomeTask | null>(null);
   const pick = (task: HomeTask) => {
     if (sheet(task)) return setAsked(task);
     const by = us.partner ? who : "me";
-    if (!tap(done, task, day, by, us, settings.started).length) return setGiving(task);
+    if (!canGive(task, by)) return setGiving(task);
     const go = () => void give(task, by);
     if (that(task).length) go();
     else record(go, off(task) ? task.name : undefined);
@@ -163,7 +164,7 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
         <Sheet title={giving.name} icon={<Picture icon={giving.icon ?? null} name={giving.name} size={20} />} tone={list} onClose={() => setGiving(null)}>
           <Things
             label="Who did it"
-            words={WHO}
+            words={WHO.filter((one) => canGive(giving, one))}
             chosen={byOf(giving)}
             name={(one) => names[one as Who]}
             icon={(one) => initials[one as Who]}

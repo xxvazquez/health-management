@@ -76,7 +76,7 @@ it("marks a task with one tap for whoever is chosen, never more often than it is
   const people = (all: (string | null)[]) => waitFor(() => expect(entries().map((row) => row.person_id)).toEqual(all));
   await press("Bed");
   await waitFor(() => expect(entries()).toMatchObject([{ task_id: "be", person_id: ME, date: today, covers: "day", amount: 1 }]));
-  // What one did, the other can't change by a tap: a window shows who did it, and closing it changes nothing.
+  // What one did, the other can't change by a tap: a window shows who did it and only offers what changes it, and closing it changes nothing.
   await nextPerson("Partner");
   await press("Bed, done by you");
   fireEvent(await screen.findByRole("dialog"), new Event("cancel", { cancelable: true }));
