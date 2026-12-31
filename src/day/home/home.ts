@@ -4,7 +4,7 @@ import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone 
 import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { inOneSpelling, sameWord, tidy } from "../parts/words";
-import { addDays, clockOf, dayOf, namedDay, WEEKDAYS, weekday, weekStart } from "../time";
+import { addDays, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, yearBlock } from "./sheets";
 
 export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
@@ -72,6 +72,8 @@ export interface Done {
   amount: number;
   /** The moment it was marked, which can be on a later day. */
   at?: string;
+  /** How many minutes the clock was ahead of world time where it was marked. None when that isn't known. */
+  offset?: number;
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -121,7 +123,7 @@ export function usFrom(links: Row[], me: string): Us {
 export function doneFrom(rows: Row[], { me }: Us): Done[] {
   return rows
     .filter((row) => text(row.date) && text(row.covers))
-    .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0, at: text(row.created_at) || undefined }));
+    .map((row) => ({ id: String(row.id), taskId: String(row.task_id), who: row.person_id === null ? "both" : row.person_id === me ? "me" : "partner", date: text(row.date), covers: row.covers as Covers, amount: Number(row.amount) || 0, at: text(row.created_at) || undefined, offset: typeof row.utc_offset === "number" ? row.utc_offset : undefined }));
 }
 
 const groupOf = (task: HomeTask) => GROUPS.find((group) => group.fits(task))!;
@@ -182,10 +184,10 @@ export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find(
 
 /** What stands for the hour of something marked on a later day. It is only shown, never saved. */
 const LATER = "23:59";
-/** The hour the last of these was marked. */
+/** The hour the last of these was marked, on the clock where that was. */
 export function markedAt(done: Done[]): string {
   const last = done.filter((one) => one.covers === "day" && one.at).sort((a, b) => Date.parse(b.at!) - Date.parse(a.at!))[0];
-  return last ? (dayOf(new Date(last.at!)) === last.date ? clockOf(last.at) : LATER) : "";
+  return last ? (dayOf(new Date(last.at!), last.offset) === last.date ? clockOf(last.at, last.offset) : LATER) : "";
 }
 
 /** The day one was done, for a small box: "Tu 22 Dec". */
@@ -224,10 +226,15 @@ function personOf(who: Who, { me, partner }: Us): string | null {
   if (!partner) throw new Error("There is no partner");
   return who === "both" ? null : partner;
 }
-export const addDone = (taskId: string, who: Who, date: string, covers: Covers, amount: number, us: Us, { id = crypto.randomUUID() as string, at = new Date().toISOString() as unknown } = {}): Change => ({
-  table: "home_task_entries",
-  row: { id, task_id: taskId, person_id: personOf(who, us), month: `${date.slice(0, 7)}-01`, date, covers, amount, added_by: us.me, created_at: at },
-});
+/** Marked now, unless `earlier` says when it was. Where that was isn't known. */
+export function addDone(taskId: string, who: Who, date: string, covers: Covers, amount: number, us: Us, earlier?: { id: string; at: unknown }): Change {
+  const now = new Date().toISOString();
+  const { id, at } = earlier ?? { id: crypto.randomUUID(), at: now };
+  return {
+    table: "home_task_entries",
+    row: { id, task_id: taskId, person_id: personOf(who, us), month: `${date.slice(0, 7)}-01`, date, covers, amount, added_by: us.me, created_at: at, utc_offset: earlier ? null : offsetAt(now) },
+  };
+}
 export const removeDone = (one: Done): Change => ({ table: "home_task_entries", remove: { id: one.id } });
 
 /** Who did something, with one for each time, after `who` is given so many of them. There is only room for `most`.

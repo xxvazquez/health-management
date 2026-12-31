@@ -169,6 +169,8 @@ erDiagram
         date month
         numeric amount
         uuid added_by FK
+        timestamptz created_at "when it was marked"
+        smallint utc_offset "minutes ahead of world time there, null: unknown"
     }
     HOME_SETTINGS {
         uuid owner_id PK
@@ -178,6 +180,7 @@ erDiagram
 
 - **A day without an entry isn't recorded as not done.**
 - An entry is never changed: it is taken away and another added.
+- **`utc_offset` is null** for an entry marked before the column was there, and for a day taken over from an earlier habit.
 - `icon` is a Lucide picture, such as `lucide:sofa`, one of another set in `morePictures.ts`, such as `hugeicons:tongue`, or one of the short names in `pictures.tsx`, such as `bed`.
 - If both people have a row of settings, the older one counts.
 

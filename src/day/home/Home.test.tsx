@@ -175,7 +175,7 @@ it("shows the same records, settings and colours to the partner", async () => {
   await press("Home");
   await screen.findByRole("button", { name: "Bed, done by Partner" });
   await press("Dishes");
-  await waitFor(() => expect(entries().at(-1)).toMatchObject({ task_id: "di", person_id: "partner", added_by: "partner" }));
+  await waitFor(() => expect(entries().at(-1)).toMatchObject({ task_id: "di", person_id: "partner", added_by: "partner", utc_offset: 0 - new Date().getTimezoneOffset() }));
   await track("paper");
   await waitFor(() => expect(far.rows("home_settings")).toMatchObject([{ owner_id: ME, prefs: { tracking: "paper" } }]));
 });
@@ -285,6 +285,10 @@ it("gives the hour a task was marked, and the end of its day when that was on a 
   // After midnight still belongs to the day before, until 3.
   expect(markedAt([at("2026-12-28", "01:15")])).toBe("01:15");
   expect([markedAt([at("2026-12-29", "09:00")]), markedAt([one()])]).toEqual(["23:59", ""]);
+  // In Tokyo and New York the clock showed another hour, and sometimes another day, than on this phone.
+  expect(markedAt([{ ...one("2026-12-28T11:00:00Z"), offset: 540 }])).toBe("20:00");
+  expect(markedAt([{ ...one("2026-12-29T03:30:00Z"), offset: -300 }])).toBe("22:30");
+  expect(markedAt([{ ...one("2026-12-28T17:30:00Z"), offset: 540 }])).toBe("02:30");
 });
 
 it("calls a task late once it has waited longer than planned", () => {

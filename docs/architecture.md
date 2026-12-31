@@ -290,7 +290,7 @@ In both, one person never changes what was recorded for the other, but Both take
 
 | A task or routine that is | Shows at the right |
 |---|---|
-| Done that day | A tick on its icon, the hour it was marked, and "Today" in a small box, or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
+| Done that day | A tick on its icon, the hour it was marked, and "Today" in a small box, or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). It is the hour on the clock where it was marked, also elsewhere, as for a stool. One without `utc_offset` shows by the clock of the phone. For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
 | Not done, but earlier | "2d" in a small box. A tap on it shows the date there, "26 Dec", in every row of the card, and records nothing (`Ago`) |
 | Late | The same in red |
 | Not planned on that day, and not late | "Not today" |

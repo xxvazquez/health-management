@@ -6,7 +6,9 @@ export { addDays, addMonths, dateOfMonth, dayAndMonth, daysAndMonth, daysBetween
  * the next: what happens at one at night still belongs to the evening. */
 const DAY_STARTS = 3;
 
-export function dayOf(moment: Date): string {
+/** The day a moment belongs to, where the clock was `offset` minutes ahead of world time, or else on this phone. */
+export function dayOf(moment: Date, offset?: number | null): string {
+  if (typeof offset === "number") return new Date(moment.getTime() + (offset - DAY_STARTS * 60) * 60_000).toISOString().slice(0, 10);
   const d = new Date(moment);
   if (d.getHours() < DAY_STARTS) d.setDate(d.getDate() - 1);
   return iso(d);

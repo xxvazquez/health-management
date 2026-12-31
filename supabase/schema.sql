@@ -1342,6 +1342,8 @@ create table public.home_task_entries (
   covers text check (covers in ('day', 'week', 'month', 'quarter')),
   added_by uuid not null default auth.uid() references auth.users(id),
   created_at timestamptz not null default now(),
+  -- Minutes the clock was ahead of UTC where it was marked, as in stool_logs.
+  utc_offset smallint check (utc_offset between -840 and 840),
   constraint home_task_entries_date_covers check ((date is null) = (covers is null))
 );
 
