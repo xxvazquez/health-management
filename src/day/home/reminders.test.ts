@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { dueNow, emailOf, localNow, type EntryRow, type TaskRow } from "../../../supabase/functions/home-reminders/due";
-import { isWeekly, recordsShown, weeklyEmail } from "../../../supabase/functions/home-reminders/weekly";
+import { homeWeek, isWeekly, routinesWeek, shownTo, stoolWeek, weeklyEmail, workoutWeek, type DoneRow } from "../../../supabase/functions/home-reminders/weekly";
 
 const task = (more: Partial<TaskRow> = {}): TaskRow => ({ id: "m", owner_id: "me", name: "Rotate the mattress", repeat: "quarterly", every: 1, remind_from: "2027-01-05", remind_at: "18:00", reminded_on: null, ...more });
 const done = (date: string): EntryRow => ({ task_id: "m", date, covers: "day" });
@@ -37,16 +37,45 @@ it("tells of a new week on Mondays only, within the hour after the one chosen", 
   expect(isWeekly("23:00", { day: "2026-12-28", clock: "23:45" })).toBe(true);
 });
 
-it("looks only at what isn't hidden in Settings", () => {
-  expect(recordsShown(null)).toEqual(["stool_logs", "workout_logs"]);
-  expect(recordsShown({ workout: true, stool: false })).toEqual(["stool_logs"]);
-  expect(recordsShown({ workout: true, stool: true })).toEqual([]);
+it("looks only at what isn't hidden in Settings, and was chosen for the email", () => {
+  expect(shownTo(null, null, true)).toEqual(["stool", "workout", "routines", "home"]);
+  expect(shownTo(null, { stool: true, workout: true, home: true }, true)).toEqual(["routines"]);
+  expect(shownTo({ routines: true }, { stool: true, workout: true }, true)).toEqual(["home"]);
+  expect(shownTo({ workout: true, stool: false }, null, false)).toEqual(["stool", "routines"]);
+  expect(shownTo({ workout: true, stool: true, routines: true }, null, false)).toEqual([]);
 });
 
-it("writes nothing of what was recorded in the email of the week, only where to see it", () => {
-  const { subject, text, html } = weeklyEmail("2026-12-28");
+it("writes the results of the week in a card for each area, and names as they were typed", () => {
+  const { subject, text, html } = weeklyEmail("2026-12-28", [stoolWeek([{ bristol_scores: [2] }, { bristol_scores: [2, 5] }, { bristol_scores: [4] }])!, routinesWeek([{ id: "r", name: "Read <b>", repeat: "daily" }], [entry("r", "2026-12-21")])!]);
   expect(subject).toBe("Your week is ready");
-  expect(text).toBe("Your week is ready\n21–27 Dec\n\nOpen Trends: https://lauva.pl/trends/\n\nYou get this on Mondays. Change it in Settings.");
+  expect(text).toBe("Your week is ready\n21–27 Dec\n\nStool: 3 stools\nHard: 1.5\nNormal: 1\nLoose: 0.5\n\nRoutines\nRead <b>: 1 day\n\nOpen Trends: https://lauva.pl/trends/\n\nYou get this on Mondays. Change it in Settings.");
   expect(html).toContain('href="https://lauva.pl/trends/"');
-  expect(html).not.toMatch(/stool|workout|undefined/i);
+  expect(html).toContain("Read &#60;b&#62;");
+  expect(html).not.toMatch(/Workout|Our home|undefined|NaN/);
+});
+
+const entry = (task_id: string, date: string, more: Partial<DoneRow> = {}): DoneRow => ({ task_id, date, covers: "day", amount: 1, person_id: "me", ...more });
+
+it("compares the last weight of the week with that of an earlier day, in the person's order", () => {
+  const lift = (item_id: string, date: string, weight_kg: number, updated_at = `${date}T10:00:00Z`) => ({ item_id, date, weight_kg, updated_at });
+  const exercises = [{ id: "s", name: "Squat", unit: "kg" }, { id: "b", name: "Bench", unit: "kg" }, { id: "r", name: "Row", unit: "minutes" }, { id: "x", name: "Not done", unit: "kg" }];
+  const week = [lift("b", "2026-12-23", 41, "2026-12-23T11:00:00Z"), lift("b", "2026-12-23", 50, "2026-12-23T09:00:00Z"), lift("s", "2026-12-21", 60), lift("r", "2026-12-23", 15), lift("archived", "2026-12-24", 9)];
+  const { end, lines } = workoutWeek(exercises, week, [lift("b", "2026-12-16", 42.5), lift("r", "2026-12-16", 15)], ["r", "s"])!;
+  expect(end).toBe("2 days");
+  expect(lines!.map(({ name, value, change }) => [name, value, change?.by])).toEqual([["Row", "15 min", 0], ["Squat", "60 kg", undefined], ["Bench", "41 kg", -1.5]]);
+  expect(workoutWeek(exercises, [lift("archived", "2026-12-24", 9)], [], null)).toBeNull();
+});
+
+it("counts the days of a routine once each, and leaves out one that wasn't marked", () => {
+  const routines = [{ id: "a", name: "Walk", repeat: "daily" as const }, { id: "b", name: "Mask", repeat: "weekly" as const }, { id: "c", name: "Read", repeat: "daily" as const }];
+  const done = [entry("a", "2026-12-21"), entry("a", "2026-12-21"), entry("a", "2026-12-22"), entry("b", "2026-12-21", { covers: "week", amount: 2 })];
+  expect(routinesWeek(routines, done)!.lines).toEqual([{ name: "Walk", value: "2 days" }, { name: "Mask", value: "2 times" }]);
+  expect(routinesWeek(routines, [])).toBeNull();
+});
+
+it("counts what two people did together for both, once in all, with the same colours on both phones", () => {
+  const done = [entry("t", "2026-12-21"), entry("t", "2026-12-22", { person_id: "you" }), entry("t", "2026-12-23", { person_id: null })];
+  expect(homeWeek(done, "me", "Sam", "me")).toEqual({ area: "home", end: "3 times, 1 together", parts: [{ name: "You", n: 2, tone: "me" }, { name: "Sam", n: 2, tone: "partner" }] });
+  expect(homeWeek(done, "you", "Alex", "me")!.parts!.map(({ tone }) => tone)).toEqual(["partner", "me"]);
+  expect(homeWeek([], "me", "Sam", null)).toBeNull();
 });

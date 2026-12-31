@@ -265,6 +265,7 @@ erDiagram
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
 | `weeklyEmail` | The hour of the [weekly email](architecture.md#weekly-email), such as `"09:00"`. Absent or null = no email |
+| `weeklyWithout` | What that email leaves out, such as `{"stool": true, "home": true}`: `stool`, `workout`, `routines` or `home`. Absent = everything is in it |
 | `homeDates`, `routineDates` | Whether each home task, or each routine, shows when it was last done. Absent = shown |
 | `turned` | The groups, cards and headings that are the other way round than they start, such as `{"stool log": true}`. Absent = as they start |
 | `routines` | How [routines](#routines) are tracked and printed |

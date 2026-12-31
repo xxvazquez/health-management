@@ -54,14 +54,26 @@ async function square(size, share, background) {
   return sharp({ create: { width: size, height: size, channels: 4, background } }).composite([{ input }]).png({ compressionLevel: 9 });
 }
 await sharp(mark).resize({ width: 384 }).webp({ quality: 92 }).toFile("public/logo.webp");
-// The logo at the top of an email. Email apps keep a picture by its name, so a
-// different one needs a new name. Four times as large as it is shown, for sharp screens.
-await sharp(mark).resize({ width: 120, height: 96, fit: "contain", background: CLEAR }).png({ compressionLevel: 9 }).toFile("public/icons/email-logo.png");
-// The house in the header of its card, as in the app, in the colour of that area.
-const house = readFileSync("src/day/parts/house.ts", "utf8").match(/"[^"]+"/g).map((line) => `<path d=${line}/>`).join("");
+// The pictures of the emails, as in the app and in its colours. Email apps keep a picture by its
+// name, so a different one needs a new name. Three times as large as shown, for sharp screens.
 const css = readFileSync("src/day/styles/day.css", "utf8");
-const [, colour] = css.match(/\.c-home \{ --s: #\w+; --k: (#\w+)/);
-await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="60" height="60"><g fill="none" stroke="${colour}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${house}</g></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-house.png");
+const token = (name, from = css) => from.match(new RegExp(`--${name}: (#\\w+)`))[1];
+const quoted = (text) => [...text.matchAll(/"([^"]+)"/g)].map(([, line]) => line);
+const hugeicon = (name) => quoted(readFileSync("src/day/parts/hugeicons.ts", "utf8").match(new RegExp(`^  ${name}: \\[(.+)\\],$`, "m"))[1]);
+/** `trim` cuts the empty edge, as `Drawing` does. */
+async function forEmail(file, lines, colour, { size = 20, width = 1.5, trim = 0 } = {}) {
+  const side = 24 - 2 * trim;
+  const paths = lines.map((line) => `<path d="${line}"/>`).join("");
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${trim} ${trim} ${side} ${side}" width="${size * 3}" height="${size * 3}"><g fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`)).png({ compressionLevel: 9 }).toFile(`public/icons/email-${file}.png`);
+}
+await forEmail("home", quoted(readFileSync("src/day/parts/house.ts", "utf8")), token("k", css.slice(css.indexOf(".c-home {"))));
+await forEmail("stool", [readFileSync("src/day/stool/stoolIcons.tsx", "utf8").match(/StoolIcon = [^]*?<path d="([^"]+)"/)[1]], token("ink"), { trim: 1.5, width: (1.25 * 21) / 20 });
+await forEmail("workout", hugeicon("workout"), token("ink"));
+await forEmail("routines", hugeicon("routines"), token("ink"));
+await forEmail("up", hugeicon("up"), token("more"), { size: 16 });
+await forEmail("down", hugeicon("down"), token("less"), { size: 16 });
+const [nameBox, nameShape] = quoted(readFileSync("src/day/parts/nameShape.ts", "utf8"));
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${nameBox}" width="276" height="72"><path fill="${token("name")}" d="${nameShape}"/></svg>`)).png({ compressionLevel: 9 }).toFile("public/icons/email-name.png");
 await (await square(96, 1, CLEAR)).toFile("src/app/icon.png");
 await (await square(180, 0.78, WHITE)).removeAlpha().toFile("public/apple-touch-icon.png");
 for (const size of [192, 512]) {

@@ -93,7 +93,7 @@ flowchart LR
 | | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
-| | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
+| | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
 | | `Notifications.tsx` | Turns [notifications](#notifications) off or on, for this device |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
@@ -603,12 +603,21 @@ Who did what, out of what was recorded. The card is there once two people are li
 |---|---|
 | Off or on | In Settings, off at first, for each person apart (`weeklyEmail` in the preferences). Not in the demo |
 | When | Mondays, at the hour chosen, 9:00 at first, in the time zone of the email reminder |
-| Contents | "Your week is ready", the days of that week and a link to `/trends`. Never anything that was recorded, because email services keep a copy |
-| A week with nothing to show | No email. An area hidden in Settings and an archived exercise count as nothing, because Trends leaves them out too |
-| Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts` |
+| Contents | "Your week is ready", the days of that week, a card with the results of each area and a link to `/trends` |
+| Areas | Chosen in Settings: Stool, Workout, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
+| Nothing recorded | An area without a record has no card, and a week without any has no email. An area hidden in Settings and an archived exercise or routine are left out, as on Trends. Our home needs two linked people |
+| Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts`. How a record counts stands in `supabase/functions/_shared/records.ts`, the same for the app and the email |
+
+| Card | Shows |
+|---|---|
+| **Stool** | How many, and how many were hard, normal and loose. One of two kinds is half of each |
+| **Workout** | On how many days, and the last amount of each exercise with an arrow when it was more or less than on the day before it, in the order of Diary |
+| **Routines** | On how many days each was marked, or how often one that comes less often. One that wasn't marked is unknown, so it isn't there, never 0 |
+| **Our home** | How often each of the two did something. Done together counts for both, and once in all |
+
 
 - **Sending:** the same job as the [email reminder](#email-reminder), so nothing else has to be set up.
-- **Only one:** nothing notes that it was sent. It can go out only within an hour, and Resend drops the same email to the same person on the same day.
+- **Only one:** nothing notes that it was sent. It can go out only within an hour, and Resend drops a second one to the same person on the same day, also when a record of that week changed in between.
 - **If one fails:** the runs left in that hour try again. After that, that week has no email.
 
 ## Shared parts

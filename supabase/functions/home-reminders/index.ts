@@ -6,9 +6,10 @@
 // fails, the next run sends again, and Resend drops what someone already got:
 // the same email to the same person has the same Idempotency-Key.
 //
-// On Mondays it also emails that Trends has a new week, to whoever turned that on
-// in Settings and recorded something in it. Nothing notes that it was sent: it
-// goes out only within an hour, where that key keeps it to one.
+// On Mondays it also emails the results of the week before, to whoever turned that
+// on in Settings and recorded something in an area chosen there. Nothing notes that
+// it was sent: it goes out only within an hour, where one key for the whole day
+// keeps it to one, also when a record of that week changes in between.
 //
 // Once a day, from 9 in the morning, it also reminds the phones of whoever still
 // has an unread message. notes_digest_state keeps the day that was looked at.
@@ -21,7 +22,8 @@ import { isScheduledCall, secretKey } from "../_shared/keys.ts";
 import { canPush, nameFor, pushTo, unreadOf } from "../_shared/push.ts";
 import { unreadTold } from "../_shared/unread.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
-import { isWeekly, recordsShown, weekBefore, weeklyEmail, type Area } from "./weekly.ts";
+import { STEPS } from "../_shared/records.ts";
+import { homeWeek, isWeekly, lastOfEach, routinesWeek, shownTo, stoolWeek, weekBefore, weeklyEmail, weeklyExample, workoutWeek, type DoneRow, type ExerciseRow, type LeftOut, type LiftRow, type Result } from "./weekly.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 /** From when on the phones are reminded of unread messages. */
@@ -38,11 +40,12 @@ async function hash(text: string): Promise<string> {
   return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function send(to: string, day: string, email: ReturnType<typeof emailOf>): Promise<boolean> {
+/** Sends it once: what is the `same` goes to one person only once a day. */
+async function send(to: string, day: string, email: ReturnType<typeof emailOf>, same = email.html): Promise<boolean> {
   const from = Deno.env.get("REMINDERS_FROM") ?? Deno.env.get("NOTES_FROM") ?? "Lauva <onboarding@resend.dev>";
   const answer = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": await hash([to, day, email.html].join("\n")) },
+    headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": await hash([to, day, same].join("\n")) },
     body: JSON.stringify({ from, to, ...email }),
   });
   if (!answer.ok) console.error("home-reminders: an email was refused", answer.status, await answer.text());
@@ -81,27 +84,58 @@ async function remind(): Promise<number> {
   return sent;
 }
 
-async function sendTo(person: string, day: string, email: ReturnType<typeof emailOf>): Promise<boolean> {
+async function sendTo(person: string, day: string, email: ReturnType<typeof emailOf>, same?: string): Promise<boolean> {
   const { data, error } = await supabase.auth.admin.getUserById(person);
   if (error || !data.user?.email) return false;
-  return send(data.user.email, day, email);
+  return send(data.user.email, day, email, same);
 }
 
-/** Whether a person recorded something in those days that Trends shows them. An archived exercise isn't there either. */
-async function recorded(person: string, tables: ReturnType<typeof recordsShown>, { from, to }: { from: string; to: string }): Promise<boolean> {
-  const found = await Promise.all(
-    tables.map(async (table) => {
-      const those = table === "workout_logs" ? supabase.from(table).select("id, workout_items!inner(is_archived)").eq("workout_items.is_archived", false) : supabase.from(table).select("id");
-      return read(await those.eq("user_id", person).gte("date", from).lte("date", to).limit(1)) as { id: string }[];
-    }),
-  );
-  return found.some((rows) => rows.length > 0);
+interface Wanted {
+  user_id: string;
+  at: string;
+  hidden: LeftOut;
+  without: LeftOut;
+  order: string[] | null;
+  partner: string | null;
+}
+
+/** What Trends shows of those days, for each area that counts for them and has a record. An archived exercise or routine isn't there either. */
+async function resultsOf({ user_id: person, hidden, without, order, partner }: Wanted, { from, to }: { from: string; to: string }): Promise<Result[]> {
+  const links = read(await supabase.from("partner_links").select("user_a_id, user_b_id").or(`user_a_id.eq.${person},user_b_id.eq.${person}`)) as { user_a_id: string; user_b_id: string }[];
+  const both = links.flatMap(({ user_a_id, user_b_id }) => [user_a_id, user_b_id]);
+  const doneOf = async (tasks: { id: string }[]) => (tasks.length ? (read(await supabase.from("home_task_entries").select("task_id, date, covers, amount, person_id").in("task_id", tasks.map(({ id }) => id)).gte("date", from).lte("date", to)) as DoneRow[]) : []);
+  const those: Record<ReturnType<typeof shownTo>[number], () => Promise<Result | null>> = {
+    stool: async () => stoolWeek(read(await supabase.from("stool_logs").select("bristol_scores").eq("user_id", person).gte("date", from).lte("date", to)) as { bristol_scores: number[] }[]),
+    workout: async () => {
+      const exercises = read(await supabase.from("workout_items").select("id, name, unit").eq("user_id", person).eq("is_archived", false).neq("unit", STEPS)) as ExerciseRow[];
+      const logs = () => supabase.from("workout_logs").select("item_id, date, weight_kg, updated_at").eq("user_id", person);
+      const lifts = read(await logs().gte("date", from).lte("date", to)) as LiftRow[];
+      const before = await Promise.all(lastOfEach(lifts).map(async ({ item_id, date }) => read(await logs().eq("item_id", item_id).lt("date", date).order("date", { ascending: false }).order("updated_at", { ascending: false }).limit(1)) as LiftRow[]));
+      return workoutWeek(exercises, lifts, before.flat(), order);
+    },
+    routines: async () => {
+      const routines = read(await supabase.from("home_tasks").select("id, name, repeat").eq("owner_id", person).eq("is_shared", false).eq("is_archived", false).eq("print_only", false).order("sort_order").order("id")) as Parameters<typeof routinesWeek>[0];
+      return routinesWeek(routines, await doneOf(routines));
+    },
+    home: async () => {
+      const tasks = read(await supabase.from("home_tasks").select("id").in("owner_id", both).eq("is_shared", true).eq("print_only", false)) as { id: string }[];
+      const settings = read(await supabase.from("home_settings").select("owner_id").in("owner_id", both).order("created_at").order("owner_id").limit(1)) as { owner_id: string }[];
+      return homeWeek(await doneOf(tasks), person, partner?.trim() || "Partner", settings[0]?.owner_id ?? null);
+    },
+  };
+  const found = await Promise.all(shownTo(hidden, without, links.length > 0).map((area) => those[area]()));
+  return found.filter((result) => result !== null);
 }
 
 async function tellOfWeek(): Promise<number> {
   const now = localNow(timeZone);
-  const wanted = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail, hidden:prefs->hiddenOnDay").not("prefs->>weeklyEmail", "is", null)) as { user_id: string; at: string; hidden: Partial<Record<Area, boolean>> | null }[];
-  const sent = await Promise.all(wanted.filter(({ at }) => isWeekly(at, now)).map(async ({ user_id, hidden }) => (await recorded(user_id, recordsShown(hidden), weekBefore(now.day))) && sendTo(user_id, now.day, weeklyEmail(now.day))));
+  const all = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail, hidden:prefs->hiddenOnDay, without:prefs->weeklyWithout, order:prefs->orders->workout, partner:prefs->homeNames->>partner").not("prefs->>weeklyEmail", "is", null)) as Wanted[];
+  const sent = await Promise.all(
+    all.filter(({ at }) => isWeekly(at, now)).map(async (wanted) => {
+      const results = await resultsOf(wanted, weekBefore(now.day));
+      return results.length > 0 && sendTo(wanted.user_id, now.day, weeklyEmail(now.day, results), "the week");
+    }),
+  );
   return sent.filter(Boolean).length;
 }
 
@@ -133,7 +167,7 @@ Deno.serve(async (request) => {
     const { example, weekly } = await request.json().catch(() => ({}));
     if (example) {
       const { day } = localNow(timeZone);
-      return Response.json({ sent: Number(await send(example, day, weekly ? weeklyEmail(day) : exampleOf(day))) });
+      return Response.json({ sent: Number(await send(example, day, weekly ? weeklyExample(day) : exampleOf(day))) });
     }
     // One that fails doesn't keep the other from going out.
     const runs = await Promise.allSettled([remind(), tellOfWeek(), remindOfUnread()]);

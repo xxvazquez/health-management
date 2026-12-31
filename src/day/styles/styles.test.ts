@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { HOME, LINES, LOOK, SHADOWS, SHARES } from "../../../supabase/functions/_shared/look";
+import { AREAS, LINES, LOOK, SHADOWS, SHARES } from "../../../supabase/functions/_shared/look";
 import { readStyles } from "./read";
 
 const css = readStyles();
@@ -25,7 +25,7 @@ it("gives the emails the app's own colours and measures", () => {
   const sizeOf = (value: string) => Number(value.match(/[\d.]+(?=px| \*)/)![0]);
   for (const [name, value] of Object.entries(LOOK)) expect([name, typeof value === "number" ? sizeOf(token(name)) : token(name)]).toEqual([name, value]);
   for (const [name, value] of Object.entries(SHADOWS)) expect(token(name)).toBe(value);
-  expect(css).toContain(`.c-home { --s: ${HOME.s}; --k: ${HOME.k};`);
+  for (const [name, { s }] of Object.entries(AREAS)) expect(css).toContain(`.c-${name} { --s: ${s};`);
   expect(css).toContain(`font: 400 var(--text) / ${LINES} `);
   expect(css).toContain(`--bar-tone: color-mix(in srgb, var(--s) ${SHARES.header * 100}%, var(--card));`);
   expect(css).toContain(`.weekdays) { min-height: var(--box); background: var(--bar-tone);`);

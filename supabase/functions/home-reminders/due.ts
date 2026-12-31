@@ -1,6 +1,6 @@
 import { addDays, dayAndMonth, namedDay } from "../_shared/days.ts";
 import { canRemind, lastOf, lateFrom, nextEmail, REMIND_AT, writeDone, writeOften, type Covers, type Repeat, type Span } from "../_shared/homeDue.ts";
-import { emailPage, HOME, SITE } from "../_shared/look.ts";
+import { AREAS, emailPage, itemsOf, SITE } from "../_shared/look.ts";
 
 export interface TaskRow {
   id: string;
@@ -41,8 +41,6 @@ export function dueNow(tasks: TaskRow[], entries: EntryRow[], now: Now): Due[] {
     .filter(({ task, last }) => nextEmail({ repeat: task.repeat, every: task.every, remindFrom: task.remind_from! }, last, now.day) === now.day);
 }
 
-const safe = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
-
 const OVERDUE = "Overdue";
 const TITLE = "Today at home";
 const WHY = "You get these reminders for the home you share in Lauva.";
@@ -62,7 +60,7 @@ export function emailOf(due: Due[], day: string): { subject: string; text: strin
   return {
     subject: tasks.length > 1 ? `${tasks[0].name} and ${tasks.length - 1} more` : tasks[0].name,
     text: [`${TITLE}\n${when}`, ...tasks.map(({ name, state, often, last }) => [name, state, [often, last].filter(Boolean).join(" · ")].filter(Boolean).join("\n")), `Open Lauva: ${SHARED}`, WHY].join("\n\n"),
-    html: emailPage({ title: TITLE, when, card: { area: HOME, items: tasks.map(({ name, often, short }) => ({ name: safe(name), often, ...short })) }, link: SHARED, why: WHY }),
+    html: emailPage({ title: TITLE, when, cards: [{ area: AREAS.home, body: itemsOf(AREAS.home, tasks.map(({ name, often, short }) => ({ name, often, ...short }))) }], open: "Open Lauva", link: SHARED, why: WHY }),
   };
 }
 

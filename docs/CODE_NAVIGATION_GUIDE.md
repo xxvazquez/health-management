@@ -178,6 +178,7 @@ flowchart TB
 | When a new day begins | [`src/day/time.ts`](../src/day/time.ts) | `DAY_STARTS` |
 | The words of the home reminder | [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) | `emailOf` |
 | The words of the weekly email | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `weeklyEmail` |
+| What a card of the weekly email shows | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `stoolWeek`, `workoutWeek`, `routinesWeek`, `homeWeek` |
 | The words of a notification | [`supabase/functions/notify-message/index.ts`](../supabase/functions/notify-message/index.ts) | `Sent you a message` |
 | The words of the morning reminder of messages | [`supabase/functions/_shared/unread.ts`](../supabase/functions/_shared/unread.ts) | `unreadTold` |
 | How emails look | [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | `LOOK`, `emailPage` |
@@ -229,7 +230,7 @@ More about why it looks as it does: [design system](design-system.md).
 | `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed |
 | `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed |
 
-**Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
+**Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
 ### Fonts
 
@@ -541,7 +542,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 | File | Responsible for |
 |---|---|
 | [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list, and its pages Areas, Weekly email and Help |
-| [`src/day/WeeklyEmail.tsx`](../src/day/WeeklyEmail.tsx) | Turning the weekly email on, and its hour |
+| [`src/day/WeeklyEmail.tsx`](../src/day/WeeklyEmail.tsx) | Turning the weekly email on, its hour and its areas |
 | [`src/day/Notifications.tsx`](../src/day/Notifications.tsx) | Turning notifications of messages off or on |
 | [`src/day/SaveCopy.tsx`](../src/day/SaveCopy.tsx), [`src/day/copy.ts`](../src/day/copy.ts), [`src/lib/exportData.ts`](../src/lib/exportData.ts) | A file with all my records |
 | [`src/day/Help.tsx`](../src/day/Help.tsx) | The tips |
@@ -676,12 +677,15 @@ flowchart LR
     INDEX --> PUSH("unread.ts<br/>unread messages, to the phone")
     DUE --> LOOKF("look.ts<br/>how it looks")
     WEEK --> LOOKF
+    RECORDS("records.ts<br/>how a record counts") --> WEEK
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef mail fill:#e5b0bc,stroke:#cf8f9e,color:#5b2f3a,rx:12,ry:12
     classDef look fill:#dcdfc4,stroke:#bfc49b,color:#51562f,rx:12,ry:12
     class CLOCK step
     class INDEX,DUE,WEEK,PUSH mail
     class LOOKF look
+    classDef rule fill:#eedfca,stroke:#d9c09b,color:#6b5340,rx:12,ry:12
+    class RECORDS rule
 ```
 
 | I want to change | Open |
@@ -885,7 +889,7 @@ flowchart LR
 | 7 | Its colour | `.c-sleep` beside `.c-workout`, and in the line that mixes `--field`, in [`src/day/styles/day.css`](../src/day/styles/day.css) |
 | 8 | Its card on Trends | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) |
 | 9 | Its words when two phones clash | `toneOf`, `titleOf`, `useFactsOf`, `sidesOf` in [`src/day/Problems.tsx`](../src/day/Problems.tsx) |
-| 10 | Counting for the weekly email | `RECORDS` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) |
+| 10 | Counting for the weekly email | `HIDEABLE` in [`weekly.ts`](../supabase/functions/home-reminders/weekly.ts), `resultsOf` in [`index.ts`](../supabase/functions/home-reminders/index.ts), `AREAS` in [`look.ts`](../supabase/functions/_shared/look.ts) |
 | 11 | Sample records for the demo | `sample` in [`src/day/trial.ts`](../src/day/trial.ts) |
 | 12 | Tests and docs | A test beside `sleep.ts`, the [data model](data-model.md), this guide |
 
@@ -935,7 +939,7 @@ Change all of them together:
 | Sizes of a stool | `SIZES` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
 | Which kinds of words there are | `Kind` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` of `stool_options` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
 | The list of tables | [`src/data/tables.ts`](../src/data/tables.ts), [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), [`src/lib/exportData.ts`](../src/lib/exportData.ts), [`supabase/schema.sql`](../supabase/schema.sql) | Only the copy of my records |
-| The areas | [`src/day/areas.tsx`](../src/day/areas.tsx), `RECORDS` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | No |
+| The areas | [`src/day/areas.tsx`](../src/day/areas.tsx), `HIDEABLE` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts), `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | Only the colours |
 | Names of the months | `MONTHS` in [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) for print, [`src/day/time.ts`](../src/day/time.ts) for the screen | No |
 | Colours and sizes on paper | [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts), on purpose apart from the app | – |
 

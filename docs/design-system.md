@@ -219,12 +219,11 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 - `docs/images/palette.svg` is the [palette](palette.md), drawn from `day.css` by `node scripts/palette.mjs`. Run it after changing a colour or the logo
 - Under the logo, and at the top of every page, the name is `<Name />`: "lauva" in small letters, Montserrat Alternates extra light, in `--name`, the dark slate of the text. `node scripts/name.mjs` writes its shape. In a sentence it is plain "Lauva".
 - **An email** is a copy of the app in design, from `emailPage` in `supabase/functions/_shared/look.ts`, because an email app can't read the app's styles:
-  - **Top:** a card in the cool grey of a chosen day, the title and the logo without its name. Below it, the day or the days it is about.
-  - **Middle:** the card of its area, with the header it has in the app and a line between its rows, then the main button and why the email came. The weekly one has no card of an area.
-  - **Page:** no colour behind the cards, so the light or dark background of the email app shows. Below its header a card is a light tint of that header, so it stands out on white.
-  - **Dark mode:** the same colours, deep and muted, with light letters and no shadows. Email apps that ignore it, such as Gmail, keep or change the light ones themselves.
+  - **Top:** "lauva" in its own lettering, and at the right the day or the days it is about, as at the top of the app. Below it, "Your week is ready" in the weekly one.
+  - **Middle:** a card for each area, always open, with the header and icon it has in the app. In it are lines with a line between them, or a bar of parts with their names below. Then the main button and why the email came.
+  - **Page:** always white, also in dark mode. Below its header a card is a very light tint of its area: white would blend with the page, and more colour with the bars. Some email apps, such as Gmail, can darken it themselves.
   - **Side:** everything stands on the left, also in a wide window. Only the word on the button is in its middle, as in the app.
-  - **Letters and sizes:** Inter, in the app's four sizes: title, header, text and note. A test fails when a colour or size differs from the app's.
+  - **Letters and sizes:** Inter, in three sizes of the app: header, text and note. A test fails when a colour or size differs from the app's.
   - **Pictures:** `public/icons/email-*`, made by `scripts/icons.mjs`. Email apps keep a picture by its name, so a changed one gets a new name.
   - **Limits:** some email apps, such as Gmail, use the device's own letters. Outlook on Windows gets a fixed width and Arial, and shows square corners.
 - The logo stands on the page itself, without a tile behind it. Only app icons are white behind it, because phones need a full square
