@@ -79,6 +79,7 @@ it("marks a task with one tap for whoever is chosen, never more often than it is
   // What one did, the other can't change by a tap: a window shows who did it and only offers what changes it, and closing it changes nothing.
   await nextPerson("Partner");
   await press("Bed, done by you");
+  expect(within(await screen.findByRole("group", { name: "Who did it" })).getAllByRole("button").map((one) => one.textContent)).toEqual([expect.stringContaining("You"), expect.stringContaining("Both")]);
   fireEvent(await screen.findByRole("dialog"), new Event("cancel", { cancelable: true }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await people([ME]);
@@ -385,7 +386,6 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ is_archived: true }));
 });
 
-it("takes a frequency of one's own, and which week it starts", async () => {
 it("plans a task of some days on all five once it is for working days", async () => {
   put("be", { name: "Bed", sort_order: 1, days: [0, 2] });
   await start();
@@ -396,6 +396,7 @@ it("plans a task of some days on all five once it is for working days", async ()
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ repeat: "weekdays", days: [] }));
 });
 
+it("takes a frequency of one's own, and which week it starts", async () => {
   await start();
   await press("Edit our home");
   await press("Add a home task");
@@ -471,7 +472,6 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
   }
 });
 
-it("marks a season from paper on its row, gives it to the other one, and takes it back", async () => {
 it("puts every month in one season, also before the sheets were used", () => {
   expect(["2026-08-31", "2026-09-01", "2026-11-30", "2026-12-01", "2027-02-28", "2027-03-01"].map((day) => startOf("quarter", day, "2026-12-14"))).toEqual(["2026-06-01", "2026-09-01", "2026-09-01", "2026-12-01", "2026-12-01", "2027-03-01"]);
   expect(["2025-12-31", "2026-02-01", "2026-12-31"].map((day) => startOf("quarter", day))).toEqual(["2025-10-01", "2026-01-01", "2026-10-01"]);
@@ -479,6 +479,7 @@ it("puts every month in one season, also before the sheets were used", () => {
   expect(["2026-06-01", "2026-09-01", "2026-12-01", "2027-03-01"].map(comes)).toEqual([true, false, true, false]);
 });
 
+it("marks a season from paper on its row, gives it to the other one, and takes it back", async () => {
   put("Mattress", { repeat: "quarterly" });
   await start(true);
   await press("Every 3 months");
@@ -619,7 +620,6 @@ it("keeps routines on Diary and home tasks on Home, each with its own choice of 
   expect(far.rows("home_settings")).toEqual([]);
 });
 
-it("brings an earlier habit over once, with its days, and leaves the habit as it is", async () => {
 it("goes back to the month on paper of the day that is chosen again", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
   try {
@@ -635,6 +635,7 @@ it("goes back to the month on paper of the day that is chosen again", async () =
   }
 });
 
+it("brings an earlier habit over once, with its days, and leaves the habit as it is", async () => {
   const log = (id: string, item_id: string, date: string, value: number | null = 1) => far.put("habit_logs", { id, user_id: ME, item_id, date, value, updated_at: "2026-09-01T08:00:00Z" });
   const habit = (id: string, name: string) => far.put("habit_items", { id, user_id: ME, name, category_id: "c", is_archived: false, updated_at: "2026-09-01T08:00:00Z" });
   habit("h1", "Stretch");
