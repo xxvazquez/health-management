@@ -20,6 +20,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --foot: max(0px, env(safe-area-inset-bottom, 0px) - 16px);
   /* The top of a page, which goes on in the dates of the week below it. */
   --head-top: max(var(--box) + 12px, 1.5 * var(--page));
+  /* The highest a sheet gets: right below the name of the app, never through it. */
+  --below-top: calc(var(--top) + var(--gap) + var(--head-top));
   /* In the week: how wide a box is, and how tall a date. */
   --stool: min(38px, 100% - 7px); --date: 45px;
   /* Where a tap area ends so that the icon in its middle ends at the margin. */

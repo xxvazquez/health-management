@@ -1,7 +1,7 @@
 /* Sheets, the small windows over them, and the headings inside. */
 .day dialog { border: 0; outline: none; padding: 0; color: var(--ink); background: var(--card); }
 .day dialog::backdrop { background: var(--dim); }
-.day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; --most: calc(100dvh - env(safe-area-inset-top, 0px) - 48px); min-height: min(var(--least, 0px), var(--most)); max-height: var(--most); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
+.day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; --most: calc(100dvh - var(--below-top)); min-height: min(var(--least, 0px), var(--most)); max-height: var(--most); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
 .day .sheet[open] { display: flex; flex-direction: column; animation: day-up .42s cubic-bezier(.32, .72, 0, 1); }
 @keyframes day-up { from { transform: translateY(100%); } }
 .day .sheet.leaving { z-index: 3; animation: none; }

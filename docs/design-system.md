@@ -33,6 +33,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
 | `--top` | What the phone keeps for itself at the top of the screen. In the installed iPhone app 24px more, because iOS blurs the first 35px of the page |
+| `--below-top` | Where the name of the app ends, and the highest a sheet gets |
 | `--bar` | 52px: the bar at the bottom of the screen |
 | `--foot` | The room below that bar and below a sheet: on an iPhone 18px, just clear of the phone's own bar, and nothing elsewhere |
 | `--tile` · `--icon` | An icon's tile, an icon |
@@ -58,7 +59,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
-| Height | A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
+| Height | A long sheet ends right below the name of the app (`--below-top`), never through it. A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
 
 ## Text
@@ -135,7 +136,7 @@ Every colour with its name and code is on the [palette](palette.md).
 |---|---|
 | Page | `--sky`, plain |
 | Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. On Diary and Home the dates of the week stand below it, and the chosen day has a grey-blue behind it (`--place`) |
-| Card | White, with a fine edge and a soft shadow below it |
+| Card | White, with a fine edge and a soft shadow below it. |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
 | Smaller heading inside a section | A band as high as the one above it and paler, with its name in line with the names below it, such as Kitchen inside Daily |
