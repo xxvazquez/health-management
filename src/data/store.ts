@@ -216,6 +216,8 @@ export async function openStore(name = "lauva-day") {
   async function takeOver(owner: string, tables: Map<TableName, Row[]>): Promise<void> {
     const tx = await begin("readwrite");
     const records = tx.objectStore("records");
+    // Asked for often, and mostly nothing is new.
+    let news = false;
     for (const [table, rows] of tables) {
       const here = new Map((await records.index("table").getAll([owner, table])).map((entry) => [entry.key, entry]));
       for (const row of rows) {
@@ -224,15 +226,21 @@ export async function openStore(name = "lauva-day") {
         here.delete(key);
         if (now?.order !== undefined) continue;
         if (now && JSON.stringify(now.base) === JSON.stringify(row)) continue;
+        news = true;
         await records.put({ owner, table, key, row, base: row, edit: now?.edit ?? 0, sent: [] });
       }
       for (const gone of here.values()) {
-        if (gone.order === undefined) await records.delete([owner, table, gone.key]);
+        if (gone.order !== undefined) continue;
+        news = true;
+        await records.delete([owner, table, gone.key]);
       }
-      await tx.objectStore("counters").put(1, arrivedKey(owner, table));
+      const counters = tx.objectStore("counters");
+      if (await counters.get(arrivedKey(owner, table))) continue;
+      news = true;
+      await counters.put(1, arrivedKey(owner, table));
     }
     await tx.done;
-    changed();
+    if (news) changed();
   }
 
   return {

@@ -51,7 +51,7 @@ export function imitateServer(changed: () => void = () => undefined) {
         const taken = [...rows.values()].some((held) => row.name && !isShared(table) && held.user_id === row.user_id && held.item_type === row.item_type && sameName(held, row)) || [...rows.values()].some((held) => row.label && held.user_id === row.user_id && held.kind === row.kind && held.label === row.label);
         if (rows.has(place(table, row)) || taken) throw new RefusedError("23505", "duplicate key");
         const link = LINKS[table];
-        if (link && !tables.get(link[1])!.has(place(link[1], { user_id: row.user_id, id: row[link[0]] }))) throw new RefusedError("23503", "missing link");
+        if (link && row[link[0]] && !tables.get(link[1])!.has(place(link[1], { user_id: row.user_id, id: row[link[0]] }))) throw new RefusedError("23503", "missing link");
         if (table === "blood_pressure" && Number(row.systolic) > 300) throw new RefusedError("23514", "check failed");
         rows.set(place(table, row), copy(row));
         return copy(row);

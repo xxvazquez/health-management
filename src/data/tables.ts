@@ -14,6 +14,9 @@ interface Table {
   shared?: boolean;
   /** Different columns changed on two devices go together. */
   columns?: boolean;
+  /** Never asks which of two versions to keep: what was changed here goes into the server's record, and what was deleted there stays deleted.
+   * These are the columns that change, which tell two versions apart. */
+  quiet?: readonly string[];
 }
 
 /** Everything Day keeps. A table belongs to one person through user_id, unless it is shared. */
@@ -41,6 +44,7 @@ export const TABLES = {
   home_task_entries: { key: ["id"], versioned: false, shared: true },
   home_settings: { key: ["owner_id"], versioned: true, shared: true, settings: "prefs" },
   partner_links: { key: ["id"], versioned: false, shared: true },
+  notes: { key: ["id"], versioned: false, shared: true, quiet: ["sender_read_at", "recipient_read_at", "sender_favourited", "recipient_favourited", "sender_tapback", "recipient_tapback"] },
   user_preferences: { key: [], versioned: true, settings: "prefs" },
 } as const satisfies Record<string, Table>;
 
@@ -54,6 +58,7 @@ export const LINKS: Partial<Record<TableName, readonly [string, TableName]>> = {
   workout_logs: ["item_id", "workout_items"],
   workout_items: ["category_id", "categories"],
   home_task_entries: ["task_id", "home_tasks"],
+  notes: ["thread_root_id", "notes"],
 };
 
 /** Two of these are the same thing if these columns are the same, and their name if they have one. */
@@ -70,6 +75,8 @@ export function sameThing(table: TableName, a: Row, b: Row): boolean {
 
 /** Filled in by the database or by the emails, so never sent. */
 const GENERATED = new Set(["name_key", "reminded_on"]);
+/** Also filled in by the database, in one table only. A message has the hour it reached the database, so the order is the same on both phones. */
+const GENERATED_IN: Partial<Record<TableName, readonly string[]>> = { notes: ["created_at", "last_message_at"] };
 
 export function keyOf(table: TableName, row: Row): string {
   return JSON.stringify(
@@ -81,8 +88,8 @@ export function keyOf(table: TableName, row: Row): string {
   );
 }
 
-export function sendable(row: Row): Row {
-  return Object.fromEntries(Object.entries(row).filter(([column]) => !GENERATED.has(column)));
+export function sendable(table: TableName, row: Row): Row {
+  return Object.fromEntries(Object.entries(row).filter(([column]) => !GENERATED.has(column) && !GENERATED_IN[table]?.includes(column)));
 }
 
 const TIME = /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/;
@@ -94,25 +101,28 @@ function sameValue(a: unknown, b: unknown): boolean {
 
 /** Whether the server's record holds every value of this one. The time of
  * saving doesn't count. */
-export function sameContent(mine: Row, theirs: Row): boolean {
-  return Object.keys(sendable(mine)).every((column) => column === "updated_at" || sameValue(mine[column], theirs[column]));
+export function sameContent(table: TableName, mine: Row, theirs: Row): boolean {
+  return Object.keys(sendable(table, mine)).every((column) => column === "updated_at" || sameValue(mine[column], theirs[column]));
 }
 
 export const hasSettings = (table: TableName) => "settings" in TABLES[table];
 export const isShared = (table: TableName) => "shared" in TABLES[table];
+/** The columns that tell two versions of a quiet record apart. */
+export const quietColumns = (table: TableName) => (TABLES[table] as Table).quiet;
 /** Whether changes from two devices can go together in one record. */
-export const canMerge = (table: TableName) => hasSettings(table) || "columns" in TABLES[table];
+export const canMerge = (table: TableName) => hasSettings(table) || "columns" in TABLES[table] || quietColumns(table) !== undefined;
 
 /** The place in a list isn't worth a question: the latest one counts. */
 const PLACE = "sort_order";
-const compared = (row: Row | null): Row => Object.fromEntries(Object.entries(sendable(row ?? {})).filter(([column]) => column !== "updated_at" && column !== PLACE));
+const compared = (table: TableName, row: Row | null): Row => Object.fromEntries(Object.entries(sendable(table, row ?? {})).filter(([column]) => column !== "updated_at" && column !== PLACE));
 
 /** My record with their changes to other settings, or other columns, taken in. Null when there
  * are none to take in this way, or both changed the same one. */
 export function together(table: TableName, base: Row | null, mine: Row, theirs: Row): Row | null {
-  const { settings, columns }: Table = TABLES[table];
+  const { settings, columns, quiet }: Table = TABLES[table];
+  if (quiet) return { ...theirs, ...Object.fromEntries(quiet.filter((column) => column in mine && !sameValue(mine[column], base?.[column])).map((column) => [column, mine[column]])) };
   if (columns) {
-    const both = merge(compared(base), compared(mine), compared(theirs));
+    const both = merge(compared(table, base), compared(table, mine), compared(table, theirs));
     return both && { ...theirs, ...(both.value as Row), [PLACE]: mine[PLACE] === base?.[PLACE] ? theirs[PLACE] : mine[PLACE], updated_at: mine.updated_at };
   }
   if (!settings) return null;

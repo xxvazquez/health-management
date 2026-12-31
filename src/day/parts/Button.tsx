@@ -38,9 +38,9 @@ export const Act = ({ icon, says, onClick }: { icon: IconName; says: string; onC
 
 /** How many of a long list are there before one asks for all. */
 export const FEW = 5;
-/** On the heading of a long list: shows all of it, and the few again. */
-export const ShowAll = ({ count, whole, onTurn }: { count: number; whole: boolean; onTurn: (whole: boolean) => void }) =>
-  count > FEW && (
+/** On the heading of a long list: shows all of it, and the `few` again. */
+export const ShowAll = ({ count, few = FEW, whole, onTurn }: { count: number; few?: number; whole: boolean; onTurn: (whole: boolean) => void }) =>
+  count > few && (
     <OnBand>
       <Word onClick={() => onTurn(!whole)}>{whole ? "Fewer" : `All ${count}`}</Word>
     </OnBand>

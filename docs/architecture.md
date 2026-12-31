@@ -90,7 +90,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
@@ -115,6 +115,9 @@ flowchart LR
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
 | | `HomePaper`, `Circles`, `WhoBox` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `printer.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, keeping what draws it for offline, bank holidays |
+| `src/day/messages/` | `messages.ts` | The rules: the conversations out of the records, what is new, sent or read, what each tap changes |
+| | `useMessages.tsx` | The card on Home, its windows, and how often it looks for new messages |
+| | `Conversation`, `NewMessage`, `useDrafts.ts` | One conversation, beginning one, what was typed and not sent |
 
 ## Saving
 
@@ -407,6 +410,21 @@ flowchart LR
   - They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen.
   - A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
 
+## Messages
+
+Two linked people write to each other in conversations on Home. Without a link there is no card, unless conversations are left: those can be read, not answered. Stored in [data model → Messages](data-model.md#messages).
+
+| What | Rule |
+|---|---|
+| Order | The conversation with the latest message first. Latest shows 3, or as many as it takes to show everything new |
+| New | A message of the other person, later than one last had the conversation open and in sight |
+| Below the last message | "Sending…" until it is in the database, "Sent", then "Read 19:40" once the other person opened it |
+| Looking for messages | Every 10 seconds with a conversation open, every minute otherwise, only while the app is in sight |
+| Topic | Whole at the top of the conversation, where it stays while the messages slide. Without one the card shows the first message in its place |
+| Drafts | What was typed stays on the device, one for each conversation (`localStorage`) |
+| Reactions and favourites | They never ask which version to keep: each person writes only their own reaction, and the last tap on a favourite counts |
+| Deleting | The whole conversation, for both people, after a question. An answer to one that was deleted stands under Needs your answer, with its words |
+
 ## Routines
 
 What one person does for themselves, on Day. They have the same card, windows, paper and print as [home tasks](#home-tasks), from the same code.
@@ -575,7 +593,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend`, `useLongPress` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`). One can do something else when it is held |
 | `Arriving` | In place of the records until they are on the device |
-| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
+| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard |
 | `Confirm` | The small window that asks first. It ends in two boxes: a plain one that leaves it, and a coloured one for what it is for |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
@@ -593,14 +611,15 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap, in red with an icon once late |
 | `DayBox`, `NoBox` | One record in the week, and the empty place of something that has the same line on every day |
-| `Places` | The buttons at the bottom, one for each place of the app |
+| `Places` | The buttons at the bottom, one for each place of the app, with how many new messages wait there |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar: a menu back to the oldest record, and never less than a year |
 | `DayCell` | A day with its box below, the same in the calendar and on paper |
 | `Split` | How often each person did something, in the halves of a box, on paper and in the calendar |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters |
-| `Note` | A note, the same for every record |
+| `Note`, `TextBox` | A note, the same for every record, and the box it and a message are typed in. In one that `sends`, Enter sends |
+| `NewTag` | "New", or how many are |
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |
 | `useHold` | Holding a box to move it |
@@ -611,7 +630,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `DayBox` | One record in the week: an icon with a short text below, and its unit below that |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
-| `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
+| `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save, or another word such as Send, at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
 | `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |
 | `Fields` | Rows to fill in, on the sign-in page and in a sheet. What is wrong with one stands right below it |
 | `Alone` | A page with only the logo, a message and the way on |

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { useBackCloses } from "./back";
 import { Press, Word } from "./Button";
 import { Icon } from "./icons";
 import { InWindow } from "./Section";
+import { isReady } from "./TextBox";
 
 /** Focus goes to the panel itself: on its first button, a tap would leave a ring there. */
 function useOpen(dialog: RefObject<HTMLDialogElement | null>) {
@@ -51,6 +52,33 @@ function useSteady(dialog: RefObject<HTMLDialogElement | null>, page?: string) {
   }, [dialog, page]);
 }
 
+/** Keeps a sheet between the top of what is seen and the keyboard. Where the keyboard makes the page itself lower, there is nothing to do. */
+function useAboveKeyboard(dialog: RefObject<HTMLDialogElement | null>, on: boolean) {
+  useEffect(() => {
+    const seen = window.visualViewport;
+    const sheet = dialog.current;
+    if (!on || !seen || !sheet) return;
+    const at = window.scrollY;
+    let covered = false;
+    const fit = () => {
+      // An iPhone also moves the page up, by `offsetTop`, so less of the sheet is covered, but no more of it is seen.
+      const hidden = seen.scale === 1 ? Math.max(0, window.innerHeight - seen.height) : 0;
+      sheet.style.setProperty("--keyboard", `${Math.max(0, hidden - seen.offsetTop)}px`);
+      sheet.style.setProperty("--seen", hidden ? `${seen.height}px` : "");
+      // It scrolls the page behind as well. That goes back once the keyboard is gone, and not while it still opens.
+      if (covered && !hidden) window.scrollTo(0, at);
+      covered = hidden > 0;
+    };
+    fit();
+    seen.addEventListener("resize", fit);
+    seen.addEventListener("scroll", fit);
+    return () => {
+      seen.removeEventListener("resize", fit);
+      seen.removeEventListener("scroll", fit);
+    };
+  }, [dialog, on]);
+}
+
 /** The icons at the left of a sheet: with `onBack`, on a page inside it, Back comes first. */
 export const Tools = ({ onBack, children }: { onBack?: () => void; children?: ReactNode }) => (
   <span className="tools">
@@ -89,9 +117,9 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit, add }:
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given, with `also` before it.
  * One that shows a page of its own in the same sheet names it in `page`, and gets the height of each.
- * `onEnter` is what Enter does in a field.
+ * `foot` stays at its bottom, above the keyboard. `onEnter` is what Enter does in a field.
  * With `onBack`, on such a page, the phone's Back leads there instead of closing. */
-export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
+export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, foot, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; foot?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   /** Whether the press began beside the sheet: one that only ends there never closes it. */
   const outside = useRef(true);
@@ -100,7 +128,13 @@ export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left
   useOpen(dialog);
   useSlideOut(dialog);
   useSteady(dialog, page);
+  useAboveKeyboard(dialog, foot !== undefined);
   useBackCloses(true, onBack);
+  const onKey = (event: KeyboardEvent) => {
+    if (!onEnter || !isReady(event)) return;
+    if (event.target instanceof HTMLTextAreaElement) event.preventDefault();
+    onEnter();
+  };
   const pull = (by: number) => {
     if (dialog.current) dialog.current.style.transform = by > 0 ? `translateY(${by}px)` : "";
   };
@@ -145,9 +179,10 @@ export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left
         </h2>
         <div>{right}</div>
       </header>
-      <div className="body" onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement && onEnter?.()}>
+      <div className="body" onKeyDown={onKey}>
         <InWindow value={`in ${tone}`}>{children}</InWindow>
       </div>
+      {foot && <div className="foot" onKeyDown={onKey}>{foot}</div>}
     </dialog>
   );
 }

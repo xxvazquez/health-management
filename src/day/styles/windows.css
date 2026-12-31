@@ -9,7 +9,7 @@
 .day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); gap: var(--gap); align-items: center; padding: var(--gap) var(--side) 0; touch-action: none; }
 .day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
 /* The title has two lines where the words beside it leave no room for one. */
-.day .sheet > header h2 { justify-content: center; line-height: 1.2; text-align: center; }
+.day .sheet > header h2 { justify-content: center; margin: 6px 0; line-height: 1.2; text-align: center; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header .word + .word { margin-left: var(--gap); }
 /* An icon before Done, each with its own area to tap. */

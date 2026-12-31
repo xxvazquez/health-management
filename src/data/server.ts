@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PAGE_SIZE } from "@/lib/supabase/paged";
 import { RefusedError, StuckError, UnreachableError, type Server } from "./sync";
-import { isShared, sendable, TABLES, type Row, type TableName } from "./tables";
+import { isShared, quietColumns, sendable, TABLES, type Row, type TableName } from "./tables";
 
 const TIMEOUT_MS = 20_000;
 
@@ -39,13 +39,17 @@ const identity = (table: TableName, row: Row): Row => Object.fromEntries(keys(ta
 
 /** A shared record leaves without the user_id it has on this device, and gets it on arrival. */
 function outgoing(table: TableName, row: Row): Row {
-  const { user_id, ...rest } = sendable(row);
+  const { user_id, ...rest } = sendable(table, row);
   return isShared(table) ? rest : { user_id, ...rest };
 }
 const arriving = <R extends Row | null>(table: TableName, owner: unknown, row: R): R => (row && isShared(table) ? { ...row, user_id: owner } : row);
 
-/** The exact version last seen: its time of saving, or every value where the table has none. */
-const version = (table: TableName, base: Row): Row => (TABLES[table].versioned ? { ...identity(table, base), updated_at: base.updated_at } : outgoing(table, base));
+/** The exact version last seen: its time of saving, or where the table has none the values that can change. */
+function version(table: TableName, base: Row): Row {
+  const quiet = quietColumns(table);
+  if (quiet) return { ...identity(table, base), ...Object.fromEntries(quiet.map((column) => [column, base[column]])) };
+  return TABLES[table].versioned ? { ...identity(table, base), updated_at: base.updated_at } : outgoing(table, base);
+}
 
 /** The only place that writes to the database. */
 export function supabaseServer(client: SupabaseClient): Server {

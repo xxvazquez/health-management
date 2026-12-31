@@ -39,12 +39,14 @@ export function Card({ title, icon, tone, tools, note, folded = false, onFold, o
           header
         )}
       </h2>
-      {onEdit && (
+      {(onEdit || tools) && (
         <Corner>
           {tools}
-          <button className="icon" aria-label={`Edit ${title.toLowerCase()}`} onClick={onEdit}>
-            <Icon name="edit" />
-          </button>
+          {onEdit && (
+            <button className="icon" aria-label={`Edit ${title.toLowerCase()}`} onClick={onEdit}>
+              <Icon name="edit" />
+            </button>
+          )}
           {onTrends && (
             <button className="icon" aria-label={`${title} trends`} onClick={onTrends}>
               <Icon name="trends" />

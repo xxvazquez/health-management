@@ -92,7 +92,7 @@ test.describe("day", () => {
     await goBack(page);
     await expect(list).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByRole("button", { name: /^Home(, \d+ new)?$/ }).click();
     await page.getByRole("button", { name: "Edit our home" }).click();
     await page.getByRole("button", { name: "Edit Vacuum" }).click();
     const task = page.getByRole("dialog", { name: "Edit task" });
@@ -798,12 +798,12 @@ test.describe("day", () => {
 
   test("Home marks a home task and makes the PDF of the sheets", async ({ page }) => {
     await page.goto("/demo/");
-    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByRole("button", { name: /^Home(, \d+ new)?$/ }).click();
     await page.getByRole("button", { name: /^Make the bed/ }).click();
     await expect(page.getByRole("button", { name: "Make the bed, done by you" })).toBeVisible();
     await page.getByRole("button", { name: "Diary", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Stool" })).toBeVisible();
-    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByRole("button", { name: /^Home(, \d+ new)?$/ }).click();
 
     // Sheets are only printed by who tracks on paper.
     await expect(page.getByRole("button", { name: "Print the sheets" })).toHaveCount(0);

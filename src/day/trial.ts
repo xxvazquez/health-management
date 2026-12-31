@@ -82,7 +82,35 @@ function sample(today: string, owner: string): [string, Row][] {
     const ago = 17 + i * 3;
     return [did(ago, 0, i % 5 < 2 ? "me" : "partner"), did(ago, 2, i % 3 ? "me" : "both"), ...(i % 2 ? [did(ago, 6, i % 7 < 4 ? "partner" : "me"), did(ago, 9, "both")] : []), ...(i % 10 ? [] : [did(ago, 12, "me")])];
   }));
+  // Two people writing to each other: who, how many days ago, when and what, in one conversation after the other.
+  const PARTNER = "partner";
+  const talk = (n: number, category: string, subject: string, said: [string, number, string, string, Row?][], more: Row = {}): [string, Row][] =>
+    said.map(([who, ago, clock, body, own], i) => {
+      const at = momentOf(addDays(today, -ago), clock);
+      const root = i === 0;
+      const last = said[said.length - 1];
+      return ["notes", { id: id("9100", n * 100 + i), user_id: owner, sender_id: who, recipient_id: who === owner ? PARTNER : owner, thread_root_id: root ? null : id("9100", n * 100), category, subject: root ? subject : null, body, created_at: at, last_message_at: momentOf(addDays(today, -last[1]), last[2]), sender_read_at: null, recipient_read_at: null, sender_favourited: false, recipient_favourited: false, reply_to_id: null, sender_tapback: null, recipient_tapback: null, ...own, ...(root && more) }];
+    });
+  const read = (ago: number, clock: string) => ({ sender_read_at: momentOf(addDays(today, -ago), clock), recipient_read_at: momentOf(addDays(today, -ago), clock) });
+  const messages = [
+    ...talk(1, "appreciation", "Dinner last night", [[PARTNER, 1, "22:05", "Thank you for cooking again. It really meant a lot after the day I had."]]),
+    ...talk(2, "question", "Sunday with your parents", [
+      [owner, 2, "18:02", "Are we still going on Sunday?"],
+      [PARTNER, 2, "18:40", "Yes, they expect us at two."],
+      [owner, 2, "18:41", "Shall we bring a cake?", { recipient_tapback: "heart" }],
+      [PARTNER, 1, "09:12", "The lemon one, please. My mum still talks about it.", { reply_to_id: id("9100", 202) }],
+    ], read(2, "18:45")),
+    ...talk(3, "reminder", "Bins", [
+      [owner, 3, "19:10", "They go out tonight, not tomorrow. The day changed this week."],
+      [PARTNER, 3, "19:25", "Got it, thanks!", { recipient_tapback: "like" }],
+      [owner, 3, "19:31", "Take the cardboard too, please."],
+    ], read(3, "19:40")),
+    ...talk(4, "note", "Spare keys", [[PARTNER, 13, "08:30", "They are in the blue bowl, behind the plant."]], { ...read(13, "09:00"), sender_favourited: true, recipient_favourited: true }),
+    ...talk(5, "note", "Gym in January", [[owner, 17, "20:15", "Classes move to Tuesday and Thursday evenings."]], read(16, "07:50")),
+    ...talk(6, "question", "Plumber", [[PARTNER, 28, "11:05", "Can you be home on Friday between 9 and 11?"], [owner, 28, "11:30", "Yes, I work from home."]], read(28, "11:42")),
+  ];
   return [
+    ...messages,
     ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],
     ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: picturesOf([icon])[0], print_only: false, updated_at: start }]),

@@ -26,6 +26,8 @@ interface Data {
   /** The last attempt to reach the server failed. */
   unreachable: boolean;
   tryAgain: () => void;
+  /** Sends what waits and looks whether the server has anything new in these tables. */
+  look: (tables: readonly TableName[]) => Promise<void>;
   /** Resolves once stored on this device and visible in rows(); sending follows by itself. */
   save: (changes: Change[]) => Promise<void>;
   answer: (entry: Entry, answer: Parameters<typeof settle>[2]) => Promise<void>;
@@ -110,6 +112,8 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
         setUnreachable(false);
         void reach(true);
       },
+      // Without a connection the next look comes soon enough, so it says nothing.
+      look: (some) => sync(store, server, owner, some).catch(() => undefined),
       async save(changes) {
         await store.save(owner, changes);
         await newest.current;
@@ -121,7 +125,7 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
         void reach(false);
       },
     }),
-    [loaded, unreachable, store, owner, reach],
+    [loaded, unreachable, store, server, owner, reach],
   );
   return <Context.Provider value={data}>{loaded && children}</Context.Provider>;
 }

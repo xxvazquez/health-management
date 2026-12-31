@@ -39,6 +39,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
 | **Our home** | The home tasks, on Home. In the app, choose who did it once, then tap each task done: its icon takes the colour of that person, or both colours. On paper, fill in a whole month at once |
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
+| **Messages** | Conversations with your partner, on Home: the last ones and your favourites, with "New" on what you haven't read and how many at the bottom bar |
+| **One conversation** | Write below it and send with Enter. Tap a message twice, or hold it, to react, copy or reply. Below the last one it says whether it was sent or read. What you didn't send stays as a draft on this phone |
 | **Print** | The sheets of a month as one PDF, for routines or for home tasks, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Home |
 | **Weekly email** | Off until turned on in Settings. On Mondays it says that Trends has a new week, with a link and nothing that was recorded |
@@ -128,6 +130,7 @@ src/
     workout/          what only workout uses
     trends/           what only Trends uses
     home/             what home tasks and routines use, with the printed sheets
+    messages/         what two linked people write to each other
   data/               saving and loading
   lib/                sign-in, the copy of all records, reordering a list, the version
 supabase/schema.sql   the database

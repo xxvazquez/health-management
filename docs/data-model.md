@@ -1,12 +1,13 @@
 # Data model
 
-What Lauva stores for **stool**, **workout**, **routines** and **home tasks**.
+What Lauva stores for **stool**, **workout**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
 - [Workout](#workout)
 - [Our home](#our-home)
 - [Routines](#routines)
+- [Messages](#messages)
 - [Settings](#settings)
 - [On the phone](#on-the-phone)
 
@@ -24,6 +25,7 @@ What Lauva stores for **stool**, **workout**, **routines** and **home tasks**.
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
 | `home_settings` | What the two set for their home | Changed |
 | `partner_links` | Which two people are linked | Only read |
+| `notes` | The [messages](#messages) two linked people write to each other | Added, deleted. Of a sent one only the read hour, the favourite and the reactions change |
 | `habit_items`, `habit_logs` | Earlier habits, and the days they were marked | Only read, to make a [routine](#routines) of one |
 | `period_logs` | One row per day of a period. `intensity` is empty for a day marked in the calendar | Recorded in the calendar, and shown as a line there and in the week |
 
@@ -213,6 +215,41 @@ They are rows of the same two tables as [Our home](#our-home), with these differ
 | `habit_logs` | One `home_task_entries` row for each day, with the `id` of the log. A day the routine has already is left out |
 | A `value` of 0 | Nothing: it wasn't done |
 | A `value` above 1 | An amount, such as minutes of sleep. That habit isn't offered |
+
+## Messages
+
+One row per message. The first one of a conversation holds its topic and type, and the others point to it.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#e3d6e0", "primaryBorderColor": "#5f4358", "primaryTextColor": "#1f2b30", "lineColor": "#5f4358", "tertiaryColor": "#f7f1f6", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#f7f1f6"}}}%%
+erDiagram
+    PARTNER_LINKS ||--o{ NOTES : "two people write"
+    NOTES ||--o{ NOTES : "answers, by thread_root_id"
+
+    NOTES {
+        uuid id PK
+        uuid sender_id FK
+        uuid recipient_id FK
+        uuid thread_root_id FK "empty is the first message"
+        uuid reply_to_id FK "the message it quotes"
+        text category "note / reminder / appreciation / question"
+        text subject "the topic, empty is the first message itself"
+        text body
+        timestamptz created_at
+        timestamptz last_message_at "of the whole conversation"
+        timestamptz sender_read_at "on the first message"
+        timestamptz recipient_read_at "on the first message"
+        boolean sender_favourited "on the first message"
+        boolean recipient_favourited "on the first message"
+        text sender_tapback "heart / like / dislike / laugh / sad / kiss / cute"
+        text recipient_tapback "the same"
+    }
+```
+
+- **The database sets the hours**, `created_at` and `last_message_at`, and marks a conversation as read for whoever writes in it.
+- **A favourite is shared:** both columns are written together, and one of them is enough.
+- **Deleting the first message** takes all the others along.
+- `notes` has no `updated_at`. What tells two versions apart are the columns that can change.
 
 ## Settings
 

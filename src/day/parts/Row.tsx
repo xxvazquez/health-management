@@ -8,20 +8,20 @@ export const Tile = ({ icon }: { icon: IconName | Exclude<ReactNode, string> }) 
   </span>
 );
 
-/** One line of a list. With `onClick` all of it is a button. */
-export function Line({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+/** One line of a list. With `onClick` all of it is a button. One that is `fresh` wasn't seen yet. */
+export function Line({ fresh, onClick, children }: { fresh?: boolean; onClick?: () => void; children: ReactNode }) {
   const Whole = onClick ? "button" : "div";
   return (
-    <Whole className="row" onClick={onClick}>
+    <Whole className={fresh ? "row fresh" : "row"} onClick={onClick}>
       {children}
     </Whole>
   );
 }
 
 /** A line with a picture, a name with a note under it, and something at the right. */
-export function Row({ picture, name, note, end, onClick }: { picture: ReactNode; name: string; note?: ReactNode; end?: ReactNode; onClick?: () => void }) {
+export function Row({ picture, name, note, end, fresh, onClick }: { fresh?: boolean; picture: ReactNode; name: string; note?: ReactNode; end?: ReactNode; onClick?: () => void }) {
   return (
-    <Line onClick={onClick}>
+    <Line fresh={fresh} onClick={onClick}>
       {picture}
       <span>
         {name}

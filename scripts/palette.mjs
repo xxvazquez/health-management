@@ -5,8 +5,9 @@ import sharp from "sharp";
 const css = readFileSync("src/day/styles/day.css", "utf8");
 const token = (name) => css.match(new RegExp(`--${name}: (#\\w+)`))[1];
 const area = (name) => {
-  const [, s, k, gain] = css.match(new RegExp(`\\.c-${name} \\{ --s: (#\\w+); --k: (#\\w+|var\\(--ink\\)); --gain: (#\\w+)`));
-  return { s, k: k.startsWith("#") ? k : token("ink"), gain };
+  const [, s, k, gain] = css.match(new RegExp(`\\.c-${name} \\{ --s: ([^;]+); --k: ([^;]+);(?: --gain: (#\\w+))?`));
+  const colour = (value) => (value.startsWith("#") ? value : token(value.slice("var(--".length, -1)));
+  return { s: colour(s), k: colour(k), gain };
 };
 
 const WIDTH = 960;
@@ -50,10 +51,10 @@ text(SIDE + 156, y + 44, "The colours of Lauva", 24);
 text(SIDE + 156, y + 70, "Soft and muted. Each area has one colour of its own.", 15, quiet);
 y += 132;
 
-heading("Areas", "The large colour is the header. Below it: the line of a graph, and the icons.");
+heading("Areas", "The large colour is the header. Below it: the icons, and the line of a graph.");
 {
-  const list = [["Stool", "stool", "Taupe"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"]];
-  const w = (INNER - GAP * 3) / 4;
+  const list = [["Stool", "stool", "Taupe"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"], ["Messages", "messages", "Mauve"]];
+  const w = (INNER - GAP * (list.length - 1)) / list.length;
   list.forEach(([name, key, words], i) => {
     const x = SIDE + i * (w + GAP);
     const { s, k, gain } = area(key);
@@ -61,7 +62,8 @@ heading("Areas", "The large colour is the header. Below it: the line of a graph,
     cover(x, y, w, 100, s);
     text(x + 14, y + 126, name, 18);
     text(x + 14, y + 148, `${words} · ${s}`, 13);
-    [["Graph", gain], ["Icons", k]].forEach(([what, colour], row) => {
+    // Messages has no graph.
+    [["Icons", k], ...(gain ? [["Graph", gain]] : [])].forEach(([what, colour], row) => {
       const at = y + 164 + row * 30;
       box(x + 14, at, 22, 22, colour, `rx="6"`);
       text(x + 46, at + 16, what, 13, quiet);

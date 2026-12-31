@@ -66,7 +66,7 @@ flowchart TB
     subgraph SCREEN["What I see · src/day/"]
         DAY("Diary<br/>stool/ · workout/")
         TRENDS("Trends<br/>trends/")
-        SHARED("Home<br/>home/")
+        SHARED("Home<br/>home/ · messages/")
     end
     LOOK("How it looks<br/>src/day/styles/")
     PARTS("Shared pieces<br/>src/day/parts/")
@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Workout, Routines or Our home | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home` |
+| The colour of Stool, Workout, Routines, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home`. Messages: `--message` |
 | The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
 | The font | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `--letters` |
@@ -320,6 +320,8 @@ flowchart TD
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
 | Boxes to choose from | `Boxes.tsx` | Stool, tasks |
+| A box for words of any length | `TextBox.tsx` | Notes, messages |
+| "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, workout, routines, home, print |
 | Adding or changing a task, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, workout, routines and our home |
 | A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
@@ -328,7 +330,7 @@ flowchart TD
 | − and + around a number | `Stepper.tsx` | Workout |
 | The title at the top | `Top.tsx` | Diary, Trends, Home |
 | Charts | `Charts.tsx`, `Flow.tsx`, `Stacks.tsx`, `Points.tsx`, `Shares.tsx`, `Legend.tsx` | Trends |
-| Messages and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
+| Notices and warnings | `Message.tsx`, `NotSaved.tsx` | Everything |
 
 The full list is in [shared parts](architecture.md#shared-parts).
 
@@ -350,6 +352,7 @@ flowchart TD
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
+    S --> MC("Messages card → Conversation, NewMessage")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
     T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
@@ -358,7 +361,7 @@ flowchart TD
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
     class IN step
-    class APP,SIGN,D,T,S,SC,WC,RC,HC,TC,CAL,SET screen
+    class APP,SIGN,D,T,S,SC,WC,RC,HC,MC,TC,CAL,SET screen
     class BAR part
 ```
 
@@ -472,6 +475,22 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 - **The screen and the emails share `homeDue.ts`.** A change there also changes when emails go out, and publishing it updates the emails.
 - **The circles fit real stickers:** `CIRCLE` in `sheets.ts` is 9 mm.
 
+### Messages, on Home
+
+| File | Responsible for |
+|---|---|
+| [`src/day/messages/messages.ts`](../src/day/messages/messages.ts) | **Start here.** The types, the reactions, what is new or read, "Sent" and "Read 19:40" |
+| [`src/day/messages/useMessages.tsx`](../src/day/messages/useMessages.tsx) | The card, how many show (`FEW`), how often it looks for new ones (`OPEN_MS`, `CLOSED_MS`) |
+| [`src/day/messages/Conversation.tsx`](../src/day/messages/Conversation.tsx) | One conversation: bubbles, reactions, copy, reply, sending |
+| [`src/day/messages/NewMessage.tsx`](../src/day/messages/NewMessage.tsx) | Beginning a conversation |
+| [`src/day/messages/useDrafts.ts`](../src/day/messages/useDrafts.ts) | What was typed and not sent, on this phone |
+| [`src/day/styles/messages.css`](../src/day/styles/messages.css) | How all of it looks |
+
+**Be careful**
+
+- **Two people see it.** Deleting a conversation deletes it for both.
+- **A sent message can't be changed,** only deleted with its conversation.
+
 ### Routines, on Diary
 
 Routines use the files of [Our home](#our-home-on-home). Only this is their own:
@@ -577,7 +596,8 @@ flowchart LR
 | `home_task_entries` | Each time one was done | Diary, Home, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
 | `home_settings` | App or paper, start date, country | Home, print |
-| `partner_links` | Which two people are linked | Home |
+| `partner_links` | Which two people are linked | Home, Messages |
+| `notes` | What two people write to each other | Messages |
 | `period_logs` | Days of a period | Week, calendar |
 | `user_preferences` | My arrangement, names and settings | Everywhere |
 
@@ -694,6 +714,7 @@ flowchart LR
 | Adding or changing on Diary, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
 | Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
+| Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
 | Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts) |

@@ -34,6 +34,15 @@ describe("the server", () => {
     }
   });
 
+  it("never puts the words of a message in an address, nor sends the hours the database gives it", async () => {
+    const { server, requests } = connect(() => json([]));
+    const message = { id: "n1", user_id: "me", body: "A secret", subject: "Us", created_at: "2026-12-24T08:00:00+00:00", last_message_at: "2026-12-24T08:00:00+00:00", sender_read_at: null, recipient_read_at: "2026-12-24T09:00:00.5+00:00", sender_favourited: false, recipient_favourited: false, sender_tapback: null, recipient_tapback: null };
+    await server.update("notes", message, { ...message, sender_tapback: "heart" });
+    expect(Object.fromEntries(requests[0].url.searchParams)).toEqual({ select: "*", id: "eq.n1", sender_read_at: "is.null", recipient_read_at: `eq.${message.recipient_read_at}`, sender_favourited: "eq.false", recipient_favourited: "eq.false", sender_tapback: "is.null", recipient_tapback: "is.null" });
+    expect(requests[0].body).not.toHaveProperty("created_at");
+    expect(requests[0].body).not.toHaveProperty("last_message_at");
+  });
+
   it("compares every value where a table has no version, and sends no generated column", async () => {
     const { server, requests } = connect(() => json([]));
     const category = { id: "c", user_id: "me", name: "Head", name_key: "head", icon: null };

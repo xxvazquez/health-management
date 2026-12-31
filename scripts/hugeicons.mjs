@@ -74,6 +74,14 @@ const USED = {
   overhead: "equipment-weightlifting",
   bar: "equipment-gym-03",
   rowing: "kayak",
+  chat: "bubble-chat",
+  bell: "notification-01",
+  heart: "favourite",
+  star: "star",
+  send: "sent",
+  reply: "arrow-turn-backward",
+  copy: "copy-01",
+  close: "cancel-01",
 };
 
 const answer = await fetch(FROM);

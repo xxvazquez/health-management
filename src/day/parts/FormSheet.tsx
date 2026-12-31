@@ -8,8 +8,8 @@ import { Sheet, Tools, useDiscard } from "./Sheet";
 
 /** The sheet that adds or changes anything on a list, always the same: Cancel at the left, or Back and the bin while it can be deleted, and Save at the right.
  * `onSave` says whether it was stored, and closes the sheet itself. Until then everything typed stays, with a warning if it failed. It gives nothing when a field is wrong.
- * With `enter` the key for it saves too, where there is little to fill in. */
-export function FormSheet({ title, tone, ready, enter, changed, onDelete, onSave, onClose, children }: { title: string; tone: string; ready: boolean; enter?: boolean; changed: () => boolean; onDelete?: () => void; onSave: () => Promise<boolean> | undefined; onClose: () => void; children: ReactNode }) {
+ * With `enter` the key for it saves too, where there is little to fill in. `action` is another word for Save. */
+export function FormSheet({ title, tone, action = "Save", ready, enter, changed, onDelete, onSave, onClose, children }: { title: string; tone: string; action?: string; ready: boolean; enter?: boolean; changed: () => boolean; onDelete?: () => void; onSave: () => Promise<boolean> | undefined; onClose: () => void; children: ReactNode }) {
   const [failed, setFailed] = useState(false);
   // A second tap before it is stored belongs to the first.
   const saving = useRef(false);
@@ -44,7 +44,7 @@ export function FormSheet({ title, tone, ready, enter, changed, onDelete, onSave
         }
         right={
           <Word disabled={!ready} onClick={() => void save()}>
-            Save
+            {action}
           </Word>
         }
       >

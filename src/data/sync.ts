@@ -1,5 +1,5 @@
 import type { Entry, Problem, Store } from "./store";
-import { canMerge, hasSettings, isShared, LINKS, sameContent, sameThing, TABLES, together, type Row, type TableName } from "./tables";
+import { canMerge, hasSettings, isShared, LINKS, quietColumns, sameContent, sameThing, TABLES, together, type Row, type TableName } from "./tables";
 
 /** No answer, or none that says anything about the change. It is tried again later. */
 export class UnreachableError extends Error {}
@@ -66,9 +66,11 @@ async function deliver(server: Server, entry: Entry): Promise<Outcome> {
       return { confirmed: null };
     }
     const theirs = await server.find(table, like);
-    if (!theirs && !row) return { confirmed: null };
-    if (theirs && row && sameContent(row, theirs)) return { confirmed: theirs };
-    if (!theirs || !isOurs(entry, theirs)) {
+    if (!theirs && (!row || quietColumns(table))) return { confirmed: null };
+    if (theirs && row && sameContent(table, row, theirs)) return { confirmed: theirs };
+    // Whatever the other person did with it meanwhile, it still goes.
+    const goes = !row && quietColumns(table) !== undefined;
+    if (!goes && (!theirs || !isOurs(entry, theirs))) {
       const both = row && theirs && together(table, base, row, theirs);
       if (!both) return { problem: { kind: "clash", theirs } };
       row = both;
@@ -147,6 +149,8 @@ async function joined(store: Store, server: Server, entry: Entry): Promise<boole
 
 function confirm(now: Entry, sent: Entry, server: Row | null): Entry | null {
   if (now.edit !== sent.edit) {
+    // Deleted by the other person: a change made meanwhile doesn't bring it back.
+    if (!server && sent.row && quietColumns(now.table)) return null;
     const next = { ...now, base: server, sent: now.sent.filter((version) => version === now.row?.updated_at) };
     // What the server took in from another device belongs in the newer change too.
     if (!canMerge(now.table) || !now.row || !sent.row || !server) return next;

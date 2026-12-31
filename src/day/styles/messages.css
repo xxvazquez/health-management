@@ -1,0 +1,61 @@
+/* What two people write to each other: the list on the card, and one conversation. */
+.day .c-messages { --m: var(--bar-tone); --pale: color-mix(in srgb, var(--s) 22%, var(--card)); }
+/* A bubble and a reaction have the paler colour of their person. */
+.day .said, .day .faces span { --soft: color-mix(in srgb, var(--s) 62%, var(--card)); }
+.day :is(.c-messages .row > span, .c-messages .row > span > small:not(.new-tag), .foot p span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day .c-messages .row > .when { align-self: start; display: grid; justify-items: end; gap: 4px; padding-top: 3px; }
+/* What is new has a strong icon, a dark last message and a box that says so. What was read has a pale icon. */
+.day .fresh > .when, .day .fresh > span > small { color: var(--ink); }
+.day .c-messages .row:not(.fresh) .tile { background: var(--pale); }
+.day .c-messages .fresh .tile { background: var(--m); }
+.day .new-tag { padding: 0 7px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--message) 46%, var(--card)); color: var(--ink); line-height: 18px; }
+.day .corner .new-tag { align-self: center; background: var(--card); line-height: 20px; }
+/* A tap on the number opens or closes the card, as the rest of its header does. */
+.day .c-messages > .corner { pointer-events: none; }
+.day .c-messages > .corner .icon { pointer-events: auto; }
+.day .places button > span { position: relative; }
+.day .places .new-tag { position: absolute; top: -5px; left: calc(100% - 7px); min-width: 17px; padding: 0 4px; font-size: var(--tiny); line-height: 17px; text-align: center; }
+
+/* The newest message stays in sight, whatever becomes higher or lower. */
+.day .body:has(> .talk) { flex: 1; display: flex; flex-direction: column-reverse; padding-bottom: var(--gap); }
+.day .talk .quiet { padding: 12px var(--side) var(--gap); }
+/* What the conversation is about stays in sight at the top. */
+.day .topic { position: sticky; z-index: 1; top: 0; background: var(--card); overflow-wrap: anywhere; }
+.day .topic .quiet { padding-bottom: var(--gap); }
+/* Room for the reactions above the first message. */
+.day .talk > :first-child:not(.topic) > .quiet { padding-top: 26px; }
+.day .said { position: relative; display: grid; justify-items: start; padding: 3px var(--side); }
+.day .said.mine { justify-items: end; }
+.day .bubble { position: relative; max-width: 84%; padding: var(--gap) 12px; border-radius: var(--round-card); outline-offset: 2px; background: var(--soft); cursor: pointer; overflow-wrap: anywhere; white-space: pre-line; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day .bubble a { display: inline; text-decoration: underline; color: inherit; }
+/* The hour ends the last line, and only goes below it without room. */
+.day .bubble > small { float: right; margin: 4px 0 0 12px; }
+.day :is(.bubble > small, .seen) { font-size: var(--tiny); }
+.day .quote { width: 100%; margin-bottom: 4px; padding: 4px var(--gap); border-radius: var(--round-small); background: color-mix(in srgb, var(--card) 50%, transparent); font-size: var(--label); }
+/* A long message that is quoted ends after two lines. */
+.day .quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+/* Whether the last message was read, quieter than all else. */
+.day .seen { margin-top: 3px; padding: 0 12px; color: color-mix(in srgb, var(--ink2) 88%, var(--card)); }
+/* Reactions sit on the upper corner of the bubble, on the side of the other person, one over the other. */
+.day .said:has(.faces) { padding-top: 21px; }
+.day .faces { position: absolute; top: -18px; right: -14px; display: flex; }
+.day .mine .faces { right: auto; left: -14px; }
+.day .faces span { display: grid; place-items: center; width: 27px; height: 27px; border: 2px solid var(--card); border-radius: 50%; background: var(--soft); font-size: var(--item); line-height: 1; }
+.day .faces span + span { margin-left: -9px; }
+/* The ones to choose from float above the bubble, so nothing moves. */
+.day .react { position: absolute; z-index: 1; left: var(--side); bottom: calc(100% - 1px); display: flex; width: min(100% - 2 * var(--side), 354px); border-radius: var(--round-card); background: var(--card); box-shadow: var(--lifted); }
+.day .mine .react { right: var(--side); left: auto; }
+.day .react button { flex: 1; display: grid; place-items: center; height: var(--box); font-size: var(--page); line-height: 1; }
+/* Copy and Reply are no reactions, so a fine line stands before them. */
+.day .react .more { flex: none; width: 40px; color: var(--tap); }
+.day .react button:not(.more) + .more { border-radius: 0; box-shadow: inset 1px 0 var(--line); }
+/* The one already chosen, on a plain light grey: colour only says who wrote. */
+.day .react [aria-pressed="true"] { background: var(--field); }
+.day .foot { flex: none; padding: var(--gap) var(--gap) max(var(--gap), var(--foot)) var(--side); box-shadow: inset 0 1px var(--line); }
+.day .foot > div { display: flex; align-items: flex-end; }
+.day .foot .note { flex: 1; margin: 0; padding: 11px 12px; font-size: var(--typed); }
+.day .foot p { display: flex; align-items: center; font-size: var(--label); color: var(--ink2); }
+.day .foot p span { flex: 1; }
+.day .tools [aria-pressed="true"] path { fill: var(--k); }
+/* Above the keyboard, and no higher than what is left to see. */
+.day .sheet:has(> .foot) { bottom: var(--keyboard, 0px); --most: min(calc(100dvh - var(--below-top)), calc(var(--seen, 100dvh) - var(--top) - var(--gap))); }

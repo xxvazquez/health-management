@@ -84,22 +84,25 @@ const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "w
 
 const isHome = ({ table }: Entry) => table.startsWith("home_");
 const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
-const toneOf = (entry: Entry) => (entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
+const isMessage = ({ table }: Entry) => table === "notes";
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
 
 function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
   if (entry.table === "period_logs") return row ? `Period, ${wholeDay(String(row.date))}` : "Period";
   if (entry.table === "home_tasks") return `${isRoutine(entry) ? "Routines" : "Our home"}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return "Our home";
+  if (isMessage(entry)) return "Messages";
   const kind = isWorkout(entry) ? "Workout" : "Stool";
   if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
 
 /** Why it is asked, where two versions beside each other don’t show it. */
-function whatHappened({ row, problem }: Entry): string {
+function whatHappened({ table, row, problem }: Entry): string {
   if (problem!.kind === "clash") return row ? "Changed here, but deleted on another device." : "Deleted here, but changed on another device.";
   if (!row) return problem!.code === MISSING_LINK ? "It has records from another phone by now, so it can’t be deleted." : `Deleted here, but the database didn’t accept it (${problem!.code}).`;
+  if (table === "notes") return "It couldn’t be sent: its conversation was deleted, or you aren’t linked to this person any more.";
   return `It is still on this phone, but the database didn’t accept it (${problem!.code}).`;
 }
 
@@ -142,6 +145,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
       const [did] = doneFrom([row], us);
       return did ? [{ name: "Task", value: [...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];
     }
+    if (table === "notes") return [...(row.subject ? [{ name: "Topic", value: String(row.subject) }] : []), { name: "Message", value: String(row.body) }];
     if (table === "period_logs") return [{ name: "Day", value: wholeDay(String(row.date)) }];
     if (table === "stool_options") return [{ name: "Name", value: namesFrom(rows("user_preferences")[0])(sectionOf(row.kind), String(row.label)) }, archived];
     return [{ name: "Name", value: String(row.name) }, ...("is_archived" in row ? [archived] : [])];

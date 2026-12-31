@@ -4,47 +4,54 @@
 <text x="196" y="84" font-size="24" fill="#3d4a50">The colours of Lauva</text>
 <text x="196" y="110" font-size="15" fill="#59656a">Soft and muted. Each area has one colour of its own.</text>
 <text x="40" y="190" font-size="18" fill="#3d4a50">Areas</text>
-<text x="40" y="210" font-size="13" fill="#59656a">The large colour is the header. Below it: the line of a graph, and the icons.</text>
-<rect x="40" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M40 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#b8a496"/>
+<text x="40" y="210" font-size="13" fill="#59656a">The large colour is the header. Below it: the icons, and the line of a graph.</text>
+<rect x="40" y="226" width="163.2" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
+<path d="M40 326v-84a16 16 0 0 1 16-16h131.2a16 16 0 0 1 16 16v84z" fill="#b8a496"/>
 <text x="54" y="352" font-size="18" fill="#3d4a50">Stool</text>
 <text x="54" y="374" font-size="13" fill="#3d4a50">Taupe · #b8a496</text>
-<rect x="54" y="390" width="22" height="22" fill="#96806f" rx="6"/>
-<text x="86" y="406" font-size="13" fill="#59656a">Graph</text>
-<text x="176" y="406" font-size="13" fill="#3d4a50">#96806f</text>
-<rect x="54" y="420" width="22" height="22" fill="#3d4a50" rx="6"/>
-<text x="86" y="436" font-size="13" fill="#59656a">Icons</text>
-<text x="176" y="436" font-size="13" fill="#3d4a50">#3d4a50</text>
-<rect x="264" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M264 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#b0bccd"/>
-<text x="278" y="352" font-size="18" fill="#3d4a50">Workout</text>
-<text x="278" y="374" font-size="13" fill="#3d4a50">Blue · #b0bccd</text>
-<rect x="278" y="390" width="22" height="22" fill="#7a8ba5" rx="6"/>
-<text x="310" y="406" font-size="13" fill="#59656a">Graph</text>
-<text x="400" y="406" font-size="13" fill="#3d4a50">#7a8ba5</text>
-<rect x="278" y="420" width="22" height="22" fill="#3d4a50" rx="6"/>
-<text x="310" y="436" font-size="13" fill="#59656a">Icons</text>
-<text x="400" y="436" font-size="13" fill="#3d4a50">#3d4a50</text>
-<rect x="488" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M488 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#d3c9b3"/>
-<text x="502" y="352" font-size="18" fill="#3d4a50">Routines</text>
-<text x="502" y="374" font-size="13" fill="#3d4a50">Sand · #d3c9b3</text>
-<rect x="502" y="390" width="22" height="22" fill="#968f7d" rx="6"/>
-<text x="534" y="406" font-size="13" fill="#59656a">Graph</text>
-<text x="624" y="406" font-size="13" fill="#3d4a50">#968f7d</text>
-<rect x="502" y="420" width="22" height="22" fill="#3d4a50" rx="6"/>
-<text x="534" y="436" font-size="13" fill="#59656a">Icons</text>
-<text x="624" y="436" font-size="13" fill="#3d4a50">#3d4a50</text>
-<rect x="712" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
-<path d="M712 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#85a9a3"/>
-<text x="726" y="352" font-size="18" fill="#3d4a50">Our home</text>
-<text x="726" y="374" font-size="13" fill="#3d4a50">Soft green · #85a9a3</text>
-<rect x="726" y="390" width="22" height="22" fill="#66897f" rx="6"/>
-<text x="758" y="406" font-size="13" fill="#59656a">Graph</text>
-<text x="848" y="406" font-size="13" fill="#3d4a50">#66897f</text>
-<rect x="726" y="420" width="22" height="22" fill="#263836" rx="6"/>
-<text x="758" y="436" font-size="13" fill="#59656a">Icons</text>
-<text x="848" y="436" font-size="13" fill="#3d4a50">#263836</text>
+<rect x="54" y="390" width="22" height="22" fill="#3d4a50" rx="6"/>
+<text x="86" y="406" font-size="13" fill="#59656a">Icons</text>
+<text x="131.2" y="406" font-size="13" fill="#3d4a50">#3d4a50</text>
+<rect x="54" y="420" width="22" height="22" fill="#96806f" rx="6"/>
+<text x="86" y="436" font-size="13" fill="#59656a">Graph</text>
+<text x="131.2" y="436" font-size="13" fill="#3d4a50">#96806f</text>
+<rect x="219.2" y="226" width="163.2" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
+<path d="M219.2 326v-84a16 16 0 0 1 16-16h131.2a16 16 0 0 1 16 16v84z" fill="#b0bccd"/>
+<text x="233.2" y="352" font-size="18" fill="#3d4a50">Workout</text>
+<text x="233.2" y="374" font-size="13" fill="#3d4a50">Blue · #b0bccd</text>
+<rect x="233.2" y="390" width="22" height="22" fill="#3d4a50" rx="6"/>
+<text x="265.2" y="406" font-size="13" fill="#59656a">Icons</text>
+<text x="310.4" y="406" font-size="13" fill="#3d4a50">#3d4a50</text>
+<rect x="233.2" y="420" width="22" height="22" fill="#7a8ba5" rx="6"/>
+<text x="265.2" y="436" font-size="13" fill="#59656a">Graph</text>
+<text x="310.4" y="436" font-size="13" fill="#3d4a50">#7a8ba5</text>
+<rect x="398.4" y="226" width="163.2" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
+<path d="M398.4 326v-84a16 16 0 0 1 16-16h131.2a16 16 0 0 1 16 16v84z" fill="#d3c9b3"/>
+<text x="412.4" y="352" font-size="18" fill="#3d4a50">Routines</text>
+<text x="412.4" y="374" font-size="13" fill="#3d4a50">Sand · #d3c9b3</text>
+<rect x="412.4" y="390" width="22" height="22" fill="#3d4a50" rx="6"/>
+<text x="444.4" y="406" font-size="13" fill="#59656a">Icons</text>
+<text x="489.5999999999999" y="406" font-size="13" fill="#3d4a50">#3d4a50</text>
+<rect x="412.4" y="420" width="22" height="22" fill="#968f7d" rx="6"/>
+<text x="444.4" y="436" font-size="13" fill="#59656a">Graph</text>
+<text x="489.5999999999999" y="436" font-size="13" fill="#3d4a50">#968f7d</text>
+<rect x="577.5999999999999" y="226" width="163.2" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
+<path d="M577.5999999999999 326v-84a16 16 0 0 1 16-16h131.2a16 16 0 0 1 16 16v84z" fill="#85a9a3"/>
+<text x="591.5999999999999" y="352" font-size="18" fill="#3d4a50">Our home</text>
+<text x="591.5999999999999" y="374" font-size="13" fill="#3d4a50">Soft green · #85a9a3</text>
+<rect x="591.5999999999999" y="390" width="22" height="22" fill="#263836" rx="6"/>
+<text x="623.5999999999999" y="406" font-size="13" fill="#59656a">Icons</text>
+<text x="668.8" y="406" font-size="13" fill="#3d4a50">#263836</text>
+<rect x="591.5999999999999" y="420" width="22" height="22" fill="#66897f" rx="6"/>
+<text x="623.5999999999999" y="436" font-size="13" fill="#59656a">Graph</text>
+<text x="668.8" y="436" font-size="13" fill="#3d4a50">#66897f</text>
+<rect x="756.8" y="226" width="163.2" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
+<path d="M756.8 326v-84a16 16 0 0 1 16-16h131.2a16 16 0 0 1 16 16v84z" fill="#b9a8bc"/>
+<text x="770.8" y="352" font-size="18" fill="#3d4a50">Messages</text>
+<text x="770.8" y="374" font-size="13" fill="#3d4a50">Mauve · #b9a8bc</text>
+<rect x="770.8" y="390" width="22" height="22" fill="#3d4a50" rx="6"/>
+<text x="802.8" y="406" font-size="13" fill="#59656a">Icons</text>
+<text x="848" y="406" font-size="13" fill="#3d4a50">#3d4a50</text>
 <text x="40" y="512" font-size="18" fill="#3d4a50">Stool</text>
 <text x="40" y="532" font-size="13" fill="#59656a">The only things with colours of their own inside an area.</text>
 <rect x="40" y="548" width="208" height="158" fill="#fff" rx="16" stroke="#e2e6e7"/>

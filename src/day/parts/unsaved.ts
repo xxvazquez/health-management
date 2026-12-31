@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { useAdding } from "./useWord";
 
-/** Whose form it is: a task of one of the lists, an exercise, or a choice of the stool sheet. */
-export type Form = "home" | "routines" | "workout" | "stool";
+/** Whose form it is: a task of one of the lists, an exercise, a choice of the stool sheet, or a new message. */
+export type Form = "home" | "routines" | "workout" | "stool" | "messages";
 
 /** What was typed or chosen in a form and isn't saved yet. Without `id` it is for something new. */
 interface Unsaved<Words> {

@@ -28,6 +28,7 @@ import { Problems } from "./Problems";
 import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { MyInitial } from "./home/useHome";
+import { useMessages } from "./messages/useMessages";
 import { useStoolDay } from "./stool/useStoolDay";
 import { dayOf, earlierDay, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
@@ -36,7 +37,7 @@ import { Week, type Boxes } from "./Week";
 import { useWorkoutDay } from "./workout/useWorkoutDay";
 import "./styles/index.css";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links", "habit_items", "habit_logs"];
+const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links", "habit_items", "habit_logs", "notes"];
 
 /** With a real project, the records of whoever is signed in. `first` is the place that the address opens. */
 export function DayScreen({ open, first = "day" }: { open?: () => Promise<Source>; first?: Place }) {
@@ -119,8 +120,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const dayIn = (area?: Dated) => (area ? (choices[area] ?? today) : day);
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  // The link in an email of home reminders ends in #shared. A home task that wasn't saved opens again on Home.
-  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || unsavedIn(owner, "home") ? "shared" : first === "day" ? undefined : first));
+  // The link in an email of home reminders ends in #shared. A home task or a message that wasn't saved opens again on Home.
+  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || unsavedIn(owner, "home") || unsavedIn(owner, "messages") ? "shared" : first === "day" ? undefined : first));
   const [place, setPlace] = useLeft<Place>("place", first, led);
   /** The places that were looked at. Each stays as it was left while another is shown. */
   const [seen, setSeen] = useState<Place[]>([place]);
@@ -231,8 +232,9 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const routines = useRoutinesDay({ ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
+  const messages = useMessages(today);
   const areas: Record<Area, OnDay> = { stool, workout, routines };
-  const cardsOf = (one: Place) => (one === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
+  const cardsOf = (one: Place) => (one === "shared" ? [{ name: "messages", ...messages }, { name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
 
   const problems = waiting.filter((entry) => entry.problem);
   const shownDay = day === today ? "Today" : namedDay(day);
@@ -282,7 +284,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         </Activity>
       ))}
       {from && trends(from.card)}
-      <Places now={place} onGo={go} />
+      <Places now={place} fresh={{ shared: messages.fresh }} onGo={go} />
       {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={dayIn(calendarOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf === "workout" ? workout.things : calendarOf === "routines" ? routines.things : undefined} period={place === "day" ? period : NONE} recording={calendarOf === "stool"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, calendarOf), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
@@ -304,6 +306,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       {workout.sheets}
       {routines.sheets}
       {home.sheets}
+      {messages.sheets}
     </>
   );
 }

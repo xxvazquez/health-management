@@ -115,6 +115,7 @@ Every colour with its name and code is on the [palette](palette.md).
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show. The names of the others stay as easy to read, and only their colours fade.
 - On Home a day of the calendar is split between the two people, each with how many tasks they did, and pale for whoever did less. A day of one person is whole.
 - What two people did has two soft colours, a light blue and the deeper green of the header of Our home, with the dark grey of the text on them. What both did is a half for each, with a thin white line between. Where it is counted, each half has the number of that person, and is pale for whoever did less (`Split`), on paper as in the calendar. On paper the boxes are lower, so that an opened month needs little scrolling.
+- In a conversation only the bubbles have a colour, that of who wrote, and so does the circle behind a reaction. What is typed in is plain light grey. What wasn't read has a strong icon, a dark last line and a small "New" box (`NewTag`).
 
 ## Charts
 
@@ -197,6 +198,7 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |
 | The two people | No icon: a colour each, and their initial in the header of Our home, where one chooses who did it |
+| Reactions to a message | The coloured emojis of the phone itself (`FACES` in `messages.ts`) |
 
 - Only what no icon set shows clearly is drawn by hand. A drawing is approved before it goes in, and its lines are as thick as those of the icons, 1.25px at any size (`Drawing`).
 - Icons are never black, bold or square: soft slate (`--k`), thin lines and round corners.

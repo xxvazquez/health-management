@@ -53,6 +53,7 @@ const ONE: Record<TableName, Row> = {
   home_task_entries: { id: "e", task_id: "h", date: "2026-12-24", covers: "day", amount: 1 },
   home_settings: { owner_id: ME, prefs: { tracking: "paper" } },
   partner_links: { id: "k", user_a_id: ME, user_b_id: "partner" },
+  notes: { id: "n", sender_id: ME, recipient_id: "partner", thread_root_id: null, category: "note", body: "żółć 🙂" },
   user_preferences: { prefs: { sections: ["stool"] } },
 };
 
@@ -618,5 +619,42 @@ describe("what two people share", () => {
     await store.save(ME, [{ table: "home_task_entries", row: { id: "e", task_id: "gone", date: "2026-12-24", covers: "day", amount: 1 } }]);
     await syncAll();
     expect((await store.waiting(ME))[0]).toMatchObject({ row: { task_id: "gone" }, problem: { kind: "refused", code: "42501" } });
+  });
+});
+
+describe("a message", () => {
+  const PARTNER = "partner";
+  const sent: Row = { id: "n1", sender_id: PARTNER, recipient_id: ME, thread_root_id: null, category: "note", body: "Hi" };
+  const change = (row: Row, owner = ME, on = store) => on.save(owner, [{ table: "notes", edit: { id: "n1", ...row } }]);
+  const held = () => far.rows("notes").map(({ id, recipient_read_at, sender_tapback, recipient_tapback }) => ({ id, recipient_read_at, sender_tapback, recipient_tapback }));
+  beforeEach(async () => {
+    far.put("notes", { ...sent, recipient_read_at: null, sender_tapback: null, recipient_tapback: null });
+    await syncAll();
+    await sync(other, far.server, PARTNER, TABLE_NAMES);
+  });
+
+  it("takes in what both did at the same time, and never asks", async () => {
+    await change({ recipient_read_at: "2026-12-24T08:00:00Z", recipient_tapback: "heart" });
+    await change({ sender_tapback: "like" }, PARTNER, other);
+    await syncAll();
+    await sync(other, far.server, PARTNER, TABLE_NAMES);
+    expect(held()).toEqual([{ id: "n1", recipient_read_at: "2026-12-24T08:00:00Z", sender_tapback: "like", recipient_tapback: "heart" }]);
+    expect([await store.waiting(ME), await other.waiting(PARTNER)]).toEqual([[], []]);
+  });
+
+  it("stays deleted when the other person changes it, whoever comes first", async () => {
+    await other.save(PARTNER, [{ table: "notes", remove: { id: "n1" } }]);
+    await change({ recipient_read_at: "2026-12-24T08:00:00Z" });
+    await syncAll();
+    await sync(other, far.server, PARTNER, TABLE_NAMES);
+    await syncAll();
+    expect([held(), await store.rows(ME, "notes"), await store.waiting(ME), await other.waiting(PARTNER)]).toEqual([[], [], [], []]);
+  });
+
+  it("keeps a reply to a conversation that is gone, and says so", async () => {
+    await store.save(ME, [{ table: "notes", row: { id: "n2", sender_id: ME, recipient_id: PARTNER, thread_root_id: "n1", category: "note", body: "Yes" } }]);
+    far.drop("notes", { id: "n1" });
+    await syncAll();
+    expect((await store.waiting(ME)).map(({ row, problem }) => [row?.body, problem?.kind])).toEqual([["Yes", "refused"]]);
   });
 });
