@@ -6,8 +6,8 @@
 .day .weekly { margin: 0 var(--side) 12px; }
 .day .card { padding-bottom: 6px; }
 .day .card > h2 { min-height: calc(var(--box) + 6px); margin-bottom: var(--gap); padding: 0 var(--side); }
-/* Its icon stands at the margin, in a small box of the full colour that reaches around it. */
-.day .card > h2 > svg:first-child, .day .card > h2 .fold > svg:first-child { margin-right: 7px; border-radius: 3px; background: var(--s); box-shadow: 0 0 0 7px var(--s); color: var(--k); }
+/* Its icon stands at the margin, right on the colour of the header. */
+.day .card > h2 > svg:first-child, .day .card > h2 .fold > svg:first-child { color: var(--k); }
 .day .card > h2:has(+ section > h3, + .corner + section > h3, + .corner + .row, + .corner + section > .things) { margin-bottom: 0; }
 .day .card > .corner + .row { box-shadow: none; }
 .day .card > :is(h2, h2 + .corner) + section > h3 { margin-top: 0; }

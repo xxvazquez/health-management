@@ -167,6 +167,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - A small window only asks a question. It ends in two boxes of the same size: the way out at the left, pale grey (Cancel, Keep editing), and what it is for at the right, blue-grey, or red when something is lost.
 - Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.
 - A colour never makes another kind. The main box has the light blue-grey of the app. Red loses something or leaves. The other answer is grey, the same in every area.
+- The icon before the name of a card stands right on the colour of the header, at the margin, without a tile behind it.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
 - The arrow of a heading takes the tap up to the edge of the screen. The area of a word or an icon beside it, such as sort, ends before that, so that neither is tapped by mistake.
