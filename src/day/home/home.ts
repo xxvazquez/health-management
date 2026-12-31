@@ -4,8 +4,8 @@ import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone 
 import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { inOneSpelling, sameWord, tidy } from "../parts/words";
-import { addDays, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
-import { isOn, yearBlock } from "./sheets";
+import { addDays, addMonths, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
+import { isOn } from "./sheets";
 
 export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 
@@ -142,15 +142,20 @@ export function plannedOn(task: HomeTask, day: string): boolean {
 /** Whether one of the daily tasks isn't planned on that day, such as one of weekdays on a Sunday. */
 export const isOff = (task: HomeTask, day: string) => isDaily(task) && !plannedOn(task, day);
 
+/** The first day of the so many months around `day`, counted from the month the sheets were `started`, also before it, or else from January. */
+function monthsAround(day: string, months: number, started = "2026-01-01"): string {
+  const count = (iso: string) => 12 * Number(iso.slice(0, 4)) + Number(iso.slice(5, 7));
+  const passed = (count(day) - count(started)) % months;
+  return `${addMonths(day.slice(0, 7), -((passed + months) % months))}-01`;
+}
 /** The first day of the time around `day` that a circle of this kind stands for. */
-export function startOf(covers: Covers, day: string, started: string): string {
+export function startOf(covers: Covers, day: string, started?: string): string {
   if (covers === "day") return day;
   if (covers === "week") return weekStart(day);
-  if (covers === "month") return `${day.slice(0, 7)}-01`;
-  let start = yearBlock(day, started);
-  for (let next = after("quarter", start); next <= day; next = after("quarter", start)) start = next;
-  return start;
+  return monthsAround(day, covers === "month" ? 1 : 3, started);
 }
+/** Whether a task comes in the time from `start`: of twice a year every other season, as on the printed sheet. */
+export const comesIn = (task: HomeTask, start: string, started?: string) => (task.repeat === "twice-yearly" ? monthsAround(start, 6, started) === start : isOn(task, start));
 /** Those of a task in the time from `start`, however they were recorded. */
 export const within = (done: Done[], task: HomeTask, covers: Covers, start: string) => {
   const end = after(covers, start);
@@ -163,10 +168,8 @@ function turnOf(task: HomeTask, day: string, started?: string): { start: string;
   const covers = coversOf(task);
   const half = task.repeat === "twice-yearly";
   const long = half ? 2 : Math.max(1, task.every ?? 1);
-  const first = started && started <= day ? started : `${day.slice(0, 4)}-01-01`;
-  let start = startOf(covers, day, first);
-  if (half) for (let next = yearBlock(day, first); next <= day; next = after(covers, after(covers, next))) start = next;
-  else for (let i = 1; i < long && !isOn(task, start); i++) start = startOf(covers, addDays(start, -1), first);
+  let start = startOf(covers, day, started);
+  for (let i = 1; i < long && !comesIn(task, start, started); i++) start = startOf(covers, addDays(start, -1), started);
   let end = start;
   for (let i = 0; i < long; i++) end = after(covers, end);
   return { start, end };

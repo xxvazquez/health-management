@@ -13,9 +13,9 @@ import { Ticked } from "../parts/Ticked";
 import { useChanges } from "../parts/useSaving";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
-import { addDone, after, coversOf, doneFrom, give, inGroups, isOthers, nextOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
+import { addDone, after, comesIn, coversOf, doneFrom, give, inGroups, isOthers, nextOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
-import { circlesOf, isOn } from "./sheets";
+import { circlesOf } from "./sheets";
 import { useHome } from "./useHome";
 
 const keyOf = (task: HomeTask, date: string) => `${task.id} ${date}`;
@@ -34,7 +34,8 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
   const [asked, setAsked] = useState<{ task: HomeTask; date: string } | null>(null);
   const { list, tasks, done, settings, looks } = useHome();
   const [opened, setOpened] = useState<string | null>(null);
-  const started = settings.started ?? today;
+  const { started } = settings;
+  const comes = (task: HomeTask, date: string) => comesIn(task, date, started);
   const { days, lead } = monthDays(month);
   /** The first day of every circle of this task that begins in the month. */
   const circles = (task: HomeTask) => {
@@ -47,9 +48,9 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
   /** Who had it before anything was filled in here. */
   const recorded = (task: HomeTask, date: string) => whoDid(filled.get(keyOf(task, date))?.before ?? there(task, date));
   const byOf = (task: HomeTask, date: string) => there(task, date).flatMap((one) => Array<Who>(one.amount).fill(one.who));
-  const open = (task: HomeTask, date: string) => date <= today && !recorded(task, date) && (coversOf(task) !== "day" || !isOn(task, date) || plannedOn(task, date));
+  const open = (task: HomeTask, date: string) => date <= today && !recorded(task, date) && (coversOf(task) !== "day" || !comes(task, date) || plannedOn(task, date));
   /** Crossed out on paper: only marked by a tap of its own, for a task done outside its turn. */
-  const off = (task: HomeTask, date: string) => !isOn(task, date) && !byOf(task, date).length;
+  const off = (task: HomeTask, date: string) => !comes(task, date) && !byOf(task, date).length;
 
   /** Whether Both can take the place of the one person it was recorded for. */
   const shareable = (task: HomeTask, date: string) => who === "both" && ["me", "partner"].includes(recorded(task, date) ?? "");
@@ -103,7 +104,7 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
     /** One box a month or a season stands on the row itself. */
     const alone = ["month", "quarter"].includes(coversOf(task));
     const own = all.filter((date) => byOf(task, date).length).length;
-    const free = all.filter((date) => open(task, date) && isOn(task, date));
+    const free = all.filter((date) => open(task, date) && comes(task, date));
     const empty = free.filter((date) => !byOf(task, date).length);
     /** Everyone who did it, once every circle up to today is filled in. */
     const by = empty.length ? [] : all.flatMap((date) => byOf(task, date));

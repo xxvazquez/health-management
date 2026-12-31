@@ -9,7 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { addDays, dayOf, momentOf, weekStart } from "../time";
-import { countOf, isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf } from "./home";
+import { comesIn, countOf, isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf, startOf } from "./home";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -472,6 +472,13 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
 });
 
 it("marks a season from paper on its row, gives it to the other one, and takes it back", async () => {
+it("puts every month in one season, also before the sheets were used", () => {
+  expect(["2026-08-31", "2026-09-01", "2026-11-30", "2026-12-01", "2027-02-28", "2027-03-01"].map((day) => startOf("quarter", day, "2026-12-14"))).toEqual(["2026-06-01", "2026-09-01", "2026-09-01", "2026-12-01", "2026-12-01", "2027-03-01"]);
+  expect(["2025-12-31", "2026-02-01", "2026-12-31"].map((day) => startOf("quarter", day))).toEqual(["2025-10-01", "2026-01-01", "2026-10-01"]);
+  const comes = (start: string) => comesIn({ repeat: "twice-yearly" } as HomeTask, start, "2026-12-14");
+  expect(["2026-06-01", "2026-09-01", "2026-12-01", "2027-03-01"].map(comes)).toEqual([true, false, true, false]);
+});
+
   put("Mattress", { repeat: "quarterly" });
   await start(true);
   await press("Every 3 months");

@@ -309,6 +309,7 @@ In both, one person never changes what was recorded for the other, but Both take
 - An opened day task has the weekdays above it and a line between the weeks. Each day stands above its box, and the box shows how often each person did it, as in the calendar: once together counts for both.
 - The icon of a task has the colour of who did it and a tick once all its circles up to today are filled in.
 - The name of a task opens its circles. A task of once a month or a season has only one, which stands on its row; a season says its months, such as "Oct – Dec". Those without a sticker are taken out by a tap or by sliding. A tap counts when the finger lifts, so scrolling from a box marks nothing.
+- **Seasons** count in threes from the month the sheets were first used (`started`), before it too, or from January until there is one. A task of twice a year has every other season, and the one between is crossed out (`comesIn`).
 - What was already recorded stays, unless Both is given to a day of one person. Another tap gives it back. Otherwise a tap on such a circle asks before it is taken away.
 - A circle left empty isn't recorded: it doesn't mean "not done".
 - A circle of a weekly or monthly sheet doesn't say on which day. So an entry keeps what it `covers`, no day is made up, and it isn't in the calendar.
