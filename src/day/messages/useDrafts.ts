@@ -17,6 +17,16 @@ function kept(owner: string): Drafts {
   }
 }
 
+export const hasDrafts = (owner: string) => Object.keys(kept(owner)).length > 0;
+/** For signing out: the next person on this device never finds them. */
+export function forgetDrafts(owner: string) {
+  try {
+    window.localStorage.removeItem(keyFor(owner));
+  } catch {
+    // Without storage nothing was kept.
+  }
+}
+
 /** Every conversation keeps what was typed in it on this device, until it is sent. */
 export function useDrafts() {
   const { owner } = useData();

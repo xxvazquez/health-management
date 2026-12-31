@@ -6,6 +6,8 @@ import { supabaseServer } from "@/data/server";
 import { openStore } from "@/data/store";
 import { supabase, supabaseUrl } from "@/lib/supabase/client";
 import { forgetDevice, tellOfMessage } from "@/lib/push";
+import { forgetDrafts, hasDrafts } from "./messages/useDrafts";
+import { forgetUnsaved, hasUnsaved } from "./parts/unsaved";
 import { savedSession } from "@/lib/supabase/savedSession";
 import { NO_CONNECTION } from "./parts/words";
 
@@ -89,12 +91,18 @@ export async function setPassword(password: string): Promise<string | null> {
   return inWords(error, "Couldn’t save the password.");
 }
 
+/** Whether something was typed that signing out takes away. */
+export const hasTyped = (owner: string) => hasDrafts(owner) || hasUnsaved(owner);
+
 /** Only on this device, and the records leave it too. With a change that wasn't sent yet all of them stay for the next time.
+ * What was typed and not sent or saved goes in any case.
  * They also stay while the sign-in does, as when it is too old to end without a connection. */
 export async function signOut(owner: string) {
   await forgetDevice(owner);
   await supabase!.auth.signOut({ scope: "local" });
   if (await savedSession()) return;
+  forgetDrafts(owner);
+  forgetUnsaved(owner);
   const store = await openStore();
   await store.forget(owner).finally(store.close);
 }

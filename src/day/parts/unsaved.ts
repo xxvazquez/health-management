@@ -15,6 +15,16 @@ interface Unsaved<Words> {
 
 const keyFor = (owner: string) => `lauva-unsaved ${owner}`;
 
+/** For signing out: the next person on this device never finds it. */
+export const forgetUnsaved = (owner: string) => keep(owner, null);
+export function hasUnsaved(owner: string) {
+  try {
+    return window.localStorage.getItem(keyFor(owner)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** What was left unsaved in this form. With `there`, only for something new or what still is. */
 export function unsavedIn<Words>(owner: string, form: Form, there?: (id: string) => boolean): Unsaved<Words> | null {
   try {

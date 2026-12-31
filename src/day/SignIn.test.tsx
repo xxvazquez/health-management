@@ -43,10 +43,16 @@ it("asks to sign in, says when it is wrong, and opens Day without sample data", 
   expect(screen.queryByText(/sample data/i)).toBeNull();
   expect(screen.queryByRole("button", { name: /^Type/ })).toBeNull();
 
+  localStorage.setItem("lauva-drafts me", JSON.stringify({ t: { text: "Half a thought" } }));
+  localStorage.setItem("lauva-drafts you", "{}");
+  localStorage.setItem("lauva-unsaved me", JSON.stringify({ form: "home", words: {} }));
   auth.signOut.mockImplementationOnce(async () => auth.tell("SIGNED_OUT", null));
   fireEvent.click(screen.getByText("Sign out"));
-  fireEvent.click(within(screen.getByRole("alertdialog", { hidden: true })).getByText("Sign out"));
+  const question = screen.getByRole("alertdialog", { hidden: true });
+  expect(question).toHaveTextContent("didn’t send or save is lost");
+  fireEvent.click(within(question).getByText("Sign out"));
   expect(await screen.findByLabelText("Password")).toBeInTheDocument();
+  await waitFor(() => expect(["lauva-drafts me", "lauva-unsaved me", "lauva-drafts you"].map((key) => localStorage.getItem(key))).toEqual([null, null, "{}"]));
 });
 
 it("stays signed in when it opens without a connection", async () => {

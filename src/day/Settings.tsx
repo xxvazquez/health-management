@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { appVersion } from "@/lib/appVersion";
-import { connected, initialOf, signOut, type Account } from "./account";
+import { connected, hasTyped, initialOf, signOut, type Account } from "./account";
 import { AREA_NAMES, AREAS, isShown, showArea } from "./areas";
 import { Help } from "./Help";
 import { Word } from "./parts/Button";
@@ -129,7 +129,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
       {leaving && (
         <Confirm
           question="Sign out?"
-          note={unanswered ? "Some changes need your answer. They stay on this phone until you sign in again." : unsent ? "Some changes aren’t sent yet. They stay on this phone and are sent when you sign in again." : "Your records are saved in your account and leave this phone."}
+          note={[unanswered ? "Some changes need your answer. They stay on this phone until you sign in again." : unsent ? "Some changes aren’t sent yet. They stay on this phone and are sent when you sign in again." : "Your records are saved in your account and leave this phone.", hasTyped(account!.id) && "What you typed and didn’t send or save is lost."].filter(Boolean).join(" ")}
           action="Sign out"
           onYes={() => void signOut(account!.id)}
           onNo={() => setLeaving(false)}
