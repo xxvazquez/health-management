@@ -43,8 +43,14 @@ describe("sheetPages", () => {
     const row = { id: "a", name: "A", category: "Kitchen", page: "Evening", repeat: "daily", is_shared: true };
     const [old] = tasksFrom([row]);
     expect(old.category).toBe("Evening");
-    const change = changeTask("a", { ...old, category: "" });
+    const [change] = changeTask(old, { ...old, category: "" });
     expect(tasksFrom([{ ...row, ...("edit" in change ? change.edit : {}) }])[0].category).toBe("");
+  });
+
+  it("saves only what was changed about a task, so the other person's changes stay", () => {
+    const [old] = tasksFrom([{ id: "a", name: "A", category: "Kitchen", note: "Blue cloth", repeat: "daily", is_shared: true }]);
+    expect(changeTask(old, { ...old, name: "B" })).toEqual([{ table: "home_tasks", edit: { id: "a", name: "B" } }]);
+    expect(changeTask(old, { ...old })).toEqual([]);
   });
 
   it("lists daily pages first, then weekly, monthly and seasonal", () => {

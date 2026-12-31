@@ -296,8 +296,6 @@ export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" 
 const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null, remindFrom = "", remindAt = REMIND_AT }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
-  // A page of its own would win over the category.
-  page: "",
   repeat,
   every,
   starts_on: every > 1 ? starts : null,
@@ -310,10 +308,17 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
   remind_from: remindFrom || null,
   remind_at: remindAt,
 });
-export const changeTask = (id: string, words: TaskWords): Change => ({ table: "home_tasks", edit: { id, ...columns(words) } });
+/** Only what differs from the task as it was opened, so that what the other person changed meanwhile stays. */
+export function changeTask(before: HomeTask, words: TaskWords): Change[] {
+  const was = columns(before);
+  const changed = Object.fromEntries(Object.entries(columns(words)).filter(([column, value]) => JSON.stringify(value ?? null) !== JSON.stringify(was[column] ?? null)));
+  if (!Object.keys(changed).length) return [];
+  // A page of its own would win over the category.
+  return [{ table: "home_tasks", edit: { id: before.id, ...changed, ...("category" in changed && { page: "" }) } }];
+}
 export const addTask = (tasks: HomeTask[], words: TaskWords, list: ListName, { id = crypto.randomUUID() as string, archived = false } = {}): Change => ({
   table: "home_tasks",
-  row: { id, ...columns(words), is_shared: list === "home", is_archived: archived, print_only: false, sort_order: Math.max(-1, ...tasks.map((task) => task.sortOrder)) + 1 },
+  row: { id, ...columns(words), page: "", is_shared: list === "home", is_archived: archived, print_only: false, sort_order: Math.max(-1, ...tasks.map((task) => task.sortOrder)) + 1 },
 });
 
 /** The new order of one group. The tasks take the places that group had, so the others stay where they are. */

@@ -11,7 +11,7 @@ import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
-import { useChanges } from "../parts/useSaving";
+import { useChanges, useCloseWhenGone } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { useForm } from "../parts/unsaved";
 import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask, type TaskWords } from "./home";
@@ -65,6 +65,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   );
   const archived = tasks.filter((task) => task.archived);
   const task = opened ?? undefined;
+  useCloseWhenGone(opened !== null && !tasks.some(({ id }) => id === opened.id), leave);
   return (
     <>
       <Sheet
@@ -108,7 +109,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           taken={(name, repeat) => nameTaken(tasks, name, repeat, task?.id)}
           onDelete={task && !used.has(task.id) ? () => (leave(), setDeleting(task)) : undefined}
           onSave={async (given) => {
-            const saved = await change(async () => [task ? changeTask(task.id, given) : addTask(await stored(), given, which)]);
+            const saved = await change(async () => (task ? changeTask(task, given) : [addTask(await stored(), given, which)]));
             if (saved) leave();
             return saved;
           }}
