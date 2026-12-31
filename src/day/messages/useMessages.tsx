@@ -44,7 +44,14 @@ export function useMessages(today: string): OnDay & { fresh: number } {
   const often = open ? OPEN_MS : CLOSED_MS;
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(() => document.visibilityState === "visible" && void look(NOTES), often);
+    // On a slow connection one look may still be under way when the next is due.
+    let looking = false;
+    const timer = window.setInterval(async () => {
+      if (looking || document.visibilityState !== "visible") return;
+      looking = true;
+      await look(NOTES);
+      looking = false;
+    }, often);
     return () => window.clearInterval(timer);
   }, [active, often, look]);
 

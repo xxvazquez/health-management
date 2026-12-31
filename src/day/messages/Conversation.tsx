@@ -27,6 +27,10 @@ export function Conversation({ talk, partner, today, draft, onDraft, onClose }: 
   const words = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
   const text = draft?.text ?? "";
+  const typed = useRef(text);
+  useEffect(() => {
+    typed.current = text;
+  });
   const quoted = talk.said.find(({ id }) => id === draft?.quote);
   const state = stateOf(talk, today);
   useBackCloses(picked !== null, () => setPicked(null));
@@ -46,7 +50,9 @@ export function Conversation({ talk, partner, today, draft, onDraft, onClose }: 
     if (sending.current || !partner || !text.trim()) return;
     sending.current = true;
     if (await change(async () => [answer(owner, partner, talk, text, quoted?.id)])) {
-      onDraft(null);
+      // What was typed while it was being saved is the beginning of the next one.
+      const now = typed.current;
+      onDraft({ text: now.startsWith(text) ? now.slice(text.length) : now });
       words.current?.parentElement?.scrollTo({ top: 0 });
     }
     sending.current = false;
