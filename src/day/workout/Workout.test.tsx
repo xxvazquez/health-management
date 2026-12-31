@@ -427,4 +427,6 @@ it("shows only what was done on the day chosen at the top, and today the last we
   await waitFor(() => expect(rowOf()).not.toHaveTextContent("60 kg"));
   fireEvent.click(day(before));
   await waitFor(() => expect(rowOf()).toHaveTextContent("60 kg"));
+  const week = screen.getByRole("region", { name: "Workout: This week" });
+  expect([...week.querySelectorAll("[data-on]")]).toEqual([within(week).getByRole("button", { name: "Squat, 60 kg" }).closest("[role=group]")]);
 });

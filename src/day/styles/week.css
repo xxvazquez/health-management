@@ -47,5 +47,7 @@
 .day .card .week { --date: 0px; }
 .day .card .stretch { padding-top: 0; }
 .day .card .stretch > div { min-height: 48px; padding-block: 3px; border-radius: 0; }
+/* The day chosen, in the grey of its date and paler, so its boxes stand out. */
+.day .card .stretch > [data-on] { background: color-mix(in srgb, var(--place) 60%, var(--card)); }
 /* The place of something that was not done that day. */
 .day .week .box:empty { height: 42px; }

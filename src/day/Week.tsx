@@ -68,7 +68,7 @@ export function Week({ days, day, today, onPick, ...which }: Days & (InCard | Wi
   const column = (date: string, _: number, shown: string[]) => {
     if (which.of !== undefined)
       return (
-        <div key={date} role="group" aria-label={wholeDay(date)}>
+        <div key={date} data-on={date === day || undefined} role="group" aria-label={wholeDay(date)}>
           <div className="kind">{which.boxes(date, shown)}</div>
         </div>
       );
