@@ -136,7 +136,7 @@ Every colour with its name and code is on the [palette](palette.md).
 |---|---|
 | Page | `--sky`, plain |
 | Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. On Diary and Home the dates of the week stand below it, and the chosen day has a grey-blue behind it (`--place`) |
-| Card | White, with a fine edge and a soft shadow below it. |
+| Card | White, with a fine edge and a soft shadow below it. On the sign-in it has the lighter shadow of the button |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
 | Smaller heading inside a section | A band as high as the one above it and paler, with its name in line with the names below it, such as Kitchen inside Daily |

@@ -4,7 +4,8 @@
 .day .sign-in { -webkit-user-select: none; user-select: none; }
 .day .sign-in input { -webkit-user-select: text; user-select: text; }
 .day .sign-in h1 { margin: calc(24px + var(--gap)) 0 36px; font-size: var(--text); color: var(--ink2); }
-.day .sign-in .card { width: 100%; margin: 0; padding: 0; }
+/* It has the light shadow of the button below it. */
+.day .sign-in .card { width: 100%; margin: 0; padding: 0; box-shadow: var(--shadow); }
 .day .sign-in p:not(.hint) { justify-self: start; padding: var(--gap) var(--side) 0; font-size: var(--text); }
 .day .sign-in .word { margin-top: var(--gap); padding: 0 var(--side); }
 .day .sign-in small { justify-self: end; font-size: var(--text); }
