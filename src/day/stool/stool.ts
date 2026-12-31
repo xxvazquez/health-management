@@ -1,6 +1,9 @@
 import type { Row } from "@/data/tables";
+import { BANDS } from "../../../supabase/functions/_shared/records";
 import { inOrderOf, namesIn } from "../parts/preferences";
 import { clockOf, momentOf, offsetAt, throughDay } from "../time";
+
+export { band, BANDS } from "../../../supabase/functions/_shared/records";
 
 /** A stool as stored, with the columns Day reads. Everything else a record
  * holds stays as it is, because only changed columns are saved. */
@@ -99,14 +102,7 @@ export const shown = (word: string) => SHOWN[word] ?? word;
 export type Naming = (section: string, word: string) => string;
 export const namesFrom = (preferences: Row | undefined): Naming => (section, word) => namesIn(preferences, listName(section))[word] ?? shown(word);
 
-/** The Bristol types by how hard they are. */
-export const BANDS = [
-  { band: "hard", name: "Hard", types: [1, 2] },
-  { band: "usual", name: "Normal", types: [3, 4] },
-  { band: "loose", name: "Loose", types: [5, 6, 7] },
-] as const;
 export const TYPES: number[] = BANDS.flatMap(({ types }) => [...types]);
-export const band = (type: number) => BANDS.find(({ types }) => (types as readonly number[]).includes(type))!.band;
 
 /** The type that stands for several: the one furthest from 4, the most usual. */
 export const furthest = (types: number[]) => types.reduce((a, b) => (Math.abs(b - 4) > Math.abs(a - 4) ? b : a));

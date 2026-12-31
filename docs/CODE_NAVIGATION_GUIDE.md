@@ -160,8 +160,8 @@ flowchart TB
 |---|---|---|
 | Symptoms, colours, details of a stool | **First the app:** Diary → Stool → Edit. Then [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BUILT_IN` |
 | The order of the stool sheet | **First the app:** Diary → Stool → Edit. Then [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts) | `SECTIONS` |
-| What counts as hard, normal, loose | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BANDS` |
-| Units of an exercise and its − and + steps | [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNITS`, `UNIT` |
+| What counts as hard, normal, loose | [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts) | `BANDS` |
+| Units of an exercise and its − and + steps | [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts), [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNIT`, `UNITS` |
 | The exercises themselves | **Only the app:** Diary → Workout → Edit | They are records, not code |
 | How often a home task can come | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `REPEATS`, `UNITS` |
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
@@ -640,7 +640,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 
 | Rule | Where |
 |---|---|
-| Hard is 1–2, normal 3–4, loose 5–7 | `BANDS` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
+| Hard is 1–2, normal 3–4, loose 5–7 | `BANDS` in [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts) |
 | A stool with several types shows the one furthest from 4 | `furthest`, `face` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
 | A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastByDay` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
 | A weight is always above zero | `step` in [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `amountsFrom` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
@@ -812,9 +812,9 @@ The browser tests need a special build first: see [testing](architecture.md#test
 
 *Example: 2.5 kg at a time instead of 1.25.*
 
-1. Open [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and find `UNIT`.
+1. Open [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts) and find `UNIT`.
 2. In the line `kg`, change `step: 1.25`: what one tap on − or + does, and one place on the wheel.
-3. To always offer another unit, add it to `UNITS` and give it a line in `UNIT`. Its short name has at most 6 letters (`LONGEST_UNIT`).
+3. To always offer another unit, add it to `UNITS` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and give it a line in `UNIT`. Its short name has at most 6 letters (`LONGEST_UNIT`).
 4. Run `npx vitest related --run src/day/workout/workout.ts`.
 
 ### 5. Add a section to the stool sheet
@@ -919,7 +919,7 @@ Settings → Areas shows it by itself, because it reads `AREAS`.
 | [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | The stool sheet, the week, the calendar, Trends, clashes |
 | [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | The card, its windows, the week, Trends, clashes |
 | [`src/day/time.ts`](../src/day/time.ts) | Almost every screen. `DAY_STARTS` moves the day of new records only: stored ones keep their date |
-| [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts), [`supabase/functions/_shared/days.ts`](../supabase/functions/_shared/days.ts) | The app **and** the emails |
+| [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts), [`supabase/functions/_shared/days.ts`](../supabase/functions/_shared/days.ts), [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts) | The app **and** the emails |
 | [`src/day/parts/Sheet.tsx`](../src/day/parts/Sheet.tsx) | Every window |
 | [`src/day/parts/preferences.ts`](../src/day/parts/preferences.ts) | Every arrangement, name and hidden area |
 | [`src/data/tables.ts`](../src/data/tables.ts) | All saving |

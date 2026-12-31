@@ -1,5 +1,6 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { times, type Who } from "../../../supabase/functions/_shared/records";
 import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
@@ -7,6 +8,7 @@ import { inOneSpelling, sameWord, tidy } from "../parts/words";
 import { addDays, addMonths, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn } from "./sheets";
 
+export { times, type Who } from "../../../supabase/functions/_shared/records";
 export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 
 /** The two lists of tasks: what two people share at home, and what one person does for themselves. */
@@ -58,8 +60,6 @@ export interface HomeTask {
   paperOnly?: boolean;
 }
 
-/** Who did something: the person here, the other one, or both together. */
-export type Who = "me" | "partner" | "both";
 export const WHO: Who[] = ["me", "partner", "both"];
 
 export interface Done {
@@ -222,7 +222,6 @@ export function firstEmails(task: HomeTask, today: string): string[] {
 /** Who did these, all taken together. Null when nobody did. */
 export const whoOf = (by: Who[]): Who | null => (by.length ? (by.every((one) => one === by[0]) ? by[0] : "both") : null);
 export const whoDid = (done: Done[]) => whoOf(done.map((one) => one.who));
-export const times = (done: Done[]) => done.reduce((sum, one) => sum + one.amount, 0);
 
 function personOf(who: Who, { me, partner }: Us): string | null {
   if (who === "me") return me;

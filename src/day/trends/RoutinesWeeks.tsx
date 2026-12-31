@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { some } from "../../../supabase/functions/_shared/records";
 import { AREAS } from "../areas";
 import { writeDone } from "../home/home";
 import { Picture } from "../parts/pictures";
@@ -18,7 +19,6 @@ import type { Point } from "./statistics";
 import { monthsOf, whenOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
-const some = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 /** "4", or "4–5" when it lies between. */
 const between = (days: number) => (days % 1 ? `${Math.floor(days)}–${Math.ceil(days)}` : `${days}`);
 const often = (days: number) => `${between(days)} ${days === 1 ? "day" : "days"} a week`;

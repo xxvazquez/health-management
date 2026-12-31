@@ -1,20 +1,9 @@
-import { times, type Done, type HomeTask } from "../home/home";
+import { shareFrom, type Share } from "../../../supabase/functions/_shared/records";
+import type { Done, HomeTask } from "../home/home";
 import { addDays, addMonths, WEEKDAYS } from "../time";
 import type { Weeks } from "./weeks";
 
-/** How often each person did something. What they did together counts for each of them, and once in `all`. */
-export interface Share {
-  me: number;
-  partner: number;
-  both: number;
-  all: number;
-}
-
-export function shareFrom(done: Done[]): Share {
-  const by = (who: Done["who"]) => times(done.filter((one) => one.who === who));
-  const [me, partner, both] = [by("me"), by("partner"), by("both")];
-  return { me: me + both, partner: partner + both, both, all: me + partner + both };
-}
+export { shareFrom, type Share };
 
 /** What was done of these tasks from the week `start` on. A week or month from paper counts from its first day. */
 export function doneInWeeks(done: Done[], tasks: HomeTask[], weeks: Weeks, start: number): Done[] {

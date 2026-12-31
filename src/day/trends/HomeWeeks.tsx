@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { some } from "../../../supabase/functions/_shared/records";
 import type { Who } from "../home/home";
 import type { useHome } from "../home/useHome";
 import { FEW, ShowAll } from "../parts/Button";
@@ -16,7 +17,7 @@ import type { Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const PEOPLE = ["me", "partner"] as const satisfies Who[];
-const timesOf = (n: number) => `${n} ${n === 1 ? "time" : "times"}`;
+const timesOf = (n: number) => some(n, "time");
 
 /** Who did what at home, out of what was recorded: in all, by category, by task and by month.
  * How often a task is planned stands beside it, never how much of that was done, since a day without a record is unknown. */

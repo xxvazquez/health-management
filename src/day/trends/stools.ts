@@ -1,4 +1,5 @@
-import { band as bandOf, BANDS, clockIn, type Stool } from "../stool/stool";
+import { added, kindsOf, type Kind } from "../../../supabase/functions/_shared/records";
+import { BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
 import type { Part } from "./statistics";
 import { QUARTER, type Weeks } from "./weeks";
@@ -7,7 +8,7 @@ import { QUARTER, type Weeks } from "./weeks";
 export const KINDS = BANDS.map(({ band, name, types }) => ({ band, name, types: `${types[0]}–${types.at(-1)}` }));
 /** With the types each kind has, so that the colours need no explaining. */
 export const COLOURS = KINDS.map(({ band, name, types }) => ({ band, name: `${name} ${types}` }));
-export type Kind = (typeof BANDS)[number]["band"];
+export type { Kind };
 
 /** A stool with the number of its week, and how much of it was of each kind: one of types 2 and 5 is half hard and half loose. Together they make one. */
 export interface Seen {
@@ -16,10 +17,8 @@ export interface Seen {
   parts: Record<Kind, number>;
 }
 
-const seen = (stool: Stool, week: number): Seen => ({ stool, week, parts: Object.fromEntries(KINDS.map(({ band }) => [band, stool.bristol_scores.filter((type) => bandOf(type) === band).length / stool.bristol_scores.length])) as Record<Kind, number> });
+const seen = (stool: Stool, week: number): Seen => ({ stool, week, parts: kindsOf(stool.bristol_scores) });
 
-/** Thirds that make a whole do so exactly. */
-const added = (parts: number[]) => Math.round(parts.reduce((sum, part) => sum + part, 0) * 1e6) / 1e6;
 /** How many of these are of one kind. */
 export const amountOf = (all: Seen[], kind: Kind) => added(all.map(({ parts }) => parts[kind]));
 /** How many of these are of one type. A stool of two types is half of each. */

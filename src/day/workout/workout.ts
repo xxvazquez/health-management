@@ -1,7 +1,10 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { amountIn, changeIn, rounded, STEPS, UNIT, unitOf } from "../../../supabase/functions/_shared/records";
 import { inOrderOf, savePrefs, withOrder } from "../parts/preferences";
 import { sameWord, sortedBy, tidy } from "../parts/words";
+
+export { rounded, unitOf } from "../../../supabase/functions/_shared/records";
 
 export interface Exercise {
   id: string;
@@ -25,23 +28,7 @@ export const ANOTHER = "";
 
 /** The units always on offer. The first is the usual one. */
 export const UNITS = ["kg", "minutes", "reps"];
-/** Its short name, what is counted in it, how far its arrows go, and the words for a higher, a lower and the highest one. */
-interface Counted {
-  short: string;
-  title: string;
-  step: number;
-  up: string;
-  down: string;
-  best: string;
-}
-const UNIT: Record<string, Counted> = {
-  kg: { short: "kg", title: "Weight", step: 1.25, up: "heavier", down: "lighter", best: "heaviest" },
-  minutes: { short: "min", title: "Time", step: 1, up: "longer", down: "shorter", best: "longest" },
-  hours: { short: "h", title: "Time", step: 0.25, up: "longer", down: "shorter", best: "longest" },
-  reps: { short: "reps", title: "Repetitions", step: 1, up: "more", down: "fewer", best: "most" },
-};
-export const unitOf = (unit: string): Counted => UNIT[unit] ?? { short: unit, title: "Amount", step: 1, up: "more", down: "less", best: "most" };
-export const amount = (lift: Lift, exercise: Exercise) => `${lift.weight_kg} ${lift.weight_kg === 1 && exercise.unit === "reps" ? "rep" : unitOf(exercise.unit).short}`;
+export const amount = (lift: Lift, exercise: Exercise) => amountIn(lift.weight_kg, exercise.unit);
 
 /** The amounts on the wheel: all that less and more can reach from this one, and far beyond it. */
 export const amountsFrom = (value: number, step: number) => {
@@ -49,8 +36,6 @@ export const amountsFrom = (value: number, step: number) => {
   return Array.from({ length: Math.max(200, below + 60) }, (_, i) => rounded(value + (i - below) * step));
 };
 
-/** Counted by the phone, not lifted. */
-const STEPS = "steps";
 const isSteps = (item: Row) => item.unit === STEPS;
 const PHONE = "Apple Health";
 
@@ -107,14 +92,7 @@ export function moreThanBefore(lifts: Lift[], lift: Lift): number | null {
   const before = lastBefore(lifts, lift.item_id, lift.date);
   return before ? rounded(lift.weight_kg - before.weight_kg) : null;
 }
-/** "2.5 kg heavier than the time before". */
-export function changeText(change: number, exercise: Exercise): string {
-  const { short, up, down } = unitOf(exercise.unit);
-  return change === 0 ? "the same as the time before" : `${Math.abs(change)} ${short} ${change > 0 ? up : down} than the time before`;
-}
-
-/** Two decimals, so that 1.25 can be added again and again. */
-export const rounded = (value: number) => Math.round(value * 100) / 100;
+export const changeText = (change: number, exercise: Exercise) => changeIn(change, exercise.unit);
 
 const sameName = (item: Row, name: string) => sameWord(String(item.name), name);
 
