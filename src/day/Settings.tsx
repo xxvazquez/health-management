@@ -54,7 +54,7 @@ function Areas() {
   );
 }
 
-/** How many days stand at the top of Diary and Home. */
+/** How many days stand at the top of Stool and Workout. */
 function DaysShown() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();

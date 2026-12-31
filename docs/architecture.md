@@ -617,7 +617,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `DayCell` | A day with its box below, the same in the calendar and on paper |
 | `Split` | How often each person did something, in the halves of a box, on paper and in the calendar |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
-| `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters |
+| `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters. Each is loaded once, also for a closed card, and then kept on the device (`localStorage`), so it is there at once |
 | `Note`, `TextBox` | A note, the same for every record, and the box it and a message are typed in. In one that `sends`, Enter sends |
 | `NewTag` | "New", or how many are |
 | `OwnChoice` | A row that offers the words in use, or a new one |
@@ -628,7 +628,6 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
-| `DayBox` | One record in the week: an icon with a short text below, and its unit below that |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save, or another word such as Send, at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
 | `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |

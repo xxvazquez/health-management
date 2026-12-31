@@ -11,7 +11,7 @@ import { dayAndMonth, earlierDay } from "../time";
 import { OneWheel, RowWheel } from "../parts/Wheels";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, amountsFrom, rounded, unitOf, type Exercise } from "./workout";
+import { lastBefore, amount, amountsFrom, rounded, unitOf, type Exercise } from "./workout";
 
 interface At {
   id: string;
@@ -37,7 +37,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
 
   const mine = lifts.filter((lift) => lift.item_id === exercise.id);
   const that = mine.filter((lift) => lift.date === day);
-  const before = mine.filter((lift) => lift.date < day).at(-1);
+  const before = lastBefore(mine, exercise.id, day);
   const stored = that.find((lift) => lift.id === at.id);
   // Changing a weight makes it the newest. The rows keep their places meanwhile.
   const [places, setPlaces] = useState(() => that.map((lift) => lift.id));

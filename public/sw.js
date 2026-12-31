@@ -1,4 +1,4 @@
-// Lets the app open without a connection, and shows notifications.
+// Lets the app open without a connection.
 // deploy.yml puts the commit in place of __BUILD_ID__, so every version has a
 // cache of its own and the one before is cleared.
 const CACHE = "lauva-shell-__BUILD_ID__";

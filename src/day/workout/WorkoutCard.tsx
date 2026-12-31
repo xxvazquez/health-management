@@ -10,14 +10,14 @@ import type { Chosen } from "../parts/onDay";
 import type { Boxes } from "../Week";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, changeText, linesOf, moreThanBefore, type Exercise, type Lift } from "./workout";
+import { amount, changeText, lastBefore, linesOf, moreThanBefore, type Exercise, type Lift } from "./workout";
 
 /** The person's exercises: the dates with what was done on them, and below it each with its weight and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
 export function WorkoutCard({ day, today, exercises, done, week, tools, line, log, onOpen, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; tools: ReactNode; line: ReactNode; log: Chosen["log"]; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const { lifts, byDay } = useWorkout();
   const lift = (id: string) => done.find((one) => one.item_id === id);
-  const before = (id: string) => (lift(id) || day !== today ? undefined : lifts.filter((one) => one.item_id === id && one.date < day).at(-1));
+  const before = (id: string) => (lift(id) || day !== today ? undefined : lastBefore(lifts, id, day));
   const about = (id: string) => {
     const [now, last] = [lift(id), before(id)];
     const one = now ?? last;

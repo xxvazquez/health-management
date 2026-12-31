@@ -99,9 +99,12 @@ export function linesOf(exercises: Exercise[], lifts: Lift[], days: string[]): E
   return exercises.filter((exercise) => (exercise.on ? ever : now).has(exercise.id));
 }
 
+/** The last weight of an exercise before a day. */
+export const lastBefore = (lifts: Lift[], id: string, day: string) => lifts.filter((one) => one.item_id === id && one.date < day).at(-1);
+
 /** How much more this weight is than the last one of the day before it on which the exercise was done. Null for the first. */
 export function moreThanBefore(lifts: Lift[], lift: Lift): number | null {
-  const before = lifts.filter((one) => one.item_id === lift.item_id && one.date < lift.date).at(-1);
+  const before = lastBefore(lifts, lift.item_id, lift.date);
   return before ? rounded(lift.weight_kg - before.weight_kg) : null;
 }
 /** "2.5 kg heavier than the time before". */

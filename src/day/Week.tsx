@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { WEEK } from "./daysShown";
 import { addDays, dateOfMonth, dayAndMonth, daysBetween, wholeDay, write } from "./time";
 
 /** Ten years. Fixed, because a strip that grows during a swipe lands in the wrong place. */
@@ -65,7 +66,7 @@ export function Week({ days, day, today, onPick, period, onToday, of, boxes }: D
 
   const last = addDays(today, -days * chosen);
   const daysOf = (week: number) => Array.from({ length: days }, (_, i) => addDays(today, i + 1 - days * (week + 1)));
-  const span = chosen === 0 ? (days === 7 ? "This week" : `Last ${days} days`) : `${dayAndMonth(addDays(last, 1 - days))} to ${dayAndMonth(last)}`;
+  const span = chosen === 0 ? (days === WEEK ? "This week" : `Last ${days} days`) : `${dayAndMonth(addDays(last, 1 - days))} to ${dayAndMonth(last)}`;
   /** One day: its date, and in a card what it holds. */
   const column = (date: string, shown: string[], beside: boolean, out: boolean) => {
     const opens = date === today ? onToday : undefined;
@@ -83,10 +84,10 @@ export function Week({ days, day, today, onPick, period, onToday, of, boxes }: D
   return (
     <section className={`week days${days}`} aria-label={of ? `${of}: ${span}` : span} ref={strip} onScroll={moved} onScrollEnd={settle}>
       {Array.from({ length: Math.max(Math.ceil(DAYS / days), chosen + 2) }, (_, week) => {
-        const beside = days === 7 && week === chosen + 1;
+        const beside = days === WEEK && week === chosen + 1;
         const own = week === chosen || Math.abs(week - near) < 2 ? daysOf(week) : [];
         // What is on screen together has its lines at the same height.
-        const shown = days === 7 && (beside || week === chosen) ? [addDays(last, -days), ...daysOf(chosen)] : own;
+        const shown = days === WEEK && (beside || week === chosen) ? [addDays(last, -days), ...daysOf(chosen)] : own;
         return (
           <div key={week} className={beside ? "stretch beside" : "stretch"} inert={week !== chosen && !beside}>
             {own.map((date, i) => column(date, shown, beside, beside && i < days - 1))}
