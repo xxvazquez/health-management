@@ -4,7 +4,7 @@
 
 | Last review | Checked up to commit |
 |---|---|
-| 26 December 2026 | `e7abf5ef` |
+| 31 December 2026 | `6846a924` |
 
 What each review changed is in the [review log](#review-log) at the end.
 
@@ -16,7 +16,7 @@ What each review changed is in the [review log](#review-log) at the end.
 | 2 | [Quick reference](#2-quick-reference) | I know what I want to change |
 | 3 | [Design and appearance](#3-design-and-appearance) | It is about how Lauva looks |
 | 4 | [Screens and navigation](#4-screens-and-navigation) | It is about where things are |
-| 5 | [Features](#5-features) | It is about stool, workout, home, Trends or Settings |
+| 5 | [Features](#5-features) | It is about one part of Lauva, such as Stool, Messages or Trends |
 | 6 | [Data and database](#6-data-and-database) | It is about what is stored |
 | 7 | [Business logic](#7-business-logic) | It is about a rule or a calculation |
 | 8 | [Tests and debugging](#8-tests-and-debugging) | Something is broken, or I want to check |
@@ -64,7 +64,7 @@ flowchart LR
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TB
     subgraph SCREEN["What I see · src/day/"]
-        DAY("Diary<br/>stool/ · workout/")
+        DAY("Diary<br/>stool/ · workout/ · period/")
         TRENDS("Trends<br/>trends/")
         SHARED("Home<br/>home/ · messages/")
     end
@@ -220,13 +220,15 @@ More about why it looks as it does: [design system](design-system.md).
 | `--on-kind` | The letters on them |
 | `--period` | The line of a period |
 | `--me`, `--partner` | The two people |
+| `--message` | Messages |
 
-**Each area has two colours**, and the rest is mixed from them:
+**Each area has three colours**, and the rest is mixed from them:
 
 | | Paints | Stool | Workout | Routines | Period | Our home |
 |---|---|---|---|---|---|---|
 | `--s` | The header, and what is chosen or done | `#b8a496` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
 | `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
+| `--gain` | Its graphs on Trends | `#96806f` | `#7a8ba5` | `#968f7d` | `#a57d83` | `#66897f` |
 | `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed |
 | `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed |
 
@@ -277,6 +279,7 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 | `lists.css` | Rows, fields, switches |
 | `week.css`, `calendar.css` | The week strip, the month |
 | `stool.css`, `home.css` | Only stool, only home tasks and routines |
+| `messages.css` | Only messages |
 | `charts.css`, `trends.css` | Charts, and the Trends page |
 | `sign-in.css` | Signing in |
 | `index.css` | The list of all of them. A new file is added here |
@@ -355,6 +358,7 @@ flowchart TD
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
+    D --> PC("Period card → Calendar.tsx")
     S --> MC("Messages card → Conversation, NewMessage")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
     T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>RoutinesWeeks → RoutineWeeks")
@@ -364,7 +368,7 @@ flowchart TD
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
     class IN step
-    class APP,SIGN,D,T,S,SC,WC,RC,HC,MC,TC,CAL,SET screen
+    class APP,SIGN,D,T,S,SC,WC,RC,PC,HC,MC,TC,CAL,SET screen
     class BAR part
 ```
 
@@ -372,7 +376,7 @@ flowchart TD
 
 | Address | File | Opens |
 |---|---|---|
-| [`/`](..//) and `/day` | [`src/app/page.tsx`](../src/app/page.tsx), [`src/app/day/page.tsx`](../src/app/day/page.tsx) | Diary |
+| `/` and `/day` | [`src/app/page.tsx`](../src/app/page.tsx), [`src/app/day/page.tsx`](../src/app/day/page.tsx) | Diary |
 | `/trends` | [`src/app/trends/page.tsx`](../src/app/trends/page.tsx) | Trends |
 | `/#shared` | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Home, from the link in a reminder email |
 | `/demo`, `/demo/trends` | [`src/app/demo/page.tsx`](../src/app/demo/page.tsx), [`src/app/demo/trends/page.tsx`](../src/app/demo/trends/page.tsx) | The demo with sample data |
@@ -385,7 +389,7 @@ flowchart TD
 | File | Decides |
 |---|---|
 | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the card about no connection |
-| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top |
+| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top of Stool and Workout |
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area is told, and what it hands over: a card and its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Diary |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Diary |
@@ -425,7 +429,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | Paper | `PAPER` | Yes | `hygiene` |
 | Cleaned with | `WASHED` | Yes | `hygiene` |
 | Size | `SIZES` | Archive only | `size` |
-| Pellets, Pieces | Not asked: shown only on a stool that has them (`NOT_ASKED`) | No | `amount`, `piece_amount` |
+| Pellets, Pieces | Not asked: shown only on a stool that has them (`NOT_ASKED` in `arrange.ts`) | No | `amount`, `piece_amount` |
 | Time on toilet | `TIMES` | Archive only | `time_on_toilet_minutes`, `time_on_toilet_or_more` |
 
 > **Symptoms are symptoms of a stool.** Lauva has no separate list of general symptoms.
@@ -551,7 +555,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Supplements, sleep and anything else
 
-Lauva tracks **stool, workout, routines and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+Lauva tracks **stool, workout, routines, the period and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
 
 ---
 
@@ -593,20 +597,20 @@ flowchart LR
 
 | Table | Holds | Used by |
 |---|---|---|
-| `stool_logs` | One row per stool | Stool, Trends |
+| `stool_logs` | One row per stool | Stool, Trends, weekly email |
 | `stool_options` | My own words for the stool sheet | Edit stool |
 | `workout_items` | My exercises | Workout |
-| `workout_logs` | One row per weight | Workout, Trends |
+| `workout_logs` | One row per weight | Workout, Trends, weekly email |
 | `categories` | The group each exercise belongs to | Workout |
 | `home_tasks` | The home tasks, and my routines | Diary, Home, print, emails |
-| `home_task_entries` | Each time one was done | Diary, Home, emails |
+| `home_task_entries` | Each time one was done | Diary, Home, Trends, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
 | `home_settings` | App or paper, start date, country | Home, print |
 | `partner_links` | Which two people are linked | Home, Messages |
 | `notes` | What two people write to each other | Messages |
 | `push_subscriptions` | The devices that get notifications | Messages, Settings |
 | `notes_digest_state` | When the unread messages were last looked at | The morning reminder |
-| `period_logs` | Days of a period | Week, calendar |
+| `period_logs` | Days of a period | Period, week, calendar, Trends |
 | `user_preferences` | My arrangement, names and settings | Everywhere |
 
 - **Every column is explained** in the [data model](data-model.md).
@@ -643,7 +647,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 |---|---|
 | Hard is 1–2, normal 3–4, loose 5–7 | `BANDS` in [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts) |
 | A stool with several types shows the one furthest from 4 | `furthest`, `face` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
-| A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastByDay` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
+| A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastBefore` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
 | A weight is always above zero | `step` in [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `amountsFrom` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
 | The same name can't be used twice | `nameTaken` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and in [`src/day/home/home.ts`](../src/day/home/home.ts), `sameWord` in [`src/day/parts/words.ts`](../src/day/parts/words.ts) |
 | A task can be planned at most 15 times | `MOST_TIMES` in [`src/day/home/home.ts`](../src/day/home/home.ts) |
@@ -655,10 +659,11 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 |---|---|
 | Only records from 1 January 2026 | `RECORDS_FROM` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | Only whole weeks, up to the last one | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
-| For an exercise, the most of each week counts | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| For an exercise, the most of each week counts, this week's too | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least change of the share of normal stools worth telling | `LEAST_SHARE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | From how many records a percentage is written | `LEAST_FOR_PERCENT` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
+| Among many routines, only the changes that are hardly chance are told | `telling` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts), used in [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) |
 | How long the time before must be | `beforeOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least difference in stool type with the cycle worth telling | `LEAST_TYPE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
@@ -694,7 +699,8 @@ flowchart LR
 | Its words | `TITLE`, `WHY`, `emailOf` in [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) |
 | The day and words of the weekly email | `MONDAY`, `TITLE`, `weeklyEmail` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) |
 | From when the phones are reminded of unread messages | `UNREAD_AT` in [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
-| Sending | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
+| Sending an email | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
+| Sending a notification to a phone | `pushTo` in [`supabase/functions/_shared/push.ts`](../supabase/functions/_shared/push.ts) |
 | How often it looks | The schedule in Supabase, written at the end of [`supabase/schema.sql`](../supabase/schema.sql) |
 
 ### How two parts of the app talk
@@ -728,6 +734,8 @@ flowchart LR
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
 | Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx), [`src/lib/push.test.ts`](../src/lib/push.test.ts) |
+| Which period is the latest | [`src/day/period/period.test.ts`](../src/day/period/period.test.ts) |
+| What is kept when the phone closes the app | [`src/day/left.test.tsx`](../src/day/left.test.tsx), [`src/day/unsaved.test.tsx`](../src/day/unsaved.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
 | Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts) |
@@ -885,8 +893,8 @@ flowchart LR
 | 3 | Its rules and calculations | `src/day/sleep/sleep.ts`, a new file |
 | 4 | Its card, boxes in the week and windows | A new `useSleepDay`, like [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) |
 | 5 | Its name, icon and place on Diary | `Area` and `AREAS` in [`src/day/areas.tsx`](../src/day/areas.tsx) |
-| 6 | Putting it on Diary | `areas` in `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) |
-| 7 | Its colour | `.c-sleep` beside `.c-workout`, and in the line that mixes `--field`, in [`src/day/styles/day.css`](../src/day/styles/day.css) |
+| 6 | Putting it on Diary | `areas` in `Day` in [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), and beside it `folds` for its dates and `things` for its calendar |
+| 7 | Its colour | `.c-sleep` beside `.c-workout`, and in the two lines that mix `--band` and `--field`, in [`src/day/styles/day.css`](../src/day/styles/day.css) |
 | 8 | Its card on Trends | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) |
 | 9 | Its words when two phones clash | `toneOf`, `titleOf`, `useFactsOf`, `sidesOf` in [`src/day/Problems.tsx`](../src/day/Problems.tsx) |
 | 10 | Counting for the weekly email | `HIDEABLE` in [`weekly.ts`](../supabase/functions/home-reminders/weekly.ts), `resultsOf` in [`index.ts`](../supabase/functions/home-reminders/index.ts), `AREAS` in [`look.ts`](../supabase/functions/_shared/look.ts) |
@@ -940,7 +948,8 @@ Change all of them together:
 | Which kinds of words there are | `Kind` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts), `check` of `stool_options` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
 | The list of tables | [`src/data/tables.ts`](../src/data/tables.ts), [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx), [`src/lib/exportData.ts`](../src/lib/exportData.ts), [`supabase/schema.sql`](../supabase/schema.sql) | Only the copy of my records |
 | The areas | [`src/day/areas.tsx`](../src/day/areas.tsx), `HIDEABLE` in [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts), `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | Only the colours |
-| Names of the months | `MONTHS` in [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) for print, [`src/day/time.ts`](../src/day/time.ts) for the screen | No |
+| Types of messages, and reactions | `KINDS`, `FACES` in [`src/day/messages/messages.ts`](../src/day/messages/messages.ts), `check` of `notes` in [`supabase/schema.sql`](../supabase/schema.sql) | No, the database refuses the record |
+| How often a task can come, and at most 15 times | `REPEATS` in [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts), `MOST_TIMES` in [`src/day/home/home.ts`](../src/day/home/home.ts), `check` of `home_tasks` in [`supabase/schema.sql`](../supabase/schema.sql) | No, as above |
 | Colours and sizes on paper | [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts), on purpose apart from the app | – |
 
 ### Keep these as they are
@@ -1004,7 +1013,7 @@ Look at it as narrow as a phone: 375 pixels.
 | What I push to `main` | What happens |
 |---|---|
 | Anything | All checks run, and only if they pass is it live at lauva.pl |
-| Something in [`supabase/functions/`](../supabase/functions/) | The emails are updated as well |
+| Something in [`supabase/functions/`](../supabase/functions/) | The emails and notifications are updated as well. ⚠️ This doesn't wait for the checks, so run them before pushing |
 | Something in [`supabase/schema.sql`](../supabase/schema.sql) | **Nothing.** I run the SQL myself, before pushing |
 
 ---
@@ -1016,3 +1025,4 @@ This guide is compared with the code every Monday.
 | Date | What changed |
 |---|---|
 | 26 December 2026 | First version |
+| 31 December 2026 | Added graph colours, the period card, notifications and more tests and database checks. Corrected how a new area gets its colour, and that emails don't wait for the checks |
