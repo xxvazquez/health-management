@@ -7,7 +7,7 @@ import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
-import { beforeOf, daysOfWeeks, mostOfWeeks, spanOfWeeks, weeksOf, whenOf } from "./weeks";
+import { beforeOf, daysOfWeeks, mostOfWeeks, recordedFrom, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -203,6 +203,16 @@ describe("the weeks", () => {
     expect(weeks.count).toBe(51);
     expect([25, 17, 34, 0].map((start) => beforeOf(weeks, start))).toEqual([0, 0, 17, null]);
     expect(spanOfWeeks(weeks, 0, 24).replace(/\s/g, " ")).toBe("Jan – Jun 26");
+  });
+
+  it("leave out the weeks before the first stool, when other records are older", () => {
+    const stools = [stool("2026-11-18", 4), stool("2026-12-16", 3)];
+    const weeks = recordedFrom(weeksOf(["2026-01-02"], today), stools.map(({ date }) => date));
+    // Before the last three weeks there are two with stools. Before the last four there is one, too few.
+    expect([4, 3, 8].map((length) => beforeOf(weeks, weeks.count - length))).toEqual([null, weeks.count - 5, null]);
+    const stretches = stretchesOf(stoolsOfWeeks(stools, weeks), weeks, weeks.count - 8);
+    expect(stretches.map(({ first, stools }) => [first, stools.length])).toEqual([["2026-11-18", 1], ["2026-11-23", 0], ["2026-11-30", 0], ["2026-12-07", 0], ["2026-12-14", 1]]);
+    expect(spanOfWeeks(weeks, weeks.count - 8).replace(/\s/g, " ")).toBe("18 Nov – 20 Dec");
   });
 
   it("count the stools of each kind by week", () => {

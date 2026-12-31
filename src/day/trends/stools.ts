@@ -54,7 +54,7 @@ export interface Stretch {
   stools: Seen[];
 }
 
-/** The time from the week `start` on, the earliest first: day by day for up to two weeks, week by week for up to three months, and month by month beyond.
+/** The time from the week `start` on, but not from before the first record, the earliest first: day by day for up to two weeks, week by week for up to three months, and month by month beyond.
  * A month of which only a few days are in it goes together with the one beside it, or it would look as if there was little in it. */
 export function stretchesOf(all: Seen[], weeks: Weeks, start: number): Stretch[] {
   const count = weeks.count - start;
@@ -62,7 +62,7 @@ export function stretchesOf(all: Seen[], weeks: Weeks, start: number): Stretch[]
   const parts = new Map<string, string[]>();
   for (let i = 0; i < count * 7; i++) {
     const day = addDays(weeks.monday(start), i);
-    if (count > QUARTER && day < weeks.first) continue;
+    if (day < weeks.first) continue;
     parts.set(partOf(day), [...(parts.get(partOf(day)) ?? []), day]);
   }
   const days = [...parts].map(([part, days]) => ({ part, days }));

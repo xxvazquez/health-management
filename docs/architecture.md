@@ -546,7 +546,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| The time before | As long as the period, or as long as there are records, but at least half of it. With less there is none to compare, and a line below the bar says so |
+| The time before | As long as the period, or as long as there are records, but at least half of it. For Stool that is from the first stool on, even when other records are older. With less there is none to compare, and a line below the bar says so |
 | Each stool | Counts once, split evenly between its types |
 | Percentages | Each rounded by itself, so 8 of 15 is always 53%. A row of them can add up to 99 or 101. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |

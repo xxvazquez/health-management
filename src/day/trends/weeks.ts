@@ -27,6 +27,9 @@ export function weeksOf(days: string[], today: string): Weeks {
   return { today, first, count, monday, sunday: (week) => addDays(monday(week), 6), of: (day) => (day >= first && day < end ? Math.floor(daysBetween(start, day) / 7) : null) };
 }
 
+/** The same weeks for one kind of record. Before its first day nothing is known of it, even when others are older. */
+export const recordedFrom = (weeks: Weeks, days: string[]): Weeks => ({ ...weeks, first: days.filter((day) => day >= weeks.first).reduce((a, b) => (a && a < b ? a : b), "") || weeks.first });
+
 /** The most of each week, for the weeks that have a record, with the day it was on. The week that isn't over, numbered `count`,
  * is in them too: what was reached is reached, though it can still become more. So a trend leaves it out. */
 export function mostOfWeeks(lifts: Lift[], weeks: Weeks): (Point & { day: string })[] {
@@ -45,7 +48,7 @@ export const lastOf = (points: Point[], weeks: Weeks) => Math.max(weeks.count - 
  * Null when that is less than half of it, too little to stand beside it. */
 export function beforeOf(weeks: Weeks, start: number): number | null {
   const length = weeks.count - start;
-  const from = Math.max(0, start - length);
+  const from = Math.max(weeks.of(weeks.first) ?? 0, start - length);
   return start - from >= length / 2 ? from : null;
 }
 

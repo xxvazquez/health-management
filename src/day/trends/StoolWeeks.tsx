@@ -11,7 +11,7 @@ import { LEAST_FOR_PERCENT, percentOf, shareChange, shareOf } from "./statistics
 import { OverTime } from "./OverTime";
 import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, Rhythm, splitOf, stoolsIn, tenths } from "./StoolSections";
 import { COLOURS, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
-import { beforeOf, spanOfWeeks, type Weeks } from "./weeks";
+import { beforeOf, recordedFrom, spanOfWeeks, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** How the kinds of stool changed from the time before, in a few words. */
@@ -32,9 +32,10 @@ function mostly(all: Seen[]): [string, string?] {
 
 /** What stools were beside the time before, how they went over time, and what goes with them: the rhythm, the cycle, symptoms and minutes.
  * A tap on a kind shows only that and its share. */
-export function StoolWeeks({ stools, period, naming, weeks, choice, folding, onOpen }: { stools: Stool[]; period: string[]; naming: Naming; weeks: Weeks; choice: Choice; folding: Folding; onOpen: (stool: Stool) => void }) {
+export function StoolWeeks({ stools, period, naming, weeks: looked, choice, folding, onOpen }: { stools: Stool[]; period: string[]; naming: Naming; weeks: Weeks; choice: Choice; folding: Folding; onOpen: (stool: Stool) => void }) {
   const [kind, setKind] = useState<Kind | null>(null);
   const onOnly = (one: Kind) => setKind(one === kind ? null : one);
+  const weeks = useMemo(() => recordedFrom(looked, stools.map(({ date }) => date)), [looked, stools]);
   const start = weeks.count - lengthOf(choice.period, weeks.count);
   const { all, now, before, from, stretches, change } = useMemo(() => {
     const all = stoolsOfWeeks(stools, weeks);
