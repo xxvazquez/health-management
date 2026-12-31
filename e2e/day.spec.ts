@@ -429,7 +429,7 @@ test.describe("day", () => {
       });
       expect(done, `Done in ${name}`).toBe(16);
     };
-    const open = (name: string) => page.getByRole("button", { name: name === "Calendar" ? "Calendar, Today" : name, exact: true }).click();
+    const open = (name: string) => page.getByRole("button", { name: name === "Calendar" ? "Stool calendar" : name, exact: true }).click();
     const done = async () => {
       await open("Done");
       await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -614,7 +614,7 @@ test.describe("day", () => {
 
   test("the calendar is as high in every month, and Help as high as it was, but Settings after it has no empty space", async ({ page }) => {
     await page.goto("/day/");
-    await page.getByRole("button", { name: "Calendar" }).click();
+    await page.getByRole("button", { name: "Stool calendar" }).click();
     const month = page.getByRole("combobox", { name: "Month" });
     const heights = new Set<number>();
     for (let index = 0; index < 12; index++) {

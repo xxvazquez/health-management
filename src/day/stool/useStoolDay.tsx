@@ -17,7 +17,7 @@ import { StoolSheet, Types } from "./StoolSheet";
 type Open = "edit" | { id: string; fresh: boolean };
 
 /** Stool on Day. `onOpen` opens one of them, and `byDay` is for the calendar. */
-export function useStoolDay({ today, dayNow, record, week, back, onTrends }: Chosen): OnDay & { byDay: Map<string, Stool[]>; onOpen: (stool: Stool) => void } {
+export function useStoolDay({ today, dayNow, record, week, tools, log, onTrends }: Chosen): OnDay & { byDay: Map<string, Stool[]>; onOpen: (stool: Stool) => void } {
   const { owner, rows, save } = useData();
   const stools = rows("stool_logs") as Stool[];
   const byDay = useMemo(() => {
@@ -57,9 +57,9 @@ export function useStoolDay({ today, dayNow, record, week, back, onTrends }: Cho
     byDay,
     onOpen,
     card: (
-      <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" tools={back} onEdit={() => setOpen("edit")} onTrends={onTrends} {...folding}>
+      <Card title={AREAS.stool.name} icon={AREAS.stool.icon} tone="stool" tools={tools} onEdit={() => setOpen("edit")} onTrends={onTrends} {...folding}>
         {week((date) => byDay.get(date)?.map((stool) => <DayBox key={stool.id} tone={`t-${band(face(stool))}`} icon={<TypeIcon type={face(stool)} size={18} />} text={clockIn(stool)} says={`${typeText(stool)} at ${clockIn(stool)}`} onOpen={() => onOpen(stool)} />))}
-        <Section heading="Log" keep="stool log">
+        <Section {...log} keep="stool log">
           {failed && <NotSaved hint="Tap the type again." />}
           <Types label={(type) => `Add stool type ${type}`} onPick={(type) => record(() => void add(type))} />
         </Section>

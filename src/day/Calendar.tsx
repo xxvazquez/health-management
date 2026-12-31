@@ -1,30 +1,40 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
+import type { Area } from "./areas";
 import { DayCell, Weekdays } from "./parts/DayCell";
 import { Icon } from "./parts/icons";
 import { Legend } from "./parts/Legend";
 import { Month } from "./parts/Month";
 import { NotSaved } from "./parts/NotSaved";
 import { Split } from "./parts/Split";
-import { TypeIcon } from "./stool/stoolIcons";
-import { Confirm, Sheet } from "./parts/Sheet";
+import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { useChanges } from "./parts/useSaving";
+import { sortedBy } from "./parts/words";
 import { sidesOf, type Counts, type Who } from "./home/home";
-import { band, BANDS, clockIn, face, furthest, type Stool } from "./stool/stool";
+import { TypeIcon } from "./stool/stoolIcons";
+import { band, BANDS, clockIn, face, type Stool } from "./stool/stool";
 import { dateOfMonth, dayAndMonth, monthDays } from "./time";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
-type Kind = (typeof KINDS)[number]["band"];
+
+/** How many of a day are shown, until all of them are. */
+const FEW = 4;
+
+/** What was done each day, such as exercises or routines: each kind with its icon in the order of its card, and those of a day in that order. */
+export interface Things {
+  tone: Area;
+  kinds: { id: string; name: string; icon: (size: number) => ReactNode }[];
+  byDay: Map<string, { id: string; text?: ReactNode; says: string }[]>;
+}
 
 /** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
- * The legend chooses which of them to show, and with none chosen all are. With several stools in a day the icon and the hour are
- * those of the type furthest from 4, beside a dot for each, up to four. On Home it has the `home` tasks instead: how many each person did, in their colours.
+ * The legend chooses which of them to show, and with none chosen all are. What was done in a day fills coloured squares of the same size from the top left, and so do several stools. On Home it has the `home` tasks instead: how many each person did, in their colours.
  * With `recording`, holding Period in the legend turns it into marking: a tap on a day then makes it one of the period, or takes that away, until the next tap on the legend. */
-export function Calendar({ day, start, today, stools, period, recording = false, home, onPick, onClose }: { day: string; start?: string; today: string; stools?: Map<string, Stool[]>; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
+export function Calendar({ tone, day, start, today, stools, things, period, recording = false, home, onPick, onClose }: { tone: Area | "home"; day: string; start?: string; today: string; stools?: Map<string, Stool[]>; things?: Things; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(start ?? day.slice(0, 7));
-  const [only, setOnly] = useState<readonly Kind[]>([]);
+  const [only, setOnly] = useState<readonly string[]>([]);
   const { read } = useData();
   const { failed, change } = useChanges();
   const [marking, setMarking] = useState(false);
@@ -42,15 +52,31 @@ export function Calendar({ day, start, today, stools, period, recording = false,
       return added.current.has(date) ? [{ table: "period_logs", remove: { date } }] : [];
     });
   };
-  const shows = (kind: Kind) => only.length === 0 || only.includes(kind);
-  const kinds = stools ? KINDS : recording || period.size ? KINDS.filter(({ band }) => band === "period") : [];
+  const [all, setAll] = useState(false);
+  const shows = (kind: string) => only.length === 0 || only.includes(kind);
   const { lead, days } = monthDays(month);
+  const periodKind = KINDS.filter(({ band }) => band === "period");
+  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : [...(recording ? periodKind : []), ...sortedBy(things?.kinds ?? [], ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon(16) }))];
+  /** With one thing chosen, its number stands below its icon. */
+  const alone = only.filter((kind) => kind !== "period").length === 1;
+  /** How many the fullest day has. Every box is as high as that day needs, whatever the month and the legend, so that a tap there moves nothing. */
+  const most = Math.max(0, ...[...(things?.byDay ?? stools ?? new Map<string, unknown[]>()).values()].map((those) => those.length));
+  const room = all ? most : FEW;
+  const rows = { "--rows": Math.ceil(Math.min(most, room) / 2) } as CSSProperties;
+  const pictureOf = (id: string, size: number) => things?.kinds.find((kind) => kind.id === id)?.icon(size);
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
+  const more = most > FEW && (
+    <Tools>
+      <button aria-label={all ? "Show less" : "Show all"} onClick={() => setAll(!all)}>
+        <Icon name={all ? "shrink" : "expand"} />
+      </button>
+    </Tools>
+  );
   return (
-    <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone="app" onClose={onClose} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
+    <Sheet page={`${month} ${all}`} title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone={tone} onClose={onClose} also={more} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...(things?.byDay.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
       {failed && <NotSaved />}
-      <div className={weeks.length > 5 ? "days six" : "days"}>
+      <div className={weeks.length > 5 ? "days six" : "days"} style={rows}>
         <Weekdays />
         {weeks.map((week) => (
           <div key={week.find(Boolean)}>
@@ -59,21 +85,40 @@ export function Calendar({ day, start, today, stools, period, recording = false,
               const seen = stools?.get(date)?.filter((stool) => shows(band(face(stool)))) ?? [];
               const faces = seen.map(face);
               const bleeding = period.has(date) && shows("period");
-              const top = faces.length ? furthest(faces) : null;
-              const shown = seen.find((stool) => face(stool) === top);
+              const shown = faces.length === 1 && seen[0];
+              const kept = things?.byDay.get(date)?.filter(({ id }) => shows(id)) ?? [];
               const each = home?.counts.get(date);
               const did = home && each ? sidesOf(each, home.looks) : [];
-              const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
+              const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
-                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={top === null ? undefined : `t-${band(top)}`}>
+                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && alone && kept.length ? `t-thing c-${things.tone}` : shown ? `t-${band(faces[0])}` : undefined}>
                     {did.length > 0 && <Split did={did} />}
-                    {top !== null && <TypeIcon type={top} size={18} />}
-                    {shown && <time>{clockIn(shown)}</time>}
+                    {alone && kept.map(({ id, text }) => (
+                      <Fragment key={id}>
+                        {pictureOf(id, 18)}
+                        {text}
+                      </Fragment>
+                    ))}
+                    {!alone && kept.length > 0 && (
+                      <span className="squares">
+                        {kept.slice(0, room).map(({ id }) => (
+                          <i key={id} className={`t-thing c-${things!.tone}`}>{pictureOf(id, 14)}</i>
+                        ))}
+                      </span>
+                    )}
+                    {shown && (
+                      <>
+                        <TypeIcon type={faces[0]} size={18} />
+                        <time>{clockIn(shown)}</time>
+                      </>
+                    )}
                     {faces.length > 1 && (
-                      <span className="dots">
-                        {faces.slice(0, 4).map((type, k) => (
-                          <u key={k} className={`t-${band(type)}`} />
+                      <span className="squares">
+                        {faces.slice(0, room).map((type, k) => (
+                          <i key={k} className={`t-${band(type)}`}>
+                            <TypeIcon type={type} size={14} />
+                          </i>
                         ))}
                       </span>
                     )}
@@ -85,7 +130,7 @@ export function Calendar({ day, start, today, stools, period, recording = false,
         ))}
       </div>
       {kinds.length > 0 && (
-        <Legend label="Show only" kinds={kinds} chosen={(kind) => only.includes(kind)} onPick={(kind) => {
+        <Legend label="Show only" sliding={!!things} kinds={kinds} chosen={(kind) => only.includes(kind)} onPick={(kind) => {
             setMarking(false);
             setOnly(only.includes(kind) ? only.filter((one) => one !== kind) : [...only, kind]);
           }}

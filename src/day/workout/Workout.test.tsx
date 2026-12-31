@@ -430,3 +430,19 @@ it("shows only what was done on the day chosen, and today the last weight", asyn
   const week = screen.getByRole("region", { name: "Workout: This week" });
   expect([...week.querySelectorAll("[data-on]")]).toEqual([within(week).getByRole("button", { name: "Squat, 60 kg" }).closest("[role=group]")]);
 });
+
+it("shows in its calendar what was done, from A to Z in the legend, and the weight of the one chosen", async () => {
+  known();
+  far.put("workout_items", { id: "be", user_id: ME, name: "Bench Press", category_id: "c", unit: "kg", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("workout_logs", log("a", today, 60, 60));
+  far.put("workout_logs", { ...log("b", today, 40, 60), item_id: "be" });
+  await open();
+  tap("Workout calendar");
+  const panel = await sheet();
+  const done = await within(panel).findByRole("button", { name: /Bench Press 40 kg, Squat 60 kg$/ });
+  expect(done).not.toHaveTextContent("60");
+  expect(within(within(panel).getByRole("group", { name: "Show only" })).getAllByRole("button").map((one) => one.textContent)).toEqual(["Bench Press", "Squat"]);
+  tap("Squat", panel);
+  expect(done).toHaveAccessibleName(/, Squat 60 kg$/);
+  expect(done).toHaveTextContent("60");
+});

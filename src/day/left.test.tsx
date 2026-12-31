@@ -75,6 +75,6 @@ it("opens as it was left after the phone closed the app, and afresh on another d
   const left = JSON.parse(window.localStorage.getItem("lauva-left")!) as object;
   window.localStorage.setItem("lauva-left", JSON.stringify({ ...left, on: addDays(today, -1) }));
   open();
-  await screen.findByRole("button", { name: "Calendar, Today" });
+  await screen.findByRole("button", { name: "Workout calendar" });
   expect(screen.queryByRole("button", { name: "Workout: back to today" })).not.toBeInTheDocument();
 });

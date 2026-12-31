@@ -19,7 +19,7 @@ import type { OnDay } from "./parts/onDay";
 import { placeName, Places, type Place } from "./parts/Places";
 import { keepLeft, leftBy, useLeft } from "./parts/useLeft";
 import { Row, Tile } from "./parts/Row";
-import { KeepSections } from "./parts/Section";
+import { KeepSections, OnBand, useKept } from "./parts/Section";
 import { Confirm } from "./parts/Sheet";
 import { useBackCloses } from "./parts/back";
 import { Top } from "./parts/Top";
@@ -29,7 +29,7 @@ import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
 import { MyInitial } from "./home/useHome";
 import { useStoolDay } from "./stool/useStoolDay";
-import { dayOf, menuMonth, namedDay } from "./time";
+import { dayOf, earlierDay, namedDay } from "./time";
 import { Trends, type Trended } from "./trends/Trends";
 import { openTrial } from "./trial";
 import { Week, type Boxes } from "./Week";
@@ -88,16 +88,9 @@ function Opened({ open, account, first }: { open: () => Promise<Source>; account
 const NONE = new Set<string>();
 
 /** The areas with dates of their own in their card. */
-const DATED = ["stool", "workout"] as const;
-type Dated = (typeof DATED)[number];
-/** The day chosen at the top, and any chosen since in the card of an area, on the day `on`. */
+type Dated = "stool" | "workout" | "routines";
+/** The day chosen on Home, and any chosen in the card of an area, on the day `on`. */
 type Choice = { on: string; day: string } & Partial<Record<Dated, string>>;
-
-const Back = ({ label, onClick }: { label: string; onClick: () => void }) => (
-  <button className="icon" aria-label={label} onClick={onClick}>
-    <Icon name="latest" />
-  </button>
-);
 
 function useToday(): string {
   const [today, setToday] = useState(() => dayOf(new Date()));
@@ -123,7 +116,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const [choice, setChoice] = useLeft<Choice | null>("day", null);
   const choices: Choice = choice?.on === today ? choice : { on: today, day: today };
   const { day } = choices;
-  const dayIn = (area?: Dated) => (area && choices[area]) ?? day;
+  const dayIn = (area?: Dated) => (area ? (choices[area] ?? today) : day);
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
   // The link in an email of home reminders ends in #shared. A home task that wasn't saved opens again on Home.
@@ -171,8 +164,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const period = useMemo(() => new Set(rows("period_logs").map((row) => String(row.date))), [rows]);
   /** Chooses a day in the card of an area, or at the top for the whole page. */
   const pick = (date: string, area?: Dated) => {
-    setSure((now) => (area ? { ...now, [area]: undefined } : {}));
-    setChoice(area ? { ...choices, [area]: date } : { on: today, day: date });
+    setSure((now) => ({ ...now, [area ?? "page"]: undefined }));
+    setChoice({ ...choices, [area ?? "day"]: date });
   };
   /** The earlier day on which one meant to record, in the card of an area or in the others. It is asked once, and again after another day was chosen. What isn't planned is asked each time. */
   const [sure, setSure] = useState<Partial<Record<Dated | "page", string>>>({});
@@ -191,19 +184,52 @@ function Day({ account, first }: { account?: Account; first: Place }) {
 
   /** The dates to choose from, with what each day holds when it stands in the card of an `area`. */
   const week = (area?: Dated, boxes?: Boxes) => <Week key={days} days={days} day={dayIn(area)} today={today} onPick={(date) => pick(date, area)} period={period} onToday={() => (pick(today, area), openCalendar(area))} of={area && AREAS[area].name} boxes={boxes} />;
+  /** Whether the dates of a card are shown, and what turns that. */
+  const folds = { stool: useKept("stool dates", true), workout: useKept("workout dates", true) };
   const chosenIn = (area: Dated) => {
     const on = dayIn(area);
-    return { day: on, today, dayNow: () => (on === today ? dayOf(new Date()) : on), record: recordIn(area), week: (boxes: Boxes) => week(area, boxes), back: on !== today && (
+    const { name } = AREAS[area];
+    const [open, turn] = area === "routines" ? [] : folds[area];
+    const earlier = earlierDay(on, today);
+    const back = earlier && (
+      <OnBand>
+        <button className="word" aria-label={`${name}: back to today`} onClick={() => pick(today, area)}>
+          Back to today
+        </button>
+      </OnBand>
+    );
+    return {
+      day: on,
+      today,
+      dayNow: () => (on === today ? dayOf(new Date()) : on),
+      record: recordIn(area),
+      week: (boxes: Boxes) => open && week(area, boxes),
+      tools: (
         <>
-          <small>{menuMonth(on.slice(0, 7), today)}</small>
-          <Back label={`${AREAS[area].name}: back to today`} onClick={() => pick(today, area)} />
+          <button className="icon calendar" aria-label={`${name} calendar`} onClick={() => openCalendar(area)}>
+            <Icon name="calendar" />
+          </button>
+          {turn && (
+            <button className="icon" aria-label={`${name} week`} aria-expanded={open} onClick={turn}>
+              <Icon name="week" />
+            </button>
+          )}
         </>
-      ) };
+      ),
+      /** For a card without a line of its own that says the day. */
+      line: earlier && (
+        <h3 className="on-day">
+          {earlier}
+          {back}
+        </h3>
+      ),
+      log: { heading: earlier ? `Log · ${earlier}` : "Log", end: back, steady: true },
+    };
   };
   const record = recordIn();
   const stool = useStoolDay({ ...chosenIn("stool"), onTrends: () => go("trends", "stool") });
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
-  const routines = useRoutinesDay({ day, today, record, onTrends: () => go("trends", "routines") });
+  const routines = useRoutinesDay({ ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const areas: Record<Area, OnDay> = { stool, workout, routines };
   const cardsOf = (one: Place) => (one === "shared" ? [{ name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
@@ -222,10 +248,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     return (
       <>
         <Top title={placeName(one)}>
-          {one === "day" && day !== today && (
-            <Back label="Back to today" onClick={() => pick(today)} />
-          )}
-          {one === "shared" && home.paper ? (
+          {one === "day" ? null : home.paper ? (
             <>
               <button className="icon" aria-label={`Calendar, ${shownDay}`} onClick={() => openCalendar()}>
                 <Icon name="calendar" />
@@ -239,7 +262,6 @@ function Day({ account, first }: { account?: Account; first: Place }) {
         </Top>
         {arrived ? (
           <>
-            {one === "day" && !DATED.some((area) => shownAreas.includes(area)) && <div className="weekly">{week()}</div>}
             {cards.map(({ name, card }) => (
               <Fragment key={name}>{card}</Fragment>
             ))}
@@ -261,7 +283,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       ))}
       {from && trends(from.card)}
       <Places now={place} onGo={go} />
-      {open === "calendar" && <Calendar day={dayIn(calendarOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={place === "day" && shownAreas.includes("stool") ? stool.byDay : undefined} period={place === "day" ? period : NONE} recording={place === "day"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, calendarOf), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
+      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={dayIn(calendarOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf === "workout" ? workout.things : calendarOf === "routines" ? routines.things : undefined} period={place === "day" ? period : NONE} recording={calendarOf === "stool"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, calendarOf), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {asked?.day === dayIn(asked?.area) && (

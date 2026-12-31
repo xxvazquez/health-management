@@ -12,12 +12,14 @@
 .day .sheet > header h2 { justify-content: center; line-height: 1.2; text-align: center; }
 .day .sheet > header button { min-height: var(--box); margin: 0 -10px; padding: 0 10px; }
 .day .sheet > header .word + .word { margin-left: var(--gap); }
+/* An icon before Done, each with its own area to tap. */
+.day .sheet > header .tools:has(+ .word) { margin-right: 10px; }
 .day .sheet > header div { white-space: nowrap; }
 .day .sheet > header div:last-child { text-align: right; }
 /* Below the last box there is as much as between boxes, and below a row, which has its own white, nothing. */
 .day .body { overflow: hidden auto; overscroll-behavior: contain; padding-bottom: max(var(--gap), var(--foot)); }
 .day .body:has(> :is(.row, .legend, .facts, .fields, .edit, .lines):last-child, > section:last-child > :is(.row, .fields, .edit, .things, h3):last-child) { padding-bottom: var(--foot); }
-.day :is(.body, .card) section > h3 { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); background: var(--band); color: var(--ink); font-size: var(--item); }
+.day :is(.body, .card) section > h3, .day .card > .on-day { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--gap); margin: var(--gap) 0; padding: 0 var(--side); background: var(--band); color: var(--ink); font-size: var(--item); }
 /* Paler than the header, with a fine line where the next one begins, from one edge to the other. */
 .day :is(.body, .card) > section + section > h3 { box-shadow: inset 0 1px var(--card); }
 .day :is(.body, .card) section > h3 small { color: inherit; }

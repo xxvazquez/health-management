@@ -29,7 +29,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--card` · `--line` · `--grid` | Surfaces and dividers |
 | `--field` | Every box to tap or type in and the tile behind an icon. In a section it is that section's colour, a little lighter. Elsewhere, as in Settings and the empty days of the calendar, it is `--sky` |
 | `--tap` · `--bad` | Something to tap, something wrong |
-| `--now` | Today, in the week and in the calendar, and what is late: red |
+| `--now` | Today, in the week and in the calendar, and what is late: red. In the week a little darker on the colour of the day chosen |
 | `--more`, `--less` | The arrow beside a weight: green up, clay down |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
@@ -61,7 +61,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
-| Height | A long sheet ends right below the name of the app (`--below-top`), never through it. A sheet never gets lower while it is open, so its buttons stay where they are. In the calendar every month is as high as five weeks, and one of six weeks has lower boxes |
+| Height | A long sheet ends right below the name of the app (`--below-top`), never through it. A sheet never gets lower while it is open, so its buttons stay where they are. The calendar has the height of each month. Six weeks fit in that of five with lower boxes, unless a day has more than two in it |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
 
 ## Text
@@ -107,9 +107,11 @@ Every colour with its name and code is on the [palette](palette.md).
 - Every box has the colour of its section, and a chosen one that of the header with a small tick on its corner, so the words on it stay easy to read. Nothing chosen gets an outline.
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
 - The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above. Each box has the colour of its kind, and once one is chosen the others are paler.
-- What belongs to the whole app, such as the calendar and Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
+- What belongs to the whole app, such as Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
 - The initial is dark on a white circle at the top of a page, and on that blue-grey in its row in Settings.
-- In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is only red, and another chosen day has a light grey behind its date.
+- In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is white on red, and no other day is marked. The header has the colour of the card it was opened from.
+- What was done in a day stands in the calendar as small squares of the same size, two in a row from the top left, in the colour of the card or of the stool. Every box is as high as the fullest day needs, so a tap in the legend moves nothing.
+- The day chosen in the week is one shape with round corners, from its date down to its last box: the date in the colour of the header, the rest paler.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show. The names of the others stay as easy to read, and only their colours fade.
 - On Home a day of the calendar is split between the two people, each with how many tasks they did, and pale for whoever did less. A day of one person is whole.
 - What two people did has two soft colours, a light blue and the deeper green of the header of Our home, with the dark grey of the text on them. What both did is a half for each, with a thin white line between. Where it is counted, each half has the number of that person, and is pale for whoever did less (`Split`), on paper as in the calendar. On paper the boxes are lower, so that an opened month needs little scrolling.

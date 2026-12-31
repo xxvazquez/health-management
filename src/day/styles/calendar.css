@@ -1,6 +1,8 @@
 /* The month in the calendar, week below week. The weekdays stand in the header, as its last line, the legend in the middle below the days, and every day has a box. */
-.day :is(.days, .circles) { --numbers: calc(19 * var(--pt) + 7px); --less: 0px; }
-/* Every month is as high as five weeks, so the arrows above stay where they are. Six share that height. */
+.day :is(.days, .circles) { --numbers: calc(19 * var(--pt) + 7px); --less: 0px; --rows: 0; --square: 19px; }
+/* An empty day is grey, whatever the colour of the card. */
+.day .days { --field: color-mix(in srgb, var(--place) 45%, var(--card)); }
+/* Six weeks share the height of five, except where a day has more in it. */
 .day .days.six { --less: calc((var(--numbers) + var(--box) + 8px) / 6); }
 .day .days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 var(--side); }
 .day .days > .weekdays { height: var(--tile); min-height: 0; margin-bottom: 6px; }
@@ -9,10 +11,10 @@
 .day :is(.days, .circles) button { display: grid; justify-items: center; align-content: start; border-radius: 0; font-variant-numeric: tabular-nums; }
 .day :is(.days, .circles) button:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 55%, var(--card)); }
 .day .number { position: relative; display: grid; place-items: center; width: calc(100% - 7px); height: var(--numbers); border-radius: var(--round-small); white-space: nowrap; }
-/* Another day that is chosen. Today is only red. */
-.day .days [aria-pressed="true"]:not(.now) > .number { background: var(--days); }
-.day .days .now { color: var(--now); }
-.day .cell { position: relative; width: calc(100% - 7px); height: calc(var(--box) - var(--less)); margin: 4px 0; border-radius: var(--round); }
+/* Today is white on red. */
+.day .days .now > .number { isolation: isolate; color: var(--card); }
+.day .days .now > .number::after { content: ""; position: absolute; z-index: -1; inset: 1px 0; width: 30px; margin: 0 auto; border-radius: var(--round-small); background: var(--now); }
+.day .cell { position: relative; width: calc(100% - 7px); height: max(var(--box) - var(--less), var(--rows) * (var(--square) + 2px) + 2px); margin: 4px 0; border-radius: var(--round); }
 /* A lower box keeps its hour off the edge: the drawings have room above and below. */
 .day .six .cell > svg { margin-block: -3px; }
 .day .cell:not([class*="t-"]) { --s: var(--field); }
@@ -24,10 +26,8 @@
 /* A day to come has a paler one. */
 .day :is(.days, .circles) :disabled > .cell { opacity: .35; }
 .day .number.period::before { bottom: -2px; }
-/* A dot for each of several stools, one below the other beside the icon and the hour. */
-.day .dots { position: absolute; top: 4px; right: 3px; display: grid; gap: 1px; }
-.day .cell u { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--k)); }
-.day .days + .legend { margin-top: 4px; }
+.day .days + .legend:not(.sliding) { justify-content: center; margin-top: 4px; }
+.day .days + .sliding { margin-top: 4px; }
 .day .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--side); padding: 0 var(--side); }
 .day .legend button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; white-space: nowrap; min-width: var(--box); min-height: var(--box); font-size: var(--label); color: var(--ink2); }
 /* The same colours as the days above. */
@@ -36,3 +36,19 @@
 .day .legend [aria-pressed="true"] { color: var(--ink); }
 /* What isn't chosen can still be, so only its colour steps back. */
 .day .legend:has([aria-pressed="true"]) [aria-pressed="false"]::before { opacity: .4; }
+/* What was done in a day: one with its number fills the box, otherwise each has a coloured square of its own. */
+.day .cell.t-thing { background: var(--m); }
+.day .cell:has(> .squares) { align-content: start; }
+.day .squares { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: var(--square); gap: 2px; width: 100%; padding: 2px; }
+.day .squares i { display: grid; place-items: center; border-radius: var(--round-mark); background: var(--s); color: var(--k); }
+.day .squares .t-thing { background: var(--m); color: inherit; }
+.day .squares svg { stroke-width: 1.7; opacity: .85; }
+/* Many names slide in one row, so that every calendar is as high as the others. */
+.day .legend.sliding { flex-wrap: nowrap; justify-content: start; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.day .legend.sliding::-webkit-scrollbar { display: none; }
+.day .legend.sliding > button { flex: none; }
+.day .legend.sliding > :first-child { margin-left: auto; }
+.day .legend.sliding > :last-child { margin-right: auto; }
+.day .legend .pictured { display: flex; align-items: center; gap: 5px; }
+.day .legend .pictured::before { content: none; }
+.day .legend:has([aria-pressed="true"]) .pictured[aria-pressed="false"] svg { opacity: .4; }

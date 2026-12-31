@@ -147,7 +147,8 @@ flowchart TB
 | What opens where | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | `Day` |
 | The order or names of the cards on Diary | [`src/day/areas.tsx`](../src/day/areas.tsx) | `AREAS` |
 | The week strip | [`src/day/Week.tsx`](../src/day/Week.tsx) | `Week` |
-| The calendar | [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) | `KINDS` |
+| The calendar | [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) | `KINDS`, `FEW` for how many icons a day has |
+| The day, the icons and "Back to today" of each card | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | `chosenIn` |
 | Settings | [`src/day/Settings.tsx`](../src/day/Settings.tsx) | `Settings` |
 | The tips in Help | [`src/day/Help.tsx`](../src/day/Help.tsx) | `TIPS` |
 | The sign-in page | [`src/day/SignIn.tsx`](../src/day/SignIn.tsx) | `SignIn` |
@@ -509,7 +510,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Period
 
-- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), after Period is held in the legend.
+- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), after Period is held in the legend of the calendar of Stool.
 - **Shown** as a line in [`src/day/Week.tsx`](../src/day/Week.tsx) and [`src/day/Calendar.tsx`](../src/day/Calendar.tsx), from the table `period_logs`.
 
 ### Settings, sign-in and help
@@ -754,7 +755,7 @@ The browser tests need a special build first: see [testing](architecture.md#test
 4. Run `npx vitest run src/day/styles/styles.test.ts`.
 5. Look at Diary, Trends, Home and Settings.
 
-**Also affected:** the main button in emails, and the headers of what belongs to the whole app, such as Settings and the calendar.
+**Also affected:** the main button in emails, and the headers of what belongs to the whole app, such as Settings.
 
 ### 2. Change the font
 

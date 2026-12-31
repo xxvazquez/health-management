@@ -8,7 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "./DayScreen";
-import { addDays, clockOf, dayAndMonth, dayOf, momentOf, namedDay, wholeDay } from "./time";
+import { addDays, clockOf, dayAndMonth, dayOf, earlierDay, momentOf, namedDay, wholeDay } from "./time";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -62,7 +62,6 @@ describe("before the records have been here", () => {
     render(<DayScreen open={opened} />);
     expect(await screen.findByText(/Couldn’t load your records/)).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Stool" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Calendar, Today" })).toBeDisabled();
     tap("Try again");
     expect(screen.getByText("Loading your records…")).toBeVisible();
     await screen.findByText(/Couldn’t load your records/);
@@ -312,11 +311,11 @@ describe("stool on Day", () => {
 });
 
 describe("the calendar", () => {
-  it("moves the week to an older day, and Today or the arrow brings it back", async () => {
+  it("moves only its own card to an older day, and leads back from there", async () => {
     const day = addDays(today, -20);
     far.put("stool_logs", full({ id: "old", date: day, logged_at: momentOf(day, "10:15"), symptoms: ["Mucus"] }));
     await open();
-    tap(/^Calendar, /);
+    tap("Stool calendar");
     const panel = await sheet();
     fireEvent.change(within(panel).getByRole("combobox", { name: "Month" }), { target: { value: day.slice(0, 7) } });
     fireEvent.click(within(panel).getByRole("button", { name: /1 stool/ }));
@@ -326,40 +325,50 @@ describe("the calendar", () => {
     tap("Done", opened);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByRole("region", { name: "Stool: This week" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Workout: This week" })).toBeNull();
-    tap(/^Calendar, /);
-    const month = await sheet();
-    fireEvent.change(within(month).getByRole("combobox", { name: "Month" }), { target: { value: today.slice(0, 7) } });
-    tap(new RegExp(`^${dayAndMonth(today)}`), month);
-    const week = await screen.findByRole("region", { name: "Stool: This week" });
-    expect(screen.queryByRole("button", { name: "Back to today" })).toBeNull();
-    // A day chosen in one card changes neither the other nor the top, and leads back from there.
+    expect(screen.getByRole("button", { name: `Log · ${earlierDay(day, today)}` })).toBeVisible();
     const on = (area: string) => datesOf(area).getByRole("button", { pressed: true }).getAttribute("aria-label");
-    tap(wholeDay(addDays(today, -1)), week);
-    expect([on("Stool"), on("Workout")]).toEqual([wholeDay(addDays(today, -1)), wholeDay(today)]);
-    expect(screen.getByRole("button", { name: "Calendar, Today" })).toBeVisible();
+    expect([on("Stool"), on("Workout")]).toEqual([wholeDay(day), wholeDay(today)]);
     expect(screen.queryByRole("button", { name: "Workout: back to today" })).toBeNull();
     tap("Stool: back to today");
     expect(on("Stool")).toBe(wholeDay(today));
-    // The calendar opened from a card is only for that card.
+    // A tap on today opens the calendar of that card.
     tap(wholeDay(today), screen.getByRole("region", { name: "Workout: This week" }));
     const calendar = await sheet();
-    fireEvent.change(within(calendar).getByRole("combobox", { name: "Month" }), { target: { value: day.slice(0, 7) } });
-    fireEvent.click(within(calendar).getByRole("button", { name: /1 stool/ }));
-    expect([on("Stool"), on("Workout")]).toEqual([wholeDay(today), wholeDay(day)]);
+    const before = addDays(`${today.slice(0, 7)}-01`, -1);
+    fireEvent.change(within(calendar).getByRole("combobox", { name: "Month" }), { target: { value: before.slice(0, 7) } });
+    fireEvent.click(within(calendar).getByRole("button", { name: new RegExp(`^${dayAndMonth(before)}`) }));
+    expect([on("Stool"), on("Workout")]).toEqual([wholeDay(today), wholeDay(before)]);
+    tap("Workout: back to today");
+    expect(on("Workout")).toBe(wholeDay(today));
   });
 
-  it("keeps the dates at the top when no card with dates is shown", async () => {
-    far.put("user_preferences", { user_id: "me", prefs: { hiddenOnDay: { stool: true, workout: true } }, updated_at: momentOf(today, "05:00") });
-    render(<DayScreen open={async () => source} />);
-    expect(await screen.findByRole("region", { name: "This week" })).toBeVisible();
+  it("hides the dates of a card and shows them again", async () => {
+    await open();
+    tap("Stool week");
+    expect(screen.queryByRole("region", { name: "Stool: This week" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Workout: This week" })).toBeVisible();
+    tap("Stool week");
+    expect(screen.getByRole("region", { name: "Stool: This week" })).toBeVisible();
+  });
+
+  it("shows four of a day until all are asked for", async () => {
+    for (let i = 1; i <= 5; i++) far.put("stool_logs", full({ id: `s${i}`, logged_at: momentOf(today, `0${i}:00`) }));
+    await open();
+    tap("Stool calendar");
+    const panel = await sheet();
+    const squares = () => within(panel).getByRole("button", { name: /5 stools/ }).querySelectorAll(".squares > i").length;
+    expect(squares()).toBe(4);
+    tap("Show all", panel);
+    expect(squares()).toBe(5);
+    tap("Show less", panel);
+    expect(squares()).toBe(4);
   });
 
   it("marks a day of the period, in the week too", async () => {
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
     expect(await screen.findAllByRole("button", { name: /, period$/ })).toHaveLength(2);
-    tap(/^Calendar, /);
+    tap("Stool calendar");
     expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
   });
 
@@ -367,7 +376,7 @@ describe("the calendar", () => {
     const [begin, before] = [`${today.slice(0, 7)}-01`, addDays(`${today.slice(0, 7)}-01`, -1)];
     far.put("period_logs", { id: "p", user_id: "me", date: before, intensity: "Heavy", collection_methods: ["Cup"], updated_at: momentOf(before, "05:00") });
     await open();
-    tap(/^Calendar, /);
+    tap("Stool calendar");
     const panel = await sheet();
     const held = () => within(panel).getByRole("button", { name: "Period" });
     fireEvent.pointerDown(held(), { button: 0 });
@@ -395,7 +404,7 @@ describe("the calendar", () => {
     fireEvent.pointerUp(held());
     fireEvent.click(held());
     fireEvent.click(day(before));
-    await waitFor(() => expect(screen.getByRole("button", { name: `Calendar, ${namedDay(before)}` })).toBeVisible());
+    await waitFor(() => expect(screen.getByRole("button", { name: `Log · ${earlierDay(before, today)}` })).toBeVisible());
   });
 
   it("shows only what is chosen in the legend, and all again with nothing chosen", async () => {
@@ -403,7 +412,7 @@ describe("the calendar", () => {
     far.put("stool_logs", full({ id: "loose", bristol_scores: [7], logged_at: momentOf(today, "06:00") }));
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
-    tap(/^Calendar, /);
+    tap("Stool calendar");
     const panel = await sheet();
     const now = () => within(panel).getAllByRole("button", { pressed: true })[0].getAttribute("aria-label")!.replace(/^[^,]+/, "");
     expect(now()).toBe(", period, 2 stools at 05:00 and 06:00");

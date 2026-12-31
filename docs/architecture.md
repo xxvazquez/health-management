@@ -178,15 +178,29 @@ A row in Settings. It puts everything the account holds in the database into one
 | The time of a stool | Is the one on the clock where it was recorded: 14:00 in Japan stays 14:00 in Poland. `utc_offset` holds how far that clock was ahead of world time. One without it shows by the clock of the phone |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
-| Your period | Marked in the calendar: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
-| An earlier day | Its date stands at the top right, where today says "Today". A tap on it opens the calendar, and on Diary the arrow before it leads back to today. It is the day of Routines and of the whole page: choosing one there moves Stool and Workout too. On Home the calendar does. The title is always the name of the place. It stays chosen until the day ends, then Day shows today again |
-| Dates in Stool and Workout | Each card has its own (`Week`): the last seven days, or 3 to 6 as chosen in Settings. A tap or a swipe there chooses a day only for that card, and so does the calendar opened with a tap on its today. While it isn't today, the header says the month and has an arrow back. With seven days the last one of the week before stands at the left: a tap chooses it there, and only a swipe goes to another week. With both areas hidden the dates stand at the top of Diary |
+| Your period | Marked in the calendar of Stool: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
+| An earlier day | Stool, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. The heading of Stool and Workout then says "Log · Sat 19 Dec", and Routines has a line with the day, both with "Back to today". On Home the date at the top right is the day, and a tap on it opens the calendar. An earlier day stays chosen until the day ends, then today shows again |
+| Dates in Stool and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. With seven days the last one of the week before stands at the left: a tap chooses it there, and only a swipe goes to another week. The icon with three columns in the header hides and shows them, on every device |
+| The calendar icon | Opens the calendar of that card. On a phone of 350px or less Stool and Workout leave it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
 | Below the dates | What was recorded on those days, each in the column of its date |
 | Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen in that card, and again after another was chosen (`recordIn` in `DayScreen`) |
 | Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
 | A time still to come | Isn't saved |
 | A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
+
+### The calendar of each card
+
+| Opened from | Shows (`Calendar`) | Legend |
+|---|---|---|
+| Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
+| Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
+| Routines | A square for each routine done that day | The routines ever recorded, A–Z |
+| Home | How many tasks each person did, [in their colours](#in-the-calendar) | None |
+
+- **Order in a day:** that of the rows of the card, from the top left.
+- **At most four** in a day (`FEW`). When a day has more, an icon in the header shows all, and shows four again.
+- **From a weekly or monthly sheet:** it stands on no day, because the sheet doesn't say which.
 
 ## Edit stool
 
@@ -559,7 +573,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Slide`, `Across`, `Floor` | In `Charts.tsx`, for every graph to slide over: the finger and the arrow keys, the lines with their numbers, and the line it stands on |
 | `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
-| `Legend`, `useLongPress` | What the colours mean, each to tap to show only that. One can do something else when it is held |
+| `Legend`, `useLongPress` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`). One can do something else when it is held |
 | `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record |
 | `Confirm` | The small window that asks first. It ends in two boxes: a plain one that leaves it, and a coloured one for what it is for |

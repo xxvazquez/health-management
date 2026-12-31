@@ -25,10 +25,11 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 
 | Part | What it does |
 |---|---|
-| **Dates** | In a band at the top of Stool and of Workout, each with days of its own: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks; an arrow in the header goes back to today |
+| **Dates** | In a band at the top of Stool and of Workout: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header hides them |
+| **An earlier day** | Each card has a day of its own. While it isn't today, the card says which day it is, with "Back to today" beside it |
 | **Below the dates** | What was recorded on those days, each stool with its hour and each exercise with its number, on the same line every day. Below it "Log", with what there is to record |
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |
-| **Calendar** | Stools with their hour, and period days, by month. Tap a day to open it, or the legend to see only some of them. Hold Period there to mark the days of your period. On Home it says how many home tasks each of you did |
+| **Calendar** | One for each card, by month: stools with their hour, exercises or routines, and the days of your period. Tap a day to go there, or the legend to see only some. One exercise alone shows its weights. A day has up to four icons until you ask for all. Hold Period in that of Stool to mark the days of your period. On Home it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |

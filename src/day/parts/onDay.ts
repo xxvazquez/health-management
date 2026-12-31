@@ -12,8 +12,12 @@ export interface Chosen {
   record: (then: () => void, unplanned?: string) => void;
   /** The dates to choose from, to stand first in its card, with what each day holds. */
   week: (boxes: Boxes) => ReactNode;
-  /** The month and the way back to today, for the header of its card, while another day is chosen. */
-  back: ReactNode;
+  /** What shows and hides them, for the header of its card. */
+  tools: ReactNode;
+  /** The earlier day with the way back, for a card without a heading that says it. */
+  line?: ReactNode;
+  /** The heading above what there is to record: the day, when it isn't today, with the way back. */
+  log: { heading: string; end: ReactNode; steady: boolean };
 }
 
 /** What each area brings. Its sheets are its own business, and open over any place. */

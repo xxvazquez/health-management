@@ -3,7 +3,6 @@
 .day .covers { margin-bottom: var(--gap); }
 /* A card right below the top of a page starts as low as those of Trends. */
 .day .top + .card { margin-top: var(--gap); }
-.day .weekly { margin: 0 var(--side) 12px; }
 .day .card { padding-bottom: 6px; }
 .day .card > h2 { min-height: calc(var(--box) + 6px); margin-bottom: var(--gap); padding: 0 var(--side); }
 /* Its icon stands at the margin, right on the colour of the header. */
@@ -22,7 +21,11 @@
 /* The arrow of the header keeps its place at the margin, so what else is there stands before it. */
 .day .card > h2:has(> .fold) ~ .corner { right: calc(var(--side) + 20px); }
 .day .corner { color: var(--k); }
-/* The month of the day chosen, before the way back to today. */
-.day .corner small { align-self: center; color: inherit; }
 .day .corner .word { padding: 0 var(--gap); }
 .day .corner .icon { width: calc(var(--box) - var(--gap)); color: var(--k); }
+/* The earlier day a card is on, in a band like that of a heading, when no heading says it. */
+.day .card > h3.on-day { min-height: calc(var(--box) - var(--gap)); margin: 0; }
+.day .card > h2:has(+ .corner + .on-day) { margin-bottom: 0; }
+.day .card > .on-day + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--card); }
+/* The narrowest phones have no room for it. A tap on today opens the calendar there. */
+@media (max-width: 350px) { .day .card:has(.week) > .corner .calendar { display: none; } }
