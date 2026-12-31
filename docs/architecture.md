@@ -230,6 +230,7 @@ Every section except Type can also be archived as a whole.
 |---|---|
 | A box in History | The last number of an exercise on that day, without its unit. A tap opens it, also on another day than the one chosen |
 | Its line | The same on every day, in the order of the rows below it (`linesOf`). An exercise without any record has none, and an archived one only in a week it was done |
+| The weight in a row | Today the last one, also of an earlier day. On an earlier day only what was done on it, so an exercise not done then stands without a weight |
 | The arrow beside a weight | Up or down when it is more or less than the last weight of the day before it on which the exercise was done (`moreThanBefore`). The same, or the first one, has none |
 | Several weights on a day | The last one counts, and is never compared with another of its own day |
 

@@ -416,3 +416,15 @@ it("keeps every exercise on its own line in the week, and opens what was done on
   await closed();
   expect(far.calls).toEqual([]);
 });
+
+it("shows only what was done on the day chosen at the top, and today the last weight", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, 60));
+  await open();
+  const day = (date: string) => within(screen.getByRole("region", { name: "This week" })).getByRole("button", { name: new RegExp(` ${Number(date.slice(8))} `) });
+  await waitFor(() => expect(rowOf()).toHaveTextContent("60 kg"));
+  fireEvent.click(day(addDays(today, -1)));
+  await waitFor(() => expect(rowOf()).not.toHaveTextContent("60 kg"));
+  fireEvent.click(day(before));
+  await waitFor(() => expect(rowOf()).toHaveTextContent("60 kg"));
+});

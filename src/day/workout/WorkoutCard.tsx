@@ -11,12 +11,12 @@ import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
 import { amount, changeText, linesOf, moreThanBefore, type Exercise, type Lift } from "./workout";
 
-/** The person's exercises: what was done on the days at the top, and below it each with the last weight, up to this day, and whether that was more or less than the time before. Those done on this day are marked, and open what was recorded. */
-export function WorkoutCard({ day, exercises, done, week, onOpen, onPick, onEdit, onTrends, folding }: { day: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
+/** The person's exercises: what was done on the days at the top, and below it each with its weight and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
+export function WorkoutCard({ day, today, exercises, done, week, onOpen, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const { lifts, byDay } = useWorkout();
   const lift = (id: string) => done.find((one) => one.item_id === id);
-  const before = (id: string) => (lift(id) ? undefined : lifts.filter((one) => one.item_id === id && one.date < day).at(-1));
+  const before = (id: string) => (lift(id) || day !== today ? undefined : lifts.filter((one) => one.item_id === id && one.date < day).at(-1));
   const about = (id: string) => {
     const [now, last] = [lift(id), before(id)];
     const one = now ?? last;

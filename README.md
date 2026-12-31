@@ -32,7 +32,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
-| **Workout** | Tap an exercise to add a weight, starting from the last one, which stands beside its name with an arrow up or down when it was more or less than the time before. Several weights a day, today or on an earlier day |
+| **Workout** | Tap an exercise to add a weight, starting from the last one, which stands beside its name with an arrow up or down when it was more or less than the time before. An earlier day shows only what was done on it. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late, and one of every day only after more than 2 days. On paper, fill in a whole month at once |
 | **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
