@@ -33,6 +33,10 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   /** A time that can't be saved, because it is still to come. */
   const [later, setLater] = useState<string | null>(null);
   const [timing, setTiming] = useState(false);
+  const turnTiming = () => {
+    setTiming(!timing);
+    setLater(null);
+  };
   const [asking, setAsking] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [editing, setEditing] = useState(fresh);
@@ -96,14 +100,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
             <Section
               heading="Type"
               end={
-                <button
-                  className="time"
-                  aria-expanded={timing}
-                  onClick={() => {
-                    setTiming(!timing);
-                    setLater(null);
-                  }}
-                >
+                <button className="time" aria-expanded={timing} onClick={turnTiming}>
                   <Icon name="clock" size={16} />
                   {day && `${day}, `}
                   {clockIn(stool)}
