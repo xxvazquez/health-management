@@ -42,7 +42,7 @@
 /* A heading is lower than a row, and still as easy to tap. */
 .day :is(h3, h4) > .fold { min-height: calc(var(--box) - var(--gap)); margin-right: calc(-1 * var(--side)); padding-right: var(--side); }
 .day :is(h3, h4) > .fold::after { content: ""; position: absolute; inset: calc(var(--gap) / -2) 0; }
-.day :is(.fold > svg:last-child, .open svg) { transform: rotate(90deg); }
+.day :is(.fold[aria-expanded] > svg:last-child, .open svg) { transform: rotate(90deg); }
 .day :is(.fold[aria-expanded="true"] > svg:last-child, .open[aria-expanded="true"] svg) { transform: rotate(-90deg); }
 /* On a heading it is quieter than the words. */
 .day section > :is(h3, h4) .fold > svg { color: var(--ink2); }

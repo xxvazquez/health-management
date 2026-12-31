@@ -31,13 +31,14 @@ export interface Things {
 
 /** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
  * The legend chooses which of them to show, and with none chosen all are. What was done in a day fills coloured squares of the same size from the top left, and so do several stools. On Home it has the `home` tasks instead: how many each person did, in their colours.
- * With `recording`, holding Period in the legend turns it into marking: a tap on a day then makes it one of the period, or takes that away, until the next tap on the legend. */
-export function Calendar({ tone, day, start, today, stools, things, period, recording = false, home, onPick, onClose }: { tone: Area | "home"; day: string; start?: string; today: string; stools?: Map<string, Stool[]>; things?: Things; period: Set<string>; recording?: boolean; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
+ * In that of the period a tap on a day makes it one of the period, or takes that away. */
+export function Calendar({ tone, day, start, today, stools, things, period, home, onPick, onClose }: { tone: Area | "home"; day: string; start?: string; today: string; stools?: Map<string, Stool[]>; things?: Things; period: Set<string>; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(start ?? day.slice(0, 7));
   const [only, setOnly] = useState<readonly string[]>([]);
   const { read } = useData();
   const { failed, change } = useChanges();
-  const [marking, setMarking] = useState(false);
+  /** In that of the period a tap marks a day, and there is nothing else to choose. */
+  const marking = tone === "period";
   /** Days marked since this opened go with another tap. One from before is asked about first. */
   const added = useRef(new Set<string>());
   const [asked, setAsked] = useState<string | null>(null);
@@ -55,10 +56,9 @@ export function Calendar({ tone, day, start, today, stools, things, period, reco
   const [all, setAll] = useState(false);
   const shows = (kind: string) => only.length === 0 || only.includes(kind);
   const { lead, days } = monthDays(month);
-  const periodKind = KINDS.filter(({ band }) => band === "period");
-  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : [...(recording ? periodKind : []), ...sortedBy(things?.kinds ?? [], ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon(16) }))];
-  /** With one thing chosen, its number stands below its icon. */
-  const alone = only.filter((kind) => kind !== "period").length === 1;
+  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : marking ? [] : sortedBy(things?.kinds ?? [], ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon(16) }));
+  /** One thing fills the box of a day. With one chosen, its number stands below its icon. */
+  const alone = marking || only.filter((kind) => kind !== "period").length === 1;
   /** How many the fullest day has. Every box is as high as that day needs, whatever the month and the legend, so that a tap there moves nothing. */
   const most = Math.max(0, ...[...(things?.byDay ?? stools ?? new Map<string, unknown[]>()).values()].map((those) => those.length));
   const room = all ? most : FEW;
@@ -84,14 +84,14 @@ export function Calendar({ tone, day, start, today, stools, things, period, reco
               if (!date) return <i key={i} />;
               const seen = stools?.get(date)?.filter((stool) => shows(band(face(stool)))) ?? [];
               const faces = seen.map(face);
-              const bleeding = period.has(date) && shows("period");
+              const bleeding = !marking && period.has(date) && shows("period");
               const shown = faces.length === 1 && seen[0];
               const kept = things?.byDay.get(date)?.filter(({ id }) => shows(id)) ?? [];
               const each = home?.counts.get(date);
               const did = home && each ? sidesOf(each, home.looks) : [];
               const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
-                <button key={date} disabled={date > today} aria-pressed={date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
+                <button key={date} disabled={date > today} aria-pressed={marking ? period.has(date) : date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
                   <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && alone && kept.length ? `t-thing c-${things.tone}` : shown ? `t-${band(faces[0])}` : undefined}>
                     {did.length > 0 && <Split did={did} />}
                     {alone && kept.map(({ id, text }) => (
@@ -131,20 +131,8 @@ export function Calendar({ tone, day, start, today, stools, things, period, reco
       </div>
       {kinds.length > 0 && (
         <Legend label="Show only" sliding={!!things} kinds={kinds} chosen={(kind) => only.includes(kind)} onPick={(kind) => {
-            setMarking(false);
             setOnly(only.includes(kind) ? only.filter((one) => one !== kind) : [...only, kind]);
           }}
-          holds={
-            recording
-              ? {
-                  kind: "period",
-                  onHold: () => {
-                    setMarking(true);
-                    setOnly(["period"]);
-                  },
-                }
-              : undefined
-          }
         />
       )}
       {asked && (

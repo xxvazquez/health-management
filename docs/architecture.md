@@ -90,7 +90,7 @@ flowchart LR
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, and its hour |
@@ -183,7 +183,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | The time of a stool | Is the one on the clock where it was recorded: 14:00 in Japan stays 14:00 in Poland. `utc_offset` holds how far that clock was ahead of world time. One without it shows by the clock of the phone |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
-| Your period | Marked in the calendar of Stool: holding Period in the legend turns the title into "Tap your days", and a tap on a day marks it. Another tap takes it away, and asks first about one from before. A tap on the legend ends it. A short tap on Period only shows the period |
+| Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens its calendar, "Tap your days": a tap on a day marks it, another takes it away, and one from before is asked about first. Hiding the card keeps the lines. Period in the legend of Stool only shows the period |
 | An earlier day | Stool, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. The heading of Stool and Workout then says "Log · Sat 19 Dec", and Routines has a line with the day, both with "Back to today". On Home the date at the top right is the day, and a tap on it opens the calendar. An earlier day stays chosen until the day ends, then today shows again |
 | Dates in Stool and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. With seven days the last one of the week before stands at the left: a tap chooses it there, and only a swipe goes to another week. The icon with three columns in the header hides and shows them, on every device |
 | The calendar icon | Opens the calendar of that card. On a phone of 350px or less Stool and Workout leave it out, and a tap on today opens it |
@@ -616,7 +616,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 
 | Part | For |
 |---|---|
-| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. A card stays open or closed as it was left |
+| `Card`, `useFolding` | One kind of record: its header, which opens and closes it, with the icon that edits what it offers and any others before it, or a note, and its contents. With `onOpen` it is only a header that opens a calendar. A card stays open or closed as it was left |
 | `Top` | The top of a page: the name of the app and what stands at the right. A screen reader says the title of the page |
 | `Name`, `Logo` | The name in the letters of the logo, and the logo |
 | `Ticked` | The tick on the corner of what is done or chosen |
@@ -628,7 +628,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Slide`, `Across`, `Floor` | In `Charts.tsx`, for every graph to slide over: the finger and the arrow keys, the lines with their numbers, and the line it stands on |
 | `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
-| `Legend`, `useLongPress` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`). One can do something else when it is held |
+| `Legend` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`) |
 | `Arriving` | In place of the records until they are on the device |
 | `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard |
 | `Confirm` | The small window that asks first. It ends in two boxes: a plain one that leaves it, and a coloured one for what it is for |
@@ -642,7 +642,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
-| `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it |
+| `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it. Without `open` it opens a calendar, whose icon stands there instead |
 | `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |

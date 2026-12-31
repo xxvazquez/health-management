@@ -29,7 +29,7 @@ What Lauva stores for **stool**, **workout**, **routines**, **home tasks** and *
 | `push_subscriptions` | The devices on which a person gets [notifications](architecture.md#notifications), and the address of each | Added when the app opens, deleted when they are turned off or on signing out |
 | `notes_digest_state` | The last day `home-reminders` looked for unread messages of a person | Not used by the app |
 | `habit_items`, `habit_logs` | Earlier habits, and the days they were marked | Only read, to make a [routine](#routines) of one |
-| `period_logs` | One row per day of a period. `intensity` is empty for a day marked in the calendar | Recorded in the calendar, and shown as a line there and in the week |
+| `period_logs` | One row per day of a period. `intensity` is empty for a day marked in the calendar | Recorded in the calendar of the card Period, and shown as a line in the weeks and in the calendar of Stool |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
 - Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it. A routine is only for its owner.

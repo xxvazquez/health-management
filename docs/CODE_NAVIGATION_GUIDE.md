@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Workout, Routines, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-home`. Messages: `--message` |
+| The colour of Stool, Workout, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
 | The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
 | The font | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `--letters` |
@@ -222,12 +222,12 @@ More about why it looks as it does: [design system](design-system.md).
 
 **Each area has two colours**, and the rest is mixed from them:
 
-| | Paints | Stool | Workout | Routines | Our home |
-|---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#b8a496` | `#b0bccd` | `#d3c9b3` | `#85a9a3` |
-| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
-| `--field` | Its boxes | mixed | mixed | mixed | mixed |
-| `--band` | The headings of its sections | mixed | mixed | mixed | mixed |
+| | Paints | Stool | Workout | Routines | Period | Our home |
+|---|---|---|---|---|---|---|
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
+| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
+| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed |
+| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `HOME` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -532,7 +532,8 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Period
 
-- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), after Period is held in the legend of the calendar of Stool.
+- **Its card**, and which period is the latest, in [`src/day/period/usePeriod.tsx`](../src/day/period/usePeriod.tsx).
+- **Recorded** in [`src/day/Calendar.tsx`](../src/day/Calendar.tsx) (`mark`), in the calendar that the card opens.
 - **Shown** as a line in [`src/day/Week.tsx`](../src/day/Week.tsx) and [`src/day/Calendar.tsx`](../src/day/Calendar.tsx), from the table `period_logs`.
 
 ### Settings, sign-in and help

@@ -18,8 +18,8 @@ export function useFolding(name: string): Folding {
   return { folded: !open, onFold: turn };
 }
 
-/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it. */
-export function Card({ title, icon, tone, tools, note, folded = false, onFold, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; onEdit?: () => void; onTrends?: () => void; children: ReactNode } & Folding) {
+/** One kind of record: its header, the way to edit what it offers, with any other icons before it and its trends always last, and what is inside. One that is only read has no way to edit, and can say something at the right in a `note`. With `onFold` a tap on its header opens and closes it, and with `onOpen` it is only a header that opens a calendar. */
+export function Card({ title, icon, tone, tools, note, folded = false, onFold, onOpen, onEdit, onTrends, children }: { title: string; icon: ReactNode; tone: string; tools?: ReactNode; note?: ReactNode; onEdit?: () => void; onTrends?: () => void; onOpen?: () => void; children?: ReactNode } & Folding) {
   const heading = useId();
   const header = (
     <>
@@ -31,8 +31,8 @@ export function Card({ title, icon, tone, tools, note, folded = false, onFold, o
   return (
     <section className={`card c-${tone}`} aria-labelledby={heading}>
       <h2 id={heading}>
-        {onFold ? (
-          <Fold open={!folded} onTap={onFold}>
+        {onFold || onOpen ? (
+          <Fold open={onOpen ? undefined : !folded} onTap={onOpen ?? onFold!}>
             {header}
           </Fold>
         ) : (
