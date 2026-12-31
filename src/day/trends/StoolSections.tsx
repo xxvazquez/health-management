@@ -5,7 +5,7 @@ import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
-import { cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
+import { clearlyIn, cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { spanOf } from "./weeks";
 import { amountOf, cyclesOf, HOURS, hoursOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen, WAITS, waitsOf } from "./stools";
 
@@ -38,10 +38,9 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
   const { phases, differences, first, last } = useMemo(() => cyclesOf(all, period), [all, period]);
   const change = useMemo(() => cycleChange(differences), [differences]);
   if (change === null) return null;
-  const alike = differences.filter((one) => Math.sign(one) === change).length;
   return (
     <Section heading="With your cycle" keep="trends cycle" end={<small>{spanOf(first, last, today)}</small>}>
-      {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${alike} of ${differences.length} cycles`} />}
+      {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${clearlyIn(differences, change)} of ${differences.length} cycles`} />}
       {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
       <Footnote>Phases other than your period are estimated</Footnote>
     </Section>

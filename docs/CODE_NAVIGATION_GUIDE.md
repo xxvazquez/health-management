@@ -167,7 +167,7 @@ flowchart TB
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
 | The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
 | The periods offered on Trends | [`src/day/parts/period.ts`](../src/day/parts/period.ts) | `OFFERED` |
-| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `trendsOf`, `shareChange`, `cycleChange`, `LEAST_WEEKS` |
+| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `trendsOf`, `shareChange`, `cycleChange`, `clearlyIn`, `LEAST_WEEKS` |
 
 ### Data and emails
 

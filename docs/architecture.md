@@ -530,7 +530,8 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Luteal | The 12 days before the next period |
 
 - **Finished cycles only,** of 18 to 45 days: a longer one most likely has a period that wasn't recorded.
-- **"Harder before your period · 11 of 12 cycles"** compares the average type of the luteal phase with that of the follicular one, cycle by cycle. It is told from 6 cycles on, when they differ by at least half a type and chance does as much in at most 5% (a sign-flip test).
+- **"Harder before your period · 8 of 12 cycles"** compares the average type of the luteal phase with that of the follicular one, cycle by cycle. It is told from 6 cycles on, when they differ by at least half a type and chance does as much in at most 5% (a sign-flip test).
+- **"8 of 12"** counts only the cycles that differ by at least half a type themselves, out of all with stools in both phases.
 - **Fewer than 6 such cycles:** the section isn't there. A phase with stools on fewer than 7 days says "too few".
 
 ### Normal stools against the time before

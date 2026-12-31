@@ -176,6 +176,9 @@ export function cycleChange(differences: number[]): 1 | -1 | 0 | null {
   return asMuch / (every ? ways : ways + 1) > 0.05 ? 0 : by > 0 ? 1 : -1;
 }
 
+/** In how many cycles it clearly was so: that way, and by at least as much as is worth telling. */
+export const clearlyIn = (differences: number[], change: 1 | -1) => differences.filter((one) => one * change >= LEAST_TYPE - 1e-9).length;
+
 /** Out of fewer than this a percentage says more than there is to know, so the numbers themselves are told. */
 export const LEAST_FOR_PERCENT = 10;
 

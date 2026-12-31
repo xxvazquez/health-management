@@ -5,7 +5,7 @@ import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
-import { chanceOf, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
+import { chanceOf, clearlyIn, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
 import { beforeOf, daysOfWeeks, mostOfWeeks, recordedFrom, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
@@ -97,6 +97,11 @@ describe("a cycle", () => {
     expect(cycleChange([-1, -1, -1, -1, -1, 1])).toBe(0);
     expect(cycleChange([-0.4, -0.4, -0.4, -0.4, -0.4, -0.4])).toBe(0);
     expect(cycleChange(Array(20).fill(-1))).toBe(-1);
+  });
+
+  it("counts only the cycles that clearly differ, and that way", () => {
+    expect(clearlyIn([-1, -1, -0.5, -0.4, -0.02, 0, 1], -1)).toBe(3);
+    expect(clearlyIn([-1, 0.4, 0.6], 1)).toBe(1);
   });
 });
 
