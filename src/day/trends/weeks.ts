@@ -56,24 +56,29 @@ export function beginOf(weeks: Weeks, week: number): string {
 }
 
 /** More weeks than this don't fit side by side. */
-export const MOST_BARS = 60;
-/** On how many different days there is a record in each week from `start` on, or in every four weeks when they are many.
- * Those are whole, so up to three weeks at the beginning have no bar. */
+const MOST_BARS = 60;
+/** The weeks from `start` on as bars: one for each, or for every four when they are many. Those are whole, so up to three weeks at the beginning have no bar. */
+export function barsOf(weeks: Weeks, start: number) {
+  const count = weeks.count - start;
+  const each = count > MOST_BARS ? 4 : 1;
+  const bars = Math.floor(count / each);
+  return { bars, each, from: weeks.count - bars * each };
+}
+
+/** On how many different days there is a record in each week from `start` on or four weeks. */
 export function daysOfWeeks(days: string[], weeks: Weeks, start: number) {
   const all = [...new Set(days)].flatMap((day) => {
     const week = weeks.of(day);
     return week !== null && week >= start ? [week] : [];
   });
-  const count = weeks.count - start;
-  const each = count > MOST_BARS ? 4 : 1;
-  const from = weeks.count - Math.floor(count / each) * each;
-  const bars = Array<number>(Math.floor(count / each)).fill(0);
+  const { bars: count, each, from } = barsOf(weeks, start);
+  const bars = Array<number>(count).fill(0);
   for (const week of all) if (week >= from) bars[Math.floor((week - from) / each)]++;
   return { total: all.length, bars, each, from };
 }
 
-/** Longer than three months the months count, not the days. */
-const QUARTER = 13;
+/** Three months in weeks. Longer than that the months count, not the weeks or days. */
+export const QUARTER = 13;
 
 /** "14–20 Dec" for a short time, or "Jan – Dec 26" for a long one. */
 export function spanOf(from: string, to: string, today: string): string {

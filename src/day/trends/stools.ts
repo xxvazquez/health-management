@@ -1,7 +1,7 @@
 import { band as bandOf, BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
 import type { Part } from "./statistics";
-import type { Weeks } from "./weeks";
+import { QUARTER, type Weeks } from "./weeks";
 
 /** The kinds of stool, from hard to loose, each with its types. */
 export const KINDS = BANDS.map(({ band, name, types }) => ({ band, name, types: `${types[0]}–${types.at(-1)}` }));
@@ -53,9 +53,6 @@ export interface Stretch {
   last: string;
   stools: Seen[];
 }
-
-/** Longer than three months the months count, not the weeks. */
-const QUARTER = 13;
 
 /** The time from the week `start` on, the earliest first: day by day for up to two weeks, week by week for up to three months, and month by month beyond.
  * A month of which only a few days are in it goes together with the one beside it, or it would look as if there was little in it. */
@@ -167,9 +164,9 @@ export function marksOf(all: Seen[]) {
   for (const { stool } of all) {
     const words = [...(stool.symptoms ?? []).map((word) => ({ section: "symptom" as const, word })), ...(stool.characteristics ?? []).filter((word) => word === "Straining").map((word) => ({ section: "how" as const, word }))];
     for (const { section, word } of words) {
-      const mark = marks.get(word) ?? { section, word, days: [] };
+      const mark = marks.get(`${section} ${word}`) ?? { section, word, days: [] };
       mark.days.push(stool.date);
-      marks.set(word, mark);
+      marks.set(`${section} ${word}`, mark);
     }
   }
   return [...marks.values()].sort((a, b) => b.days.length - a.days.length);

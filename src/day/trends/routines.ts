@@ -1,7 +1,7 @@
 import { isDaily, lastDone, times, type Done, type HomeTask } from "../home/home";
 import { WEEKDAYS, weekday } from "../time";
 import { LEAST_WEEKS, middle, telling, trendOf, type Point, type Trend } from "./statistics";
-import { MOST_BARS, type Weeks } from "./weeks";
+import { barsOf, type Weeks } from "./weeks";
 
 /** A routine of every day, by the weeks that have a record of it. A week without one is unknown, never none. */
 export interface Days {
@@ -69,10 +69,8 @@ export const LEAST_FOR_DAYS = 8;
 
 /** The weeks from `start` on as columns, or the middle of every four when they are many. One without a record is null. */
 export function columnsOf(points: Point[], weeks: Weeks, start: number) {
-  const count = weeks.count - start;
-  const each = count > MOST_BARS ? 4 : 1;
-  const from = weeks.count - Math.floor(count / each) * each;
-  const bars = Array.from({ length: Math.floor(count / each) }, (_, i) => {
+  const { bars: count, each, from } = barsOf(weeks, start);
+  const bars = Array.from({ length: count }, (_, i) => {
     const own = points.filter(({ week }) => week >= from + i * each && week < from + (i + 1) * each).map(({ value }) => value);
     return own.length ? middle(own) : null;
   });

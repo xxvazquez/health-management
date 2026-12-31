@@ -67,7 +67,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
             onOpen={() => setOpen(exercise.id)}
             note={
               <>
-                {latest!.week === weeks.count ? "this week" : latest!.week === weeks.count - 1 ? "last week" : pastDay(latest!.day, weeks.today)}
+                {latest!.week === weeks.count ? "most this week" : latest!.week === weeks.count - 1 ? "most last week" : pastDay(latest!.day, weeks.today)}
                 {best && (
                   <span>
                     {word} {best.value} {unit}, {pastDay(best.day, weeks.today)}

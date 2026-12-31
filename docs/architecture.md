@@ -463,7 +463,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, so the value and the best are the same as on Day |
+| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, and the value says "most this week". The card on Day shows the last weight of the day instead |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
 | The best | The most of each exercise, with the first day it was reached and a ring on its line |
 | Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights. Only from whole weeks |
@@ -540,7 +540,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | What | Rule |
 |---|---|
 | Done together | Counts for each person, and once in the total. Below the bar: "214 times recorded" and "51 together" |
-| Shares | In all, by category and by task, the most first. Out of fewer than 10 times the numbers stand there instead of percentages |
+| Shares | In all as percentages, or as numbers out of fewer than 10 times. By category and by task always as numbers, the most first |
 | Planned | How often a task is planned now stands beside how often it was done. There is never a rate of it, because a day without a record is unknown |
 | Month by month | Whole months only. One cut off at the beginning is left out, and the last one says until when it goes |
 | A paper sheet | A week, month or quarter counts from its first day |

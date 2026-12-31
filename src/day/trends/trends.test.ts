@@ -163,6 +163,8 @@ describe("the weeks", () => {
     const more = [{ symptoms: ["Urgency"], characteristics: ["Straining", "Smelly"], time_on_toilet_minutes: 5 }, { characteristics: ["Straining"], time_on_toilet_minutes: 45 }, { time_on_toilet_minutes: 15 }, {}];
     const all = stoolsOfWeeks(more.map((one, i) => ({ ...stool(addDays("2026-12-14", i), 4), ...one })), weeks);
     expect(marksOf(all).map(({ word, days }) => [word, days.length])).toEqual([["Straining", 2], ["Urgency", 1]]);
+    const same = stoolsOfWeeks([{ ...stool("2026-12-14", 4), symptoms: ["Straining"], characteristics: ["Straining"] }], weeks);
+    expect(marksOf(same).map(({ section, days }) => [section, days.length])).toEqual([["symptom", 1], ["how", 1]]);
     expect(minutesOf(all)).toEqual({ all: 3, middle: 15, long: 2, numbers: [1, 0, 1, 0, 0, 1] });
   });
 
