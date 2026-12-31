@@ -3,7 +3,7 @@ import type { Lift } from "../workout/workout";
 import type { Point, Trend } from "./statistics";
 
 /** Records from before were kept too irregularly to compare. */
-const RECORDS_FROM = "2026-01-01";
+export const RECORDS_FROM = "2026-01-01";
 
 /** The weeks looked at. They are numbered up to the `last`, the one that ended most recently. */
 export interface Weeks {

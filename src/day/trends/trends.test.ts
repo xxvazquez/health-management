@@ -181,6 +181,9 @@ describe("the weeks", () => {
     const { phases, differences, first, last } = cyclesOf(stoolsOfWeeks(dates.map((date) => stool(date, date < "2026-01-19" ? 4 : 1)), weeks), period);
     expect(Object.values(phases).map((some) => some.map(({ stool }) => stool.date))).toEqual([["2026-01-08"], ["2026-01-07", "2026-01-17", "2026-02-10"], ["2026-01-18", "2026-01-20"], ["2026-01-21", "2026-02-25"]]);
     expect([differences, first, last]).toEqual([[-3, 0], "2026-01-05", "2026-03-01"]);
+    // Of a cycle that began in December only the stools from January on are in it.
+    const early = ["2026-01-02", "2026-01-20"].map((date) => stool(date, 4));
+    expect(cyclesOf(stoolsOfWeeks(early, weeks), ["2025-12-28", "2026-01-25"]).first).toBe("2026-01-01");
   });
 
   it("say since when something changed, never longer than there are records, and the end of a change long ago", () => {

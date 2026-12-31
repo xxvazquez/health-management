@@ -2,7 +2,7 @@ import { added, kindsOf, type Kind } from "../../../supabase/functions/_shared/r
 import { BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
 import type { Part } from "./statistics";
-import { QUARTER, type Weeks } from "./weeks";
+import { QUARTER, RECORDS_FROM, type Weeks } from "./weeks";
 
 /** The kinds of stool, from hard to loose, each with its types. */
 export const KINDS = BANDS.map(({ band, name, types }) => ({ band, name, types: `${types[0]}–${types.at(-1)}` }));
@@ -132,7 +132,7 @@ type ByPhase = Record<Phase, Seen[]>;
 const byPhase = (): ByPhase => ({ period: [], follicular: [], ovulation: [], luteal: [] });
 const phaseBefore = (days: number): Phase => (days > 15 ? "follicular" : days > 12 ? "ovulation" : "luteal");
 
-/** The stools of all finished cycles by phase, and for each cycle how much softer or harder they were in its luteal phase than in its follicular one. `first` and `last` are the days these cycles began and ended. */
+/** The stools of all finished cycles by phase, and for each cycle how much softer or harder they were in its luteal phase than in its follicular one. `first` and `last` are the days these cycles began and ended, but never from before the records looked at. */
 export function cyclesOf(all: Seen[], days: string[]) {
   const bleeding = new Set(days);
   const phases = byPhase();
@@ -151,7 +151,7 @@ export function cyclesOf(all: Seen[], days: string[]) {
     const [follicular, luteal] = [own.follicular, own.luteal].map((some) => some.map(({ stool }) => typeOf(stool)));
     if (!follicular.length || !luteal.length) return;
     differences.push(average(luteal) - average(follicular));
-    first ||= starts[i];
+    first ||= starts[i] > RECORDS_FROM ? starts[i] : RECORDS_FROM;
     last = addDays(next, -1);
   });
   return { phases, differences, first, last };

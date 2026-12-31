@@ -509,7 +509,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **Bars** | The share of hard (1 and 2), normal (3 and 4) and loose (5 to 7), with a band from each kind to the same one in the time before. A tap on a kind shows only that, here and in every graph of the card that has the kinds | The period and the time before |
 | **Over time** | How many stools of each kind, in one bar for each week (up to 3 months) or month, normal at the bottom. For up to 2 weeks every stool is a point on its day and type, joined by a line. A tap chooses one, and the line above the graph opens its stools with how many there were of each type, each to its record | The period |
 | **Your rhythm** | How many days pass from one day with a stool to the next, the longest with its dates, and at what time of the day stools come | The period |
-| **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their months stand beside the heading |
+| **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their months stand beside the heading, from January 2026 on |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
 | **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
 
