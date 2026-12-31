@@ -144,7 +144,7 @@ it("turns the weekly email on at an hour of one's own, and off again", async () 
 
 it("shows fewer days once chosen, and the chosen day stays among them", async () => {
   await openSettings();
-  const strip = () => document.querySelectorAll(".c-stool .week .stretch:not([inert]) .date");
+  const strip = () => document.querySelectorAll(".c-stool .week .stretch:not([inert], .beside) .date");
   expect(strip()).toHaveLength(7);
   fireEvent.change(screen.getByRole("combobox", { name: "Days shown" }), { target: { value: "3" } });
   await waitFor(() => expect(strip()).toHaveLength(3));

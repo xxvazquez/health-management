@@ -208,10 +208,13 @@ test.describe("day", () => {
     await expect(back).toHaveCount(0);
     // Only a tap on today opens the calendar, not a swipe that ends there.
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    // A tap on it chooses that very day, whichever day was chosen.
-    await chooseInWeek(strip.locator(".stretch:not([inert]) .date").first());
+    // A tap on the day at the left chooses it right there, and a swipe takes the same place of the other week.
+    const left = async () => ({ day: await chosen(), atLeft: (await strip.locator('.date[aria-pressed="true"]').boundingBox())!.x - box.x < 5 });
     await page.mouse.click(box.x + 15, box.y + 25);
-    await expect.poll(chosen).toBe(`${weekday} ${before}`);
+    await expect.poll(left).toEqual({ day: `${weekday} ${before}`, atLeft: true });
+    await swipe(-1);
+    await expect.poll(async () => (await left()).day).not.toContain(before);
+    expect(await left()).toMatchObject({ day: expect.stringContaining(weekday), atLeft: true });
   });
 
   test("the day before the week is whole, with no line at the card's edge", async ({ page }) => {
@@ -234,7 +237,7 @@ test.describe("day", () => {
       const seen = await page.getByRole("region", { name: "Stool: This week" }).evaluate((el) => {
         const edge = el.getBoundingClientRect();
         const inside = edge.left + el.clientLeft;
-        const day = [...el.querySelectorAll(".stretch[inert] > div")].find((one) => one.getBoundingClientRect().right > inside + 5 && one.getBoundingClientRect().left < edge.right)!;
+        const day = [...el.querySelectorAll(".beside > div")].find((one) => one.getBoundingClientRect().right > inside + 5 && one.getBoundingClientRect().left < edge.right)!;
         const boxes = [...day.querySelectorAll(".box > span")].map((one) => one.getBoundingClientRect());
         return {
           stools: boxes.length,
@@ -333,7 +336,7 @@ test.describe("day", () => {
     await expect(paper.getByRole("button", { name: "Delete Two sheets" })).toHaveCount(0);
     await paper.getByRole("button", { name: "Done" }).click();
     await loadAgain(page);
-    await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 4 at/ }).last());
+    await chooseInWeek(page.locator(".stretch:not([inert], .beside)").getByRole("button", { name: /^Type 4 at/ }).last());
     await stool.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(stool.getByRole("button", { name: "Two sheets" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -499,7 +502,7 @@ test.describe("day", () => {
       await sheet.getByRole("button", { name: "Done" }).click();
       await expect(sheet).toHaveCount(0);
     }
-    await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 5 at/ }).last());
+    await chooseInWeek(page.locator(".stretch:not([inert], .beside)").getByRole("button", { name: /^Type 5 at/ }).last());
     await sheet.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(sheet.getByRole("button", { name: "Mucus" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -645,13 +648,13 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Symptoms" }).click();
     const split = await page.locator("dialog .called").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 2).map((box) => box.textContent));
     expect(split).toEqual([]);
-    const spilt = await page.locator(".stretch:not([inert]) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
+    const spilt = await page.locator(".stretch:not([inert], .beside) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
     expect(spilt).toEqual([]);
   });
 
   test("the bin at the top left deletes a stool, after asking", async ({ page }) => {
     await page.goto("/day/");
-    const old = page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type/ });
+    const old = page.locator(".stretch:not([inert], .beside)").getByRole("button", { name: /^Type/ });
     await expect(old).not.toHaveCount(0);
     const count = await old.count();
     await old.first().click();
@@ -742,7 +745,7 @@ test.describe("day", () => {
     for (const name of ["Medium", "Dark brown", "30+"]) await sheet.getByRole("button", { name, exact: true }).click();
     await sheet.getByRole("textbox", { name: "Note" }).fill("After lunch");
     await sheet.getByRole("button", { name: "Done" }).click();
-    await chooseInWeek(page.locator(".stretch:not([inert])").getByRole("button", { name: /^Type 2 at/ }).last());
+    await chooseInWeek(page.locator(".stretch:not([inert], .beside)").getByRole("button", { name: /^Type 2 at/ }).last());
     await expect(sheet.locator("dt")).toHaveText(["Type", "Day", "Time", "Size", "Colour", "Time on toilet", "Note"]);
     await expect(sheet.locator("dd")).toHaveText(["2", /^\w+day \d+ \w+/, /^\d\d:\d\d$/, "Medium", "Dark brown", "30+ min", "After lunch"]);
     // Every row is as tall as the others, from side to side, right below the one before. A note stands below its name.
@@ -827,7 +830,7 @@ test.describe("day", () => {
     /** How many boxes are cut off, and how many stand outside the column of their date. */
     const seen = () =>
       page.evaluate(() => {
-        const boxes = [...document.querySelectorAll(".card .stretch:not([inert]) .box > span")].map((box) => ({ box: box.getBoundingClientRect(), date: box.closest(".kind")!.previousElementSibling!.getBoundingClientRect(), week: box.closest(".week")!.getBoundingClientRect() }));
+        const boxes = [...document.querySelectorAll(".card .stretch:not([inert], .beside) .box > span")].map((box) => ({ box: box.getBoundingClientRect(), date: box.closest(".kind")!.previousElementSibling!.getBoundingClientRect(), week: box.closest(".week")!.getBoundingClientRect() }));
         return { some: boxes.length > 0, cut: boxes.filter(({ box, week }) => box.bottom > week.bottom).length, off: boxes.filter(({ box, date }) => box.left < date.left || box.right > date.right || box.top < date.bottom).length };
       });
     await expect.poll(seen).toEqual({ some: true, cut: 0, off: 0 });
@@ -844,7 +847,7 @@ test.describe("day", () => {
 
   test("a tap on today opens the calendar, and one on another date only goes there", async ({ page }) => {
     await page.goto("/demo/");
-    const dates = page.locator(".c-stool .stretch:not([inert]) .date");
+    const dates = page.locator(".c-stool .stretch:not([inert], .beside) .date");
     const back = page.getByRole("button", { name: "Stool: back to today" });
     await dates.nth(3).click();
     await expect(back).toBeVisible();

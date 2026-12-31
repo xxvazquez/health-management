@@ -4,7 +4,7 @@
 /* A whole week has eight days of the same width: the seven and the whole day before it, whose own line is just out of sight.
    The margin at both sides is a border, which nothing in the strip can reach. */
 /* The strip has no room for text of any size. */
-.day .week { --label: min(calc(12 * var(--pt)), 14px); --text: min(calc(15 * var(--pt)), 18px); --before: 0px; border: solid transparent; border-width: 0 4px; }
+.day .week { --label: min(calc(12 * var(--pt)), 14px); --item: min(calc(13 * var(--pt)), 16px); --before: 0px; border: solid transparent; border-width: 0 4px; }
 .day .days7 { --before: calc(12.5% - .875px); --days-shown: 7; }
 .day .days6 { --days-shown: 6; }
 .day .days5 { --days-shown: 5; }
@@ -21,7 +21,7 @@
 .day .week:not(.days7) .stretch > div:first-child::before, .day .stretch > div:has(> .date:only-child)::before { content: none; }
 .day .date[aria-pressed="true"] { background: var(--place); }
 .day button.date { width: 100%; height: var(--date); margin-bottom: 3px; border-radius: var(--round); line-height: 1.3; }
-.day .date span { font-size: var(--text); color: var(--ink); font-variant-numeric: tabular-nums; }
+.day .date span { font-size: var(--item); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day button.date { color: var(--ink); }
 .day .date.now:not([aria-pressed="true"]), .day .date.now:not([aria-pressed="true"]) span { color: var(--now); }
 /* The period, a line as wide as the box under it. */
@@ -44,14 +44,22 @@
 .day .stretch > div:has(> .date:only-child) { min-height: 0; padding-bottom: 0; }
 .day .stretch > div:has(> .date:only-child) > .date { margin-bottom: 0; }
 /* In a card the dates stand in a band like that of a heading, from one edge to the other, and what was recorded on white below it. */
-.day .card .week { --bar: calc(var(--date) + 4px); background: linear-gradient(var(--band) calc(var(--bar) + 4px), transparent 0) border-box; }
+.day .card .week { --bar: calc(var(--date) + 4px); --chosen: color-mix(in srgb, var(--place) 60%, var(--card)); --before-it: transparent; --after-it: transparent;
+  background: linear-gradient(var(--band) calc(var(--bar) + 4px), transparent 0) border-box, linear-gradient(90deg, var(--before-it) 4px, transparent 0 calc(100% - 4px), var(--after-it) 0) border-box; }
+/* At an edge of the card the grey goes on through the margin. */
+.day .card :is(.week:has(.beside > [data-on]), .week:not(.days7):has(.stretch:not([inert]) > [data-on]:first-child)) { --before-it: var(--chosen); }
+.day .card .week:has(.stretch:not(.beside, [inert]) > [data-on]:last-child) { --after-it: var(--chosen); }
 .day .card .stretch > div { min-height: calc(var(--bar) + 54px); padding-bottom: 3px; border-radius: 0; }
 .day .card .stretch > div::before { top: var(--bar); }
 .day .card button.date { margin-bottom: 11px; }
 .day .card .date[aria-pressed="true"] { background: var(--bar-tone); }
+/* The day at the left begins just out of sight, and its date only where it shows. */
+.day .card .beside .date { width: calc(100% - 1px); margin-left: 1px; }
 /* The line of the period, on the white right below the band. */
 .day .card .date.period::before { bottom: -10px; }
 /* Below the date chosen its column is grey, paler than any box in it. */
-.day .card .stretch > [data-on] { background: linear-gradient(transparent var(--bar), color-mix(in srgb, var(--place) 60%, var(--card)) 0); }
+.day .card .stretch > [data-on] { background: linear-gradient(transparent var(--bar), var(--chosen) 0); }
+/* No line under the columns, so the grey ends at the next band. */
+.day .card > .week + section > h3 { box-shadow: none; }
 /* The place of something that was not done that day. */
 .day .week .box:empty { height: 42px; }
