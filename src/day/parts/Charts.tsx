@@ -8,7 +8,8 @@ export const Reading = ({ value, when, children }: { value?: string; when?: stri
     <p>
       {value && (
         <>
-          {value}&nbsp;<small>·&nbsp;{when}</small>
+          {value}
+          {when && <small>&nbsp;·&nbsp;{when}</small>}
         </>
       )}
     </p>

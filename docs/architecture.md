@@ -188,7 +188,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
 | Below the dates | What was recorded on those days, each in the column of its date |
 | Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen in that card, and again after another was chosen (`recordIn` in `DayScreen`) |
-| Recording what is "Not today" | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
+| Recording what isn't planned that day | Asks each time: "Record “10-minute break”?" Taking away or opening what is there never asks |
 | A time still to come | Isn't saved |
 | A saved stool | Opens to read. Changing it takes Edit first, and deleting always asks |
 
@@ -320,7 +320,7 @@ In both, one person never changes what was recorded for the other, but Both take
 | Done that day | A tick on its icon, the hour it was marked, and "Today", or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). It is the hour on the clock where it was marked, also elsewhere, as for a stool. One without `utc_offset` shows by the clock of the phone. For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
 | Not done, but earlier | "2d". A tap on it shows the date there, "26 Dec", in every row of the card, and records nothing (`Ago`) |
 | Late | The same in red, with the icon of a warning |
-| Not planned on that day, and not late | "Not today" |
+| Not planned on that day, and not late | "Not today", or "Not planned" on an earlier day |
 | From a weekly or monthly sheet | Its week or month |
 | Never recorded | Nothing |
 
@@ -436,7 +436,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 | Who did it | Chosen above the tasks | Not asked |
 | App or paper | One choice for both people | A choice of its own |
 | Email reminder | For each task | None |
-| Week, calendar | Shown | Not shown |
+| Calendar | How many each person did | What was done each day |
 | Trends | Who did how much | On how many days of a week, [and what changed](#routines-in-trends) |
 | PDF | "Home sheets" | "Routine sheets" |
 

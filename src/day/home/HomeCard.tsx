@@ -54,9 +54,10 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
     const last = waited(task);
     return last ? (last.covers === "day" ? datedText(last.date, day) : writeDone(last, day)) : null;
   };
+  const unplanned = day === sheets.today ? "Not today" : "Not planned";
   /** What stands before the box with the days: the hour it was marked on this day, or the week or month of a sheet, which doesn't say on which day. */
   const since = (task: HomeTask) => {
-    if (off(task)) return "Not today";
+    if (off(task)) return unplanned;
     if (dated && !sheet(task) && that(task).length) return markedAt(that(task));
     const one = sheet(task) ?? waited(task);
     return one && one.covers !== "day" && writeDone(one, day);
@@ -78,7 +79,7 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
     const by = whoDid(that(task));
     if (by) return `${task.name}, done by ${by === "me" ? "you" : names[by]}${sheet(task) ? `, ${earlier(task)}, from paper` : ""}`;
     const last = earlier(task);
-    return [task.name, off(task) && "not today", last && `last ${last}`, late(task) && "late"].filter(Boolean).join(", ");
+    return [task.name, off(task) && unplanned.toLowerCase(), last && `last ${last}`, late(task) && "late"].filter(Boolean).join(", ");
   };
   const about = (task: HomeTask) => (dated && markedAt(that(task)) ? `at ${markedAt(that(task))}` : undefined);
 

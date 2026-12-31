@@ -24,11 +24,10 @@ function changeOf(now: Seen[], before: Seen[]) {
   return looser > (shareOf(partsOf(before, "usual")) - shareOf(partsOf(now, "usual"))) / 2 ? "Looser than before" : "Harder than before";
 }
 
-/** What most of them were: hard, normal or loose, with how many. */
-function mostly(all: Seen[]): [string, string] {
+/** What most of them were: hard, normal or loose. How many there are stands beside the bar. */
+function mostly(all: Seen[]): [string, string?] {
   const { kind, n } = kindsOf(all).reduce((a, b) => (b.n > a.n ? b : a));
-  const of = `${tenths(n)} of ${stoolsIn(all.length)}`;
-  return all.length < LEAST_FOR_PERCENT ? [of, kind] : [`${percentOf(n, all.length)}% ${kind}`, of];
+  return all.length < LEAST_FOR_PERCENT ? [`${tenths(n)} of ${stoolsIn(all.length)}`, kind] : [`${percentOf(n, all.length)}% ${kind}`];
 }
 
 /** What stools were beside the time before, how they went over time, and what goes with them: the rhythm, the cycle, symptoms and minutes.

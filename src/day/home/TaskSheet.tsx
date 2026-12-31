@@ -2,7 +2,7 @@
 
 import { useState, type RefObject } from "react";
 import { Boxes } from "../parts/Boxes";
-import { Field, Fields } from "../parts/Fields";
+import { Field, Fields, NameField } from "../parts/Fields";
 import { FormSheet } from "../parts/FormSheet";
 import { Icon } from "../parts/icons";
 import { Note } from "../parts/Note";
@@ -55,9 +55,7 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
   return (
     <FormSheet title={`${task ? "Edit" : "New"} ${short}`} tone={list} ready={name.fine} changed={() => changed} onDelete={onDelete} onSave={save} onClose={onClose}>
       <Fields>
-        <Field label="Name" wrong={name.wrong}>
-          <input ref={field} aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
-        </Field>
+        <NameField name={name} field={field} />
         <Field label="How often">
           <select value={own ? OTHER : words.repeat} onChange={({ target }) => (target.value === OTHER ? come(words.repeat in UNITS ? words.repeat : "weekly", 2) : come(target.value as Repeat, 1))}>
             {Object.entries(REPEATS).map(([repeat, says]) => (

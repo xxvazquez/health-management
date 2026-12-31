@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { Field, Fields } from "./Fields";
+import { Fields, NameField } from "./Fields";
 import { FormSheet } from "./FormSheet";
 import { Quiet } from "./Message";
 import type { useWord } from "./useWord";
@@ -37,9 +37,7 @@ export function NameSheet({
   return (
     <FormSheet title={title} tone={tone} ready={ready && name.fine} enter changed={() => changed || name.changed} onDelete={onDelete} onSave={onSave} onClose={onClose}>
       <Fields>
-        <Field label="Name" wrong={name.wrong}>
-          <input ref={field} aria-invalid={name.wrong !== null} value={name.word} enterKeyHint="done" autoComplete="off" onChange={(event) => name.type(event.target.value)} />
-        </Field>
+        <NameField name={name} field={field} />
         {children}
       </Fields>
       {note && <Quiet>{note}</Quiet>}

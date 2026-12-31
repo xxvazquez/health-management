@@ -223,7 +223,7 @@ More about why it looks as it does: [design system](design-system.md).
 | | Paints | Stool | Workout | Routines | Our home |
 |---|---|---|---|---|---|
 | `--s` | The header, and what is chosen or done | `#b8a496` | `#b0bccd` | `#d3c9b3` | `#85a9a3` |
-| `--k` | Its icons | `#343b38` | `#3d495a` | `#4f4a3e` | `#263836` |
+| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
 | `--field` | Its boxes | mixed | mixed | mixed | mixed |
 | `--band` | The headings of its sections | mixed | mixed | mixed | mixed |
 
