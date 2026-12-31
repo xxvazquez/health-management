@@ -498,6 +498,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
 - **Weeks that resemble the one before count for less** (`likeness`), so a run of good weeks isn't taken for a trend.
+- **Many exercises at once** find something by chance, so the more there are with 6 recorded weeks, the clearer each has to be (Benjamini-Hochberg, 5%).
 - **Nothing told isn't "the same".** It means the records are too few or too uneven to say.
 
 ### Stool
@@ -558,7 +559,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 - **The plan stands in the routine, opened,** and beside those that come less often, never a rate of it.
 - **The week a routine began in** isn't used for what is usual when it began after Monday.
 - **Changes** are found as in [Workout](#workout), and are at least one day a week.
-- **Many routines at once** find something by chance, so the more there are, the clearer each has to be (Benjamini-Hochberg, 5%).
+- **Many routines at once** are held to the same rule as many exercises.
 - **Not here:** archived routines, those only on paper, and the week that isn't over.
 
 ### Our home

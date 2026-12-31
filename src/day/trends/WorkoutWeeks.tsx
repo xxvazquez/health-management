@@ -10,7 +10,7 @@ import { dayAndMonth, pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
-import { dot, trendOf } from "./statistics";
+import { dot, trendsOf } from "./statistics";
 import { beginOf, daysOfWeeks, lastOf, mostOfWeeks, monthsOf, spanOfWeeks, whenOf, type Weeks } from "./weeks";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
@@ -19,20 +19,20 @@ export type Choice = Parameters<typeof OwnPeriod>[0];
 export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const start = weeks.count - lengthOf(choice.period, weeks.count);
-  const lines = useMemo(
-    () =>
-      exercises
-        .filter(({ on }) => on)
-        .map((exercise) => {
-          const all = mostOfWeeks(lifts.filter((lift) => lift.item_id === exercise.id), weeks);
-          const points = all.filter(({ week }) => week >= start);
-          // The first day it was reached.
-          const best = points.length > 1 ? points.reduce((a, b) => (b.value > a.value ? b : a)) : undefined;
-          return { exercise, latest: all.at(-1), points, best, trend: trendOf(points.filter(({ week }) => week < weeks.count)) };
-        })
-        .filter(({ latest }) => latest),
-    [exercises, lifts, weeks, start],
-  );
+  const lines = useMemo(() => {
+    const own = exercises
+      .filter(({ on }) => on)
+      .map((exercise) => {
+        const all = mostOfWeeks(lifts.filter((lift) => lift.item_id === exercise.id), weeks);
+        const points = all.filter(({ week }) => week >= start);
+        // The first day it was reached.
+        const best = points.length > 1 ? points.reduce((a, b) => (b.value > a.value ? b : a)) : undefined;
+        return { exercise, latest: all.at(-1), points, best };
+      })
+      .filter(({ latest }) => latest);
+    const trends = trendsOf(own.map(({ points }) => points.filter(({ week }) => week < weeks.count)));
+    return own.map((one, i) => ({ ...one, trend: trends[i] }));
+  }, [exercises, lifts, weeks, start]);
   const names = monthsOf(weeks, start);
   // A day of an exercise that is archived by now was still a workout.
   const { total, bars, each, from } = useMemo(() => daysOfWeeks(lifts.map(({ date }) => date), weeks, start), [lifts, weeks, start]);

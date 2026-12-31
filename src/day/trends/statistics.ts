@@ -91,6 +91,14 @@ export function trendOf(points: Point[]): Trend | null {
   return { by: Math.round(by / unit) * unit, from, to, chance: beyond(size) };
 }
 
+/** The change of each of several things looked at together. Only those are kept that wouldn't come by chance among so many.
+ * What has too few weeks for a change isn't one of them. */
+export function trendsOf(all: Point[][]): (Trend | null)[] {
+  const trends = all.map(trendOf);
+  const told = telling(trends.map((trend) => trend?.chance ?? null), all.filter((points) => points.length >= LEAST_WEEKS).length);
+  return trends.map((trend, i) => (told[i] ? trend : null));
+}
+
 /** How many out of how many, in one recorded week. */
 export interface Part {
   week: number;

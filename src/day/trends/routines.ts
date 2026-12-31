@@ -1,6 +1,6 @@
 import { isDaily, lastDone, times, type Done, type HomeTask } from "../home/home";
 import { WEEKDAYS, weekday } from "../time";
-import { LEAST_WEEKS, middle, telling, trendOf, type Point, type Trend } from "./statistics";
+import { LEAST_WEEKS, middle, trendsOf, type Point, type Trend } from "./statistics";
 import { barsOf, type Weeks } from "./weeks";
 
 /** A routine of every day, by the weeks that have a record of it. A week without one is unknown, never none. */
@@ -49,9 +49,9 @@ export function routinesOf(done: Done[], tasks: HomeTask[], weeks: Weeks, start:
       const values = whole.map(({ value }) => value);
       const weekdays = WEEKDAYS.map((_, day) => dates.filter((date) => weekday(date) === day && weeks.monday(weeks.of(date)!) >= first).length);
       const usual = whole.length < LEAST_WEEKS ? null : { days: middle(values), low: Math.round(below(values, 0.25)), high: Math.round(below(values, 0.75)) };
-      return [{ task, points, days: dates.length, whole, weekdays, usual, trend: trendOf(whole) }];
+      return [{ task, points, days: dates.length, whole, weekdays, usual }];
     });
-  const told = telling(daily.map(({ trend }) => trend?.chance ?? null), daily.filter(({ usual }) => usual).length);
+  const trends = trendsOf(daily.map(({ whole }) => whole));
   const rare = own
     .filter(({ task }) => !isDaily(task))
     .flatMap(({ task, all }) => {
@@ -59,7 +59,7 @@ export function routinesOf(done: Done[], tasks: HomeTask[], weeks: Weeks, start:
       return some.length ? [{ task, n: times(some), last: lastDone(some, task, weeks.today)! }] : [];
     });
   return {
-    daily: daily.map((one, i) => ({ ...one, trend: told[i] ? one.trend : null })).sort((a, b) => (b.usual?.days ?? 0) - (a.usual?.days ?? 0) || b.days - a.days),
+    daily: daily.map((one, i) => ({ ...one, trend: trends[i] })).sort((a, b) => (b.usual?.days ?? 0) - (a.usual?.days ?? 0) || b.days - a.days),
     rare: rare.sort((a, b) => b.n - a.n),
   };
 }

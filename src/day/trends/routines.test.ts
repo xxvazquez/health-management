@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Done, HomeTask } from "../home/home";
 import { addDays } from "../time";
 import { columnsOf, routinesOf } from "./routines";
-import { beyond, telling } from "./statistics";
+import { beyond, telling, trendOf, trendsOf } from "./statistics";
 import { weeksOf } from "./weeks";
 
 const today = "2026-12-23";
@@ -59,5 +59,17 @@ describe("findings among many", () => {
     expect(telling(chances, 15).filter(Boolean)).toHaveLength(4);
     expect(telling([0.04, null], 1)).toEqual([true, false]);
     expect(telling([0.04, null], 2)).toEqual([false, false]);
+  });
+
+  it("tells of several things only what is clear among all of them", () => {
+    const points = (values: number[]) => values.map((value, week) => ({ week, value }));
+    const [clear, doubtful, same] = [points([40, 42.5, 45, 47.5, 50, 52.5, 55, 57.5, 60, 62.5]), points([40, 42.5, 40, 45, 42.5, 47.5, 45, 47.5]), points(Array(8).fill(60))];
+    expect(trendOf(doubtful)?.chance).toBeGreaterThan(0.01);
+    const told = (all: (typeof clear)[]) => trendsOf(all).map(Boolean);
+    expect(told([doubtful])).toEqual([true]);
+    expect(told([doubtful, ...Array(9).fill(same)])).not.toContain(true);
+    expect(told([clear, doubtful, ...Array(8).fill(same)])).toEqual([true, ...Array(9).fill(false)]);
+    // One with too few weeks was never looked at for a change.
+    expect(told([doubtful, ...Array(9).fill(points([60, 60]))])[0]).toBe(true);
   });
 });

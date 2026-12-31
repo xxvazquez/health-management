@@ -167,7 +167,7 @@ flowchart TB
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
 | The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
 | The periods offered on Trends | [`src/day/parts/period.ts`](../src/day/parts/period.ts) | `OFFERED` |
-| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `shareChange`, `cycleChange`, `LEAST_WEEKS` |
+| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `trendsOf`, `shareChange`, `cycleChange`, `LEAST_WEEKS` |
 
 ### Data and emails
 
@@ -663,7 +663,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least change of the share of normal stools worth telling | `LEAST_SHARE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | From how many records a percentage is written | `LEAST_FOR_PERCENT` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
-| Among many routines, only the changes that are hardly chance are told | `telling` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts), used in [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) |
+| Among many exercises or routines, only the changes that are hardly chance are told | `trendsOf` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | How long the time before must be | `beforeOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | How sure it must be (95%) | `Z` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least difference in stool type with the cycle worth telling | `LEAST_TYPE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
