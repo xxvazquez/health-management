@@ -2,7 +2,8 @@
 /* Which months it is about. A period of one's own is chosen in a row below. */
 .day .covers .fields { box-shadow: inset 0 1px var(--line); }
 .day .body > .fields { box-shadow: inset 0 -1px var(--line); }
-.day .card > h2 small { display: flex; gap: 10px; margin-left: auto; color: inherit; white-space: nowrap; }
+/* Its smaller letters stand on the same line as those of the title. */
+.day .card > h2 small { display: flex; gap: 10px; margin: calc((var(--lead) - 1em) * .73) 0 0 auto; color: inherit; white-space: nowrap; }
 .day .c-stool > .graph { margin-bottom: 12px; }
 .day .c-stool > .reading, .day .to-record .reading { width: 100%; min-height: var(--box); }
 /* The colours follow close below what most were, from margin to margin as the bar. Each is as high as a finger, with its own white around it. */
