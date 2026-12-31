@@ -63,6 +63,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A long sheet ends right below the name of the app (`--below-top`), never through it. A sheet never gets lower while it is open, so its buttons stay where they are. The calendar has the height of each month. Six weeks fit in that of five with lower boxes, unless a day has more than two in it |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
+| End of a card | Right below its last row, so the white below it is that above it, or 6px below anything else. One rule for every card, in `lists.css` |
 
 ## Text
 
