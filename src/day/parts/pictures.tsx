@@ -20,17 +20,42 @@ const SHORT: Record<string, string> = {
 };
 const known = new Map<string, Promise<IconNode | null>>();
 
+const KEY = "lauva-pictures";
+let kept: Record<string, IconNode> | undefined;
+/** The shapes that can be drawn at once: those in the app itself, and those this device loaded before. */
+function atOnce(key: string): IconNode | undefined {
+  if (!kept) {
+    try {
+      kept = (JSON.parse(window.localStorage.getItem(KEY) ?? "null") as typeof kept | null) ?? {};
+    } catch {
+      kept = {};
+    }
+  }
+  return MORE[key] ?? kept[key];
+}
+function keep(key: string, node: IconNode) {
+  kept = { ...kept, [key]: node };
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // Without storage they are loaded again when the app opens.
+  }
+}
+
 /** One picture, the same for the screen and for paper. Null when there is none of that name. */
 export function loadPicture(key: string): Promise<IconNode | null> {
   const loading =
     known.get(key) ??
     (async () => {
-      if (key in MORE) return MORE[key];
+      const ready = atOnce(key);
+      if (ready) return ready;
       const name = key.startsWith(PREFIX) ? key.slice(PREFIX.length) : SHORT[key];
       if (!name) return null;
       const { default: all } = await import("lucide-react/dynamicIconImports");
       const load = (all as unknown as Record<string, () => Promise<{ __iconData?: { node: IconNode } }>>)[name];
-      return (load && (await load()).__iconData?.node) ?? null;
+      const node = (load && (await load()).__iconData?.node) ?? null;
+      if (node) keep(key, node);
+      return node;
     })();
   known.set(key, loading);
   loading.catch(() => known.delete(key));
@@ -53,21 +78,31 @@ export const pictureFor = (name: string): string | null => {
   return found ? keyOf(found[1]) : null;
 };
 
+/** Loads the pictures of these tasks ahead of time, so that a closed card has them when it opens. */
+export function loadPicturesOf(tasks: { icon: string | null; name: string }[]) {
+  for (const { icon, name } of tasks) {
+    const key = icon ?? pictureFor(name);
+    // One that can't be loaded now is tried again where it is shown.
+    if (key) loadPicture(key).catch(() => undefined);
+  }
+}
+
 /** The picture chosen for a task, else the one its name is about, else the tag that every word of one's own has. */
 export function Picture({ icon: chosen, name, size = 24 }: { icon: string | null; name: string; size?: number }) {
   const icon = chosen ?? pictureFor(name);
+  const ready = icon ? atOnce(icon) : undefined;
   const [loaded, setLoaded] = useState<{ icon: string; node: IconNode | null } | null>(null);
   useEffect(() => {
-    if (!icon) return;
+    if (!icon || ready) return;
     let left = false;
     loadPicture(icon).then(
       (node) => !left && setLoaded({ icon, node }),
       () => !left && setLoaded({ icon, node: null }),
     );
     return () => void (left = true);
-  }, [icon]);
-  const node = loaded?.icon === icon ? loaded?.node : undefined;
-  // Empty for the moment it takes to load.
+  }, [icon, ready]);
+  const node = ready ?? (loaded?.icon === icon ? loaded?.node : undefined);
+  // Empty for the moment it takes to load, the first time on this device.
   if (icon && node !== null) return <Drawing size={size} side={24}>{node && draw(node)}</Drawing>;
   return <Icon name="own" size={size} />;
 }

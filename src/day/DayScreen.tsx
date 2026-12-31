@@ -16,6 +16,7 @@ import { Hint, Quiet } from "./parts/Message";
 import { MenuButton } from "./parts/Menu";
 import { Month } from "./parts/Month";
 import type { OnDay } from "./parts/onDay";
+import { loadPicturesOf } from "./parts/pictures";
 import { placeName, Places, type Place } from "./parts/Places";
 import { keepLeft, leftBy, useLeft } from "./parts/useLeft";
 import { Row, Tile } from "./parts/Row";
@@ -126,6 +127,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   /** The places that were looked at. Each stays as it was left while another is shown. */
   const [seen, setSeen] = useState<Place[]>([place]);
   const preferences = rows("user_preferences")[0];
+  const tasks = rows("home_tasks");
+  useEffect(() => loadPicturesOf(tasks.filter((task) => !task.is_archived).map(({ icon, name }) => ({ icon: icon ? String(icon) : null, name: String(name) }))), [tasks]);
   const days = daysShown(preferences);
   const shownAreas = AREA_NAMES.filter((area) => isShown(preferences, area));
   /** The card that opened its trends, and on which place. The way back leads there again. */
