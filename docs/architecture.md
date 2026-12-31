@@ -303,7 +303,7 @@ In both, one person never changes what was recorded for the other, but Both take
 
 **On paper:**
 
-- **Month** starts at the month of the chosen day. On Home it stands at the top of the page in place of the date, with a calendar icon beside it that opens that month. For routines it is the first row of the card. Another one is picked there, back to the first record and at least a year. Choosing another day goes back to its month.
+- **Month** starts at the month of the chosen day. On Home it stands at the top of the page in place of the date, with a calendar icon beside it that opens that month. For routines it is the first row of the card. Another one is picked there, back to the first record and at least a year. Choosing a day in the calendar goes to its month, also the day already chosen.
 - A box marked since the app was opened goes to the other person with a tap, once they are chosen in the header. Sliding does so only when it begins on such a box.
 - A second tap on a box takes away only what was filled in since the app was opened (`Filled`), also after a look at Diary.
 - An opened day task has the weekdays above it and a line between the weeks. Each day stands above its box, and the box shows how often each person did it, as in the calendar: once together counts for both.

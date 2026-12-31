@@ -620,6 +620,21 @@ it("keeps routines on Diary and home tasks on Home, each with its own choice of 
 });
 
 it("brings an earlier habit over once, with its days, and leaves the habit as it is", async () => {
+it("goes back to the month on paper of the day that is chosen again", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
+  try {
+    far.put("user_preferences", { user_id: ME, prefs: { routines: { tracking: "paper" } }, updated_at: "2026-12-01T08:00:00Z" });
+    const card = await startRoutines();
+    const month = () => within(card).findByRole("combobox", { name: "Month" });
+    fireEvent.change(await month(), { target: { value: "2026-11" } });
+    await press("Routines calendar");
+    await press(/^24 Dec/, await screen.findByRole("dialog"));
+    await waitFor(async () => expect(await month()).toHaveValue("2026-12"));
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
   const log = (id: string, item_id: string, date: string, value: number | null = 1) => far.put("habit_logs", { id, user_id: ME, item_id, date, value, updated_at: "2026-09-01T08:00:00Z" });
   const habit = (id: string, name: string) => far.put("habit_items", { id, user_id: ME, name, category_id: "c", is_archived: false, updated_at: "2026-09-01T08:00:00Z" });
   habit("h1", "Stretch");

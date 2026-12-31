@@ -292,7 +292,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       ))}
       {from && trends(from.card)}
       <Places now={place} fresh={{ shared: messages.fresh }} onGo={go} />
-      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={dayIn(calendarOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf === "workout" ? workout.things : calendarOf === "routines" ? routines.things : undefined} period={place === "day" ? period : NONE} recording={calendarOf === "stool"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, calendarOf), place === "shared" && home.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
+      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={dayIn(calendarOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf === "workout" ? workout.things : calendarOf === "routines" ? routines.things : undefined} period={place === "day" ? period : NONE} recording={calendarOf === "stool"} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, calendarOf), (calendarOf === "routines" ? routines : place === "shared" ? home : undefined)?.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {asked?.day === dayIn(asked?.area) && (

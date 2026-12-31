@@ -48,7 +48,7 @@ function useCard(list: ListName, { day, today, record, tools, line, onTrends }: 
 }
 
 /** What a person does for themselves, on Diary. */
-export function useRoutinesDay(chosen: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "onTrends">): OnDay & { things: Things } {
+export function useRoutinesDay(chosen: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "onTrends">): OnDay & { things: Things; paper: Paper | null } {
   const { tasks, done } = useHome("routines");
   // What was filled in from paper for a week or a month doesn't say on which day.
   const things = useMemo((): Things => {
