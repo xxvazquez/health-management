@@ -426,7 +426,7 @@ Two linked people write to each other in conversations on Home. Without a link t
 | Looking for messages | Every 10 seconds with a conversation open, every minute otherwise, only while the app is in sight |
 | Topic | Whole at the top of the conversation, where it stays while the messages slide. Without one the card shows the first message in its place |
 | Drafts | What was typed stays on the device, one for each conversation (`localStorage`) |
-| Reactions and favourites | They never ask which version to keep: each person writes only their own reaction, and the last tap on a favourite counts |
+| Reactions and favourites | A double tap or a hold opens the reactions, and a screen reader has a button for them after each message. They never ask which version to keep: each person writes only their own reaction, and the last tap on a favourite counts |
 | Deleting | The whole conversation, for both people, after a question. An answer to one that was deleted stands under Needs your answer, with its words |
 
 ### Notifications

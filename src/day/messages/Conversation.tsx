@@ -164,7 +164,7 @@ export function Conversation({ talk, partner, today, draft, onDraft, onRemind, o
 
 const placeOf = (id: string) => `message-${id}`;
 
-/** One message. Holding it, or tapping it twice, opens its reactions, with Copy and Reply. */
+/** One message. Holding it, or tapping it twice, opens its reactions, with Copy and Reply. A screen reader or a keyboard finds a button for them after it. */
 function Said({ message, quote, state, picked, onPick, onFace, onReply }: { message: Message; quote?: Message; state: ReactNode; picked: boolean; onPick?: () => void; onFace: (face: Face) => void; onReply?: () => void }) {
   const { id, mine, text, at, myFace, theirFace } = message;
   const hold = useLongPress(() => onPick?.());
@@ -178,20 +178,12 @@ function Said({ message, quote, state, picked, onPick, onFace, onReply }: { mess
     <div id={placeOf(id)} className={mine ? "said mine c-me" : "said c-partner"}>
       <div
         className="bubble"
-        role="button"
-        tabIndex={0}
-        aria-expanded={picked}
         {...hold}
         onClick={(event) => {
           const twice = event.timeStamp - tapped.current < TWICE_MS;
           tapped.current = twice ? 0 : event.timeStamp;
           if (!twice || !onPick) return;
           event.stopPropagation();
-          onPick();
-        }}
-        onKeyDown={(event) => {
-          if (event.target !== event.currentTarget || !onPick || (event.key !== "Enter" && event.key !== " ")) return;
-          event.preventDefault();
           onPick();
         }}
       >
@@ -212,6 +204,13 @@ function Said({ message, quote, state, picked, onPick, onFace, onReply }: { mess
         {pieces(text).map((piece, i) => (i % 2 ? <a key={i} href={piece} aria-label={piece} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>{piece}</a> : piece))}
         <small>{clockOf(at)}</small>
       </div>
+      <button className="reach" aria-label={onReply ? "React, copy or reply" : "React or copy"} aria-expanded={picked}
+        onClick={(event) => {
+          if (!onPick) return;
+          event.stopPropagation();
+          onPick();
+        }}
+      />
       {state && <small className="seen">{state}</small>}
       {picked && (
         <div className="react" ref={choices}>

@@ -43,6 +43,9 @@
 .day .mine .faces { right: auto; left: -14px; }
 .day .faces span { display: grid; place-items: center; width: 27px; height: 27px; border: 2px solid var(--card); border-radius: 50%; background: var(--soft); font-size: var(--item); line-height: 1; }
 .day .faces span + span { margin-left: -9px; }
+/* Only for a screen reader or a keyboard, which then shows the bubble it is about. */
+.day .reach { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.day .said:has(.reach:focus-visible) .bubble { outline: 2px solid var(--tap); }
 /* The ones to choose from float above the bubble, so nothing moves. */
 .day .react { position: absolute; z-index: 1; left: var(--side); bottom: calc(100% - 1px); display: flex; width: min(100% - 2 * var(--side), 354px); border-radius: var(--round-card); background: var(--card); box-shadow: var(--lifted); }
 .day .mine .react { right: var(--side); left: auto; }

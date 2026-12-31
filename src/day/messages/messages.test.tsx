@@ -129,7 +129,7 @@ it("opens the reactions with a double tap or by holding, and the same one again 
   await start();
   await press(/^Bins/);
   const talk = await talkOf("Bins");
-  const bubble = await within(talk).findByRole("button", { name: /They go out tonight/ });
+  const bubble = await within(talk).findByText(/They go out tonight/);
   fireEvent.click(bubble);
   expect(within(talk).queryByRole("button", { name: "Like" })).not.toBeInTheDocument();
   fireEvent.click(bubble);
@@ -139,6 +139,9 @@ it("opens the reactions with a double tap or by holding, and the same one again 
   fireEvent.contextMenu(bubble);
   await press("Like", talk);
   await waitFor(() => expect(far.rows("notes")[0].recipient_tapback).toBeNull());
+  // A screen reader has a button for it.
+  fireEvent.click(within(talk).getAllByRole("button", { name: "React, copy or reply" })[0]);
+  expect(within(talk).getByRole("button", { name: "Like" })).toBeInTheDocument();
 });
 
 it("deletes a conversation after asking, and closes one that the other person deleted", async () => {
