@@ -16,7 +16,7 @@ import { SizeIcon, StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
-import { earlierDay } from "../time";
+import { addDays, earlierDay, isAfterMidnight, namedDay } from "../time";
 import { Wheels } from "../parts/Wheels";
 
 const NOTE_REST_MS = 700;
@@ -30,7 +30,8 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const latest = useRef(edits);
   const noteRest = useRef(0);
   const { failed, inTurn } = useInTurn();
-  const [later, setLater] = useState(false);
+  /** A time that can't be saved, because it is still to come. */
+  const [later, setLater] = useState<string | null>(null);
   const [timing, setTiming] = useState(false);
   const [asking, setAsking] = useState(false);
   const [arranging, setArranging] = useState(false);
@@ -95,7 +96,14 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
             <Section
               heading="Type"
               end={
-                <button className="time" aria-expanded={timing} onClick={() => setTiming(!timing)}>
+                <button
+                  className="time"
+                  aria-expanded={timing}
+                  onClick={() => {
+                    setTiming(!timing);
+                    setLater(null);
+                  }}
+                >
                   <Icon name="clock" size={16} />
                   {day && `${day}, `}
                   {clockIn(stool)}
@@ -108,12 +116,12 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
                   onChange={(clock) => {
                     const moment = timed(stool, clock);
                     const ahead = Date.parse(moment.logged_at) > Date.now();
-                    setLater(ahead);
+                    setLater(ahead ? clock : null);
                     if (!ahead) change(moment);
                   }}
                 />
               )}
-              {timing && later && <Hint>Not saved: that time hasn’t come yet.</Hint>}
+              {timing && later && <Hint>Not saved: {isAfterMidnight(later) ? `${later} still belongs to the evening before. Add it on ${namedDay(addDays(stool.date, -1))}.` : "that time hasn’t come yet."}</Hint>}
               <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
             </Section>
             <Details

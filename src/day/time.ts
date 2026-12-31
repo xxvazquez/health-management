@@ -41,8 +41,11 @@ export function savedAt(moment: unknown): string {
   return clock && `${dayAndMonth(iso(new Date(String(moment))))}, ${clock}`;
 }
 
+/** Whether a clock time still belongs to the evening before. */
+export const isAfterMidnight = (clock: string) => Number(clock.slice(0, 2)) < DAY_STARTS;
+
 /** Sorts clock times through a day, the hours after midnight last. */
-export const throughDay = (clock: string) => (Number(clock.slice(0, 2)) < DAY_STARTS ? `1${clock}` : `0${clock}`);
+export const throughDay = (clock: string) => (isAfterMidnight(clock) ? `1${clock}` : `0${clock}`);
 
 /** "26 Dec", or "26 Dec 25" when it wasn't in the year of `today`. */
 export const pastDay = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
