@@ -170,6 +170,7 @@ flowchart LR
 A row in Settings. It puts everything the account holds in the database into one JSON file, `lauva-<day>.json`, table by table.
 
 - The tables are listed in `src/lib/exportData.ts`. A test fails if one in `schema.sql` is left out or is ordered by a column it doesn't have.
+- **Our home is in it whole:** also the tasks the other person added, with who did them and when. Their routines aren't, because those are private.
 - Changes this device hasn't sent yet are in the file too, under `notSent`.
 - No file is made if a table can't be read, the sign-in ends meanwhile or it takes over two minutes.
 - It takes two taps, because a phone opens its share sheet only right after one. Where a file can't be shared, it is downloaded.

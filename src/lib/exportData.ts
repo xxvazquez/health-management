@@ -69,15 +69,16 @@ export const TABLES: { table: string; owner: string }[] = [
   { table: "household_task_completions", owner: "completed_by" },
   { table: "household_items", owner: "owner_id" },
   { table: "household_codes", owner: "owner_id" },
-  { table: "home_tasks", owner: "owner_id" },
-  { table: "home_sheet_pages", owner: "owner_id" },
-  { table: "home_settings", owner: "owner_id" },
 ];
 
+/** What two linked people share at home, whoever of them added it. */
+const HOME_TABLES = ["home_tasks", "home_sheet_pages", "home_settings"] as const;
+
 /** Tables scoped some other way: messages you sent or received, the
- * checklist lines of your own household reminders, and every entry on your
- * own Home tasks (yours, your partner's and ones done together). */
-export const RELATED_TABLES = ["notes", "household_task_subitems", "home_task_entries"] as const;
+ * checklist lines of your own household reminders, your routines, and the
+ * home of both people: its tasks and every entry on them (yours, your
+ * partner's and ones done together). The routines of a partner are left out. */
+export const RELATED_TABLES = ["notes", "household_task_subitems", ...HOME_TABLES, "home_task_entries"] as const;
 
 /** Primary keys of the tables that have no `id` column, so paging can
  * order by something unique. */
@@ -117,6 +118,12 @@ export interface ExportBundle {
   totalRows: number;
 }
 
+/** Whoever is linked with this person. */
+async function partnersOf(userId: string): Promise<string[]> {
+  const links = [...(await fetchAll("partner_links", "user_a_id", userId)), ...(await fetchAll("partner_links", "user_b_id", userId))] as { user_a_id: string; user_b_id: string }[];
+  return links.map(({ user_a_id, user_b_id }) => (user_a_id === userId ? user_b_id : user_a_id));
+}
+
 /** Pulls every owned row across the schema into one bundle. Tables are
  * read one after another to keep the request rate gentle. */
 export async function buildExport(userId: string): Promise<ExportBundle> {
@@ -138,12 +145,17 @@ export async function buildExport(userId: string): Promise<ExportBundle> {
   for (let i = 0; i < taskIds.length; i += 200) {
     tables.household_task_subitems.push(...(await fetchAll("household_task_subitems", "task_id", taskIds.slice(i, i + 200))));
   }
+  const partners = await partnersOf(userId);
+  for (const table of HOME_TABLES) {
+    const theirs = (await fetchAll(table, "owner_id", partners)) as { is_shared?: boolean }[];
+    tables[table] = [...(await fetchAll(table, "owner_id", userId)), ...(table === "home_tasks" ? theirs.filter((task) => task.is_shared === true) : theirs)];
+  }
   const homeTaskIds = (tables.home_tasks as { id: string }[]).map((t) => t.id);
   tables.home_task_entries = [];
   for (let i = 0; i < homeTaskIds.length; i += 200) {
     tables.home_task_entries.push(...(await fetchAll("home_task_entries", "task_id", homeTaskIds.slice(i, i + 200))));
   }
-  totalRows += tables.notes.length + tables.household_task_subitems.length + tables.home_task_entries.length;
+  for (const table of RELATED_TABLES) totalRows += tables[table].length;
   return { exportedAt: new Date().toISOString(), userId, tables, totalRows };
 }
 
