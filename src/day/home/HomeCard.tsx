@@ -38,7 +38,10 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
   const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
   const byId = (id: string) => offered.find((task) => task.id === id)!;
   const sheet = (task: HomeTask) => onSheet(done, task, day);
-  const that = (task: HomeTask) => done.filter((one) => one === sheet(task) || (one.taskId === task.id && one.covers === "day" && one.date === day));
+  const that = (task: HomeTask) => {
+    const paper = sheet(task);
+    return done.filter((one) => one === paper || (one.taskId === task.id && one.covers === "day" && one.date === day));
+  };
   /** One filled in from paper, for which a tap asks whether to take it away. */
   const [asked, setAsked] = useState<HomeTask | null>(null);
   const filled = asked && sheet(asked);

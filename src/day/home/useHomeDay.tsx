@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { useFolding } from "../parts/Card";
 import type { Calendar, Things } from "../Calendar";
@@ -51,14 +51,17 @@ function useCard(list: ListName, { day, today, record, tools, line, onTrends }: 
 export function useRoutinesDay(chosen: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "onTrends">): OnDay & { things: Things } {
   const { tasks, done } = useHome("routines");
   // What was filled in from paper for a week or a month doesn't say on which day.
-  const dated = done.filter((one) => one.covers === "day" && one.amount > 0);
-  const known = new Set(dated.map((one) => one.taskId));
-  const kinds = inGroups(tasks).flatMap((group) => group.tasks).filter((task) => known.has(task.id));
-  const things: Things = {
-    tone: "routines",
-    kinds: kinds.map(({ id, name, icon }) => ({ id, name, icon: (size) => <Picture icon={icon ?? null} name={name} size={size} /> })),
-    byDay: new Map([...new Set(dated.map((one) => one.date))].map((date) => [date, kinds.filter((task) => dated.some((one) => one.taskId === task.id && one.date === date)).map(({ id, name }) => ({ id, says: name }))])),
-  };
+  const things = useMemo((): Things => {
+    const days = new Map<string, Set<string>>();
+    for (const { taskId, covers, amount, date } of done) if (covers === "day" && amount > 0) days.set(date, (days.get(date) ?? new Set()).add(taskId));
+    const known = new Set([...days.values()].flatMap((ids) => [...ids]));
+    const kinds = inGroups(tasks).flatMap((group) => group.tasks).filter((task) => known.has(task.id));
+    return {
+      tone: "routines",
+      kinds: kinds.map(({ id, name, icon }) => ({ id, name, icon: (size) => <Picture icon={icon ?? null} name={name} size={size} /> })),
+      byDay: new Map([...days].map(([date, ids]) => [date, kinds.filter((task) => ids.has(task.id)).map(({ id, name }) => ({ id, says: name }))])),
+    };
+  }, [tasks, done]);
   return { things, ...useCard("routines", chosen) };
 }
 
