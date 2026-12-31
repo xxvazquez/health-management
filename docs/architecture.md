@@ -51,24 +51,7 @@ One phone screen with three places at the bottom: Diary (`day` in the code, and 
 
 ### From a tap to the database
 
-```mermaid
-flowchart LR
-  tap["A tap"] --> store[("On the device<br/>record + unsent change")]
-  store --> screen["Screen"]
-  store -->|"sent when online"| check{"Same version<br/>as last seen?"}
-  check -->|yes| server[("Database")]
-  check -->|"no, different settings"| merge["Combined"] --> server
-  check -->|"no, anything else"| ask["The person chooses"] --> server
-  server -->|"loaded"| store
-  classDef person fill:#dcc3d6,stroke:#5f4358,color:#2b1f28
-  classDef device fill:#dcdfc4,stroke:#51562f,color:#23260f
-  classDef choice fill:#eedfca,stroke:#6b5340,color:#33261a
-  classDef cloud fill:#c7cdd3,stroke:#33373a,color:#1f2b30
-  class tap,ask person
-  class store,screen device
-  class check,merge choice
-  class server cloud
-```
+The diagram is in the [README](../README.md#how-saving-works), the rules under [Saving](#saving).
 
 ## Files
 
@@ -184,9 +167,12 @@ A row in Settings. It puts everything the account holds in the database into one
 | The time of a stool | Is the one on the clock where it was recorded: 14:00 in Japan stays 14:00 in Poland. `utc_offset` holds how far that clock was ahead of world time. One without it shows by the clock of the phone |
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
-| Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens its calendar, "Tap your days": a tap on a day marks it, another takes it away, and one from before is asked about first. Hiding the card keeps the lines. Period in the legend of Stool only shows the period |
-| An earlier day | Stool, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. The heading of Stool and Workout then says "Log · Sat 19 Dec", and Routines has a line with the day, both with "Back to today". On Home the date at the top right is the day, and a tap on it opens the calendar. An earlier day stays chosen until the day ends, then today shows again |
-| Dates in Stool and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. With seven days the last one of the week before stands at the left: a tap chooses it there, and only a swipe goes to another week. The icon with three columns in the header hides and shows them, on every device |
+| Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
+| An earlier day | Stool, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading of Stool and Workout says "Log · Sat 19 Dec", and Routines has a line with the day, both with "Back to today" |
+| The day of Home | Is the date at the top right. A tap on it opens the calendar |
+| Dates in Stool and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header hides and shows them, on every device |
+| The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
 | The calendar icon | Opens the calendar of that card. On a phone of 350px or less Stool and Workout leave it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
 | Below the dates | What was recorded on those days, each in the column of its date |
@@ -202,9 +188,11 @@ A row in Settings. It puts everything the account holds in the database into one
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
+| Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |
 | Home | How many tasks each person did, [in their colours](#in-the-calendar) | None |
 
 - **Order in a day:** that of the rows of the card, from the top left.
+- **Period in the legend of Stool** only shows the period, and changes nothing.
 - **At most four** in a day (`FEW`). When a day has more, an icon in the header shows all, and shows four again.
 - **From a weekly or monthly sheet:** it stands on no day, because the sheet doesn't say which.
 
@@ -321,12 +309,14 @@ In both, one person never changes what was recorded for the other, but Both take
 
 | A task or routine that is | Shows at the right |
 |---|---|
-| Done that day | A tick on its icon, the hour it was marked, and "Today", or "28 Dec" on an earlier day. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`). It is the hour on the clock where it was marked, also elsewhere, as for a stool. One without `utc_offset` shows by the clock of the phone. For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
+| Done that day | A tick on its icon, the hour it was marked, and "Today", or "28 Dec" on an earlier day. For two people the icon has the colour of whoever did it, or both colours. Before all planned times are done it says "1 of 2" and has no tick |
 | Not done, but earlier | "2d". A tap on it shows the date there, "26 Dec", in every row of the card, and records nothing (`Ago`) |
 | Late | The same in red, with the icon of a warning |
 | Not planned on that day, and not late | "Not today", or "Not planned" on an earlier day |
 | From a weekly or monthly sheet | Its week or month |
 | Never recorded | Nothing |
+
+**The hour** is the one on the clock where it was marked, also elsewhere, as for a stool. One without `utc_offset` shows by the clock of the phone. Marked on a later day, it says 23:59, which is only shown and never saved (`markedAt`).
 
 An exercise has the same box, with its weight in front instead of an hour.
 
@@ -614,7 +604,6 @@ Who did what, out of what was recorded. The card is there once two people are li
 | **Workout** | On how many days, and the last amount of each exercise with an arrow when it was more or less than on the day before it, in the order of Diary |
 | **Routines** | On how many days each was marked, or how often one that comes less often. One that wasn't marked is unknown, so it isn't there, never 0 |
 | **Our home** | How often each of the two did something. Done together counts for both, and once in all |
-
 
 - **Sending:** the same job as the [email reminder](#email-reminder), so nothing else has to be set up.
 - **Only one:** nothing notes that it was sent. It can go out only within an hour, and Resend drops a second one to the same person on the same day, also when a record of that week changed in between.

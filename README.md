@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, for stool, workout, routines and home tasks. It is live at [lauva.pl](https://lauva.pl).
+A personal health tracker for the phone, for stool, workout, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
 
 Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -30,27 +30,27 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Below the dates** | What was recorded on those days, each stool with its hour and each exercise with its number, on the same line every day. Below it "Log", with what there is to record |
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |
 | **Period** | One line at the end of Diary with your latest period. It opens a calendar to tap its days in, and they show as a line in the weeks and in the calendar of Stool |
-| **Calendar** | One for each card, by month: stools with their hour, exercises or routines, and the days of your period. Tap a day to go there, or the legend to see only some. One exercise alone shows its weights. A day has up to four icons until you ask for all. On Home it says how many home tasks each of you did |
+| **Calendar** | One for each card, by month, with what was recorded each day. Tap a day to go there, or the legend to see only some. On Home it says how many home tasks each of you did |
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
-| **Workout** | Tap an exercise to add a weight, starting from the last one, which stands beside its name with an arrow up or down when it was more or less than the time before. An earlier day shows only what was done on it. Several weights a day, today or on an earlier day |
+| **Workout** | Tap an exercise to add a weight, starting from the last one. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
-| **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late, and one of every day only after more than 2 days. On paper, fill in a whole month at once |
+| **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
 | **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
 | **Our home** | The home tasks, on Home. In the app, choose who did it once, then tap each task done: its icon takes the colour of that person, or both colours. On paper, fill in a whole month at once |
 | **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
 | **Messages** | Conversations with your partner, on Home: the last ones and your favourites, with "New" on what you haven't read and how many at the bottom bar |
 | **One conversation** | Write below it and send with Enter. Tap a message twice, or hold it, to react, copy or reply. Below the last one it says whether it was sent or read. What you didn't send stays as a draft on this phone |
-| **Notifications** | Your phone says who wrote, never what. A tap opens the conversation, and the app's icon shows how many are new. What is still unread comes back once the next morning, and **Remind** under a message asks again. Off or on for each device in Settings. On an iPhone only in the installed app |
+| **Notifications** | Your phone says who wrote, never what, and a tap opens the conversation. What is still unread comes back once the next morning, and **Remind** under a message asks again. On an iPhone only in the installed app |
 | **Print** | The sheets of a month as one PDF, for routines or for home tasks, by page: daily, weekly, monthly and yearly. A whole month or from the 17th. Bank holidays can be crossed out for the categories chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Home |
 | **Weekly email** | Off until turned on in Settings. On Mondays it shows the results of the week before: stools by kind, the last amount of each exercise, the days of each routine and who did what at home. You choose which of them are in it |
-| **Trends** | Stools by kind beside the time before and over time, how often and at what time they come, how they go with the cycle, what came with them and how long they took. On how many days there was a workout, how each exercise changed, how many days a week you do each routine, and who did what at home. Over a week, 6 months, everything or a period of your own |
+| **Trends** | How stools, exercises and routines changed, how stools go with the cycle, and who did what at home. Over a week, 6 months, everything or a period of your own |
 | **As you left it** | Diary, Trends and Home stay where and how they were when you go to another one, and also when the phone closes the app, until the day ends. A task, an exercise or a stool choice not saved yet opens again too |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, you see what differs, and when each was saved, and keep the old or the new one |
-| **Settings** | Which areas Diary shows, how many days stand at the top, the weekly email, notifications of messages, a copy of all your records in one file, Help, and your account with Sign out |
+| **Settings** | Which areas Diary shows, how many days stand at the top, whether routines and home tasks say when they were last done, the weekly email, notifications of messages, a copy of all your records in one file, Help, and your account with Sign out |
 
 ---
 
@@ -89,6 +89,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 | On the device | IndexedDB: the records and the changes still to send |
 | Database | Supabase (Postgres) |
 | Emails | A Supabase Edge Function, sent through Resend |
+| Notifications | Web push, from Supabase Edge Functions |
 | Tests | Vitest, Playwright |
 
 ---
@@ -130,6 +131,7 @@ src/
     parts/            what every card can use
     stool/            what only stool uses
     workout/          what only workout uses
+    period/           the card of the period
     trends/           what only Trends uses
     home/             what home tasks and routines use, with the printed sheets
     messages/         what two linked people write to each other
