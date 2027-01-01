@@ -64,7 +64,7 @@ flowchart LR
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TB
     subgraph SCREEN["What I see · src/day/"]
-        DAY("Diary<br/>stool/ · workout/ · period/")
+        DAY("Diary<br/>stool/ · symptoms/ · workout/ · period/")
         TRENDS("Trends<br/>trends/")
         SHARED("Home<br/>home/ · messages/")
     end
@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Workout, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-workout`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
+| The colour of Stool, Symptoms, Workout, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-workout`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
 | The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
 | The font | [`src/app/layout.tsx`](../src/app/layout.tsx) and [`src/day/styles/day.css`](../src/day/styles/day.css) | `bodyFont`, `--letters` |
@@ -224,13 +224,13 @@ More about why it looks as it does: [design system](design-system.md).
 
 **Each area has three colours**, and the rest is mixed from them:
 
-| | Paints | Stool | Workout | Routines | Period | Our home |
-|---|---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#b8a496` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
-| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
-| `--gain` | Its graphs on Trends | `#96806f` | `#7a8ba5` | `#968f7d` | `#a57d83` | `#66897f` |
-| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed |
-| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed |
+| | Paints | Stool | Symptoms | Workout | Routines | Period | Our home |
+|---|---|---|---|---|---|---|---|
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
+| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
+| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#7a8ba5` | `#968f7d` | `#a57d83` | `#66897f` |
+| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed |
+| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -291,7 +291,8 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 | Buttons, places, sections | [Hugeicons](https://hugeicons.com) | `USED` in [`scripts/hugeicons.mjs`](../scripts/hugeicons.mjs), then run it |
 | Home | [Hugeicons](https://hugeicons.com) | [`src/day/parts/house.ts`](../src/day/parts/house.ts), then run [`scripts/icons.mjs`](../scripts/icons.mjs) for the emails |
 | Diary | Hugeicons | [`src/day/parts/feather.ts`](../src/day/parts/feather.ts) |
-| A stool type, a symptom, a detail | Hugeicons or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
+| A symptom on its own card | [UIX Icons](https://github.com/mdrakibshekh/uix-icons), by the words in its name | `SYMPTOMS` in [`scripts/pictures.mjs`](../scripts/pictures.mjs), then run it, and `ABOUT` in [`src/day/symptoms/SymptomIcon.tsx`](../src/day/symptoms/SymptomIcon.tsx) |
+| A stool type, a symptom of a stool, a detail | Hugeicons or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
 | An exercise | Hugeicons: its lift, else the kind of movement or a dumbbell | `LIFTS`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
 | A home task or routine | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
 | The two people | Their initials, not an icon | `initials` in [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) |
@@ -300,7 +301,7 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 node scripts/hugeicons.mjs
 ```
 
-**Never edit by hand:** [`src/day/parts/hugeicons.ts`](../src/day/parts/hugeicons.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
+**Never edit by hand:** [`src/day/parts/hugeicons.ts`](../src/day/parts/hugeicons.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/symptoms/symptomPictures.ts`](../src/day/symptoms/symptomPictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
 
 ### Shared piece or single screen?
 
@@ -328,9 +329,9 @@ flowchart TD
 | Boxes to choose from | `Boxes.tsx` | Stool, tasks |
 | A box for words of any length | `TextBox.tsx` | Notes, messages |
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
-| Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, workout, routines, home, print |
-| Adding or changing a task, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, workout, routines and our home |
-| A list to sort and archive | `EditList.tsx` | Edit stool, workout, routines and our home |
+| Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
+| Adding or changing a task, a symptom, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, symptoms, workout, routines and our home |
+| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it | Edit stool, symptoms, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The wheels | `Wheels.tsx`, `HourField.tsx` | Stool, workout, reminders, weekly email |
 | − and + around a number | `Stepper.tsx` | Workout |
@@ -356,6 +357,7 @@ flowchart TD
     BAR --> T("Trends")
     BAR --> S("Home")
     D --> SC("Stool card → StoolSheet, StoolEdit")
+    D --> YC("Symptoms card → SymptomsEdit, SymptomSheet")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
     D --> PC("Period card → Calendar.tsx")
@@ -392,6 +394,7 @@ flowchart TD
 | [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top of Stool and Workout |
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area is told, and what it hands over: a card and its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Diary |
+| [`src/day/symptoms/useSymptomsDay.tsx`](../src/day/symptoms/useSymptomsDay.tsx) | Symptoms on Diary |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Diary |
 | [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Diary, home tasks on Home |
 | [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
@@ -440,6 +443,22 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 - **A stool keeps the word itself.** Renaming a word in `BUILT_IN` leaves older stools with the old word. Rename in the app instead, or give the stored word another name in `SHOWN`.
 - **Size is checked by the database too.** A new one needs a [database change](#6-change-the-database) first.
 - **Paper and Cleaned with share one column.** The app tells them apart by the words in the paper list.
+
+### Symptoms
+
+| File in [`src/day/symptoms/`](../src/day/symptoms/) | Responsible for |
+|---|---|
+| `symptoms.ts` | **Start here.** Groups, order, what a tap changes, which come up most, adding and renaming |
+| `useSymptoms.ts` | The symptoms and their days, ready for the screen |
+| `useSymptomsDay.tsx` | The card, its window and its calendar |
+| `SymptomsCard.tsx`, `DayNote.tsx` | The symptoms to tap, and the note of the day |
+| `SymptomsEdit.tsx`, `SymptomSheet.tsx` | Edit symptoms, and one symptom or group |
+| `SymptomIcon.tsx` | Which picture each symptom has |
+
+**Be careful**
+
+- **A day without a symptom is unknown,** never free of symptoms. Nothing may count it as zero.
+- **A symptom is matched to its picture by the words in its name.** Another word can be added in `ABOUT` in `SymptomIcon.tsx`.
 
 ### Workout
 
@@ -557,7 +576,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Supplements, sleep and anything else
 
-Lauva tracks **stool, workout, routines, the period and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+Lauva tracks **stool, symptoms, workout, routines, the period and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
 
 ---
 
@@ -601,9 +620,12 @@ flowchart LR
 |---|---|---|
 | `stool_logs` | One row per stool | Stool, Trends, weekly email |
 | `stool_options` | My own words for the stool sheet | Edit stool |
+| `symptom_items` | My symptoms | Symptoms |
+| `symptom_logs` | One row per symptom and day | Symptoms |
+| `checkins` | The note about the symptoms of a day | Symptoms |
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends, weekly email |
-| `categories` | The group each exercise belongs to | Workout |
+| `categories` | The groups of symptoms, and the group each exercise belongs to | Symptoms, Workout |
 | `home_tasks` | The home tasks, and my routines | Diary, Home, print, emails |
 | `home_task_entries` | Each time one was done | Diary, Home, Trends, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
@@ -736,6 +758,7 @@ flowchart LR
 | Stool rules or its lists | [`src/day/stool/stool.test.ts`](../src/day/stool/stool.test.ts) |
 | Adding or changing on Diary, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
+| Symptoms | [`src/day/symptoms/symptoms.test.ts`](../src/day/symptoms/symptoms.test.ts), [`src/day/symptoms/Symptoms.test.tsx`](../src/day/symptoms/Symptoms.test.tsx) |
 | Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx), [`src/lib/push.test.ts`](../src/lib/push.test.ts) |
 | Which period is the latest | [`src/day/period/period.test.ts`](../src/day/period/period.test.ts) |

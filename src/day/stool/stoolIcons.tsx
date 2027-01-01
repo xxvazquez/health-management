@@ -49,20 +49,20 @@ const TINT: Record<string, string> = {
 };
 
 /** The icon of a word for a stool. The person's own words share one. */
-export function WordIcon({ word }: { word: string }) {
+export function WordIcon({ word, size }: { word: string; size?: number }) {
   if (word in TINT)
     return (
-      <Icon name="paper">
+      <Icon name="paper" size={size}>
         <path d={TINT[word]} opacity=".35" />
       </Icon>
     );
   if (word in DRAWN)
     return (
-      <Icon>
+      <Icon size={size}>
         <path d={DRAWN[word]} fill="none" stroke="currentColor" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
       </Icon>
     );
-  return <Icon name={WORDS[word] ?? "own"} />;
+  return <Icon name={WORDS[word] ?? "own"} size={size} />;
 }
 
 /** Stool as a whole, never one of its types. The outline is Tabler's "poo" without its face. */

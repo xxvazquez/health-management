@@ -62,7 +62,8 @@ export function loadPicture(key: string): Promise<IconNode | null> {
   return loading;
 }
 
-const draw = (node: IconNode): React.ReactNode[] => node.map(([tag, { key, ...shape }, inside], i) => createElement(tag, { key: key ?? i, ...shape }, inside && draw(inside)));
+/** The shapes of a picture, to stand in a `Drawing` with a side of 24. */
+export const draw = (node: IconNode): React.ReactNode[] => node.map(([tag, { key, ...shape }, inside], i) => createElement(tag, { key: key ?? i, ...shape }, inside && draw(inside)));
 
 /** What a name is about, by a word in it, for a task without a picture of its own. The first that fits counts. */
 const ABOUT: [RegExp, string][] = [

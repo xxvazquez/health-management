@@ -109,7 +109,28 @@ function sample(today: string, owner: string): [string, Row][] {
     ...talk(5, "note", "Gym in January", [[owner, 17, "20:15", "Classes move to Tuesday and Thursday evenings."]], read(16, "07:50")),
     ...talk(6, "question", "Plumber", [[PARTNER, 28, "11:05", "Can you be home on Friday between 9 and 11?"], [owner, 28, "11:30", "Yes, I work from home."]], read(28, "11:42")),
   ];
+  // Each symptom with its group and how many of 30 days it comes up on.
+  const symptoms: [string, string, number][] = [
+    ["Headache", "Head", 5],
+    ["Dizziness", "Head", 2],
+    ["Bloating", "Digestion", 9],
+    ["Nausea", "Digestion", 3],
+    ["Heartburn", "Digestion", 2],
+    ["Fatigue", "Energy", 11],
+    ["Sleepiness", "Energy", 4],
+    ["Back pain", "Muscles and joints", 6],
+    ["Neck tension", "Muscles and joints", 7],
+    ["Dry mouth", "Throat and mouth", 1],
+  ];
+  const symptomGroups = [...new Set(symptoms.map(([, group]) => group))];
   return [
+    ...symptomGroups.map((name, n): [string, Row] => ["categories", { id: id("a200", n), user_id: owner, item_type: "symptom", name, sort_order: n }]),
+    ...symptoms.map(([name, group], n): [string, Row] => ["symptom_items", { id: id("a300", n), user_id: owner, name, category_id: id("a200", symptomGroups.indexOf(group)), is_archived: false, updated_at: start }]),
+    ...Array.from({ length: 400 }, (_, i) => i + 1).flatMap((ago) => {
+      const date = addDays(today, -ago);
+      return symptoms.flatMap(([, , often], n): [string, Row][] => ((ago * ago * 7 + ago * (n + 3) * 11 + n * 31) % 101) / 101 < often / 30 ? [["symptom_logs", { id: id("b300", ago * 100 + n), user_id: owner, item_id: id("a300", n), date, value: null, updated_at: momentOf(date, "20:00") }]] : []);
+    }),
+    ["checkins", { user_id: owner, date: addDays(today, -1), symptoms_note: "Back pain after a long drive, gone by the evening.", updated_at: momentOf(addDays(today, -1), "20:10") }],
     ...messages,
     ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],

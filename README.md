@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, for stool, workout, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
+A personal health tracker for the phone, for stool, symptoms, workout, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
 
 Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -36,6 +36,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
+| **Symptoms** | Tap one you have, and again to take it away. Each says when you had it last, and those you have most often stand first. One note a day for all of them |
+| **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
@@ -132,6 +134,7 @@ src/
   day/                the Day screen: week, calendar, answers
     parts/            what every card can use
     stool/            what only stool uses
+    symptoms/         what only symptoms use
     workout/          what only workout uses
     period/           the card of the period
     trends/           what only Trends uses

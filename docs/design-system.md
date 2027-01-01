@@ -196,7 +196,8 @@ An icon is 20px and an outline. The three places at the bottom are 24px, and onl
 | The heading of stool | A swirl whose outline comes from [Tabler](https://tabler.io/icons) (`StoolIcon`) |
 | The house of Home, in the app and in emails | [Hugeicons](https://hugeicons.com), `home-07` (`parts/house.ts`) |
 | The feather of Diary | Hugeicons, `quill-write-01` (`parts/feather.ts`), drawn as the house is |
-| The seven stool types, some symptoms, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
+| A symptom | [UIX Icons](https://github.com/mdrakibshekh/uix-icons), which has one for what each shows, such as a headache or back pain. `scripts/pictures.mjs` has the list and writes `src/day/symptoms/symptomPictures.ts`, and `SymptomIcon.tsx` finds it by the words in the name |
+| The seven stool types, some symptoms of a stool, such as cramps and mucus | Our own drawings (`stoolIcons.tsx`) |
 | An exercise without an icon of its own | The one for its movement, such as a walk, else a dumbbell (`ExerciseIcon.tsx`) |
 | Tasks and routines | [Lucide](https://lucide.dev) (`parts/pictures.tsx`), on the screen and on the printed sheets |
 | What Lucide has no clear picture of, such as a tongue, a vacuum cleaner and a dishwasher | Hugeicons, Tabler and [Lucide Lab](https://github.com/lucide-icons/lucide-lab). `scripts/pictures.mjs` has the list and writes `src/day/parts/morePictures.ts` |

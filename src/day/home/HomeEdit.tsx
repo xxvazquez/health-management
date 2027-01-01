@@ -1,18 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
 import { Row, Tile, When } from "../parts/Row";
 import { Toggle } from "../parts/Toggle";
-import { OnBand, Section } from "../parts/Section";
+import { Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
+import { SortedSection } from "../parts/SortedSection";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
-import { useSort } from "../parts/useSort";
 import { useForm } from "../parts/unsaved";
 import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, writeEmpty, type HomeTask, type TaskWords } from "./home";
 import { Picture } from "../parts/pictures";
@@ -21,25 +21,6 @@ import { PagePicture, PageSheet } from "./PageSheet";
 import { KINDS } from "./sheets";
 import { TaskSheet } from "./TaskSheet";
 import { useHome } from "./useHome";
-
-/** The tasks of one frequency, with a sort of their own. */
-function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTask[]; onOrder: (ids: string[]) => void; children: ReactNode }) {
-  const sort = useSort(tasks.map((task) => ({ key: task.id, name: task.name })), onOrder);
-  return (
-    <Section
-      label={name}
-      heading={name}
-      end={
-        <OnBand>
-          {sort.back}
-          {sort.button}
-        </OnBand>
-      }
-    >
-      {children}
-    </Section>
-  );
-}
 
 /** Where the tasks of a list are tracked, which there are, in what order, and new ones. A tap on one opens it. */
 export function HomeEdit({ onClose }: { onClose: () => void }) {
@@ -96,9 +77,9 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           />
         )}
         {[...inGroups(tasks.filter((one) => !one.archived && !one.paperOnly)), { name: "Only on paper", tasks: tasks.filter((one) => !one.archived && one.paperOnly) }].filter((group) => group.tasks.length > 0).map((group) => (
-          <Group key={group.name} name={group.name} tasks={group.tasks} onOrder={(ids) => void order(ids)}>
+          <SortedSection key={group.name} name={group.name} items={group.tasks} onOrder={(ids) => void order(ids)}>
             {list(group.name, group.tasks, true)}
-          </Group>
+          </SortedSection>
         ))}
         {paper && pages.length > 0 && (
           <Section heading="Printed pages" closed>

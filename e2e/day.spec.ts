@@ -394,7 +394,7 @@ test.describe("day", () => {
     for (const name of ["Colour", "Size"]) {
       await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
       expect(await margins("dialog", name === "Size" ? ".edit .name" : ".edit .tile", ".edit .act:last-child svg"), name).toEqual(same);
-      await page.getByRole("button", { name: "Back" }).click();
+      await page.getByRole("button", { name: "Back", exact: true }).click();
     }
   });
 
@@ -434,7 +434,7 @@ test.describe("day", () => {
       await open("Done");
       await expect(page.getByRole("dialog")).toHaveCount(0);
     };
-    for (const name of ["Calendar", "Settings", "Edit stool"]) {
+    for (const name of ["Calendar", "Settings", "Edit symptoms", "Edit stool"]) {
       await open(name);
       await look(name);
       if (name === "Edit stool") {
@@ -645,7 +645,7 @@ test.describe("day", () => {
     await page.goto("/day/");
     await page.addStyleTag({ content: "html:has(.day) { font-size: 22px !important; } .day .called { overflow-wrap: normal !important; }" });
     await page.getByRole("button", { name: "Add stool type 4" }).click();
-    await page.getByRole("button", { name: "Symptoms" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Symptoms" }).click();
     const split = await page.locator("dialog .called").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 2).map((box) => box.textContent));
     expect(split).toEqual([]);
     const spilt = await page.locator(".stretch:not([inert], .beside) .box > span").evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.textContent));
@@ -835,6 +835,7 @@ test.describe("day", () => {
       });
     await expect.poll(seen).toEqual({ some: true, cut: 0, off: 0 });
     const places = () => strips.evaluateAll((all) => all.map((el) => Math.abs(Math.round(el.scrollLeft / el.firstElementChild!.clientWidth))));
+    await strips.nth(1).evaluate((one) => one.scrollIntoView({ block: "center" }));
     const card = (await strips.nth(1).boundingBox())!;
     await page.mouse.move(card.x + card.width / 2, card.y + 20);
     await page.mouse.wheel(-card.width * 0.7, 0);

@@ -20,6 +20,8 @@ import { Section } from "./parts/Section";
 import { Confirm, Sheet } from "./parts/Sheet";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
+import { symptomsFrom } from "./symptoms/symptoms";
+import { useSymptoms } from "./symptoms/useSymptoms";
 import { savedAt, wholeDay } from "./time";
 import { weeklyText } from "./WeeklyEmail";
 import { useWorkout } from "./workout/useWorkout";
@@ -80,12 +82,13 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   );
 }
 
+const isSymptom = ({ table, row, base }: Entry) => table.startsWith("symptom_") || table === "checkins" || (table === "categories" && (row ?? base)?.item_type === "symptom");
 const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
 
 const isHome = ({ table }: Entry) => table.startsWith("home_");
 const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
 const isMessage = ({ table }: Entry) => table === "notes";
-const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isSymptom(entry) ? "symptoms" : isWorkout(entry) ? "workout" : "stool");
 
 function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
@@ -93,8 +96,8 @@ function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "home_tasks") return `${LISTS[isRoutine(entry) ? "routines" : "home"].title}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
-  const kind = isWorkout(entry) ? "Workout" : "Stool";
-  if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;
+  const kind = isSymptom(entry) ? AREAS.symptoms.name : isWorkout(entry) ? "Workout" : "Stool";
+  if (!["stool_logs", "workout_logs", "symptom_logs", "checkins"].includes(entry.table)) return `Edit ${kind.toLowerCase()}`;
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
 
@@ -113,6 +116,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     ...named(AREAS.stool.name, layoutFacts(STOOL_SHEET, layoutOf(STOOL_SHEET, preferences))),
     ...(Object.keys(OWN) as OwnSection[]).map((section) => ({ name: SECTIONS[section], value: choicesOf(section, rows("stool_options"), preferences).map((choice) => choice.name).join(", ") })),
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
+    { name: "Order of symptoms", value: symptomsFrom(rows("symptom_items"), preferences).map((symptom) => symptom.name).join(", ") },
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days shown", value: String(daysShown(preferences)) },
     ...(["routines", "home"] as const).map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
@@ -125,6 +129,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
 function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
   const { rows } = useData();
   const { exercises } = useWorkout();
+  const { symptoms, groups } = useSymptoms();
   const { us, tasks, names } = useHome("home");
   const { tasks: routines } = useHome("routines");
   const stoolFacts = useStoolFacts();
@@ -142,6 +147,9 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
       const exercise = exercises.find((other) => other.id === row.item_id);
       return [{ name: "Exercise", value: exercise?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Amount", value: exercise ? amount(row as Lift, exercise) : String(row.weight_kg) }];
     }
+    if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }];
+    if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
+    if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, { name: "Note", value: String(row.symptoms_note ?? "") }];
     if (table === "home_task_entries") {
       const [did] = doneFrom([row], us);
       return did ? [{ name: "Task", value: [...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];

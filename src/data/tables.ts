@@ -37,7 +37,7 @@ export const TABLES = {
   stool_logs: { key: ["id"], versioned: true },
   stool_options: { key: ["id"], versioned: true },
   period_logs: { key: ["date"], versioned: true },
-  checkins: { key: ["date"], versioned: true },
+  checkins: { key: ["date"], versioned: true, columns: true },
   blood_pressure: { key: ["id"], versioned: true },
   journal_entries: { key: ["id"], versioned: true },
   home_tasks: { key: ["id"], versioned: true, shared: true, columns: true },

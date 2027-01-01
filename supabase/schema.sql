@@ -238,6 +238,8 @@ create table public.checkins (
   energy smallint check (energy between 1 and 5),
   overwhelm smallint check (overwhelm between 1 and 5),
   note text,
+  -- About the symptoms of that day, all in one place.
+  symptoms_note text,
   updated_at timestamptz not null default now(),
   primary key (user_id, date)
 );

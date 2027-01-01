@@ -23,6 +23,7 @@ byText.set(readFileSync(font, "utf8").trim(), ["Inter, the typeface"]);
 byText.set(readFileSync("src/day/parts/name-LICENSE.txt", "utf8").trim(), ["Montserrat Alternates, the lettering of the name"]);
 byText.set(readFileSync("src/day/stool/tabler-LICENSE.txt", "utf8").trim(), ["Tabler Icons, the outline of the icon of Stool and a picture for tasks"]);
 byText.set(readFileSync("src/day/parts/hugeicons-LICENSE.txt", "utf8").trim(), ["Hugeicons, the icons and pictures for tasks"]);
+byText.set(readFileSync("src/day/symptoms/uix-LICENSE.txt", "utf8").trim(), ["UIX Icons, the pictures of symptoms"]);
 byText.set(readFileSync("src/day/parts/lucide-lab-LICENSE.txt", "utf8").trim(), ["Lucide Lab, a picture for tasks"]);
 
 const line = "=".repeat(72);

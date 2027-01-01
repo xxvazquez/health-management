@@ -31,7 +31,7 @@ export function WeeklyEmail() {
   const at = hourOf(preferences);
   const without = withoutIn(preferences);
   const offered = [
-    ...AREA_NAMES.filter((area) => area !== "period" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
+    ...AREA_NAMES.filter((area) => area !== "period" && area !== "symptoms" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
     ...(usFrom(rows("partner_links"), owner).partner ? [{ id: "home", name: LISTS.home.title, icon: "home" as const }] : []),
   ];
   const count = (id: string, on: boolean) =>

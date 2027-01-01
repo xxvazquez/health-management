@@ -9,6 +9,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Save a copy](#save-a-copy)
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
+- [Symptoms](#symptoms)
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
 - [Routines](#routines)
@@ -73,7 +74,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useSymptomsDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
@@ -89,6 +90,9 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `stoolIcons` | One stool to fill in, one to read, Edit stool, the drawings |
 | | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
+| `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, which come up most, new ones, the note of a day |
+| | `SymptomsCard`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | The card, its note, Edit symptoms, its sheets for a symptom and for a group, the picture of each |
+| | `useSymptoms.ts` | The symptoms, their groups and everything recorded for them |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the icon of each |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
@@ -169,8 +173,8 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading of Stool and Workout says "Log · Sat 19 Dec", and Routines has a line with the day, both with "Back to today" |
+| An earlier day | Stool, Symptoms, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading of Stool and Workout says "Log · Sat 19 Dec", and Symptoms and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
 | Dates in Stool and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
@@ -187,6 +191,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | Opened from | Shows (`Calendar`) | Legend |
 |---|---|---|
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
+| Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
 | Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |
@@ -219,6 +224,28 @@ Every section except Type can also be archived as a whole.
 - **Renaming:** a tap on a word opens it. Every stool that has it shows the new name, but none is changed: the stored word stays, and the name is a setting beside it. So the first name stays taken.
 - **Paper and Cleaned with** share a column, so a word can only be in one of them.
 - **Stored in:** [data model → Stool](data-model.md#stool).
+
+## Symptoms
+
+| What | Rule |
+|---|---|
+| A tap | Records the symptom for the day of the card, and another takes it away (`tap`). Tapped again after that, the same record comes back |
+| How strong it was | Isn't asked. A record that has a number says so in its row, "Strength 3". Up to 28 August 2026 every one was stored as 1, so there a 1 says nothing and isn't shown (`strengthOf`) |
+| A day without one | Is unknown, never a day free of symptoms |
+| The last day | At the margin of each row, as in [Routines](#routines): "2d", or the date after a tap. Never in red, because nothing is planned |
+| Most often | With more than eight symptoms, the five recorded on most of the last 30 days stand first as well (`oftenOf`). Today doesn't count, so none moves while one records. Each keeps its place in its group |
+| Groups | The person's own. They start closed when Most often is there, and stay as they were left. The number beside a name says how many of it are recorded that day |
+| An archived symptom | Still stands in the card on a day it was recorded |
+| The note | One for each day, about all of its symptoms. Saved while it is typed. On an earlier day it asks first, as a tap does |
+| The picture | Found by the words in its name (`SymptomIcon`). One whose name says nothing that can be shown has a thermometer |
+
+### Edit symptoms
+
+- **Renaming:** always possible, because records point to the symptom and not to its name.
+- **Names:** two symptoms can't share one, also when one is archived. Adding the name of an archived one brings that one back.
+- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name and its place. One without symptoms is shown nowhere.
+- **Deleting a symptom:** only while nothing is recorded for it.
+- **Stored in:** [data model → Symptoms](data-model.md#symptoms).
 
 ## Workout
 
@@ -670,6 +697,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
+| `SortedSection` | One group of such a list, with a sort of its own in its heading, and a pencil when the group itself can be changed |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save, or another word such as Send, at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |

@@ -52,6 +52,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 }
 /* One colour for each area, and for nothing else: all as muted as each other. The green of the home is a little deeper, because the page is close to a pale green. */
 .day .c-stool { --s: #b8a496; --k: var(--ink); --gain: #96806f; }
+.day .c-symptoms { --s: #b5aecb; --k: var(--ink); --gain: #857da3; }
 .day .c-workout { --s: #b0bccd; --k: var(--ink); --gain: #7a8ba5; }
 .day .c-home { --s: #85a9a3; --k: #263836; --gain: #66897f; }
 .day .c-routines { --s: #d3c9b3; --k: var(--ink); --gain: #968f7d; }
@@ -64,9 +65,9 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-partner { --s: var(--partner); --k: var(--ink); }
 .day .c-both { --s: linear-gradient(90deg, var(--me) calc(50% - .5px), var(--card) 0 calc(50% + .5px), var(--partner) 0); --k: var(--ink); }
 /* The heading of a section: the colour of its area, paler, and still clearly darker than the page. */
-.day, .day :is(.c-stool, .c-workout, .c-routines, .c-period, .c-home, .c-messages, .c-app) { --band: color-mix(in srgb, var(--s) 46%, var(--card)); --bar-tone: color-mix(in srgb, var(--s) 78%, var(--card)); }
+.day, .day :is(.c-stool, .c-symptoms, .c-workout, .c-routines, .c-period, .c-home, .c-messages, .c-app) { --band: color-mix(in srgb, var(--s) 46%, var(--card)); --bar-tone: color-mix(in srgb, var(--s) 78%, var(--card)); }
 /* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen or done is as strong as the header. A person keeps the colour of the week. */
-.day :is(.c-stool, .c-workout, .c-home, .c-routines, .c-period) { --field: color-mix(in srgb, var(--s) 38%, var(--card)); --m: var(--bar-tone); --bar-soft: color-mix(in srgb, var(--gain) 62%, var(--card)); }
+.day :is(.c-stool, .c-symptoms, .c-workout, .c-home, .c-routines, .c-period) { --field: color-mix(in srgb, var(--s) 38%, var(--card)); --m: var(--bar-tone); --bar-soft: color-mix(in srgb, var(--gain) 62%, var(--card)); }
 .day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
 /* Routines are of one person, so what is done has their own colour and not that of who did it. */
 .day .c-routines .c-me { --s: inherit; --k: inherit; }

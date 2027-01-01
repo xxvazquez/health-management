@@ -123,7 +123,7 @@ grant select, insert, update, delete on
   public.categories, public.food_items, public.supplement_items, public.habit_items, public.symptom_items, public.workout_items,
   public.food_logs, public.supplement_logs, public.habit_logs, public.symptom_logs,
   public.food_diary, public.supplement_diary, public.habit_diary, public.symptom_diary, public.workout_diary,
-  public.stool_logs, public.stool_options, public.workout_logs, public.workout_plans, public.period_logs, public.push_subscriptions,
+  public.stool_logs, public.stool_options, public.workout_logs, public.workout_plans, public.period_logs, public.checkins, public.push_subscriptions,
   public.partner_invites, public.partner_links, public.notes,
   public.doctor_specialties, public.doctors, public.doctor_appointments, public.doctor_appointment_tasks
   to authenticated;
@@ -496,6 +496,24 @@ select public.test_assert_raises(
   $sql$insert into public.period_logs (id, user_id, date, intensity)
        values ('99a00000-0000-0000-0000-00000000099a', '11111111-1111-1111-1111-111111111111', '2026-01-01', 'Medium')$sql$,
   'period_logs: user_id cannot be spoofed on INSERT'
+);
+
+-- ============================================================================
+-- checkins (PK is user_id + date — one row per day)
+-- ============================================================================
+
+select public.test_switch_user('11111111-1111-1111-1111-111111111111');
+insert into public.checkins (user_id, date, symptoms_note) values ('11111111-1111-1111-1111-111111111111', '2026-01-01', 'A''s note');
+
+select public.test_switch_user('22222222-2222-2222-2222-222222222222');
+select public.test_assert(
+  (select count(*) from public.checkins where symptoms_note = 'A''s note') = 0,
+  'checkins: user B cannot SELECT user A''s day'
+);
+select public.test_assert_raises(
+  $sql$insert into public.checkins (user_id, date, symptoms_note)
+       values ('11111111-1111-1111-1111-111111111111', '2026-01-02', 'not mine')$sql$,
+  'checkins: user_id cannot be spoofed on INSERT'
 );
 
 -- ============================================================================

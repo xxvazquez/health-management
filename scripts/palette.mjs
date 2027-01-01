@@ -53,7 +53,7 @@ y += 132;
 
 heading("Areas", "The large colour is the header. Below it: the icons, and the line of a graph.");
 {
-  const list = [["Stool", "stool", "Taupe"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"], ["Messages", "messages", "Mauve"]];
+  const list = [["Stool", "stool", "Taupe"], ["Symptoms", "symptoms", "Lilac"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"], ["Messages", "messages", "Mauve"]];
   const w = (INNER - GAP * (list.length - 1)) / list.length;
   list.forEach(([name, key, words], i) => {
     const x = SIDE + i * (w + GAP);

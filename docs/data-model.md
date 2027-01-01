@@ -1,9 +1,10 @@
 # Data model
 
-What Lauva stores for **stool**, **workout**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **workout**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
+- [Symptoms](#symptoms)
 - [Workout](#workout)
 - [Our home](#our-home)
 - [Routines](#routines)
@@ -17,9 +18,12 @@ What Lauva stores for **stool**, **workout**, **routines**, **home tasks** and *
 |---|---|---|
 | `stool_logs` | One stool per row | Added, changed, deleted |
 | `stool_options` | The person's own words for the stool sheet | Added, archived, deleted. Never renamed here: see `names` under [Settings](#settings) |
+| `symptom_items` | The person's symptoms | Added, renamed, moved to another group, archived. Deleted only if nothing is recorded |
+| `symptom_logs` | One symptom on one day per row | Added, deleted |
+| `checkins` | One row per day, with the note about its symptoms | Its note added and changed |
 | `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
-| `categories` | The group every exercise belongs to in the database | Added when there is none |
+| `categories` | The groups of symptoms, and the group every exercise belongs to in the database | Of symptoms added, renamed and moved. Of exercises added when there is none |
 | `user_preferences` | The person's [settings](#settings), such as how the stool sheet is arranged | Changed |
 | `home_tasks` | The home tasks two people share, and the [routines](#routines) of one | Added, changed, archived. Deleted only if nothing is recorded |
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
@@ -101,6 +105,48 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 | Cleaned with | `hygiene` | `washed` |
 | Time on toilet | `time_on_toilet_minutes`, `time_on_toilet_or_more` (30 with it means "30+") | |
 | Note | `note` | |
+
+## Symptoms
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#dedbe9", "primaryBorderColor": "#5b5478", "primaryTextColor": "#1f2b30", "lineColor": "#5b5478", "tertiaryColor": "#f5f4f9", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#f5f4f9"}}}%%
+erDiagram
+    CATEGORIES ||--o{ SYMPTOM_ITEMS : groups
+    SYMPTOM_ITEMS ||--o{ SYMPTOM_LOGS : "days"
+    USER ||--o{ CHECKINS : "a note a day"
+
+    CATEGORIES {
+        uuid id PK
+        text item_type "symptom"
+        text name "unique per person"
+        integer sort_order "place on the card"
+    }
+    SYMPTOM_ITEMS {
+        uuid id PK
+        text name "unique per person"
+        uuid category_id FK
+        boolean is_archived "archived"
+        date created_date
+        timestamptz updated_at
+    }
+    SYMPTOM_LOGS {
+        uuid id PK
+        uuid item_id FK
+        date date
+        numeric value "how strong, 1 to 3, or empty"
+        timestamptz updated_at
+    }
+    CHECKINS {
+        date date PK
+        text symptoms_note "about all symptoms of the day"
+        timestamptz updated_at
+    }
+```
+
+- **A day without a row is unknown.** It never means a day free of symptoms.
+- **`value` is empty** in what the app records. Older rows keep theirs. Up to 28 August 2026 it is always 1, so there it says nothing about how strong a symptom was.
+- **Two rows of one symptom on a day** count once, and a tap takes both away.
+- **`checkins`** has other columns too, which the app leaves as they are. Different columns changed on two phones go together.
 
 ## Workout
 
@@ -274,7 +320,7 @@ erDiagram
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>`, and of the exercises, under `workout` |
+| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms` |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
