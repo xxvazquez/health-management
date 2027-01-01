@@ -16,13 +16,14 @@
 .day .card > h2 > .fold > small + svg:last-child { margin-left: 0; }
 .day .card:has(> h2 > .fold:not([aria-expanded="true"])) { padding-bottom: 0; }
 .day .card > h2:has(> .fold:not([aria-expanded="true"])) { margin-bottom: 0; }
-.day .card { position: relative; }
-.day .corner { position: absolute; top: 3px; right: calc(var(--side) - (var(--box) - var(--gap) - var(--icon)) / 2); display: flex; }
+/* An icon in the header takes this much of it. */
+.day .card { --tool: calc(var(--box) - var(--gap)); position: relative; }
+.day .corner { position: absolute; top: 3px; right: calc(var(--side) - (var(--tool) - var(--icon)) / 2); display: flex; }
 /* The arrow of the header keeps its place at the margin, so what else is there stands before it. */
 .day .card > h2:has(> .fold) ~ .corner { right: calc(var(--side) + 20px); }
 .day .corner { color: var(--k); }
 .day .corner .word { padding: 0 var(--gap); }
-.day .corner .icon { width: calc(var(--box) - var(--gap)); color: var(--k); }
+.day .corner .icon { width: var(--tool); color: var(--k); }
 /* The earlier day a card is on, in a band like that of a heading, when no heading says it. */
 .day .card > h3.on-day { min-height: calc(var(--box) - var(--gap)); margin: 0; }
 .day .card > h2:has(+ .corner + .on-day) { margin-bottom: 0; }
@@ -33,5 +34,5 @@
   .day .card:has(.week) > .corner .calendar { display: none; }
   .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold { line-height: 1.2; }
   .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:first-child { display: none; }
-  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:last-child { margin-left: calc(4 * (var(--box) - var(--gap)) + var(--gap) + 4px); }
+  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:last-child { margin-left: calc(4 * var(--tool) + var(--gap) + 4px); }
 }
