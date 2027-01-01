@@ -53,6 +53,13 @@ describe("sheetPages", () => {
     expect(changeTask(old, { ...old })).toEqual([]);
   });
 
+  it("never leaves chosen days on a task that isn't of every day, also when they were added while it was open", () => {
+    const [opened] = tasksFrom([{ id: "a", name: "A", category: "", repeat: "daily", days: [], is_shared: true }]);
+    for (const other of [{ repeat: "weekdays" }, { repeat: "weekly" }, { every: 2, starts: "2027-01-01" }] as Partial<HomeTask>[])
+      expect(changeTask(opened, { ...opened, ...other })).toMatchObject([{ edit: { days: [] } }]);
+    expect(changeTask(opened, { ...opened, days: [0, 2] })).toEqual([{ table: "home_tasks", edit: { id: "a", days: [0, 2] } }]);
+  });
+
   it("lists daily pages first, then weekly, monthly and seasonal", () => {
     const pages = sheetPages([task({ repeat: "quarterly", category: "S" }), task({ repeat: "monthly", category: "M" }), task({ repeat: "weekdays", category: "D" })]);
     expect(pages.map((p) => p.kind)).toEqual(["daily", "monthly", "seasonal"]);

@@ -314,7 +314,7 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
   per_period: perPeriod,
   note: tidy(note),
   print_note: !noteInApp,
-  days: days.length < 7 ? days : [],
+  days: repeat === "daily" && every < 2 && days.length < 7 ? days : [],
   section: tidy(section),
   icon,
   remind_from: remindFrom || null,
@@ -323,8 +323,11 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
 /** Only what differs from the task as it was opened, so that what the other person changed meanwhile stays. */
 export function changeTask(before: HomeTask, words: TaskWords): Change[] {
   const was = columns(before);
-  const changed = Object.fromEntries(Object.entries(columns(words)).filter(([column, value]) => JSON.stringify(value ?? null) !== JSON.stringify(was[column] ?? null)));
+  const now = columns(words);
+  const changed = Object.fromEntries(Object.entries(now).filter(([column, value]) => JSON.stringify(value ?? null) !== JSON.stringify(was[column] ?? null)));
   if (!Object.keys(changed).length) return [];
+  // The days only mean something for one of every day, so they go along with how often it comes, whatever was stored meanwhile.
+  if ("repeat" in changed || "every" in changed) changed.days = now.days;
   // A page of its own would win over the category.
   return [{ table: "home_tasks", edit: { id: before.id, ...changed, ...("category" in changed && { page: "" }) } }];
 }

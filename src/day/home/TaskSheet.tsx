@@ -18,7 +18,7 @@ import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
 import { useHome } from "./useHome";
-import { canRemind, isDaily, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
+import { canRemind, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
 
 /** The first ones stand on the page itself. */
 const COMMON: Record<ListName, string[]> = {
@@ -42,12 +42,11 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
   const [today] = useState(() => dayOf(new Date()));
   const every = words.every ?? 1;
   const own = every > 1;
-  /** Working days are all five, so days chosen for every day end there. */
-  const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts: every > 1 ? starts : task?.starts, ...(repeat === "weekdays" && { days: [] }) });
+  const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts: every > 1 ? starts : task?.starts });
   const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
     if (name.isIn(taken(name.word, words.repeat))) return undefined;
-    return onSave({ ...words, name: name.word, days: isDaily(now) && !own ? words.days : [], remindFrom: reminds(now) ? words.remindFrom : "" });
+    return onSave({ ...words, name: name.word, remindFrom: reminds(now) ? words.remindFrom : "" });
   };
   const typed: TaskWords = { ...words, name: name.word };
   const differs = Object.fromEntries((Object.keys(typed) as (keyof TaskWords)[]).filter((key) => String(typed[key] ?? "") !== String(before[key] ?? "")).map((key) => [key, typed[key]]));
