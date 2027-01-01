@@ -12,21 +12,11 @@ import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
-import { countOf, doneFrom, inGroups, isLate, isOff, lastDone, markedAt, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
+import { countOf, doneFrom, inGroups, isLate, isOff, lastDone, markedAt, onSheet, partsOf, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
 import { useHome } from "./useHome";
 import { WhoBox } from "./WhoBox";
-
-/** More than this in one group gets smaller headings inside it. */
-const LONG = 6;
-/** Those headings: the category of a home task, or the part of the day of a routine. */
-function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
-  const nameOf = (task: HomeTask) => (task.shared ? task.category : task.section || task.category) ?? "";
-  const names = [...new Set(tasks.map(nameOf))];
-  if (tasks.length <= LONG || names.length < 2) return [{ name: "", tasks }];
-  return names.map((name) => ({ name: name || "Other", tasks: tasks.filter((task) => nameOf(task) === name) }));
-}
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
  * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards. */

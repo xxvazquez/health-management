@@ -504,6 +504,21 @@ it("marks a season from paper on its row, gives it to the other one, and takes i
   Reflect.deleteProperty(document, "elementFromPoint");
 });
 
+it("has the same smaller headings on paper as on the card, in a section of more than six", async () => {
+  for (const n of [1, 2, 3, 4, 5]) put(`x${n}`, { name: `Extra ${n}`, category: n > 3 ? "Garden" : "Kitchen", sort_order: 2 + n });
+  await start();
+  const headings = () => screen.getAllByRole("heading", { level: 4 }).map((one) => one.textContent);
+  await screen.findByRole("heading", { level: 4, name: "Garden" });
+  const card = headings();
+  await press("Garden");
+  await track("paper");
+  await screen.findByRole("button", { name: "All of Bed" });
+  expect(headings()).toEqual(card);
+  expect(screen.queryByRole("button", { name: "All of Extra 5" })).toBeNull();
+  await press("Garden");
+  await screen.findByRole("button", { name: "All of Extra 5" });
+});
+
 it("fills in an earlier month from paper, picked at the top", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
   try {

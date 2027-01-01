@@ -129,6 +129,16 @@ export function doneFrom(rows: Row[], { me }: Us): Done[] {
 const groupOf = (task: HomeTask) => GROUPS.find((group) => group.fits(task))!;
 export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => groupOf(task) === group) })).filter((group) => group.tasks.length > 0);
 
+/** More than this in one group gets smaller headings inside it. */
+const LONG = 6;
+/** Those headings: the category of a home task, or the part of the day of a routine. */
+export function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
+  const nameOf = (task: HomeTask) => (task.shared ? task.category : task.section || task.category) ?? "";
+  const names = [...new Set(tasks.map(nameOf))];
+  if (tasks.length <= LONG || names.length < 2) return [{ name: "", tasks }];
+  return names.map((name) => ({ name: name || "Other", tasks: tasks.filter((task) => nameOf(task) === name) }));
+}
+
 const COVERS: Record<Repeat, Covers> = { daily: "day", weekdays: "day", weekly: "week", monthly: "month", quarterly: "quarter", "twice-yearly": "quarter" };
 /** What one circle on the sheet of this task stands for. */
 export const coversOf = (task: HomeTask) => COVERS[task.repeat];

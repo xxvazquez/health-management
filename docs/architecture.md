@@ -333,7 +333,7 @@ A task stands below the first heading it fits, by how often it is planned (`GROU
 | Some days | Only on some weekdays, or once in so many days |
 | Weekly, Monthly, Every 3 months, Twice a year | As their name says |
 
-A group of more than six has smaller headings inside: the category of a home task, or the part of the day of a routine.
+A group of more than six has smaller headings inside: the category of a home task, or the part of the day of a routine (`partsOf`). They are the same on the card and in the month from paper, and stay open or closed in both. Edit has one list for each frequency, because its order also says which of these headings comes first.
 
 ### In the calendar
 

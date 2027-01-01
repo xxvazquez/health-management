@@ -13,7 +13,7 @@ import { Ticked } from "../parts/Ticked";
 import { useChanges } from "../parts/useSaving";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
-import { addDone, after, comesIn, coversOf, doneFrom, give, inGroups, isOthers, nextOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
+import { addDone, after, comesIn, coversOf, doneFrom, give, inGroups, isOthers, nextOf, partsOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
 import { circlesOf } from "./sheets";
 import { useHome } from "./useHome";
@@ -164,7 +164,15 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
       {onMonth && <Row picture={<Tile icon="calendar" />} name="Month" end={<Month month={month} last={today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={onMonth} />} />}
       {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
         <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
-          {group.tasks.map(row)}
+          {partsOf(group.tasks).map(({ name, tasks }) =>
+            name ? (
+              <Section key={name} small heading={name} label={name} keep={`${list} ${group.name} ${name}`}>
+                {tasks.map(row)}
+              </Section>
+            ) : (
+              tasks.map(row)
+            ),
+          )}
         </Section>
       ))}
       {asked && (
