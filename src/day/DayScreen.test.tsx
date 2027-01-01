@@ -189,6 +189,19 @@ describe("stool on Day", () => {
     }
   });
 
+  it("after midnight still counts for the day before, until 3", async () => {
+    const night = new Date(`${addDays(today, 1)}T01:30`);
+    vi.useFakeTimers({ toFake: ["Date"], now: night });
+    try {
+      await open();
+      tap("Add stool type 4");
+      await sheet();
+      await waitFor(() => expect(stools()).toMatchObject([{ date: today, logged_at: night.toISOString() }]));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("just added goes away with Cancel, and asks first once it holds something", async () => {
     await open();
     tap("Add stool type 4");
