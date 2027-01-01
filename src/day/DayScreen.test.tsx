@@ -8,7 +8,7 @@ import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "./DayScreen";
-import { addDays, clockOf, dayAndMonth, dayOf, earlierDay, momentOf, namedDay, wholeDay } from "./time";
+import { addDays, clockOf, dayAndMonth, dayOf, earlierDay, momentOf, wholeDay } from "./time";
 
 const ME = "me";
 let far: ReturnType<typeof imitateServer>;
@@ -158,7 +158,7 @@ describe("stool on Day", () => {
     expect([before, momentOf(day, clockOf(new Date()))]).toContain(stools()[0].logged_at);
     tap("Symptoms", panel);
     tap("Mucus", panel);
-    fireEvent.click(within(panel).getByRole("button", { name: new RegExp(`^${namedDay(day)}, \\d\\d:\\d\\d$`) }));
+    fireEvent.click(within(panel).getByRole("button", { name: new RegExp(`^${earlierDay(day, today)}, \\d\\d:\\d\\d$`) }));
     for (const [name, index] of [["Hours", 7], ["Minutes", 5]] as const) {
       const wheel = within(panel).getByRole("spinbutton", { name });
       wheel.scrollTop = index * 34;
