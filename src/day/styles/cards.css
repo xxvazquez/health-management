@@ -27,5 +27,11 @@
 .day .card > h3.on-day { min-height: calc(var(--box) - var(--gap)); margin: 0; }
 .day .card > h2:has(+ .corner + .on-day) { margin-bottom: 0; }
 .day .card > .on-day + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--card); }
-/* The narrowest phones have no room for it. A tap on today opens the calendar there. */
-@media (max-width: 350px) { .day .card:has(.week) > .corner .calendar { display: none; } }
+/* The narrowest phones have no room for it. A tap on today opens the calendar there.
+   Beside four others the title has no room for an icon of its own, and two lines where it needs them. */
+@media (max-width: 350px) {
+  .day .card:has(.week) > .corner .calendar { display: none; }
+  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold { line-height: 1.2; }
+  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:first-child { display: none; }
+  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:last-child { margin-left: calc(4 * (var(--box) - var(--gap)) + var(--gap) + 4px); }
+}

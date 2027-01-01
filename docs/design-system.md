@@ -87,6 +87,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 - **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
 - **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
 - **Larger text on the phone:** what stands at the right of a row goes below its name, so no word is split. A long title of a sheet takes two lines rather than touch the words beside it. Text in the week strip and in a box to choose from stops growing where it would no longer fit.
+- **The narrowest phones** (350px and less): beside four icons the title of a card has no icon of its own, and two lines where it needs them.
 - **Long names** break between their words, "Tidy the / living room". Only one of 12 letters or more may get a hyphen, where the phone knows the language. One saved longer than its lines ends in "…" and is whole everywhere else.
 
 | Date | Such as |
