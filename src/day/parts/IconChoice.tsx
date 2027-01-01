@@ -12,6 +12,8 @@ import { Sheet, Tools } from "./Sheet";
 const FEW = 14;
 /** As many as are drawn at first, and again each time the end comes near. */
 const PART = 140;
+/** An icon in its box. */
+const drawn = (key: string) => <Picture icon={key} name="" size={20} />;
 
 /** An icon to choose, the same wherever something can have one: a few common ones, and behind All every
  * icon there is, with a search. A tap on the chosen one takes it away. */
@@ -31,7 +33,7 @@ export function IconChoice({ tone, common, chosen, onPick }: { tone: string; com
         words={words}
         chosen={chosen ? [chosen] : []}
         name={nameOf}
-        inside={(key) => <Picture icon={key} name="" size={20} />}
+        inside={drawn}
         end={
           <OnBand>
             <Word onClick={() => setOpen(true)}>All</Word>
@@ -74,7 +76,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const wanted = useDeferredValue(typed).trim();
   const found = all && wanted ? search(all, wanted) : (all ?? []);
   const some = found.slice(0, shown);
-  const box = { chosen: chosen ? [chosen] : [], name: nameOf, inside: (key: string) => <Picture icon={key} name="" size={20} />, onPick };
+  const box = { chosen: chosen ? [chosen] : [], name: nameOf, inside: drawn, onPick };
   return (
     <Sheet title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
       <div className="search">
