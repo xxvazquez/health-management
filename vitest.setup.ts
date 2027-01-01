@@ -9,6 +9,7 @@ if (typeof window !== "undefined") {
   // jsdom has none. Nothing is ever scrolled there.
   window.IntersectionObserver ??= class {
     observe() {}
+    unobserve() {}
     disconnect() {}
   } as unknown as typeof IntersectionObserver;
 }
