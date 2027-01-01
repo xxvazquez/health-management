@@ -21,6 +21,8 @@ Built with a Supabase project it asks to sign in; without one it opens with samp
 
 ## What it has
 
+<img src="docs/images/app.webp" alt="Diary, Trends and Home with sample data" width="800">
+
 Three places at the bottom: Diary to record, Trends to see what changed, and Home for what two people do together. `/demo` has the same with sample data, open to anyone. Once opened, it also works without a connection.
 
 | Part | What it does |
