@@ -18,7 +18,7 @@ export interface Days {
   trend: Trend | null;
 }
 /** One that comes less often, by its records. */
-export interface Rare {
+interface Rare {
   task: HomeTask;
   n: number;
   last: Done;

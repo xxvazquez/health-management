@@ -39,6 +39,7 @@ import { usePeriod } from "./period/usePeriod";
 import { Week, type Boxes } from "./Week";
 import { useWorkoutDay } from "./workout/useWorkoutDay";
 import "./styles/index.css";
+import { some } from "../../supabase/functions/_shared/records";
 
 const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links", "habit_items", "habit_logs", "notes"];
 
@@ -320,7 +321,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   );
 }
 
-const changes = (n: number) => `${n} ${n === 1 ? "change" : "changes"}`;
+const changes = (n: number) => some(n, "change");
 
 /** The first card of the page. What needs an answer comes first. */
 function Unsent({ waiting, unreachable, problems, onOpen }: { waiting: number; unreachable: boolean; problems: Entry[]; onOpen: () => void }) {

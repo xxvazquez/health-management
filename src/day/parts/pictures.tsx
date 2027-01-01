@@ -73,7 +73,7 @@ const ABOUT: [RegExp, string][] = [
   [/\b(shop|groceries)/, "shopping-cart"], [/\b(laundry|washing)/, "washing-machine"], [/\b(clothes|iron|ironing)\b/, "shirt"], [/\b(rubbish|garbage|trash|bin)\b/, "trash-2"], [/\btoilet/, "toilet"], [/\bfridge/, "refrigerator"], [/\boven/, "hugeicons:oven"], [/\bmirror/, "mirror-round"], [/\bgrill/, "hugeicons:bbq-grill"], [/\bcupboard/, "hugeicons:cabinet-01"], [/\bsponge/, "hugeicons:cleaning-bucket"], [/\bsink/, "hugeicons:sink-02"], [/\bwindow/, "tabler:window"], [/\btowel/, "towel-rack"],
   [/\b(vacuum|hoover)/, "hugeicons:vacuum-cleaner"], [/\bmop/, "mop"], [/\bsweep/, "broom"], [/\bdust/, "feather"], [/\b(clean|tidy|wipe)/, "brush-cleaning"], [/\b(plant|flower|garden)/, "sprout"],
 ];
-export const pictureFor = (name: string): string | null => {
+const pictureFor = (name: string): string | null => {
   const found = ABOUT.find(([word]) => word.test(name.toLowerCase()));
   return found ? keyOf(found[1]) : null;
 };

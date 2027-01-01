@@ -8,8 +8,9 @@ import { pastDay, pastDays } from "../time";
 import { clearlyIn, cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { spanOf } from "./weeks";
 import { amountOf, cyclesOf, HOURS, hoursOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen, WAITS, waitsOf } from "./stools";
+import { some } from "../../../supabase/functions/_shared/records";
 
-export const stoolsIn = (n: number) => `${n} ${n === 1 ? "stool" : "stools"}`;
+export const stoolsIn = (n: number) => some(n, "stool");
 
 /** "4", or "4.5" with half a stool. */
 export const tenths = (n: number) => `${Math.round(n * 10) / 10}`;

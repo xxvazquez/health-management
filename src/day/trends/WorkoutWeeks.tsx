@@ -12,6 +12,7 @@ import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendsOf } from "./statistics";
 import { beginOf, daysOfWeeks, lastOf, mostOfWeeks, monthsOf, spanOfWeeks, whenOf, type Weeks } from "./weeks";
+import { some } from "../../../supabase/functions/_shared/records";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
 
@@ -42,7 +43,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
     <Card title={AREAS.workout.name} icon={AREAS.workout.icon} tone="workout" {...folding}>
       {total > 0 && (
         <Amounts>
-          <Reading value={`${total} ${total === 1 ? "day" : "days"}`} when={`with a workout, ${spanOfWeeks(weeks, start)}`} />
+          <Reading value={some(total, "day")} when={`with a workout, ${spanOfWeeks(weeks, start)}`} />
           {bars.length > 1 && (
             <>
               <Columns label={`Days with a workout in ${each > 1 ? "every four weeks" : "each week"}, ${most} at most`} groups={bars.map((n) => (n ? [{ n }] : null))} />

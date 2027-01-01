@@ -23,7 +23,7 @@ function turnedOff(owner: string, off: boolean) {
   }
 }
 
-export type Notifying = "on" | "off" | "blocked" | "unasked";
+type Notifying = "on" | "off" | "blocked" | "unasked";
 /** They are on until the person turns them off on this device. The phone itself can block them, and has to be asked once. */
 export function notifying(owner: string): Notifying {
   if (isOff(owner)) return "off";

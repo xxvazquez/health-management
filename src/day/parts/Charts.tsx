@@ -31,7 +31,7 @@ export const Footnote = ({ children }: { children: ReactNode }) => (
 );
 
 /** One place along the bottom of a graph and its value. */
-export interface Dot {
+interface Dot {
   at: number;
   value: number;
 }

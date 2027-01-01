@@ -35,6 +35,7 @@
     "eslint-config-next": "16.5.3",
     "fake-indexeddb": "^6.2.5",
     "jsdom": "^30.0.1",
+    "sharp": "^0.35.6",
     "typescript": "^5",
     "vitest": "^4.1.11"
   }

@@ -8,7 +8,7 @@ import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
 import { DATES, doneFrom, homeSettings, isDated, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
-import { useHome } from "./home/useHome";
+import { LISTS, useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
 import { Press } from "./parts/Button";
@@ -90,8 +90,8 @@ const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table ==
 function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
   if (entry.table === "period_logs") return row ? `Period, ${wholeDay(String(row.date))}` : "Period";
-  if (entry.table === "home_tasks") return `${isRoutine(entry) ? "Routines" : "Our home"}, ${String(row?.name ?? "a task")}`;
-  if (isHome(entry)) return "Our home";
+  if (entry.table === "home_tasks") return `${LISTS[isRoutine(entry) ? "routines" : "home"].title}, ${String(row?.name ?? "a task")}`;
+  if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
   const kind = isWorkout(entry) ? "Workout" : "Stool";
   if (entry.table !== "stool_logs" && entry.table !== "workout_logs") return `Edit ${kind.toLowerCase()}`;

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { some } from "../../../supabase/functions/_shared/records";
 import type { Who } from "../home/home";
-import type { useHome } from "../home/useHome";
+import { LISTS, type useHome } from "../home/useHome";
 import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Columns, Footnote, named } from "../parts/Charts";
@@ -33,7 +33,7 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
   const few = total.all < LEAST_FOR_PERCENT;
   const until = months.at(-1)?.until;
   return (
-    <Card title="Our home" icon={<Icon name="home" />} tone="home" {...folding}>
+    <Card title={LISTS.home.title} icon={<Icon name="home" />} tone="home" {...folding}>
       {total.all === 0 ? (
         <Quiet>No home tasks recorded in these weeks</Quiet>
       ) : (

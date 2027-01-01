@@ -111,7 +111,7 @@ async function fetchAll(table: string, column: string, values: string | string[]
   });
 }
 
-export interface ExportBundle {
+interface ExportBundle {
   exportedAt: string;
   userId: string;
   tables: Record<string, unknown[]>;

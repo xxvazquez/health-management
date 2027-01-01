@@ -8,6 +8,7 @@ import { columnsOf, type Days } from "./routines";
 import { planOf } from "./shares";
 import { beginOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
+import { some } from "../../../supabase/functions/_shared/records";
 
 export const FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -20,13 +21,13 @@ export function RoutineWeeks({ task, points, whole, weekdays, usual, says, start
   return (
     <Sheet title={task.name} icon={<Picture icon={task.icon ?? null} name={task.name} size={20} />} tone="routines" onClose={onClose}>
       <OwnPeriod {...choice} />
-      <Reading value={says} when={span ?? `in ${points.length} ${points.length === 1 ? "week" : "weeks"}`}>
+      <Reading value={says} when={span ?? `in ${some(points.length, "week")}`}>
         <PeriodChoice {...choice} />
       </Reading>
       <Footnote>
         <span>planned {planOf(task)}</span>
         <span>
-          {points.length} {points.length === 1 ? "week" : "weeks"} recorded
+          {some(points.length, "week")} recorded
         </span>
       </Footnote>
       <Amounts>
@@ -42,7 +43,7 @@ export function RoutineWeeks({ task, points, whole, weekdays, usual, says, start
           <Columns full={whole.length} label={weekdays.map((n, day) => `${FULL[day]} ${n}`).join(", ")} groups={weekdays.map((n) => (n ? [{ n }] : null))} names={named(WEEKDAYS)} />
           <Footnote>
             <span>
-              out of {whole.length} {whole.length === 1 ? "week" : "weeks"}
+              out of {some(whole.length, "week")}
             </span>
           </Footnote>
         </Section>

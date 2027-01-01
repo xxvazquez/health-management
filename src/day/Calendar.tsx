@@ -16,6 +16,7 @@ import { sidesOf, type Counts, type Who } from "./home/home";
 import { TypeIcon } from "./stool/stoolIcons";
 import { band, BANDS, clockIn, face, type Stool } from "./stool/stool";
 import { dateOfMonth, dayAndMonth, monthDays } from "./time";
+import { some } from "../../supabase/functions/_shared/records";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 
@@ -89,7 +90,7 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
               const kept = things?.byDay.get(date)?.filter(({ id }) => shows(id)) ?? [];
               const each = home?.counts.get(date);
               const did = home && each ? sidesOf(each, home.looks) : [];
-              const said = [dayAndMonth(date), bleeding && "period", faces.length && `${faces.length} ${faces.length === 1 ? "stool" : "stools"} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
+              const said = [dayAndMonth(date), bleeding && "period", faces.length && `${some(faces.length, "stool")} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={marking ? period.has(date) : date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
                   <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && alone && kept.length ? `t-thing c-${things.tone}` : shown ? `t-${band(faces[0])}` : undefined}>
