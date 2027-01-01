@@ -83,7 +83,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 - **A note** beside an answer goes below it as a whole when there is no room.
 - **Rank** comes from place and colour, then size. Nothing is bold.
 - **A form** has one size, `--text`, for what it asks and for every answer: typed, chosen from a menu or in a box. Its title is always larger and its headings always smaller. `FieldZoom.tsx` keeps an iPhone from zooming in on a field, so no field needs a size of its own.
-- **Smaller text on the phone** makes all sizes smaller together, and none goes below 11px.
+- **Smaller text on the phone** makes all sizes smaller together, and none goes below 11px. A heading stays between the names and the small grey text.
 - **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
 - **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
 - **Larger text on the phone:** what stands at the right of a row goes below its name, so no word is split. A long title of a sheet takes two lines rather than touch the words beside it. Text in the week strip and in a box to choose from stops growing where it would no longer fit.
@@ -106,7 +106,7 @@ While a record of an earlier day is added or changed, its day stands beside the 
 
 Every colour with its name and code is on the [palette](palette.md).
 
-- Every box has the colour of its section, and a chosen one that of the header with a small tick on its corner, so the words on it stay easy to read. Nothing chosen gets an outline.
+- Every box has the colour of its section, and a chosen one that of the header with a small tick on its corner, in the same place as in a row, so the words on it stay easy to read. Nothing chosen gets an outline.
 - In a row the tile is nearly white until it is done. Then it is a little darker with one small tick on its corner, and there is no other tick at the right.
 - The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above. Each box has the colour of its kind, and once one is chosen the others are paler.
 - What belongs to the whole app, such as Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
@@ -147,7 +147,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Card | White, with a fine edge and a soft shadow below it. On the sign-in it has the lighter shadow of the button |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |
-| Smaller heading inside a section | A band as high as the one above it and paler, with its name in line with the names below it, such as Kitchen inside Daily |
+| Smaller heading inside a section | A band as high as the one above it, with the same text size and paler, with its name in line with the names below it, such as Kitchen inside Daily |
 | Bar at the bottom | White, with the same soft shadow above it. On an iPhone the icons stand 4px lower, clear of its upper edge |
 | Boxes inside a card | Flat, in the colour of the section |
 

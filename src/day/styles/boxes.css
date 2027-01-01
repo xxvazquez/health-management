@@ -9,9 +9,8 @@
 .day .tiles button { position: relative; display: block; width: 100%; padding: calc((var(--box) - var(--tile)) / 2) 0; }
 .day .tiles button::after { content: ""; position: absolute; inset: 0 calc(var(--between) / -2); }
 .day .fits { font-size: var(--tiny); letter-spacing: -.02em; line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
-/* An answer as any other, so as large as the rest of a form. A word stops growing where its box would be too narrow, and the tick stays below it. */
+/* An answer as any other, so as large as the rest of a form. A word stops growing where its box would be too narrow. */
 .day .tiles .tile { --text: min(var(--full), 17px); position: relative; width: 100%; font-size: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.day .tiles .ticked { bottom: -6px; }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
 /* Measures a new name while it is typed, in two short lines. */
