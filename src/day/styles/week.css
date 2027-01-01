@@ -4,7 +4,7 @@
 /* A whole week has eight days of the same width: the seven and the whole day before it, whose own line is just out of sight.
    The margin at both sides is a border, which nothing in the strip can reach. */
 /* The strip has no room for text of any size. */
-.day .week { --label: min(calc(12 * var(--pt)), 14px); --item: min(calc(13 * var(--pt)), 16px); --before: 0px; border: solid transparent; border-width: 0 4px; }
+.day .week { --full-label: var(--label); --full-item: var(--item); --before: 0px; border: solid transparent; border-width: 0 4px; }
 .day .days7 { --before: calc(12.5% - .875px); --days-shown: 7; }
 /* On the narrowest phones a box takes nearly its whole column, so an hour keeps off its edges. */
 @media (max-width: 350px) { .day .days7 { --stool: calc(100% - 3px); } }
@@ -14,7 +14,7 @@
 .day .days3 { --days-shown: 3; }
 /* So that the week before can be scrolled to in full, however far back. */
 .day .week::after { content: ""; flex: 0 0 var(--before); }
-.day .stretch { flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(var(--days-shown), minmax(0, 1fr)); padding-top: 4px; overflow: clip; }
+.day .stretch { --label: min(var(--full-label), 14px); --item: min(var(--full-item), 16px); flex: 0 0 calc(100% - var(--before)); scroll-snap-align: start; scroll-snap-stop: always; direction: ltr; display: grid; grid-template-columns: repeat(var(--days-shown), minmax(0, 1fr)); padding-top: 4px; overflow: clip; }
 /* Only the days on screen give the strip its height. */
 .day .stretch[inert]:not(.beside) > div, .day .beside > :not(:last-child) { height: 0; min-height: 0; }
 .day .stretch > div { position: relative; min-height: 92px; padding-bottom: 9px; border-radius: var(--round-small) var(--round-small) 0 0; }

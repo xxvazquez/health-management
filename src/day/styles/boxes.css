@@ -3,13 +3,15 @@
 /* Seven beside each other: the types of a stool, the days of a month, and the boxes to choose from. */
 .day :is(.types, .circles, .tiles) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--between); }
 /* What one chooses from is as low as the icon of a row, and the space around it takes the tap. Numbers and days fill the row, and icons are square. */
-.day .tiles { position: relative; row-gap: 0; padding: 0 var(--side); }
+.day .tiles { --full: var(--text); position: relative; row-gap: 0; padding: 0 var(--side); }
 .day .tiles:has(.tile > svg) { grid-template-columns: repeat(7, var(--tile)); justify-content: space-between; }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .tiles button { position: relative; display: block; width: 100%; padding: calc((var(--box) - var(--tile)) / 2) 0; }
 .day .tiles button::after { content: ""; position: absolute; inset: 0 calc(var(--between) / -2); }
 .day .fits { font-size: var(--tiny); letter-spacing: -.02em; line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
-.day .tiles .tile { position: relative; width: 100%; font-size: var(--label); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* An answer as any other, so as large as the rest of a form. A word stops growing where its box would be too narrow, and the tick stays below it. */
+.day .tiles .tile { --text: min(var(--full), 17px); position: relative; width: 100%; font-size: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.day .tiles .ticked { bottom: -6px; }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
 /* Measures a new name while it is typed, in two short lines. */
@@ -18,7 +20,7 @@
 .day .fits { -webkit-hyphenate-limit-before: 8; hyphenate-limit-chars: 12 8 3; }
 /* A number between the boxes that make it less or more. */
 /* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
-.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); font-size: var(--text); text-align: center; }
+.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); text-align: center; }
 .day .amount[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 /* Held for a moment, boxes and rows can be moved, as the apps on a phone. */
 .day .arranging > div { touch-action: none; }

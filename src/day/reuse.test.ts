@@ -109,7 +109,7 @@ it("takes every text size from the six there are", () => {
   const own = [".day :is(.box > span, .cell)"];
   const found = rules
     .filter(({ selector }) => selector.startsWith(".day") && !own.includes(selector))
-    .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|item|text|typed|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));
+    .flatMap(({ selector, lines }) => lines.filter((line) => /^font-size:/.test(line) && !/^font-size: (inherit|var\(--(tiny|label|item|text|lead|page)\))$/.test(line)).map((line) => `${selector} { ${line} }`));
   expect(found).toEqual([]);
 });
 

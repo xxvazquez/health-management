@@ -83,8 +83,6 @@
 .day .search { padding: 12px var(--side) 4px; }
 .day .search input { width: 100%; }
 .day .search ::-webkit-search-cancel-button { filter: grayscale(1); }
-/* What is typed into, and all that stands with it, has one size. */
-.day :is(.fields, .search input, .lookback select) { font-size: var(--typed); }
 /* What is asked for is quiet at the left, and the answer stands out at the right. */
 .day .fields label > span:first-child { color: var(--ink2); }
 .day .fields label { position: relative; display: flex; gap: var(--side); align-items: center; margin-left: var(--side); }

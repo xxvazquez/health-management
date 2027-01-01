@@ -7,7 +7,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --pt: calc(1rem / 16);
   --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50;
   --bad: #7f4341; --bad-soft: #d5b7b2; --hard: #d6bcb2; --usual: #c6c7ae; --loose: #e4d6b6; --on-kind: #2f2a26; --period: #c39aa0; --me: #c3d2e4; --partner: #a0bcb7; --message: #b9a8bc;
-  --tiny: calc(11 * var(--pt)); --label: calc(12 * var(--pt)); --item: calc(13 * var(--pt)); --text: calc(15 * var(--pt)); --typed: var(--text); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
+  /* With smaller text on the phone nothing gets below 11px, as in its own apps. */
+  --tiny: max(calc(11 * var(--pt)), 11px); --label: max(calc(12 * var(--pt)), 11px); --item: max(calc(13 * var(--pt)), 11px); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));
   /* The same letters on every device. Those of the logo are only for the logo. */
   --letters: var(--font-body), var(--font-more), sans-serif;
   /* The margin at both sides of everything. An icon ends there itself, not the larger area around it that takes the tap. */
@@ -36,11 +37,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 }
 /* On a narrow phone a title is a little smaller, so that it stays clear of what is beside it. */
 @media (max-width: 374px) { .day { --lead: calc(17 * var(--pt)); } }
-/* An iPhone's own text size setting, whose normal is 17. It zooms in on a field with less than 16px. */
+/* An iPhone's own text size setting, whose normal is 17. */
 @supports (font: -apple-system-body) {
   @media (hover: none) {
     html:has(.day) { font: -apple-system-body; }
-    .day { --pt: calc(1rem / 17); --typed: max(16px, var(--text)); }
+    .day { --pt: calc(1rem / 17); }
   }
 }
 /* The installed app on an iPhone: iOS blurs the first 35px of the page and a page can't turn that off, so everything starts below it. */

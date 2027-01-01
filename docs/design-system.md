@@ -73,19 +73,20 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 |---|---|---|---|
 | 1. The only message | `--page`, 24px | The title of a page with nothing else on it | A page that doesn't exist |
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "47% normal", "77.5 kg" |
-| 3. What I read and tap | `--text`, 15px | Names, also in every row, and the answer at the right of a name, fields and their answers, buttons | Bench Press, "42.5 kg", Dinner by 21:00, Save |
+| 3. What I read and tap | `--text`, 15px | Names, also in every row, and the answer at the right of a name, fields and their answers, also a day or number to choose in a box, buttons | Bench Press, "42.5 kg", Dinner by 21:00, Save |
 | 4. One of many | `--item`, 13px | Headings of sections and the word beside one, the day or the period at the top. Always smaller than the names below them | Symptoms, "All 6", 6 months, the numbers of the dates |
-| 5. What is said about it | `--label`, 12px | Counts, dates, how long ago, units and notes, mostly in grey, also beside a heading. What stands in a box, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", "4–6", kg |
+| 5. What is said about it | `--label`, 12px | Counts, dates, how long ago, units and notes, mostly in grey, also beside a heading. The number under a type of stool, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", kg |
 | 6. The smallest | `--tiny`, 11px | What fills a small box, where words look larger than beside it | "D" |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
 - **At the right of a name** the answer is `Value` in `parts/Row.tsx`, as large as the name and in the colour of its area. What is only said about it is small and grey: in "8 of 94 stools" only the 8 is large. No screen gives them a size of its own.
 - **A note** beside an answer goes below it as a whole when there is no room.
 - **Rank** comes from place and colour, then size. Nothing is bold.
-- **A form** has one size for what it asks and for every answer, typed or chosen (`--typed`): 15px, and 16px on an iPhone, which zooms in on a field with less.
+- **A form** has one size, `--text`, for what it asks and for every answer: typed, chosen from a menu or in a box. Its title is always larger and its headings always smaller. `FieldZoom.tsx` keeps an iPhone from zooming in on a field, so no field needs a size of its own.
+- **Smaller text on the phone** makes all sizes smaller together, and none goes below 11px.
 - **What a password manager fills in** looks the same as what is typed, without the yellow or blue of the browser.
 - **One font.** Inter in regular weight, on every device, so everything fits the same way everywhere. The letters of the logo are only for the logo. `reuse.test.ts` fails on a second font or anything bold.
-- **Larger text on the phone:** what stands at the right of a row goes below its name, so no word is split. A long title of a sheet takes two lines rather than touch the words beside it. Text in the week strip stops growing where it would no longer fit.
+- **Larger text on the phone:** what stands at the right of a row goes below its name, so no word is split. A long title of a sheet takes two lines rather than touch the words beside it. Text in the week strip and in a box to choose from stops growing where it would no longer fit.
 - **Long names** break between their words, "Tidy the / living room". Only one of 12 letters or more may get a hyphen, where the phone knows the language. One saved longer than its lines ends in "…" and is whole everywhere else.
 
 | Date | Such as |

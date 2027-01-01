@@ -21,7 +21,9 @@ it.each([
 });
 
 it("gives the emails the app's own colours and measures", () => {
-  const token = (name: string, from = css) => from.match(new RegExp(`--${name}: ([^;]+);`))![1];
+  // Where the tokens get their value. An area can limit one, such as the text in a narrow box.
+  const tokens = css.match(/^\.day \{[^}]*\}/m)![0];
+  const token = (name: string, from = tokens) => from.match(new RegExp(`--${name}: ([^;]+);`))![1];
   const sizeOf = (value: string) => Number(value.match(/[\d.]+(?=px| \*)/)![0]);
   for (const [name, value] of Object.entries(LOOK)) expect([name, typeof value === "number" ? sizeOf(token(name)) : token(name)]).toEqual([name, value]);
   for (const [name, value] of Object.entries(SHADOWS)) expect(token(name)).toBe(value);
