@@ -97,7 +97,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | Day of another year, on Trends | "26 Dec 25". One of this year has no year |
 | Month by itself, in a menu | "Dec", or "Dec 25" of another year (`menuMonth`) |
 | Month on a sheet or in a graph | "Dec 26": a year is always its last two numbers |
-| A period in Trends | "Jun – Dec 26" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter |
+| A period in Trends | "Jun – Dec 26" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter. Of another year, "1–27 Dec 26" |
 
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
 

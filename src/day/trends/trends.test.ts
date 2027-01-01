@@ -86,6 +86,7 @@ it("writes one month once", () => {
 it("gives a date its year only when it wasn't this one", () => {
   expect(["2026-12-14", "2025-12-29"].map((day) => pastDay(day, "2026-12-26"))).toEqual(["14 Dec", "29 Dec 25"]);
   expect(["2026-12-14", "2026-06-22", "2025-12-29"].map((day) => pastDays(day, "2026-12-20", "2026-12-26").replace(/\s/g, " "))).toEqual(["14–20 Dec", "22 Jun – 20 Dec", "29 Dec 25 – 20 Dec"]);
+  expect(pastDays("2026-12-01", "2026-12-27", "2027-01-01").replace(/\s/g, " ")).toBe("1–27 Dec 26");
 });
 
 describe("a cycle", () => {

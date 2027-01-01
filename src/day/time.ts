@@ -51,8 +51,9 @@ export const throughDay = (clock: string) => (isAfterMidnight(clock) ? `1${clock
 export const pastDay = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
 /** The day of a record that isn't of today, as it stands in its sheet: "Wed 23 Dec", or "26 Dec 25" of another year. */
 export const earlierDay = (day: string, today: string) => day !== today && (day.slice(0, 4) === today.slice(0, 4) ? namedDay(day) : pastDay(day, today));
-/** "14–20 Dec", or "29 Dec 25 – 20 Dec" when it began in a year before that of `today`. */
-export const pastDays = (start: string, end: string, today: string) => (start.slice(0, 4) === today.slice(0, 4) ? daysAndMonth(start, end) : `${pastDay(start, today)} – ${pastDay(end, today)}`);
+/** "14–20 Dec", "14–20 Dec 25" of another year than `today`, or "29 Dec 25 – 20 Dec" when it began in one and ended in the next. */
+export const pastDays = (start: string, end: string, today: string) =>
+  start.slice(0, 4) !== end.slice(0, 4) ? `${pastDay(start, today)} – ${pastDay(end, today)}` : `${daysAndMonth(start, end)}${end.slice(0, 4) === today.slice(0, 4) ? "" : ` ${end.slice(2, 4)}`}`;
 /** From Monday on, in the three letters they always have. */
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** 0 is Monday, 6 is Sunday. */
