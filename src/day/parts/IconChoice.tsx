@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { Boxes } from "./Boxes";
 import { Word } from "./Button";
 import { NotLoaded, Quiet } from "./Message";
-import { loadLibrary, nameOf, Picture, search, type Found } from "./pictures";
+import { libraryAtOnce, loadLibrary, nameOf, Picture, search, type Found } from "./pictures";
 import { OnBand } from "./Section";
 import { Sheet, Tools } from "./Sheet";
 
@@ -22,6 +22,8 @@ export function IconChoice({ tone, common, chosen, onPick }: { tone: string; com
   const few = common.slice(0, FEW);
   const words = own && !few.includes(own) ? [own, ...few.slice(0, FEW - 1)] : few;
   const pick = (icon: string) => onPick(icon === chosen ? null : icon);
+  // Fetched ahead, so that All opens with its icons. What fails now is tried again there.
+  useEffect(() => void loadLibrary().catch(() => undefined), []);
   return (
     <>
       <Boxes
@@ -55,7 +57,7 @@ export function IconChoice({ tone, common, chosen, onPick }: { tone: string; com
 }
 
 function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; common: string[]; chosen: string | null; onPick: (icon: string) => void; onClose: () => void }) {
-  const [all, setAll] = useState<Found[] | null>(null);
+  const [all, setAll] = useState<Found[] | null>(libraryAtOnce);
   const [failed, setFailed] = useState(false);
   const [typed, setTyped] = useState("");
   const [shown, setShown] = useState(PART);
@@ -72,8 +74,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const wanted = useDeferredValue(typed).trim();
   const found = all && wanted ? search(all, wanted) : (all ?? []);
   const some = found.slice(0, shown);
-  const shapes = new Map(some.map((one) => [one.key, one]));
-  const box = { chosen: chosen ? [chosen] : [], name: nameOf, onPick };
+  const box = { chosen: chosen ? [chosen] : [], name: nameOf, inside: (key: string) => <Picture icon={key} name="" size={20} />, onPick };
   return (
     <Sheet title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
       <div className="search">
@@ -90,7 +91,8 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
           }}
         />
       </div>
-      {!wanted && <Boxes {...box} heading="Common" words={common} inside={(key) => <Picture icon={key} name="" size={20} />} />}
+      {!all && !failed && <Quiet>Loading the icons…</Quiet>}
+      {!wanted && (all || failed) && <Boxes {...box} heading="Common" words={common} />}
       {failed && <Quiet><NotLoaded to="show all icons" /></Quiet>}
       {some.length > 0 && (
         <Boxes
@@ -98,10 +100,6 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
           key={wanted ? "found" : "all"}
           heading={wanted ? "Found" : "All"}
           words={some.map(({ key }) => key)}
-          inside={(key) => {
-            const { Shape } = shapes.get(key)!;
-            return <Shape size={20} strokeWidth={1.5} />;
-          }}
         />
       )}
       {all && wanted && !found.length && <Quiet>No icon for “{wanted}”. Try another word.</Quiet>}

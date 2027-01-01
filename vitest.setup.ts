@@ -6,6 +6,11 @@ if (typeof window !== "undefined") {
   // A busy computer needs more than the usual second until something shows.
   const { configure } = await import("@testing-library/react");
   configure({ asyncUtilTimeout: 5000 });
+  // jsdom has none. Nothing is ever scrolled there.
+  window.IntersectionObserver ??= class {
+    observe() {}
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
 }
 
 // Tests never reach a server: one that needs an answer brings its own fetch.

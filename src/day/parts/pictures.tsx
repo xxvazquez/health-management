@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useState, type ComponentType } from "react";
-import { Drawing } from "./Drawing";
+import { Drawing, LINE } from "./Drawing";
 import { Icon } from "./icons";
 import { MORE } from "./morePictures";
 
@@ -91,17 +91,19 @@ export function loadPicturesOf(tasks: { icon: string | null; name: string }[]) {
 export function Picture({ icon: chosen, name, size = 24 }: { icon: string | null; name: string; size?: number }) {
   const icon = chosen ?? pictureFor(name);
   const ready = icon ? atOnce(icon) : undefined;
+  const shape = icon && !ready ? shapes.get(icon) : undefined;
   const [loaded, setLoaded] = useState<{ icon: string; node: IconNode | null } | null>(null);
   useEffect(() => {
-    if (!icon || ready) return;
+    if (!icon || ready || shape) return;
     let left = false;
     loadPicture(icon).then(
       (node) => !left && setLoaded({ icon, node }),
       () => !left && setLoaded({ icon, node: null }),
     );
     return () => void (left = true);
-  }, [icon, ready]);
+  }, [icon, ready, shape]);
   const node = ready ?? (loaded?.icon === icon ? loaded?.node : undefined);
+  if (shape) return createElement(shape, { size, strokeWidth: LINE, absoluteStrokeWidth: true });
   // Empty for the moment it takes to load, the first time on this device.
   if (icon && node !== null) return <Drawing size={size} side={24}>{node && draw(node)}</Drawing>;
   return <Icon name="own" size={size} />;
@@ -111,22 +113,29 @@ export interface Found {
   key: string;
   /** Its name in its set, in words. */
   name: string;
-  Shape: ComponentType<{ size?: number; strokeWidth?: number }>;
 }
 
+type Shape = ComponentType<{ size?: number; strokeWidth?: number; absoluteStrokeWidth?: boolean }>;
+/** Every Lucide picture by its key, once the library is here. */
+const shapes = new Map<string, Shape>();
 let library: Promise<Found[]> | null = null;
-/** The pictures of other sets, then every Lucide picture once, all in one file that is only fetched when the library opens. */
+let all: Found[] | null = null;
+/** The library, when it is already here. */
+export const libraryAtOnce = () => all;
+/** The pictures of other sets, then every Lucide picture once. Its file is large, so it is only fetched where an icon can be chosen. */
 export function loadLibrary(): Promise<Found[]> {
-  library ??= Promise.all([import("lucide-react"), import("lucide-react/dynamic")]).then(([{ icons }, { iconNames }]) => {
-    const shapes = icons as unknown as Record<string, Found["Shape"]>;
-    const seen = new Set<Found["Shape"]>();
-    const more = Object.entries(MORE).map(([key, node]): Found => ({ key, name: nameOf(key), Shape: ({ size }) => <Drawing size={size} side={24}>{draw(node)}</Drawing> }));
-    return more.concat(iconNames.flatMap((key) => {
-      const Shape = shapes[key.replace(/(^|-)(.)/g, (_, dash, letter: string) => letter.toUpperCase())];
-      if (!Shape || seen.has(Shape)) return [];
-      seen.add(Shape);
-      return [{ key: PREFIX + key, name: nameOf(key), Shape }];
-    }));
+  library ??= Promise.all([import("lucide-react"), import("lucide-react/dynamic")]).then(([lucide, { iconNames }]) => {
+    const [named, icons] = [lucide, lucide.icons] as unknown as Record<string, Shape>[];
+    const seen = new Set<Shape>();
+    const more = Object.keys(MORE).map((key): Found => ({ key, name: nameOf(key) }));
+    return (all = more.concat(iconNames.flatMap((key) => {
+      const name = key.replace(/(^|-)(.)/g, (_, dash, letter: string) => letter.toUpperCase());
+      shapes.set(PREFIX + key, named[name]);
+      // Some have a second name, which can be drawn but isn't listed.
+      if (!icons[name] || seen.has(icons[name])) return [];
+      seen.add(icons[name]);
+      return [{ key: PREFIX + key, name: nameOf(key) }];
+    })));
   });
   library.catch(() => (library = null));
   return library;
