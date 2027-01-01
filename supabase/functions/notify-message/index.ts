@@ -3,12 +3,10 @@
 // {"id": "<conversation>", "remind": true} for Remind under a message not read yet.
 // It says who wrote, never what. The reminder of every morning is in home-reminders.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { secretKey } from "../_shared/keys.ts";
+import { database as admin } from "../_shared/client.ts";
 import { canPush, nameFor, pushTo, unreadOf } from "../_shared/push.ts";
 import { isUnread, messageTag } from "../_shared/unread.ts";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info" };
 const answer = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers });
 

@@ -381,6 +381,7 @@ flowchart LR
 | Rules | `nextEmail` in `supabase/functions/_shared/homeDue.ts`, the same for the app and the email |
 
 - **Sending:** a job in the database (pg_cron) calls `home-reminders` every 15 minutes, and the emails go out through Resend from `REMINDERS_FROM`. How to set the job up stands at the end of `supabase/schema.sql`.
+- **When the clocks inside Supabase differ:** the database refuses a call with "JWT issued at future". `patientFetch` in `supabase/functions/_shared/patient.ts` tries it again up to three times within six seconds. Both functions reach the database through `_shared/client.ts`, so it holds for messages too.
 - **If one fails:** a task counts as reminded only once the emails to both were accepted. Until then it is tried again.
 - **To try it:** called with `{"example": "<address>"}` and the key of the scheduled call, it sends only that address an email with made-up tasks. With `"weekly": true` as well, it sends the [weekly email](#weekly-email).
 

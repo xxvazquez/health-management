@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { patientFetch } from "../../../supabase/functions/_shared/patient";
 import { dueNow, emailOf, localNow, type EntryRow, type TaskRow } from "../../../supabase/functions/home-reminders/due";
 import { homeWeek, isWeekly, routinesWeek, shownTo, stoolWeek, weeklyEmail, workoutWeek, type DoneRow } from "../../../supabase/functions/home-reminders/weekly";
 
@@ -78,4 +79,19 @@ it("counts what two people did together for both, once in all, with the same col
   expect(homeWeek(done, "me", "Sam", "me")).toEqual({ area: "home", end: "3 times, 1 together", parts: [{ name: "You", n: 2, tone: "me" }, { name: "Sam", n: 2, tone: "partner" }] });
   expect(homeWeek(done, "you", "Alex", "me")!.parts!.map(({ tone }) => tone)).toEqual(["partner", "me"]);
   expect(homeWeek([], "me", "Sam", null)).toBeNull();
+});
+
+it("asks the database again when its clock is behind, and only then", async () => {
+  const refused = () => new Response('{"message":"JWT issued at future"}', { status: 401 });
+  const send = vi.fn<typeof fetch>().mockResolvedValueOnce(refused()).mockResolvedValueOnce(new Response("rows"));
+  expect(await (await patientFetch(send, [0, 0])("https://db.invalid")).text()).toBe("rows");
+  expect(send).toHaveBeenCalledTimes(2);
+
+  const never = vi.fn<typeof fetch>(async () => refused());
+  expect((await patientFetch(never, [0, 0])("https://db.invalid")).status).toBe(401);
+  expect(never).toHaveBeenCalledTimes(3);
+
+  const other = vi.fn<typeof fetch>(async () => new Response('{"message":"JWT expired"}', { status: 401 }));
+  expect(await (await patientFetch(other, [0, 0])("https://db.invalid")).text()).toContain("expired");
+  expect(other).toHaveBeenCalledTimes(1);
 });

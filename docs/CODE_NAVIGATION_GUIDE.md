@@ -701,6 +701,7 @@ flowchart LR
 | From when the phones are reminded of unread messages | `UNREAD_AT` in [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
 | Sending an email | [`supabase/functions/home-reminders/index.ts`](../supabase/functions/home-reminders/index.ts) |
 | Sending a notification to a phone | `pushTo` in [`supabase/functions/_shared/push.ts`](../supabase/functions/_shared/push.ts) |
+| How long it waits when the database refuses a call | `WAITS` in [`supabase/functions/_shared/patient.ts`](../supabase/functions/_shared/patient.ts) |
 | How often it looks | The schedule in Supabase, written at the end of [`supabase/schema.sql`](../supabase/schema.sql) |
 
 ### How two parts of the app talk

@@ -17,15 +17,14 @@
 // Called with {"example": "<address>"}, it only sends that address the email
 // with made-up tasks, and with "weekly": true the one of Mondays. It needs the same key as the scheduled call.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { isScheduledCall, secretKey } from "../_shared/keys.ts";
+import { database as supabase } from "../_shared/client.ts";
+import { isScheduledCall } from "../_shared/keys.ts";
 import { canPush, nameFor, pushTo, unreadOf } from "../_shared/push.ts";
 import { unreadTold } from "../_shared/unread.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
 import { STEPS } from "../_shared/records.ts";
 import { homeWeek, isWeekly, lastOfEach, routinesWeek, shownTo, stoolWeek, weekBefore, weeklyEmail, weeklyExample, workoutWeek, type DoneRow, type ExerciseRow, type LeftOut, type LiftRow, type Result } from "./weekly.ts";
 
-const supabase = createClient(Deno.env.get("SUPABASE_URL")!, secretKey()!);
 /** From when on the phones are reminded of unread messages. */
 const UNREAD_AT = "09:00";
 const timeZone = Deno.env.get("DIGEST_TIMEZONE") || "Europe/Warsaw";
