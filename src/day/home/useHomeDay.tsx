@@ -22,7 +22,7 @@ type Paper = Pick<ComponentProps<typeof Month>, "month" | "recorded" | "onPick">
 /** The card of one list and the windows it opens. */
 function useCard(list: ListName, { day, today, record, tools, line, onTrends }: Pick<Chosen, "day" | "today" | "record"> & Partial<Pick<Chosen, "tools" | "line">> & { onTrends?: () => void }): Pick<OnDay, "card" | "sheets"> & { paper: Paper | null } {
   const { owner } = useData();
-  const { tasks, done, paper } = useHome(list);
+  const { tasks, pages, done, paper } = useHome(list);
   /** The month on paper: that of the chosen day, until another is picked. */
   const [picked, setPicked] = useState<{ day: string; month: string } | null>(null);
   const month = picked?.day === day ? picked.month : day.slice(0, 7);
@@ -32,7 +32,7 @@ function useCard(list: ListName, { day, today, record, tools, line, onTrends }: 
   /** Kept here, so that a second tap still takes back what was filled in from paper after a look at another place. */
   const [filled] = useState<Filled>(() => new Map());
   const folding = useFolding(list);
-  const pictures = tasks.flatMap(({ icon }) => icon ?? []).join(" ");
+  const pictures = [...tasks, ...pages].flatMap(({ icon }) => icon ?? []).join(" ");
   useEffect(() => {
     if (!paper) return;
     const timer = window.setTimeout(() => void keepPrinter(pictures.split(" ").filter(Boolean)).catch(() => undefined), PRINTER_MS);

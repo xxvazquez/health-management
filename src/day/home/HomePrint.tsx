@@ -12,8 +12,8 @@ import { useChanges } from "../parts/useSaving";
 import { NO_CONNECTION, sameWord } from "../parts/words";
 import { addMonths, menuMonth } from "../time";
 import { holidayCountries, loadHolidays } from "./holidays";
-import { Picture } from "../parts/pictures";
-import { kindSpan, paperPages, sheetFileName, sheetPages, type SheetKind, type SheetPage } from "./sheets";
+import { PagePicture } from "./PageSheet";
+import { kindSpan, paperPages, sheetFileName, type SheetKind } from "./sheets";
 import type { ListSettings } from "./home";
 import { loadPrinter } from "./printer";
 import { useHome } from "./useHome";
@@ -24,12 +24,10 @@ const KINDS: { name: string; kinds: SheetKind[] }[] = [
   { name: "Monthly and yearly", kinds: ["monthly", "seasonal"] },
 ];
 
-const pictureOf = (page: SheetPage) => <Picture icon={page.sections[0].rows.find((task) => task.icon)?.icon ?? "calendar"} name={page.name} />;
-
 /** The month's sheets of paper as one PDF, with the pages that are chosen. */
 export function HomePrint({ today, onClose }: { today: string; onClose: () => void }) {
   const { change } = useChanges();
-  const { list, words, tasks, settings, set } = useHome();
+  const { list, words, pages, settings, set } = useHome();
   const now = today.slice(0, 7);
   const [month, setMonth] = useState(now);
   const [half, setHalf] = useState(false);
@@ -40,7 +38,6 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   /** Made, but not shared or saved yet. */
   const [ready, setReady] = useState<File | null>(null);
 
-  const pages = useMemo(() => sheetPages(tasks), [tasks]);
   const first = `${month}-01`;
   const started = settings.started ?? first;
   /** Every page, until one is left out. */
@@ -145,7 +142,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           heading="Crossed out on bank holidays"
           words={daily.map(({ name }) => name)}
           chosen={off}
-          icon={(name) => pictureOf(daily.find((page) => page.name === name)!)}
+          icon={(name) => <PagePicture page={daily.find((page) => page.name === name)!} />}
           onPick={(name) => store(({ holidaysOff = [] }) => ({ holidaysOff: off.includes(name) ? holidaysOff.filter((other) => !sameWord(other, name)) : [...holidaysOff, name] }))}
         />
       )}
@@ -165,7 +162,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
               words={some.map(({ key }) => key)}
               chosen={on.map(({ key }) => key)}
               name={(key) => page(key).name}
-              icon={(key) => pictureOf(page(key))}
+              icon={(key) => <PagePicture page={page(key)} />}
               onPick={(key) => pick(key, !isPicked(key))}
             />
           )

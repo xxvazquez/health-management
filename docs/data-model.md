@@ -24,6 +24,7 @@ What Lauva stores for **stool**, **workout**, **routines**, **home tasks** and *
 | `home_tasks` | The home tasks two people share, and the [routines](#routines) of one | Added, changed, archived. Deleted only if nothing is recorded |
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
 | `home_settings` | What the two set for their home | Changed |
+| `home_sheet_pages` | The icon and the empty rows of a printed page of the home | Added once something is chosen, changed |
 | `partner_links` | Which two people are linked | Only read |
 | `notes` | The [messages](#messages) two linked people write to each other | Added, deleted. Of a sent one only the read hour, the favourite and the reactions change |
 | `push_subscriptions` | The devices on which a person gets [notifications](architecture.md#notifications), and the address of each | Added when the app opens, deleted when they are turned off or on signing out |
@@ -140,6 +141,7 @@ erDiagram
     PARTNER_LINKS ||--o{ HOME_TASKS : "two people share"
     HOME_TASKS ||--o{ HOME_TASK_ENTRIES : "times done"
     PARTNER_LINKS ||--o| HOME_SETTINGS : "set together"
+    PARTNER_LINKS ||--o{ HOME_SHEET_PAGES : "choose together"
 
     HOME_TASKS {
         uuid id PK
@@ -180,6 +182,15 @@ erDiagram
         uuid owner_id PK
         jsonb prefs "tracking, started, country, holidaysOff"
     }
+    HOME_SHEET_PAGES {
+        uuid id PK
+        uuid owner_id FK "who chose first"
+        text kind "daily / weekly / monthly / seasonal"
+        text name "the category"
+        text icon "empty is none"
+        smallint write_in "empty rows, 0-4"
+        timestamptz updated_at
+    }
 ```
 
 - **A day without an entry isn't recorded as not done.**
@@ -187,6 +198,7 @@ erDiagram
 - **`utc_offset` is null** for an entry marked before the column was there, and for a day taken over from an earlier habit.
 - `icon` is a Lucide picture, such as `lucide:sofa`, one of another set in `morePictures.ts`, such as `hugeicons:tongue`, or one of the short names in `pictures.tsx`, such as `bed`.
 - If both people have a row of settings, the older one counts.
+- **A printed page** has a row only once something was chosen for it. If both people have one for the same page, the one changed last counts.
 
 | Key in `home_settings.prefs` | Meaning |
 |---|---|
@@ -205,10 +217,12 @@ They are rows of the same two tables as [Our home](#our-home), with these differ
 | Who can read and change it | Both linked people | Only its owner |
 | `home_task_entries.person_id` | Either person, or empty for both | Always the owner |
 | Settings | `home_settings`, for both people | `routines` in `user_preferences`, with the same keys |
+| Icon and empty rows of a printed page | `home_sheet_pages` | `homeSheets` in `user_preferences` |
 | `print_only` | Not in the app | On the printed sheets and in Edit, never recorded |
 | `remind_from` | An email to both | Never set |
 
 - **Until a routine setting is chosen,** `started` and `country` are those of the home.
+- **Neither list reads the printed pages of the other,** also where the names are the same.
 - **An earlier habit becomes a routine** when the person taps Add. Its rows stay as they are.
 
 | From | To |
@@ -269,6 +283,7 @@ erDiagram
 | `homeDates`, `routineDates` | Whether each home task, or each routine, shows when it was last done. Absent = shown |
 | `turned` | The groups, cards and headings that are the other way round than they start, such as `{"stool log": true}`. Absent = as they start |
 | `routines` | How [routines](#routines) are tracked and printed |
+| `homeSheets` | `pages`: the icon and the empty rows of each printed page of the [routines](#routines), such as `{"daily/Evening": {"icon": "lucide:moon", "writeIn": 2}}`. Absent = none. Its other keys aren't read, and are kept |
 | `homeNames` | `partner`: what the person calls the other one. Absent = "Partner" |
 
 ## On the phone

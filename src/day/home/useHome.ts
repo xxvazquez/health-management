@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo } from "react";
 import { useData } from "@/data/DataProvider";
-import { countsByDay, doneFrom, homeSettings, isDated, looksOf, partnerName, routineSettings, setHome, setRoutines, tasksFrom, usFrom, type ListName, type ListSettings, type Who } from "./home";
+import { countsByDay, doneFrom, homePage, homeSettings, isDated, looksOf, partnerName, routinePage, routineSettings, setHome, setHomePage, setRoutinePage, setRoutines, tasksFrom, usFrom, type ListName, type ListSettings, type Who } from "./home";
+import { sheetPages, type PageChoice, type SheetPage } from "./sheets";
 
 /** What each list is called on its card and in its windows. */
 export const LISTS = {
@@ -20,7 +21,7 @@ export function useHome(given?: ListName) {
   const here = useContext(WhichList);
   const mine = useContext(MyInitial);
   const list = given ?? here;
-  const [items, entries, preferences, links, homes] = [rows("home_tasks"), rows("home_task_entries"), rows("user_preferences")[0], rows("partner_links"), rows("home_settings")];
+  const [items, entries, preferences, links, homes, shared] = [rows("home_tasks"), rows("home_task_entries"), rows("user_preferences")[0], rows("partner_links"), rows("home_settings"), rows("home_sheet_pages")];
   return useMemo(() => {
     const home = list === "home";
     const us = home ? usFrom(links, owner) : { me: owner };
@@ -38,6 +39,9 @@ export function useHome(given?: ListName) {
       const [now] = await read("user_preferences");
       return setRoutines(now, changed(routineSettings(now, stored)));
     };
-    return { list, words: LISTS[list], us, tasks, done, names, initials, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
-  }, [items, entries, preferences, links, homes, owner, list, read, mine]);
+    const pages = sheetPages(tasks, (page) => (home ? homePage(shared, page) : routinePage(preferences, page)));
+    /** Changes what a printed page has of its own, from what is stored at that moment. */
+    const setPage = async (page: SheetPage, chosen: Partial<PageChoice>) => (home ? setHomePage(await read("home_sheet_pages"), us, page, chosen) : setRoutinePage((await read("user_preferences"))[0], page, chosen));
+    return { list, pages, setPage, words: LISTS[list], us, tasks, done, names, initials, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
+  }, [items, entries, preferences, links, homes, shared, owner, list, read, mine]);
 }

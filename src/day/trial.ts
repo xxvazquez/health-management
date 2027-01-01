@@ -113,6 +113,7 @@ function sample(today: string, owner: string): [string, Row][] {
     ...messages,
     ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],
+    ["home_sheet_pages", { id: id("c200", 1), owner_id: owner, user_id: owner, kind: "weekly", name: "Kitchen", icon: picturesOf(["cooking-pot"])[0], write_in: 1, updated_at: start }],
     ...tasks.map(([name, room, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c000", n + 1), user_id: owner, name, category: room, is_shared: true, repeat, per_period, ...(name === "Change the sheets" && { every: 2, starts_on: today }), ...(name === "Rotate the mattress" && { remind_from: today }), sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: picturesOf([icon])[0], print_only: false, updated_at: start }]),
     ...home,
     ...routines.map(([name, section, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c100", n + 1), user_id: owner, name, category: "My routines", is_shared: false, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section, icon: picturesOf([icon])[0], print_only: false, updated_at: start }]),

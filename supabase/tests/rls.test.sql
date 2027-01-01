@@ -598,21 +598,24 @@ select public.test_assert_raises_any(
 );
 
 -- ============================================================================
--- home_tasks / home_task_entries / home_settings
+-- home_tasks / home_task_entries / home_settings / home_sheet_pages
 -- ============================================================================
 -- A and B are linked, so both change everything in their home; C, a stranger, nothing.
 set local role postgres;
-grant select, insert, update, delete on public.home_tasks, public.home_task_entries, public.home_settings to authenticated;
+grant select, insert, update, delete on public.home_tasks, public.home_task_entries, public.home_settings, public.home_sheet_pages to authenticated;
 set local role authenticated;
 select public.test_switch_user('11111111-1111-1111-1111-111111111111');
 insert into public.home_tasks (id, name, every, starts_on, remind_from) values ('a1000000-0000-0000-0000-0000000000a1', 'Vacuum', 2, '2026-12-21', '2026-12-26');
 insert into public.home_settings (prefs) values ('{"tracking": "paper"}');
+insert into public.home_sheet_pages (id, kind, name, write_in) values ('a4000000-0000-0000-0000-0000000000a4', 'daily', 'Kitchen', 2);
 
 select public.test_switch_user('22222222-2222-2222-2222-222222222222');
 with changed as (update public.home_tasks set name = 'Hoover', is_archived = true where id = 'a1000000-0000-0000-0000-0000000000a1' returning 1)
 select public.test_assert((select count(*) from changed) = 1, 'home_tasks: the partner can change a task');
 with changed as (update public.home_settings set prefs = '{"tracking": "phone"}' returning 1)
 select public.test_assert((select count(*) from changed) = 1, 'home_settings: the partner can change them');
+with changed as (update public.home_sheet_pages set icon = 'lucide:sun' returning 1)
+select public.test_assert((select count(*) from changed) = 1, 'home_sheet_pages: the partner can change a page');
 insert into public.home_task_entries (id, task_id, person_id, month, amount, date, covers) values
   ('a2000000-0000-0000-0000-0000000000a2', 'a1000000-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', '2026-12-01', 1, '2026-12-24', 'day'),
   ('a3000000-0000-0000-0000-0000000000a3', 'a1000000-0000-0000-0000-0000000000a1', null, '2026-12-01', 1, '2026-12-21', 'week');
@@ -634,6 +637,8 @@ with changed as (update public.home_tasks set name = 'x' returning 1)
 select public.test_assert((select count(*) from changed) = 0, 'home_tasks: a stranger can change none');
 with changed as (update public.home_settings set prefs = '{}' returning 1)
 select public.test_assert((select count(*) from changed) = 0, 'home_settings: a stranger can change none');
+with changed as (update public.home_sheet_pages set write_in = 0 returning 1)
+select public.test_assert((select count(*) from changed) = 0, 'home_sheet_pages: a stranger can change none');
 select public.test_assert_raises(
   $sql$insert into public.home_task_entries (id, task_id, month, amount, date, covers) values (gen_random_uuid(), 'a1000000-0000-0000-0000-0000000000a1', '2026-12-01', 1, '2026-12-24', 'day')$sql$,
   'home_task_entries: a stranger can record nothing'

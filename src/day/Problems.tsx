@@ -7,7 +7,7 @@ import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { DATES, doneFrom, homeSettings, isDated, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
+import { DATES, doneFrom, homeSettings, isDated, ownPageFacts, pageFacts, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
 import { LISTS, useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
@@ -117,7 +117,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     { name: "Days shown", value: String(daysShown(preferences)) },
     ...(["routines", "home"] as const).map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
     { name: "Weekly email", value: weeklyText(preferences) },
-    ...named(AREAS.routines.name, settingsFacts(routineSettings(preferences, []))),
+    ...named(AREAS.routines.name, [...settingsFacts(routineSettings(preferences, [])), ...ownPageFacts(preferences)]),
   ];
 }
 
@@ -132,6 +132,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     const archived = { name: "Archived", value: row.is_archived ? "Yes" : "No" };
     if (table === "user_preferences") return arranged(row, rows);
     if (table === "home_settings") return settingsFacts(homeSettings([row]));
+    if (table === "home_sheet_pages") return pageFacts(row);
     if (table === "home_tasks") return [{ name: "Name", value: String(row.name) }, ...taskFacts(row)];
     if (table === "stool_logs") {
       const stool = row as Stool;

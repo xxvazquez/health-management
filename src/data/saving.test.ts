@@ -51,6 +51,7 @@ const ONE: Record<TableName, Row> = {
   journal_entries: { id: "j", date: "2026-12-24", body: "żółć 🙂" },
   home_tasks: { id: "h", name: "Vacuum", repeat: "weekly" },
   home_task_entries: { id: "e", task_id: "h", date: "2026-12-24", covers: "day", amount: 1 },
+  home_sheet_pages: { id: "s", owner_id: ME, kind: "daily", name: "Kitchen", icon: "lucide:utensils", write_in: 2 },
   home_settings: { owner_id: ME, prefs: { tracking: "paper" } },
   partner_links: { id: "k", user_a_id: ME, user_b_id: "partner" },
   notes: { id: "n", sender_id: ME, recipient_id: "partner", thread_root_id: null, category: "note", body: "żółć 🙂" },

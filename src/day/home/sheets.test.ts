@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sheetPages, splitPage, weekBlocks, weekColumns, yearBlock } from "./sheets";
 import { normalisePath } from "./sheetsPdf";
-import { changeTask, tasksFrom, type HomeTask } from "./home";
+import { changeTask, homePage, routinePage, setHomePage, setRoutinePage, tasksFrom, type HomeTask } from "./home";
 
 let n = 0;
 function task(over: Partial<HomeTask> = {}): HomeTask {
@@ -72,6 +72,34 @@ describe("splitPage", () => {
     const [page] = sheetPages([...rows(8, "A"), ...rows(6, "B")]);
     const parts = splitPage(page);
     expect(parts.map((p) => p.map((s) => [s.band, s.rows.length]))).toEqual([[["A", 8]], [["B", 6]]]);
+  });
+});
+
+describe("what a page has of its own", () => {
+  const kitchen = { key: "daily/Kitchen", kind: "daily", name: "Kitchen" } as const;
+  const nothing = { icon: null, empty: 0 };
+  const row = (id: string, more = {}) => ({ id, kind: "daily", name: "Kitchen", icon: null, write_in: 0, updated_at: "2026-12-20T10:00:00Z", ...more });
+  it("takes that of the home from the shared rows, the newest when both made one, and keeps the rest of it", () => {
+    const rows = [row("a", { icon: "lucide:sun" }), row("b", { icon: "lucide:moon", write_in: 2, updated_at: "2026-12-20T11:00:00+00:00" }), row("c", { kind: "weekly", write_in: 4 })];
+    expect(homePage(rows, kitchen)).toEqual({ icon: "lucide:moon", empty: 2 });
+    expect(homePage(rows, { kind: "monthly", name: "Kitchen" })).toEqual(nothing);
+    expect(setHomePage(rows, { me: "me" }, kitchen, { empty: 0 })).toEqual({ table: "home_sheet_pages", edit: { id: "b", write_in: 0 } });
+    expect(setHomePage([], { me: "me" }, kitchen, { icon: "lucide:sun" })).toMatchObject({ row: { owner_id: "me", kind: "daily", name: "Kitchen", icon: "lucide:sun", write_in: 0 } });
+  });
+  it("takes that of a routine from the person's settings, and keeps everything else there", () => {
+    const other = { icon: "lucide:pill", writeIn: 2 };
+    const preferences = { prefs: { orders: {}, homeSheets: { country: "PL", started: "2026-12-14", pages: { "daily/kitchen": { icon: "lucide:sun", writeIn: 1 }, "daily/Pills": other } } } };
+    expect(routinePage(preferences, kitchen)).toEqual({ icon: "lucide:sun", empty: 1 });
+    expect(routinePage(undefined, kitchen)).toEqual(nothing);
+    expect(setRoutinePage(preferences, kitchen, { icon: null })).toMatchObject({ row: { prefs: { orders: {}, homeSheets: { country: "PL", started: "2026-12-14", pages: { "daily/kitchen": { icon: null, writeIn: 1 }, "daily/Pills": other } } } } });
+  });
+  it("ends the last paper of a page with its empty rows, never alone and never past the edge", () => {
+    const papers = (sizes: number[], empty: number, perPeriod = 1) =>
+      paperPages(sheetPages(sizes.flatMap((n, i) => Array.from({ length: n }, () => task({ section: `S${i}`, perPeriod }))), () => ({ empty })), "2027-01-01", { started: "2026-12-14", fromHalf: true }).map((paper) => [paper.part.map(({ band, rows }) => `${band} ${rows.length}`).join(", "), paper.empty]);
+    expect(papers([3], 2)).toEqual([["S0 3", 2]]);
+    expect(papers([6, 5], 2)).toEqual([["S0 6", 0], ["S1 5", 2]]);
+    expect(papers([13], 2)).toEqual([["S0 11", 0], ["S0 2", 2]]);
+    expect(papers([2], 4, 9)).toEqual([["S0 1", 0], ["S0 1", 4]]);
   });
 });
 

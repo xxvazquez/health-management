@@ -41,7 +41,7 @@ import { useWorkoutDay } from "./workout/useWorkoutDay";
 import "./styles/index.css";
 import { some } from "../../supabase/functions/_shared/records";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_settings", "partner_links", "habit_items", "habit_logs", "notes"];
+const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_sheet_pages", "home_settings", "partner_links", "habit_items", "habit_logs", "notes"];
 
 /** With a real project, the records of whoever is signed in. `first` is the place that the address opens. */
 export function DayScreen({ open, first = "day" }: { open?: () => Promise<Source>; first?: Place }) {

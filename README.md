@@ -39,9 +39,9 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Workout** | Tap an exercise to add a weight, starting from the last one. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
-| **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days |
+| **Edit routines** | Choose app or paper, add, sort or archive routines, and bring over earlier habits with their days. On paper, give a printed page an icon and empty rows |
 | **Our home** | The home tasks, on Home. In the app, choose who did it once, then tap each task done: its icon takes the colour of that person, or both colours. On paper, fill in a whole month at once |
-| **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them |
+| **Edit our home** | Choose app or paper, add tasks, say how often they come and how they stand on paper, sort or archive them. On paper, give a printed page an icon and empty rows |
 | **Messages** | Conversations with your partner, on Home: the last ones and your favourites, with "New" on what you haven't read and how many at the bottom bar |
 | **One conversation** | Write below it and send with Enter. Tap a message twice, or hold it, to react, copy or reply. Below the last one it says whether it was sent or read. What you didn't send stays as a draft on this phone |
 | **Notifications** | Your phone says who wrote, never what, and a tap opens the conversation. What is still unread comes back once the next morning, and **Remind** under a message asks again. On an iPhone only in the installed app |

@@ -7,6 +7,8 @@ import type { HomeTask, Repeat } from "./home";
 
 export type SheetKind = "daily" | "weekly" | "monthly" | "seasonal";
 const SHEET_KINDS: SheetKind[] = ["daily", "weekly", "monthly", "seasonal"];
+/** What each is called in the app. The last is the sheet of a year, for all that comes less than monthly. */
+export const KINDS: Record<SheetKind, string> = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", seasonal: "Yearly" };
 const KIND_OF: Record<Repeat, SheetKind> = {
   daily: "daily",
   weekdays: "daily",
@@ -29,11 +31,20 @@ export interface SheetPage {
   name: string;
   kind: SheetKind;
   sections: SheetSection[];
+  /** The picture chosen for it, which stands beside its name on paper. */
+  icon: string | null;
+  /** How many empty rows it ends with, to write something in. */
+  empty: number;
 }
+/** What a person can choose about a page. */
+export type PageChoice = Pick<SheetPage, "icon" | "empty">;
+export const MOST_EMPTY = 4;
 
 export const CIRCLE = (9 * 72) / 25.4;
 const ROOM = 584.25 - 53.25 - 10;
 export const HEADING = 23;
+/** An empty row: a circle with a line below it to write on. */
+export const EMPTY = 51;
 const PAD = 4.5;
 export const PAIR = 5;
 const WEEKS = 15;
@@ -48,8 +59,8 @@ const taskDays = (task: HomeTask) => (task.days && task.days.length ? task.days 
 
 /** The printed pages, daily first. A task goes on the page of its
  * category under its section; tasks with the same section share
- * a band. Archived tasks are left off. */
-export function sheetPages(tasks: HomeTask[]): SheetPage[] {
+ * a band. Archived tasks are left off. `chosen` is what was chosen about a page. */
+export function sheetPages(tasks: HomeTask[], chosen: (page: Pick<SheetPage, "key" | "kind" | "name">) => Partial<PageChoice> = () => ({})): SheetPage[] {
   const pages = new Map<string, SheetPage>();
   for (const task of tasks) {
     if (task.archived) continue;
@@ -57,7 +68,7 @@ export function sheetPages(tasks: HomeTask[]): SheetPage[] {
     const kind = KIND_OF[task.repeat];
     const key = `${kind}/${name}`;
     let page = pages.get(key);
-    if (!page) pages.set(key, (page = { key, name, kind, sections: [] }));
+    if (!page) pages.set(key, (page = { icon: null, empty: 0, ...chosen({ key, name, kind }), key, name, kind, sections: [] }));
     const band = task.section?.trim() ?? "";
     let section = page.sections.find((s) => s.band === band);
     if (!section) page.sections.push((section = { band, rows: [] }));
@@ -109,6 +120,17 @@ export function splitPage(page: SheetPage): SheetSection[][] {
     current.push({ band, rows: group });
   }
   if (!current.length) return parts;
+  const empty = page.empty * EMPTY;
+  if (empty > left) {
+    // The empty rows never stand alone. The last section goes along whole, or its last two tasks when it has no room for that.
+    const last = current[current.length - 1];
+    const head = last.band ? HEADING : 0;
+    const heightOf = (rows: HomeTask[]) => head + rows.reduce((sum, t) => sum + rowHeight(t), 0) + empty;
+    const along = current.length > 1 && heightOf(last.rows) <= ROOM ? last.rows.length : ([2, 1].find((n) => last.rows.length > n && heightOf(last.rows.slice(-n)) <= ROOM) ?? 0);
+    const stay = last.rows.slice(0, last.rows.length - along);
+    parts.push([...current.slice(0, -1), ...(stay.length ? [{ band: last.band, rows: stay }] : [])]);
+    current = [{ band: last.band, rows: last.rows.slice(stay.length) }];
+  }
   parts.push(current);
   return parts;
 }
@@ -182,6 +204,8 @@ export function weekBlocks(month: string, started: string, fromHalf: boolean): s
 export interface PaperPage {
   page: SheetPage;
   part: SheetSection[];
+  /** How many empty rows it ends with: those of its page, on the last paper of it. */
+  empty: number;
   title: string;
   columns: SheetColumn[];
   /** Grid columns: 16 for both halves of a daily page, so they line up. */
@@ -211,9 +235,9 @@ export interface PrintOptions {
  * Daily: the front (1–16) and back (17–end) of each page together. */
 export function paperPages(pages: SheetPage[], month: string, { started, fromHalf }: PrintOptions): PaperPage[] {
   const out: PaperPage[] = [];
-  const each = (page: SheetPage, make: (base: Pick<PaperPage, "page" | "part" | "title">) => void) => {
+  const each = (page: SheetPage, make: (base: Pick<PaperPage, "page" | "part" | "empty" | "title">) => void) => {
     const parts = splitPage(page);
-    parts.forEach((part) => make({ page, part, title: titleOf(page, part, parts.length) }));
+    parts.forEach((part, i) => make({ page, part, empty: i === parts.length - 1 ? page.empty : 0, title: titleOf(page, part, parts.length) }));
   };
   const daily = pages.filter((p) => p.kind === "daily");
   const weekly = pages.filter((p) => p.kind === "weekly");

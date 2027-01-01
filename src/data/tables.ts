@@ -42,6 +42,7 @@ export const TABLES = {
   journal_entries: { key: ["id"], versioned: true },
   home_tasks: { key: ["id"], versioned: true, shared: true, columns: true },
   home_task_entries: { key: ["id"], versioned: false, shared: true },
+  home_sheet_pages: { key: ["id"], versioned: true, shared: true, columns: true },
   home_settings: { key: ["owner_id"], versioned: true, shared: true, settings: "prefs" },
   partner_links: { key: ["id"], versioned: false, shared: true },
   notes: { key: ["id"], versioned: false, shared: true, quiet: ["sender_read_at", "recipient_read_at", "sender_favourited", "recipient_favourited", "sender_tapback", "recipient_tapback"] },
@@ -62,7 +63,7 @@ export const LINKS: Partial<Record<TableName, readonly [string, TableName]>> = {
 };
 
 /** Two of these are the same thing if these columns are the same, and their name if they have one. */
-const SAME_BY: Partial<Record<TableName, readonly string[]>> = { categories: ["item_type"], workout_items: ["unit"], stool_options: ["kind", "label"] };
+const SAME_BY: Partial<Record<TableName, readonly string[]>> = { categories: ["item_type"], workout_items: ["unit"], stool_options: ["kind", "label"], home_sheet_pages: ["owner_id", "kind"] };
 
 /** The same name to the database, which looks at neither capitals nor the spaces around it. */
 export const sameName = (a: Row, b: Row) => String(a.name).trim().toLowerCase() === String(b.name).trim().toLowerCase();

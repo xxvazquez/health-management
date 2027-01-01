@@ -1,6 +1,6 @@
 import fontkit from "@pdf-lib/fontkit";
 import { LineCapStyle, LineJoinStyle, PDFDocument, popGraphicsState, pushGraphicsState, rgb, setLineJoin, type PDFFont, type PDFPage } from "pdf-lib";
-import { CIRCLE, HEADING, PAIR, circlesOf, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
+import { CIRCLE, EMPTY, HEADING, PAIR, circlesOf, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
 import { loadPicture, type IconNode } from "../parts/pictures";
 
 // Draws the paper pages from sheets.ts as a PDF: black on white, thin
@@ -22,8 +22,12 @@ const CROSS_INK = hex("#bbbbbb");
 const DOTTED = hex("#999999");
 const BAND_FILL = hex("#f4f4f4");
 const BAND_LINE = hex("#cccccc");
+const WRITE_ON = hex("#777777");
 const WHITE = rgb(1, 1, 1);
 const DASH = [2.2, 1.6];
+
+/** The picture of an empty row. */
+export const EMPTY_ICON = "lucide:pencil";
 
 /** Where the tab sits, like folder tabs: daily on the left, weekly in the middle, monthly and seasonal on the right. */
 const TAB: Record<SheetKind, number> = { daily: 0, weekly: 0.5, monthly: 1, seasonal: 1 };
@@ -213,13 +217,14 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
     { x: fx, y: H - fy, borderColor: FRAME, borderWidth: 0.5 },
   );
 
-  // Tab: title (the last word bold), divider, dates.
+  // Tab: picture, title (the last word bold), divider, dates.
+  const picture = paper.page.icon ? icons.get(paper.page.icon) : null;
   const words = paper.title.split(" ");
   const light = words.slice(0, -1).join(" ");
   const bold = words[words.length - 1];
   const titleW = (light ? fonts.light.widthOfTextAtSize(light, 13) + 0.27 * 13 : 0) + fonts.bold.widthOfTextAtSize(bold, 13);
   const moW = Math.max(fonts.bold.widthOfTextAtSize(paper.when, 8.5), paper.span ? fonts.regular.widthOfTextAtSize(paper.span, 7) : 0);
-  const content = titleW + 9 + 0.5 + 9 + moW;
+  const content = (picture ? 15 + 9 : 0) + titleW + 9 + 0.5 + 9 + moW;
   const tabW = 0.5 + 12 + content + 14 + 0.5;
   const tabX = 34 + TAB[paper.page.kind] * (W - 68 - tabW);
   const tabTop = 7;
@@ -231,6 +236,10 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
 
   const itemTop = 14; // the tab's 15pt-high items, centred in it
   let x = tabX + 0.5 + 12;
+  if (picture) {
+    drawIcon(page, picture, x, itemTop, 15);
+    x += 15 + 9;
+  }
   const titleBase = baseline(itemTop + 1, 13, 13);
   if (light) {
     text(page, light, x, titleBase, 13, fonts.light);
@@ -310,6 +319,17 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
       y += h;
     }
   }
+
+  for (let n = 0; n < paper.empty; n++) {
+    label(icons.get(EMPTY_ICON), ["other"], [], EMPTY);
+    columns.forEach((_, i) => {
+      const centre = cellsX + i * cellW + cellW / 2;
+      circle(page, centre - CIRCLE / 2, y + 3, false);
+      hline(page, centre - 14.5, centre + 14.5, y + 3 + CIRCLE + 17 - 0.375, 0.75, WRITE_ON);
+    });
+    rowFrame(EMPTY);
+    y += EMPTY;
+  }
 }
 
 const FONTS = ["Inter-Regular.ttf", "Inter-Light.ttf", "Inter-Bold.ttf"];
@@ -333,6 +353,8 @@ export async function buildSheetsPdf(title: string, papers: PaperPage[], isOff: 
   const [regular, light, bold] = await Promise.all(FONTS.map(async (f) => doc.embedFont(await fontBytes(f), { subset: false })));
   const keys = new Set<string>();
   for (const p of papers) {
+    if (p.page.icon) keys.add(p.page.icon);
+    if (p.empty) keys.add(EMPTY_ICON);
     for (const s of p.part) for (const t of s.rows) if (t.icon) keys.add(t.icon);
   }
   const icons = new Map<string, IconShape | null>();

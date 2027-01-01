@@ -16,5 +16,5 @@ export async function keepPrinter(pictures: string[]) {
   await keeping();
   if (!navigator.onLine) return;
   const printer = await loadPrinter();
-  await Promise.all([printer.keepFonts(), ...pictures.map(loadPicture)]);
+  await Promise.all([printer.keepFonts(), ...[...pictures, printer.EMPTY_ICON].map(loadPicture)]);
 }

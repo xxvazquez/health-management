@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
-import { Row, Tile } from "../parts/Row";
+import { Row, Tile, When } from "../parts/Row";
 import { Toggle } from "../parts/Toggle";
 import { OnBand, Section } from "../parts/Section";
 import { Icon } from "../parts/icons";
@@ -14,9 +14,11 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { useForm } from "../parts/unsaved";
-import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, type HomeTask, type TaskWords } from "./home";
+import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, writeEmpty, type HomeTask, type TaskWords } from "./home";
 import { Picture } from "../parts/pictures";
 import { OldHabits } from "./OldHabits";
+import { PagePicture, PageSheet } from "./PageSheet";
+import { KINDS } from "./sheets";
 import { TaskSheet } from "./TaskSheet";
 import { useHome } from "./useHome";
 
@@ -43,9 +45,12 @@ function Group({ name, tasks, onOrder, children }: { name: string; tasks: HomeTa
 export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { list: which, words, tasks, done, used, paper, set } = useHome();
+  const { list: which, words, tasks, pages, done, used, paper, set } = useHome();
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<Partial<TaskWords>, HomeTask>(which, (id) => tasks.find((task) => task.id === id));
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
+  /** The printed page that is open, by its key. */
+  const [page, setPage] = useState<string | null>(null);
+  const opening = pages.find(({ key }) => key === page);
   const stored = async () => tasksFrom(await read("home_tasks"), which);
   const order = (ids: string[]) => change(async () => orderTasks(await stored(), ids));
   const list = (label: string | undefined, some: HomeTask[], movable: boolean) => (
@@ -95,6 +100,24 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
             {list(group.name, group.tasks, true)}
           </Group>
         ))}
+        {paper && pages.length > 0 && (
+          <Section heading="Printed pages" closed>
+            {pages.map((one) => (
+              <Row
+                key={one.key}
+                picture={<Tile icon={<PagePicture page={one} size={20} />} />}
+                name={one.name}
+                end={
+                  <When>
+                    {[KINDS[one.kind], writeEmpty(one.empty)].filter(Boolean).join(", ")}
+                    <Icon name="next" size={16} />
+                  </When>
+                }
+                onClick={() => setPage(one.key)}
+              />
+            ))}
+          </Section>
+        )}
         {archived.length > 0 && list(undefined, archived, false)}
         {which === "routines" && <OldHabits />}
       </Sheet>
@@ -116,6 +139,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           onClose={leave}
         />
       )}
+      {opening && <PageSheet page={opening} onClose={() => setPage(null)} />}
       <ConfirmUnused thing={deleting} onDelete={(id) => void change(async () => [{ table: "home_tasks", remove: { id } }])} onDone={() => setDeleting(null)} />
     </>
   );

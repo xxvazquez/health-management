@@ -7,7 +7,7 @@
 .day .all:disabled { opacity: 1; }
 .day .row > .all { margin-left: calc(-1 * var(--side)); }
 .day .open { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; min-height: var(--box); }
-.day .open .when { display: flex; align-items: center; gap: var(--gap); }
+.day .row .when:has(> svg) { display: flex; align-items: center; gap: var(--gap); }
 .day .circles { --numbers: 19px; --less: 18px; gap: 0; padding: 0 var(--side) 12px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 /* The date of a week or the name of a month. */
 .day .circles.wide { font-size: var(--label); letter-spacing: -.02em; }

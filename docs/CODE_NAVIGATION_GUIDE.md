@@ -470,6 +470,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | [`src/day/home/HomePaper.tsx`](../src/day/home/HomePaper.tsx) | Filling in a month from paper |
 | [`src/day/home/HomeEdit.tsx`](../src/day/home/HomeEdit.tsx), [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | Edit our home, and one task |
 | [`src/day/home/Turns.tsx`](../src/day/home/Turns.tsx), [`src/day/home/Reminder.tsx`](../src/day/home/Reminder.tsx) | Which week a task starts in, its email reminder |
+| [`src/day/home/PageSheet.tsx`](../src/day/home/PageSheet.tsx) | The icon and the empty rows of one printed page |
 | [`src/day/home/HomePrint.tsx`](../src/day/home/HomePrint.tsx) | Choosing what to print |
 | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts) | **What** stands on which printed sheet |
 | [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | **How** the sheet is drawn, with its own colours and sizes |
@@ -507,6 +508,7 @@ Routines use the files of [Our home](#our-home-on-home). Only this is their own:
 |---|---|---|
 | Their words, such as "Add a routine" | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) | `LISTS` |
 | Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routineSettings`, `setRoutines` |
+| Where the choices for their printed pages are kept | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routinePage`, `setRoutinePage` |
 | The icons offered first | [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | `COMMON` |
 | The icon a name gets by itself | [`src/day/parts/pictures.tsx`](../src/day/parts/pictures.tsx) | `ABOUT` |
 | An icon that Lucide doesn't have | [`scripts/pictures.mjs`](../scripts/pictures.mjs) | `USED`, then run it |
@@ -606,6 +608,7 @@ flowchart LR
 | `home_task_entries` | Each time one was done | Diary, Home, Trends, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
 | `home_settings` | App or paper, start date, country | Home, print |
+| `home_sheet_pages` | The icon and the empty rows of each printed page of the home | Edit our home, print |
 | `partner_links` | Which two people are linked | Home, Messages |
 | `notes` | What two people write to each other | Messages |
 | `push_subscriptions` | The devices that get notifications | Messages, Settings |

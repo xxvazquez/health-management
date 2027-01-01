@@ -519,6 +519,22 @@ it("has the same smaller headings on paper as on the card, in a section of more 
   await screen.findByRole("button", { name: "All of Extra 5" });
 });
 
+it("gives a printed page an icon and empty rows, and takes them back", async () => {
+  await start(true);
+  await press("Edit our home");
+  await press("Printed pages");
+  await press(/^KitchenDaily/);
+  const sheet = await screen.findByRole("dialog", { name: "Kitchen" });
+  fireEvent.change(within(sheet).getByLabelText("Empty rows"), { target: { value: "2" } });
+  await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ owner_id: ME, kind: "daily", name: "Kitchen", icon: null, write_in: 2 }]));
+  await press("utensils", sheet);
+  await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ icon: "lucide:utensils", write_in: 2 }]));
+  await press("utensils", sheet);
+  await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ icon: null, write_in: 2 }]));
+  await press("Back", sheet);
+  await screen.findByRole("button", { name: "KitchenDaily, 2 empty rows" });
+});
+
 it("fills in an earlier month from paper, picked at the top", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-24T12:00") });
   try {

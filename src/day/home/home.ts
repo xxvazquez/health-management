@@ -6,7 +6,7 @@ import type { Fact } from "../parts/Facts";
 import { prefsOf, savePrefs } from "../parts/preferences";
 import { inOneSpelling, sameWord, tidy } from "../parts/words";
 import { addDays, addMonths, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
-import { isOn } from "./sheets";
+import { isOn, KINDS, MOST_EMPTY, type PageChoice, type SheetKind, type SheetPage } from "./sheets";
 
 export { times, type Who } from "../../../supabase/functions/_shared/records";
 export { after, canRemind, endOf, isDaily, nextEmail, REMIND_AT, REPEATS, UNITS, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
@@ -345,6 +345,7 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
     .flatMap((task, place) => (task.sortOrder === place ? [] : [{ table: "home_tasks" as const, edit: { id: task.id, sort_order: place } }]));
 }
 
+const iconFact = (icon: string | null | undefined): Fact => ({ name: "Icon", value: icon?.replace(/^lucide:/, "") ?? "None" });
 /** Everything about a task, in words, to compare two versions of it. */
 export function taskFacts(row: Row): Fact[] {
   const [task] = tasksFrom([row], row.is_shared === true ? "home" : "routines");
@@ -356,7 +357,7 @@ export function taskFacts(row: Row): Fact[] {
     { name: "Days", value: task.days?.length ? task.days.map((day) => WEEKDAYS[day]).join(", ") : "All" },
     { name: "Heading", value: task.section || "None" },
     { name: "Note", value: `${task.note || "None"}${task.noteInApp ? ", not printed" : ""}` },
-    { name: "Icon", value: task.icon?.replace(/^lucide:/, "") ?? "None" },
+    iconFact(task.icon),
     { name: "Email", value: task.remindFrom ? `At ${task.remindAt}, from ${namedDay(task.remindFrom)}` : "None" },
     { name: "Archived", value: task.archived ? "Yes" : "No" },
   ];
@@ -392,6 +393,48 @@ export function setHome(rows: Row[], { me }: Us, changed: Partial<ListSettings>)
   const row = homeRow(rows);
   return { table: "home_settings", row: { owner_id: row?.owner_id ?? me, prefs: { ...prefsOf(row), ...changed } } };
 }
+
+/** Two people who each chose something for a page before seeing the other's have a row each: the newest counts. */
+const sharedPage = (rows: Row[], { kind, name }: Pick<SheetPage, "kind" | "name">) =>
+  rows.filter((row) => row.kind === kind && sameWord(text(row.name), name)).sort((a, b) => Date.parse(text(b.updated_at)) - Date.parse(text(a.updated_at)))[0] as Row | undefined;
+type OwnPages = Record<string, Row | undefined>;
+const ownSheets = (preferences: Row | undefined) => (prefsOf(preferences).homeSheets ?? {}) as { pages?: OwnPages };
+const ownKey = (pages: OwnPages, key: string) => (key in pages ? key : (Object.keys(pages).find((other) => sameWord(other, key)) ?? key));
+const choiceOf = (icon: unknown, empty: unknown): PageChoice => ({ icon: text(icon) || null, empty: Math.min(MOST_EMPTY, Math.max(0, Math.floor(Number(empty)) || 0)) });
+/** What was chosen about a printed page. Those of the home have rows that both people share, those of the routines stand in the person's own settings, and neither looks at the other. */
+export const homePage = (rows: Row[], page: Pick<SheetPage, "kind" | "name">) => {
+  const row = sharedPage(rows, page);
+  return choiceOf(row?.icon, row?.write_in);
+};
+export function routinePage(preferences: Row | undefined, { key }: Pick<SheetPage, "key">) {
+  const { pages = {} } = ownSheets(preferences);
+  const own = pages[ownKey(pages, key)];
+  return choiceOf(own?.icon, own?.writeIn);
+}
+export function setHomePage(rows: Row[], { me }: Us, page: Pick<SheetPage, "kind" | "name">, { icon, empty }: Partial<PageChoice>): Change {
+  const row = sharedPage(rows, page);
+  const changed = { ...(icon !== undefined && { icon }), ...(empty !== undefined && { write_in: empty }) };
+  if (row) return { table: "home_sheet_pages", edit: { id: row.id, ...changed } };
+  return { table: "home_sheet_pages", row: { id: crypto.randomUUID(), owner_id: me, kind: page.kind, name: page.name, icon: null, write_in: 0, ...changed } };
+}
+export function setRoutinePage(preferences: Row | undefined, page: Pick<SheetPage, "key">, { icon, empty }: Partial<PageChoice>): Change {
+  const sheets = ownSheets(preferences);
+  const { pages = {} } = sheets;
+  const key = ownKey(pages, page.key);
+  return savePrefs(preferences, { homeSheets: { ...sheets, pages: { ...pages, [key]: { ...pages[key], ...(icon !== undefined && { icon }), ...(empty !== undefined && { writeIn: empty }) } } } });
+}
+/** How many empty rows a page has, in words. */
+export const writeEmpty = (empty: number) => (empty ? `${empty} empty ${empty === 1 ? "row" : "rows"}` : "");
+
+const choiceFacts = ({ icon, empty }: PageChoice): Fact[] => [
+  iconFact(icon),
+  { name: "Empty rows", value: empty ? String(empty) : "None" },
+];
+/** The same for a page of the home, to compare two versions of it. */
+export const pageFacts = (row: Row): Fact[] => [{ name: "Printed page", value: `${text(row.name)}, ${KINDS[row.kind as SheetKind].toLowerCase()}` }, ...choiceFacts(choiceOf(row.icon, row.write_in))];
+/** And for those of the routines, which stand in the settings of one person. */
+export const ownPageFacts = (preferences: Row | undefined): Fact[] =>
+  Object.entries(ownSheets(preferences).pages ?? {}).map(([key, own]) => ({ name: `Printed page ${key.replace("/", " ")}`, value: choiceFacts(choiceOf(own?.icon, own?.writeIn)).map(({ name, value }) => `${name}: ${value}`).join(", ") }));
 
 const ownRoutines = (preferences: Row | undefined) => (prefsOf(preferences).routines ?? {}) as ListSettings;
 /** Routines are printed with the sheets of the home, so they count from the same day and have the same country until another is chosen. */

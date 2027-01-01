@@ -96,6 +96,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
 | | `useHome.ts` | One list, the home tasks or the routines (`WhichList`): its tasks, what was done, its people, words and settings |
 | | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
+| | `PageSheet` | The icon and the empty rows of one printed page |
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
 | | `HomePaper`, `Circles`, `WhoBox` | A month filled in from paper, the circles of one task, who did it |
 | | `HomePrint`, `sheets.ts`, `sheetsPdf.ts`, `printer.ts`, `holidays.ts` | The Print window, what stands on which sheet, drawing the PDF, keeping what draws it for offline, bank holidays |
@@ -389,6 +390,7 @@ flowchart LR
 
 - Each frequency is sorted by itself. The order is the same on the card and in the month from paper.
 - A task can be deleted only while nothing is recorded for it. The database refuses it too, in case the other person just recorded something. The phone then says so, and Discard keeps the task.
+- **Printed pages,** while Track on paper is on, lists every page with what it has of its own. A tap opens its icon and its empty rows (`PageSheet`), and each choice is saved at once.
 
 ### Print
 
@@ -397,6 +399,8 @@ flowchart LR
 | Paper | A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws it has its own measures, apart from `styles/` |
 | Months | Last month, this one and the 12 after it, whole or from the 17th |
 | Pages | A task's category names its page, and its heading groups it there. Capitals make no difference: "kitchen" and "Kitchen" are one, written as most tasks have it. Its note is printed below its name, unless **Print** on the note is off |
+| Icon of a page | The one chosen in Edit stands before its name on paper. Without one, or with one that Lauva doesn't know, paper has none, and Edit and Print show that of its first task |
+| Empty rows | None to 4, chosen in Edit, each with a circle and a line to write on. They end the last sheet of a page. Without room for them, its last section or its last tasks go along to the next sheet |
 | Chosen from the start | Every page, also after another month is chosen. A tap leaves one out |
 | Weekly and yearly sheets | The first one printed sets the date that later ones count from |
 
