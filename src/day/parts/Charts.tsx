@@ -70,8 +70,8 @@ export function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) =>
 
 const SMALL = { high: 76, top: 6, floor: 54 };
 
-/** How something went, at a glance: the line over time, filled down to its lowest, with its trend and a ring around its `best`. It is only looked at. */
-export function Glance({ dots, from, to, names, line, best }: { dots: Dot[]; from: number; to: number; names: Name[]; line?: [Dot, Dot]; best?: Dot }) {
+/** How something went, at a glance: the line over time, filled down to its lowest, with its trend. It is only looked at. */
+export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: number; to: number; names: Name[]; line?: [Dot, Dot] }) {
   const [box, wide] = useWide<SVGSVGElement>();
   const values = [...dots, ...(line ?? [])].map(({ value }) => value);
   const [low, high] = [Math.min(...values), Math.max(...values)];
@@ -89,8 +89,7 @@ export function Glance({ dots, from, to, names, line, best }: { dots: Dot[]; fro
       <Names names={names} x={x} y={floor} wide={wide} />
       {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
       <polyline points={points} />
-      <circle className="chosen" cx={x(last.at)} cy={y(last.value)} r={3.5} />
-      {best && <circle className="best" cx={x(best.at)} cy={y(best.value)} r={4.5} />}
+      <circle className="chosen" cx={x(last.at)} cy={y(last.value)} r={3} />
     </svg>
   );
 }

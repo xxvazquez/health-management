@@ -82,7 +82,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
               </>
             }
           >
-            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={lastOf(points, weeks)} names={names} best={best && dot(best)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
+            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={lastOf(points, weeks)} names={names} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
           </Told>
         );
       })}
