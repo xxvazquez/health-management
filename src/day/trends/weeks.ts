@@ -96,18 +96,24 @@ export function spanOf(from: string, to: string, today: string): string {
 /** The same for the weeks from one up to another, or to the last. */
 export const spanOfWeeks = (weeks: Weeks, from: number, last = weeks.count - 1) => spanOf(beginOf(weeks, from), weeks.sunday(last), weeks.today);
 
-/** The Mondays of a short time. Else the months where they begin, only as many as have room, and the year in place of January once there are several. */
-export function monthsOf(weeks: Weeks, start: number) {
-  const count = weeks.count - start;
-  if (count <= 10) return Array.from({ length: count }, (_, i) => start + i).filter((week) => (weeks.count - 1 - week) % Math.ceil(count / 5) === 0).map((at) => ({ at, text: dayAndMonth(weeks.monday(at)) }));
+/** Up to as many weeks as this are named by their Mondays. */
+const SHORT = 10;
+/** The Mondays of a short time. Else the months where they begin, only as many as have room, and the year in place of January once there are several. `last` is the last week there is room for. */
+export function monthsOf(weeks: Weeks, start: number, last = weeks.count - 1) {
+  const count = last + 1 - start;
+  if (count <= SHORT) return Array.from({ length: count }, (_, i) => start + i).filter((week) => (last - week) % Math.ceil(count / 5) === 0).map((at) => ({ at, text: dayAndMonth(weeks.monday(at)) }));
   const every = count > 120 ? 12 : count > 60 ? 4 : count > 30 ? 2 : 1;
   const names: { at: number; text: string }[] = [];
-  for (let month = addMonths(weeks.monday(start).slice(0, 7), 1); `${month}-01` <= weeks.monday(weeks.count - 1); month = addMonths(month, 1)) {
+  for (let month = addMonths(weeks.monday(start).slice(0, 7), 1); `${month}-01` <= weeks.monday(last); month = addMonths(month, 1)) {
     const n = Number(month.slice(5)) - 1;
     if (n % every === 0) names.push({ at: daysBetween(weeks.monday(0), `${month}-01`) / 7, text: count > 60 && n === 0 ? month.slice(2, 4) : shortMonth(month) });
   }
   return names;
 }
+
+/** The same below columns that start with the week `from` and hold `each` weeks: a Monday in the middle of its column, a month where it begins. */
+export const namesBelow = (weeks: Weeks, start: number, last: number, { each, from }: { each: number; from: number }) =>
+  monthsOf(weeks, start, last).map(({ at, text }) => ({ text, at: last + 1 - start <= SHORT ? at - from : (at - from) / each - 0.5 }));
 
 /** A last record older than this says nothing about now. */
 const LATELY = 4;

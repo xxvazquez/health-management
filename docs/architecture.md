@@ -597,7 +597,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **A clear change** | Those routines stand first, with "2 to 5", "since 22 Jun" and the dashed trend. The others have no line | 6 recorded weeks |
 | **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in | 8 recorded weeks |
 | **Weekly and less often** | How many times, and the last one | One record |
-| **One routine, opened** | How often it is planned, the days of every week, where the middle half of the weeks lies, and how often on each weekday | One record |
+| **One routine, opened** | How often it is planned, the days of every week out of 7 with their dates below, where the middle half of the weeks lies, and how often on each weekday, out of the finished weeks | One record |
 
 - **A week without a record is unknown,** so it is left out and never counts as none. A day counts once, however often it was done.
 - **The plan stands in the routine, opened,** and beside those that come less often, never a rate of it.

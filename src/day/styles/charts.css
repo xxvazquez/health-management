@@ -25,6 +25,9 @@
 /* How many, column by column. */
 .day .columns { display: block; width: calc(100% - 2 * var(--side)); }
 .day .columns rect { fill: var(--bar-soft); }
+/* Out of a whole, which is paler, so that what is missing shows too. */
+.day .of-all rect { fill: color-mix(in srgb, var(--gain) 82%, var(--card)); }
+.day .of-all .whole { fill: var(--band); }
 /* In a row it is as wide as the row. */
 .day .exercise .columns { grid-column: 1 / -1; width: 100%; margin: 0; }
 .day .exercise:has(> .columns) { padding-block: var(--gap); }

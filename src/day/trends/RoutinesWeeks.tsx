@@ -16,7 +16,7 @@ import { columnsOf, LEAST_FOR_DAYS, routinesOf, type Days } from "./routines";
 import { FULL, RoutineWeeks, weeksInWords } from "./RoutineWeeks";
 import { planOf } from "./shares";
 import type { Point } from "./statistics";
-import { lastOf, monthsOf, whenOf, type Weeks } from "./weeks";
+import { lastOf, namesBelow, whenOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** "4", or "4–5" when it lies between. */
@@ -65,7 +65,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
                   label={weeksInWords(bars, each, last === weeks.count)}
                   groups={bars.map((n) => (n === null ? null : [{ n }]))}
                   line={trend ? [dot(trend.from), dot(trend.to)] : undefined}
-                  names={i === shown.length - 1 ? monthsOf(weeks, start).map((name) => ({ ...name, at: at(name.at) - 0.5 / each })) : undefined}
+                  names={i === shown.length - 1 ? namesBelow(weeks, start, last, { each, from }) : undefined}
                 />
               </Told>
             );

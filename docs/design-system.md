@@ -130,7 +130,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | The best | A ring on the line of the glance |
-| Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. Days of a week are drawn out of 7, so every routine has the same scale. In a row they are small, with the dashed trend over them when there is one, and the months stand once, below the last row |
+| Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. They are up to 30px wide and stand on a line. Days of a week are drawn out of 7, each on a paler column as high as all 7, so every routine has the same scale and what is missing shows too. In a row they are small, with the dashed trend over them when there is one, and the months stand once, below the last row |
 | Weekdays | One line for each routine and a box for each day: the more of the recorded weeks, the more colour |
 | Shares | A bar split in the colours of its parts, with 2px of white between them, with the number inside where it fits |
 | Value above a graph | `--lead`, in the colour of the card, with its time in grey beside it |

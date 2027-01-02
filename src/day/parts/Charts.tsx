@@ -108,7 +108,7 @@ const SMALL_BARS = { floor: 30, top: 2 };
 /** The names below the floor. */
 const NAMED = 22;
 
-/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. With `full` that is the height of all of it, whatever the most is.
+/** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. With `full` that is the height of all of it, whatever the most is, and each stands on a pale column of that height.
  * A `line` over them is their trend. */
 export function Columns({ label, groups, names = [], full = 0, line, small }: { label: string; groups: (Column[] | null)[]; names?: Name[]; full?: number; line?: [Dot, Dot]; small?: boolean }) {
   const [box, wide] = useWide<SVGSVGElement>();
@@ -119,15 +119,16 @@ export function Columns({ label, groups, names = [], full = 0, line, small }: { 
   const x = (at: number) => room * (at + 0.5);
   const y = (n: number) => floor - ((floor - top) * Math.min(n, most)) / most;
   return (
-    <svg ref={box} className="graph columns" height={names.length ? floor + NAMED : floor + 1} role="img" aria-label={label}>
+    <svg ref={box} className={`graph columns${full ? " of-all" : ""}`} height={names.length ? floor + NAMED : floor + 1} role="img" aria-label={label}>
       {groups.map((group, i) => {
         const bars = group ?? [{ n: 0 }];
-        const bar = Math.min(18, (room * 0.76) / bars.length);
+        const bar = Math.min(small ? 18 : 30, (room * 0.76) / bars.length);
         const left = x(i) - (bar * bars.length) / 2;
         return bars.map(({ tone, n }, k) => {
           const tall = n ? Math.max(2, ((floor - top) * n) / most) : 0;
           return (
             <g key={`${i} ${k}`} className={tone}>
+              {full > 0 && group && <rect className="whole" x={left + bar * k + 0.5} y={top} width={bar - 1} height={floor - top} rx={Math.min(2, bar / 4)} />}
               {tall > 0 ? <rect x={left + bar * k + 0.5} y={floor - tall} width={bar - 1} height={tall} rx={Math.min(2, bar / 4)} /> : <line className="tick" x1={left + bar * k} x2={left + bar * (k + 1)} y1={floor} y2={floor} />}
               {numbered && n > 0 && (
                 <text x={left + bar * (k + 0.5)} y={floor - tall - 4} textAnchor="middle">
@@ -138,6 +139,7 @@ export function Columns({ label, groups, names = [], full = 0, line, small }: { 
           );
         });
       })}
+      {!small && <Floor wide={wide} y={floor} />}
       {line && <line className="trend" x1={x(line[0].at)} y1={y(line[0].value)} x2={x(line[1].at)} y2={y(line[1].value)} />}
       <Names names={names} x={x} y={floor} wide={wide} />
     </svg>
