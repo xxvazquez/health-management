@@ -494,3 +494,20 @@ it("records a time beside the distance, for an exercise that has records already
   await waitFor(() => expect(ridden()).toMatchObject([{ extras: {} }]));
   expect(ridden()).toHaveLength(1);
 });
+
+it("turns on a time in the window itself, for the next days too, and records nothing by that", async () => {
+  known();
+  far.put("workout_logs", log("a", before, 60, 60));
+  await open();
+  tap("Squat");
+  const panel = await sheet();
+  fireEvent.change(within(panel).getByRole("combobox", { name: "Also record" }), { target: { value: "minutes" } });
+  await waitFor(() => expect(within(panel).getAllByRole("spinbutton", { name: "Time" })[0]).toHaveAttribute("aria-valuetext", "– min"));
+  expect(within(panel).queryByRole("option", { name: "Time" })).toBeNull();
+  await waitFor(() => expect(far.rows("workout_items")[0]).toMatchObject({ name: "Squat", unit: "kg", extra_units: ["minutes"] }));
+  expect(weights()).toEqual([[before, 60]]);
+  tap("1 min more", panel);
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(far.rows("workout_logs")[1]).toMatchObject({ weight_kg: 60, extras: { minutes: 1 } }));
+});

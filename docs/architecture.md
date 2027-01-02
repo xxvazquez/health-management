@@ -467,7 +467,7 @@ Chosen for each exercise in Edit, such as minutes beside km. An exercise without
 ### Edit workout
 
 - **Units:** kg, minutes, repetitions, or one typed, up to 6 characters. A typed one stays on offer while an exercise has it.
-- **Also record:** switches for the same units, kcal and one typed (`extraUnitsOf`). They can change at any time, because every value is kept under its own unit.
+- **Also record:** switches for the same units, kcal and one typed (`extraUnitsOf`). They can change at any time, because every value is kept under its own unit. The window of an exercise offers the same under its numbers, for that exercise from then on.
 - **Renaming:** always possible, because records point to the exercise and not to its name.
 - **Names:** two exercises can't share one, also when one is archived. Adding the name of an archived one brings that one back, unless it has numbers in another unit. The window then says so.
 - **Unit and deleting:** only while nothing is recorded, so numbers keep their meaning.
@@ -1049,7 +1049,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save, or another word such as Send, at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
 | `NameSheet` | A `FormSheet` for a name and whatever else goes with it, and with `more` a part below under its own heading. Enter saves it |
-| `Fields` | Rows to fill in, on the sign-in page and in a sheet. A tap anywhere in a row with a menu opens it, and the menu is only as wide as its words. What is wrong with one stands right below it |
+| `Fields` | Rows to fill in, on the sign-in page and in a sheet. A tap anywhere in a row with a menu opens it, and the menu is only as wide as its words. What is good to know about one (`note`) or wrong with it stands right below it |
 | `Alone` | A page with only the logo, a message and the way on |
 | `Hint`, `Quiet`, `NotLoaded` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; something quiet to know; and what to do when a part of the app did not load |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |

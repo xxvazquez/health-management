@@ -3,16 +3,17 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import { Word } from "../parts/Button";
+import { Menu } from "../parts/Menu";
 import { NotSaved } from "../parts/NotSaved";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { Stepper } from "../parts/Stepper";
-import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
+import { useChanges, useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { amountIn } from "../../../supabase/functions/_shared/records";
 import { dayAndMonth, earlierDay } from "../time";
 import { OneWheel, RowWheel } from "../parts/Wheels";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, amountsFrom, editOf, extrasOf, extraText, lastBefore, rounded, unitTitle, unitOf, wholeText, type Exercise, type Lift } from "./workout";
+import { amount, amountsFrom, changeExercise, editOf, extrasOf, extraText, extraUnitsOf, lastBefore, rounded, unitsOf, unitTitle, unitOf, wholeText, type Exercise, type Lift } from "./workout";
 
 interface At {
   id: string;
@@ -52,10 +53,12 @@ function Counter({ unit, value, optional, open, onStep, onRoll, onEnd, onTap, ch
 /** One exercise on one day. A new weight starts from the last one. Done keeps
  * it as it stands; every other way out keeps it only if it was changed, so that
  * looking records nothing. Cancel takes it away. A saved one opens to read, so that no tap
- * changes it by accident. What else the exercise has stands below its number, and stays empty until it is chosen. */
-export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: Exercise; day: string; today: string; id?: string; onClose: () => void }) {
+ * changes it by accident. What else the exercise has stands below its number, and stays empty until it is chosen.
+ * More of it is turned on below that, for the exercise and not only for this day. */
+export function WorkoutSheet({ exercise: opened, day, today, id, onClose }: { exercise: Exercise; day: string; today: string; id?: string; onClose: () => void }) {
   const { save, read } = useData();
-  const { lifts } = useWorkout();
+  const { exercises, lifts } = useWorkout();
+  const exercise = exercises.find((one) => one.id === opened.id) ?? opened;
   const main = exercise.unit;
   const [at, setAt] = useState<At>(() => atOf(exercise, lifts.find((lift) => lift.id === id)));
   const [editing, setEditing] = useState(id === undefined);
@@ -64,6 +67,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   /** What was chosen here and isn't saved yet, by unit. */
   const [chosen, setChosen] = useState<Amounts>({});
   const { failed, inTurn } = useInTurn();
+  const turning = useChanges();
   const [asking, setAsking] = useState(false);
 
   const mine = lifts.filter((lift) => lift.item_id === exercise.id);
@@ -120,6 +124,14 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
     choose(unit, next);
     void store();
   };
+  const more = extraUnitsOf(unitsOf(exercises), main).filter((unit) => !at.extras.includes(unit));
+  /** Turns on one more thing to record with this exercise, and opens its wheel. */
+  const turnOn = async (unit: string) => {
+    const done = await turning.change(async () => (exercise.extras.includes(unit) ? [] : [changeExercise(exercise, exercise.name, main, [...exercise.extras, unit])]));
+    if (!done) return;
+    setAt((now) => ({ ...now, extras: [...new Set([...now.extras, unit])] }));
+    setOpen(unit);
+  };
   useStoreWhenHidden(store);
   const gone = at.kept && !stored;
   useCloseWhenGone(gone, onClose);
@@ -167,6 +179,7 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
         right={<Word onClick={() => void leave(true)}>Done</Word>}
       >
         {failed && <NotSaved onRetry={() => void store(true)} />}
+        {turning.failed && <NotSaved />}
         <div className="lines">
           {shown.map((one, i) => {
             const lift = that.find((other) => other.id === one);
@@ -192,6 +205,19 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
                         </span>
                       </Counter>
                     ))}
+                  {values[main] !== null && more.length > 0 && (
+                    <div className="line with">
+                      <span>Also record</span>
+                      <Menu label="Also record" shown="Choose" value="" onPick={(unit) => void turnOn(unit)}>
+                        <option value="" hidden>Choose</option>
+                        {more.map((unit) => (
+                          <option key={unit} value={unit}>
+                            {unitTitle(unit)}
+                          </option>
+                        ))}
+                      </Menu>
+                    </div>
+                  )}
                 </Fragment>
               );
             const extra = extraText(lift!, exercise);
