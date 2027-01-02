@@ -837,6 +837,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Places` | The buttons at the bottom, one for each place of the app, with how many new messages wait there |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
+| `useSwipe` | A swipe sideways over something, such as the days of the calendar. What is under the finger isn't tapped by it |
 | `DayCell` | A day with its box below, the same in the calendar and on paper |
 | `Split` | Several things that share a box: how often each person did something, in its halves, on paper and in the calendar. With `piled` one below the other, as the readings of a day |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |

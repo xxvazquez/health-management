@@ -1,7 +1,14 @@
 /* The month in the calendar, week below week. The weekdays stand in the header, as its last line, the legend in the middle below the days, and every day has a box. */
 .day :is(.days, .circles) { --numbers: calc(19 * var(--pt) + 7px); --less: 0px; --rows: 0; --square: 19px; --cell: max(var(--box) - var(--less), var(--rows) * (var(--square) + 2px) + 2px); }
 /* An empty day is grey, whatever the colour of the card. */
-.day .days { --field: color-mix(in srgb, var(--place) 45%, var(--card)); }
+.day .days { --field: color-mix(in srgb, var(--place) 45%, var(--card)); touch-action: pan-y; }
+/* After a swipe the month comes in from the side it was pulled from. */
+.day .days:is(.earlier, .later) { overflow-x: clip; }
+.day .days:is(.earlier, .later) > div:not(.weekdays) { animation: month-in .18s ease-out; }
+.day .days.earlier { --from: -28px; }
+.day .days.later { --from: 28px; }
+@keyframes month-in { from { opacity: 0; transform: translateX(var(--from)); } }
+@media (prefers-reduced-motion: reduce) { .day .days:is(.earlier, .later) > div:not(.weekdays) { animation: none; } }
 .day .days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 var(--side); }
 .day .days > .weekdays { height: var(--tile); min-height: 0; margin-bottom: 6px; }
 .day .sheet:has(.weekdays) > header { box-shadow: none; }

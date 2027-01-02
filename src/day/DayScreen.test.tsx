@@ -355,6 +355,27 @@ describe("the calendar", () => {
     expect(on("Workout")).toBe(wholeDay(today));
   });
 
+  it("goes a month back or on with a swipe over the days, never past this month, and taps no day", async () => {
+    await open();
+    tap("Stool calendar");
+    const panel = await sheet();
+    const month = within(panel).getByRole("combobox", { name: "Month" }) as HTMLSelectElement;
+    const swipe = (across: number, down = 0) => {
+      const day = within(panel).getAllByRole("button", { name: new RegExp(`^1 `) })[0];
+      fireEvent.pointerDown(day, { isPrimary: true, clientX: 200, clientY: 200 });
+      fireEvent.pointerUp(day, { isPrimary: true, clientX: 200 + across, clientY: 200 + down });
+      if (day.isConnected) fireEvent.click(day);
+      expect(screen.getByRole("dialog")).toBe(panel);
+    };
+    const now = today.slice(0, 7);
+    swipe(-120);
+    expect(month.value).toBe(now);
+    swipe(120, 10);
+    expect(month.value).toBe(addDays(`${now}-01`, -1).slice(0, 7));
+    swipe(-120);
+    expect(month.value).toBe(now);
+  });
+
   it("hides the dates of a card and shows them again", async () => {
     await open();
     tap("Stool week");

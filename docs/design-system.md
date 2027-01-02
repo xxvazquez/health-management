@@ -115,7 +115,7 @@ Every colour with its name and code is on the [palette](palette.md).
 - The seven stool types have only the icon in the box, with the number below it and Hard, Normal and Loose above. Each box has the colour of its kind, and once one is chosen the others are paler.
 - What belongs to the whole app, such as Settings, has a header in the light blue-grey of the app (`--app`), never the grey of the page.
 - The initial is dark on a white circle at the top of a page, and on that blue-grey in its row in Settings.
-- In the calendar the month is chosen at the left of the header, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is white on red, and no other day is marked. The header has the colour of the card it was opened from.
+- In the calendar the month is chosen at the left of the header, or with a swipe sideways over the days, the weekdays are its last line, without a divider, the legend stands together in the middle below the days, and what was recorded stands below its date: a box in the colour of its stool with its icon and hour, and the period as a line above it. A day without a record has a grey box and a day to come a paler one. A place without a day has nothing, and there are no lines. Today is white on red, and no other day is marked. The header has the colour of the card it was opened from.
 - What was done in a day stands in the calendar as small squares of the same size, two in a row from the top left, in the colour of the card or of the stool. Several blood pressures stand in one box, each on a line with its numbers. Two fill it, and with more it grows, so all can be read. Every box is as high as the fullest day needs, so a tap in the legend moves nothing.
 - The day chosen in the week is one shape with round corners, from its date down to its last box: the date in the colour of the header, the rest paler.
 - The legend of the calendar filters: tap one or several to see only those. With none chosen all show. The names of the others stay as easy to read, and only their colours fade.
@@ -170,6 +170,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Opens a thing of its own | Row with an arrow to the right | Help, an exercise in Trends |
 | Opens and closes what is below it | Heading with an arrow up or down | Symptoms, Weekly |
 | Chooses one of several | The value with two small arrows | Today, 6 months |
+| Goes to the one before or after | A swipe sideways, without arrows for it | The week, the month in the calendar |
 | Turns something on or off | Switch | Show home dates, Areas |
 | Records something | Box, or the tile of a row, in the colour of its area, stronger once chosen | A type of stool, a routine |
 

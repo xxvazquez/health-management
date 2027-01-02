@@ -7,16 +7,17 @@ import { DayCell, Weekdays } from "./parts/DayCell";
 import { shadeClass } from "./parts/shade";
 import { Icon } from "./parts/icons";
 import { Legend } from "./parts/Legend";
-import { Month } from "./parts/Month";
+import { Month, monthsUpTo } from "./parts/Month";
 import { NotSaved } from "./parts/NotSaved";
 import { Split } from "./parts/Split";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
+import { useSwipe } from "./parts/useSwipe";
 import { useChanges } from "./parts/useSaving";
 import { sortedBy } from "./parts/words";
 import { sidesOf, type Counts, type Who } from "./home/home";
 import { TypeIcon } from "./stool/stoolIcons";
 import { band, BANDS, clockIn, face, type Stool } from "./stool/stool";
-import { dateOfMonth, dayAndMonth, monthDays } from "./time";
+import { addMonths, dateOfMonth, dayAndMonth, monthDays } from "./time";
 import { some } from "../../supabase/functions/_shared/records";
 
 const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
@@ -32,11 +33,13 @@ export interface Things {
   byDay: Map<string, { id: string; text?: ReactNode; line?: string; says: string; shade?: number }[]>;
 }
 
-/** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
+/** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header, or with a swipe over the days. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
  * The legend chooses which of them to show, and with none chosen all are. What was done in a day fills coloured squares of the same size from the top left, and so do several stools. Several with a `line` stand in one box, one below the other, and the box grows with them. On Home it has the `home` tasks instead: how many each person did, in their colours.
  * In that of the period a tap on a day makes it one of the period, or takes that away. */
 export function Calendar({ tone, day, start, today, stools, things, period, home, onPick, onClose }: { tone: Area | "home"; day: string; start?: string; today: string; stools?: Map<string, Stool[]>; things?: Things; period: Set<string>; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(start ?? day.slice(0, 7));
+  /** Which way a swipe went, so that the month comes in from there. */
+  const [way, setWay] = useState<-1 | 1 | null>(null);
   const [only, setOnly] = useState<readonly string[]>([]);
   const { read } = useData();
   const { failed, change } = useChanges();
@@ -71,6 +74,14 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
   const rows = { "--rows": coloured ? 0 : Math.ceil(Math.min(most, room) / 2) } as CSSProperties;
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
+  const last = today.slice(0, 7);
+  const recorded = [...(stools?.keys() ?? []), ...(things?.byDay.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])];
+  const swipe = useSwipe((to) => {
+    const next = addMonths(month, to);
+    if (!monthsUpTo(last, [...recorded, month]).includes(next)) return;
+    setWay(to);
+    setMonth(next);
+  });
   const more = most > FEW && !coloured && (
     <Tools>
       <button aria-label={all ? "Show less" : "Show all"} onClick={() => setAll(!all)}>
@@ -79,9 +90,9 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
     </Tools>
   );
   return (
-    <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone={tone} onClose={onClose} also={more} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...(things?.byDay.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
+    <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone={tone} onClose={onClose} also={more} left={<Month month={month} last={last} recorded={recorded} onPick={(one) => { setWay(null); setMonth(one); }} />}>
       {failed && <NotSaved />}
-      <div className="days" style={rows}>
+      <div className={way ? (way < 0 ? "days earlier" : "days later") : "days"} style={rows} {...swipe}>
         <Weekdays />
         {weeks.map((week) => (
           <div key={week.find(Boolean)}>
