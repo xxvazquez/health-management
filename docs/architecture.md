@@ -138,6 +138,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | Nothing is overwritten unseen | A record is changed or deleted only if its `updated_at` is the one this device last saw. Otherwise both versions are shown and the person chooses |
 | Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
 | The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. So does its category. In different units it is asked about |
+| The same ingredient or symptom is one | Added on two devices with the same name, capitals aside, it becomes one, with the days of both. An ingredient keeps the group it got first. A symptom in two different groups is asked about, because one can be a tap and the other a slider |
 | The same word is one | A word of a stool list added on two devices is joined, and stays in the list if one of the two has it there |
 | Values of one workout go together | The number of a workout and what else was recorded with it, changed on two devices, are combined, and so are the name and the units of an exercise. The same value changed on both is asked about |
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |

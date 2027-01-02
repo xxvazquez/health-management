@@ -451,6 +451,30 @@ describe("the same exercise added on two phones", () => {
   });
 });
 
+it("makes one of an ingredient or a symptom added on two phones, with the days of both, and asks when the groups of a symptom differ", async () => {
+  const add = (on: Store, id: string) =>
+    on.save(ME, [
+      { table: "categories", row: { id: `f-${id}`, item_type: "food", name: id === "mine" ? "Nuts" : "Seeds" } },
+      { table: "food_items", row: { id: `food-${id}`, category_id: `f-${id}`, name: id === "mine" ? "tahini " : "Tahini", is_archived: false } },
+      { table: "food_logs", row: { id: `eaten-${id}`, item_id: `food-${id}`, date: id === "mine" ? "2026-12-25" : "2026-12-24", meal_tag: "Lunch" } },
+      { table: "categories", row: { id: `s-${id}`, item_type: "symptom", name: "Digestion" } },
+      { table: "symptom_items", row: { id: `bloating-${id}`, category_id: `s-${id}`, name: "Bloating", is_archived: false } },
+      { table: "symptom_logs", row: { id: `felt-${id}`, item_id: `bloating-${id}`, date: "2026-12-24", value: null } },
+      { table: "categories", row: { id: `o-${id}`, item_type: "symptom", name: id === "mine" ? "Head" : "Sliders" } },
+      { table: "symptom_items", row: { id: `tired-${id}`, category_id: `o-${id}`, name: "Tired", is_archived: false } },
+    ]);
+  await add(other, "theirs");
+  await syncAll(other);
+  await add(store, "mine");
+  await syncAll();
+  // A tap and a slider with one name aren't the same thing.
+  expect((await store.waiting(ME)).map((entry) => [entry.key, entry.problem?.kind])).toEqual([['["tired-mine"]', "refused"]]);
+  // The one that was there first keeps its name and its group.
+  expect(far.rows("food_items")).toMatchObject([{ id: "food-theirs", name: "Tahini", category_id: "f-theirs" }]);
+  expect(far.rows("food_logs").map((row) => [row.id, row.item_id, row.date])).toEqual([["eaten-theirs", "food-theirs", "2026-12-24"], ["eaten-mine", "food-theirs", "2026-12-25"]]);
+  expect(far.rows("symptom_logs").map((row) => [row.id, row.item_id])).toEqual([["felt-theirs", "bloating-theirs"], ["felt-mine", "bloating-theirs"]]);
+});
+
 it("joins a word added to a stool list on two phones, and the order that names it", async () => {
   const add = (on: Store, id: string, is_archived = false) =>
     on.save(ME, [
@@ -488,7 +512,9 @@ describe("a refused change", () => {
 
   it("keeps what depends on it, and sends both once a taken name is changed", async () => {
     far.put("categories", { ...ONE.categories, user_id: ME });
-    far.put("symptom_items", { ...ONE.symptom_items, id: "theirs", user_id: ME });
+    // In another group, or the two would become one.
+    far.put("categories", { ...ONE.categories, id: "other", name: "Energy", user_id: ME });
+    far.put("symptom_items", { ...ONE.symptom_items, id: "theirs", category_id: "other", user_id: ME });
     await store.save(ME, [{ table: "symptom_items", row: ONE.symptom_items }, { table: "symptom_logs", row: ONE.symptom_logs }]);
     await syncAll();
     expect((await store.waiting(ME)).map((entry) => entry.problem?.kind)).toEqual(["refused", "refused"]);

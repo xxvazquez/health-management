@@ -66,8 +66,8 @@ export const LINKS: Partial<Record<TableName, readonly [string, TableName]>> = {
   notes: ["thread_root_id", "notes"],
 };
 
-/** Two of these are the same thing if these columns are the same, and their name if they have one. */
-const SAME_BY: Partial<Record<TableName, readonly string[]>> = { categories: ["item_type"], workout_items: ["unit"], stool_options: ["kind", "label"], home_sheet_pages: ["owner_id", "kind"] };
+/** Two of these are the same thing if these columns are the same, and their name if they have one. A symptom has the same group too, which says whether it is a tap, a slider or a one-off. */
+const SAME_BY: Partial<Record<TableName, readonly string[]>> = { categories: ["item_type"], workout_items: ["unit"], stool_options: ["kind", "label"], home_sheet_pages: ["owner_id", "kind"], food_items: [], symptom_items: ["category_id"] };
 
 /** The same name to the database, which looks at neither capitals nor the spaces around it. */
 export const sameName = (a: Row, b: Row) => String(a.name).trim().toLowerCase() === String(b.name).trim().toLowerCase();
