@@ -14,6 +14,22 @@
 .day .card > h2 > .fold { gap: var(--gap); justify-content: start; }
 .day .card > h2 > .fold > svg:last-child { margin-left: auto; }
 .day .card > h2 > .fold > small + svg:last-child { margin-left: 0; }
+/* Room before it for the icons of the header, so a title too long for that takes two lines. */
+.day .card > h2:has(~ .corner > .icon) { --icons: 1; }
+.day .card > h2:has(~ .corner > .icon ~ .icon) { --icons: 2; }
+.day .card > h2:has(~ .corner > .icon ~ .icon ~ .icon) { --icons: 3; }
+.day .card > h2:has(~ .corner > .icon ~ .icon ~ .icon ~ .icon) { --icons: 4; }
+.day .card > h2:has(~ .corner > .icon) > .fold { line-height: 1.2; }
+.day .card > h2:has(~ .corner > .icon) > .fold::after { content: ""; flex: none; width: calc(var(--icons) * var(--tool) - var(--gap)); margin-left: auto; }
+.day .card > h2:has(~ .corner > .icon) > .fold > svg:last-child { order: 1; margin-left: 0; }
+/* Beside four of them a long word has no room for an icon of its own where the text is large or the phone narrow. */
+.day .card > h2:has(~ .corner > .icon) { container-type: inline-size; }
+@container (max-width: 19rem) {
+  .day .card > h2:has(~ .corner > .icon ~ .icon ~ .icon ~ .icon) > .fold > svg:first-child { display: none; }
+}
+@container (max-width: 15.5rem) {
+  .day .card > h2:has(~ .corner > .icon ~ .icon ~ .icon ~ .icon) > .fold { font-size: var(--text); }
+}
 .day .card:has(> h2 > .fold:not([aria-expanded="true"])) { padding-bottom: 0; }
 .day .card > h2:has(> .fold:not([aria-expanded="true"])) { margin-bottom: 0; }
 /* An icon in the header takes this much of it. */
@@ -29,11 +45,8 @@
 .day .card > h2:has(+ .corner + .on-day) { margin-bottom: 0; }
 .day .card:has(> .on-day:last-child) { padding-bottom: 0; }
 .day .card > .on-day + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--card); }
-/* The narrowest phones have no room for it. A tap on today opens the calendar there.
-   Beside four others the title has no room for an icon of its own, and two lines where it needs them. */
+/* The narrowest phones have no room for it. A tap on today opens the calendar there. */
 @media (max-width: 350px) {
   .day .card:has(.week) > .corner .calendar { display: none; }
-  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold { line-height: 1.2; }
-  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:first-child { display: none; }
-  .day .card:not(:has(.week)):has(> .corner > :nth-child(4)) > h2 > .fold > svg:last-child { margin-left: calc(4 * var(--tool) + var(--gap) + 4px); }
+  .day .card:has(.week) > h2:has(~ .corner > .icon ~ .icon ~ .icon ~ .icon) { --icons: 3; }
 }

@@ -5,6 +5,7 @@
 .day .twos { display: grid; grid-template-columns: repeat(auto-fill, minmax(max((100% - var(--gap)) / 2, var(--tile) + var(--gap) + 96 * var(--pt)), 1fr)); grid-auto-flow: dense; column-gap: var(--gap); }
 .day .twos > div { grid-column: 1; }
 .day .twos > .right { grid-column: -2 / -1; }
+.day .twos > :only-child { grid-column: 1 / -1; }
 /* Each has its line above it, and those of the first row are cut off, however many stand there. */
 .day .twos:not(.arranging) { clip-path: inset(1px 0 0); }
 /* As white above the first and below the last as between two, so nothing around it adds any. */

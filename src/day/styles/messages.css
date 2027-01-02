@@ -29,7 +29,7 @@
 .day .bubble { position: relative; max-width: 84%; padding: var(--gap) 12px; border-radius: var(--round-card); outline-offset: 2px; background: var(--soft); cursor: pointer; overflow-wrap: anywhere; white-space: pre-line; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .bubble a { display: inline; text-decoration: underline; color: inherit; }
 /* The hour ends the last line, and only goes below it without room. */
-.day .bubble > small { float: right; margin: 4px 0 0 12px; }
+.day .bubble > small { color: var(--ink); float: right; margin: 4px 0 0 12px; }
 .day :is(.bubble > small, .seen) { font-size: var(--tiny); }
 .day .quote { width: 100%; margin-bottom: 4px; padding: 4px var(--gap); border-radius: var(--round-small); background: color-mix(in srgb, var(--card) 50%, transparent); font-size: var(--label); }
 /* A long message that is quoted ends after two lines. */
