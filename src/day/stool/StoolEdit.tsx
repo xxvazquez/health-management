@@ -35,7 +35,6 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
   return (
     <>
       <Sheet
-        grows
         title={section === null ? "Edit stool" : SECTIONS[section]}
         icon={null}
         tone="stool"

@@ -33,6 +33,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--now` | Today, in the week and in the calendar, and what is late: red. In the week a little darker on the colour of the day chosen |
 | `--more`, `--less` | The arrow beside a weight: green up, clay down |
 | `--side` · `--flush` | The margin at both sides, and where the tap area of an icon ends to keep it |
+| `--note` | Every box to write in, a note or a message: one light grey, in no colour of an area |
 | `--box` | 44px: how high every row, field, button, heading and top of a window is, and the least there is to tap |
 | `--top` | What the phone keeps for itself at the top of the screen. In the installed iPhone app 24px more, because iOS blurs the first 35px of the page |
 | `--below-top` | Where the name of the app ends, and the highest a sheet gets |
@@ -65,7 +66,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A long sheet ends right below the name of the app (`--below-top`), never through it. It is only as high as what is in it, so there is never white below its last row. While icons are searched it keeps its height, so the field stays where it is. The boxes of the calendar are the same in every month, and it is as high as the weeks of that month |
-| A short sheet | Lower than half the screen it is a card, 30% of the screen above the bottom and 8px from both sides, so its buttons are where the thumb is. It grows upwards, so nothing moves under the finger. A longer one, and one that a tap makes long, such as Stool, stands at the bottom |
+| Where a sheet stands | Every one is a card with 8px around it, also a long one such as Stool, and on an iPhone clear of the phone's own bar. One that opens lower than half the screen stands 30% of the screen above the bottom, so its buttons are where the thumb is. It grows upwards, so nothing moves under the finger |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
 | End of a card | Right below its last row, so the white below it is that above it, or 6px below anything else. One rule for every card, in `lists.css` |
 

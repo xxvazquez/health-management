@@ -62,4 +62,4 @@
 .day .foot p span { flex: 1; }
 .day .tools [aria-pressed="true"] path { fill: var(--k); }
 /* Above the keyboard, and no higher than what is left to see. */
-.day .sheet:has(> .foot) { bottom: var(--keyboard, 0px); --most: min(calc(100dvh - var(--below-top)), calc(var(--seen, 100dvh) - var(--top) - var(--gap))); }
+.day .sheet:has(> .foot) { bottom: max(var(--keyboard, 0px) + var(--gap), var(--lift)); --most: min(calc(100dvh - var(--below-top) - var(--lift)), calc(var(--seen, 100dvh) - var(--top) - 2 * var(--gap))); }

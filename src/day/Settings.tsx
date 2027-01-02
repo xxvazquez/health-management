@@ -101,7 +101,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
   const { version, date } = appVersion();
   const row = (name: Page, icon: IconName, note?: string) => <Row picture={<Tile icon={icon} />} name={name} note={note} end={<Icon name="next" size={16} />} onClick={() => setPage(name)} />;
   return (
-    <Sheet grows title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} onBack={page ? () => setPage(null) : undefined} left={page && <Tools onBack={() => setPage(null)} />}>
+    <Sheet title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} onBack={page ? () => setPage(null) : undefined} left={page && <Tools onBack={() => setPage(null)} />}>
       {page === "Help" ? (
         <Help signedIn={account !== undefined} />
       ) : page === "Weekly email" ? (

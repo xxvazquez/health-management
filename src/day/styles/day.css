@@ -5,7 +5,7 @@ html:has(.day dialog[open]) { overflow: hidden; }
 body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day {
   --pt: calc(1rem / 16);
-  --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --field: #f1f4f4; --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50;
+  --card: #fff; --ink: #3d4a50; --ink2: #59656a; --deep: #3d4a50; --tap: #3d4a50; --name: #3d4a50; --note: #f1f4f4; --field: var(--note); --line: #e2e6e7; --grid: #e2e6e7; --on-day: #b9c1c2; --days: #d3dadc; --app: #c6cfd2; --place: #dde2e4; --on-place: #3d4a50;
   --bad: #7f4341; --bad-soft: #d5b7b2; --hard: #d6bcb2; --usual: #c6c7ae; --loose: #e4d6b6; --on-kind: #2f2a26; --period: #c39aa0; --low: #b3c8de; --high: #dcb0b4; --me: #c3d2e4; --partner: #a0bcb7; --message: #b9a8bc;
   /* With smaller text on the phone nothing gets below 11px, as in its own apps, and a heading stays above what is said about a thing. */
   --tiny: max(calc(11 * var(--pt)), 11px); --label: max(calc(12 * var(--pt)), 11px); --item: max(calc(13 * var(--pt)), 11.5px); --text: calc(15 * var(--pt)); --lead: calc(18 * var(--pt)); --page: calc(24 * var(--pt));

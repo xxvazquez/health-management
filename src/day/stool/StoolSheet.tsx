@@ -87,7 +87,6 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   return (
     <>
       <Sheet
-        grows
         title="Stool"
         icon={<StoolIcon />}
         tone="stool"

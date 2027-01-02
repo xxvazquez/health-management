@@ -1,6 +1,9 @@
 /* Rows, lists, fields to fill in and the slim controls, wherever they stand. */
 /* What is typed into. */
-.day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; background: var(--field); }
+.day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; }
+.day .search input { background: var(--field); }
+/* What one writes looks the same everywhere, in no colour of an area. */
+.day .note { background: var(--note); }
 .day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; }
 /* The name of a thing in a list, on a card, in a window and in Trends, and what is said about it, which is smaller. */
 .day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p) { font-size: var(--text); line-height: 1.33; }

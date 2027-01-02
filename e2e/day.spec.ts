@@ -738,7 +738,8 @@ test.describe("day", () => {
     for (const width of [360, 393, 440]) {
       await page.setViewportSize({ width, height: 800 });
       const { rows, types, boxes } = await sheet.evaluate((box) => {
-        const lefts = (all: Iterable<Element>) => [...all].map((one) => Math.round(one.getBoundingClientRect().left));
+        const edge = box.getBoundingClientRect().left;
+        const lefts = (all: Iterable<Element>) => [...all].map((one) => Math.round(one.getBoundingClientRect().left - edge));
         return {
           rows: [...new Set(lefts(box.querySelectorAll(".things .tile")))],
           types: lefts(box.querySelectorAll(".types .tile")),
