@@ -9,6 +9,9 @@
 .day .sheet.high { --lift: 30dvh; }
 @keyframes day-up { from { transform: translateY(calc(100% + var(--lift))); } }
 .day .sheet.leaving { z-index: 3; animation: none; }
+/* Behind one that reaches the bottom, the bar there is as plain as the page, so no strip of it shows around the corners. */
+.day:has(.sheet[open]:not(.high, .leaving)) .places { background: var(--sky); box-shadow: none; }
+.day:has(.sheet[open]:not(.high, .leaving)) .places > * { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
 .day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); gap: var(--gap); align-items: center; padding: var(--gap) var(--side) 0; touch-action: none; }
 .day .sheet > header::before { content: ""; position: absolute; top: 4px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: var(--round-mark); background: color-mix(in srgb, var(--k) 38%, var(--s)); }
