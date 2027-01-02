@@ -27,7 +27,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
   const unused = (exercise: Exercise) => !lifts.some((lift) => lift.item_id === exercise.id);
   const order = (ids: string[]) => change(async () => [saveExerciseOrder((await read("user_preferences"))[0], ids)]);
   const sort = useSort(exercises.map(({ id, name }) => ({ key: id, name })), (ids) => void order(ids));
-  const add = (name: string, unit: string) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, today));
+  const add = (name: string, unit: string, extras: string[]) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, extras, today));
   return (
     <>
       <Sheet
@@ -70,8 +70,8 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
           field={field}
           units={unitsOf(exercises)}
           taken={(name, unit) => heldIn(rows("workout_items"), name) ?? heldInUnit(exercises, lifts, name, unit)}
-          onSave={async (name, unit) => {
-            const saved = await add(name, unit);
+          onSave={async (name, unit, extras) => {
+            const saved = await add(name, unit, extras);
             if (saved) leave();
             return saved;
           }}
@@ -85,8 +85,8 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
           units={unitsOf(exercises)}
           taken={(name) => nameTaken(rows("workout_items"), opened.id, name)}
           onDelete={unused(opened) ? () => (leave(), setDeleting(opened)) : undefined}
-          onSave={async (name, unit) => {
-            const saved = await change(async () => [changeExercise(opened.id, name, unit)]);
+          onSave={async (name, unit, extras) => {
+            const saved = await change(async () => [changeExercise(opened, name, unit, extras)]);
             if (saved) leave();
             return saved;
           }}

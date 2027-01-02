@@ -479,6 +479,22 @@ select public.test_assert_raises(
        values ('89900000-0000-0000-0000-000000000899', '22222222-2222-2222-2222-222222222222', 'ac000000-0000-0000-0000-0000000000ac', '2026-01-01', 999)$sql$,
   'workout_logs: an item_id belonging to another user is rejected by the composite FK'
 );
+update public.workout_logs set extras = '{"minutes": 1}' where id = '77700000-0000-0000-0000-000000000777';
+
+select public.test_switch_user('11111111-1111-1111-1111-111111111111');
+select public.test_assert(
+  (select extras from public.workout_logs where id = '77700000-0000-0000-0000-000000000777') = '{}'::jsonb,
+  'workout_logs: user B cannot add values to user A''s lift'
+);
+update public.workout_logs set extras = '{"minutes": 25}' where id = '77700000-0000-0000-0000-000000000777';
+select public.test_assert_raises(
+  $sql$update public.workout_logs set extras = '{"minutes": 0}' where id = '77700000-0000-0000-0000-000000000777'$sql$,
+  'workout_logs: an extra value has to be above 0'
+);
+select public.test_assert_raises(
+  $sql$update public.workout_logs set extras = '{"minutes": "25"}' where id = '77700000-0000-0000-0000-000000000777'$sql$,
+  'workout_logs: an extra value has to be a number'
+);
 
 -- ============================================================================
 -- period_logs (no item/category — standalone, one row per period day)

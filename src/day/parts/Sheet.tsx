@@ -27,7 +27,7 @@ function useSlideOut(dialog: RefObject<HTMLDialogElement | null>) {
         sheet.ariaHidden = "true";
         sheet.classList.add("leaving");
         home.append(sheet);
-        sheet.animate({ transform: "translateY(100%)" }, { duration: 220, easing: "ease-in", fill: "forwards" }).finished.finally(() => sheet.remove());
+        sheet.animate({ transform: "translateY(calc(100% + var(--lift)))" }, { duration: 220, easing: "ease-in", fill: "forwards" }).finished.finally(() => sheet.remove());
       });
   }, [dialog]);
 }
@@ -49,6 +49,23 @@ function useSteady(dialog: RefObject<HTMLDialogElement | null>, on: boolean) {
       watch.disconnect();
       sheet.style.removeProperty("--least");
     };
+  }, [dialog, on]);
+}
+
+/** Lifts a sheet that opens lower than half the screen, so that its buttons aren't at the very edge of the phone. It keeps its place while it grows, and goes down once there is more in it than fits above that. */
+function useLift(dialog: RefObject<HTMLDialogElement | null>, on: boolean) {
+  useEffect(() => {
+    const sheet = dialog.current;
+    if (!on || !sheet || sheet.offsetHeight > window.innerHeight / 2) return;
+    sheet.classList.add("high");
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(() => {
+      if (sheet.offsetHeight < Math.floor(parseFloat(getComputedStyle(sheet).maxHeight))) return;
+      sheet.classList.remove("high");
+      watch.disconnect();
+    });
+    watch.observe(sheet);
+    return () => watch.disconnect();
   }, [dialog, on]);
 }
 
@@ -116,10 +133,10 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit, add }:
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given, with `also` before it.
- * It is as high as what is in it, and with `steady` never lower than it has been.
+ * It is as high as what is in it, a low one is a card higher on the screen unless it `grows` by a tap into a long one, and with `steady` never lower than it has been.
  * `foot` stays at its bottom, above the keyboard. `onEnter` is what Enter does in a field.
  * With `onBack`, on such a page, the phone's Back leads there instead of closing. */
-export function Sheet({ steady = false, title, icon, tone, onClose, onBack = onClose, left, also, foot, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { steady?: boolean; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; foot?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
+export function Sheet({ steady = false, grows = false, title, icon, tone, onClose, onBack = onClose, left, also, foot, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { steady?: boolean; grows?: boolean; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; foot?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   /** Whether the press began beside the sheet: one that only ends there never closes it. */
   const outside = useRef(true);
@@ -127,6 +144,7 @@ export function Sheet({ steady = false, title, icon, tone, onClose, onBack = onC
   const heading = useId();
   useOpen(dialog);
   useSlideOut(dialog);
+  useLift(dialog, !steady && !grows && foot === undefined);
   useSteady(dialog, steady);
   useAboveKeyboard(dialog, foot !== undefined);
   useBackCloses(true, onBack);

@@ -1,9 +1,11 @@
 /* Sheets, the small windows over them, and the headings inside. */
 .day dialog { border: 0; outline: none; padding: 0; color: var(--ink); background: var(--card); }
 .day dialog::backdrop { background: var(--dim); }
-.day .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 440px; --most: calc(100dvh - var(--below-top)); min-height: min(var(--least, 0px), var(--most)); max-height: var(--most); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
+.day .sheet { --lift: 0px; position: fixed; inset: auto 0 var(--lift); width: 100%; max-width: 440px; --most: calc(100dvh - var(--below-top) - var(--lift)); min-height: min(var(--least, 0px), var(--most)); max-height: var(--most); margin: 0 auto; border-radius: var(--round-card) var(--round-card) 0 0; overflow: hidden; }
 .day .sheet[open] { display: flex; flex-direction: column; animation: day-up .42s cubic-bezier(.32, .72, 0, 1); }
-@keyframes day-up { from { transform: translateY(100%); } }
+/* A low one is a card with the margins of those behind it, where the thumb is. It grows upwards, so nothing moves under the finger. */
+.day .sheet.high { --lift: 30dvh; --foot: 0px; width: calc(100% - 2 * var(--side)); border-radius: var(--round-card); }
+@keyframes day-up { from { transform: translateY(calc(100% + var(--lift))); } }
 .day .sheet.leaving { z-index: 3; animation: none; }
 @media (prefers-reduced-motion: reduce) { .day .sheet[open] { animation: none; } }
 .day .sheet > header { position: relative; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); gap: var(--gap); align-items: center; padding: var(--gap) var(--side) 0; touch-action: none; }

@@ -62,6 +62,13 @@ test.describe("day", () => {
     await page.getByRole("button", { name: "Squat", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Squat" });
     for (let i = 0; i < 2; i++) await sheet.getByRole("button", { name: "1.25 kg more", exact: true }).click();
+    // So low a sheet stands clear of the edge of the phone, and what was tapped stays there while it grows.
+    const more = sheet.getByRole("button", { name: "1.25 kg more", exact: true });
+    const at = (await more.boundingBox())!;
+    expect(at.y + at.height).toBeLessThan(page.viewportSize()!.height * 0.75);
+    await sheet.locator(".rolled").click();
+    await expect(sheet.locator(".wheels")).toBeVisible();
+    expect((await more.boundingBox())!.y).toBeCloseTo(at.y, 0);
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(sheet).toHaveCount(0);
     await loadAgain(page);

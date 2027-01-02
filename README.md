@@ -42,8 +42,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **What stands where** | A group of symptoms moves to How you feel, and back, with its pencil in Edit |
 | **Blood pressure** | The readings of each day, blue when low, red when high and grey when normal. The + adds one, and a tap on one changes or deletes it |
 | **From Apple Health** | A Shortcut on the iPhone sends the readings in Health by itself, by hand or on a day you choose. Only new ones are saved. Turned on in Settings, Apple Health |
-| **Workout** | Tap an exercise to add a weight, starting from the last one. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
-| **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
+| **Workout** | Tap an exercise to add a weight, starting from the last one, and whatever else you record with it, such as the time beside the distance. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
+| **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, choose what else to record with each, rename, sort, move or archive them |
 | **Supplements** | What you take in the morning, the afternoon, at night or at any time of the day. A tap counts one dose, "1 of 2" when two are planned, and the + adds another one. In the app or on paper |
 | **Edit supplements** | Choose app or paper, say how often and how many, and in which part of the day. Sort, move or archive them. One can stay in the app only, also while the others are on paper |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |

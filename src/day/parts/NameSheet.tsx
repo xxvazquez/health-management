@@ -19,6 +19,7 @@ export function NameSheet({
   onSave,
   onClose,
   children,
+  more,
 }: {
   title: string;
   tone: string;
@@ -33,6 +34,8 @@ export function NameSheet({
   onSave: () => Promise<boolean> | undefined;
   onClose: () => void;
   children?: ReactNode;
+  /** What stands below all that, under a heading of its own. */
+  more?: ReactNode;
 }) {
   return (
     <FormSheet title={title} tone={tone} ready={ready && name.fine} enter changed={() => changed || name.changed} onDelete={onDelete} onSave={onSave} onClose={onClose}>
@@ -41,6 +44,7 @@ export function NameSheet({
         {children}
       </Fields>
       {note && <Quiet>{note}</Quiet>}
+      {more}
     </FormSheet>
   );
 }

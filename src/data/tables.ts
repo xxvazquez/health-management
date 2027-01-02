@@ -12,7 +12,7 @@ interface Table {
   /** Belongs to two linked people, and the database gives it to both. Its user_id
    * is only on the device: whoever is signed in there. */
   shared?: boolean;
-  /** Different columns changed on two devices go together. */
+  /** Different columns changed on two devices go together, and so do different values inside one that holds several. */
   columns?: boolean;
   /** Never asks which of two versions to keep: what was changed here goes into the server's record, and what was deleted there stays deleted.
    * These are the columns that change, which tell two versions apart. */
@@ -30,8 +30,8 @@ export const TABLES = {
   supplement_paper_days: { key: ["item_id", "date"], versioned: false },
   habit_items: { key: ["id"], versioned: true },
   habit_logs: { key: ["id"], versioned: true },
-  workout_items: { key: ["id"], versioned: true },
-  workout_logs: { key: ["id"], versioned: true },
+  workout_items: { key: ["id"], versioned: true, columns: true },
+  workout_logs: { key: ["id"], versioned: true, columns: true },
   food_items: { key: ["id"], versioned: true },
   food_logs: { key: ["id"], versioned: true },
   meals: { key: ["date", "meal_tag"], versioned: true },

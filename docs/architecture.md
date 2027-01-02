@@ -877,7 +877,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`) |
 | `Arriving` | In place of the records until they are on the device |
-| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard. It is as high as what is in it, and with `steady`, as while searching the icons, never lower than it has been |
+| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard. It is as high as what is in it. One lower than half the screen is a card higher up (`useLift`), unless it `grows` by a tap into a long one. With `steady`, as while searching the icons, never lower than it has been |
 | `Confirm` | The small window that asks first. It ends in two boxes: a plain one that leaves it, and a coloured one for what it is for |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |

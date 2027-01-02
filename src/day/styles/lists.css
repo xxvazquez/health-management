@@ -14,7 +14,7 @@
 .day .facts > dt:not(.long) { position: relative; --from: var(--side); --to: 0px; }
 .day .facts > dd:not(.long) { position: relative; --from: 0px; --to: var(--side); }
 .day .edit.movable li { --from: calc(var(--grip) + var(--tile) + 2 * var(--gap)); }
-.day :is(.row + .row, .things > div + div, .twos > div, .edit li + li, .fields :is(label, .hint) + label, .facts > :nth-child(n + 3):not(dd.long), .lines > * + .line, .exercise + .exercise)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
+.day :is(.row + .row, .things > div + div, .twos > div, .edit li + li, .fields :is(label, .hint) + label, .facts > :nth-child(n + 3):not(dd.long), .lines > * + .line:not(.with), .exercise + .exercise)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
 .day .row { --white: 4px; padding-block: var(--white); grid-template-columns: var(--tile) minmax(0, 1fr) auto; }
 /* A name with a note under it needs more white than one line does. */
 .day :is(.row, .exercise):has(> span > small) { --white: var(--gap); padding-block: var(--white); }

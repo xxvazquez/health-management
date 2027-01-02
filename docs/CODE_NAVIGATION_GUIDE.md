@@ -162,7 +162,7 @@ flowchart TB
 | Symptoms, colours, details of a stool | **First the app:** Diary → Stool → Edit. Then [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) | `BUILT_IN` |
 | The order of the stool sheet | **First the app:** Diary → Stool → Edit. Then [`src/day/stool/arrange.ts`](../src/day/stool/arrange.ts) | `SECTIONS` |
 | What counts as hard, normal, loose | [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts) | `BANDS` |
-| Units of an exercise and its − and + steps | [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts), [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNIT`, `UNITS` |
+| Units of an exercise and its − and + steps | [`supabase/functions/_shared/records.ts`](../supabase/functions/_shared/records.ts), [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) | `UNIT`, `UNITS`, and `ALSO` for kcal and km |
 | The exercises themselves | **Only the app:** Diary → Workout → Edit | They are records, not code |
 | How often a home task can come | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `REPEATS`, `UNITS` |
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
@@ -494,13 +494,14 @@ The two cards share every file.
 | `useWorkout.ts` | The exercises and weights, ready for the screen |
 | `useWorkoutDay.tsx` | The card and its windows |
 | `WorkoutCard.tsx` | The exercises to tap, their boxes in the week and the arrow beside a weight |
-| `WorkoutSheet.tsx` | Entering a weight |
-| `WorkoutEdit.tsx`, `ExerciseSheet.tsx` | Edit workout, and one exercise |
+| `WorkoutSheet.tsx` | Entering a weight, and what else is recorded with it |
+| `WorkoutEdit.tsx`, `ExerciseSheet.tsx` | Edit workout, and one exercise with "Also record" |
 | `ExerciseIcon.tsx` | Which icon each exercise has |
 
 **Be careful**
 
 - **The number is always in `weight_kg`,** also when it is minutes or repetitions. The unit is on the exercise. So changing the unit of an exercise with records would change what they mean, and the app doesn't allow it.
+- **What else was recorded is in `extras`,** by unit, such as minutes beside km. Empty means unknown, never 0.
 - **An exercise is matched to its icon by name.** Another name can be added in `LIFTS` in `ExerciseIcon.tsx`.
 - **Steps are left out on purpose:** `isSteps` in `workout.ts`.
 

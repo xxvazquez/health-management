@@ -25,8 +25,8 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressur
 | `checkins` | One row per day, with how it felt, and its two notes | Its numbers and notes added, changed and emptied |
 | `blood_pressure` | One reading per row | Added, changed, deleted |
 | `health_import_tokens` | The key with which the Shortcut of a person sends [readings from Health](architecture.md#from-apple-health), and when it last did | Added and deleted in Settings |
-| `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
-| `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
+| `workout_items` | The person's exercises | Added, renamed, archived, extra units turned on and off. Unit changed or deleted only if nothing is recorded |
+| `workout_logs` | One weight of one exercise per row, with what else was recorded | Added, changed, deleted |
 | `categories` | The groups of symptoms, and the group every exercise belongs to in the database | Of symptoms added, renamed and moved. Of exercises added when there is none |
 | `user_preferences` | The person's [settings](#settings), such as how the stool sheet is arranged | Changed |
 | `home_tasks` | The home tasks two people share, and the [routines](#routines) and [supplements](#supplements) of one | Added, changed, archived. Deleted only if nothing is recorded |
@@ -202,6 +202,7 @@ erDiagram
         text name "unique per person"
         uuid category_id FK
         text unit "kg / minutes / reps / any other word"
+        text_array extra_units "what else is asked for"
         boolean is_archived "archived"
         date created_date
         timestamptz updated_at
@@ -211,11 +212,16 @@ erDiagram
         uuid item_id FK
         date date
         numeric weight_kg "in the unit of its exercise"
+        jsonb extras "other values by unit, above 0"
         timestamptz updated_at
     }
 ```
 
 - An exercise can have several weights on one day. A day without one has no row.
+- **`extras`** holds the other values by unit: `{"minutes": 25}`. A unit that isn't there wasn't recorded. The database takes only numbers above 0.
+- **`extra_units`** only says what is asked for. A unit taken out of it leaves the values in `extras` as they are.
+- **Different columns, and different units in `extras`,** changed on two phones go together.
+- **Both are sent only when they hold or change something,** so a weight alone is saved as `weight_kg`.
 - **A weight has no hour of its own.** Within a day the one saved last, by `updated_at`, counts as the last. Changing an earlier one makes it the last.
 - The app doesn't show categories. A new exercise goes to "Cardio" if it is counted in minutes and to "Strength Training" otherwise, or to the person's first workout category if that one is missing.
 

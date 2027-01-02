@@ -5,6 +5,7 @@ import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
+import { amountIn } from "../../supabase/functions/_shared/records";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
 import { DATES, doneFrom, homeSettings, inGroups, isDated, LIST_NAMES, listOf, ownPageFacts, ownSettings, pageFacts, settingsFacts, taskFacts, tasksFrom, writeDone, type ListName } from "./home/home";
@@ -27,7 +28,7 @@ import { useSymptoms } from "./symptoms/useSymptoms";
 import { dayOf, savedAt, wholeDay } from "./time";
 import { weeklyText } from "./WeeklyEmail";
 import { useWorkout } from "./workout/useWorkout";
-import { amount, exercisesFrom, type Lift } from "./workout/workout";
+import { amount, exercisesFrom, extrasOf, unitTitle, type Lift } from "./workout/workout";
 
 type Data = ReturnType<typeof useData>;
 
@@ -156,7 +157,9 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     }
     if (table === "workout_logs") {
       const exercise = exercises.find((other) => other.id === row.item_id);
-      return [{ name: "Exercise", value: exercise?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Amount", value: exercise ? amount(row as Lift, exercise) : String(row.weight_kg) }];
+      const held = (row.extras ?? {}) as Lift["extras"];
+      const extras = exercise ? extrasOf(exercise, [{ extras: held }]) : Object.keys(held);
+      return [{ name: "Exercise", value: exercise?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Amount", value: exercise ? amount(row as Lift, exercise) : String(row.weight_kg) }, ...extras.map((unit) => ({ name: unitTitle(unit), value: amountIn(held[unit], unit) }))];
     }
     if (table === "blood_pressure") return [{ name: "Day", value: dayIn(row) }, ...readingFacts(row as Reading)];
     if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, ...(row.value === null || row.value === undefined ? [] : [{ name: "Number", value: String(row.value) }])];
@@ -170,6 +173,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     if (table === "notes") return [...(row.subject ? [{ name: "Topic", value: String(row.subject) }] : []), { name: "Message", value: String(row.body) }];
     if (table === "period_logs") return [{ name: "Day", value: wholeDay(String(row.date)) }];
     if (table === "stool_options") return [{ name: "Name", value: namesFrom(rows("user_preferences")[0])(sectionOf(row.kind), String(row.label)) }, archived];
+    if (table === "workout_items") return [{ name: "Name", value: String(row.name) }, { name: "Unit", value: String(row.unit ?? "kg") }, { name: "Also record", value: ((row.extra_units ?? []) as string[]).join(", ") || "Nothing" }, archived];
     return [{ name: "Name", value: String(row.name) }, ...("is_archived" in row ? [archived] : [])];
   };
 }

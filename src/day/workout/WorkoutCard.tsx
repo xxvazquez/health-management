@@ -10,9 +10,9 @@ import type { Chosen } from "../parts/onDay";
 import type { Boxes } from "../Week";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, changeText, lastBefore, linesOf, moreThanBefore, shadesOf, type Exercise, type Lift } from "./workout";
+import { amount, changeText, extraText, lastBefore, linesOf, moreThanBefore, shadesOf, wholeText, type Exercise, type Lift } from "./workout";
 
-/** The person's exercises: the dates with what was done on them, and below it each with its weight and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
+/** The person's exercises: the dates with what was done on them, and below it each with its weight, what else was recorded with it below that, and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
 export function WorkoutCard({ day, today, exercises, done, week, tools, line, log, onOpen, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; tools: ReactNode; line: ReactNode; log: Chosen["log"]; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
   const byId = (id: string) => exercises.find((exercise) => exercise.id === id)!;
   const { lifts, byDay } = useWorkout();
@@ -22,17 +22,21 @@ export function WorkoutCard({ day, today, exercises, done, week, tools, line, lo
     const [now, last] = [lift(id), before(id)];
     const one = now ?? last;
     const change = one && moreThanBefore(lifts, one);
-    return one && [now ? amount(now, byId(id)) : `last ${amount(one, byId(id))}, ${datedText(one.date, day)}`, typeof change === "number" && changeText(change, byId(id))].filter(Boolean).join(", ");
+    return one && [now ? wholeText(now, byId(id)) : `last ${wholeText(one, byId(id))}, ${datedText(one.date, day)}`, typeof change === "number" && changeText(change, byId(id))].filter(Boolean).join(", ");
   };
   const weight = (id: string) => {
     const one = lift(id) ?? before(id);
     if (!one) return undefined;
     const change = moreThanBefore(lifts, one);
+    const extra = extraText(one, byId(id));
     return (
-      <>
-        {!!change && <span className={change < 0 ? "compare less" : "compare"}><Icon name={change > 0 ? "up" : "down"} size={16} /></span>}
-        <span className="lifted">{amount(one, byId(id))}</span>
-      </>
+      <span className="lifted">
+        <span>
+          {!!change && <span className={change < 0 ? "compare less" : "compare"}><Icon name={change > 0 ? "up" : "down"} size={16} /></span>}
+          {amount(one, byId(id))}
+        </span>
+        {extra && <small>{extra}</small>}
+      </span>
     );
   };
   const shade = shadesOf(lifts);
@@ -43,7 +47,7 @@ export function WorkoutCard({ day, today, exercises, done, week, tools, line, lo
     const end = lines.findLastIndex((exercise) => that.has(exercise.id)) + 1;
     return lines.slice(0, end).map((exercise) => {
       const one = that.get(exercise.id);
-      return one ? <DayBox key={exercise.id} icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} shade={shade(one)} says={`${exercise.name}, ${amount(one, exercise)}`} onOpen={() => onOpen(exercise, one)} /> : <NoBox key={exercise.id} />;
+      return one ? <DayBox key={exercise.id} icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} shade={shade(one)} says={`${exercise.name}, ${wholeText(one, exercise)}`} onOpen={() => onOpen(exercise, one)} /> : <NoBox key={exercise.id} />;
     });
   };
   /** An archived one still shows on a day it was done. */

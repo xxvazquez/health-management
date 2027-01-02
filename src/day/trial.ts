@@ -33,10 +33,10 @@ function sample(today: string, owner: string): [string, Row][] {
   const id = (kind: string, n: number) => `00000000-0000-4000-${kind}-${String(n).padStart(12, "0")}`;
   const start = momentOf(addDays(today, -60), "12:00");
   const category = id("a000", 0);
-  const exercises = ["Squat", "Bench Press", "Deadlift", "Overhead Press", "Row Machine"];
-  const lift = (ago: number, n: number, weight_kg: number, set = 0): [string, Row] => {
+  const exercises = ["Squat", "Bench Press", "Deadlift", "Overhead Press", "Row Machine", "Cycling"];
+  const lift = (ago: number, n: number, weight_kg: number, set = 0, extras: Record<string, number> = {}): [string, Row] => {
     const date = addDays(today, -ago);
-    return ["workout_logs", { id: id("b000", ago * 100 + n * 10 + set), user_id: owner, item_id: id("a000", n + 1), date, weight_kg, updated_at: momentOf(date, `18:${n}${set}`) }];
+    return ["workout_logs", { id: id("b000", ago * 100 + n * 10 + set), user_id: owner, item_id: id("a000", n + 1), date, weight_kg, extras, updated_at: momentOf(date, `18:${n}${set}`) }];
   };
   // Name, category, how often, times and picture.
   const tasks: [string, string, string, number, string][] = [
@@ -186,8 +186,10 @@ function sample(today: string, owner: string): [string, Row][] {
     ...["Read", "Stretch"].map((name, n): [string, Row] => ["habit_items", { id: id("e100", n + 1), user_id: owner, name, category_id: id("a100", 0), is_archived: false, updated_at: start }]),
     ...Array.from({ length: 30 }, (_, i): [string, Row] => ["habit_logs", { id: id("f100", i + 1), user_id: owner, item_id: id("e100", (i % 2) + 1), date: addDays(today, -90 - i), value: 1, updated_at: start }]),
     ["categories", { id: category, user_id: owner, item_type: "workout", name: "Strength Training" }],
-    ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: name === "Row Machine" ? "minutes" : "kg", is_archived: false, updated_at: start }]),
+    ...exercises.map((name, n): [string, Row] => ["workout_items", { id: id("a000", n + 1), user_id: owner, name, category_id: category, unit: { "Row Machine": "minutes", Cycling: "km" }[name] ?? "kg", extra_units: name === "Cycling" ? ["minutes"] : [], is_archived: false, updated_at: start }]),
     ...[2, 5, 9, 12, 16, 19].flatMap((ago, i) => [lift(ago, 0, 60 - i * 2.5), ...(i ? [] : [lift(ago, 0, 62.5, 1)]), i % 2 ? lift(ago, 2, 80 - i * 2.5) : lift(ago, 1, 42.5 - i * 1.25), ...(i % 3 ? [] : [lift(ago, 4, 15)])]),
+    // Not every ride has its time.
+    ...Array.from({ length: 24 }, (_, i) => 3 + i * 7).map((ago, i) => lift(ago, 5, 12 - Math.floor(i / 3), 0, i % 5 === 3 ? {} : { minutes: 44 - i + (i % 2) * 3 })),
     // Older weeks, for Trends.
     ...Array.from({ length: 100 }, (_, i) => 26 + i * 7).flatMap((ago, i) => [...(i % 7 === 4 ? [] : [lift(ago, 0, Math.max(47.5 - Math.floor(i / 3) * 1.25, 25) + (i % 2) * 1.25)]), lift(ago + 2, 2, Math.max(67.5 - Math.floor(i / 2) * 1.25, 30)), ...(i % 2 ? [] : [lift(ago + 1, 1, 37.5 + (i % 3) * 2.5), lift(ago + 1, 4, Math.max(14 - Math.floor(i / 6), 5))])]),
     ...Array.from({ length: 340 }, (_, i) => 43 + i * 2)

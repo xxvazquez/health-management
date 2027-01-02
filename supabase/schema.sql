@@ -128,6 +128,11 @@ create table public.workout_items (
   -- suggestions. Defaults to 'kg' since every exercise before units
   -- existed was strength work.
   unit text not null default 'kg',
+  -- What else is asked for with each record, such as minutes beside km. Taking
+  -- one out of the list leaves what was recorded.
+  extra_units text[] not null default '{}'::text[]
+    constraint workout_items_extra_units_check
+    check (array_position(extra_units, null) is null and array_position(extra_units, '') is null),
   unique (user_id, name_key),
   unique (user_id, id),
   foreign key (user_id, category_id, item_type) references public.categories (user_id, id, item_type) on delete restrict
@@ -519,6 +524,14 @@ create table public.workout_logs (
   date date not null,
   weight_kg numeric not null,
   updated_at timestamp with time zone not null default now(),
+  -- What else was recorded, by unit: {"minutes": 25}. A unit that isn't there
+  -- wasn't recorded, so it is never 0 or null.
+  extras jsonb not null default '{}'::jsonb
+    constraint workout_logs_extras_check
+    check (
+      jsonb_typeof(extras) = 'object'
+      and not jsonb_path_exists(extras, 'strict $.* ? (@.type() != "number" || @ <= 0)', '{}', true)
+    ),
   constraint workout_logs_pkey primary key (user_id, id),
   foreign key (user_id, item_id) references public.workout_items (user_id, id) on delete restrict
 );

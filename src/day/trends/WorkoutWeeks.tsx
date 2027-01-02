@@ -24,11 +24,10 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
     const own = exercises
       .filter(({ on }) => on)
       .map((exercise) => {
-        const all = mostOfWeeks(lifts.filter((lift) => lift.item_id === exercise.id), weeks);
+        const own = lifts.filter((lift) => lift.item_id === exercise.id);
+        const all = mostOfWeeks(own, weeks);
         const points = all.filter(({ week }) => week >= start);
-        // The first day it was reached.
-        const best = points.length > 1 ? points.reduce((a, b) => (b.value > a.value ? b : a)) : undefined;
-        return { exercise, latest: all.at(-1), points, best };
+        return { exercise, lifts: own, latest: all.at(-1), points };
       })
       .filter(({ latest }) => latest);
     const trends = trendsOf(own.map(({ points }) => points.filter(({ week }) => isOver(weeks, week))));

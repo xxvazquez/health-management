@@ -446,3 +446,51 @@ it("shows in its calendar what was done, from A to Z in the legend, and the weig
   expect(done).toHaveAccessibleName(/, Squat 60 kg$/);
   expect(done).toHaveTextContent("60");
 });
+
+it("records a time beside the distance, for an exercise that has records already, and leaves it out when empty", async () => {
+  known();
+  far.put("workout_items", { id: "cy", user_id: ME, name: "Cycling", category_id: "c", unit: "km", is_archived: false, updated_at: "2026-12-01T08:00:00Z" });
+  far.put("workout_logs", { ...log("a", before, 5, 60), item_id: "cy" });
+  await open();
+  tap("Edit workout");
+  const list = await sheet();
+  tap("Edit Cycling", list);
+  const edit = within(screen.getByRole("dialog", { name: "Edit exercise" }));
+  expect(edit.getByLabelText("Unit")).toBeDisabled();
+  fireEvent.click(edit.getByRole("switch", { name: "minutes" }));
+  fireEvent.click(edit.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(far.rows("workout_items")[1]).toMatchObject({ unit: "km", extra_units: ["minutes"] }));
+  fireEvent.click(within(list).getByRole("button", { name: "Done" }));
+  await closed();
+  expect(far.rows("workout_logs")[0]).not.toHaveProperty("extras");
+
+  const ridden = () => far.rows("workout_logs").filter((row) => row.date === today);
+  tap("Cycling");
+  let panel = await sheet();
+  expect(within(panel).getByRole("spinbutton", { name: "Time" })).toHaveAttribute("aria-valuetext", "– min");
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(ridden()).toMatchObject([{ weight_kg: 5 }]));
+  expect(ridden()[0]).not.toHaveProperty("extras");
+
+  tap("Cycling");
+  panel = await sheet();
+  tap("5 km", panel);
+  tap("1 min more", panel);
+  tap("1 min more", panel);
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(ridden()).toMatchObject([{ weight_kg: 5, extras: { minutes: 2 } }]));
+  expect(rowOf("Cycling")).toHaveTextContent("5 km2 min");
+
+  tap("Cycling");
+  panel = await sheet();
+  tap("5 km, 2 min", panel);
+  tap("1 min less", panel);
+  tap("1 min less", panel);
+  expect(within(panel).getByRole("button", { name: "1 min less" })).toBeDisabled();
+  tap("Done", panel);
+  await closed();
+  await waitFor(() => expect(ridden()).toMatchObject([{ extras: {} }]));
+  expect(ridden()).toHaveLength(1);
+});

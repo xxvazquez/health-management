@@ -32,6 +32,9 @@
 .day .who span { padding: 4px 0; border-radius: var(--round-small); background: var(--field); font-size: var(--tiny); line-height: 1.36; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
 /* A weight is what matters in its row: as large as the name, and darker than what is said about it. */
 .day .lifted { font-size: var(--text); color: var(--k); }
+.day .lifted > span { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+/* What else was recorded ends at the margin as well. */
+.day :is(.lifted, .line > button) small { text-align: right; }
 /* Whether it was more or less than the time before. It stands before the weight, so that every weight ends at the margin. */
 .day .compare { color: var(--more); }
 .day .compare.less { color: var(--less); }

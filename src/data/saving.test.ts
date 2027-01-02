@@ -40,7 +40,7 @@ const ONE: Record<TableName, Row> = {
   habit_items: { id: "i", category_id: "c", name: "Walk" },
   habit_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 1 },
   workout_items: { id: "i", category_id: "c", name: "Squat" },
-  workout_logs: { id: "l", item_id: "i", date: "2026-12-24", weight_kg: 62.5 },
+  workout_logs: { id: "l", item_id: "i", date: "2026-12-24", weight_kg: 62.5, extras: { minutes: 25 } },
   food_items: { id: "i", category_id: "c", name: "Rice" },
   food_logs: { id: "l", item_id: "i", date: "2026-12-24", meal_tag: "Lunch" },
   meals: { date: "2026-12-24", meal_tag: "Lunch", rating: 4 },
@@ -380,6 +380,23 @@ describe("two devices", () => {
     await syncAll();
     expect((await store.waiting(ME))[0].problem).toMatchObject({ kind: "clash", theirs: { mood: 5 } });
     expect(far.rows("checkins")).toMatchObject([{ mood: 5 }]);
+  });
+
+  it("keeps what two phones added to one workout, and asks only about the same value", async () => {
+    far.put("categories", { ...ONE.categories, user_id: ME });
+    far.put("workout_items", { ...ONE.workout_items, user_id: ME });
+    await put({ ...ONE.workout_logs, extras: {} }, store, "workout_logs");
+    await syncAll();
+    await syncAll(other);
+    const change = (on: Store, columns: Row) => on.save(ME, [{ table: "workout_logs", edit: { id: "l", ...columns } }]);
+    await change(store, { extras: { minutes: 25 } });
+    await change(other, { weight_kg: 65, extras: { kcal: 210 } });
+    await syncAll(other);
+    await syncAll();
+    expect(far.rows("workout_logs")).toMatchObject([{ weight_kg: 65, extras: { minutes: 25, kcal: 210 } }]);
+    await change(other, { extras: { minutes: 30, kcal: 210 } });
+    await syncAll(other);
+    expect((await other.waiting(ME))[0].problem).toMatchObject({ kind: "clash", theirs: { extras: { minutes: 25 } } });
   });
 
   it("ignores an answer to a clash that was edited since", async () => {
