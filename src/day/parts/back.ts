@@ -19,15 +19,21 @@ const markNow = () => {
   return loaded === since ? (layer as number) : null;
 };
 
-/** Brings the history in line with what is open: takes away the mark of what has closed, and gives the topmost its own. */
+/** Brings the history in line with what is open: the topmost gets a mark of its own, and once nothing is open the marks are taken away.
+ * While something is open, the mark of what closed over it stays until the next Back or takes the next thing.
+ * Taking it away is a step back too, and the browser can make one of that and a Back pressed at the same moment, which then does nothing. */
 function settle() {
   if (stepping) return;
   const now = markNow();
   const top = layers.at(-1);
-  if (now !== null && !layers.some(({ mark }) => mark === now)) {
+  if (!top) {
+    if (now === null) return;
     stepping = true;
     window.history.back();
-  } else if (top && now !== top.mark) window.history.pushState({ ...window.history.state, layer: top.mark, loaded: since }, "");
+  } else if (now === null || now < top.mark) {
+    const left = now !== null && !layers.some(({ mark }) => mark === now);
+    window.history[left ? "replaceState" : "pushState"]({ ...window.history.state, layer: top.mark, loaded: since }, "");
+  }
 }
 const settleSoon = () => {
   window.clearTimeout(settling);
