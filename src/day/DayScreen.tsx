@@ -243,7 +243,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const feelings = useFeelingsDay({ ...chosenIn("feelings"), onTrends: () => go("trends", "feelings") });
   const pressure = usePressureDay(chosenIn("pressure"));
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
-  const supplements = useOwnDay("supplements", { ...chosenIn("supplements"), onTrends: undefined });
+  const supplements = useOwnDay("supplements", { ...chosenIn("supplements"), onTrends: () => go("trends", "supplements") });
   const routines = useOwnDay("routines", { ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const messages = useMessages(today, !account, () => {

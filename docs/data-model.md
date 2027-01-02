@@ -333,7 +333,7 @@ They are stored as [routines](#routines) are, apart from this:
 | Settings | `routines` in `user_preferences` | `supplements`, with the same keys and `appOnly` |
 
 - **Only in the app:** `appOnly` has the `id` of a supplement that stays off the paper, such as `{"<id>": true}`. Absent or `false` = on paper too.
-- **No other list, count, email or graph reads them** (`listOf` in `home.ts`).
+- **Routines and Our home never count them** (`listOf` in `home.ts`).
 
 ## Messages
 

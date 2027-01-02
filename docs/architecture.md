@@ -665,7 +665,8 @@ A card of its own on Diary, after Workout, from the same code as [Routines](#rou
 | A tap | One planned dose more, "1 of 2", and after the last one it clears the day. A dose above what is planned goes first, by itself |
 | One dose more | The + in the header opens **Add a dose**: a tap on one adds a dose, also above what is planned. The row then says "3 times" |
 | While tracked on paper | **On paper** in its form can be turned off. Then it stands under "Only in the app", with a tap as usual, and isn't printed (`appOnly`) |
-| Trends and the weekly email | None |
+| Trends | On how many days each was recorded, [with its first and last day](#supplements-in-trends) |
+| The weekly email | None |
 | PDF | "Supplement sheets", with pages such as "Daily supplements" |
 
 The + is there while something can be tapped: always in the app, and on paper only for what is in the app alone.
@@ -683,7 +684,7 @@ How things went over a period, up to today. It only reads the records and change
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from a card | The last icon on Stool, Symptoms, How you feel, Workout, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
+| Opened from a card | The last icon on Stool, Symptoms, How you feel, Workout, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### Workout
 
@@ -764,6 +765,19 @@ How things went over a period, up to today. It only reads the records and change
 - **The last 7 days** count in "9 days in all", but not in what is usual, in a change or in which days.
 - **Not here:** archived routines, and those only on paper.
 
+### Supplements in Trends
+
+| Part of the card | What it says |
+|---|---|
+| **Days recorded** | On how many days of the period each supplement was recorded, with a small column for every week, out of 7. Below its name the first and the last record there is, whatever the period, also from before 2026. Those of most days stand first |
+| **Not recorded in these weeks** | Those with only older records, with their first and last day |
+| **One supplement, opened** | The same larger, and **Days by doses** once a day has more than one: on how many days there was one dose, two, and so on |
+
+- **A day counts once,** however many doses it has.
+- **A day without a record is unknown.** There is never a rate of the plan. A week in which no supplement was recorded is a gap. One with only others has an empty column.
+- **From a sheet by the week or month** the day isn't known, so it stands apart as "2 times on paper", and its weeks are never empty.
+- **Not here:** archived supplements. Their records only tell that something was recorded in that week.
+
 ### Symptoms and How you feel in Trends
 
 Both only count days with a record. They say when something was recorded more or less often than before, never that it got better or worse, and never join it with food, sleep or anything else.
@@ -804,13 +818,14 @@ Who did what, out of what was recorded. The card is there once two people are li
 |---|---|
 | `shares.ts` | Who did how much at home, and how often a task is planned |
 | `routines.ts` | On how many days of each week a routine was done, what is usual, and on which weekdays |
+| `supplements.ts` | On which days each supplement was recorded, its first and last record, and the doses of a day |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
 | `stools.ts` | Everything counted for stool: kinds, days, weeks and months, rhythm, phases, symptoms and minutes |
 | `marked.ts` | On how many days each symptom and feeling was recorded, how often an answer was low, in the middle or high, and both by phase |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
-| `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
+| `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
 | `FeltWeeks` | What is answered from 1 to 5 on the card of How you feel |
-| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel and Routines share it |
+| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel, Supplements and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
 | `StoolSections` | The other parts of the stool card: days between, time of the day, cycle, symptoms and minutes |

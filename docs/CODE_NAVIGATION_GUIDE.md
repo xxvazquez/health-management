@@ -579,7 +579,8 @@ Both use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/MarkedWeeks.tsx`](../src/day/trends/MarkedWeeks.tsx), [`src/day/trends/FeltWeeks.tsx`](../src/day/trends/FeltWeeks.tsx) | The cards of symptoms and how you feel, and its mood, energy and overwhelm |
 | [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
-| [`src/day/trends/DaysRecorded.tsx`](../src/day/trends/DaysRecorded.tsx) | The days or weeks drawn in Symptoms, How you feel and Routines |
+| [`src/day/trends/DaysRecorded.tsx`](../src/day/trends/DaysRecorded.tsx) | The days or weeks drawn in Symptoms, How you feel, Supplements and Routines |
+| [`src/day/trends/SupplementsWeeks.tsx`](../src/day/trends/SupplementsWeeks.tsx), [`src/day/trends/supplements.ts`](../src/day/trends/supplements.ts) | The card of the supplements with one opened, and everything counted for them |
 | [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |
 | [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
 | [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |
@@ -803,7 +804,7 @@ flowchart LR
 | What is kept when the phone closes the app | [`src/day/left.test.tsx`](../src/day/left.test.tsx), [`src/day/unsaved.test.tsx`](../src/day/unsaved.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
-| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts), [`src/day/trends/marked.test.ts`](../src/day/trends/marked.test.ts) |
+| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts), [`src/day/trends/marked.test.ts`](../src/day/trends/marked.test.ts), [`src/day/trends/supplements.test.ts`](../src/day/trends/supplements.test.ts) |
 | Settings and Help | [`src/day/Settings.test.tsx`](../src/day/Settings.test.tsx) |
 | Signing in | [`src/day/SignIn.test.tsx`](../src/day/SignIn.test.tsx), [`src/day/NewPassword.test.tsx`](../src/day/NewPassword.test.tsx), [`src/day/ExpiredLink.test.tsx`](../src/day/ExpiredLink.test.tsx) |
 | Saving and two phones | [`src/data/saving.test.ts`](../src/data/saving.test.ts), [`src/data/server.test.ts`](../src/data/server.test.ts), [`src/data/DataProvider.test.tsx`](../src/data/DataProvider.test.tsx) |
