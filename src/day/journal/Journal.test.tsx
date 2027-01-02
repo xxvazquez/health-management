@@ -165,7 +165,8 @@ it("shows nothing while it is locked and the phone doesn't know who is there", a
   isOwner.mockResolvedValue(true);
   fireEvent.click(await screen.findByRole("button", { name: /^Unlock with this phone/ }));
   expect(await screen.findByText("Made soup")).toBeVisible();
-  expect(within(trends).getByText("How much you write")).toBeInTheDocument();
+  // A place out of sight is drawn a little later.
+  expect(await within(trends).findByText("How much you write")).toBeInTheDocument();
 
   const away = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   fireEvent(document, new Event("visibilitychange"));
@@ -173,7 +174,7 @@ it("shows nothing while it is locked and the phone doesn't know who is there", a
   away.mockReturnValue("visible");
   fireEvent(document, new Event("visibilitychange"));
   await closed();
-  expect(within(trends).queryByText("How much you write")).toBeNull();
+  await waitFor(() => expect(within(trends).queryByText("How much you write")).toBeNull());
   away.mockRestore();
   later.mockRestore();
 });
