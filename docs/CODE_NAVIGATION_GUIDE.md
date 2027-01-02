@@ -227,9 +227,9 @@ More about why it looks as it does: [design system](design-system.md).
 
 | | Paints | Stool | Symptoms | How you feel | Blood pressure | Workout | Routines | Period | Our home |
 |---|---|---|---|---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d9b6d0` | `#b9bf9f` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d2b9c8` | `#b9bf9f` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
 | `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
-| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a77b9c` | `#828a66` | `#7a8ba5` | `#9a8462` | `#a57d83` | `#66897f` |
+| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a27b93` | `#828a66` | `#7a8ba5` | `#9a8462` | `#a57d83` | `#66897f` |
 | `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
 | `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
 

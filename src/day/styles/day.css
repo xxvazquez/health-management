@@ -53,7 +53,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 /* One colour for each area, and for nothing else: all as muted as each other. The green of the home is a little deeper, because the page is close to a pale green. */
 .day .c-stool { --s: #b8a496; --k: var(--ink); --gain: #96806f; }
 .day .c-symptoms { --s: #b5aecb; --k: var(--ink); --gain: #857da3; }
-.day .c-feelings { --s: #d9b6d0; --k: var(--ink); --gain: #a77b9c; }
+.day .c-feelings { --s: #d2b9c8; --k: var(--ink); --gain: #a27b93; }
 .day .c-pressure { --s: #b9bf9f; --k: var(--ink); --gain: #828a66; }
 .day .c-workout { --s: #b0bccd; --k: var(--ink); --gain: #7a8ba5; }
 .day .c-home { --s: #85a9a3; --k: #263836; --gain: #66897f; }
