@@ -55,10 +55,8 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   const archive = (id: string, archived: boolean) => void change(async () => [{ table: "home_tasks", edit: { id, is_archived: archived } }]);
   /** What stands on the card. */
   const shown = groups(tasks.filter((one) => !one.archived && !one.paperOnly));
-  const grouping = useGroupOrder(which, [
-    { name: "How often", list: which, groups: shown.map(({ name }) => ({ key: name, name })) },
-    { name: "Groups", list: ownGroups(which), groups: own.map(({ name }) => ({ key: name, name })) },
-  ]);
+  const headings = { list: which, groups: shown.map(({ name }) => ({ key: name, name })) };
+  const grouping = useGroupOrder(which, which === "supplements" ? [{ name: "Groups", another: true, ...headings }] : [{ name: "How often", ...headings }, { name: "Groups", list: ownGroups(which), groups: own.map(({ name }) => ({ key: name, name })) }]);
   /** Where a task can stand: below how often it comes, and there in a group when there are several. */
   const places = new Map<string, { often: string; group?: string }>();
   const items: EditItem[] = [...shown, { name: PAPER, tasks: tasks.filter((one) => !one.archived && one.paperOnly) }]
@@ -202,7 +200,12 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           taken={(words) => nameTaken(tasks, words, task)}
           onDelete={task && !used.has(task.id) ? () => (leave(), setDeleting(task)) : undefined}
           onSave={async (given) => {
-            const saved = await change(async () => (task ? changeTask(task, given) : [addTask(await stored(), given, which)]));
+            const id = task?.id ?? crypto.randomUUID();
+            const alone = given.appOnly === true;
+            const saved = await change(async () => [
+              ...(task ? changeTask(task, given) : [addTask(await stored(), given, which, { id })]),
+              ...(alone === (task?.appOnly ?? false) ? [] : [await set(({ appOnly }) => ({ appOnly: { ...appOnly, [id]: alone } }))]),
+            ]);
             if (saved) leave();
             return saved;
           }}

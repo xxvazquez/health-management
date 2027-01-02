@@ -15,8 +15,8 @@ export interface ThingGroup extends ChoiceGroup {
   late?: (word: string) => boolean;
   /** How long ago it was last (`Ago`), at the margin. It has a tap of its own. */
   ago?: (word: string) => ReactNode;
-  /** How often it was done, of how many times. Once of one without it. */
-  count?: (word: string) => { n: number; most: number };
+  /** How often it was done, of how many times. Once of one without it. With `over` the right also says how often when that is more than planned. */
+  count?: (word: string) => { n: number; most: number; over?: boolean };
 }
 
 /** Things with a name, one below the other: the icon is what one taps, with the whole row around it. Once done it has a tick and is a little darker, and before that the right says how many of the planned times are.
@@ -29,8 +29,9 @@ export function Things({ chosen, name = (word) => word, says = name, icon, tone,
       {(word, pick) => {
         const on = chosen.includes(word);
         const before = last?.(word);
-        const { n, most } = count?.(word) ?? { n: on ? 1 : 0, most: 1 };
+        const { n, most, over } = count?.(word) ?? { n: on ? 1 : 0, most: 1, over: false };
         const some = n > 0 && n < most && `${n} of ${most}`;
+        const answer = some || (over && n > most && `${n} times`);
         return (
           <>
             <button aria-label={says(word)} aria-description={about?.(word)} aria-pressed={on} onClick={pick}>
@@ -39,7 +40,7 @@ export function Things({ chosen, name = (word) => word, says = name, icon, tone,
                 {on && !some && <Ticked />}
               </span>
               <span className="called">{name(word)}</span>
-              {some && <span className="answer">{some}</span>}
+              {answer && <span className="answer">{answer}</span>}
               {before && <span className={`since${late?.(word) ? " late" : ""}`}>{before}</span>}
             </button>
             {ago?.(word)}

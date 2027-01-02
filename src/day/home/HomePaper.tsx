@@ -162,7 +162,7 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
     <>
       {failed && <NotSaved />}
       {onMonth && <Row picture={<Tile icon="calendar" />} name="Month" end={<Month month={month} last={today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={onMonth} />} />}
-      {groups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
+      {groups(tasks.filter((task) => !task.archived && !task.paperOnly && !task.appOnly && circles(task).length)).map((group) => (
         <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
           {parts(group.tasks).map(({ name, tasks }, _, { length }) =>
             length > 1 ? (

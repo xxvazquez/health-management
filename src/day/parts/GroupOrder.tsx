@@ -13,6 +13,8 @@ interface Ordered {
   name: string;
   list: string;
   groups: { key: string; name: string }[];
+  /** They start in an order of their own, not from A to Z. */
+  another?: boolean;
 }
 
 /** The order of the groups of one list: `button` for the top of its Edit, and the `sheet` it opens, where they are moved or sorted. With only one there is nothing to order. */
@@ -21,7 +23,7 @@ export function useGroupOrder(tone: string, all: Ordered[]) {
   const { failed, change } = useChanges();
   const [open, setOpen] = useState(false);
   const some = all.filter(({ groups }) => groups.length > 1);
-  const order = ({ list, groups }: Ordered, keys: string[]) => change(async () => [saveGroupOrder((await read("user_preferences"))[0], list, keys.map((key) => groups.find((group) => group.key === key)!))]);
+  const order = ({ list, groups, another }: Ordered, keys: string[]) => change(async () => [saveGroupOrder((await read("user_preferences"))[0], list, keys.map((key) => groups.find((group) => group.key === key)!), another)]);
   return {
     button: some.length > 0 && (
       <button aria-label="Order the groups" aria-expanded={open} onClick={() => setOpen(true)}>

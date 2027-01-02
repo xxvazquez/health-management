@@ -31,7 +31,7 @@ export function WeeklyEmail() {
   const at = hourOf(preferences);
   const without = withoutIn(preferences);
   const offered = [
-    ...AREA_NAMES.filter((area) => area !== "period" && area !== "symptoms" && area !== "feelings" && area !== "pressure" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
+    ...AREA_NAMES.filter((area) => area !== "period" && area !== "symptoms" && area !== "feelings" && area !== "pressure" && area !== "supplements" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
     ...(usFrom(rows("partner_links"), owner).partner ? [{ id: "home", name: LISTS.home.title, icon: "home" as const }] : []),
   ];
   const count = (id: string, on: boolean) =>

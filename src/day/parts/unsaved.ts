@@ -3,7 +3,7 @@ import { useData } from "@/data/DataProvider";
 import { useAdding } from "./useWord";
 
 /** Whose form it is: a task of one of the lists, an exercise, a symptom, a feeling, a group of any of them, a blood pressure reading, a choice of the stool sheet, or a new message. */
-export type Form = "home" | "routines" | "workout" | "symptoms" | "symptoms groups" | "feelings" | "feelings groups" | "home groups" | "routines groups" | "pressure" | "stool" | "messages";
+export type Form = "home" | "routines" | "workout" | "symptoms" | "symptoms groups" | "feelings" | "feelings groups" | "home groups" | "routines groups" | "supplements" | "supplements groups" | "pressure" | "stool" | "messages";
 
 /** What was typed or chosen in a form and isn't saved yet. Without `id` it is for something new. */
 interface Unsaved<Words> {

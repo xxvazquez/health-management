@@ -113,7 +113,7 @@ async function resultsOf({ user_id: person, hidden, without, order, partner }: W
       return workoutWeek(exercises, lifts, before.flat(), order);
     },
     routines: async () => {
-      const routines = read(await supabase.from("home_tasks").select("id, name, repeat").eq("owner_id", person).eq("is_shared", false).eq("is_archived", false).eq("print_only", false).order("sort_order").order("id")) as Parameters<typeof routinesWeek>[0];
+      const routines = read(await supabase.from("home_tasks").select("id, name, repeat").eq("owner_id", person).eq("is_shared", false).eq("is_supplement", false).eq("is_archived", false).eq("print_only", false).order("sort_order").order("id")) as Parameters<typeof routinesWeek>[0];
       return routinesWeek(routines, await doneOf(routines));
     },
     home: async () => {

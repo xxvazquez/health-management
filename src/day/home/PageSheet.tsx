@@ -26,7 +26,7 @@ export function PagePicture({ page, size }: { page: SheetPage; size?: number }) 
 
 /** What one printed page has of its own. Every tap is saved. */
 export function PageSheet({ page, onClose }: { page: SheetPage; onClose: () => void }) {
-  const { list, setPage } = useHome();
+  const { list, words, setPage } = useHome();
   const { failed, change } = useChanges();
   const choose = (chosen: Partial<PageChoice>) => void change(async () => [await setPage(page, chosen)]);
   return (
@@ -45,7 +45,7 @@ export function PageSheet({ page, onClose }: { page: SheetPage; onClose: () => v
         </Field>
       </Fields>
       <IconChoice tone={list} common={COMMON[list]} chosen={page.icon} onPick={(icon) => choose({ icon })} />
-      <Quiet>The icon stands beside the name on paper, and the empty rows below the last {list === "home" ? "task" : "routine"}.</Quiet>
+      <Quiet>The icon stands beside the name on paper, and the empty rows below the last {words.short}.</Quiet>
     </Sheet>
   );
 }

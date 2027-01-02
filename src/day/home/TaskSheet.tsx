@@ -9,7 +9,7 @@ import { Note } from "../parts/Note";
 import { IconChoice } from "../parts/IconChoice";
 import { picturesOf } from "../parts/pictures";
 import { OwnChoice } from "../parts/OwnChoice";
-import { Toggle } from "../parts/Toggle";
+import { Switch, Toggle } from "../parts/Toggle";
 import { useWord } from "../parts/useWord";
 import { useKeepUnsaved } from "../parts/unsaved";
 import { sortedBy } from "../parts/words";
@@ -17,20 +17,21 @@ import { dayOf, WEEKDAYS } from "../time";
 import { Reminder } from "./Reminder";
 import { Turns } from "./Turns";
 import { useHome } from "./useHome";
-import { canRemind, lastDone, MOST_TIMES, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
+import { ANY_TIME, canRemind, lastDone, MOST_TIMES, PARTS_OF_DAY, REPEATS, UNITS, type Done, type HomeTask, type ListName, type Repeat, type TaskWords } from "./home";
 
 /** The first ones stand on the page itself. */
 export const COMMON: Record<ListName, string[]> = {
   home: picturesOf(["utensils", "cooking-pot", "refrigerator", "shopping-cart", "trash-2", "washing-machine", "shirt", "bed-double", "sofa", "bath", "toilet", "spray-can", "brush-cleaning", "hugeicons:vacuum-cleaner", "mop", "broom", "lucide-lab:dishwasher", "hugeicons:oven", "hugeicons:sink-02", "towel-rack", "mirror-round", "tabler:window", "sprout", "coffee", "recycle", "lamp", "shower-head", "droplets", "wind", "flower-2", "paw-print", "dog", "cat", "car", "wrench", "mail", "wallet", "baby", "house"]),
   routines: picturesOf(["sunrise", "sun", "moon", "bed", "alarm-clock", "timer", "footprints", "dumbbell", "bike", "person-standing", "utensils", "salad", "apple", "soup", "egg-fried", "glass-water", "coffee", "shower-head", "toothbrush", "hugeicons:tongue", "hugeicons:dental-tooth", "tube-lotion", "droplets", "sparkles", "book-open", "pen-line", "music", "clapperboard", "brain", "heart-pulse", "smile", "leaf", "monitor-off", "shopping-cart"]),
+  supplements: picturesOf(["pill", "pill-bottle", "tablets", "syringe", "droplet", "droplets", "milk", "glass-water", "test-tube", "flask-conical", "leaf", "sprout", "fish", "citrus", "apple", "carrot", "nut", "wheat", "bone", "heart-pulse", "brain", "hugeicons:dental-tooth", "shield-plus", "zap", "sparkles", "sunrise", "sun", "moon"]),
 };
 const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], icon: null };
 
 /** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. `unsaved` is what was left of it when the app closed. */
 export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; unsaved?: Partial<TaskWords>; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (words: TaskWords) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
-  const { list, words: { short } } = useHome();
-  const before: TaskWords = task ?? NEW;
+  const { list, paper, words: { short } } = useHome();
+  const before: TaskWords = task ?? (list === "supplements" ? { ...NEW, category: ANY_TIME, appOnly: false } : NEW);
   const [words, setWords] = useState<TaskWords>({ ...before, ...unsaved });
   /** The emails are only of what two people share. */
   const reminds = (one: HomeTask) => list === "home" && canRemind(one);
@@ -83,7 +84,23 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
           <Icon name="choose" size={16} />
         </Field>
         {reminds(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
-        <OwnChoice label="Group" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
+        {list === "supplements" ? (
+          <Field label="Group">
+            <select value={words.category} onChange={({ target }) => set({ category: target.value })}>
+              {PARTS_OF_DAY.map((part) => (
+                <option key={part}>{part}</option>
+              ))}
+            </select>
+            <Icon name="choose" size={16} />
+          </Field>
+        ) : (
+          <OwnChoice label="Group" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
+        )}
+        {list === "supplements" && paper && (
+          <Field label="On paper">
+            <Switch on={!words.appOnly} onTurn={(on) => set({ appOnly: !on })} />
+          </Field>
+        )}
       </Fields>
       {words.repeat === "daily" && !own && (
         <Boxes

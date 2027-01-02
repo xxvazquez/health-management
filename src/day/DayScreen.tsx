@@ -8,7 +8,7 @@ import { connected, initialOf, openAccount, useAccount, useLink, type Account } 
 import { AREA_NAMES, AREAS, isShown, type Area } from "./areas";
 import { Calendar } from "./Calendar";
 import { daysShown } from "./daysShown";
-import { useHomeDay, useRoutinesDay } from "./home/useHomeDay";
+import { useHomeDay, useOwnDay } from "./home/useHomeDay";
 import { Arriving } from "./parts/Arriving";
 import { Icon } from "./parts/icons";
 import { keepPlace } from "./parts/keepPlace";
@@ -243,13 +243,14 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const feelings = useFeelingsDay({ ...chosenIn("feelings"), onTrends: () => go("trends", "feelings") });
   const pressure = usePressureDay(chosenIn("pressure"));
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
-  const routines = useRoutinesDay({ ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
+  const supplements = useOwnDay("supplements", { ...chosenIn("supplements"), onTrends: undefined });
+  const routines = useOwnDay("routines", { ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const messages = useMessages(today, !account, () => {
     setOpen(null);
     go("shared");
   });
-  const areas: Record<Area, OnDay> = { stool, symptoms, feelings, pressure, workout, routines, period };
+  const areas: Record<Area, OnDay> = { stool, symptoms, feelings, pressure, workout, supplements, routines, period };
   const cardsOf = (one: Place) => (one === "shared" ? [{ name: "messages", ...messages }, { name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
 
   const problems = waiting.filter((entry) => entry.problem);
@@ -301,7 +302,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       ))}
       {from && trends(from.card)}
       <Places now={place} fresh={{ shared: messages.fresh }} onGo={go} />
-      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={calendarOf === "period" ? today : dayIn(chosenOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf && calendarOf !== "stool" ? { symptoms, feelings, pressure, workout, routines, period }[calendarOf].things : undefined} period={place === "day" ? period.days : NONE} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, chosenOf), (calendarOf === "routines" ? routines : place === "shared" ? home : undefined)?.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
+      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={calendarOf === "period" ? today : dayIn(chosenOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf && calendarOf !== "stool" ? { symptoms, feelings, pressure, workout, supplements, routines, period }[calendarOf].things : undefined} period={place === "day" ? period.days : NONE} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, chosenOf), (calendarOf === "routines" ? routines : calendarOf === "supplements" ? supplements : place === "shared" ? home : undefined)?.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {asked?.day === dayIn(asked?.area) && (
@@ -323,6 +324,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       {feelings.sheets}
       {pressure.sheets}
       {workout.sheets}
+      {supplements.sheets}
       {routines.sheets}
       {home.sheets}
       {messages.sheets}

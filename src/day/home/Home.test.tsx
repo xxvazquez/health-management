@@ -9,7 +9,7 @@ import { openStore } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { DayScreen } from "../DayScreen";
 import { addDays, dayOf, momentOf, weekStart } from "../time";
-import { comesIn, countOf, isLate, markedAt, nextEmail, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf, startOf } from "./home";
+import { comesIn, countOf, isLate, markedAt, moveTask, nextEmail, tasksFrom, type Covers, type Done, type HomeTask, type Repeat, eachOf, sidesOf, startOf } from "./home";
 
 const ME = "me";
 const today = dayOf(new Date());
@@ -756,4 +756,69 @@ it("brings an earlier habit over once, with its days, and leaves the habit as it
   );
   expect(far.rows("home_tasks").filter((row) => row.is_shared === false).map((row) => row.name)).toEqual(["Read", "Vitamin D", "Stretch"]);
   expect(far.rows("habit_logs")).toEqual(habits);
+});
+
+/** Two supplements beside a routine and the home tasks, on Diary. */
+const startSupplements = async (prefs?: Row) => {
+  if (prefs) far.put("user_preferences", { user_id: ME, prefs, updated_at: "2026-12-01T08:00:00Z" });
+  put("re", { name: "Read", is_shared: false });
+  put("zi", { name: "Zinc", is_shared: false, is_supplement: true, category: "Night", per_period: 2 });
+  put("om", { name: "Omega-3", is_shared: false, is_supplement: true, category: "Morning", sort_order: 1 });
+  render(<DayScreen open={async () => source} />);
+  return screen.findByRole("region", { name: "Supplements" });
+};
+
+it("counts the planned doses of a supplement one by one, adds another with +, and takes that one away before it clears the day", async () => {
+  const card = await startSupplements();
+  // As the day goes, not from A to Z, and apart from the routines.
+  expect(within(card).getAllByRole("button", { name: /^(Morning|Night)$/ }).map((heading) => heading.textContent)).toEqual(["Morning", "Night"]);
+  expect(within(card).queryByRole("button", { name: "Read" })).toBeNull();
+  expect(within(screen.getByRole("region", { name: "Routines" })).queryByRole("button", { name: "Zinc" })).toBeNull();
+
+  const zinc = () => within(card).getByRole("button", { name: /^Zinc/ });
+  fireEvent.click(zinc());
+  await waitFor(() => expect(zinc()).toHaveTextContent("1 of 2"));
+  fireEvent.click(zinc());
+  await waitFor(() => expect(entries()).toHaveLength(2));
+  expect(zinc()).not.toHaveTextContent("of 2");
+  await press("Add a dose", card);
+  await press("Zinc", await screen.findByRole("dialog", { name: "Add a dose" }));
+  await waitFor(() => expect(zinc()).toHaveTextContent("3 times"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await waitFor(() => expect(entries()).toHaveLength(3));
+  expect(entries().every((row) => row.task_id === "zi" && row.person_id === ME && row.date === today && row.covers === "day" && row.amount === 1)).toBe(true);
+  fireEvent.click(zinc());
+  await waitFor(() => expect(entries()).toHaveLength(2));
+  expect(zinc()).not.toHaveTextContent("times");
+  fireEvent.click(zinc());
+  await waitFor(() => expect(entries()).toEqual([]));
+});
+
+it("keeps a supplement that is only in the app off the paper, and lets it be tapped there", async () => {
+  const card = await startSupplements({ supplements: { tracking: "paper" } });
+  await within(card).findByRole("button", { name: "All of Zinc" });
+  // What is on paper is never recorded twice, so nothing can be added to it.
+  expect(within(card).queryByRole("button", { name: "Add a dose" })).toBeNull();
+  await press("Edit supplements");
+  await press("Edit Omega-3", await screen.findByRole("dialog"));
+  const form = await screen.findByRole("dialog", { name: "Edit supplement" });
+  fireEvent.change(within(form).getByRole("combobox", { name: "Group" }), { target: { value: "Afternoon" } });
+  fireEvent.click(within(form).getByRole("switch", { name: "On paper" }));
+  await press("Save", form);
+  await waitFor(() => expect(far.rows("user_preferences")[0].prefs).toEqual({ supplements: { tracking: "paper", appOnly: { om: true } } }));
+  expect(far.rows("home_tasks").find((row) => row.id === "om")).toMatchObject({ category: "Afternoon", is_shared: false });
+  await press("Done");
+  await waitFor(() => expect(within(card).queryByRole("button", { name: "All of Omega-3" })).toBeNull());
+  await press("Omega-3", card);
+  await waitFor(() => expect(entries()).toMatchObject([{ task_id: "om", date: today }]));
+  expect(within(card).getByRole("button", { name: "All of Zinc" })).toBeEnabled();
+});
+
+it("moves a supplement to another part of the day, and how often it is taken stays", () => {
+  const [zinc, omega] = tasksFrom([
+    { id: "zi", name: "Zinc", is_shared: false, is_supplement: true, category: "Night", repeat: "weekly", sort_order: 0 },
+    { id: "om", name: "Omega-3", is_shared: false, is_supplement: true, category: "", repeat: "daily", sort_order: 1 },
+  ], "supplements");
+  expect([zinc.category, omega.category]).toEqual(["Night", "Daily"]);
+  expect(moveTask([zinc, omega], "zi", "Daily", undefined, ["zi", "om"])).toEqual([{ table: "home_tasks", edit: { id: "zi", category: "Daily", page: "", section: "" } }]);
 });

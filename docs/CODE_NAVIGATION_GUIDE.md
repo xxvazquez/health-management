@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Symptoms, How you feel, Blood pressure, Workout, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-feelings`, `.c-pressure`, `.c-workout`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
+| The colour of Stool, Symptoms, How you feel, Blood pressure, Workout, Supplements, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-feelings`, `.c-pressure`, `.c-workout`, `.c-supplements`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
 | The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | The colour of low and high blood pressure | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--low`, `--high`, `.t-low`, `.t-high`, `.t-normal` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
@@ -225,13 +225,13 @@ More about why it looks as it does: [design system](design-system.md).
 
 **Each area has three colours**, and the rest is mixed from them:
 
-| | Paints | Stool | Symptoms | How you feel | Blood pressure | Workout | Routines | Period | Our home |
-|---|---|---|---|---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d2b9c8` | `#b9bf9f` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
-| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
-| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a27b93` | `#828a66` | `#7a8ba5` | `#9a8462` | `#a57d83` | `#66897f` |
-| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
-| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
+| | Paints | Stool | Symptoms | How you feel | Blood pressure | Workout | Supplements | Routines | Period | Our home |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d2b9c8` | `#b9bf9f` | `#b0bccd` | `#a6cfcd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
+| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
+| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a27b93` | `#828a66` | `#7a8ba5` | `#5b928f` | `#9a8462` | `#a57d83` | `#66897f` |
+| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
+| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -295,7 +295,7 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 | A symptom on its own card | [UIX Icons](https://github.com/mdrakibshekh/uix-icons), by the words in its name | `SYMPTOMS` in [`scripts/pictures.mjs`](../scripts/pictures.mjs), then run it, and `ABOUT` in [`src/day/symptoms/SymptomIcon.tsx`](../src/day/symptoms/SymptomIcon.tsx) |
 | A stool type, a symptom of a stool, a detail | Hugeicons or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
 | An exercise | Hugeicons: its lift, else the kind of movement or a dumbbell | `LIFTS`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
-| A home task or routine | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
+| A home task, routine or supplement | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
 | The two people | Their initials, not an icon | `initials` in [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) |
 
 ```bash
@@ -363,6 +363,7 @@ flowchart TD
     D --> FC("How you feel card → SymptomsEdit, SymptomSheet")
     D --> BC("Blood pressure card → ReadingSheet")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
+    D --> UC("Supplements card → HomeEdit, TaskSheet, HomePrint")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
     D --> PC("Period card → Calendar.tsx")
     S --> MC("Messages card → Conversation, NewMessage")
@@ -401,7 +402,7 @@ flowchart TD
 | [`src/day/symptoms/useSymptomsDay.tsx`](../src/day/symptoms/useSymptomsDay.tsx) | Symptoms and How you feel on Diary |
 | [`src/day/pressure/usePressureDay.tsx`](../src/day/pressure/usePressureDay.tsx) | Blood pressure on Diary |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Diary |
-| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Diary, home tasks on Home |
+| [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Supplements and routines on Diary, home tasks on Home |
 | [`src/day/areas.tsx`](../src/day/areas.tsx) | Names, icons and order of the areas, and which are hidden |
 | [`src/day/parts/back.ts`](../src/day/parts/back.ts) | The phone's Back closes only the top window (`useBackCloses`) |
 | [`src/day/parts/unsaved.ts`](../src/day/parts/unsaved.ts) | What isn't saved yet of a task, an exercise or a stool choice, kept in case the phone closes the app |
@@ -543,22 +544,25 @@ The two cards share every file.
 - **Two people see it.** Deleting a conversation deletes it for both.
 - **A sent message can't be changed,** only deleted with its conversation.
 
-### Routines, on Diary
+### Routines and supplements, on Diary
 
-Routines use the files of [Our home](#our-home-on-home). Only this is their own:
+Both use the files of [Our home](#our-home-on-home). Only this is their own:
 
 | I want to change | Open | Look for |
 |---|---|---|
 | Their words, such as "Add a routine" | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) | `LISTS` |
-| Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routineSettings`, `setRoutines` |
-| Where the choices for their printed pages are kept | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routinePage`, `setRoutinePage` |
+| Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `ownSettings`, `setOwn` |
+| Where the choices for their printed pages are kept | [`src/day/home/home.ts`](../src/day/home/home.ts) | `ownPage`, `setOwnPage` |
+| Morning, Afternoon, Night and Daily of the supplements | [`src/day/home/home.ts`](../src/day/home/home.ts) | `PARTS_OF_DAY` |
+| The + for another dose | [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx) | `Add a dose` |
+| Which list a task is in | [`src/day/home/home.ts`](../src/day/home/home.ts) | `listOf` |
 | The icons offered first | [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | `COMMON` |
 | The icon a name gets by itself | [`src/day/parts/pictures.tsx`](../src/day/parts/pictures.tsx) | `ABOUT` |
 | An icon that Lucide doesn't have | [`scripts/pictures.mjs`](../scripts/pictures.mjs) | `USED`, then run it |
 | The list of earlier habits | [`src/day/home/OldHabits.tsx`](../src/day/home/OldHabits.tsx) | |
 | What an earlier habit brings along | [`src/day/home/habits.ts`](../src/day/home/habits.ts) | `habitsFrom`, `asRoutine` |
 
-**Be careful:** a change to the card, Edit, paper or print changes routines **and** home tasks.
+**Be careful:** a change to the card, Edit, paper or print changes supplements, routines **and** home tasks.
 
 ### Trends
 
@@ -602,9 +606,9 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 | [`src/day/SignIn.tsx`](../src/day/SignIn.tsx), [`src/day/account.ts`](../src/day/account.ts) | Signing in, a forgotten password, and the messages when it fails (`WRONG`) |
 | [`src/day/Problems.tsx`](../src/day/Problems.tsx) | "Needs your answer", when two phones changed the same thing |
 
-### Supplements, sleep and anything else
+### Sleep, food and anything else
 
-Lauva tracks **stool, symptoms, how you feel, blood pressure, workout, routines, the period and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+Lauva tracks **stool, symptoms, how you feel, blood pressure, workout, supplements, routines, the period and home tasks**. There is no code for sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
 
 ---
 
@@ -656,7 +660,7 @@ flowchart LR
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends, weekly email |
 | `categories` | The groups of symptoms and feelings, and the group each exercise belongs to | Symptoms, How you feel, Workout |
-| `home_tasks` | The home tasks, and my routines | Diary, Home, print, emails |
+| `home_tasks` | The home tasks, my routines and my supplements | Diary, Home, print, emails |
 | `home_task_entries` | Each time one was done | Diary, Home, Trends, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
 | `home_settings` | App or paper, start date, country | Home, print |
@@ -791,7 +795,7 @@ flowchart LR
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
 | Symptoms | [`src/day/symptoms/symptoms.test.ts`](../src/day/symptoms/symptoms.test.ts), [`src/day/symptoms/Symptoms.test.tsx`](../src/day/symptoms/Symptoms.test.tsx) |
 | Blood pressure | [`src/day/pressure/pressure.test.ts`](../src/day/pressure/pressure.test.ts), [`src/day/pressure/Pressure.test.tsx`](../src/day/pressure/Pressure.test.tsx) |
-| Home tasks, routines | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
+| Home tasks, routines, supplements | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx), [`src/lib/push.test.ts`](../src/lib/push.test.ts) |
 | Which period is the latest | [`src/day/period/period.test.ts`](../src/day/period/period.test.ts) |
 | What is kept when the phone closes the app | [`src/day/left.test.tsx`](../src/day/left.test.tsx), [`src/day/unsaved.test.tsx`](../src/day/unsaved.test.tsx) |

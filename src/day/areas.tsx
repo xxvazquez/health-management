@@ -5,7 +5,7 @@ import { Icon } from "./parts/icons";
 import { prefsOf, savePrefs } from "./parts/preferences";
 import { StoolIcon } from "./stool/stoolIcons";
 
-export type Area = "stool" | "symptoms" | "feelings" | "pressure" | "workout" | "routines" | "period";
+export type Area = "stool" | "symptoms" | "feelings" | "pressure" | "workout" | "supplements" | "routines" | "period";
 
 /** What Day has a card for, in the order of the screen. */
 export const AREAS: Record<Area, { name: string; icon: ReactNode }> = {
@@ -14,6 +14,7 @@ export const AREAS: Record<Area, { name: string; icon: ReactNode }> = {
   feelings: { name: "How you feel", icon: <Icon name="feelings" /> },
   pressure: { name: "Blood pressure", icon: <Icon name="pressure" /> },
   workout: { name: "Workout", icon: <Icon name="workout" /> },
+  supplements: { name: "Supplements", icon: <Icon name="supplements" /> },
   routines: { name: "Routines", icon: <Icon name="routines" /> },
   period: { name: "Period", icon: <Icon name="blood" /> },
 };

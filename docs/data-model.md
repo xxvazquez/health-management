@@ -1,6 +1,6 @@
 # Data model
 
-What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressure**, **workout**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressure**, **workout**, **supplements**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
@@ -9,6 +9,7 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressur
 - [Workout](#workout)
 - [Our home](#our-home)
 - [Routines](#routines)
+- [Supplements](#supplements)
 - [Messages](#messages)
 - [Settings](#settings)
 - [On the phone](#on-the-phone)
@@ -28,7 +29,7 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressur
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The groups of symptoms, and the group every exercise belongs to in the database | Of symptoms added, renamed and moved. Of exercises added when there is none |
 | `user_preferences` | The person's [settings](#settings), such as how the stool sheet is arranged | Changed |
-| `home_tasks` | The home tasks two people share, and the [routines](#routines) of one | Added, changed, archived. Deleted only if nothing is recorded |
+| `home_tasks` | The home tasks two people share, and the [routines](#routines) and [supplements](#supplements) of one | Added, changed, archived. Deleted only if nothing is recorded |
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
 | `home_settings` | What the two set for their home | Changed |
 | `home_sheet_pages` | The icon and the empty rows of a printed page of the home | Added once something is chosen, changed |
@@ -40,7 +41,7 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressur
 | `period_logs` | One row per day of a period. `intensity` is empty for a day marked in the calendar | Recorded in the calendar of the card Period, and shown as a line in the weeks and in the calendar of Stool |
 
 - The tables are in Supabase, defined in [`supabase/schema.sql`](../supabase/schema.sql).
-- Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it. A routine is only for its owner.
+- Every row belongs to one person (`user_id`), and the database gives a person only their own rows. The tables of the home have an `owner_id`, whoever added the row, and both linked people can read and change it. A routine or a supplement is only for its owner.
 - `updated_at` tells two versions of a record apart ([saving](architecture.md#saving)).
 
 ## Stool
@@ -218,7 +219,8 @@ erDiagram
     HOME_TASKS {
         uuid id PK
         uuid owner_id FK "who added it"
-        boolean is_shared "false is a routine"
+        boolean is_shared "false is a routine or a supplement"
+        boolean is_supplement "on the card Supplements"
         boolean print_only "a routine only on paper"
         text name
         text category "its group"
@@ -305,6 +307,21 @@ They are rows of the same two tables as [Our home](#our-home), with these differ
 | A `value` of 0 | Nothing: it wasn't done |
 | A `value` above 1 | An amount, such as minutes of sleep. That habit isn't offered |
 
+## Supplements
+
+They are stored as [routines](#routines) are, apart from this:
+
+| | Routines | Supplements |
+|---|---|---|
+| `home_tasks.is_supplement` | `false` | `true` |
+| `home_tasks.category` | Any group | `Morning`, `Afternoon`, `Night` or `Daily`. Anything else counts as `Daily` |
+| `home_tasks.per_period` | Times each | Planned doses |
+| One `home_task_entries` row | One time done | One dose. A day can have more of them than planned |
+| Settings | `routines` in `user_preferences` | `supplements`, with the same keys and `appOnly` |
+
+- **Only in the app:** `appOnly` has the `id` of a supplement that stays off the paper, such as `{"<id>": true}`. Absent or `false` = on paper too.
+- **No other list, count, email or graph reads them** (`listOf` in `home.ts`).
+
 ## Messages
 
 One row per message. The first one of a conversation holds its topic and type, and the others point to it.
@@ -347,7 +364,7 @@ erDiagram
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z |
+| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z. The parts of the day stand under `supplements groups` once they were moved |
 | `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`. Absent = all stand on Symptoms |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
@@ -355,10 +372,10 @@ erDiagram
 | `weeklyEmail` | The hour of the [weekly email](architecture.md#weekly-email), such as `"09:00"`. Absent or null = no email |
 | `weeklyWithout` | What that email leaves out, such as `{"stool": true, "home": true}`: `stool`, `workout`, `routines` or `home`. Absent = everything is in it |
 | `pressureDeleted` | The readings from Health that were deleted, by their id, such as `{"c65e03c9-…": true}`, so that they don't come back |
-| `homeDates`, `routineDates` | Whether each home task, or each routine, shows when it was last done. Absent = shown |
+| `homeDates`, `routineDates`, `supplementDates` | Whether each home task, routine or supplement shows when it was last done. Absent = shown |
 | `turned` | The groups, cards and headings that are the other way round than they start, such as `{"stool log": true}`. Absent = as they start |
-| `routines` | How [routines](#routines) are tracked and printed |
-| `homeSheets` | `pages`: the icon and the empty rows of each printed page of the [routines](#routines), such as `{"daily/Daily routines": {"icon": "lucide:moon", "writeIn": 2}}`. Absent = none. Its other keys aren't read, and are kept |
+| `routines`, `supplements` | How [routines](#routines) and [supplements](#supplements) are tracked and printed |
+| `homeSheets` | `pages`: the icon and the empty rows of each printed page of the [routines](#routines) and [supplements](#supplements), such as `{"daily/Daily routines": {"icon": "lucide:moon", "writeIn": 2}}`. Absent = none. Its other keys aren't read, and are kept |
 | `homeNames` | `partner`: what the person calls the other one. Absent = "Partner" |
 
 ## On the phone

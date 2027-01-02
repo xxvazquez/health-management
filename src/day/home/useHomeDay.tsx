@@ -6,7 +6,7 @@ import type { Month } from "../parts/Month";
 import type { Chosen, OnDay } from "../parts/onDay";
 import { Picture } from "../parts/pictures";
 import { unsavedIn } from "../parts/unsaved";
-import type { ListName } from "./home";
+import type { ListName, OwnList } from "./home";
 import { HomeCard } from "./HomeCard";
 import { HomeEdit } from "./HomeEdit";
 import type { Filled } from "./HomePaper";
@@ -41,15 +41,15 @@ function useCard(list: ListName, { day, today, record, tools, line, onTrends }: 
   const close = () => setOpen(null);
   const about = (what: ReactNode) => <WhichList value={list}>{what}</WhichList>;
   return {
-    card: about(<HomeCard tools={tools} line={line} day={day} record={record} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} month={month} onMonth={list === "routines" ? onMonth : undefined} filled={filled} />),
+    card: about(<HomeCard tools={tools} line={line} day={day} record={record} onEdit={() => setOpen("edit")} onPrint={() => setOpen("print")} onTrends={onTrends} folding={folding} today={today} month={month} onMonth={list !== "home" ? onMonth : undefined} filled={filled} />),
     paper: paper ? { month, recorded: done.map((one) => one.date), onPick: onMonth } : null,
     sheets: about(open === "edit" ? <HomeEdit onClose={close} /> : open === "print" && <HomePrint today={today} onClose={close} />),
   };
 }
 
-/** What a person does for themselves, on Diary. */
-export function useRoutinesDay(chosen: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "onTrends">): OnDay & { things: Things; paper: Paper | null } {
-  const { tasks, groups, done } = useHome("routines");
+/** What one person does or takes, on Diary. */
+export function useOwnDay(list: OwnList, chosen: Pick<Chosen, "day" | "today" | "record" | "tools" | "line"> & { onTrends?: () => void }): OnDay & { things: Things; paper: Paper | null } {
+  const { tasks, groups, done } = useHome(list);
   // What was filled in from paper for a week or a month doesn't say on which day.
   const things = useMemo((): Things => {
     const days = new Map<string, Set<string>>();
@@ -57,12 +57,12 @@ export function useRoutinesDay(chosen: Pick<Chosen, "day" | "today" | "record" |
     const known = new Set([...days.values()].flatMap((ids) => [...ids]));
     const kinds = groups(tasks).flatMap((group) => group.tasks).filter((task) => known.has(task.id));
     return {
-      tone: "routines",
+      tone: list,
       kinds: kinds.map(({ id, name, icon }) => ({ id, name, icon: (size) => <Picture icon={icon ?? null} name={name} size={size} /> })),
       byDay: new Map([...days].map(([date, ids]) => [date, kinds.filter((task) => ids.has(task.id)).map(({ id, name }) => ({ id, says: name }))])),
     };
-  }, [tasks, groups, done]);
-  return { things, ...useCard("routines", chosen) };
+  }, [list, tasks, groups, done]);
+  return { things, ...useCard(list, chosen) };
 }
 
 /** The home tasks on Home. The month on paper is chosen at the top of the page. */

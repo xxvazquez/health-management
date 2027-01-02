@@ -40,11 +40,13 @@ export function inOrderOf<T>(preferences: Row | undefined, list: string, items: 
 }
 
 const groupsOf = (list: string) => `${list} groups`;
+/** Groups in the order of the person, or as they came. */
+export const inGroupOrder = <T>(preferences: Row | undefined, list: string, groups: T[], id: (group: T) => string): T[] => inOrderOf(preferences, groupsOf(list), groups, id);
 /** The groups of one list from A to Z, or as the person arranged them. New ones then come last. */
-export const groupsInOrder = <T extends { name: string }>(preferences: Row | undefined, list: string, groups: T[], id: (group: T) => string): T[] => inOrderOf(preferences, groupsOf(list), sortedBy(groups, (group) => group.name), id);
-/** Keeps the order of those groups. From A to Z none is kept, so that new ones find their place by themselves. */
-export function saveGroupOrder(preferences: Row | undefined, list: string, groups: { key: string; name: string }[]): Change {
-  if (!isSortedBy(groups, (group) => group.name)) return savePrefs(preferences, withOrder(preferences, groupsOf(list), groups.map((group) => group.key)));
+export const groupsInOrder = <T extends { name: string }>(preferences: Row | undefined, list: string, groups: T[], id: (group: T) => string): T[] => inGroupOrder(preferences, list, sortedBy(groups, (group) => group.name), id);
+/** Keeps the order of those groups. From A to Z none is kept, so that new ones find their place by themselves, unless the groups start in `another` order. */
+export function saveGroupOrder(preferences: Row | undefined, list: string, groups: { key: string; name: string }[], another = false): Change {
+  if (another || !isSortedBy(groups, (group) => group.name)) return savePrefs(preferences, withOrder(preferences, groupsOf(list), groups.map((group) => group.key)));
   const { [groupsOf(list)]: _, ...orders } = ordersOf(preferences);
   return savePrefs(preferences, { orders });
 }

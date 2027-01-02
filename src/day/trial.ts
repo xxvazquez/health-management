@@ -70,6 +70,18 @@ function sample(today: string, owner: string): [string, Row][] {
     const date = addDays(today, -ago);
     return ["home_task_entries", { id: id("d100", ago * 10 + n), user_id: owner, task_id: id("c100", n + 1), person_id: owner, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, added_by: owner, created_at: momentOf(date, "21:00") }];
   };
+  // What one person takes: the part of the day, how often, times and picture.
+  const supplements: [string, string, string, number, string][] = [
+    ["Omega-3", "Morning", "daily", 1, "fish"],
+    ["Zinc", "Morning", "daily", 1, "tablets"],
+    ["Calcium", "Afternoon", "daily", 2, "milk"],
+    ["Magnesium", "Night", "daily", 1, "moon"],
+    ["Probiotic", "Daily", "daily", 1, "pill"],
+  ];
+  const took = (ago: number, n: number, set = 0): [string, Row] => {
+    const date = addDays(today, -ago);
+    return ["home_task_entries", { id: id("d200", ago * 100 + n * 10 + set), user_id: owner, task_id: id("c300", n + 1), person_id: owner, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, added_by: owner, created_at: momentOf(date, n < 2 ? "08:15" : n === 3 ? "22:10" : set ? "18:40" : "13:30") }];
+  };
   const did = (ago: number, n: number, who: "me" | "partner" | "both", set = 0): [string, Row] => {
     const date = addDays(today, -ago);
     return ["home_task_entries", { id: id("d000", ago * 1000 + n * 10 + set), user_id: owner, task_id: id("c000", n + 1), person_id: who === "me" ? owner : who === "both" ? null : who, month: `${date.slice(0, 7)}-01`, date, covers: "day", amount: 1, added_by: owner, created_at: momentOf(date, "20:00") }];
@@ -159,6 +171,8 @@ function sample(today: string, owner: string): [string, Row][] {
       // Breakfast is skipped on Sundays, walks became more, dinner comes and goes, and the soup is for Saturdays.
       return [...(day < 6 && by(0, 0.9) ? [0] : []), ...(day < 5 && ago < 60 && by(1, 0.75) ? [1] : []), ...(by(2, 0.85 - ago / 320) ? [2] : []), ...(by(3, 0.55) ? [3] : []), ...(by(4, 0.85) ? [4] : []), ...(day === 5 && by(5, 0.7) ? [5] : [])].map((n) => kept(ago, n));
     }),
+    ...supplements.map(([name, category, repeat, per_period, icon], n): [string, Row] => ["home_tasks", { id: id("c300", n + 1), user_id: owner, name, category, is_shared: false, is_supplement: true, repeat, per_period, sort_order: n, is_archived: false, note: "", days: [], page: "", section: "", icon: picturesOf([icon])[0], print_only: false, updated_at: start }]),
+    ...Array.from({ length: 120 }, (_, i) => i + 1).flatMap((ago) => supplements.flatMap(([, , , most], n) => Array.from({ length: most }, (_, set) => set).filter((set) => (ago * ago * 5 + ago * (n + 2) * 3 + set * 37) % 101 < 82 - n * 6).map((set) => took(ago, n, set)))),
     ["categories", { id: id("a100", 0), user_id: owner, item_type: "habit", name: "Daily" }],
     ...["Read", "Stretch"].map((name, n): [string, Row] => ["habit_items", { id: id("e100", n + 1), user_id: owner, name, category_id: id("a100", 0), is_archived: false, updated_at: start }]),
     ...Array.from({ length: 30 }, (_, i): [string, Row] => ["habit_logs", { id: id("f100", i + 1), user_id: owner, item_id: id("e100", (i % 2) + 1), date: addDays(today, -90 - i), value: 1, updated_at: start }]),

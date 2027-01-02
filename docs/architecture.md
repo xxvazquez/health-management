@@ -15,6 +15,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
 - [Routines](#routines)
+- [Supplements](#supplements)
 - [Trends](#trends)
 - [Shared parts](#shared-parts)
 - [Testing](#testing)
@@ -77,8 +78,8 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `usePressureDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `usePressureDay`, `useWorkoutDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
 | | `Notifications.tsx` | Turns [notifications](#notifications) off or on, for this device |
@@ -105,7 +106,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `useWorkout.ts` | The exercises and everything recorded for them |
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
-| | `useHome.ts` | One list, the home tasks or the routines (`WhichList`): its tasks, what was done, its people, words and settings |
+| | `useHome.ts` | One list, the home tasks, the routines or the supplements (`WhichList`): its tasks, what was done, its people, words and settings |
 | | `HomeCard`, `HomeEdit`, `TaskSheet`, `Turns`, `Reminder` | The card of a list, its Edit, one task, a frequency of one's own, its email |
 | | `PageSheet` | The icon and the empty rows of one printed page |
 | | `OldHabits`, `habits.ts` | The earlier habits that can become routines |
@@ -181,8 +182,8 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Symptoms, How you feel, Blood pressure, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Blood pressure and Routines have a line with the day, all with "Back to today" |
+| An earlier day | Stool, Symptoms, How you feel, Blood pressure, Workout, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Blood pressure, Supplements and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
 | Dates in Stool, How you feel, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, How you feel and Workout hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
@@ -203,6 +204,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, A–Z |
 | Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | High, Low, Normal |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
+| Supplements | A square for each supplement taken that day | The supplements ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
 | Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |
 | Home | How many tasks each person did, [in their colours](#in-the-calendar) | None |
@@ -410,7 +412,7 @@ In both, one person never changes what was recorded for the other, but Both take
 
 **On paper:**
 
-- **Month** starts at the month of the chosen day. On Home it stands at the top of the page in place of the date, with a calendar icon beside it that opens that month. For routines it is the first row of the card. Another one is picked there, back to the first record and at least a year. Choosing a day in the calendar goes to its month, also the day already chosen.
+- **Month** starts at the month of the chosen day. On Home it stands at the top of the page in place of the date, with a calendar icon beside it that opens that month. For supplements and routines it is the first row of the card. Another one is picked there, back to the first record and at least a year. Choosing a day in the calendar goes to its month, also the day already chosen.
 - A box marked since the app was opened goes to the other person with a tap, once they are chosen in the header. Sliding does so only when it begins on such a box.
 - A second tap on a box takes away only what was filled in since the app was opened (`Filled`), also after a look at Diary.
 - An opened day task has the weekdays above it and a line between the weeks. Each day stands above its box, and the box shows how often each person did it, as in the calendar: once together counts for both.
@@ -438,7 +440,7 @@ In both, one person never changes what was recorded for the other, but Both take
 
 An exercise has the same box, with its weight in front instead of an hour.
 
-**Show routine dates** and **Show home dates** in Settings turn these dates off (`isDated`).
+**Show supplement dates**, **Show routine dates** and **Show home dates** in Settings turn these dates off (`isDated`).
 
 ### Where a task stands
 
@@ -454,7 +456,7 @@ flowchart LR
     class TASK task
 ```
 
-The same two levels, with the same names and in the same order, on the card, in Edit, in the month from paper and on the printed sheets.
+A [supplement](#supplements) has one level, the part of the day. The others have the same two, with the same names and in the same order, on the card, in Edit, in the month from paper and on the printed sheets.
 
 **How often** is the first heading it fits, by how often it is planned (`GROUPS` in `home.ts`):
 
@@ -476,11 +478,11 @@ The same two levels, with the same names and in the same order, on the card, in 
 
 ### The order of the headings
 
-The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms (`useGroupOrder`):
+The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms and Supplements (`useGroupOrder`):
 
 | Question | Answer |
 |---|---|
-| Until they are moved | From A to Z, also when one is added |
+| Until they are moved | From A to Z, also when one is added. Those of Supplements go as the day does: Morning, Afternoon, Night, Daily |
 | To move them | The icon beside + in Edit opens **Order**, with a grip for each and a sort. Routines and Our home have two lists there, How often and Groups |
 | Once moved | They keep that order, and a new one comes last. Sorted from A to Z again, new ones find their place by themselves |
 | Whose it is | One person's, on all their devices. In Our home each of the two has an order of their own |
@@ -494,7 +496,7 @@ The date is red once the task is late (`isLate`):
 
 | Task | Late when |
 |---|---|
-| Every day, working days | A day it is planned on was missed. A routine waits a day longer: it is late after more than 2 days |
+| Every day, working days | A day it is planned on was missed. A routine or a supplement waits a day longer: it is late after more than 2 days |
 | Every week | More than 7 days have passed |
 | Every month, every 3 months, twice a year | The same date 1, 3 or 6 months on has passed |
 | Once in so many days, weeks or months | That many have passed |
@@ -546,6 +548,7 @@ flowchart LR
 |---|---|
 | Another frequency, such as from Weekly to Daily, whatever group it lands in | Only how often it comes: it goes to its own group there, and the heading of that one comes back if it was gone. How many times stays, and an email stays only where one is possible |
 | Another group of the same frequency | Its group |
+| Another heading of Supplements | The part of the day |
 | Some days, or to or from Only on paper | Nothing: it goes back, and a line at the top says why |
 | A frequency that has the same name already | Nothing, with the same kind of line |
 
@@ -637,6 +640,21 @@ What one person does for themselves, on Day. They have the same card, windows, p
 - **Only on paper:** a routine of this kind stands on the printed sheets and in Edit, never on the card.
 - **Your earlier habits,** in Edit routines, lists the habits that aren't routines yet. The plus brings one over with its days: [data model → Routines](data-model.md#routines).
 - **Added twice or on two phones,** a habit still comes over once, because everything keeps its id.
+
+## Supplements
+
+A card of its own on Diary, after Workout, from the same code as [Routines](#routines) and with everything in its table, except:
+
+| | Supplements |
+|---|---|
+| Headings | Morning, Afternoon, Night and Daily (`PARTS_OF_DAY`), one for each supplement, chosen in its form under Group or by [its grip in Edit](#edit-our-home). The same on the card, in Edit and on paper |
+| A tap | One planned dose more, "1 of 2", and after the last one it clears the day. A dose above what is planned goes first, by itself |
+| One dose more | The + in the header opens **Add a dose**: a tap on one adds a dose, also above what is planned. The row then says "3 times" |
+| While tracked on paper | **On paper** in its form can be turned off. Then it stands under "Only in the app", with a tap as usual, and isn't printed (`appOnly`) |
+| Trends and the weekly email | None |
+| PDF | "Supplement sheets", with pages such as "Daily supplements" |
+
+The + is there while something can be tapped: always in the app, and on paper only for what is in the app alone.
 
 ## Trends
 
@@ -842,7 +860,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `shade.ts` | How dark the box of a number is, from 1 to 5, in the week and in the calendar |
 | `Slider` | A line with a stop for each number, at the right of a row. Without an answer it has no knob |
 | `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
-| `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
+| `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right. More than planned says how many times (`over`) |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap, in red with an icon once late |
 | `DayBox`, `NoBox` | One record in the week, and the empty place of something that has the same line on every day |

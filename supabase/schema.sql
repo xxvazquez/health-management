@@ -1300,7 +1300,7 @@ create table public.home_tasks (
   page text not null default '',
   section text not null default '',
   icon text,
-  -- On the printed sheet only, never counted in Home (supplements are logged in Log → Supplements).
+  -- On the printed sheet only, never counted.
   print_only boolean not null default false,
   -- Whether the note stands on the printed sheet too.
   print_note boolean not null default true,
@@ -1310,7 +1310,10 @@ create table public.home_tasks (
   remind_at text not null default '09:00' check (remind_at ~ '^([01][0-9]|2[0-3]):00$'),
   reminded_on date,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  -- Something one person takes, on the card Supplements. Never shared, and
+  -- its `category` is Morning, Afternoon, Night or Daily.
+  is_supplement boolean not null default false
 );
 
 -- One logged batch: `amount` times one person did a task, counted toward

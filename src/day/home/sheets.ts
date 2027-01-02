@@ -67,7 +67,7 @@ export function sheetPages(tasks: HomeTask[], chosen: (page: Pick<SheetPage, "ke
   for (const task of tasks) {
     if (task.archived) continue;
     const kind = KIND_OF[task.repeat];
-    const name = `${KINDS[kind]} ${task.shared ? "home tasks" : "routines"}`;
+    const name = `${KINDS[kind]} ${task.shared ? "home tasks" : task.supplement ? "supplements" : "routines"}`;
     const key = `${kind}/${name}`;
     let page = pages.get(key);
     if (!page) pages.set(key, (page = { icon: null, empty: 0, ...chosen({ key, name, kind }), key, name, kind, sections: [] }));

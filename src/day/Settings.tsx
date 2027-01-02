@@ -16,7 +16,7 @@ import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 import { Menu } from "./parts/Menu";
 import { SaveCopy } from "./SaveCopy";
-import { DATES, dateThem, isDated } from "./home/home";
+import { DATES, dateThem, isDated, LIST_NAMES } from "./home/home";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
@@ -79,14 +79,14 @@ function DaysShown() {
   );
 }
 
-/** Whether routines and home tasks show when they were last done. */
+/** Whether the tasks of each list show when they were last done. */
 function ShowDates() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();
   return (
     <>
       {failed && <NotSaved />}
-      {(["routines", "home"] as const).map((list) => (
+      {LIST_NAMES.map((list) => (
         <Row key={list} picture={<Tile icon={list} />} name={DATES[list]} end={<Toggle says={DATES[list]} on={isDated(rows("user_preferences")[0], list)} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], list, on)])} />} />
       ))}
     </>

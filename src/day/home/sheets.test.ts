@@ -19,8 +19,9 @@ describe("sheetPages", () => {
       task({ category: "Morning", shared: false }),
       task({ category: "Bathroom", repeat: "weekly" }),
       task({ category: "Bathroom", archived: true }),
+      task({ category: "Morning", shared: false, supplement: true }),
     ]);
-    expect(pages.map((p) => p.name)).toEqual(["Daily routines", "Weekly home tasks"]);
+    expect(pages.map((p) => p.name)).toEqual(["Daily routines", "Daily supplements", "Weekly home tasks"]);
     expect(pages[0].sections.map((s) => [s.band, s.rows.length])).toEqual([
       ["Morning", 2],
       ["Night", 1],

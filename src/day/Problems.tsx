@@ -7,7 +7,7 @@ import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { DATES, doneFrom, homeSettings, inGroups, isDated, ownPageFacts, pageFacts, routineSettings, settingsFacts, taskFacts, tasksFrom, writeDone } from "./home/home";
+import { DATES, doneFrom, homeSettings, inGroups, isDated, LIST_NAMES, listOf, ownPageFacts, ownSettings, pageFacts, settingsFacts, taskFacts, tasksFrom, writeDone, type ListName } from "./home/home";
 import { LISTS, useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
@@ -88,9 +88,10 @@ const isSymptom = ({ table, row, base }: Entry) => table.startsWith("symptom_") 
 const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
 
 const isHome = ({ table }: Entry) => table.startsWith("home_");
-const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
+/** The list a task is in, and for anything else of these tables the home. */
+const listIn = ({ table, row, base }: Entry): ListName => (table === "home_tasks" ? listOf(row ?? base ?? {}) : "home");
 const isMessage = ({ table }: Entry) => table === "notes";
-const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isHome(entry) ? listIn(entry) : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
 
 /** The day of a reading, which has only its moment. */
 const dayIn = (row: Row) => wholeDay(dayOf(new Date(String(row.measured_at))));
@@ -99,7 +100,7 @@ function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
   if (entry.table === "period_logs") return row ? `Period, ${wholeDay(String(row.date))}` : "Period";
   if (entry.table === "blood_pressure") return row ? `${AREAS.pressure.name}, ${dayIn(row)}` : AREAS.pressure.name;
-  if (entry.table === "home_tasks") return `${LISTS[isRoutine(entry) ? "routines" : "home"].title}, ${String(row?.name ?? "a task")}`;
+  if (entry.table === "home_tasks") return `${LISTS[listIn(entry)].title}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
   const kind = isSymptom(entry) ? AREAS.symptoms.name : entry.table === "checkins" ? AREAS.feelings.name : isWorkout(entry) ? "Workout" : "Stool";
@@ -124,12 +125,14 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
     { name: "Order of symptoms", value: symptomsFrom(rows("symptom_items"), preferences).map((symptom) => symptom.name).join(", ") },
     ...(["symptoms", "feelings"] as const).map((card) => ({ name: `${AREAS[card].name}, order of groups`, value: groupsFrom(rows("categories"), preferences, card).map((group) => group.name).join(", ") })),
-    ...(["routines", "home"] as const).map((list) => ({ name: `${LISTS[list].title}, order of groups`, value: inGroups(tasksFrom(rows("home_tasks"), list), list, preferences).map((group) => group.name).join(", ") })),
+    ...LIST_NAMES.map((list) => ({ name: `${LISTS[list].title}, order of groups`, value: inGroups(tasksFrom(rows("home_tasks"), list), list, preferences).map((group) => group.name).join(", ") })),
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days shown", value: String(daysShown(preferences)) },
-    ...(["routines", "home"] as const).map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
+    ...LIST_NAMES.map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
     { name: "Weekly email", value: weeklyText(preferences) },
-    ...named(AREAS.routines.name, [...settingsFacts(routineSettings(preferences, [])), ...ownPageFacts(preferences)]),
+    ...(["supplements", "routines"] as const).flatMap((list) => named(AREAS[list].name, settingsFacts(ownSettings(preferences, list, [])))),
+    { name: "Supplements only in the app", value: tasksFrom(rows("home_tasks"), "supplements").filter(({ id }) => ownSettings(preferences, "supplements", []).appOnly?.[id]).map(({ name }) => name).join(", ") || "None" },
+    ...ownPageFacts(preferences),
   ];
 }
 
@@ -139,7 +142,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
   const { exercises } = useWorkout();
   const { symptoms, groups } = useSymptoms().all;
   const { us, tasks, names } = useHome("home");
-  const { tasks: routines } = useHome("routines");
+  const [{ tasks: supplements }, { tasks: routines }] = [useHome("supplements"), useHome("routines")];
   const stoolFacts = useStoolFacts();
   return ({ table }, row) => {
     const archived = { name: "Archived", value: row.is_archived ? "Yes" : "No" };
@@ -161,7 +164,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, ...FEELINGS.map(({ id, name }) => ({ name, value: String(row[id] ?? "") })), { name: "Note", value: String(row.note ?? "") }, { name: "Note about symptoms", value: String(row.symptoms_note ?? "") }];
     if (table === "home_task_entries") {
       const [did] = doneFrom([row], us);
-      return did ? [{ name: "Task", value: [...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];
+      return did ? [{ name: "Task", value: [...tasks, ...supplements, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];
     }
     if (table === "notes") return [...(row.subject ? [{ name: "Topic", value: String(row.subject) }] : []), { name: "Message", value: String(row.body) }];
     if (table === "period_logs") return [{ name: "Day", value: wholeDay(String(row.date)) }];
