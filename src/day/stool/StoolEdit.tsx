@@ -31,7 +31,7 @@ export function StoolEdit({ onClose }: { onClose: () => void }) {
 
   const unused = (choice: Choice) => canDelete(choice, rows("stool_logs") as Stool[]);
   const own = section !== null && isOwn(section) ? section : null;
-  const sort = useSort(own ? choicesOf(own, options, preferences).map(({ label, name }) => ({ key: label, name })) : [], (words) => own && void editChoices(own, (now) => reordered(now, words)));
+  const sort = useSort(own ? choicesOf(own, options, preferences).map(({ label, name }) => ({ key: label, name })) : [], (words) => own && void editChoices(own, (now) => reordered(now, words)), 20);
   return (
     <>
       <Sheet

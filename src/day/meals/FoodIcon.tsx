@@ -55,4 +55,4 @@ const Food = ({ of, size }: { of: keyof typeof FOODS; size: number }) => (
 export const FoodIcon = ({ name, group = "", size = 20 }: { name: string; group?: string; size?: number }) => <Food of={pictureOf(name) ?? pictureOf(group) ?? "spoon-and-fork"} size={size} />;
 
 const MEAL = { Breakfast: "egg-fried", Lunch: "sandwich", Dinner: "soup", Snack: "apple" } as const satisfies Record<MealName, keyof typeof FOODS>;
-export const MealIcon = ({ meal, size = 20 }: { meal: MealName; size?: number }) => <Food of={MEAL[meal]} size={size} />;
+export const MealIcon = ({ meal, size = 24 }: { meal: MealName; size?: number }) => <Food of={MEAL[meal]} size={size} />;

@@ -29,10 +29,9 @@ export type Filled = Map<string, { ids: Set<string>; before: Done[] }>;
 export function HomePaper({ today, month, onMonth, who, filled }: { today: string; month: string; onMonth?: (month: string) => void; who: Who; filled: Filled }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { us } = useHome();
   /** One recorded before, for which a tap asks whether to take it away. */
   const [asked, setAsked] = useState<{ task: HomeTask; date: string } | null>(null);
-  const { list, tasks, groups, parts, done, settings, looks } = useHome();
+  const { list, tasks, groups, parts, done, settings, looks, us } = useHome();
   const [opened, setOpened] = useState<string | null>(null);
   const { started } = settings;
   const comes = (task: HomeTask, date: string) => comesIn(task, date, started);
@@ -134,7 +133,7 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
         <Line>
           <button className="all" aria-label={`All of ${task.name}`} aria-pressed={by.length > 0} disabled={!free.length} onClick={pickAll}>
             <span className={by.length ? `tile on c-${looks[whoOf(by)!]}` : "tile"}>
-              <Picture icon={task.icon ?? null} name={task.name} size={20} />
+              <Picture icon={task.icon ?? null} name={task.name} />
               {by.length > 0 && <Ticked />}
             </span>
           </button>

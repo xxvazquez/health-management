@@ -220,14 +220,14 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       onDay: (date: string) => pick(date, area),
       tools: (
         <>
-          <button className="icon calendar" aria-label={`${name} calendar`} onClick={() => openCalendar(area)}>
-            <Icon name="calendar" />
-          </button>
           {turn && (
             <button className="icon" aria-label={`${name} week`} aria-expanded={open} onClick={turn}>
               <Icon name="week" />
             </button>
           )}
+          <button className="icon calendar" aria-label={`${name} calendar`} onClick={() => openCalendar(area)}>
+            <Icon name="calendar" />
+          </button>
         </>
       ),
       /** For a card without a line of its own that says the day. */

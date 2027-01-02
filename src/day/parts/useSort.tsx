@@ -7,8 +7,8 @@ const nameOf = (item: { name: string }) => item.name;
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((key, i) => key === b[i]);
 
 /** Sorts a list from A to Z, and from Z to A once it is.
- * `back` is the word that brings back the order from before, until the list changes in another way. */
-export function useSort(items: { key: string; name: string }[], onOrder: (keys: string[]) => void) {
+ * Its icon is small, as on a heading, or has another `size` in the header of a sheet. `back` is the word that brings back the order from before, until the list changes in another way. */
+export function useSort(items: { key: string; name: string }[], onOrder: (keys: string[]) => void, size = 16) {
   const [last, setLast] = useState<{ before: string[]; after: string[] } | null>(null);
   const now = items.map((item) => item.key);
   const undoable = last !== null && same(last.after, now) && !same(last.before, now) ? last : null;
@@ -24,7 +24,7 @@ export function useSort(items: { key: string; name: string }[], onOrder: (keys: 
     back: undoable && <Word onClick={() => onOrder(undoable.before)}>Undo</Word>,
     button: (
       <button aria-label={`Sort ${way}`} disabled={items.length < 2} onClick={sort}>
-        <Icon name="sort" size={16} />
+        <Icon name="sort" size={size} />
       </button>
     ),
   };

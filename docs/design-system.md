@@ -200,7 +200,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 
 ## Icons
 
-An icon is 20px and an outline. The three places at the bottom are 24px, and only the dark slate of its lines and its word shows which one you are in.
+An icon is 20px and an outline, and 24px in the tile of what is recorded on a card. The three places at the bottom are 24px, and only the dark slate of its lines and its word shows which one you are in.
 
 | For | Comes from |
 |---|---|

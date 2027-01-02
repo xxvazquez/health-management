@@ -27,7 +27,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
 
   const unused = (exercise: Exercise) => !lifts.some((lift) => lift.item_id === exercise.id);
   const order = (ids: string[]) => change(async () => [saveExerciseOrder((await read("user_preferences"))[0], ids)]);
-  const sort = useSort(exercises.map(({ id, name }) => ({ key: id, name })), (ids) => void order(ids));
+  const sort = useSort(exercises.map(({ id, name }) => ({ key: id, name })), (ids) => void order(ids), 20);
   const add = (name: string, unit: string, extras: string[]) => change(async () => addExercise(await read("workout_items"), await read("categories"), name, unit, extras, today));
   return (
     <>
