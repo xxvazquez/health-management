@@ -57,7 +57,7 @@ function Areas() {
   );
 }
 
-/** How many days stand at the top of Stool, How you feel, Journal, Blood pressure and Workout. */
+/** How many days stand at the top of Stool, Feelings, Journal, Blood pressure and Workout. */
 function DaysShown() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();

@@ -6,7 +6,7 @@ import { cardOf, groupsFrom, recordedByDay, symptomsFrom, type SymptomCard } fro
 /** What each of the two cards calls what stands in its rows. */
 export const CALLED = {
   symptoms: { edit: "Edit symptoms", add: "Add a symptom", one: "symptom", many: "symptoms" },
-  feelings: { edit: "Edit how you feel", add: "Add a feeling", one: "feeling", many: "feelings" },
+  feelings: { edit: "Edit feelings", add: "Add a feeling", one: "feeling", many: "feelings" },
 } as const satisfies Record<SymptomCard, object>;
 
 /** The card that its rows and windows are about. */
@@ -31,7 +31,7 @@ export function useSymptoms(given?: SymptomCard) {
   }, [items, categories, recorded, preferences, card]);
 }
 
-/** Everything on a slider of How you feel, with its answers. */
+/** Everything on a slider of Feelings, with its answers. */
 export function useScales() {
   const { sliders, all } = useSymptoms("feelings");
   const checkins = useData().rows("checkins");

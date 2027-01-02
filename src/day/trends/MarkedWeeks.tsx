@@ -73,7 +73,7 @@ function MarkedSheet({ one, which, span, all, before, start, weeks, choice, onCl
   );
 }
 
-/** On how many days each symptom or feeling was recorded, week by week, the one of most days first. A day without one is unknown, so there is never a change for better or worse. How you feel begins with its numbers. */
+/** On how many days each symptom or feeling was recorded, week by week, the one of most days first. A day without one is unknown, so there is never a change for better or worse. Feelings begins with its numbers. */
 export function MarkedWeeks({ which, period, weeks, choice, folding }: { which: SymptomCard; period: string[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);

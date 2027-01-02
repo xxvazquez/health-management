@@ -60,7 +60,7 @@ export function useSymptomsDay(given: Given): OnDay & { things: Things } {
   return { things, card, sheets: <>{sheets}{once.sheets}</> };
 }
 
-/** How you feel on Diary. Its week has the numbers of each day, and its calendar what was tapped too. */
+/** Feelings on Diary. Its week has the numbers of each day, and its calendar what was tapped too. */
 export function useFeelingsDay({ week, onDay, ...given }: Given & Pick<Chosen, "week" | "onDay">): OnDay & { things: Things } {
   const scales = useScales();
   const tapped = useThings("feelings");

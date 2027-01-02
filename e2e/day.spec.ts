@@ -441,7 +441,7 @@ test.describe("day", () => {
       await open("Done");
       await expect(page.getByRole("dialog")).toHaveCount(0);
     };
-    for (const name of ["Calendar", "Settings", "Edit symptoms", "Edit how you feel", "Edit meals", "Edit supplements", "Add a dose", "All entries", "Write in the journal", "Edit stool"]) {
+    for (const name of ["Calendar", "Settings", "Edit symptoms", "Edit feelings", "Edit meals", "Edit supplements", "Add a dose", "All entries", "Write in the journal", "Edit stool"]) {
       const title = { "All entries": "Journal", "Write in the journal": "New entry" }[name] ?? name;
       await open(name);
       await look(title);

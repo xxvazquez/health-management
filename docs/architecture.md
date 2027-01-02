@@ -10,7 +10,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
 - [Symptoms](#symptoms)
-- [How you feel](#how-you-feel)
+- [Feelings](#feelings)
 - [Journal](#journal)
 - [Blood pressure](#blood-pressure)
 - [Workout](#workout)
@@ -81,7 +81,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useMealsDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Journal, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useMealsDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Feelings, Journal, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Lock Journal, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
@@ -195,10 +195,10 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Symptoms, How you feel, Journal, Blood pressure, Workout, Meals, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Meals, Supplements and Routines have a line with the day, all with "Back to today" |
+| An earlier day | Stool, Symptoms, Feelings, Journal, Blood pressure, Workout, Meals, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading Log of Stool, Feelings and Workout says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Meals, Supplements and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
-| Dates in Stool, How you feel, Journal, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, How you feel and Workout hides and shows them, on every device |
+| Dates in Stool, Feelings, Journal, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, Feelings and Workout hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
 | The calendar icon | Opens the calendar of that card. On a phone of 350px or less a card with dates leaves it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
@@ -214,7 +214,7 @@ A row in Settings. It puts everything the account holds in the database into one
 |---|---|---|
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
-| How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, in the order of the card |
+| Feelings | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, in the order of the card |
 | Journal | An entry alone in its day has its hour. Several are small squares | None |
 | Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | Low, Normal, High |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
@@ -270,7 +270,7 @@ Every section except Type can also be archived as a whole.
 - **Renaming:** always possible, because records point to the symptom and not to its name.
 - **Names:** two symptoms can't share one, also when one is archived. Adding the name of an archived one brings that one back.
 - **Moving a symptom** by its grip, also below the heading of another group of the same card, which then is its group (`arrange`).
-- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). The name of another group on the same card puts the two together. One on the other card is refused. One without symptoms is shown nowhere, and its name is free on both cards.
+- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [Feelings](#feelings). The name of another group on the same card puts the two together. One on the other card is refused. One without symptoms is shown nowhere, and its name is free on both cards.
 - **Deleting a symptom:** only while nothing is recorded for it.
 - **One-off symptoms:** what happens now and then, such as a nosebleed, has a part of its own above the note (`oneOffs.ts`, `useOneOffs`).
 
@@ -286,7 +286,7 @@ Every section except Type can also be archived as a whole.
 
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
 
-## How you feel
+## Feelings
 
 The same card as [Symptoms](#symptoms), from the same code, with sliders above its rows.
 
@@ -603,7 +603,7 @@ A [supplement](#supplements) has one level, the part of the day. The others have
 
 ### The order of the headings
 
-The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms, How you feel, Meals and Supplements (`useGroupOrder`):
+The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms, Feelings, Meals and Supplements (`useGroupOrder`):
 
 | Question | Answer |
 |---|---|
@@ -795,7 +795,7 @@ How things went over a period, up to today. It only reads the records and change
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from a card | The last icon on Stool, Symptoms, How you feel, Journal, Workout, Meals, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
+| Opened from a card | The last icon on Stool, Symptoms, Feelings, Journal, Workout, Meals, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### Workout
 
@@ -905,7 +905,7 @@ How things went over a period, up to today. It only reads the records and change
 - **From a sheet by the week or month** the day isn't known, so it stands apart as "2 times on paper", and its weeks are never empty.
 - **Not here:** archived supplements. Their records only tell that something was recorded in that week.
 
-### Symptoms and How you feel in Trends
+### Symptoms and Feelings in Trends
 
 Both only count days with a record. They say when something was recorded more or less often than before, never that it got better or worse, and never join it with food, sleep or anything else.
 
@@ -913,7 +913,7 @@ Both only count days with a record. They say when something was recorded more or
 |---|---|
 | **Days with symptoms, or feelings** | Each with a small column for every week, out of 7, and "14 of 90 days" at the right. Those of most days stand first |
 | **Beside the time before** | Below each name "9 of 28 before": as many days earlier as the period has, or as long as there are records, but at least half of it. On top the same for the days with any of them. What clearly changed stands first, with "Recorded more often" or "Recorded less often" |
-| **From 1 to 5** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were 1–2, 3 and 4–5, never an average. On How you feel only |
+| **From 1 to 5** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were 1–2, 3 and 4–5, never an average. On Feelings only |
 | **One symptom or feeling, opened** | Its days or weeks with the last one, now and before, days in a row and between, by weekday from 8 weeks on, and the phases of the cycle |
 | **Days in a row, days without a record between** | For how many days in a row it is recorded, and how many days pass without a record until the next: the usual number, how often each, and the longest with its days. From 3 pauses on. What began before the period and ended in it counts whole. The pause up to today isn't over, so it is told only once it is the longest |
 | **A number, opened** | Its answers beside those of the time before, joined by bands, when that has 7 answered days or more, its months, and the phases of the cycle |
@@ -966,9 +966,9 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `stools.ts` | Everything counted for stool: kinds, days, weeks and months, rhythm, phases, symptoms and minutes |
 | `marked.ts` | On how many days each symptom and feeling was recorded, how often an answer was low, in the middle or high, and both by phase |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
-| `Trends`, `StoolWeeks`, `MarkedWeeks`, `JournalWeeks`, `WorkoutWeeks`, `MealsWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
-| `FeltWeeks` | What is answered from 1 to 5 on the card of How you feel |
-| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel, Meals, Supplements and Routines share it |
+| `Trends`, `StoolWeeks`, `MarkedWeeks`, `JournalWeeks`, `WorkoutWeeks`, `MealsWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and Feelings |
+| `FeltWeeks` | What is answered from 1 to 5 on the card of Feelings |
+| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, Feelings, Meals, Supplements and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
 | `StoolSections` | The other parts of the stool card: days between, time of the day, cycle, symptoms and minutes |
@@ -981,7 +981,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | Off or on | In Settings, off at first, for each person apart (`weeklyEmail` in the preferences). Not in the demo |
 | When | Mondays, at the hour chosen, 9:00 at first, in the time zone of the email reminder |
 | Contents | "Your week is ready", the days of that week, a card with the results of each area and a link to `/trends` |
-| Areas | Chosen in Settings: Stool, Symptoms, How you feel, Workout, Meals, Supplements, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
+| Areas | Chosen in Settings: Stool, Symptoms, Feelings, Workout, Meals, Supplements, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
 | Nothing recorded | An area without a record has no card, and a week without any has no email. An area hidden in Settings and everything archived are left out, as on Trends. Our home needs two linked people |
 | Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts`. How a record counts stands in `supabase/functions/_shared/records.ts`, and for meals in `_shared/meals.ts`, the same for the app and the email |
 
@@ -989,7 +989,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 |---|---|
 | **Stool** | How many, and how many were hard, normal and loose. One of two kinds is half of each |
 | **Symptoms** | On how many of the 7 days each was recorded, the most first, and at the top the days with any. Two records on a day count once. A day without one is unknown. One-off symptoms aren't in it |
-| **How you feel** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were low 1–2, middle 3 and high 4–5, never an average. Below it the days of each feeling, as in Symptoms |
+| **Feelings** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were low 1–2, middle 3 and high 4–5, never an average. Below it the days of each feeling, as in Symptoms |
 | **Workout** | On how many days, and the last amount of each exercise and below it whatever else was recorded, with an arrow as on the card when it was more or less than on the day before it, in the order of Diary |
 | **Meals** | The parts of [its card in Trends](#meals-in-trends) for that week, with the first five of each and how many there are, "5 of 15" |
 | **Supplements** | On how many days each was recorded, however many doses, the most first. From a sheet by the week or month it says how often, "2 times on paper". One without a record isn't there |
@@ -1058,7 +1058,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, or only moved, by a grip. With headings among its rows (`head`) a row can be moved from one to another, and `settle` keeps it where it may stand |
-| `GroupSheet` | The name of a group, in Symptoms, How you feel, Meals, Routines and Our home. It says when the name belongs to another one, which then takes it in |
+| `GroupSheet` | The name of a group, in Symptoms, Feelings, Meals, Routines and Our home. It says when the name belongs to another one, which then takes it in |
 | `useGroupOrder` | The order of the groups of one list or several: the button for its Edit, and the window where they are moved |
 | `SortedSection` | One group of such a list, or a `small` one inside another, with a sort of its own in its heading, and a pencil when the group itself can be changed |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |

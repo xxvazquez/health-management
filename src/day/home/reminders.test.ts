@@ -98,7 +98,7 @@ it("counts only answered days as low, in the middle and high, and the last of tw
   const logs = [log("s", "2026-12-21", 5, "2026-12-21T12:00:00Z"), log("s", "2026-12-21", 1, "2026-12-21T09:00:00Z"), log("s", "2026-12-22"), log("c", "2026-12-25"), log("h", "2026-12-25", 2)];
   const week = feelingsWeek([checkin("2026-12-21", 2, null), checkin("2026-12-22", 3, null), checkin("2026-12-23", 4, 1)], items, logs, groups, null)!;
   const text = weeklyEmail("2026-12-28", [week]).text;
-  expect(text).toContain("How you feel\nFrom 1 to 5\nMood: 3 days, 1 low, 1 middle, 1 high\nEnergy: 1 day, 1 low, 0 middle, 0 high\nStress: 1 day, 0 low, 0 middle, 1 high\nDays with feelings: 1 of 7 days\nCalm: 1 of 7 days\n\n");
+  expect(text).toContain("Feelings\nFrom 1 to 5\nMood: 3 days, 1 low, 1 middle, 1 high\nEnergy: 1 day, 1 low, 0 middle, 0 high\nStress: 1 day, 0 low, 0 middle, 1 high\nDays with feelings: 1 of 7 days\nCalm: 1 of 7 days\n\n");
   expect(feelingsWeek([checkin("2026-12-21", null, null)], items, [log("h", "2026-12-21")], groups, null)).toBeNull();
 });
 

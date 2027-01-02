@@ -40,7 +40,7 @@ export interface Area {
 export const AREAS = {
   stool: { name: "Stool", icon: "email-stool.png", s: "#b8a496" },
   symptoms: { name: "Symptoms", icon: "email-symptoms.png", s: "#b5aecb" },
-  feelings: { name: "How you feel", icon: "email-feelings.png", s: "#d2b9c8", gain: "#a27b93" },
+  feelings: { name: "Feelings", icon: "email-feelings.png", s: "#d2b9c8", gain: "#a27b93" },
   workout: { name: "Workout", icon: "email-workout.png", s: "#b0bccd" },
   meals: { name: "Meals", icon: "email-meals.png", s: "#b3d6ae", gain: "#6f966a" },
   supplements: { name: "Supplements", icon: "email-supplements.png", s: "#a6cfcd" },

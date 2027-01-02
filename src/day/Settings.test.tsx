@@ -134,7 +134,7 @@ it("turns the weekly email on at an hour of one's own, and off again", async () 
   fireEvent.change(await screen.findByRole("combobox", { name: "Time" }), { target: { value: "18:00" } });
   await waitFor(() => expect(screen.getByRole("combobox", { name: "Time" })).toHaveValue("18:00"));
   // Without a partner that is no home.
-  const names = ["Stool", "Symptoms", "How you feel", "Workout", "Meals", "Supplements", "Routines"];
+  const names = ["Stool", "Symptoms", "Feelings", "Workout", "Meals", "Supplements", "Routines"];
   const areas = () => names.map((name) => screen.getByRole<HTMLInputElement>("switch", { name }));
   expect(areas().every((area) => area.checked)).toBe(true);
   expect(screen.queryByRole("switch", { name: "Our home" })).toBeNull();

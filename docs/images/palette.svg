@@ -27,7 +27,7 @@
 <text x="400" y="436" font-size="13" fill="#3d4a50">#857da3</text>
 <rect x="488" y="226" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
 <path d="M488 326v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#d2b9c8"/>
-<text x="502" y="352" font-size="18" fill="#3d4a50">How you feel</text>
+<text x="502" y="352" font-size="18" fill="#3d4a50">Feelings</text>
 <text x="502" y="374" font-size="13" fill="#3d4a50">Soft pink · #d2b9c8</text>
 <rect x="502" y="390" width="22" height="22" fill="#3d4a50" rx="6"/>
 <text x="534" y="406" font-size="13" fill="#59656a">Icons</text>

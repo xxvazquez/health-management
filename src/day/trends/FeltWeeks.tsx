@@ -57,7 +57,7 @@ function FeltSheet({ felt, weeks, start, choice, onClose }: { felt: Felt; weeks:
   );
 }
 
-/** How often each number of How you feel was low, in the middle or high, out of the days with an answer, and never an average. */
+/** How often each number of Feelings was low, in the middle or high, out of the days with an answer, and never an average. */
 export function FeltWeeks({ period, weeks, start, choice }: { period: string[]; weeks: Weeks; start: number; choice: Choice }) {
   const [open, setOpen] = useState<string | null>(null);
   const scales = useScales();

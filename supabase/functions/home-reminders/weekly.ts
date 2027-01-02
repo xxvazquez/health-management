@@ -64,7 +64,7 @@ export interface LogRow {
   updated_at: string;
 }
 export type CheckinRow = { date: string } & Record<(typeof FEELINGS)[number]["id"], number | null>;
-/** The groups on How you feel: `true`, or "scale" for the sliders. All others are symptoms. */
+/** The groups on Feelings: `true`, or "scale" for the sliders. All others are symptoms. */
 export type FeelingGroups = Record<string, true | "scale" | undefined> | null;
 
 const LEVELS = [

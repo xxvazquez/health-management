@@ -23,7 +23,7 @@ export interface Group {
 const ORDER = "symptoms";
 
 /** The two cards that are about how a person is: what they have, and how they feel. Each group stands on one of them.
- * The sliders of How you feel are in a group of their own, and so is what happened now and then. Neither group is ever shown. */
+ * The sliders of Feelings are in a group of their own, and so is what happened now and then. Neither group is ever shown. */
 export type SymptomCard = "symptoms" | "feelings";
 const FEELING_GROUPS = "feelingGroups";
 const SCALES = "scale";
@@ -37,7 +37,7 @@ const feelingGroups = (preferences: Row | undefined) => (prefsOf(preferences)[FE
 const isScales = (preferences: Row | undefined, group: string) => feelingGroups(preferences)[group] === SCALES;
 const isOnce = (preferences: Row | undefined, group: string) => prefsOf(preferences)[ONE_OFFS] === group;
 export const cardOf = (preferences: Row | undefined, group: string): SymptomCard => (feelingGroups(preferences)[group] ? "feelings" : "symptoms");
-/** Puts a group on a card. Only those below How you feel are kept. */
+/** Puts a group on a card. Only those below Feelings are kept. */
 export function putOn(preferences: Row | undefined, group: string, card: SymptomCard): Change {
   const { [group]: _, ...others } = feelingGroups(preferences);
   return savePrefs(preferences, { [FEELING_GROUPS]: card === "feelings" ? { ...others, [group]: true } : others });
