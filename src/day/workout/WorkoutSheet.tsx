@@ -127,7 +127,7 @@ export function WorkoutSheet({ exercise: opened, day, today, id, onClose }: { ex
   const more = extraUnitsOf(unitsOf(exercises), main).filter((unit) => !at.extras.includes(unit));
   /** Turns on one more thing to record with this exercise, and opens its wheel. */
   const turnOn = async (unit: string) => {
-    const done = await turning.change(async () => (exercise.extras.includes(unit) ? [] : [changeExercise(exercise, exercise.name, main, [...exercise.extras, unit])]));
+    const done = await turning.change(async () => (exercise.extras.includes(unit) ? [] : changeExercise(exercise, exercise.name, exercise.unit, [...exercise.extras, unit])));
     if (!done) return;
     setAt((now) => ({ ...now, extras: [...new Set([...now.extras, unit])] }));
     setOpen(unit);

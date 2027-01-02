@@ -76,7 +76,7 @@ it("changes only the values that were chosen, and takes one out instead of makin
 
 it("sends the extras of an exercise only when they changed", () => {
   const [cycling] = exercisesFrom([{ id: "cy", name: "Cycling", unit: "km", extra_units: ["minutes"], is_archived: true }], undefined);
-  expect(changeExercise(cycling, "Bike", "km", ["minutes"])).toEqual({ table: "workout_items", edit: { id: "cy", name: "Bike", unit: "km" } });
-  expect(changeExercise(cycling, "Cycling", "km", [])).toMatchObject({ edit: { extra_units: [] } });
+  expect(changeExercise(cycling, "Bike", "km", ["minutes"])).toEqual([{ table: "workout_items", edit: { id: "cy", name: "Bike" } }]);
+  expect(changeExercise(cycling, "Cycling", "km", [])).toEqual([{ table: "workout_items", edit: { id: "cy", extra_units: [] } }]);
   expect(addExercise([{ id: "cy", name: "Cycling", unit: "km", extra_units: ["minutes"], is_archived: true }], [], "cycling", "km", ["kcal"], "2026-12-24")).toMatchObject([{ edit: { extra_units: ["minutes", "kcal"] } }]);
 });

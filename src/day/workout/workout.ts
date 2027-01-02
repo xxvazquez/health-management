@@ -151,8 +151,11 @@ export function nameTaken(items: Row[], id: string, name: string): string | null
 }
 
 const sameUnits = (a: string[], b: string[]) => a.length === b.length && a.every((unit) => b.includes(unit));
-/** Gives an exercise another name, unit and extras. Its records point to it, not to its name, and keep what they have. */
-export const changeExercise = ({ id, extras: before }: Exercise, name: string, unit: string, extras: string[]): Change => ({ table: "workout_items", edit: { id, name: tidy(name), unit, ...(!sameUnits(extras, before) && { extra_units: extras }) } });
+/** Gives an exercise another name, unit and extras, only those that differ. Its records point to it, not to its name, and keep what they have. */
+export function changeExercise(before: Exercise, name: string, unit: string, extras: string[]): Change[] {
+  const edit = { ...(tidy(name) !== before.name && { name: tidy(name) }), ...(unit !== before.unit && { unit }), ...(!sameUnits(extras, before.extras) && { extra_units: extras }) };
+  return Object.keys(edit).length ? [{ table: "workout_items", edit: { id: before.id, ...edit } }] : [];
+}
 
 /** What changes in a record when these units get another amount, or none with null. Null when nothing does. */
 export function editOf(row: Row, unit: string, chosen: Record<string, number | null>): Row | null {

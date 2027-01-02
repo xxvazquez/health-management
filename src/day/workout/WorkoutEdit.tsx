@@ -8,7 +8,7 @@ import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { Sheet, Tools } from "../parts/Sheet";
-import { useChanges } from "../parts/useSaving";
+import { useChanges, useCloseWhenGone } from "../parts/useSaving";
 import { useSort } from "../parts/useSort";
 import { useForm } from "../parts/unsaved";
 import { ExerciseIcon } from "./ExerciseIcon";
@@ -22,6 +22,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
   const { failed, change } = useChanges();
   const { exercises, lifts } = useWorkout();
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<ExerciseWords, Exercise>("workout", (id) => exercises.find((exercise) => exercise.id === id));
+  useCloseWhenGone(opened !== null && !exercises.some(({ id }) => id === opened.id), leave);
   const [deleting, setDeleting] = useState<Exercise | null>(null);
 
   const unused = (exercise: Exercise) => !lifts.some((lift) => lift.item_id === exercise.id);
@@ -86,7 +87,7 @@ export function WorkoutEdit({ today, onClose }: { today: string; onClose: () => 
           taken={(name) => nameTaken(rows("workout_items"), opened.id, name)}
           onDelete={unused(opened) ? () => (leave(), setDeleting(opened)) : undefined}
           onSave={async (name, unit, extras) => {
-            const saved = await change(async () => [changeExercise(opened, name, unit, extras)]);
+            const saved = await change(async () => changeExercise(opened, name, unit, extras));
             if (saved) leave();
             return saved;
           }}
