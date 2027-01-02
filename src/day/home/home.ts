@@ -513,8 +513,6 @@ export const looksOf = (rows: Row[], { partner }: Us): Record<Who, Who> => (part
 
 /** Whether each task of a list shows when it was last done, which it does until that is turned off. */
 const DATED: Record<ListName, string> = { home: "homeDates", routines: "routineDates", supplements: "supplementDates" };
-/** What Settings calls it. */
-export const DATES: Record<ListName, string> = { supplements: "Show supplement dates", routines: "Show routine dates", home: "Show home dates" };
 export const isDated = (preferences: Row | undefined, list: ListName) => prefsOf(preferences)[DATED[list]] !== false;
 export const dateThem = (preferences: Row | undefined, list: ListName, dated: boolean): Change => savePrefs(preferences, { [DATED[list]]: dated });
 export const partnerName = (preferences: Row | undefined) => text(((prefsOf(preferences).homeNames ?? {}) as Row).partner) || "Partner";

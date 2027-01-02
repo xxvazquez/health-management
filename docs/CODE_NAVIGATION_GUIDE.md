@@ -374,7 +374,7 @@ flowchart TD
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
     T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>MarkedWeeks → FeltWeeks<br/>JournalWeeks, MealsWeeks, SupplementsWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
-    BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Apple Health, Help")
+    BAR --> SET("Settings.tsx → Areas, Last done, Weekly email, Message notifications, Apple Health, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
@@ -646,7 +646,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 | File | Responsible for |
 |---|---|
-| [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list, and its pages Areas, Weekly email, Apple Health and Help |
+| [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list with its four groups, and its pages Areas, Last done, Weekly email, Apple Health and Help |
 | [`src/day/WeeklyEmail.tsx`](../src/day/WeeklyEmail.tsx) | Turning the weekly email on, its hour and its areas |
 | [`src/day/Notifications.tsx`](../src/day/Notifications.tsx) | Turning notifications of messages off or on |
 | [`src/day/SaveCopy.tsx`](../src/day/SaveCopy.tsx), [`src/day/copy.ts`](../src/day/copy.ts), [`src/lib/exportData.ts`](../src/lib/exportData.ts) | A file with all my records |

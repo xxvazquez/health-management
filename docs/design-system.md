@@ -178,7 +178,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 | Opens and closes what is below it | Heading with an arrow up or down | Symptoms, Weekly |
 | Chooses one of several | The value with two small arrows | Today, 6 months |
 | Goes to the one before or after | A swipe sideways, without arrows for it | The week, the month in the calendar |
-| Turns something on or off | Switch | Show home dates, Areas |
+| Turns something on or off | Switch | Lock Journal, Areas |
 | Records something | Box, or the tile of a row, in the colour of its area, stronger once chosen | A type of stool, a routine |
 
 - `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word on the heading of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.

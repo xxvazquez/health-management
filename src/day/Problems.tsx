@@ -8,7 +8,7 @@ import type { Row, TableName } from "@/data/tables";
 import { amountIn } from "../../supabase/functions/_shared/records";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { DATES, doneFrom, homeSettings, inGroups, isDated, LIST_NAMES, listOf, ownPageFacts, ownSettings, pageFacts, settingsFacts, taskFacts, tasksFrom, writeDone, type ListName } from "./home/home";
+import { doneFrom, homeSettings, inGroups, isDated, LIST_NAMES, listOf, ownPageFacts, ownSettings, pageFacts, settingsFacts, taskFacts, tasksFrom, writeDone, type ListName } from "./home/home";
 import { LISTS, useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
@@ -137,7 +137,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     ...LIST_NAMES.map((list) => ({ name: `${LISTS[list].title}, order of groups`, value: inGroups(tasksFrom(rows("home_tasks"), list), list, preferences).map((group) => group.name).join(", ") })),
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days shown", value: String(daysShown(preferences)) },
-    ...LIST_NAMES.map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),
+    ...LIST_NAMES.map((list) => ({ name: `${LISTS[list].title}, last done`, value: isDated(preferences, list) ? "Shown" : "Hidden" })),
     { name: "Weekly email", value: weeklyText(preferences) },
     ...(["supplements", "routines"] as const).flatMap((list) => named(AREAS[list].name, settingsFacts(ownSettings(preferences, list, [])))),
     { name: "Supplements only in the app", value: tasksFrom(rows("home_tasks"), "supplements").filter(({ id }) => ownSettings(preferences, "supplements", []).appOnly?.[id]).map(({ name }) => name).join(", ") || "None" },

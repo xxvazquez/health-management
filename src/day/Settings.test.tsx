@@ -125,6 +125,15 @@ it("shows the tips in Help, with the one about a password only for who has an ac
   expect(screen.queryByText("New password")).toBeNull();
 });
 
+it("turns the dates of one list off in Last done, and its row says which are left", async () => {
+  await openSettings();
+  tap(/^Last done/);
+  fireEvent.click(screen.getByRole("switch", { name: "Routines" }));
+  await waitFor(() => expect(screen.getByRole("switch", { name: "Routines" })).not.toBeChecked());
+  tap("Back");
+  expect(screen.getByRole("button", { name: /^Last done/ })).toHaveTextContent("Supplements, Our home");
+});
+
 it("turns the weekly email on at an hour of one's own, and off again", async () => {
   await openSettings();
   tap(/^Weekly email/);

@@ -11,12 +11,14 @@ import { Logo } from "./parts/Name";
 import { Notifications } from "./Notifications";
 import { NotSaved } from "./parts/NotSaved";
 import { Row, Tile, When } from "./parts/Row";
+import { Section } from "./parts/Section";
 import { Confirm, Sheet, Tools } from "./parts/Sheet";
 import { Toggle } from "./parts/Toggle";
 import { useChanges } from "./parts/useSaving";
 import { Menu } from "./parts/Menu";
 import { SaveCopy } from "./SaveCopy";
-import { DATES, dateThem, isDated, LIST_NAMES } from "./home/home";
+import { dateThem, isDated, LIST_NAMES } from "./home/home";
+import { LISTS } from "./home/useHome";
 import type { Lock } from "./journal/useLock";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
@@ -36,7 +38,7 @@ export function OpenSettings({ account, onOpen }: { account?: Account; onOpen: (
 }
 
 /** The pages inside Settings, by the name of their row. */
-type Page = "Areas" | "Weekly email" | "Apple Health" | "Help";
+type Page = "Areas" | "Last done" | "Weekly email" | "Apple Health" | "Help";
 
 /** What is shown on Day, in the calendar and on Trends. */
 function Areas() {
@@ -81,14 +83,14 @@ function DaysShown() {
 }
 
 /** Whether the tasks of each list show when they were last done. */
-function ShowDates() {
+function LastDone() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();
   return (
     <>
       {failed && <NotSaved />}
       {LIST_NAMES.map((list) => (
-        <Row key={list} picture={<Tile icon={list} />} name={DATES[list]} end={<Toggle says={DATES[list]} on={isDated(rows("user_preferences")[0], list)} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], list, on)])} />} />
+        <Row key={list} picture={<Tile icon={list} />} name={LISTS[list].title} end={<Toggle says={LISTS[list].title} on={isDated(rows("user_preferences")[0], list)} onTurn={(on) => void change(async () => [dateThem((await read("user_preferences"))[0], list, on)])} />} />
       ))}
     </>
   );
@@ -100,6 +102,7 @@ export function Settings({ account, unsent, unanswered, lock, onClose }: { accou
   const [page, setPage] = useState<Page | null>(null);
   const [leaving, setLeaving] = useState(false);
   const { version, date } = appVersion();
+  const preferences = rows("user_preferences")[0];
   const row = (name: Page, icon: IconName, note?: string) => <Row picture={<Tile icon={icon} />} name={name} note={note} end={<Icon name="next" size={16} />} onClick={() => setPage(name)} />;
   return (
     <Sheet title={page ?? "Settings"} icon={null} tone="app" onClose={onClose} onBack={page ? () => setPage(null) : undefined} left={page && <Tools onBack={() => setPage(null)} />}>
@@ -109,32 +112,44 @@ export function Settings({ account, unsent, unanswered, lock, onClose }: { accou
         <WeeklyEmail />
       ) : page === "Apple Health" ? (
         <AppleHealth owner={account!.id} />
+      ) : page === "Last done" ? (
+        <LastDone />
       ) : page ? (
         <Areas />
       ) : (
         <>
           {/* Only once the settings are here, so that none is changed unseen. */}
-          {arrived && row("Areas", "look", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
-          {arrived && <DaysShown />}
-          {arrived && <ShowDates />}
+          {arrived && (
+            <Section heading="What you see">
+              {row("Areas", "look", AREA_NAMES.filter((area) => isShown(preferences, area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
+              <DaysShown />
+              {row("Last done", "clock", LIST_NAMES.filter((list) => isDated(preferences, list)).map((list) => LISTS[list].title).join(", ") || "Off")}
+            </Section>
+          )}
           {account && arrived && (
-            <>
-              {lock.failed && <NotSaved />}
-              <Row picture={<Tile icon="lock" />} name="Lock Journal" end={<Toggle says="Lock Journal" on={lock.on} onTurn={lock.turn} />} />
-            </>
+            <Section heading="Email and notifications">
+              {row("Weekly email", "email", weeklyText(preferences))}
+              <Notifications />
+            </Section>
           )}
-          {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
-          {account && arrived && <Notifications />}
-          {account && hasHealth() && row("Apple Health", "pressure")}
-          {account && <SaveCopy owner={account.id} />}
-          {row("Help", "help")}
-          {/* Low in the list, so that Sign out is far from Done. */}
-          {account ? (
-            <Row picture={<Initial account={account} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
-          ) : (
-            <Row picture={<Initial />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
+          {account && (
+            <Section heading="Your records">
+              {arrived && lock.failed && <NotSaved />}
+              {arrived && <Row picture={<Tile icon="lock" />} name="Lock Journal" end={<Toggle says="Lock Journal" on={lock.on} onTurn={lock.turn} />} />}
+              {hasHealth() && row("Apple Health", "pressure")}
+              <SaveCopy owner={account.id} />
+            </Section>
           )}
-          <Row picture={<Logo />} name="Version" end={<When>{[version, date].filter(Boolean).join(" · ")}</When>} />
+          {/* The last group, so that Sign out is far from Done. */}
+          <Section heading="Help and account">
+            {row("Help", "help")}
+            {account ? (
+              <Row picture={<Initial account={account} />} name={account.email} end={<Word bad onClick={() => setLeaving(true)}>Sign out</Word>} />
+            ) : (
+              <Row picture={<Initial />} name="Demo" note="Sample data" end={connected && <Word href="/day" replace>Sign in</Word>} />
+            )}
+            <Row picture={<Logo />} name="Version" end={<When>{[version, date].filter(Boolean).join(" · ")}</When>} />
+          </Section>
         </>
       )}
       {leaving && (

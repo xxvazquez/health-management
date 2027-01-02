@@ -355,7 +355,7 @@ test.describe("day", () => {
     const sheet = page.getByRole("dialog", { name: "Settings" });
     await expect(sheet.getByText("Sample data")).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Sign out" })).toHaveCount(0);
-    await sheet.getByRole("button", { name: "Help" }).click();
+    await sheet.getByRole("button", { name: "Help", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Help" })).toBeVisible();
     await expect(page.getByText("The day ends at 3 AM")).toBeVisible();
     await goBack(page);
@@ -429,7 +429,7 @@ test.describe("day", () => {
       const sheet = page.getByRole("dialog", { name, exact: true });
       await expect(sheet).toBeVisible();
       sheets[name] = (await headers("dialog:not(.leaving) > header")).at(-1)!;
-      const done = await sheet.getByRole("button", { name: "Done" }).evaluate((button) => {
+      const done = await sheet.getByRole("button", { name: "Done", exact: true }).evaluate((button) => {
         const range = document.createRange();
         range.selectNodeContents(button);
         return Math.round(button.closest("dialog")!.getBoundingClientRect().right - range.getBoundingClientRect().right);
@@ -647,7 +647,7 @@ test.describe("day", () => {
     const settings = page.getByRole("dialog");
     const height = () => settings.evaluate((box) => (box as HTMLElement).offsetHeight);
     const own = await height();
-    await settings.getByRole("button", { name: "Help" }).click();
+    await settings.getByRole("button", { name: "Help", exact: true }).click();
     await expect(settings.getByText("Hold a row")).toBeVisible();
     // A section that closes leaves no empty space.
     const open = await height();
@@ -655,7 +655,7 @@ test.describe("day", () => {
     await expect(settings.getByText("Hold a row")).toBeHidden();
     expect(await height()).toBeLessThan(open);
     await settings.getByRole("button", { name: "Back" }).click();
-    await expect(settings.getByRole("button", { name: "Help" })).toBeVisible();
+    await expect(settings.getByRole("button", { name: "Help", exact: true })).toBeVisible();
     await expect.poll(height).toBe(own);
   });
 

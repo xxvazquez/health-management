@@ -6,6 +6,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Files](#files)
 - [Saving](#saving)
 - [Without a connection](#without-a-connection)
+- [Settings](#settings)
 - [Save a copy](#save-a-copy)
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
@@ -82,7 +83,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
 | | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useMealsDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Feelings, Journal, Blood pressure, Workout, Meals and Supplements the dates that stand in their cards, each with a chosen day of its own |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Lock Journal, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in. Its four groups stand under [Settings](#settings) |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
 | | `Notifications.tsx` | Turns [notifications](#notifications) off or on, for this device |
@@ -175,6 +176,19 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 **The number in Settings,** such as "v1.0.1434": the first two parts are set by hand in `package.json`, the second for something new and the first for a different app. The last counts the commits.
 
 **New versions:** with a connection the page comes from the network, unless that takes over a second, so a new version shows the first time it is opened. Every deploy has a cache named after its commit and clears the one before.
+
+## Settings
+
+One sheet with four groups (`Settings.tsx`). Each heading opens and closes its group and stays as it was left.
+
+| Group | Rows | Shown |
+|---|---|---|
+| **What you see** | Areas, Days shown (`daysShown.ts`), Last done | Once the settings arrived |
+| **Email and notifications** | Weekly email, Message notifications | Signed in. Notifications only with a partner, where the device can |
+| **Your records** | Lock Journal, Apple Health, Save a copy | Signed in |
+| **Help and account** | Help, the account with Sign out or Sign in, the version | Always, and last, so that Sign out is far from Done |
+
+Areas, Last done, Weekly email, Apple Health and Help open a page of their own inside the sheet. The row of the first three says what is chosen.
 
 ## Save a copy
 
@@ -567,7 +581,7 @@ In both, one person never changes what was recorded for the other, but Both take
 
 An exercise has the same box, with its weight in front instead of an hour.
 
-**Show supplement dates**, **Show routine dates** and **Show home dates** in Settings turn these dates off (`isDated`).
+**Last done** in Settings turns these dates off, for Supplements, Routines and Our home each apart (`isDated`).
 
 ### Where a task stands
 
