@@ -83,9 +83,11 @@ describe("groups", () => {
     expect(names()).toEqual(["Bathroom", "Kitchen", "Other"]);
     expect(names({ prefs: { orders: { "home own groups": ["Kitchen", "Bathroom"] } } })).toEqual(["Kitchen", "Bathroom", "Other"]);
   });
-  it("gives a task that is moved the frequency and the group it is moved to, and never guesses its days", () => {
+  it("changes only how often a task comes, or only its group, when it is moved, and never guesses its days", () => {
     const tasks = tasksFrom([home("1"), home("2", { repeat: "weekly", every: 2, starts_on: "2027-01-04", category: "Bathroom" })]);
-    expect(edits(moveTask(tasks, "2", "Daily", "Kitchen", ["2"]))).toEqual([expect.objectContaining({ id: "2", repeat: "daily", every: 1, starts_on: null, category: "Kitchen" })]);
+    const [daily] = edits(moveTask(tasks, "2", "Daily", "Kitchen", ["2"]))!;
+    expect(daily).toMatchObject({ id: "2", repeat: "daily", every: 1, starts_on: null });
+    expect(daily).not.toHaveProperty("category");
     expect(moveTask(tasks, "2", "Some days", undefined, ["2"])).toBeNull();
     expect(edits(moveTask(tasks, "2", "Weekly", "Kitchen", ["2"]))).toEqual([{ id: "2", category: "Kitchen", page: "", section: "" }]);
   });

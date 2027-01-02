@@ -543,8 +543,8 @@ flowchart LR
 
 | Moved below | What changes |
 |---|---|
-| Another frequency, such as from Weekly to Daily | How often it comes. How many times stays, and an email stays only where one is possible |
-| Another group | Its group |
+| Another frequency, such as from Weekly to Daily, whatever group it lands in | Only how often it comes: it goes to its own group there, and the heading of that one comes back if it was gone. How many times stays, and an email stays only where one is possible |
+| Another group of the same frequency | Its group |
 | Some days, or to or from Only on paper | Nothing: it goes back, and a line at the top says why |
 | A frequency that has the same name already | Nothing, with the same kind of line |
 

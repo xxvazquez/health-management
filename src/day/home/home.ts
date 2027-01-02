@@ -358,15 +358,15 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
     .flatMap((task, place) => (task.sortOrder === place ? [] : [{ table: "home_tasks" as const, edit: { id: task.id, sort_order: place } }]));
 }
 
-/** Moves a task below the heading `often` and into `group`, when that is given, with `ids` as the new order there.
- * How often it comes goes along. Null when nothing can be moved there, because the days aren't known. */
+/** Moves a task below the heading `often`, or into `group` below the one it has, with `ids` as the new order there.
+ * Another heading changes only how often it comes, never its group. Null when nothing can be moved there, because the days aren't known. */
 export function moveTask(tasks: HomeTask[], id: string, often: string, group: string | undefined, ids: string[]): Change[] | null {
   const task = tasks.find((one) => one.id === id);
   if (!task) return [];
   const same = groupOf(task).name === often;
   const repeat = GROUPS.find(({ name }) => name === often)?.repeat;
   if (!same && !repeat) return null;
-  const now: HomeTask = { ...task, category: group ?? task.category, ...(!same && repeat && { repeat, every: 1, starts: "", days: [] }) };
+  const now: HomeTask = { ...task, category: same ? (group ?? task.category) : task.category, ...(!same && repeat && { repeat, every: 1, starts: "", days: [] }) };
   const [change] = changeTask(task, { ...now, remindFrom: canRemind(now) ? now.remindFrom : "" });
   const order = orderTasks(tasks, ids) as { table: "home_tasks"; edit: Row }[];
   const own = order.find(({ edit }) => edit.id === id);
