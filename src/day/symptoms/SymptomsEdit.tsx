@@ -13,7 +13,7 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { SortedSection } from "../parts/SortedSection";
 import { useForm } from "../parts/unsaved";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
-import { addSymptom, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, putOn, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
+import { addSymptom, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
 import { SymptomIcon } from "./SymptomIcon";
 import { SymptomGroupSheet, SymptomSheet, type GroupWords, type SymptomWords } from "./SymptomSheet";
 import { CALLED, useSymptoms } from "./useSymptoms";
@@ -60,7 +60,9 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
       onOrder={movable ? order : undefined}
     />
   );
-  const elsewhere = all.groups.filter(({ id }) => !groups.some((one) => one.id === id)).map((one) => one.name);
+  /** A group that nothing is in any more isn't shown, so its name is free on both cards. */
+  const isUsed = (among: Symptom[], id: string) => among.some((symptom) => symptom.group === id);
+  const elsewhere = all.groups.filter(({ id }) => isUsed(all.symptoms, id) && !groups.some((one) => one.id === id)).map((one) => one.name);
   const archived = symptoms.filter((symptom) => !symptom.on);
   /** The groups that stand on the card. */
   const shown = groups.filter(({ id }) => symptoms.some((symptom) => symptom.on && symptom.group === id));
@@ -105,7 +107,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
           symptom={opened ? { ...opened, group: nameOf(opened.group) } : undefined}
           unsaved={form.left}
           field={form.field}
-          groups={groups.filter(({ id }) => symptoms.some((symptom) => symptom.group === id)).map((one) => one.name)}
+          groups={groups.filter(({ id }) => isUsed(symptoms, id)).map((one) => one.name)}
           elsewhere={elsewhere}
           taken={(name) => nameTaken(all.symptoms, name, opened?.id, (group) => (groups.some(({ id }) => id === group) ? undefined : AREAS[other].name))}
           onDelete={opened && unused(opened) ? () => (leave(), setDeleting(opened)) : undefined}
@@ -126,14 +128,14 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
           key={group.id}
           group={group}
           unsaved={groupForm.left}
-          here={groups.filter(({ id }) => id !== group.id).map(({ name }) => name)}
+          here={groups.filter(({ id }) => id !== group.id && isUsed(symptoms, id)).map(({ name }) => name)}
           elsewhere={elsewhere}
           onSave={(name, on) =>
             saved(
               change(async () => {
                 const now = await stored();
-                if (on !== card) return [...renameGroup(now.symptoms, [], group.id, name), putOn(now.preferences, group.id, on)];
-                return renameGroup(now.symptoms, now.groups.filter(({ id }) => cardOf(now.preferences, id) === card), group.id, name);
+                const open = now.groups.filter(({ id }) => !isUsed(now.symptoms, id) || (on === card && cardOf(now.preferences, id) === card));
+                return withCard(renameGroup(now.symptoms, open, group.id, name), now.preferences, on);
               }),
               groupForm.leave,
             )

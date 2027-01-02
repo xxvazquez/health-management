@@ -108,10 +108,11 @@ export function renameGroup(symptoms: Symptom[], groups: Group[], id: string, na
   return symptoms.filter((symptom) => symptom.group === id).map((symptom) => ({ table: "symptom_items", edit: { id: symptom.id, category_id: there.id } }));
 }
 
-/** What a new group of those changes needs to stand on this card. */
+/** What these changes need so that the group they are about stands on this card. */
 export function withCard(changes: Change[], preferences: Row | undefined, card: SymptomCard): Change[] {
-  const made = changes.find((change) => change.table === "categories" && "row" in change);
-  return made && "row" in made && card === "feelings" ? [...changes, putOn(preferences, String(made.row.id), card)] : changes;
+  const [last] = changes.slice(-1).map((change) => ("row" in change ? change.row : "edit" in change ? change.edit : {}));
+  const group = String(last?.category_id ?? last?.id ?? "");
+  return !group || cardOf(preferences, group) === card ? changes : [...changes, putOn(preferences, group, card)];
 }
 
 /** Where the note of a day is kept: one about the symptoms, and one about how it felt. */

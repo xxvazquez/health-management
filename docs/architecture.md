@@ -252,7 +252,7 @@ Every section except Type can also be archived as a whole.
 
 - **Renaming:** always possible, because records point to the symptom and not to its name.
 - **Names:** two symptoms can't share one, also when one is archived. Adding the name of an archived one brings that one back.
-- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). The name of another group on the same card puts the two together. One on the other card is refused. One without symptoms is shown nowhere.
+- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). The name of another group on the same card puts the two together. One on the other card is refused. One without symptoms is shown nowhere, and its name is free on both cards.
 - **Deleting a symptom:** only while nothing is recorded for it.
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
 

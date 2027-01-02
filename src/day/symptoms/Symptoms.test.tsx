@@ -166,6 +166,22 @@ it("moves a group to How you feel with its records, and adds a feeling in a new 
   expect(logs()).toEqual([["h", today, null]]);
 });
 
+it("lets a group have the name of one on the other card that nothing is in", async () => {
+  far.put("categories", { id: "mind", user_id: ME, item_type: "symptom", name: "Mind" });
+  far.put("user_preferences", { user_id: ME, prefs: { feelingGroups: { mind: true } }, updated_at: SAVED });
+  await open();
+  tap("Edit symptoms");
+  const edit = await sheet("Edit symptoms");
+  tap("Edit group Head", edit);
+  const group = await sheet("Edit group");
+  fireEvent.change(within(group).getByRole("textbox", { name: "Name" }), { target: { value: "mind" } });
+  expect(within(group).queryByText(/is there already/)).toBeNull();
+  tap("Save", group);
+  await waitFor(() => expect(within(edit).getByRole("region", { name: "Mind" })).toBeVisible());
+  await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { feelingGroups: {} } }));
+  expect(far.rows("symptom_items")[0]).toMatchObject({ id: "h", category_id: "mind" });
+});
+
 it("shows the week of How you feel, and a tap on a box goes to its day", async () => {
   far.put("checkins", { user_id: ME, date: before, mood: 2, updated_at: SAVED });
   await open();
