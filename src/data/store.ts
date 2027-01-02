@@ -50,10 +50,13 @@ export class NotSavedError extends Error {
 
 export type Store = Awaited<ReturnType<typeof openStore>>;
 
+let last = "";
 /** A time that no other save shares, used as the record's version. */
 function stamp(): string {
   const micros = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
-  return new Date().toISOString().replace("Z", `${micros}Z`);
+  const now = new Date().toISOString().replace("Z", `${micros}Z`);
+  // By chance two in the same millisecond can be alike.
+  return now === last ? stamp() : (last = now);
 }
 
 const connect = (name: string) =>
