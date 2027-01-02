@@ -96,7 +96,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 | `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, which card a group stands on, the note of a day |
 | | `feelings.ts` | Mood, energy and overwhelm: their numbers, and what a day has |
-| | `SymptomsCard`, `Felt`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | For both cards: the card, its sliders, its note, its Edit, the sheets for a symptom and for a group, the picture of each |
+| | `SymptomsCard`, `Felt`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | For both cards: the card, its sliders, its note, its Edit, the sheet for a symptom and the card of a group, the picture of each |
 | | `useSymptoms.ts` | What one of the two cards has, its groups and everything recorded for them. `WhichCard` says which card |
 | `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be typed, what deleting one remembers |
 | | `usePressureDay`, `ReadingSheet` | The card, and one reading |
@@ -226,7 +226,7 @@ Every section except Type can also be archived as a whole.
 - **Hour:** stands beside Type and is not in Edit.
 - **Rows or boxes:** what has a name, such as a symptom, is a row to tap (`Things`), as in Routines. So are size and colour. Minutes are numbers, in small boxes (`Boxes`). Only the types are large.
 - **Two columns:** rows are read from top to bottom, and Details has whether it floats at the right.
-- **Headings in a window** stay open or closed as they were left, the same in every form of that area (`InWindow` in `Section.tsx`).
+- **Headings in a window** stay open or closed as they were left, the same in every form of that area (`InWindow` in `Section.tsx`). Only Icon, and Note in the form of a task, start closed every time.
 - **Symptoms:** closed on every new stool (`folded` in `STOOL_SHEET`), open on one that has any.
 - **Arranging on a stool:** hold one of the person's own words, then drag it. Done ends it, and until then Cancel, Delete and Edit are away.
 - **Archived:** choices and sections stand at the end of their list, each with a way back to its own place. Stools that have an archived word still show it.
@@ -251,7 +251,7 @@ Every section except Type can also be archived as a whole.
 
 - **Renaming:** always possible, because records point to the symptom and not to its name.
 - **Names:** two symptoms can't share one, also when one is archived. Adding the name of an archived one brings that one back.
-- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). One without symptoms is shown nowhere.
+- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). The name of another group on the same card puts the two together. One on the other card is refused. One without symptoms is shown nowhere.
 - **Deleting a symptom:** only while nothing is recorded for it.
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
 
@@ -438,9 +438,23 @@ An exercise has the same box, with its weight in front instead of an hour.
 
 **Show routine dates** and **Show home dates** in Settings turn these dates off (`isDated`).
 
-### Under which heading
+### Where a task stands
 
-A task stands below the first heading it fits, by how often it is planned (`GROUPS` in `home.ts`):
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
+flowchart LR
+    OFTEN("How often<br/>Weekly") --> GROUP("Group<br/>Kitchen") --> TASK("Task<br/>Clean the sink")
+    classDef home fill:#A0BCB7,stroke:#85a9a3,color:#374449,rx:12,ry:12
+    classDef group fill:#CBD7D4,stroke:#85a9a3,color:#374449,rx:12,ry:12
+    classDef task fill:#ffffff,stroke:#85a9a3,color:#374449,rx:12,ry:12
+    class OFTEN home
+    class GROUP group
+    class TASK task
+```
+
+The same two levels, with the same names and in the same order, on the card, in Edit, in the month from paper and on the printed sheets.
+
+**How often** is the first heading it fits, by how often it is planned (`GROUPS` in `home.ts`):
 
 | Heading | Holds |
 |---|---|
@@ -449,19 +463,26 @@ A task stands below the first heading it fits, by how often it is planned (`GROU
 | Some days | Only on some weekdays, or once in so many days |
 | Weekly, Monthly, Every 3 months, Twice a year | As their name says |
 
-A group of more than six has smaller headings inside: the category of a home task, or the part of the day of a routine (`partsOf`). They are the same on the card and in the month from paper, and stay open or closed in both. Edit has one list for each frequency, because its order also says which of these headings comes first.
+**Its group** is a name of one's own, such as a room or a part of the day (`partsOf`):
+
+| | |
+|---|---|
+| Chosen | In the form of the task, under Group, from those there are or a new one. Capitals make no difference |
+| Shown | As soon as the tasks of one frequency have two groups or more. What has none stands last, under Other |
+| Another name | The pencil in its heading in Edit, for all its tasks at once. The name of another group puts the two together (`renameGroup`) |
+| Moved to | [By its grip in Edit](#edit-our-home) |
 
 ### The order of the headings
 
-The same for the headings of Routines and Our home and for the groups of Symptoms (`useGroupOrder`):
+The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms (`useGroupOrder`):
 
 | Question | Answer |
 |---|---|
 | Until they are moved | From A to Z, also when one is added |
-| To move them | The icon beside + in Edit opens **Order**, with a grip for each and a sort |
+| To move them | The icon beside + in Edit opens **Order**, with a grip for each and a sort. Routines and Our home have two lists there, How often and Groups |
 | Once moved | They keep that order, and a new one comes last. Sorted from A to Z again, new ones find their place by themselves |
 | Whose it is | One person's, on all their devices. In Our home each of the two has an order of their own |
-| On paper | The printed sheets keep their own order |
+| On paper | The groups have the same order on the printed sheets. Those go by frequency: daily, weekly, monthly, yearly |
 
 ### In the calendar
 
@@ -516,7 +537,16 @@ flowchart LR
 
 ### Edit our home
 
-- Each frequency is sorted by itself. The order is the same on the card and in the month from paper.
+- **The order** is the same on the card and in the month from paper. Each group is sorted by itself, or a whole frequency while it has no groups.
+- **Moving a task** by its grip, also to another heading. At the edge of the window the list scrolls along (`moveTask`, `useDragReorder`):
+
+| Moved below | What changes |
+|---|---|
+| Another frequency, such as from Weekly to Daily | How often it comes. How many times stays, and an email stays only where one is possible |
+| Another group | Its group |
+| Some days, or to or from Only on paper | Nothing: it goes back, and a line at the top says why |
+| A frequency that has the same name already | Nothing, with the same kind of line |
+
 - A task can be deleted only while nothing is recorded for it. The database refuses it too, in case the other person just recorded something. The phone then says so, and Discard keeps the task.
 - **Printed pages,** while Track on paper is on, lists every page with what it has of its own. A tap opens its icon and its empty rows (`PageSheet`), and each choice is saved at once.
 
@@ -526,15 +556,15 @@ flowchart LR
 |---|---|
 | Paper | A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws it has its own measures, apart from `styles/` |
 | Months | Last month, this one and the 12 after it, whole or from the 17th |
-| Pages | A task's category names its page, and its heading groups it there. Capitals make no difference: "kitchen" and "Kitchen" are one, written as most tasks have it. Its note is printed below its name, unless **Print** on the note is off |
+| Pages | One for each frequency: daily, weekly, monthly and yearly, with the groups as headings on it. One that doesn't fit goes on over several sheets, and a sheet with one or two groups is named after them. Capitals make no difference: "kitchen" and "Kitchen" are one, written as most tasks have it. The note of a task is printed below its name, unless **Print** on the note is off |
 | Icon of a page | The one chosen in Edit stands before its name on paper. Without one, or with one that Lauva doesn't know, paper has none, and Edit and Print show that of its first task |
 | Empty rows | None to 4, chosen in Edit, each with a circle and a line to write on. They end the last sheet of a page. Without room for them, its last section or its last tasks go along to the next sheet |
 | Chosen from the start | Every page, also after another month is chosen. A tap leaves one out |
 | Weekly and yearly sheets | The first one printed sets the date that later ones count from |
 
 - Where the phone doesn't share the PDF after the first tap, Share asks for another.
-- **Bank holidays** are crossed out on the daily sheets of the categories chosen, for the country chosen.
-  - They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a category is chosen.
+- **Bank holidays** are crossed out on the daily sheets for the groups chosen, and the country chosen.
+  - They come from [date.nager.at](https://date.nager.at), which is sent only the year and the country, and asked only once a group is chosen.
   - A year is kept on the phone. If one can't be loaded, no PDF is made and Print says so.
 
 ## Messages
@@ -704,7 +734,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | What | Rule |
 |---|---|
 | Done together | Counts for each person, and once in the total. Below the bar: "214 times recorded" and "51 together" |
-| Shares | In all as percentages, or as numbers out of fewer than 10 times. By category and by task always as numbers, the most first |
+| Shares | In all as percentages, or as numbers out of fewer than 10 times. By group and by task always as numbers, the most first |
 | Planned | How often a task is planned now stands beside how often it was done. There is never a rate of it, because a day without a record is unknown |
 | This week | Counts as soon as something is recorded |
 | Month by month | One cut off at the beginning is left out, and the last one says until when it goes |
@@ -766,7 +796,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`) |
 | `Arriving` | In place of the records until they are on the device |
-| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard |
+| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard. It is as high as what is in it, and with `steady`, as while searching the icons, never lower than it has been |
 | `Confirm` | The small window that asks first. It ends in two boxes: a plain one that leaves it, and a coloured one for what it is for |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
@@ -776,7 +806,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Compared` | Two versions of a record beside each other, with only what differs |
 | `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes |
-| `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search. That file is large, so it is fetched when a form with the choice opens, and All says so while it still loads |
+| `IconChoice`, `pictures` | An icon to choose, wherever something can have one: under a heading that starts closed, two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search. That file is large, so it is fetched when a form with the choice opens, and All says so while it still loads |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it. Without `open` it opens a calendar, whose icon stands there instead |
 | `shade.ts` | How dark the box of a number is, from 1 to 5, in the week and in the calendar |
@@ -793,7 +823,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Split` | How often each person did something, in the halves of a box, on paper and in the calendar |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters. Each is loaded once, also for a closed card, and then kept on the device (`localStorage`), so it is there at once |
-| `Note`, `TextBox` | A note, the same for every record, and the box it and a message are typed in. In one that `sends`, Enter sends |
+| `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends |
 | `NewTag` | "New", or how many are |
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |
@@ -801,14 +831,15 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useRepeat` | A button that goes on while it is held, such as − and + of a weight |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
-| `EditList` | A list whose rows are archived and brought back, or only moved, by a grip |
-| `useGroupOrder` | The order of the groups of a list: the button for its Edit, and the window where they are moved |
-| `SortedSection` | One group of such a list, with a sort of its own in its heading, and a pencil when the group itself can be changed |
+| `EditList` | A list whose rows are archived and brought back, or only moved, by a grip. With headings among its rows (`head`) a row can be moved from one to another, and `settle` keeps it where it may stand |
+| `GroupSheet` | The name of a group, in Symptoms, Routines and Our home. It says when the name belongs to another one, which then takes it in |
+| `useGroupOrder` | The order of the groups of one list or several: the button for its Edit, and the window where they are moved |
+| `SortedSection` | One group of such a list, or a `small` one inside another, with a sort of its own in its heading, and a pencil when the group itself can be changed |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save, or another word such as Send, at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
 | `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |
-| `Fields` | Rows to fill in, on the sign-in page and in a sheet. What is wrong with one stands right below it |
+| `Fields` | Rows to fill in, on the sign-in page and in a sheet. A tap anywhere in a row with a menu opens it, and the menu is only as wide as its words. What is wrong with one stands right below it |
 | `Alone` | A page with only the logo, a message and the way on |
 | `Hint`, `Quiet`, `NotLoaded` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; something quiet to know; and what to do when a part of the app did not load |
 | `NotSaved` | The warning when a change couldn't be stored, with a way to try again |

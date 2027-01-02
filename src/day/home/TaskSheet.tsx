@@ -9,7 +9,6 @@ import { Note } from "../parts/Note";
 import { IconChoice } from "../parts/IconChoice";
 import { picturesOf } from "../parts/pictures";
 import { OwnChoice } from "../parts/OwnChoice";
-import { Section } from "../parts/Section";
 import { Toggle } from "../parts/Toggle";
 import { useWord } from "../parts/useWord";
 import { useKeepUnsaved } from "../parts/unsaved";
@@ -26,7 +25,7 @@ export const COMMON: Record<ListName, string[]> = {
   routines: picturesOf(["sunrise", "sun", "moon", "bed", "alarm-clock", "timer", "footprints", "dumbbell", "bike", "person-standing", "utensils", "salad", "apple", "soup", "egg-fried", "glass-water", "coffee", "shower-head", "toothbrush", "hugeicons:tongue", "hugeicons:dental-tooth", "tube-lotion", "droplets", "sparkles", "book-open", "pen-line", "music", "clapperboard", "brain", "heart-pulse", "smile", "leaf", "monitor-off", "shopping-cart"]),
 };
 const OTHER = "other";
-const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], section: "", icon: null };
+const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], icon: null };
 
 /** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. `unsaved` is what was left of it when the app closed. */
 export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; unsaved?: Partial<TaskWords>; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (words: TaskWords) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
@@ -84,7 +83,7 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
           <Icon name="choose" size={16} />
         </Field>
         {reminds(now) && <Reminder task={now} last={task && lastDone(done, task, today)} today={today} onPick={set} />}
-        <OwnChoice label="Category" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
+        <OwnChoice label="Group" value={words.category} words={used((other) => other.category)} none="None" onPick={(category) => set({ category })} />
       </Fields>
       {words.repeat === "daily" && !own && (
         <Boxes
@@ -99,15 +98,11 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
           }}
         />
       )}
-      <Section heading="On paper">
-        <Fields>
-          <OwnChoice label="Heading" value={words.section ?? ""} words={used((other) => other.section)} none="None" onPick={(section) => set({ section })} />
-        </Fields>
-      </Section>
       {/* On paper two lines of it fit below the name. */}
       <Note
         note={words.note ?? ""}
         most={90}
+        closed
         end={words.note?.trim() && <Toggle says="Print the note" on={!words.noteInApp} onTurn={(on) => set({ noteInApp: !on })}>Print</Toggle>}
         onNote={(note) => set({ note: note.replace(/\n/g, " ") })}
       />

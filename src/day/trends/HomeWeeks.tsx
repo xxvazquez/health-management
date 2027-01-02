@@ -19,7 +19,7 @@ import type { Choice } from "./WorkoutWeeks";
 const PEOPLE = ["me", "partner"] as const satisfies Who[];
 const timesOf = (n: number) => some(n, "time");
 
-/** Who did what at home, out of what was recorded: in all, by category, by task and by month.
+/** Who did what at home, out of what was recorded: in all, by group, by task and by month.
  * How often a task is planned stands beside it, never how much of that was done, since a day without a record is unknown. */
 export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, folding }: { home: ReturnType<typeof useHome>; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [whole, setWhole] = useState(false);
@@ -51,7 +51,7 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
           </div>
           <Shares says={says(total)} slices={slices(total)} tall note={<><span>{timesOf(total.all)} recorded</span>{total.both > 0 && <span>{total.both} together</span>}</>} />
           {categories.length > 1 && (
-            <Section heading="By category" keep="trends category">
+            <Section heading="By group" keep="trends category">
               {categories.map(({ name, share }) => (
                 <Shares key={name} name={name} value={`${share.me} · ${share.partner}`} says={says(share)} slices={slices(share)} />
               ))}

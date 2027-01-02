@@ -194,7 +194,7 @@ it("says in words what the two changed differently", async () => {
   await press(/needs your answer/);
   const question = await screen.findByRole("dialog", { name: "Needs your answer" });
   expect(within(question).getByRole("row", { name: "Name: Beds Name: Make the bed" })).toBeVisible();
-  expect(question).not.toHaveTextContent("Category");
+  expect(question).not.toHaveTextContent("Group");
 });
 
 it("asks nothing about a partner when there is none", async () => {
@@ -209,6 +209,7 @@ it("finds an icon in the library, by its name or an everyday word", async () => 
   await start();
   await press("Edit our home");
   await press("Edit Bed");
+  await press("Icon", screen.getByRole("dialog", { name: "Edit task" }));
   await press("All", screen.getByRole("dialog", { name: "Edit task" }));
   const library = screen.getByRole("dialog", { name: "Icons" });
   const find = within(library).getByLabelText("Search icons");
@@ -372,13 +373,14 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
   await waitFor(() => expect(far.rows("home_tasks").at(-1)).toMatchObject({ name: "Windows", repeat: "quarterly", is_shared: true, sort_order: 3 }));
   await press("Edit Bed");
   const opened = screen.getByRole("dialog", { name: "Edit task" });
-  fireEvent.change(within(opened).getByLabelText("Note"), { target: { value: "and air it" } });
+  await press("Note", opened);
+  fireEvent.change(within(opened).getByRole("textbox", { name: "Note" }), { target: { value: "and air it" } });
   fireEvent.click(within(opened).getByRole("switch", { name: "Print the note" }));
   await press("Save", opened);
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ name: "Bed", note: "and air it", print_note: false, category: "Kitchen" }));
   await press("Edit Bed");
   const again = screen.getByRole("dialog", { name: "Edit task" });
-  expect(within(again).getByLabelText("Category")).toHaveValue("Kitchen");
+  expect(within(again).getByLabelText("Group")).toHaveValue("Kitchen");
   expect(within(again).queryByLabelText("Page")).toBeNull();
   await press("Back", again);
   await press("Archive Bed");
@@ -386,12 +388,33 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ is_archived: true }));
 });
 
+it("gives a task another frequency when it is moved below its heading, and a group another name in all its tasks", async () => {
+  put("mo", { name: "Mop", category: "Hall", repeat: "weekly", sort_order: 3 });
+  await start();
+  await press("Edit our home");
+  const edit = screen.getByRole("dialog", { name: "Edit our home" });
+  const row = (id: string) => far.rows("home_tasks").find((one) => one.id === id);
+  fireEvent.keyDown(await within(edit).findByRole("button", { name: "Move Mop" }), { key: "ArrowUp" });
+  await waitFor(() => expect(row("mo")).toMatchObject({ repeat: "daily", category: "Hall" }));
+  expect(row("ba")).toMatchObject({ repeat: "weekly" });
+  // The name of another group puts the two together.
+  put("la", { name: "Lamp", category: "Living room", sort_order: 4 });
+  window.dispatchEvent(new Event("online"));
+  await press("Edit group Living room", edit);
+  const group = screen.getByRole("dialog", { name: "Edit group" });
+  fireEvent.change(within(group).getByLabelText("Name"), { target: { value: "kitchen" } });
+  expect(within(group).getByText(/Kitchen is there already/)).toBeVisible();
+  await press("Save", group);
+  await waitFor(() => expect(row("la")).toMatchObject({ category: "Kitchen" }));
+});
+
 it("takes the same name with another plan, and never minds an archived one", async () => {
   put("old", { name: "Bathroom", repeat: "weekly", sort_order: 3, is_archived: true, note: "as it was" });
   await start();
   await press("Edit our home");
   await press("Edit Bathroom");
-  fireEvent.change(within(screen.getByRole("dialog", { name: "Edit task" })).getByLabelText("Note"), { target: { value: "and the mirror" } });
+  await press("Note", screen.getByRole("dialog", { name: "Edit task" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Note" }), { target: { value: "and the mirror" } });
   await press("Save");
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "ba")).toMatchObject({ note: "and the mirror" }));
   expect(far.rows("home_tasks").find((row) => row.id === "old")).toMatchObject({ is_archived: true, note: "as it was" });
@@ -525,12 +548,16 @@ it("marks a season from paper on its row, gives it to the other one, and takes i
   Reflect.deleteProperty(document, "elementFromPoint");
 });
 
-it("has the same smaller headings on paper as on the card, in a section of more than six", async () => {
-  for (const n of [1, 2, 3, 4, 5]) put(`x${n}`, { name: `Extra ${n}`, category: n > 3 ? "Garden" : "Kitchen", sort_order: 2 + n });
+it("has the same groups on paper, on the card and in Edit", async () => {
+  for (const n of [4, 5]) put(`x${n}`, { name: `Extra ${n}`, category: "Garden", sort_order: 2 + n });
   await start();
   const headings = () => screen.getAllByRole("heading", { level: 4 }).map((one) => one.textContent);
   await screen.findByRole("heading", { level: 4, name: "Garden" });
   const card = headings();
+  await press("Edit our home");
+  const edit = screen.getByRole("dialog", { name: "Edit our home" });
+  await waitFor(() => expect(within(edit).getAllByRole("heading", { level: 4 }).map((one) => within(one).getAllByRole("button")[0].textContent)).toEqual(card));
+  await press("Done", edit);
   await press("Garden");
   await track("paper");
   await screen.findByRole("button", { name: "All of Bed" });
@@ -544,16 +571,17 @@ it("gives a printed page an icon and empty rows, and takes them back", async () 
   await start(true);
   await press("Edit our home");
   await press("Printed pages");
-  await press(/^KitchenDaily/);
-  const sheet = await screen.findByRole("dialog", { name: "Kitchen" });
+  await press(/^Daily home tasks/);
+  const sheet = await screen.findByRole("dialog", { name: "Daily home tasks" });
   fireEvent.change(within(sheet).getByLabelText("Empty rows"), { target: { value: "2" } });
-  await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ owner_id: ME, kind: "daily", name: "Kitchen", icon: null, write_in: 2 }]));
+  await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ owner_id: ME, kind: "daily", name: "Daily home tasks", icon: null, write_in: 2 }]));
+  await press("Icon", sheet);
   await press("utensils", sheet);
   await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ icon: "lucide:utensils", write_in: 2 }]));
   await press("utensils", sheet);
   await waitFor(() => expect(far.rows("home_sheet_pages")).toMatchObject([{ icon: null, write_in: 2 }]));
   await press("Back", sheet);
-  await screen.findByRole("button", { name: "KitchenDaily, 2 empty rows" });
+  await screen.findByRole("button", { name: "Daily home tasks2 empty rows" });
 });
 
 it("fills in an earlier month from paper, picked at the top", async () => {

@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { Hint } from "./Message";
 import type { useWord } from "./useWord";
 
@@ -7,11 +7,20 @@ export function Fields({ children }: { children: ReactNode }) {
   return <div className="fields">{children}</div>;
 }
 
+/** A tap anywhere in a row with a menu opens it, also beside the menu itself. Where a browser can't do that, the row does what it does by itself. */
+const openMenu = (event: MouseEvent<HTMLLabelElement>) => {
+  const menu = event.currentTarget.querySelector("select");
+  if (!menu?.showPicker || (event.target as Element).closest("select, input, button")) return;
+  event.preventDefault();
+  menu.focus();
+  if (!menu.disabled) menu.showPicker();
+};
+
 /** `end` is written after what is typed, and `wrong` right below it. */
 export function Field({ label, end, wrong, children }: { label: string; end?: string; wrong?: string | null; children: ReactNode }) {
   return (
     <>
-      <label data-end={end}>
+      <label data-end={end} onClick={openMenu}>
         <span>{label}</span>
         {children}
       </label>

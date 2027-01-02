@@ -7,6 +7,7 @@ import { Word } from "../parts/Button";
 import { Field, Fields } from "../parts/Fields";
 import { Icon } from "../parts/icons";
 import { Hint, NotLoaded, Quiet } from "../parts/Message";
+import { Picture } from "../parts/pictures";
 import { Sheet } from "../parts/Sheet";
 import { useChanges } from "../parts/useSaving";
 import { NO_CONNECTION, sameWord } from "../parts/words";
@@ -44,8 +45,10 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
   const isPicked = (key: string) => picked[key] ?? true;
   const chosen = pages.filter((page) => isPicked(page.key));
   const daily = pages.filter((page) => page.kind === "daily");
+  /** The groups on them, each with its tasks. */
+  const dailyGroups = daily.flatMap((page) => page.sections).filter(({ band }) => band);
   const country = settings.country ?? "";
-  const off = country ? daily.map((page) => page.name).filter((name) => settings.holidaysOff?.some((other) => sameWord(other, name))) : [];
+  const off = country ? dailyGroups.map(({ band }) => band).filter((name) => settings.holidaysOff?.some((other) => sameWord(other, name))) : [];
   const store = (changed: (now: ListSettings) => Partial<ListSettings>) => {
     setWrong(null);
     setReady(null);
@@ -73,7 +76,7 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
           setWrong(<NotLoaded to="print" />);
           return setBusy(false);
         }
-        const bytes = await printer.buildSheetsPdf(words.file, paperPages(chosen, first, { started, fromHalf: half }), (day, category) => off.includes(category) && days.has(day));
+        const bytes = await printer.buildSheetsPdf(words.file, paperPages(chosen, first, { started, fromHalf: half }), (day, group) => off.includes(group) && days.has(day));
         file = new File([bytes as BlobPart], sheetFileName(words.file, first, half), { type: "application/pdf" });
       }
       // The next weekly and yearly sheets follow on from the first ones printed.
@@ -140,9 +143,9 @@ export function HomePrint({ today, onClose }: { today: string; onClose: () => vo
         <Things
           beside
           heading="Crossed out on bank holidays"
-          words={daily.map(({ name }) => name)}
+          words={dailyGroups.map(({ band }) => band)}
           chosen={off}
-          icon={(name) => <PagePicture page={daily.find((page) => page.name === name)!} />}
+          icon={(name) => <Picture icon={dailyGroups.find(({ band }) => band === name)!.rows.find((task) => task.icon)?.icon ?? "calendar"} name={name} />}
           onPick={(name) => store(({ holidaysOff = [] }) => ({ holidaysOff: off.includes(name) ? holidaysOff.filter((other) => !sameWord(other, name)) : [...holidaysOff, name] }))}
         />
       )}

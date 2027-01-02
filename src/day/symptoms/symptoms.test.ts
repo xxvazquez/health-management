@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { saveGroupOrder } from "../parts/preferences";
-import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, putOn, recordedByDay, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
+import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, putOn, recordedByDay, renameGroup, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
 
 const DAY = "2026-12-20";
 const log = (id: string, item_id: string, date = DAY, value: number | null = null): Row => ({ id, item_id, date, value });
@@ -72,4 +72,11 @@ it("stands a group on one card, and forgets that when it goes back", () => {
   expect(row).toMatchObject({ prefs: { weeklyEmail: "08:00", feelingGroups: { Mind: true } } });
   expect([names(row, "symptoms"), names(row, "feelings")]).toEqual([["Head"], ["Mind"]]);
   expect(putOn(row, "Mind", "symptoms")).toMatchObject({ row: { prefs: { feelingGroups: {} } } });
+});
+
+it("gives a group another name, or puts it together with the one that has it", () => {
+  const symptoms = [{ id: "a", name: "Rash", group: "1", on: true }, { id: "b", name: "Acne", group: "1", on: false }, { id: "c", name: "Itching", group: "2", on: true }];
+  const groups = [{ id: "1", name: "Face" }, { id: "2", name: "Skin" }];
+  expect(renameGroup(symptoms, groups, "1", "Head ")).toEqual([{ table: "categories", edit: { id: "1", name: "Head" } }]);
+  expect(renameGroup(symptoms, groups, "1", "skin")).toEqual(["a", "b"].map((id) => ({ table: "symptom_items", edit: { id, category_id: "2" } })));
 });

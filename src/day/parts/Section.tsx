@@ -46,7 +46,10 @@ export function Section({ heading, end, steady = false, closed = false, small = 
   return (
     <section aria-label={label} className={className}>
       {small ? (
-        <h4>{name}</h4>
+        <h4>
+          {name}
+          {(open || steady) && end}
+        </h4>
       ) : (
         <h3>
           {name}

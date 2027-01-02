@@ -118,7 +118,6 @@ export function WorkoutSheet({ exercise, day, today, id, onClose }: { exercise: 
   return (
     <>
       <Sheet
-        page={open ? "wheel" : undefined}
         title={exercise.name}
         icon={<ExerciseIcon name={exercise.name} size={20} />}
         tone="workout"

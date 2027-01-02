@@ -2,12 +2,24 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
+/** How near the edge a held row scrolls, and by how much each time. */
+const EDGE = 64;
+const STEP = 7;
+function scrollerOf(element: HTMLElement | undefined): HTMLElement | null {
+  for (let one = element?.parentElement; one; one = one.parentElement) {
+    if (one.scrollHeight > one.clientHeight && /auto|scroll/.test(getComputedStyle(one).overflowY)) return one;
+  }
+  return null;
+}
+
 /** Drag-to-reorder for a short vertical list, by a grip handle — touch,
  * mouse, or the arrow keys once the grip has focus. The list reorders live
  * while dragging; `onCommit` gets the final order once, on release, and
  * only if it changed. Rows register their element with `rowRef` so the drop
- * position can be measured. */
-export function useDragReorder(keys: readonly string[], onCommit: (next: string[]) => void) {
+ * position can be measured. Near the top or bottom of what scrolls, a held
+ * row scrolls it. `settle` puts a row that can't stay where it is held at
+ * the nearest place where it can. */
+export function useDragReorder(keys: readonly string[], onCommit: (next: string[]) => void, settle: (next: string[]) => string[] = (next) => next) {
   const [order, setOrderState] = useState<string[]>([...keys]);
   const [dragging, setDragging] = useState<string | null>(null);
   const rows = useRef(new Map<string, HTMLElement>());
@@ -41,7 +53,7 @@ export function useDragReorder(keys: readonly string[], onCommit: (next: string[
       const rect = rows.current.get(k)?.getBoundingClientRect();
       if (rect && clientY > rect.top + rect.height / 2) index = i + 1;
     });
-    const next = [...others.slice(0, index), key, ...others.slice(index)];
+    const next = settle([...others.slice(0, index), key, ...others.slice(index)]);
     if (next.join("\u0000") !== orderRef.current.join("\u0000")) setOrder(next);
   }
 
@@ -51,7 +63,20 @@ export function useDragReorder(keys: readonly string[], onCommit: (next: string[
   // stuck after a single step.
   useEffect(() => {
     if (!dragging) return;
-    const move = (e: globalThis.PointerEvent) => moveTo(dragging, e.clientY);
+    let y: number | null = null;
+    const move = (e: globalThis.PointerEvent) => {
+      y = e.clientY;
+      moveTo(dragging, y);
+    };
+    const box = scrollerOf(rows.current.get(dragging));
+    const scroll = window.setInterval(() => {
+      if (!box || y === null) return;
+      const { top, bottom } = box.getBoundingClientRect();
+      const step = y < top + EDGE ? -STEP : y > Math.min(bottom, window.innerHeight) - EDGE ? STEP : 0;
+      const before = box.scrollTop;
+      box.scrollTop += step;
+      if (box.scrollTop !== before) moveTo(dragging, y);
+    }, 16);
     const up = () => {
       setDragging(null);
       commit(orderRef.current);
@@ -64,6 +89,7 @@ export function useDragReorder(keys: readonly string[], onCommit: (next: string[
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
     return () => {
+      window.clearInterval(scroll);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
@@ -86,8 +112,12 @@ export function useDragReorder(keys: readonly string[], onCommit: (next: string[
         let j = i + dir;
         while (j >= 0 && j < order.length && !rows.current.has(order[j])) j += dir;
         if (j < 0 || j >= order.length) return;
-        const next = order.filter((k) => k !== key);
-        next.splice(next.indexOf(order[j]) + (dir > 0 ? 1 : 0), 0, key);
+        const others = order.filter((k) => k !== key);
+        let at = others.indexOf(order[j]) + (dir > 0 ? 1 : 0);
+        const put = () => settle([...others.slice(0, at), key, ...others.slice(at)]);
+        // Past a heading it may settle where it was, so it goes on until it has moved.
+        while (put().join("\u0000") === order.join("\u0000") && at + dir >= 0 && at + dir <= others.length) at += dir;
+        const next = put();
         setOrder(next);
         commit(next);
       },

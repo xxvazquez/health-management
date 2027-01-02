@@ -13,10 +13,9 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { SortedSection } from "../parts/SortedSection";
 import { useForm } from "../parts/unsaved";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
-import { tidy } from "../parts/words";
-import { addSymptom, changeSymptom, groupsFrom, groupTaken, nameTaken, orderWithin, putOn, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
+import { addSymptom, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, putOn, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
 import { SymptomIcon } from "./SymptomIcon";
-import { GroupSheet, SymptomSheet, type GroupWords, type SymptomWords } from "./SymptomSheet";
+import { SymptomGroupSheet, SymptomSheet, type GroupWords, type SymptomWords } from "./SymptomSheet";
 import { CALLED, useSymptoms } from "./useSymptoms";
 
 /** What the person taps on one card, group by group: which are on the card, in what order, those archived, and new ones. The pencil of a group changes its name and its card. */
@@ -61,10 +60,11 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
       onOrder={movable ? order : undefined}
     />
   );
+  const elsewhere = all.groups.filter(({ id }) => !groups.some((one) => one.id === id)).map((one) => one.name);
   const archived = symptoms.filter((symptom) => !symptom.on);
   /** The groups that stand on the card. */
   const shown = groups.filter(({ id }) => symptoms.some((symptom) => symptom.on && symptom.group === id));
-  const grouping = useGroupOrder(card, shown.map(({ id, name }) => ({ key: id, name })));
+  const grouping = useGroupOrder(card, [{ name: "Groups", list: card, groups: shown.map(({ id, name }) => ({ key: id, name })) }]);
   const saved = async (stored: Promise<boolean>, close: () => void) => {
     const fine = await stored;
     if (fine) close();
@@ -106,7 +106,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
           unsaved={form.left}
           field={form.field}
           groups={groups.filter(({ id }) => symptoms.some((symptom) => symptom.group === id)).map((one) => one.name)}
-          elsewhere={all.groups.filter(({ id }) => !groups.some((one) => one.id === id)).map((one) => one.name)}
+          elsewhere={elsewhere}
           taken={(name) => nameTaken(all.symptoms, name, opened?.id, (group) => (groups.some(({ id }) => id === group) ? undefined : AREAS[other].name))}
           onDelete={opened && unused(opened) ? () => (leave(), setDeleting(opened)) : undefined}
           onSave={(name, to) =>
@@ -122,12 +122,22 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
         />
       )}
       {group && (
-        <GroupSheet
+        <SymptomGroupSheet
           key={group.id}
           group={group}
           unsaved={groupForm.left}
-          taken={(name) => groupTaken(all.groups, name, group.id)}
-          onSave={(name, on) => saved(change(async () => [{ table: "categories", edit: { id: group.id, name: tidy(name) } }, ...(on === card ? [] : [putOn((await stored()).preferences, group.id, on)])]), groupForm.leave)}
+          here={groups.filter(({ id }) => id !== group.id).map(({ name }) => name)}
+          elsewhere={elsewhere}
+          onSave={(name, on) =>
+            saved(
+              change(async () => {
+                const now = await stored();
+                if (on !== card) return [...renameGroup(now.symptoms, [], group.id, name), putOn(now.preferences, group.id, on)];
+                return renameGroup(now.symptoms, now.groups.filter(({ id }) => cardOf(now.preferences, id) === card), group.id, name);
+              }),
+              groupForm.leave,
+            )
+          }
           onClose={groupForm.leave}
         />
       )}

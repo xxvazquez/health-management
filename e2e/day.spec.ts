@@ -617,7 +617,7 @@ test.describe("day", () => {
     expect(await word.locator(".called").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
-  test("the calendar is as high in every month, and Help as high as it was, but Settings after it has no empty space", async ({ page }) => {
+  test("the calendar is as high in every month, and a window only as high as what is in it", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Stool calendar" }).click();
     const month = page.getByRole("combobox", { name: "Month" });
@@ -635,12 +635,11 @@ test.describe("day", () => {
     const own = await height();
     await settings.getByRole("button", { name: "Help" }).click();
     await expect(settings.getByText("Hold a row")).toBeVisible();
-    // A section that closes leaves the window where it is.
-    const top = async () => (await settings.boundingBox())!.y;
-    const before = await top();
+    // A section that closes leaves no empty space.
+    const open = await height();
     await settings.getByRole("button", { name: "Shortcuts" }).click();
     await expect(settings.getByText("Hold a row")).toBeHidden();
-    expect(await top()).toBe(before);
+    expect(await height()).toBeLessThan(open);
     await settings.getByRole("button", { name: "Back" }).click();
     await expect(settings.getByRole("button", { name: "Help" })).toBeVisible();
     await expect.poll(height).toBe(own);

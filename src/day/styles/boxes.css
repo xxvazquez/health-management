@@ -11,6 +11,9 @@
 .day .fits { font-size: var(--tiny); letter-spacing: -.02em; line-height: 1.18; overflow-wrap: anywhere; hyphens: auto; }
 /* An answer as any other, so as large as the rest of a form. A word stops growing where its box would be too narrow. */
 .day .tiles .tile { --text: min(var(--full), 17px); position: relative; width: 100%; font-size: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Words in a box are as dark as the other answers of a form, so the box is pale enough to read them, and nearly white until it is chosen. */
+.day .tiles:not(:has(.tile > svg)) button .tile { background: color-mix(in srgb, var(--s) 20%, var(--card)); color: var(--ink); }
+.day .tiles:not(:has(.tile > svg)) button[aria-pressed="true"] .tile { background: color-mix(in srgb, var(--s) 52%, var(--card)); }
 /* A box carries its own space above, so on a card it stands as near the header as the types do. */
 .day .card .tiles { margin-top: calc(-1 * var(--between)); }
 /* Measures a new name while it is typed, in two short lines. */

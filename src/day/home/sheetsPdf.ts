@@ -1,6 +1,6 @@
 import fontkit from "@pdf-lib/fontkit";
 import { LineCapStyle, LineJoinStyle, PDFDocument, popGraphicsState, pushGraphicsState, rgb, setLineJoin, type PDFFont, type PDFPage } from "pdf-lib";
-import { CIRCLE, EMPTY, HEADING, PAIR, circlesOf, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
+import { CIRCLE, EMPTY, HEADING, PAIR, circlesOf, groupName, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
 import { loadPicture, type IconNode } from "../parts/pictures";
 
 // Draws the paper pages from sheets.ts as a PDF: black on white, thin
@@ -203,7 +203,7 @@ function hline(page: PDFPage, left: number, right: number, y: number, width: num
 const centred = (page: PDFPage, value: string, centre: number, base: number, size: number, font: PDFFont, color = INK) =>
   text(page, value, centre - font.widthOfTextAtSize(value, size) / 2, base, size, font, color);
 
-function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<string, IconShape | null>, isHoliday: (iso: string) => boolean) {
+function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<string, IconShape | null>, isHoliday: (iso: string, group: string) => boolean) {
   const page = doc.addPage([W, H]);
   const { columns, count } = paper;
 
@@ -310,7 +310,7 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
       const times = circlesOf(task);
       const stack = times * CIRCLE + (times - 1) * PAIR;
       columns.forEach((c, i) => {
-        const crossed = !hasCircle(task, c, i, isHoliday);
+        const crossed = !hasCircle(task, c, i, (iso) => isHoliday(iso, groupName(task)));
         const left = cellsX + i * cellW + (cellW - CIRCLE) / 2;
         let top = y + (h - 0.5 - stack) / 2;
         for (let n = 0; n < times; n++, top += CIRCLE + PAIR) circle(page, left, top, crossed);
@@ -347,7 +347,7 @@ async function fontBytes(name: string): Promise<ArrayBuffer> {
 }
 
 /** The PDF for these paper pages. */
-export async function buildSheetsPdf(title: string, papers: PaperPage[], isOff: (iso: string, category: string) => boolean): Promise<Uint8Array> {
+export async function buildSheetsPdf(title: string, papers: PaperPage[], isOff: (iso: string, group: string) => boolean): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const [regular, light, bold] = await Promise.all(FONTS.map(async (f) => doc.embedFont(await fontBytes(f), { subset: false })));
@@ -359,7 +359,7 @@ export async function buildSheetsPdf(title: string, papers: PaperPage[], isOff: 
   }
   const icons = new Map<string, IconShape | null>();
   await Promise.all([...keys].map(async (k) => icons.set(k, await iconShape(k).catch(() => null))));
-  for (const paper of papers) drawPaper(doc, paper, { regular, light, bold }, icons, (iso) => isOff(iso, paper.page.name));
+  for (const paper of papers) drawPaper(doc, paper, { regular, light, bold }, icons, isOff);
   doc.setTitle(title);
   return doc.save();
 }

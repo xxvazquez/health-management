@@ -4,19 +4,30 @@ import { useState, type ReactNode } from "react";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { Act } from "./Button";
 import { Icon, type IconName } from "./icons";
-import { Section } from "./Section";
+import { Section, useKept } from "./Section";
 import { ConfirmArchive } from "./Sheet";
 import { useStored } from "./useStored";
 
-interface EditItem {
+export interface EditItem {
   key: string;
   name: string;
   /** False once archived. */
   on: boolean;
   icon?: ReactNode;
+  /** A heading among the things, which itself can't be moved. */
+  head?: ReactNode;
+  /** The headings it stands under, by what they are kept by. */
+  under?: string[];
   onOpen?: () => void;
   /** Only given while it can go for good. */
   onDelete?: () => void;
+}
+
+/** Shows something only while every heading over it is open. */
+function Under({ names: [name, ...others] = [], children }: { names?: string[]; children: ReactNode }) {
+  const [open] = useKept(name, true);
+  if (!open) return null;
+  return others.length ? <Under names={others}>{children}</Under> : children;
 }
 
 /** Things to archive, after asking, and bring back. Without `onArchive` they can only be moved.
@@ -26,11 +37,14 @@ export function EditList({
   items,
   onArchive,
   onOrder,
+  settle,
 }: {
   label?: string;
   items: EditItem[];
   onArchive?: (key: string, archived: boolean) => void;
   onOrder?: (keys: string[]) => Promise<unknown>;
+  /** Keeps a thing that is moved below a heading. */
+  settle?: (keys: string[]) => string[];
 }) {
   const [archiving, setArchiving] = useState<EditItem | null>(null);
   const used = items.filter((item) => item.on);
@@ -47,7 +61,7 @@ export function EditList({
     used.map((item) => item.key),
     onOrder && ((next) => onOrder(withArchived(next))),
   );
-  const { order, dragging, handleProps, rowRef } = useDragReorder(stored, store);
+  const { order, dragging, handleProps, rowRef } = useDragReorder(stored, store, settle);
   const kind = (movable: boolean) => ["edit", !items.some((item) => item.icon) && "plain", movable && "movable", !onArchive && "lasting"].filter(Boolean).join(" ");
 
   const act = (icon: IconName, says: string, onClick: () => void) => <Act icon={icon} says={says} onClick={onClick} />;
@@ -77,14 +91,20 @@ export function EditList({
             const item = used.find((other) => other.key === key);
             return (
               item && (
-                <li key={key} ref={rowRef(key)} className={dragging === key ? "held" : undefined}>
-                  {onOrder && (
-                    <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
-                      <Icon name="grip" size={16} share={0.9} />
-                    </button>
-                  )}
-                  {row(item)}
-                </li>
+                <Under key={key} names={item.under}>
+                  <li ref={rowRef(key)} className={item.head ? "head" : dragging === key ? "held" : undefined}>
+                    {item.head ?? (
+                      <>
+                        {onOrder && (
+                          <button className="grip" aria-label={`Move ${item.name}`} {...handleProps(key)}>
+                            <Icon name="grip" size={16} share={0.9} />
+                          </button>
+                        )}
+                        {row(item)}
+                      </>
+                    )}
+                  </li>
+                </Under>
               )
             );
           })}

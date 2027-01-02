@@ -32,11 +32,11 @@ function useSlideOut(dialog: RefObject<HTMLDialogElement | null>) {
   }, [dialog]);
 }
 
-/** Keeps a sheet as high as it has been, so its buttons stay where they are when something in it closes. Another `page` starts afresh. */
-function useSteady(dialog: RefObject<HTMLDialogElement | null>, page?: string) {
+/** Keeps a sheet as high as it has been, so a field to search in stays where it is while less is found. */
+function useSteady(dialog: RefObject<HTMLDialogElement | null>, on: boolean) {
   useEffect(() => {
     const sheet = dialog.current;
-    if (!sheet || typeof ResizeObserver === "undefined") return;
+    if (!on || !sheet || typeof ResizeObserver === "undefined") return;
     let highest = 0;
     const watch = new ResizeObserver(([{ borderBoxSize }]) => {
       const height = borderBoxSize[0].blockSize;
@@ -49,7 +49,7 @@ function useSteady(dialog: RefObject<HTMLDialogElement | null>, page?: string) {
       watch.disconnect();
       sheet.style.removeProperty("--least");
     };
-  }, [dialog, page]);
+  }, [dialog, on]);
 }
 
 /** Keeps a sheet between the top of what is seen and the keyboard. Where the keyboard makes the page itself lower, there is nothing to do. */
@@ -116,10 +116,10 @@ export const RecordTools = ({ fresh, editing, onCancel, onDelete, onEdit, add }:
 /** A panel over Day. Every way out of it (Done, a swipe, Escape, a tap beside
  * it, the phone's Back) asks onClose, which may decide to stay open. Done
  * stands at the right unless something else is given, with `also` before it.
- * One that shows a page of its own in the same sheet names it in `page`, and gets the height of each.
+ * It is as high as what is in it, and with `steady` never lower than it has been.
  * `foot` stays at its bottom, above the keyboard. `onEnter` is what Enter does in a field.
  * With `onBack`, on such a page, the phone's Back leads there instead of closing. */
-export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left, also, foot, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { page?: string; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; foot?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
+export function Sheet({ steady = false, title, icon, tone, onClose, onBack = onClose, left, also, foot, onEnter, right = <>{also}<Word onClick={onClose}>Done</Word></>, children }: { steady?: boolean; title: string; icon: ReactNode; tone: string; left?: ReactNode; also?: ReactNode; foot?: ReactNode; right?: ReactNode; onClose: () => void; onBack?: () => void; onEnter?: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   /** Whether the press began beside the sheet: one that only ends there never closes it. */
   const outside = useRef(true);
@@ -127,7 +127,7 @@ export function Sheet({ page, title, icon, tone, onClose, onBack = onClose, left
   const heading = useId();
   useOpen(dialog);
   useSlideOut(dialog);
-  useSteady(dialog, page);
+  useSteady(dialog, steady);
   useAboveKeyboard(dialog, foot !== undefined);
   useBackCloses(true, onBack);
   const onKey = (event: KeyboardEvent) => {

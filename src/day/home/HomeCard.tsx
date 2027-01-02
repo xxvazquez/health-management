@@ -12,7 +12,7 @@ import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
-import { countOf, doneFrom, isLate, isOff, lastDone, markedAt, onSheet, partsOf, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
+import { countOf, doneFrom, isLate, isOff, lastDone, markedAt, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
 import { useHome } from "./useHome";
@@ -22,7 +22,7 @@ import { WhoBox } from "./WhoBox";
  * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards. */
 export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { tools?: ReactNode; line?: ReactNode; day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who">) {
   const { read } = useData();
-  const { list, words, us, tasks, groups, done, names, initials, looks, paper, dated, settings } = useHome();
+  const { list, words, us, tasks, groups, parts, done, names, initials, looks, paper, dated, settings } = useHome();
   const { failed, change } = useChanges();
   const [who, setWho] = useState<Who>("me");
   const offered = tasks.filter((task) => !task.archived && !task.paperOnly);
@@ -127,12 +127,12 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
       {!paper &&
         groups(offered).map((group) => (
           <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
-            {partsOf(group.tasks).map((part) => (
+            {parts(group.tasks).map((part, _, { length }) => (
               <Things
                 key={part.name}
                 small
-                heading={part.name || undefined}
-                label={part.name || group.name}
+                heading={length > 1 ? part.name : undefined}
+                label={length > 1 ? part.name : group.name}
                 keep={`${list} ${group.name} ${part.name}`}
                 words={part.tasks.map((task) => task.id)}
                 chosen={part.tasks.filter((task) => that(task).length > 0).map((task) => task.id)}

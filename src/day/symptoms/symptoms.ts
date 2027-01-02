@@ -79,7 +79,6 @@ export function nameTaken(symptoms: Symptom[], name: string, id?: string, elsewh
   if (!there) return null;
   return there.on ? (elsewhere?.(there.group) ?? "the list") : id ? "Archived" : null;
 }
-export const groupTaken = (groups: Group[], name: string, id?: string) => (groups.some((group) => group.id !== id && sameWord(group.name, name)) ? "the list" : null);
 
 /** The group of this name, and what makes it when there is none. */
 function groupNamed(groups: Group[], name: string): { id: string; changes: Change[] } {
@@ -100,6 +99,13 @@ export function addSymptom(symptoms: Symptom[], groups: Group[], name: string, g
 export function changeSymptom(id: string, groups: Group[], name: string, group: string): Change[] {
   const { id: category_id, changes } = groupNamed(groups, group);
   return [...changes, { table: "symptom_items", edit: { id, name: tidy(name), category_id } }];
+}
+
+/** Gives a group another name. One of `groups` that has it already takes its symptoms in. */
+export function renameGroup(symptoms: Symptom[], groups: Group[], id: string, name: string): Change[] {
+  const there = groups.find((group) => group.id !== id && sameWord(group.name, name));
+  if (!there) return [{ table: "categories", edit: { id, name: tidy(name) } }];
+  return symptoms.filter((symptom) => symptom.group === id).map((symptom) => ({ table: "symptom_items", edit: { id: symptom.id, category_id: there.id } }));
 }
 
 /** What a new group of those changes needs to stand on this card. */

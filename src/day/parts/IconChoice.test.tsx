@@ -11,6 +11,7 @@ it("says that the icons load, and then draws every one, also by its second name"
     this.open = true;
   };
   render(<IconChoice tone="home" common={picturesOf(["sofa", "trash-2", "music"])} chosen={null} onPick={() => undefined} />);
+  fireEvent.click(screen.getByRole("button", { name: "Icon" }));
   fireEvent.click(screen.getByRole("button", { name: "All" }));
   const sheet = within(screen.getByRole("dialog", { name: "Icons" }));
   expect(sheet.getByText("Loading the icons…")).toBeTruthy();

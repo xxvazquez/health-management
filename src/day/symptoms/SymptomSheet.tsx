@@ -3,6 +3,7 @@
 import { useContext, useState, type RefObject } from "react";
 import { AREAS } from "../areas";
 import { Field } from "../parts/Fields";
+import { GroupSheet } from "../parts/GroupSheet";
 import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { NameSheet } from "../parts/NameSheet";
@@ -41,15 +42,16 @@ export function SymptomSheet({ symptom, unsaved, field, groups, elsewhere, taken
   );
 }
 
-/** The sheet for a group: its name, and the card it stands on. */
-export function GroupSheet({ group, unsaved, taken, onSave, onClose }: { group: { id: string; name: string }; unsaved?: GroupWords; taken: (name: string) => string | null; onSave: (name: string, card: SymptomCard) => Promise<boolean>; onClose: () => void }) {
+/** The sheet for a group: its name, and the card it stands on. `here` and `elsewhere` are the names of the other groups, on this card and on the other. */
+export function SymptomGroupSheet({ group, unsaved, here, elsewhere, onSave, onClose }: { group: { id: string; name: string }; unsaved?: GroupWords; here: string[]; elsewhere: string[]; onSave: (name: string, card: SymptomCard) => Promise<boolean>; onClose: () => void }) {
   const before = useContext(WhichCard);
-  const name = useWord(undefined, group.name, undefined, unsaved?.name);
+  const other = before === "symptoms" ? "feelings" : "symptoms";
   const [card, setCard] = useState(unsaved?.card ?? before);
   const moved = card !== before;
-  useKeepUnsaved<GroupWords>(`${before} groups`, group.id, moved || name.changed ? { ...(name.changed && { name: name.word }), ...(moved && { card }) } : null);
+  /** A name stands on one card only. */
+  const taken = (name: string) => (elsewhere.some((one) => sameWord(one, name)) ? AREAS[other].name : moved && here.some((one) => sameWord(one, name)) ? AREAS[before].name : null);
   return (
-    <NameSheet title="Edit group" tone={before} name={name} changed={moved} onSave={() => (name.isIn(taken(name.word)) ? undefined : onSave(name.word, card))} onClose={onClose}>
+    <GroupSheet group={group} form={`${before} groups`} tone={before} unsaved={unsaved} names={moved ? [] : here} taken={taken} more={moved ? { card } : undefined} onSave={(name) => onSave(name, card)} onClose={onClose}>
       <Field label="Card">
         <select value={card} onChange={({ target }) => setCard(target.value as SymptomCard)}>
           {(["symptoms", "feelings"] as const).map((one) => (
@@ -60,6 +62,6 @@ export function GroupSheet({ group, unsaved, taken, onSave, onClose }: { group: 
         </select>
         <Icon name="choose" size={16} />
       </Field>
-    </NameSheet>
+    </GroupSheet>
   );
 }

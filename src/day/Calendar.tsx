@@ -79,7 +79,7 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
     </Tools>
   );
   return (
-    <Sheet page={`${month} ${all}`} title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone={tone} onClose={onClose} also={more} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...(things?.byDay.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
+    <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone={tone} onClose={onClose} also={more} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...(things?.byDay.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
       {failed && <NotSaved />}
       <div className={weeks.length > 5 ? "days six" : "days"} style={rows}>
         <Weekdays />

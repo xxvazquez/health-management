@@ -50,7 +50,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | What | Rule |
 |---|---|
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
-| Boxes to choose from | In every form as low as the icon of a row (32px), seven to a line and with a tick once chosen. Numbers and days fill the row, right below the types, and icons are square. The space around a box takes the tap, 44px high. Only the types of a stool are larger, a seventh of the row wide and 44px high. The rules are in `boxes.css` and `stool.css` |
+| Boxes to choose from | In every form as low as the icon of a row (32px), seven to a line and with a tick once chosen. Numbers and days fill the row, right below the types, and icons are square. The space around a box takes the tap, 44px high. Only the types of a stool are larger, a seventh of the row wide and 44px high. The rules are in `boxes.css` and `stool.css` Words and numbers are as dark as the other answers, on a pale box once chosen and on a nearly white one before |
 | Boxes or rows | What has a name is in rows, on a card and in a window alike (`Things`): the icon, the name and, once chosen, a tick. In a window two stand in a line (`beside`), and one with large text. What says all by itself, a number, a day or an icon to pick, is in boxes beside each other (`Boxes`) |
 | Days in rows | "2d" at the margin, small and grey, never in a box. Once late it is red (`--now`) with the icon of a warning before it. A tap turns it into the date, "26 Dec", in every row of the card, and back. A task once done has the hour it was marked before it. What was done today says "Today", and on an earlier day that is open its date |
 | Weights in rows | As large as the name, with a small arrow at the margin when it changed: up in green (`--more`), down in clay (`--less`), never in the red of what is late. The place of the arrow is always kept, so the weights stand below each other |
@@ -64,7 +64,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Bar of a sheet | Icons at the left, Done at the right, and 8px more above them for the handle |
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
-| Height | A long sheet ends right below the name of the app (`--below-top`), never through it. A sheet never gets lower while it is open, so its buttons stay where they are. The calendar has the height of each month. Six weeks fit in that of five with lower boxes, unless a day has more than two in it |
+| Height | A long sheet ends right below the name of the app (`--below-top`), never through it. It is only as high as what is in it, so there is never white below its last row. While icons are searched it keeps its height, so the field stays where it is. The calendar has the height of each month. Six weeks fit in that of five with lower boxes, unless a day has more than two in it |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
 | End of a card | Right below its last row, so the white below it is that above it, or 6px below anything else. One rule for every card, in `lists.css` |
 
@@ -182,7 +182,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - The icon before the name of a card stands right on the colour of the header, at the margin, without a tile behind it.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
-- Icons on a heading, such as the pencil and sort, are equally large and as far from each other as from its arrow.
+- Icons on a heading, such as the pencil and sort, are equally large and as far from each other as from its arrow. In Edit the arrow and the archive of every row stand right below them.
 - The arrow of a heading takes the tap up to the edge of the screen. The area of a word or an icon beside it, such as sort, ends before that, so that neither is tapped by mistake.
 
 ## Warnings

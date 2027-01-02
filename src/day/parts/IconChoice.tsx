@@ -30,6 +30,8 @@ export function IconChoice({ tone, common, chosen, onPick }: { tone: string; com
     <>
       <Boxes
         heading="Icon"
+        closed
+        keep={null}
         words={words}
         chosen={chosen ? [chosen] : []}
         name={nameOf}
@@ -78,7 +80,7 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const some = found.slice(0, shown);
   const box = { chosen: chosen ? [chosen] : [], name: nameOf, inside: drawn, onPick };
   return (
-    <Sheet title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
+    <Sheet steady title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
       <div className="search">
         <input
           type="search"

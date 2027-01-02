@@ -221,13 +221,13 @@ erDiagram
         boolean is_shared "false is a routine"
         boolean print_only "a routine only on paper"
         text name
-        text category "its printed page"
+        text category "its group"
         text repeat "daily / weekdays / weekly / monthly / quarterly / twice-yearly"
         smallint every "once in so many, 1-30"
         date starts_on "with every: a day in the first one"
         smallint per_period "how many times each, 1-15"
         smallint days "array, 0 is Monday, empty is all"
-        text section "heading on its page"
+        text section "a routine's earlier group, empty once changed"
         text note
         boolean print_note
         text icon
@@ -258,7 +258,7 @@ erDiagram
         uuid id PK
         uuid owner_id FK "who chose first"
         text kind "daily / weekly / monthly / seasonal"
-        text name "the category"
+        text name "such as Daily home tasks"
         text icon "empty is none"
         smallint write_in "empty rows, 0-4"
         timestamptz updated_at
@@ -266,6 +266,7 @@ erDiagram
 ```
 
 - **A day without an entry isn't recorded as not done.**
+- **The group of a task** is one name. Read in this order, the first that isn't empty: `section` (only of a routine), `page`, `category`. Once the group is changed, `category` has it and the other two are empty (`tasksFrom`, `ALONE`).
 - An entry is never changed: it is taken away and another added.
 - **`utc_offset` is null** for an entry marked before the column was there, and for a day taken over from an earlier habit.
 - `icon` is a Lucide picture, such as `lucide:sofa`, one of another set in `morePictures.ts`, such as `hugeicons:tongue`, or one of the short names in `pictures.tsx`, such as `bed`.
@@ -277,7 +278,7 @@ erDiagram
 | `tracking` | `paper` or `phone` |
 | `started` | The day the weekly and yearly sheets count from |
 | `country` | For the bank holidays, such as `PL` |
-| `holidaysOff` | The categories that have the holidays crossed out |
+| `holidaysOff` | The groups that have the holidays crossed out |
 
 ## Routines
 
@@ -346,7 +347,7 @@ erDiagram
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines groups` and `home groups`, and only while they are not from A to Z |
+| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z |
 | `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`. Absent = all stand on Symptoms |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
@@ -357,7 +358,7 @@ erDiagram
 | `homeDates`, `routineDates` | Whether each home task, or each routine, shows when it was last done. Absent = shown |
 | `turned` | The groups, cards and headings that are the other way round than they start, such as `{"stool log": true}`. Absent = as they start |
 | `routines` | How [routines](#routines) are tracked and printed |
-| `homeSheets` | `pages`: the icon and the empty rows of each printed page of the [routines](#routines), such as `{"daily/Evening": {"icon": "lucide:moon", "writeIn": 2}}`. Absent = none. Its other keys aren't read, and are kept |
+| `homeSheets` | `pages`: the icon and the empty rows of each printed page of the [routines](#routines), such as `{"daily/Daily routines": {"icon": "lucide:moon", "writeIn": 2}}`. Absent = none. Its other keys aren't read, and are kept |
 | `homeNames` | `partner`: what the person calls the other one. Absent = "Partner" |
 
 ## On the phone

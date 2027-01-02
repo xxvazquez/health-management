@@ -1,9 +1,9 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { times, type Who } from "../../../supabase/functions/_shared/records";
-import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
+import { after, canRemind, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import type { Fact } from "../parts/Facts";
-import { groupsInOrder, prefsOf, savePrefs } from "../parts/preferences";
+import { groupsInOrder, prefsOf, saveGroupOrder, savePrefs } from "../parts/preferences";
 import { inOneSpelling, sameWord, tidy } from "../parts/words";
 import { addDays, addMonths, clearYear, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, KINDS, MOST_EMPTY, type PageChoice, type SheetKind, type SheetPage } from "./sheets";
@@ -17,21 +17,21 @@ export type ListName = "home" | "routines";
 /** With more circles a task would be higher than a sheet. */
 export const MOST_TIMES = 15;
 
-/** The headings on the card, in Edit and when filling in from paper, and whether each starts open. A task belongs to the first that it fits. */
-const GROUPS: { name: string; open?: true; fits: (task: HomeTask) => boolean }[] = [
-  { name: "Daily", open: true, fits: (task) => task.repeat === "daily" && (task.every ?? 1) < 2 && [0, 7].includes(task.days?.length ?? 0) },
-  { name: "Weekdays", open: true, fits: ({ repeat, days }) => repeat === "weekdays" && !days?.length },
+/** The headings on the card, in Edit and when filling in from paper, how often a task comes that is moved there, and whether each starts open. A task belongs to the first that it fits. */
+const GROUPS: { name: string; repeat?: Repeat; open?: true; fits: (task: HomeTask) => boolean }[] = [
+  { name: "Daily", repeat: "daily", open: true, fits: (task) => task.repeat === "daily" && (task.every ?? 1) < 2 && [0, 7].includes(task.days?.length ?? 0) },
+  { name: "Weekdays", repeat: "weekdays", open: true, fits: ({ repeat, days }) => repeat === "weekdays" && !days?.length },
   { name: "Some days", open: true, fits: isDaily },
-  { name: "Weekly", fits: ({ repeat }) => repeat === "weekly" },
-  { name: "Monthly", fits: ({ repeat }) => repeat === "monthly" },
-  { name: REPEATS.quarterly, fits: ({ repeat }) => repeat === "quarterly" },
-  { name: REPEATS["twice-yearly"], fits: () => true },
+  { name: "Weekly", repeat: "weekly", fits: ({ repeat }) => repeat === "weekly" },
+  { name: "Monthly", repeat: "monthly", fits: ({ repeat }) => repeat === "monthly" },
+  { name: REPEATS.quarterly, repeat: "quarterly", fits: ({ repeat }) => repeat === "quarterly" },
+  { name: REPEATS["twice-yearly"], repeat: "twice-yearly", fits: () => true },
 ];
 
 export interface HomeTask {
   id: string;
   name: string;
-  /** Such as a room. Its printed page has this name. */
+  /** Its group, such as a room or a part of the day: the same on the card, in Edit and on paper. */
   category: string;
   shared: boolean;
   repeat: Repeat;
@@ -49,8 +49,6 @@ export interface HomeTask {
   noteInApp?: boolean;
   /** The weekdays it is on, 0 is Monday. None means all. */
   days?: number[];
-  /** The heading over it on that page. */
-  section?: string;
   icon?: string | null;
   /** The first day an email may remind of it. None is no reminder. */
   remindFrom?: string;
@@ -86,7 +84,7 @@ export function tasksFrom(rows: Row[], list: ListName = "home"): HomeTask[] {
     .map((row) => ({
       id: String(row.id),
       name: String(row.name),
-      category: text(row.page) || text(row.category),
+      category: (!shared && text(row.section)) || text(row.page) || text(row.category),
       shared,
       repeat: row.repeat as Repeat,
       every: Number(row.every) || 1,
@@ -97,7 +95,6 @@ export function tasksFrom(rows: Row[], list: ListName = "home"): HomeTask[] {
       note: text(row.note),
       noteInApp: row.print_note === false,
       days: Array.isArray(row.days) ? (row.days as number[]) : [],
-      section: text(row.section),
       icon: text(row.icon) || null,
       remindFrom: text(row.remind_from),
       remindAt: text(row.remind_at).slice(0, 5) || REMIND_AT,
@@ -105,8 +102,7 @@ export function tasksFrom(rows: Row[], list: ListName = "home"): HomeTask[] {
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : 1));
   const category = inOneSpelling(tasks.map((task) => task.category));
-  const section = inOneSpelling(tasks.map((task) => task.section));
-  return tasks.map((task) => ({ ...task, category: category(task.category), section: section(task.section) }));
+  return tasks.map((task) => ({ ...task, category: category(task.category) }));
 }
 
 /** The two who share the home, by their accounts. Without a partner there is only one. */
@@ -131,14 +127,28 @@ const groupOf = (task: HomeTask) => GROUPS.find((group) => group.fits(task))!;
 export const inGroups = (tasks: HomeTask[], list: ListName, preferences: Row | undefined) =>
   groupsInOrder(preferences, list, GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => groupOf(task) === group) })).filter((group) => group.tasks.length > 0), (group) => group.name);
 
-/** More than this in one group gets smaller headings inside it. */
-const LONG = 6;
-/** Those headings: the category of a home task, or the part of the day of a routine. */
-export function partsOf(tasks: HomeTask[]): { name: string; tasks: HomeTask[] }[] {
-  const nameOf = (task: HomeTask) => (task.shared ? task.category : task.section || task.category) ?? "";
-  const names = [...new Set(tasks.map(nameOf))];
-  if (tasks.length <= LONG || names.length < 2) return [{ name: "", tasks }];
-  return names.map((name) => ({ name: name || "Other", tasks: tasks.filter((task) => nameOf(task) === name) }));
+/** What the order of the groups is kept by, beside that of how often a task comes. */
+export const ownGroups = (list: ListName) => `${list} own`;
+/** What tasks without a group stand under, after the others. */
+const OTHER = "Other";
+/** The groups of some tasks, in the same order everywhere. */
+export function partsOf(tasks: HomeTask[], list: ListName, preferences: Row | undefined): { name: string; tasks: HomeTask[] }[] {
+  const named = [...new Set(tasks.map((task) => task.category).filter(Boolean))].map((name) => ({ name, tasks: tasks.filter((task) => task.category === name) }));
+  const alone = tasks.filter((task) => !task.category);
+  return [...groupsInOrder(preferences, ownGroups(list), named, (group) => group.name), ...(alone.length ? [{ name: named.length ? OTHER : "", tasks: alone }] : [])];
+}
+
+/** Gives a group another name, in all its tasks. One that is there already takes them in. */
+export function renameGroup(tasks: HomeTask[], list: ListName, preferences: Row | undefined, from: string, to: string): Change[] {
+  const name = tidy(to);
+  const names = partsOf(tasks.filter((task) => task.category), list, preferences).map((group) => group.name);
+  const there = names.find((other) => other !== from && sameWord(other, name));
+  const moved = names.filter((other) => !(there && other === from)).map((other) => (other === from ? name : other));
+  const arranged = (prefsOf(preferences).orders as Row | undefined)?.[`${ownGroups(list)} groups`];
+  return [
+    ...tasks.filter((task) => task.category === from).map((task): Change => ({ table: "home_tasks", edit: { id: task.id, category: there ?? name, ...ALONE } })),
+    ...(arranged ? [saveGroupOrder(preferences, ownGroups(list), moved.map((one) => ({ key: one, name: one })))] : []),
+  ];
 }
 
 const COVERS: Record<Repeat, Covers> = { daily: "day", weekdays: "day", weekly: "week", monthly: "month", quarterly: "quarter", "twice-yearly": "quarter" };
@@ -306,8 +316,8 @@ export function countsByDay(done: Done[], tasks: HomeTask[]): Counts {
 }
 
 /** What can be changed about a task. */
-export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "section" | "icon" | "remindFrom" | "remindAt">;
-const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], section = "", icon = null, remindFrom = "", remindAt = REMIND_AT }: TaskWords): Row => ({
+export type TaskWords = Pick<HomeTask, "name" | "category" | "repeat" | "every" | "starts" | "perPeriod" | "note" | "noteInApp" | "days" | "icon" | "remindFrom" | "remindAt">;
+const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = "", noteInApp = false, days = [], icon = null, remindFrom = "", remindAt = REMIND_AT }: TaskWords): Row => ({
   name: tidy(name),
   category: tidy(category),
   repeat,
@@ -317,11 +327,12 @@ const columns = ({ name, category, repeat, every = 1, starts, perPeriod, note = 
   note: tidy(note),
   print_note: !noteInApp,
   days: repeat === "daily" && every < 2 && days.length < 7 ? days : [],
-  section: tidy(section),
   icon,
   remind_from: remindFrom || null,
   remind_at: remindAt,
 });
+/** A group stands alone: no other page or heading beside it. */
+const ALONE = { page: "", section: "" };
 /** Only what differs from the task as it was opened, so that what the other person changed meanwhile stays. */
 export function changeTask(before: HomeTask, words: TaskWords): Change[] {
   const was = columns(before);
@@ -330,12 +341,12 @@ export function changeTask(before: HomeTask, words: TaskWords): Change[] {
   if (!Object.keys(changed).length) return [];
   // The days only mean something for one of every day, so they go along with how often it comes, whatever was stored meanwhile.
   if ("repeat" in changed || "every" in changed) changed.days = now.days;
-  // A page of its own would win over the category.
-  return [{ table: "home_tasks", edit: { id: before.id, ...changed, ...("category" in changed && { page: "" }) } }];
+  // A page or heading of its own would win over the group.
+  return [{ table: "home_tasks", edit: { id: before.id, ...changed, ...("category" in changed && ALONE) } }];
 }
 export const addTask = (tasks: HomeTask[], words: TaskWords, list: ListName, { id = crypto.randomUUID() as string, archived = false } = {}): Change => ({
   table: "home_tasks",
-  row: { id, ...columns(words), page: "", is_shared: list === "home", is_archived: archived, print_only: false, sort_order: Math.max(-1, ...tasks.map((task) => task.sortOrder)) + 1 },
+  row: { id, ...columns(words), ...ALONE, is_shared: list === "home", is_archived: archived, print_only: false, sort_order: Math.max(-1, ...tasks.map((task) => task.sortOrder)) + 1 },
 });
 
 /** The new order of one group. The tasks take the places that group had, so the others stay where they are. */
@@ -347,6 +358,21 @@ export function orderTasks(tasks: HomeTask[], ids: string[]): Change[] {
     .flatMap((task, place) => (task.sortOrder === place ? [] : [{ table: "home_tasks" as const, edit: { id: task.id, sort_order: place } }]));
 }
 
+/** Moves a task below the heading `often` and into `group`, when that is given, with `ids` as the new order there.
+ * How often it comes goes along. Null when nothing can be moved there, because the days aren't known. */
+export function moveTask(tasks: HomeTask[], id: string, often: string, group: string | undefined, ids: string[]): Change[] | null {
+  const task = tasks.find((one) => one.id === id);
+  if (!task) return [];
+  const same = groupOf(task).name === often;
+  const repeat = GROUPS.find(({ name }) => name === often)?.repeat;
+  if (!same && !repeat) return null;
+  const now: HomeTask = { ...task, category: group ?? task.category, ...(!same && repeat && { repeat, every: 1, starts: "", days: [] }) };
+  const [change] = changeTask(task, { ...now, remindFrom: canRemind(now) ? now.remindFrom : "" });
+  const order = orderTasks(tasks, ids) as { table: "home_tasks"; edit: Row }[];
+  const own = order.find(({ edit }) => edit.id === id);
+  return [...order.filter((one) => one !== own), ...(change || own ? [{ table: "home_tasks" as const, edit: { id, ...(change && "edit" in change ? change.edit : {}), ...own?.edit } }] : [])];
+}
+
 const iconFact = (icon: string | null | undefined): Fact => ({ name: "Icon", value: icon?.replace(/^lucide:/, "") ?? "None" });
 /** Everything about a task, in words, to compare two versions of it. */
 export function taskFacts(row: Row): Fact[] {
@@ -355,9 +381,8 @@ export function taskFacts(row: Row): Fact[] {
   const often = `${writeOften(task)}${(task.every ?? 1) > 1 ? `, from ${task.starts && namedDay(task.starts)}` : ""}`;
   return [
     { name: "How often", value: `${often}${task.perPeriod > 1 ? `, ${task.perPeriod} times` : ""}` },
-    { name: "Category", value: task.category || "None" },
+    { name: "Group", value: task.category || "None" },
     { name: "Days", value: task.days?.length ? task.days.map((day) => WEEKDAYS[day]).join(", ") : "All" },
-    { name: "Heading", value: task.section || "None" },
     { name: "Note", value: `${task.note || "None"}${task.noteInApp ? ", not printed" : ""}` },
     iconFact(task.icon),
     { name: "Email", value: task.remindFrom ? `At ${task.remindAt}, from ${namedDay(task.remindFrom)}` : "None" },

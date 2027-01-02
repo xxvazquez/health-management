@@ -18,7 +18,7 @@ const USED = {
   bin: "delete-02",
   archive: "archive",
   restore: "undo",
-  pencil: "edit-02",
+  pencil: "edit-03",
   sort: "sort-by-down-02",
   grip: "menu-09",
   edit: "filter-horizontal",

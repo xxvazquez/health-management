@@ -31,7 +31,7 @@
 /* An icon on a band does something to what is below it. */
 .day .on-band { display: flex; align-items: center; margin-block: -6px; }
 .day .on-band small + .word { margin-left: var(--gap); }
-.day .on-band > button:not([class]) { position: relative; display: grid; --own: 26px; place-items: center end; width: var(--own); height: var(--box); color: var(--k); }
+.day .on-band > button:not([class]) { position: relative; display: grid; --own: calc(16px + var(--gap)); place-items: center end; width: var(--own); height: var(--box); color: var(--k); }
 /* As far from each other as from the arrow. The first one takes the tap further to the left. */
 .day .on-band > button:not([class]):first-child::before { content: ""; position: absolute; inset: 0 0 0 calc(var(--own) - var(--box)); }
 /* A short word in a heading or a row takes a tap a little beyond its letters. */

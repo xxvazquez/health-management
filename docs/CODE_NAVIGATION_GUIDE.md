@@ -333,7 +333,7 @@ flowchart TD
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
 | Adding or changing a task, a symptom, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, symptoms, workout, routines and our home |
-| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it, `GroupOrder.tsx` for the order of the groups | Edit stool, symptoms, workout, routines and our home |
+| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it, `GroupOrder.tsx` for the order of the groups, `GroupSheet.tsx` for the name of one | Edit stool, symptoms, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The wheels | `Wheels.tsx`, `TimeButton.tsx`, `HourField.tsx` | Stool, blood pressure, workout, reminders, weekly email |
 | − and + around a number | `Stepper.tsx` | Workout |

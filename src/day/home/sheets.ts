@@ -57,19 +57,21 @@ const monthStart = (iso: string) => `${iso.slice(0, 7)}-01`;
 
 const taskDays = (task: HomeTask) => (task.days && task.days.length ? task.days : ALL_DAYS);
 
-/** The printed pages, daily first. A task goes on the page of its
- * category under its section; tasks with the same section share
- * a band. Archived tasks are left off. `chosen` is what was chosen about a page. */
+/** What a task stands under on paper. */
+export const groupName = (task: HomeTask) => task.category.trim() || "Other";
+
+/** The printed pages, daily first. One page for the days, one for the weeks and so on,
+ * with the groups as bands on it, in the order the tasks come in. Archived tasks are left off. `chosen` is what was chosen about a page. */
 export function sheetPages(tasks: HomeTask[], chosen: (page: Pick<SheetPage, "key" | "kind" | "name">) => Partial<PageChoice> = () => ({})): SheetPage[] {
   const pages = new Map<string, SheetPage>();
   for (const task of tasks) {
     if (task.archived) continue;
-    const name = task.category.trim() || "Other";
     const kind = KIND_OF[task.repeat];
+    const name = `${KINDS[kind]} ${task.shared ? "home tasks" : "routines"}`;
     const key = `${kind}/${name}`;
     let page = pages.get(key);
     if (!page) pages.set(key, (page = { icon: null, empty: 0, ...chosen({ key, name, kind }), key, name, kind, sections: [] }));
-    const band = task.section?.trim() ?? "";
+    const band = groupName(task);
     let section = page.sections.find((s) => s.band === band);
     if (!section) page.sections.push((section = { band, rows: [] }));
     section.rows.push(task.noteInApp ? { ...task, note: "" } : task);
@@ -168,7 +170,7 @@ export function isOn({ repeat, every = 1, starts }: HomeTask, date: string): boo
   return passed % every === 0;
 }
 
-/** Is the task due in this column? Otherwise its circle is crossed out. `isHoliday` knows only the holidays its category has off. */
+/** Is the task due in this column? Otherwise its circle is crossed out. `isHoliday` knows only the holidays its group has off. */
 export function hasCircle(task: HomeTask, column: SheetColumn, index: number, isHoliday: (iso: string) => boolean): boolean {
   if (!isOn(task, column.date)) return false;
   if (column.day && isHoliday(column.date)) return false;
@@ -214,10 +216,10 @@ export interface PaperPage {
   span: string;
 }
 
-/** A page split over several paper pages is named after its own bands there. */
+/** A page split over several paper pages is named after its own bands there, while there is room for their names. */
 function titleOf(page: SheetPage, part: SheetSection[], parts: number): string {
   const bands = part.map((s) => s.band).filter(Boolean);
-  if (parts > 1 && bands.length) return `${page.name.split(" ")[0]} ${bands.join(" & ")}`;
+  if (parts > 1 && [1, 2].includes(bands.length)) return `${page.name.split(" ")[0]} ${bands.join(" & ")}`;
   return page.name;
 }
 

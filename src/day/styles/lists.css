@@ -74,11 +74,18 @@
 .day .edit.movable li { --grip: 30px; grid-template-columns: var(--grip) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
 /* A list that is only moved: a grip and a name, which ends at the margin. */
 .day .edit.movable.lasting li { --from: calc(var(--grip) + var(--gap)); grid-template-columns: var(--grip) minmax(0, 1fr); padding-right: var(--side); }
-.day .edit .held { box-shadow: var(--lifted); }
+/* Headings among the things of one list, so that a thing can be moved from one to another. */
+.day .edit li.head { display: block; min-height: 0; padding: 0; background: none; }
+.day .edit.movable :is(li.head, li.head + li)::before { content: none; }
+.day .edit li.head > section > h3 { margin: 0; }
+.day .edit li.head + li.head :is(h3, h4), .day .edit li + li.head h3 { box-shadow: inset 0 1px var(--card); }
+/* The one that is moved lies over those around it, without their lines. */
+.day .edit .held { z-index: 1; box-shadow: var(--lifted); }
+.day .edit.movable :is(.held, .held + li)::before { content: none; }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
-/* Its arrow stands right before the icon that archives, whose area is wider than what is seen of it. */
+/* Its arrow stands right before the icon that archives, whose area is wider than what is seen of it, and below the icons of the headings. */
 .day .edit .name svg { color: var(--ink2); }
-.day .edit .name > svg { margin-right: calc((var(--icon) - var(--box)) / 2); }
+.day .edit .name > svg { margin-right: calc((var(--icon) - var(--box)) / 2 - 4px); }
 .day .edit .act { flex: none; }
 .day .grip { position: relative; }
 .day .search input { padding: 0 12px; }
@@ -93,12 +100,15 @@
 .day .fields .hint { margin: calc(-1 * var(--gap)) 0 0; padding-top: 0; justify-content: end; }
 /* The arrow stands right below those of the headings. */
 .day .fields label svg { margin-right: var(--side); color: var(--ink2); }
-.day .fields :is(input, select) { flex: 1; min-width: 0; min-height: var(--box); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
+.day .fields input { flex: 1; }
+/* As wide as its words, since a browser opens a menu as wide as its field. */
+.day .fields select { flex: 0 1 auto; margin-left: auto; field-sizing: content; }
+.day .fields :is(input, select) { min-width: 0; min-height: var(--box); padding: 0 var(--side) 0 0; outline: none; text-align: right; text-align-last: right; text-overflow: ellipsis; }
 .day .fields select:not(:last-child) { padding-right: 0; }
 /* A switch keeps its own size, at the margin. */
 .day .fields input.switch { flex: none; min-height: 0; margin: calc((var(--box) - 18px) / 2) var(--side) calc((var(--box) - 18px) / 2) auto; padding: 0; }
-/* Two choices in one row: the first takes the room, and only the last arrow ends at the margin. */
-.day .fields select + svg + select { flex: none; }
+/* Two choices in one row stand together, and only the last arrow ends at the margin. */
+.day .fields select + svg + select { flex: none; margin-left: 0; }
 .day .fields label svg:not(:last-child) { margin-right: 0; }
 .day .fields label:has(select + svg) { gap: var(--gap); }
 .day :is(.fields, .search) input::placeholder { color: var(--ink2); }
