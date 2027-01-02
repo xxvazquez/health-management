@@ -17,21 +17,20 @@ import { CALLED, useSymptoms } from "../symptoms/useSymptoms";
 import { FeltWeeks } from "./FeltWeeks";
 import { daysFrom, LEAST_DAYS, markedOf, PHASES_NOTE, type Marked } from "./marked";
 import { DaysOfWeeks } from "./RoutineWeeks";
-import { isDayByDay, DaysRecorded } from "./DaysRecorded";
+import { DaysRecorded } from "./DaysRecorded";
 import { PHASES } from "./stools";
-import { lastOf, recordedFrom, UNTIL_TODAY, type Weeks } from "./weeks";
+import { recordedFrom, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
-
 /** One of them, on how many days of each week, and of each phase of the cycle. */
-function MarkedSheet({ one, which, out, start, last, weeks, choice, onClose }: { one: Marked; which: SymptomCard; out: string; start: number; last: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
+function MarkedSheet({ one, which, out, start, weeks, choice, onClose }: { one: Marked; which: SymptomCard; out: string; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
   return (
     <Sheet title={one.name} icon={<SymptomIcon name={one.name} size={20} />} tone={which} onClose={onClose}>
       <OwnPeriod {...choice} />
       <Reading value={`${one.days.length} ${out}`}>
         <PeriodChoice {...choice} />
       </Reading>
-      <DaysOfWeeks dates={one.days} points={one.points} start={start} last={last} weeks={weeks} />
+      <DaysOfWeeks dates={one.days} points={one.points} start={start} weeks={weeks} />
       {one.phases && (
         <Section heading="With your cycle">
           {one.phases.map(({ n, all }, i) => {
@@ -55,7 +54,6 @@ export function MarkedWeeks({ which, period, weeks, choice, folding }: { which: 
   const start = weeks.count - lengthOf(choice.period, weeks.count);
   const marked = useMemo(() => markedOf(symptoms, byDay, period, weeks, start), [symptoms, byDay, period, weeks, start]);
   const out = `of ${some(daysFrom([...byDay.keys()], weeks, start).all, "day")}`;
-  const last = Math.max(weeks.count - 1, ...marked.map(({ points }) => lastOf(points, weeks)));
   /** Days before the first record of this card have no mark. */
   const own = recordedFrom(weeks, [...byDay.keys()]);
   const shown = whole ? marked : marked.slice(0, FEW);
@@ -68,14 +66,13 @@ export function MarkedWeeks({ which, period, weeks, choice, folding }: { which: 
         <Section heading={`Days with ${CALLED[which].many}`} keep={`trends ${which}`} end={<ShowAll count={marked.length} whole={whole} onTurn={setWhole} />}>
           {shown.map(({ id, name, points, days }, i) => (
             <Told key={id} id={id} icon={<SymptomIcon name={name} size={20} />} name={name} value={`${days.length} ${out}`} onOpen={() => setOpen(id)}>
-              <DaysRecorded small dates={days} points={points} start={start} last={last} weeks={own} named={i === shown.length - 1} />
+              <DaysRecorded small dates={days} points={points} start={start} weeks={own} named={i === shown.length - 1} />
             </Told>
           ))}
           <Footnote>A day without a record is unknown</Footnote>
-          {last === weeks.count && !isDayByDay(weeks, start) && <Footnote>{UNTIL_TODAY}</Footnote>}
         </Section>
       )}
-      {opened && <MarkedSheet key={open} one={opened} which={which} out={out} start={start} last={last} weeks={own} choice={choice} onClose={() => setOpen(null)} />}
+      {opened && <MarkedSheet key={open} one={opened} which={which} out={out} start={start} weeks={own} choice={choice} onClose={() => setOpen(null)} />}
     </Card>
   );
 }

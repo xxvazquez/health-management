@@ -922,7 +922,8 @@ test.describe("day", () => {
     const graphed = page.getByRole("slider", { name: /^Stool/ });
     const axis = () => graphed.locator(".axis").allTextContents();
     await period.selectOption("1 week");
-    expect((await axis()).slice(-7)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    // The last seven days, whatever day it is.
+    expect(new Set((await axis()).slice(-7))).toEqual(new Set(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]));
     await period.selectOption("3 months");
     expect((await axis()).at(-1)).toMatch(/^\d+ \w+$/);
     const week = await graphed.getAttribute("aria-valuetext");

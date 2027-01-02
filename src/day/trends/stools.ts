@@ -1,6 +1,6 @@
 import { added, kindsOf, type Kind } from "../../../supabase/functions/_shared/records";
 import { BANDS, clockIn, type Stool } from "../stool/stool";
-import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
+import { addDays, dayAndMonth, daysBetween, pastDay, write } from "../time";
 import { LEAST_WEEKS, type Part } from "./statistics";
 import { QUARTER, RECORDS_FROM, type Weeks } from "./weeks";
 
@@ -57,10 +57,10 @@ export interface Stretch {
  * A month of which only a few days are in it goes together with the one beside it, or it would look as if there was little in it. */
 export function stretchesOf(all: Seen[], weeks: Weeks, start: number): Stretch[] {
   const count = weeks.count - start;
-  const partOf = (day: string) => (count <= 2 ? day : count <= QUARTER ? weekStart(day) : day.slice(0, 7));
+  const partOf = (day: string) => (count <= 2 ? day : count <= QUARTER ? weeks.begin(weeks.of(day)!) : day.slice(0, 7));
   const parts = new Map<string, string[]>();
   for (let i = 0; i < count * 7; i++) {
-    const day = addDays(weeks.monday(start), i);
+    const day = addDays(weeks.begin(start), i);
     if (day < weeks.first) continue;
     parts.set(partOf(day), [...(parts.get(partOf(day)) ?? []), day]);
   }

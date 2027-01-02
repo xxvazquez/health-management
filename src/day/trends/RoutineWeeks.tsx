@@ -8,22 +8,21 @@ import { DaysRecorded, isDayByDay } from "./DaysRecorded";
 import { levelsOf, type Days } from "./routines";
 import { planOf } from "./shares";
 import type { Point } from "./statistics";
-import { barsOf, changeFrom, lastOf, UNTIL_TODAY, type Weeks } from "./weeks";
+import { barsOf, changeFrom, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 import { some } from "../../../supabase/functions/_shared/records";
 
 export const FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 /** On which days something was recorded, or on how many of each week, large. */
-export function DaysOfWeeks({ dates, points, start, last, weeks }: { dates: string[]; points: Point[]; start: number; last: number; weeks: Weeks }) {
+export function DaysOfWeeks({ dates, points, start, weeks }: { dates: string[]; points: Point[]; start: number; weeks: Weeks }) {
   const short = isDayByDay(weeks, start);
   return (
     <Amounts>
-      <DaysRecorded {...{ dates, points, start, last, weeks }} />
+      <DaysRecorded {...{ dates, points, start, weeks }} />
       {!short && (
         <p>
           <small>{barsOf(weeks, start).each > 1 ? "A usual week of every 4" : "Days in each week"}, out of 7</small>
-          {last === weeks.count && <small>{UNTIL_TODAY}</small>}
         </p>
       )}
     </Amounts>
@@ -32,13 +31,10 @@ export function DaysOfWeeks({ dates, points, start, last, weeks }: { dates: stri
 
 /** On how many days of each week one routine was done, out of seven, and on which. */
 export function RoutineWeeks({ task, dates, points, whole, weekdays, usual, trend, says, start, weeks, choice, onClose }: Days & { says: string; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
-  const last = lastOf(points, weeks);
-  const now = last === weeks.count;
   const [was, level] = trend ? levelsOf(trend) : [];
   const change = trend && was !== level && changeFrom(`${was}`, trend, weeks);
   const span = usual && (usual.low < usual.high ? `mostly ${usual.low}–${usual.high}` : "in most weeks");
-  const before = some(points.length - (now ? 1 : 0), "week");
-  const recorded = !now ? `in ${before}` : points.length > 1 ? `in ${before} and this one` : "this week";
+  const recorded = `in ${some(points.length, "week")}`;
   return (
     <Sheet title={task.name} icon={<Picture icon={task.icon ?? null} name={task.name} size={20} />} tone="routines" onClose={onClose}>
       <OwnPeriod {...choice} />
@@ -50,13 +46,13 @@ export function RoutineWeeks({ task, dates, points, whole, weekdays, usual, tren
         <span>planned {planOf(task)}</span>
         {span && !change && <span>{recorded}</span>}
       </Footnote>
-      <DaysOfWeeks dates={dates} points={points} start={start} last={last} weeks={weeks} />
+      <DaysOfWeeks dates={dates} points={points} start={start} weeks={weeks} />
       {whole.length > 0 && (
         <Section heading="By weekday">
           <Columns full={whole.length} label={weekdays.map((n, day) => `${FULL[day]} ${n}`).join(", ")} groups={weekdays.map((n) => (n ? [{ n }] : null))} names={named(WEEKDAYS)} />
           <Footnote>
             <span>
-              out of {some(whole.length, "finished week")}
+              out of {some(whole.length, "earlier week")}
             </span>
           </Footnote>
         </Section>

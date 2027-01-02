@@ -6,12 +6,12 @@ import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import type { OwnPeriod } from "../parts/PeriodChoice";
 import { Told } from "../parts/Told";
-import { dayAndMonth, pastDay } from "../time";
+import { pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendsOf } from "./statistics";
-import { beganAt, beginOf, changeFrom, daysOfWeeks, lastOf, lastWhen, mostOfWeeks, monthsOf, spanOfWeeks, type Weeks } from "./weeks";
+import { beganAt, beginOf, changeFrom, daysOfWeeks, isOver, lastWhen, mostOfWeeks, monthsOf, spanOfWeeks, type Weeks } from "./weeks";
 import { some } from "../../../supabase/functions/_shared/records";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
@@ -31,7 +31,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
         return { exercise, latest: all.at(-1), points, best };
       })
       .filter(({ latest }) => latest);
-    const trends = trendsOf(own.map(({ points }) => points.filter(({ week }) => week < weeks.count)));
+    const trends = trendsOf(own.map(({ points }) => points.filter(({ week }) => isOver(weeks, week))));
     return own.map((one, i) => ({ ...one, trend: trends[i], was: beganAt(one.points, trends[i]) }));
   }, [exercises, lifts, weeks, start]);
   const names = monthsOf(weeks, start);
@@ -50,7 +50,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
               <p>
                 <small>{pastDay(beginOf(weeks, from), weeks.today)}</small>
                 <small>{each > 1 ? "every 4 weeks" : "each week"}, at most {most}</small>
-                <small>{dayAndMonth(weeks.sunday(weeks.count - 1))}</small>
+                <small>Today</small>
               </p>
             </>
           )}
@@ -70,7 +70,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
             onOpen={() => setOpen(exercise.id)}
             note={said.length > 0 && said.map((one) => <span key={one}>{one}</span>)}
           >
-            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={lastOf(points, weeks)} names={names} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
+            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={weeks.count - 1} names={names} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
           </Told>
         );
       })}

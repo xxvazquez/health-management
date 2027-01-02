@@ -25,7 +25,7 @@ import { WorkoutWeeks } from "./WorkoutWeeks";
 export type Trended = Area | "home";
 const CARDS: Trended[] = ["stool", "symptoms", "feelings", "workout", "routines", "home"];
 
-/** The whole weeks of the chosen period, up to the last one. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
+/** The chosen period, up to today. With `only`, that card is open and all others are closed. What stands at the right of every page is inside. */
 export function Trends({ today, only, onStool, children }: { today: string; only?: Trended; onStool: (stool: Stool) => void; children: ReactNode }) {
   const { rows, arrived } = useData();
   const preferences = rows("user_preferences")[0];

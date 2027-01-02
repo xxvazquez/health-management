@@ -7,16 +7,16 @@ import type { useHome } from "../home/useHome";
 import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Quiet } from "../parts/Message";
-import { Footnote, Often } from "../parts/Charts";
+import { Often } from "../parts/Charts";
 import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
 import { WEEKDAYS } from "../time";
-import { DaysRecorded, isDayByDay } from "./DaysRecorded";
+import { DaysRecorded } from "./DaysRecorded";
 import { LEAST_FOR_DAYS, levelsOf, routinesOf } from "./routines";
 import { FULL, RoutineWeeks } from "./RoutineWeeks";
 import { planOf } from "./shares";
-import { changeFrom, lastOf, UNTIL_TODAY, type Weeks } from "./weeks";
+import { changeFrom, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** "4", or "4–5" when it lies between. */
@@ -33,7 +33,6 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
   const place = daily.findIndex(({ task }) => task.id === open);
   // What changed stands first.
   const all = [...daily.filter(({ trend }) => trend), ...daily.filter(({ trend }) => !trend)];
-  const last = Math.max(weeks.count - 1, ...daily.map(({ points }) => lastOf(points, weeks)));
   const shown = whole ? all : all.slice(0, FEW);
   const byDay = shown.filter((one) => one.whole.length >= LEAST_FOR_DAYS);
   return (
@@ -54,11 +53,10 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
                 note={trend && was !== now && changeFrom(`${was}`, trend, weeks, true)}
                 onOpen={() => setOpen(task.id)}
               >
-                <DaysRecorded small dates={one.dates} points={points} start={start} last={last} weeks={weeks} named={i === shown.length - 1} line={trend ? [trend.from, trend.to] : undefined} />
+                <DaysRecorded small dates={one.dates} points={points} start={start} weeks={weeks} named={i === shown.length - 1} line={trend ? [trend.from, trend.to] : undefined} />
               </Told>
             );
           })}
-          {last === weeks.count && !isDayByDay(weeks, start) && <Footnote>{UNTIL_TODAY}</Footnote>}
         </Section>
       )}
       {byDay.length > 0 && (

@@ -7,7 +7,7 @@ import { pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { unitOf, type Exercise } from "../workout/workout";
 import { dot, type Point, type Trend } from "./statistics";
-import { changeFrom, lastOf, monthsOf, type Weeks } from "./weeks";
+import { changeFrom, monthsOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** The most of each week for one exercise, what it was at first and the best of them. */
@@ -16,7 +16,7 @@ export function ExerciseWeeks({ exercise, points, trend, was, best, start, weeks
   const { short: unit, best: word } = unitOf(exercise.unit);
   const dots = points.map(dot);
   const chosen = dots.find(({ at }) => at === week) ?? dots.at(-1);
-  const when = (at: number) => pastDay(weeks.monday(at), weeks.today);
+  const when = (at: number) => pastDay(weeks.begin(at), weeks.today);
   return (
     <Sheet title={exercise.name} icon={<ExerciseIcon name={exercise.name} size={20} />} tone="workout" onClose={onClose}>
       <OwnPeriod {...choice} />
@@ -32,7 +32,7 @@ export function ExerciseWeeks({ exercise, points, trend, was, best, start, weeks
         </Footnote>
       )}
       {chosen ? (
-        <Graph label={`${exercise.name}, the most of each week`} dots={dots} from={start} to={lastOf(points, weeks)} names={monthsOf(weeks, start)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} chosen={chosen} says={`${chosen.value} ${unit}, week of ${when(chosen.at)}`} onChoose={({ at }) => setWeek(at)} />
+        <Graph label={`${exercise.name}, the most of each week`} dots={dots} from={start} to={weeks.count - 1} names={monthsOf(weeks, start)} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} chosen={chosen} says={`${chosen.value} ${unit}, week of ${when(chosen.at)}`} onChoose={({ at }) => setWeek(at)} />
       ) : (
         <Quiet>Nothing recorded in this period</Quiet>
       )}

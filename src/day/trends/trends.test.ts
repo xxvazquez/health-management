@@ -112,25 +112,24 @@ describe("a cycle", () => {
 });
 
 describe("the weeks", () => {
-  // A Saturday, so the week that ended last is 14–20 Dec.
-  const today = "2026-12-26";
+  // A Sunday, so every week begins on a Monday.
+  const today = "2026-12-20";
   const lift = (date: string, weight_kg: number) => ({ id: date + weight_kg, item_id: "sq", date, weight_kg }) as Lift;
   const stool = (date: string, ...bristol_scores: number[]) => ({ id: date, date, logged_at: "", bristol_scores }) as Stool;
 
-  it("end with the last whole one, and hold nothing from before 2026", () => {
-    const weeks = weeksOf(["2025-06-01", "2026-11-25", "2026-12-23"], today);
-    expect([weeks.count, weeks.monday(0), weeks.sunday(weeks.count - 1)]).toEqual([4, "2026-11-23", "2026-12-20"]);
-    expect(["2025-06-01", "2026-11-25", "2026-12-20", "2026-12-21"].map(weeks.of)).toEqual([null, 0, 3, null]);
+  it("end today on any day of the week, and hold nothing from before 2026 or still to come", () => {
+    const weeks = weeksOf(["2025-06-01", "2026-12-08", "2027-01-05"], "2027-01-02");
+    expect([weeks.count, weeks.begin(0), weeks.begin(3), weeks.end(3)]).toEqual([4, "2026-12-06", "2026-12-27", "2027-01-02"]);
+    expect(["2025-06-01", "2026-12-07", "2026-12-08", "2026-12-26", "2026-12-27", "2027-01-02", "2027-01-03"].map(weeks.of)).toEqual([null, null, 0, 2, 3, 3, null]);
     expect(weeksOf([], today).count).toBe(1);
   });
 
   it("keep the most of each, and leave out one without a record", () => {
     const weeks = weeksOf(["2026-11-30"], today);
-    expect(mostOfWeeks([lift("2026-11-30", 60), lift("2026-12-02", 65), lift("2026-12-03", 62.5), lift("2026-12-20", 70), lift("2026-12-21", 90), lift("2026-12-27", 95)], weeks)).toEqual([
+    expect(mostOfWeeks([lift("2026-11-30", 60), lift("2026-12-02", 65), lift("2026-12-03", 62.5), lift("2026-12-20", 70), lift("2026-12-21", 95)], weeks)).toEqual([
       { week: 0, value: 65, day: "2026-12-02" },
+      // Today is in it, as on Diary. What is still to come isn't.
       { week: 2, value: 70, day: "2026-12-20" },
-      // This week, as on Diary. One that is still to come isn't in it.
-      { week: 3, value: 90, day: "2026-12-21" },
     ]);
   });
 
@@ -247,7 +246,7 @@ describe("the weeks", () => {
 
   it("count a day of several exercises once, by week or by four of them", () => {
     const weeks = weeksOf(["2025-01-01", "2026-01-02"], today);
-    const days = ["2026-12-14", "2026-12-14", "2026-12-20", "2026-12-08", "2026-12-23"];
+    const days = ["2026-12-14", "2026-12-14", "2026-12-20", "2026-12-08", "2026-12-21"];
     expect(daysOfWeeks(days, weeks, 48)).toEqual({ total: 3, bars: [0, 1, 2], each: 1, from: 48 });
     const long = { ...weeks, count: 66, of: (day: string) => Number(day) };
     expect(daysOfWeeks(["0", "1", "2", "5", "6", "65"], long, 0)).toMatchObject({ total: 6, each: 4, from: 2, bars: [2, 1, ...Array(13).fill(0), 1] });
@@ -257,11 +256,11 @@ describe("the weeks", () => {
     const task = (id: string, category: string, more: Partial<HomeTask> = {}): HomeTask => ({ id, name: id, category, shared: true, repeat: "daily", perPeriod: 1, sortOrder: 0, archived: false, ...more });
     const tasks = [task("bed", "Bedroom"), task("dishes", "Kitchen"), task("bath", "Bathroom", { repeat: "weekly" }), task("car", "Car")];
     const did = (taskId: string, who: Done["who"], date: string, amount = 1, covers: Done["covers"] = "day"): Done => ({ id: `${taskId}${date}${who}`, taskId, who, date, covers, amount });
-    const done = [did("bed", "me", "2026-10-12"), did("dishes", "me", "2026-11-02", 3), did("dishes", "partner", "2026-11-03"), did("dishes", "both", "2026-12-15", 2), did("bath", "partner", "2026-12-07", 1, "week"), did("gone", "me", "2026-12-15"), did("bed", "me", "2026-12-22")];
+    const done = [did("bed", "me", "2026-10-12"), did("dishes", "me", "2026-11-02", 3), did("dishes", "partner", "2026-11-03"), did("dishes", "both", "2026-12-15", 2), did("bath", "partner", "2026-12-07", 1, "week"), did("gone", "me", "2026-12-15"), did("bed", "me", today)];
     const weeks = weeksOf(done.map(({ date }) => date), today);
     const mine = doneInWeeks(done, tasks, weeks, 0);
 
-    it("counts what both did for each, but once in all, this week too, and nothing of a task that is gone", () => {
+    it("counts what both did for each, but once in all, today too, and nothing of a task that is gone", () => {
       expect(shareFrom(mine)).toEqual({ me: 7, partner: 4, both: 2, all: 9 });
       expect(byTask(mine, tasks).map(({ task, share }) => [task.id, share.all])).toEqual([["dishes", 6], ["bed", 2], ["bath", 1]]);
       expect(byCategory(mine, tasks)[0]).toEqual({ name: "Kitchen", share: { me: 5, partner: 3, both: 2, all: 6 } });
@@ -269,7 +268,7 @@ describe("the weeks", () => {
 
     it("leaves out a month cut off at the beginning, and says how far the last one goes", () => {
       expect(byMonth(mine, weeks, 0).map(({ month, share, until }) => [month, share?.all ?? null, until])).toEqual([["2026-11", 4, null], ["2026-12", 4, today]]);
-      expect(byMonth([], weeks, 0).map(({ share, until }) => [share, until])).toEqual([[null, null], [null, "2026-12-20"]]);
+      expect(byMonth([], weeks, 0).map(({ share, until }) => [share, until])).toEqual([[null, null], [null, today]]);
     });
 
     it("says how often a task is planned", () => {

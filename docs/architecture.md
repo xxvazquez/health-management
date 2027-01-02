@@ -639,11 +639,12 @@ What one person does for themselves, on Day. They have the same card, windows, p
 
 ## Trends
 
-How things went over a period, up to the last whole week. It only reads the records and changes none.
+How things went over a period, up to today. It only reads the records and changes none.
 
 | What | Rule |
 |---|---|
-| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them, except in [what was reached in a workout](#workout), [Routines](#routines-in-trends), [Symptoms and How you feel](#symptoms-and-how-you-feel-in-trends) and [Our home](#our-home) |
+| Weeks | Seven days each, counted back from today, so 1 week is the last 7 days in every card. The first one begins at the first record |
+| What is usual, and a change | Only from the weeks before the last 7 days, because those can still become more |
 | Dates below the title | The first and the last day of the period, or only its months when it is longer than 3 |
 | Records used | From 1 January 2026 on |
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
@@ -655,10 +656,10 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, else the row says "last week" or its day. The card on Day shows the last weight of the day instead |
+| Value | The most of each week, for each exercise that isn't archived. When it is from before the last 7 days, the row says its day. The card on Day shows the last weight of the day instead |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
 | The best | The most of each exercise, with the first day it was reached, in the opened exercise |
-| Trend | The dashed line, and in the row what it was in the first week of the period: "up from 40 kg". The opened exercise says since when. Both numbers are recorded ones, so there are no words when the last went against the line, such as one easy week. Told only if it is at least one step of the weights. Only from whole weeks |
+| Trend | The dashed line, and in the row what it was in the first week of the period: "up from 40 kg". The opened exercise says since when. Both numbers are recorded ones, so there are no words when the last went against the line, such as one easy week. Told only if it is at least one step of the weights. |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
 - **Weeks that resemble the one before count for less** (`likeness`), so a run of good weeks isn't taken for a trend.
@@ -706,7 +707,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Each stool | Counts once, split evenly between its types |
 | Percentages | Each rounded by itself, so 8 of 15 is always 53%. A row of them can add up to 99 or 101. Out of fewer than 10 stools the numbers stand there instead |
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
-| The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Whole weeks are dealt, because the stools of one week resemble each other. The same records always give the same answer |
+| The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Weeks are dealt whole, because the stools of one week resemble each other. The same records always give the same answer |
 | Less normal | "Looser" when at least half of what normal lost went to loose, else "Harder" |
 | Otherwise | "No clear difference", or nothing when there are too few weeks |
 
@@ -718,15 +719,15 @@ How things went over a period, up to the last whole week. It only reads the reco
 | **A clear change** | Those routines stand first, with "5", "up from 2" below the name and the dashed trend. Both are the line of the change, at its end and its beginning. The opened routine says since when. The others have no line | 6 recorded weeks |
 | **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in | 8 recorded weeks |
 | **Weekly and less often** | How many times, and the last one | One record |
-| **One routine, opened** | How often it is planned, the days of every week out of 7 with their dates below, where the middle half of the weeks lies, and how often on each weekday, out of the finished weeks | One record |
+| **One routine, opened** | How often it is planned, the days of every week out of 7 with their dates below, where the middle half of the weeks lies, and how often on each weekday, out of the weeks before the last 7 days | One record |
 
 - **A week without a record is unknown,** so it is left out and never counts as none. A day counts once, however often it was done.
 - **The plan stands in the routine, opened,** and beside those that come less often, never a rate of it.
-- **The week a routine began in** isn't used for what is usual when it began after Monday.
+- **The week a routine began in** isn't used for what is usual when it began after its first day.
 - **Changes** are found as in [Workout](#workout), and are at least one day a week.
 - **Many routines at once** are held to the same rule as many exercises.
 - **Up to 5 weeks** every day has a mark of its own, up to today. With more, each week is a column of 7 days.
-- **This week** shows once it has a record. As a column it has "This week only until today" below. It counts in "9 days in all", but not in what is usual, in a change or in which days.
+- **The last 7 days** count in "9 days in all", but not in what is usual, in a change or in which days.
 - **Not here:** archived routines, and those only on paper.
 
 ### Symptoms and How you feel in Trends
@@ -739,8 +740,8 @@ Both only count days. They never say that something got better or worse, and nev
 | **Mood, energy and overwhelm** | How many of the answered days were 1–2, 3 and 4–5, never an average. On How you feel only |
 | **One of them, opened** | Its weeks, or its months for a number, and both with the phases of the cycle |
 
-- **Out of how many days:** from the first record of that card, or the beginning of the period, up to the last Sunday, or today once this week has a record.
-- **Up to 5 weeks** every day has a mark of its own, strong when it was recorded, and the last is named Today. With more, each week is a column of 7 days, and "This week only until today" stands below. So it does for mood, energy and overwhelm, whose days aren't drawn.
+- **Out of how many days:** from the first record of that card, or the beginning of the period, up to today.
+- **Up to 5 weeks** every day has a mark of its own, strong when it was recorded, and the last is named Today. With more, each week is a column of 7 days.
 - **A day without a record is unknown.** A week in which nothing of the card was recorded is a gap. One with only other symptoms has an empty column. A day without an answer isn't in low, middle and high.
 - **With your cycle** looks at every finished cycle since the first record, whatever the period, and needs 6. A phase with fewer than 7 days says "too few".
 - **Not here:** what is archived.
@@ -754,7 +755,6 @@ Who did what, out of what was recorded. The card is there once two people are li
 | Done together | Counts for each person, and once in the total. Below the bar: "214 times recorded" and "51 together" |
 | Shares | In all as percentages, or as numbers out of fewer than 10 times. By group and by task always as numbers, the most first |
 | Planned | How often a task is planned now stands beside how often it was done. There is never a rate of it, because a day without a record is unknown |
-| This week | Counts as soon as something is recorded |
 | Month by month | One cut off at the beginning is left out, and the last one says until when it goes |
 | A paper sheet | A week, month or quarter counts from its first day |
 

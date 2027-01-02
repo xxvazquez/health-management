@@ -712,7 +712,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | Rule | Where |
 |---|---|
 | Only records from 1 January 2026 | `RECORDS_FROM` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
-| Only whole weeks, up to the last one | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| Weeks of seven days, counted back from today | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | For an exercise, the most of each week counts, this week's too | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | Exercises, routines and our home show this week too | `weekWithNow` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |

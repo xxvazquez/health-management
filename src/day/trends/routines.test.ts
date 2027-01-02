@@ -5,7 +5,8 @@ import { columnsOf, routinesOf } from "./routines";
 import { beyond, telling, trendOf, trendsOf } from "./statistics";
 import { weeksOf } from "./weeks";
 
-const today = "2026-12-23";
+// A Sunday, so every week begins on a Monday.
+const today = "2026-12-20";
 const monday = "2026-06-01";
 const walk: HomeTask = { id: "walk", name: "Walk", category: "", shared: false, repeat: "daily", perPeriod: 1, sortOrder: 0, archived: false };
 const on = (date: string, taskId = "walk", more: Partial<Done> = {}): Done => ({ id: `${taskId} ${date}`, taskId, who: "me", date, covers: "day", amount: 1, ...more });
@@ -36,12 +37,12 @@ describe("how often a routine was done", () => {
     expect(rare).toMatchObject([{ n: 2, last: { date: "2026-06-08" } }]);
   });
 
-  it("shows the week that isn't over, which changes nothing of what is usual", () => {
+  it("shows the week that ends today, which changes nothing of what is usual", () => {
     const before = read(kept([4, 4, 4, 4, 4, 4]));
     const { daily, weeks } = read([...kept([4, 4, 4, 4, 4, 4]), on(today), on(addDays(today, 1))]);
     expect(daily[0]).toMatchObject({ days: 25, usual: before.daily[0].usual, whole: before.daily[0].whole, weekdays: before.daily[0].weekdays });
-    expect(daily[0].points.at(-1)).toEqual({ week: weeks.count, value: 1 });
-    expect(columnsOf(daily[0].points, weeks, weeks.count - 2, weeks.count).bars).toEqual([null, null, 1]);
+    expect(daily[0].points.at(-1)).toEqual({ week: weeks.count - 1, value: 1 });
+    expect(columnsOf(daily[0].points, weeks, weeks.count - 2).bars).toEqual([null, 1]);
     expect(read([on(today)]).daily[0]).toMatchObject({ days: 1, usual: null, trend: null });
   });
 
@@ -51,11 +52,9 @@ describe("how often a routine was done", () => {
   });
 
   it("has the middle of every four weeks when there are many", () => {
-    const weeks = weeksOf(["2026-01-05"], "2027-06-07");
-    const { bars, each } = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count - 2, value: 5 }], weeks, 0, weeks.count - 1);
+    const weeks = weeksOf(["2026-01-05"], "2027-06-06");
+    const { bars, each } = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count - 2, value: 5 }], weeks, 0);
     expect([bars.at(-1), bars.at(-2), each]).toEqual([4, null, 4]);
-    const now = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count, value: 1 }], weeks, 0, weeks.count);
-    expect([now.bars.length, ...now.bars.slice(-2)]).toEqual([bars.length + 1, 3, 1]);
   });
 });
 
