@@ -43,7 +43,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | `--letters` | The one font of the app, Inter. Its files are in `src/app/`, so nothing is fetched to build or show it |
 | `--gap` · `--between` | The space between things, and between boxes in a row |
 | `--round` · `--round-card` · `--round-small` · `--round-mark` | The corners of a control, of a card, of a part of the week and of a small mark |
-| `--stool` · `--date` | In the week, how wide a stool is and how tall a date |
+| `--stool` · `--date` | In the week, how wide a stool is and how tall a date, which grows with the text. It also takes the tap just below it, up to 44px |
 | `--tiny` … `--page` | The six text sizes, which follow the iPhone's own text size setting |
 
 ## Layout

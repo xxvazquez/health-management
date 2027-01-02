@@ -23,8 +23,8 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
   --head-top: max(var(--box) + 12px, 1.5 * var(--page));
   /* The highest a sheet gets: right below the name of the app, never through it. */
   --below-top: calc(var(--top) + var(--gap) + var(--head-top));
-  /* In the week: how wide a box is, and how tall a date. */
-  --stool: min(38px, 100% - 7px); --date: 45px;
+  /* In the week: how wide a box is, and how tall a date, only as much as its two lines need. */
+  --stool: min(38px, 100% - 7px); --date: calc(1.2 * (min(var(--label), 14px) + min(var(--item), 16px)) + 6px);
   /* Where a tap area ends so that the icon in its middle ends at the margin. */
   --flush: calc(var(--side) - (var(--box) - var(--icon)) / 2);
   /* A box to tap has a fine edge and a soft shadow below it, and a card floats a little above the page. The bar at the bottom has the same shadow above it. */

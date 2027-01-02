@@ -194,8 +194,8 @@ test.describe("day", () => {
     // The last day of the week before shows whole.
     const cut = await strip.evaluate((el) => {
       const { left, right } = el.getBoundingClientRect();
-      const shown = [...el.querySelectorAll(".date, .box > span")].map((part) => part.getBoundingClientRect()).filter((part) => part.right > left + 5 && part.left < right - 5);
-      return { days: shown.filter((part) => part.height === 45).length, cut: shown.filter((part) => part.left < left || part.right > right).length };
+      const shown = [...el.querySelectorAll(".date, .box > span")].map((part) => ({ date: part.matches(".date"), ...part.getBoundingClientRect().toJSON() })).filter((part) => part.right > left + 5 && part.left < right - 5);
+      return { days: shown.filter((part) => part.date).length, cut: shown.filter((part) => part.left < left || part.right > right).length };
     });
     expect(cut).toEqual({ days: 8, cut: 0 });
     const [weekday, date] = (await chosen())!.split(/ (.*)/);
