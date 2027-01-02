@@ -797,7 +797,7 @@ test.describe("day", () => {
       });
       return Object.fromEntries(all);
     });
-    expect(Object.keys(contrast).sort()).toEqual(["box ", "box t-hard", "box t-loose", "box t-usual"]);
+    expect(Object.keys(contrast).sort()).toEqual(["box ", "box t-hard", "box t-high", "box t-loose", "box t-low", "box t-normal", "box t-usual"]);
     for (const [box, ratio] of Object.entries(contrast)) expect(ratio, box).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -831,7 +831,7 @@ test.describe("day", () => {
   test("the dates stand in the cards, over what was recorded, and a swipe moves only its own card", async ({ page }) => {
     await page.goto("/demo/");
     const strips = page.locator(".week");
-    await expect(strips).toHaveCount(2);
+    await expect(strips).toHaveCount(3);
     /** How many boxes are cut off, and how many stand outside the column of their date. */
     const seen = () =>
       page.evaluate(() => {
@@ -840,15 +840,15 @@ test.describe("day", () => {
       });
     await expect.poll(seen).toEqual({ some: true, cut: 0, off: 0 });
     const places = () => strips.evaluateAll((all) => all.map((el) => Math.abs(Math.round(el.scrollLeft / el.firstElementChild!.clientWidth))));
-    await strips.nth(1).evaluate((one) => one.scrollIntoView({ block: "center" }));
-    const card = (await strips.nth(1).boundingBox())!;
+    await strips.last().evaluate((one) => one.scrollIntoView({ block: "center" }));
+    const card = (await strips.last().boundingBox())!;
     await page.mouse.move(card.x + card.width / 2, card.y + 20);
     await page.mouse.wheel(-card.width * 0.7, 0);
-    await expect.poll(places).toEqual([0, 1]);
+    await expect.poll(places).toEqual([0, 0, 1]);
     await expect.poll(seen).toEqual({ some: true, cut: 0, off: 0 });
     await expect(page.getByRole("button", { name: "Stool: back to today" })).toHaveCount(0);
     await page.getByRole("button", { name: "Workout: back to today" }).click();
-    await expect.poll(places).toEqual([0, 0]);
+    await expect.poll(places).toEqual([0, 0, 0]);
   });
 
   test("a tap on today opens the calendar, and one on another date only goes there", async ({ page }) => {

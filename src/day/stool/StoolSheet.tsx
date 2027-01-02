@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FIXED, isOwn, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
-import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { Things, type ThingGroup } from "../parts/Things";
+import { TimeButton } from "../parts/TimeButton";
 import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { SizeIcon, StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
@@ -99,13 +99,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
           <>
             <Section
               heading="Type"
-              end={
-                <button className="time" aria-expanded={timing} onClick={turnTiming}>
-                  <Icon name="clock" size={16} />
-                  {day && `${day}, `}
-                  {clockIn(stool)}
-                </button>
-              }
+              end={<TimeButton day={day} clock={clockIn(stool)} open={timing} onTurn={turnTiming} />}
             >
               {timing && (
                 <Wheels

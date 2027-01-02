@@ -53,10 +53,11 @@ y += 132;
 
 heading("Areas", "The large colour is the header. Below it: the icons, and the line of a graph.");
 {
-  const list = [["Stool", "stool", "Taupe"], ["Symptoms", "symptoms", "Lilac"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"], ["Messages", "messages", "Mauve"]];
-  const w = (INNER - GAP * (list.length - 1)) / list.length;
+  const list = [["Stool", "stool", "Taupe"], ["Symptoms", "symptoms", "Lilac"], ["Blood pressure", "pressure", "Sage"], ["Workout", "workout", "Blue"], ["Routines", "routines", "Sand"], ["Our home", "home", "Soft green"], ["Messages", "messages", "Mauve"]];
+  const w = (INNER - GAP * 3) / 4;
   list.forEach(([name, key, words], i) => {
-    const x = SIDE + i * (w + GAP);
+    const x = SIDE + (i % 4) * (w + GAP);
+    if (i && i % 4 === 0) y += 232 + GAP;
     const { s, k, gain } = area(key);
     card(x, y, w, 232);
     cover(x, y, w, 100, s);
@@ -73,8 +74,11 @@ heading("Areas", "The large colour is the header. Below it: the icons, and the l
   y += 232 + 36;
 }
 
-heading("Stool", "The only things with colours of their own inside an area.");
+heading("Stool", "One colour for each side of the scale, and the period.");
 swatches([["Hard", token("hard"), "Types on the hard side"], ["Normal", token("usual"), "Types in the middle"], ["Loose", token("loose"), "Types on the loose side"], ["Period", token("period"), "Days of the period"]]);
+
+heading("Blood pressure", "Only what is low or high has a colour.");
+swatches([["Low", token("low"), "Under 90 or under 60"], ["High", token("high"), "From 130 or from 80"], ["Normal", token("days"), "Everything between"]]);
 
 heading("People", "Who did a task at home.");
 {

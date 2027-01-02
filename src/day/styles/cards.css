@@ -27,6 +27,7 @@
 /* The earlier day a card is on, in a band like that of a heading, when no heading says it. */
 .day .card > h3.on-day { min-height: calc(var(--box) - var(--gap)); margin: 0; }
 .day .card > h2:has(+ .corner + .on-day) { margin-bottom: 0; }
+.day .card:has(> .on-day:last-child) { padding-bottom: 0; }
 .day .card > .on-day + section > h3 { margin-top: 0; box-shadow: inset 0 1px var(--card); }
 /* The narrowest phones have no room for it. A tap on today opens the calendar there.
    Beside four others the title has no room for an icon of its own, and two lines where it needs them. */

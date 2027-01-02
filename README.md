@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, for stool, symptoms, workout, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
+A personal health tracker for the phone, for stool, symptoms, blood pressure, workout, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
 
 Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -27,9 +27,9 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 
 | Part | What it does |
 |---|---|
-| **Dates** | In a band at the top of Stool and of Workout: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header hides them |
+| **Dates** | In a band at the top of Stool, Blood pressure and Workout: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header of Stool and of Workout hides them |
 | **An earlier day** | Each card has a day of its own. While it isn't today, the card says which day it is, with "Back to today" beside it |
-| **Below the dates** | What was recorded on those days, each stool with its hour and each exercise with its number, on the same line every day. Below it "Log", with what there is to record |
+| **Below the dates** | What was recorded on those days, each stool with its hour, each reading with its two numbers, and each exercise with its number, on the same line every day. Below it "Log", with what there is to record |
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |
 | **Period** | One line at the end of Diary with your latest period. It opens a calendar to tap its days in, and they show as a line in the weeks and in the calendar of Stool |
 | **Calendar** | One for each card, by month, with what was recorded each day. Tap a day to go there, or the legend to see only some. On Home it says how many home tasks each of you did |
@@ -38,6 +38,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Symptoms** | Tap one you have, and again to take it away. Each says when you had it last. One note a day for all of them |
 | **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them. The groups go from A to Z, or in your own order |
+| **Blood pressure** | The readings of each day, blue when low, red when high and grey when normal. The + adds one, and a tap on one changes or deletes it |
+| **Paste from Health** | In the window of the +, on an iPhone or iPad. A Shortcut copies the readings in Apple Health, and Lauva saves those it doesn't have yet |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
@@ -135,6 +137,7 @@ src/
     parts/            what every card can use
     stool/            what only stool uses
     symptoms/         what only symptoms use
+    pressure/         what only blood pressure uses
     workout/          what only workout uses
     period/           the card of the period
     trends/           what only Trends uses

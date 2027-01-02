@@ -31,6 +31,7 @@ import { NewPassword, SignIn } from "./SignIn";
 import { MyInitial } from "./home/useHome";
 import { useMessages } from "./messages/useMessages";
 import { calledTo } from "./messages/useNotifying";
+import { usePressureDay } from "./pressure/usePressureDay";
 import { useStoolDay } from "./stool/useStoolDay";
 import { useSymptomsDay } from "./symptoms/useSymptomsDay";
 import { dayOf, earlierDay, namedDay } from "./time";
@@ -42,7 +43,7 @@ import { useWorkoutDay } from "./workout/useWorkoutDay";
 import "./styles/index.css";
 import { some } from "../../supabase/functions/_shared/records";
 
-const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "symptom_items", "symptom_logs", "checkins", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_sheet_pages", "home_settings", "partner_links", "habit_items", "habit_logs", "notes"];
+const TABLES: readonly TableName[] = ["stool_logs", "stool_options", "period_logs", "user_preferences", "categories", "symptom_items", "symptom_logs", "checkins", "blood_pressure", "workout_items", "workout_logs", "home_tasks", "home_task_entries", "home_sheet_pages", "home_settings", "partner_links", "habit_items", "habit_logs", "notes"];
 
 /** With a real project, the records of whoever is signed in. `first` is the place that the address opens. */
 export function DayScreen({ open, first = "day" }: { open?: () => Promise<Source>; first?: Place }) {
@@ -193,12 +194,12 @@ function Day({ account, first }: { account?: Account; first: Place }) {
 
   /** The dates to choose from, with what each day holds when it stands in the card of an `area`. */
   const week = (area?: Dated, boxes?: Boxes) => <Week key={days} days={days} day={dayIn(area)} today={today} onPick={(date) => pick(date, area)} period={period.days} onToday={() => (pick(today, area), openCalendar(area))} of={area && AREAS[area].name} boxes={boxes} />;
-  /** Whether the dates of a card are shown, and what turns that. */
+  /** Whether the dates of a card are shown, and what turns that. Blood pressure is nothing without them. */
   const folds = { stool: useKept("stool dates", true), workout: useKept("workout dates", true) };
   const chosenIn = (area: Dated) => {
     const on = dayIn(area);
     const { name } = AREAS[area];
-    const [open, turn] = area === "stool" || area === "workout" ? folds[area] : [];
+    const [open = true, turn] = area === "stool" || area === "workout" ? folds[area] : [];
     const earlier = earlierDay(on, today);
     const back = earlier && (
       <OnBand>
@@ -238,6 +239,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const record = recordIn();
   const stool = useStoolDay({ ...chosenIn("stool"), onTrends: () => go("trends", "stool") });
   const symptoms = useSymptomsDay(chosenIn("symptoms"));
+  const pressure = usePressureDay(chosenIn("pressure"));
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const routines = useRoutinesDay({ ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
@@ -245,7 +247,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
     setOpen(null);
     go("shared");
   });
-  const areas: Record<Area, OnDay> = { stool, symptoms, workout, routines, period };
+  const areas: Record<Area, OnDay> = { stool, symptoms, pressure, workout, routines, period };
   const cardsOf = (one: Place) => (one === "shared" ? [{ name: "messages", ...messages }, { name: "home", ...home }] : shownAreas.map((name) => ({ name, ...areas[name] })));
 
   const problems = waiting.filter((entry) => entry.problem);
@@ -297,7 +299,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       ))}
       {from && trends(from.card)}
       <Places now={place} fresh={{ shared: messages.fresh }} onGo={go} />
-      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={calendarOf === "period" ? today : dayIn(chosenOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf && calendarOf !== "stool" ? { symptoms, workout, routines, period }[calendarOf].things : undefined} period={place === "day" ? period.days : NONE} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, chosenOf), (calendarOf === "routines" ? routines : place === "shared" ? home : undefined)?.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
+      {open === "calendar" && <Calendar tone={calendarOf ?? "home"} day={calendarOf === "period" ? today : dayIn(chosenOf)} start={place === "shared" ? home.paper?.month : undefined} today={today} stools={calendarOf === "stool" ? stool.byDay : undefined} things={calendarOf && calendarOf !== "stool" ? { symptoms, pressure, workout, routines, period }[calendarOf].things : undefined} period={place === "day" ? period.days : NONE} home={place === "shared" ? home.month : undefined} onPick={(date) => (pick(date, chosenOf), (calendarOf === "routines" ? routines : place === "shared" ? home : undefined)?.paper?.onPick(date.slice(0, 7)), close())} onClose={close} />}
       {open === "problems" && <Problems problems={problems} onClose={close} />}
       {open === "settings" && <Settings account={account} unsent={waiting.length} unanswered={problems.length} onClose={close} />}
       {asked?.day === dayIn(asked?.area) && (
@@ -316,6 +318,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
       )}
       {stool.sheets}
       {symptoms.sheets}
+      {pressure.sheets}
       {workout.sheets}
       {routines.sheets}
       {home.sheets}

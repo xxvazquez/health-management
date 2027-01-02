@@ -55,7 +55,7 @@ function Areas() {
   );
 }
 
-/** How many days stand at the top of Stool and Workout. */
+/** How many days stand at the top of Stool, Blood pressure and Workout. */
 function DaysShown() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();

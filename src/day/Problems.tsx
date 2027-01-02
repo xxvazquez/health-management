@@ -18,11 +18,12 @@ import { Icon } from "./parts/icons";
 import { NotSaved } from "./parts/NotSaved";
 import { Section } from "./parts/Section";
 import { Confirm, Sheet } from "./parts/Sheet";
+import { readingFacts, type Reading } from "./pressure/pressure";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
 import { groupsFrom, symptomsFrom } from "./symptoms/symptoms";
 import { useSymptoms } from "./symptoms/useSymptoms";
-import { savedAt, wholeDay } from "./time";
+import { dayOf, savedAt, wholeDay } from "./time";
 import { weeklyText } from "./WeeklyEmail";
 import { useWorkout } from "./workout/useWorkout";
 import { amount, exercisesFrom, type Lift } from "./workout/workout";
@@ -88,11 +89,15 @@ const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "w
 const isHome = ({ table }: Entry) => table.startsWith("home_");
 const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
 const isMessage = ({ table }: Entry) => table === "notes";
-const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isSymptom(entry) ? "symptoms" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isSymptom(entry) ? "symptoms" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
+
+/** The day of a reading, which has only its moment. */
+const dayIn = (row: Row) => wholeDay(dayOf(new Date(String(row.measured_at))));
 
 function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
   if (entry.table === "period_logs") return row ? `Period, ${wholeDay(String(row.date))}` : "Period";
+  if (entry.table === "blood_pressure") return row ? `${AREAS.pressure.name}, ${dayIn(row)}` : AREAS.pressure.name;
   if (entry.table === "home_tasks") return `${LISTS[isRoutine(entry) ? "routines" : "home"].title}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
@@ -149,6 +154,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
       const exercise = exercises.find((other) => other.id === row.item_id);
       return [{ name: "Exercise", value: exercise?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Amount", value: exercise ? amount(row as Lift, exercise) : String(row.weight_kg) }];
     }
+    if (table === "blood_pressure") return [{ name: "Day", value: dayIn(row) }, ...readingFacts(row as Reading)];
     if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }];
     if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
     if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, { name: "Note", value: String(row.symptoms_note ?? "") }];

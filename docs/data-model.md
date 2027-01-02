@@ -1,10 +1,11 @@
 # Data model
 
-What Lauva stores for **stool**, **symptoms**, **workout**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **blood pressure**, **workout**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
 - [Symptoms](#symptoms)
+- [Blood pressure](#blood-pressure)
 - [Workout](#workout)
 - [Our home](#our-home)
 - [Routines](#routines)
@@ -21,6 +22,7 @@ What Lauva stores for **stool**, **symptoms**, **workout**, **routines**, **home
 | `symptom_items` | The person's symptoms | Added, renamed, moved to another group, archived. Deleted only if nothing is recorded |
 | `symptom_logs` | One symptom on one day per row | Added, deleted |
 | `checkins` | One row per day, with the note about its symptoms | Its note added and changed |
+| `blood_pressure` | One reading per row | Added, changed, deleted |
 | `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The groups of symptoms, and the group every exercise belongs to in the database | Of symptoms added, renamed and moved. Of exercises added when there is none |
@@ -146,6 +148,24 @@ erDiagram
 - **`value` is empty** in what the app records. Older rows keep theirs. Up to 28 August 2026 it is always 1, so there it says nothing about how strong a symptom was.
 - **Two rows of one symptom on a day** count once, and a tap takes both away.
 - **`checkins`** has other columns too, which the app leaves as they are. Different columns changed on two phones go together.
+
+## Blood pressure
+
+```mermaid
+erDiagram
+    blood_pressure {
+        uuid id "made from the time and numbers when pasted"
+        timestamptz measured_at
+        int systolic "40 to 300"
+        int diastolic "20 to 200"
+        int pulse "20 to 300, empty when unknown"
+        text note
+        timestamptz updated_at
+    }
+```
+
+- **High, low and normal** aren't stored. They come from the numbers ([rules](architecture.md#blood-pressure)).
+- **A day without a row is unknown.**
 
 ## Workout
 

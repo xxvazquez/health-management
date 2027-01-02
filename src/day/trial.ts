@@ -22,6 +22,10 @@ function sample(today: string, owner: string): [string, Row][] {
     const logged_at = momentOf(date, clock);
     return ["stool_logs", { id: `00000000-0000-4000-8000-${String(ago).padStart(4, "0")}${clock.replace(":", "")}0000`, user_id: owner, date, logged_at, updated_at: logged_at, bristol_scores, characteristics: [], hygiene: [], symptoms: [], ...more }];
   };
+  const pressure = (ago: number, clock: string, systolic: number, diastolic: number, pulse: number | null): [string, Row] => {
+    const measured_at = momentOf(addDays(today, -ago), clock);
+    return ["blood_pressure", { id: `00000000-0000-4000-a400-${String(ago).padStart(4, "0")}${clock.replace(":", "")}0000`, user_id: owner, measured_at, systolic, diastolic, pulse, note: null, updated_at: measured_at }];
+  };
   const period = (ago: number, intensity: string): [string, Row] => {
     const date = addDays(today, -ago);
     return ["period_logs", { id: `00000000-0000-4000-9000-${String(ago).padStart(12, "0")}`, user_id: owner, date, intensity, collection_methods: [], updated_at: momentOf(date, "12:00") }];
@@ -131,6 +135,8 @@ function sample(today: string, owner: string): [string, Row][] {
       return symptoms.flatMap(([, , often], n): [string, Row][] => ((ago * ago * 7 + ago * (n + 3) * 11 + n * 31) % 101) / 101 < often / 30 ? [["symptom_logs", { id: id("b300", ago * 100 + n), user_id: owner, item_id: id("a300", n), date, value: null, updated_at: momentOf(date, "20:00") }]] : []);
     }),
     ["checkins", { user_id: owner, date: addDays(today, -1), symptoms_note: "Back pain after a long drive, gone by the evening.", updated_at: momentOf(addDays(today, -1), "20:10") }],
+    // Twice on some days: mostly normal, sometimes high in the evening or low in the morning.
+    ...[1, 2, 4, 5, 8, 11, 12, 15, 19, 23, 26, 30, 34, 41, 48, 56, 63, 71, 80, 92].flatMap((ago, i) => [pressure(ago, "08:20", 104 + ((i * 7) % 17) - (i % 5 === 3 ? 24 : 0), 66 + ((i * 5) % 9) - (i % 5 === 3 ? 10 : 0), i % 3 ? null : 62 + (i % 7)), ...(i % 2 ? [] : [pressure(ago, "20:45", 116 + ((i * 5) % 13) + (i % 4 ? 0 : 14), 71 + ((i * 3) % 8) + (i % 4 ? 0 : 10), null)])]),
     ...messages,
     ["partner_links", { id: id("e000", 0), user_id: owner, user_a_id: owner, user_b_id: "partner" }],
     ["home_settings", { owner_id: owner, user_id: owner, prefs: { started: addDays(today, -60) }, created_at: start, updated_at: start }],

@@ -10,6 +10,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
 - [Symptoms](#symptoms)
+- [Blood pressure](#blood-pressure)
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
 - [Routines](#routines)
@@ -74,7 +75,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useSymptomsDay`, `usePressureDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
@@ -93,6 +94,8 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, the note of a day |
 | | `SymptomsCard`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | The card, its note, Edit symptoms, its sheets for a symptom and for a group, the picture of each |
 | | `useSymptoms.ts` | The symptoms, their groups and everything recorded for them |
+| `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be saved, reading what was copied from Health, which of it is new |
+| | `usePressureDay`, `ReadingSheet`, `PasteRow` | The card, one reading, and Paste from Health |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the icon of each |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
@@ -173,10 +176,10 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Symptoms, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading of Stool and Workout says "Log · Sat 19 Dec", and Symptoms and Routines have a line with the day, all with "Back to today" |
+| An earlier day | Stool, Symptoms, Blood pressure, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading of Stool and Workout says "Log · Sat 19 Dec", and Symptoms, Blood pressure and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
-| Dates in Stool and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header hides and shows them, on every device |
+| Dates in Stool, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool and of Workout hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
 | The calendar icon | Opens the calendar of that card. On a phone of 350px or less Stool and Workout leave it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
@@ -192,6 +195,7 @@ A row in Settings. It puts everything the account holds in the database into one
 |---|---|---|
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
+| Blood pressure | A reading alone in its day has its two numbers, several a square each, in the colour of high, low or normal | High, Low, Normal |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
 | Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |
@@ -245,6 +249,56 @@ Every section except Type can also be archived as a whole.
 - **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name. One without symptoms is shown nowhere.
 - **Deleting a symptom:** only while nothing is recorded for it.
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
+
+## Blood pressure
+
+| What | Rule |
+|---|---|
+| High | From 130, or from 80 for the lower number (`levelOf`). It wins when a reading is both |
+| Low | Under 90, or under 60 for the lower number |
+| Normal | Anything else |
+| A box in the week | The two numbers over each other, in the colour of the level, from early to late. A tap opens the reading |
+| The dates | Always stand in the card, which has nothing else |
+| A new reading | The + in the header. Time, both numbers, and a pulse and a note if wanted. The lower number has to be under the upper one |
+| A day without one | Is unknown |
+
+It isn't in Trends or in the weekly email.
+
+### Paste from Health
+
+A web app can't read Apple Health, so a Shortcut on the iPhone copies the readings and Lauva reads what was copied. The row stands in the window of a new reading, and not on Android.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
+flowchart LR
+    HEALTH("Apple Health") --> SHORTCUT("Shortcut<br/>copies as text")
+    SHORTCUT --> PASTE("Paste from Health<br/>PasteRow.tsx")
+    PASTE --> RULES("readCopied, newFrom<br/>pressure.ts")
+    RULES --> ASK("Save 2 new readings?")
+    ASK --> SAVE("save()")
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    classDef data fill:#dbe0e4,stroke:#b9c1c8,color:#33373a,rx:12,ry:12
+    class HEALTH,SHORTCUT,RULES step
+    class PASTE,ASK screen
+    class SAVE data
+```
+
+The text has one value on each line, in this order:
+
+| Line | Followed by |
+|---|---|
+| `Lauva blood pressure 1` | The next heading |
+| `systolic times` | The time of each, in ISO 8601 |
+| `systolic values` | As many numbers |
+| `diastolic times` | The time of each |
+| `diastolic values` | As many numbers |
+| `end` | Nothing. Without it, not all was copied and nothing is saved |
+
+- **Two numbers of one reading** are joined by their time. One without the other isn't saved, and the question says how many.
+- **Pasted again:** nothing is there twice. The id of a reading is made from the person, its time and its numbers (`idOf`), and one typed by hand is known by its minute and numbers.
+- **Changed in Lauva:** it stays as it is. One deleted in Lauva is offered again, and one corrected in Health comes as a new one.
+- **Stored in:** [data model → Blood pressure](data-model.md#blood-pressure).
 
 ## Workout
 
@@ -724,6 +778,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `unsaved.ts` | `useForm` says which form is open over a list, and `useKeepUnsaved` keeps what it holds on the device with every change, for each person apart. Of something that exists only what differs is kept, so a change from the other phone stays |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels`, `OneWheel`, `RowWheel` | Hours and minutes to scroll, one wheel of any words, such as the weights, and one as high as a row. A tap elsewhere keeps what is seen |
+| `TimeButton` | The hour of a record in the heading of its section, with its day when that isn't today. It opens the wheels |
 | `Stepper` | − and + with what they change between them, as one field in the colour of its area |
 | `Icon` | The icons, all drawn with the same line |
 | `layout.ts` | The order, archived sections and rows of any sheet, given its `Arrangeable` |

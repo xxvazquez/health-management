@@ -23,10 +23,10 @@ const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 /** How many of a day are shown, until all of them are. */
 const FEW = 4;
 
-/** What was done each day, such as exercises or routines: each kind with its icon in the order of its card, and those of a day in that order. */
+/** What was done each day, such as exercises or routines: each kind with its icon in the order of its card, and those of a day in that order. Kinds without an icon have a colour each (`t-<id>`) instead. */
 export interface Things {
   tone: Area;
-  kinds: { id: string; name: string; icon: (size: number) => ReactNode }[];
+  kinds: { id: string; name: string; icon?: (size: number) => ReactNode }[];
   byDay: Map<string, { id: string; text?: ReactNode; says: string }[]>;
 }
 
@@ -57,14 +57,16 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
   const [all, setAll] = useState(false);
   const shows = (kind: string) => only.length === 0 || only.includes(kind);
   const { lead, days } = monthDays(month);
-  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : marking ? [] : sortedBy(things?.kinds ?? [], ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon(16) }));
+  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : marking ? [] : sortedBy(things?.kinds ?? [], ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon?.(16) }));
   /** One thing fills the box of a day. With one chosen, its number stands below its icon. */
   const alone = marking || only.filter((kind) => kind !== "period").length === 1;
   /** How many the fullest day has. Every box is as high as that day needs, whatever the month and the legend, so that a tap there moves nothing. */
   const most = Math.max(0, ...[...(things?.byDay ?? stools ?? new Map<string, unknown[]>()).values()].map((those) => those.length));
   const room = all ? most : FEW;
   const rows = { "--rows": Math.ceil(Math.min(most, room) / 2) } as CSSProperties;
-  const pictureOf = (id: string, size: number) => things?.kinds.find((kind) => kind.id === id)?.icon(size);
+  const pictureOf = (id: string, size: number) => things?.kinds.find((kind) => kind.id === id)?.icon?.(size);
+  /** Kinds told apart by their colour: a day with one of them has its box in that, with its number. */
+  const coloured = things !== undefined && !things.kinds.some(({ icon }) => icon);
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
   const more = most > FEW && (
@@ -88,23 +90,24 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
               const bleeding = !marking && period.has(date) && shows("period");
               const shown = faces.length === 1 && seen[0];
               const kept = things?.byDay.get(date)?.filter(({ id }) => shows(id)) ?? [];
+              const whole = coloured ? kept.length === 1 : alone;
               const each = home?.counts.get(date);
               const did = home && each ? sidesOf(each, home.looks) : [];
               const said = [dayAndMonth(date), bleeding && "period", faces.length && `${some(faces.length, "stool")} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={marking ? period.has(date) : date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
-                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && alone && kept.length ? `t-thing c-${things.tone}` : shown ? `t-${band(faces[0])}` : undefined}>
+                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && whole && kept.length ? (coloured ? `t-${kept[0].id}` : `t-thing c-${things.tone}`) : shown ? `t-${band(faces[0])}` : undefined}>
                     {did.length > 0 && <Split did={did} />}
-                    {alone && kept.map(({ id, text }) => (
+                    {whole && kept.map(({ id, text }) => (
                       <Fragment key={id}>
                         {pictureOf(id, 18)}
                         {text}
                       </Fragment>
                     ))}
-                    {!alone && kept.length > 0 && (
+                    {!whole && kept.length > 0 && (
                       <span className="squares">
-                        {kept.slice(0, room).map(({ id }) => (
-                          <i key={id} className={`t-thing c-${things!.tone}`}>{pictureOf(id, 14)}</i>
+                        {kept.slice(0, room).map(({ id }, k) => (
+                          <i key={k} className={coloured ? `t-${id}` : `t-thing c-${things!.tone}`}>{pictureOf(id, 14)}</i>
                         ))}
                       </span>
                     )}
