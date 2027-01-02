@@ -14,7 +14,7 @@
 .day .c-messages > .corner { pointer-events: none; }
 .day .c-messages > .corner .icon { pointer-events: auto; }
 .day .places button > span { position: relative; }
-.day .places .new-tag { position: absolute; top: -5px; left: calc(100% - 7px); min-width: 17px; padding: 0 4px; font-size: var(--tiny); line-height: 17px; text-align: center; }
+.day .places .new-tag { position: absolute; top: 0; left: calc(100% - 3px); min-width: 17px; padding: 0 4px; font-size: var(--tiny); line-height: 17px; text-align: center; }
 
 /* The newest message stays in sight, whatever becomes higher or lower. */
 .day .body:has(> .talk) { flex: 1; display: flex; flex-direction: column-reverse; padding-bottom: var(--gap); }
