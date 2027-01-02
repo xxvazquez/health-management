@@ -67,6 +67,8 @@
 .day .sheet > header .tools button { display: grid; place-items: center; width: var(--wide); min-height: var(--box); margin: 0; padding: 0; }
 /* Beside three of them the title has no room for an icon of its own. */
 .day .sheet > header:has(.tools > :nth-child(3)) h2 > svg { display: none; }
+/* The title stands further from three icons than they do from each other. */
+.day .sheet > header:has(.tools > :nth-child(3)) { column-gap: calc(1.5 * var(--gap)); }
 /* The arrow is narrower than the other icons. */
 .day .tools [aria-label="Back"] svg { transform: translateX(-4.5px); }
 /* Rows carry their own space, so a heading beside them adds none. */
