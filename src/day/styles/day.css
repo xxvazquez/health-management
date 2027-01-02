@@ -50,18 +50,18 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
     .day { --top: calc(env(safe-area-inset-top, 0px) + 24px); }
   }
 }
-/* One colour for each area, and for nothing else: all as muted as each other. The green of the home is a little deeper, because the page is close to a pale green. */
-.day .c-stool { --s: #b8a496; --k: var(--ink); --gain: #96806f; }
-.day .c-symptoms { --s: #b5aecb; --k: var(--ink); --gain: #857da3; }
-.day .c-feelings { --s: #d2b9c8; --k: var(--ink); --gain: #a27b93; }
-.day .c-journal { --s: #dfd094; --k: var(--ink); --gain: #94803f; }
-.day .c-pressure { --s: #b9bf9f; --k: var(--ink); --gain: #828a66; }
-.day .c-workout { --s: #b0bccd; --k: var(--ink); --gain: #7a8ba5; }
+/* One colour for each area, and for nothing else: all as muted as those of the logo. The green of the home is a little deeper, because the page is close to a pale green. */
+.day .c-stool { --s: #c3aa95; --k: var(--ink); --gain: #97806c; }
+.day .c-symptoms { --s: #adb0c9; --k: var(--ink); --gain: #7d80a3; }
+.day .c-feelings { --s: #d9bec9; --k: var(--ink); --gain: #a17d8c; }
+.day .c-journal { --s: #e9e0ba; --k: var(--ink); --gain: #8e824d; }
+.day .c-pressure { --s: #b6c09f; --k: var(--ink); --gain: #808b67; }
+.day .c-workout { --s: #b1c4d6; --k: var(--ink); --gain: #758da4; }
 .day .c-home { --s: #85a9a3; --k: #263836; --gain: #66897f; }
-.day .c-meals { --s: #b3d6ae; --k: var(--ink); --gain: #6f966a; }
-.day .c-supplements { --s: #a6cfcd; --k: var(--ink); --gain: #5b928f; }
-.day .c-routines { --s: #d3c9b3; --k: var(--ink); --gain: #9a8462; }
-.day .c-period { --s: #c9a9ad; --k: var(--ink); --gain: #a57d83; }
+.day .c-meals { --s: #b8d3bb; --k: var(--ink); --gain: #6f9574; }
+.day .c-supplements { --s: #98bcb8; --k: var(--ink); --gain: #5d928d; }
+.day .c-routines { --s: #dad3ce; --k: var(--ink); --gain: #948479; }
+.day .c-period { --s: #d6a8b1; --k: var(--ink); --gain: #a57d85; }
 .day .c-messages { --s: var(--message); --k: var(--ink); }
 /* What belongs to the whole app, such as the calendar and Settings. */
 .day .c-app { --s: var(--app); --k: #3d4a50; }

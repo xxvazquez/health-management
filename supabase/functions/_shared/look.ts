@@ -38,13 +38,13 @@ export interface Area {
   gain?: string;
 }
 export const AREAS = {
-  stool: { name: "Stool", icon: "email-stool.png", s: "#b8a496" },
-  symptoms: { name: "Symptoms", icon: "email-symptoms.png", s: "#b5aecb" },
-  feelings: { name: "Feelings", icon: "email-feelings.png", s: "#d2b9c8", gain: "#a27b93" },
-  workout: { name: "Workout", icon: "email-workout.png", s: "#b0bccd" },
-  meals: { name: "Meals", icon: "email-meals.png", s: "#b3d6ae", gain: "#6f966a" },
-  supplements: { name: "Supplements", icon: "email-supplements.png", s: "#a6cfcd" },
-  routines: { name: "Routines", icon: "email-routines.png", s: "#d3c9b3" },
+  stool: { name: "Stool", icon: "email-stool.png", s: "#c3aa95" },
+  symptoms: { name: "Symptoms", icon: "email-symptoms.png", s: "#adb0c9" },
+  feelings: { name: "Feelings", icon: "email-feelings.png", s: "#d9bec9", gain: "#a17d8c" },
+  workout: { name: "Workout", icon: "email-workout.png", s: "#b1c4d6" },
+  meals: { name: "Meals", icon: "email-meals.png", s: "#b8d3bb", gain: "#6f9574" },
+  supplements: { name: "Supplements", icon: "email-supplements.png", s: "#98bcb8" },
+  routines: { name: "Routines", icon: "email-routines.png", s: "#dad3ce" },
   home: { name: "Our home", icon: "email-home.png", s: "#85a9a3" },
 } as const satisfies Record<string, Area>;
 export type AreaName = keyof typeof AREAS;
