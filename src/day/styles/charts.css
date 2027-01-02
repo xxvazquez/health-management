@@ -64,6 +64,8 @@
 .day .t-much { --c: color-mix(in srgb, var(--gain) 35%, var(--s)); }
 /* On which days of the week: the more often, the more colour. */
 .day .often { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 24px); align-items: center; gap: 3px; margin: 0; padding: 0 var(--side) var(--gap); }
+/* Four meals instead of seven days. */
+.day .often:has(> div > :last-child:nth-child(5)) { grid-template-columns: minmax(0, 1fr) repeat(4, 24px); }
 .day .often > div { display: contents; }
 .day .often :is(dt, dd) { margin: 0; }
 .day .often dt { padding-right: var(--gap); overflow-wrap: anywhere; }

@@ -8,6 +8,26 @@ import { addDays, dayOf, momentOf, weekday } from "./time";
 
 const KEY = "lauva-day-trial";
 
+/** What there is to eat, by group. */
+const FOODS: Record<string, string[]> = {
+  Fruit: ["Apple", "Banana", "Blueberries", "Grapes", "Kiwi", "Lemon", "Orange", "Pear"],
+  Vegetables: ["Avocado", "Broccoli", "Carrot", "Courgette", "Garlic", "Mushrooms", "Onion", "Pepper", "Pumpkin", "Spinach", "Tomato"],
+  "Grains and bread": ["Bread", "Couscous", "Oats", "Pasta", "Rice", "Sweetcorn"],
+  "Beans and lentils": ["Chickpeas", "Hummus", "Lentils", "Tofu"],
+  "Dairy and eggs": ["Cheese", "Eggs", "Milk", "Yoghurt"],
+  "Nuts and seeds": ["Almonds", "Chia seeds", "Peanut butter", "Walnuts"],
+  Fish: ["Salmon", "Tuna"],
+  "Oils and sweet": ["Dark chocolate", "Honey", "Olive oil"],
+};
+/** What was eaten at each meal, the more often the further in front, and how much it was liked. */
+const EATEN: Record<string, [string[], number?][]> = {
+  Breakfast: [[["Oats", "Blueberries", "Yoghurt"], 5], [["Bread", "Eggs", "Avocado"], 4], [["Oats", "Banana", "Peanut butter"]], [["Yoghurt", "Kiwi", "Walnuts", "Honey"], 4]],
+  Lunch: [[["Bread", "Hummus", "Carrot"], 4], [["Lentils", "Carrot", "Onion", "Rice"]], [["Couscous", "Chickpeas", "Pepper", "Olive oil"], 5], [["Bread", "Tuna", "Tomato"], 3]],
+  Dinner: [[["Pasta", "Tomato", "Garlic", "Olive oil"], 4], [["Salmon", "Rice", "Broccoli"], 5], [["Tofu", "Mushrooms", "Rice", "Pepper"]], [["Pumpkin", "Onion", "Bread"], 3]],
+  "Morning snack": [[["Apple", "Almonds"]], [["Banana"]]],
+  "Afternoon snack": [[["Yoghurt"]], [["Dark chocolate", "Walnuts"], 5], [["Pear"]]],
+};
+
 /** The types of older stools by how many days ago, each list from its day on: hard at first, then uneven, then mostly normal. */
 const OLDER: [number, number[][]][] = [
   [320, [[2], [1], [3], [2], [1, 2], [4], [2]]],
@@ -159,6 +179,19 @@ function sample(today: string, owner: string): [string, Row][] {
     ["Sadness", "Mind", 3],
     ["Anxiety", "Mind", 4],
   ];
+  const foods = Object.values(FOODS).flat();
+  const foodId = (name: string) => id("a600", foods.indexOf(name));
+  // Not every meal of every day was recorded.
+  const meals = Array.from({ length: 180 }, (_, i) => i + 1).flatMap((ago) => {
+    const date = addDays(today, -ago);
+    return Object.entries(EATEN).flatMap(([meal_tag, all], n): [string, Row][] => {
+      const turn = (ago * ago * 3 + ago * (n + 5) * 7) % 101;
+      if (turn > (n < 3 ? 78 : 40)) return [];
+      const [eaten, rating] = all[Math.floor((turn * turn) / 79) % all.length];
+      const at = momentOf(date, ["08:10", "13:05", "19:30", "10:40", "16:20"][n]);
+      return [...eaten.map((name, i): [string, Row] => ["food_logs", { id: id("b600", ago * 100 + n * 10 + i), user_id: owner, item_id: foodId(name), date, meal_tag, value: 1, product_id: null, updated_at: at }]), ...(rating ? [["meals", { user_id: owner, date, meal_tag, rating, note: null, updated_at: at }] as [string, Row]] : [])];
+    });
+  });
   const symptomGroups = [...new Set(symptoms.map(([, group]) => group))];
   return [
     ...symptomGroups.map((name, n): [string, Row] => ["categories", { id: id("a200", n), user_id: owner, item_type: "symptom", name }]),
@@ -184,6 +217,11 @@ function sample(today: string, owner: string): [string, Row][] {
       const near = (middle: number, n: number) => Math.min(5, Math.max(1, middle + [0, 1, 0, -1, 0, -2, 1][(ago * n) % 7]));
       return [["symptom_logs", { id: id("b301", ago), user_id: owner, item_id: id("a300", 50), date, value: near(3, 4), updated_at: momentOf(date, "20:10") }], ["checkins", { user_id: owner, date, mood: near(4, 3), energy: near(3, 5), overwhelm: near(2, 2), ...(ago === 1 && { symptoms_note: "Back pain after a long drive, gone by the evening.", note: "Calm day, early to bed." }), updated_at: momentOf(date, "20:10") }]];
     }),
+    ...Object.keys(FOODS).map((name, n): [string, Row] => ["categories", { id: id("a601", n), user_id: owner, item_type: "food", name }]),
+    ...Object.values(FOODS).flatMap((all, n) => all.map((name): [string, Row] => ["food_items", { id: foodId(name), user_id: owner, name, category_id: id("a601", n), is_archived: false, updated_at: start }])),
+    ...meals,
+    // A day on which food was recorded without saying at which meal.
+    ...["Apple", "Bread", "Cheese"].map((name, n): [string, Row] => ["food_logs", { id: id("b601", n), user_id: owner, item_id: foodId(name), date: addDays(today, -3), meal_tag: null, value: 1, product_id: null, updated_at: start }]),
     ...written.map(([ago, clock, body], n) => wrote(ago, clock, body, n)),
     // Twice on some days: mostly normal, sometimes high in the evening or low in the morning.
     ...[1, 2, 4, 5, 8, 11, 12, 15, 19, 23, 26, 30, 34, 41, 48, 56, 63, 71, 80, 92].flatMap((ago, i) => [pressure(ago, "08:20", 104 + ((i * 7) % 17) - (i % 5 === 3 ? 24 : 0), 66 + ((i * 5) % 9) - (i % 5 === 3 ? 10 : 0), i % 3 ? null : 62 + (i % 7)), ...(i % 2 ? [] : [pressure(ago, "20:45", 116 + ((i * 5) % 13) + (i % 4 ? 0 : 14), 71 + ((i * 3) % 8) + (i % 4 ? 0 : 10), null)])]),

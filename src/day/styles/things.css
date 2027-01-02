@@ -14,6 +14,8 @@
 /* What is done has a tick on its tile, which is a little darker, and the others are nearly white. */
 .day .things .tile { background: color-mix(in srgb, var(--s) 45%, var(--card)); }
 .day .things button:is(:active, [aria-pressed="true"]) .tile { background: var(--m); }
+/* One in a row, too. */
+.day .tile.done { position: relative; flex: none; }
 /* It stands on the corner, clear of a word in the box. */
 .day .ticked { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--card); border-radius: 50%; background: var(--ink2); color: var(--card); }
 .day .ticked path { stroke-width: 2.5; }

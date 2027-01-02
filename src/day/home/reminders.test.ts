@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { patientFetch } from "../../../supabase/functions/_shared/patient";
 import { dueNow, emailOf, localNow, type EntryRow, type TaskRow } from "../../../supabase/functions/home-reminders/due";
-import { feelingsWeek, homeWeek, isWeekly, routinesWeek, shownTo, stoolWeek, supplementsWeek, symptomsWeek, weeklyEmail, workoutWeek, type DoneRow } from "../../../supabase/functions/home-reminders/weekly";
+import { feelingsWeek, homeWeek, isWeekly, mealsWeek, routinesWeek, shownTo, stoolWeek, supplementsWeek, symptomsWeek, weeklyEmail, workoutWeek, type DoneRow } from "../../../supabase/functions/home-reminders/weekly";
 
 const task = (more: Partial<TaskRow> = {}): TaskRow => ({ id: "m", owner_id: "me", name: "Rotate the mattress", repeat: "quarterly", every: 1, remind_from: "2027-01-05", remind_at: "18:00", reminded_on: null, ...more });
 const done = (date: string): EntryRow => ({ task_id: "m", date, covers: "day" });
@@ -39,11 +39,11 @@ it("tells of a new week on Mondays only, within the hour after the one chosen", 
 });
 
 it("looks only at what isn't hidden in Settings, and was chosen for the email", () => {
-  expect(shownTo(null, null, true)).toEqual(["stool", "symptoms", "feelings", "workout", "supplements", "routines", "home"]);
-  expect(shownTo(null, { stool: true, feelings: true, workout: true, home: true }, true)).toEqual(["symptoms", "supplements", "routines"]);
-  expect(shownTo({ symptoms: true, feelings: true, supplements: true, routines: true }, { stool: true, workout: true }, true)).toEqual(["home"]);
-  expect(shownTo({ workout: true, stool: false }, null, false)).toEqual(["stool", "symptoms", "feelings", "supplements", "routines"]);
-  expect(shownTo({ stool: true, symptoms: true, feelings: true, workout: true, supplements: true, routines: true }, null, false)).toEqual([]);
+  expect(shownTo(null, null, true)).toEqual(["stool", "symptoms", "feelings", "workout", "meals", "supplements", "routines", "home"]);
+  expect(shownTo(null, { stool: true, feelings: true, workout: true, home: true }, true)).toEqual(["symptoms", "meals", "supplements", "routines"]);
+  expect(shownTo({ symptoms: true, feelings: true, meals: true, supplements: true, routines: true }, { stool: true, workout: true }, true)).toEqual(["home"]);
+  expect(shownTo({ workout: true, stool: false }, null, false)).toEqual(["stool", "symptoms", "feelings", "meals", "supplements", "routines"]);
+  expect(shownTo({ stool: true, symptoms: true, feelings: true, workout: true, meals: true, supplements: true, routines: true }, null, false)).toEqual([]);
 });
 
 it("writes the results of the week in a card for each area, and names as they were typed", () => {
@@ -122,4 +122,13 @@ it("asks the database again when its clock is behind, and only then", async () =
   const other = vi.fn<typeof fetch>(async () => new Response('{"message":"JWT expired"}', { status: 401 }));
   expect(await (await patientFetch(other, [0, 0])("https://db.invalid")).text()).toContain("expired");
   expect(other).toHaveBeenCalledTimes(1);
+});
+
+it("says of meals what Trends does: the days of an ingredient, at which meal it was, and what was liked", () => {
+  const foods = ["Oats", "Milk", "Old"].map((name) => ({ id: name, name, is_archived: name === "Old" }));
+  const log = (item_id: string, date: string, meal_tag: string | null) => ({ item_id, date, meal_tag });
+  const logs = [log("Oats", "2026-12-21", "Breakfast"), log("Milk", "2026-12-21", "Breakfast"), log("Oats", "2026-12-21", "Afternoon snack"), log("Oats", "2026-12-22", null), log("Old", "2026-12-23", "Lunch")];
+  const week = mealsWeek({ foods, logs, about: [{ date: "2026-12-21", meal_tag: "Breakfast", rating: 5 }, { date: "2026-12-21", meal_tag: "Afternoon snack", rating: 3 }] })!;
+  expect(weeklyEmail("2026-12-28", [week]).text).toContain("Meals\nDays recorded\nOats: 2 days\nMilk: 1 day\nAt which meal\nOats: breakfast 1 time, snack 1 time\nMilk: breakfast 1 time\nLiked most\nMilk, oats: 5 of 5, Breakfast, 1 time\n");
+  expect(mealsWeek({ foods, logs: [], about: [] })).toBeNull();
 });

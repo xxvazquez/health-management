@@ -64,7 +64,7 @@ flowchart LR
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart TB
     subgraph SCREEN["What I see · src/day/"]
-        DAY("Diary<br/>stool/ · symptoms/ · journal/ · pressure/ · workout/ · period/")
+        DAY("Diary<br/>stool/ · symptoms/ · journal/ · pressure/ · workout/ · meals/ · period/")
         TRENDS("Trends<br/>trends/")
         SHARED("Home<br/>home/ · messages/")
     end
@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Symptoms, How you feel, Journal, Blood pressure, Workout, Supplements, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-feelings`, `.c-journal`, `.c-pressure`, `.c-workout`, `.c-supplements`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
+| The colour of Stool, Symptoms, How you feel, Journal, Blood pressure, Workout, Meals, Supplements, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-feelings`, `.c-journal`, `.c-pressure`, `.c-workout`, `.c-meals`, `.c-supplements`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
 | The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | The colour of low and high blood pressure | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--low`, `--high`, `.t-low`, `.t-high`, `.t-normal` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
@@ -179,7 +179,7 @@ flowchart TB
 | When a new day begins | [`src/day/time.ts`](../src/day/time.ts) | `DAY_STARTS` |
 | The words of the home reminder | [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) | `emailOf` |
 | The words of the weekly email | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `weeklyEmail` |
-| What a card of the weekly email shows | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `stoolWeek`, `symptomsWeek`, `feelingsWeek`, `workoutWeek`, `supplementsWeek`, `routinesWeek`, `homeWeek` |
+| What a card of the weekly email shows | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `stoolWeek`, `symptomsWeek`, `feelingsWeek`, `workoutWeek`, `mealsWeek`, `supplementsWeek`, `routinesWeek`, `homeWeek` |
 | The words of a notification | [`supabase/functions/notify-message/index.ts`](../supabase/functions/notify-message/index.ts) | `Sent you a message` |
 | The words of the morning reminder of messages | [`supabase/functions/_shared/unread.ts`](../supabase/functions/_shared/unread.ts) | `unreadTold` |
 | How emails look | [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | `LOOK`, `emailPage` |
@@ -225,13 +225,13 @@ More about why it looks as it does: [design system](design-system.md).
 
 **Each area has three colours**, and the rest is mixed from them:
 
-| | Paints | Stool | Symptoms | How you feel | Journal | Blood pressure | Workout | Supplements | Routines | Period | Our home |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d2b9c8` | `#dfd094` | `#b9bf9f` | `#b0bccd` | `#a6cfcd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
-| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
-| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a27b93` | `#94803f` | `#828a66` | `#7a8ba5` | `#5b928f` | `#9a8462` | `#a57d83` | `#66897f` |
-| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
-| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
+| | Paints | Stool | Symptoms | How you feel | Journal | Blood pressure | Workout | Meals | Supplements | Routines | Period | Our home |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d2b9c8` | `#dfd094` | `#b9bf9f` | `#b0bccd` | `#b3d6ae` | `#a6cfcd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
+| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
+| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a27b93` | `#94803f` | `#828a66` | `#7a8ba5` | `#6f966a` | `#5b928f` | `#9a8462` | `#a57d83` | `#66897f` |
+| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
+| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -330,7 +330,7 @@ flowchart TD
 | Boxes to choose from | `Boxes.tsx` | Stool, tasks |
 | The slider from 1 to 5 | `Slider.tsx` | How you feel |
 | A box for words of any length | `TextBox.tsx` | Notes, journal, messages |
-| The field to search in | `SearchBox.tsx` | Journal, icons |
+| The field to search in | `SearchBox.tsx` | Journal, icons, meals |
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
 | Adding or changing a task, a symptom, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, symptoms, workout, routines and our home |
@@ -365,12 +365,13 @@ flowchart TD
     D --> JC("Journal card → EntrySheet, EntriesSheet")
     D --> BC("Blood pressure card → ReadingSheet")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
+    D --> EC("Meals card → MealSheet, MealsEdit, FoodSheet")
     D --> UC("Supplements card → HomeEdit, TaskSheet, HomePrint")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
     D --> PC("Period card → Calendar.tsx")
     S --> MC("Messages card → Conversation, NewMessage")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
-    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>RoutinesWeeks → RoutineWeeks")
+    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>MealsWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
     BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Apple Health, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
@@ -524,6 +525,24 @@ The two cards share every file.
 - **An exercise is matched to its icon by name.** Another name can be added in `LIFTS` in `ExerciseIcon.tsx`.
 - **Steps are left out on purpose:** `isSteps` in `workout.ts`.
 
+### Meals
+
+| File in [`src/day/meals/`](../src/day/meals/) | Responsible for |
+|---|---|
+| `meals.ts` | **Start here.** Morning and afternoon snacks, what was eaten before, the search, adding and renaming |
+| `useMeals.ts` | The ingredients, their groups and what was eaten, ready for the screen |
+| `useMealsDay.tsx` | The card, its windows and its calendar |
+| `MealSheet.tsx` | Filling in one meal, and reading a saved one |
+| `MealsEdit.tsx`, `FoodSheet.tsx` | Edit meals, and one ingredient with its group |
+| `FoodIcon.tsx` | Which icon each ingredient and meal has |
+
+**Be careful**
+
+- **The names of the meals, and how ingredients are counted,** are in [`supabase/functions/_shared/meals.ts`](../supabase/functions/_shared/meals.ts), because the weekly email uses them too.
+- **The word of a meal is stored with each record** (`meal_tag`). Another name for one needs a change to the records.
+- **An ingredient is matched to its icon by name.** Another word can be added in `ABOUT` in `FoodIcon.tsx`.
+- **A day without a record is unknown.** Never count it as nothing eaten, and never link food with symptoms or stool.
+
 ### Our home, on Home
 
 | File | Responsible for |
@@ -599,7 +618,8 @@ Both use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/MarkedWeeks.tsx`](../src/day/trends/MarkedWeeks.tsx), [`src/day/trends/FeltWeeks.tsx`](../src/day/trends/FeltWeeks.tsx) | The cards of symptoms and how you feel, and its mood, energy and overwhelm |
 | [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
-| [`src/day/trends/DaysRecorded.tsx`](../src/day/trends/DaysRecorded.tsx) | The days or weeks drawn in Symptoms, How you feel, Supplements and Routines |
+| [`src/day/trends/DaysRecorded.tsx`](../src/day/trends/DaysRecorded.tsx) | The days or weeks drawn in Symptoms, How you feel, Meals, Supplements and Routines |
+| [`src/day/trends/MealsWeeks.tsx`](../src/day/trends/MealsWeeks.tsx), [`src/day/trends/meals.ts`](../src/day/trends/meals.ts) | The card of the meals with one ingredient opened, and its weeks |
 | [`src/day/trends/SupplementsWeeks.tsx`](../src/day/trends/SupplementsWeeks.tsx), [`src/day/trends/supplements.ts`](../src/day/trends/supplements.ts) | The card of the supplements with one opened, and everything counted for them |
 | [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |
 | [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
@@ -628,9 +648,9 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 | [`src/day/SignIn.tsx`](../src/day/SignIn.tsx), [`src/day/account.ts`](../src/day/account.ts) | Signing in, a forgotten password, and the messages when it fails (`WRONG`) |
 | [`src/day/Problems.tsx`](../src/day/Problems.tsx) | "Needs your answer", when two phones changed the same thing |
 
-### Sleep, food and anything else
+### Sleep and anything else
 
-Lauva tracks **stool, symptoms, how you feel, a journal, blood pressure, workout, supplements, routines, the period and home tasks**. There is no code for sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+Lauva tracks **stool, symptoms, how you feel, a journal, blood pressure, workout, meals, supplements, routines, the period and home tasks**. There is no code for sleep to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
 
 ---
 
@@ -683,7 +703,10 @@ flowchart LR
 | `health_import_tokens` | The key of the Shortcut that sends blood pressure | Settings, `blood-pressure` |
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends, weekly email |
-| `categories` | The groups of symptoms and feelings, and the group each exercise belongs to | Symptoms, How you feel, Workout |
+| `food_items` | My ingredients | Meals |
+| `food_logs` | One row per ingredient of a meal | Meals, Trends, weekly email |
+| `meals` | How much I liked a meal, and its note | Meals, Trends, weekly email |
+| `categories` | The groups of symptoms, feelings and ingredients, and the group each exercise belongs to | Symptoms, How you feel, Meals, Workout |
 | `home_tasks` | The home tasks, my routines and my supplements | Diary, Home, print, emails |
 | `home_task_entries` | Each time one was done | Diary, Home, Trends, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |
@@ -817,6 +840,7 @@ flowchart LR
 | Stool rules or its lists | [`src/day/stool/stool.test.ts`](../src/day/stool/stool.test.ts) |
 | Adding or changing on Diary, the calendar | [`src/day/DayScreen.test.tsx`](../src/day/DayScreen.test.tsx) |
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
+| Meals | [`src/day/meals/meals.test.ts`](../src/day/meals/meals.test.ts), [`src/day/meals/Meals.test.tsx`](../src/day/meals/Meals.test.tsx), [`src/day/trends/meals.test.ts`](../src/day/trends/meals.test.ts) |
 | Symptoms | [`src/day/symptoms/symptoms.test.ts`](../src/day/symptoms/symptoms.test.ts), [`src/day/symptoms/Symptoms.test.tsx`](../src/day/symptoms/Symptoms.test.tsx) |
 | Journal and its lock | [`src/day/journal/journal.test.ts`](../src/day/journal/journal.test.ts), [`src/day/journal/Journal.test.tsx`](../src/day/journal/Journal.test.tsx), [`src/lib/deviceLock.test.ts`](../src/lib/deviceLock.test.ts) |
 | Blood pressure | [`src/day/pressure/pressure.test.ts`](../src/day/pressure/pressure.test.ts), [`src/day/pressure/Pressure.test.tsx`](../src/day/pressure/Pressure.test.tsx) |

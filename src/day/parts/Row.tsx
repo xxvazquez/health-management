@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
+import { Ticked } from "./Ticked";
 
-/** An icon in a box: one of the shared ones by its name, or a drawing. */
-export const Tile = ({ icon }: { icon: IconName | Exclude<ReactNode, string> }) => (
-  <span className="tile">
+/** An icon in a box: one of the shared ones by its name, or a drawing. With a tick once it is `done`. */
+export const Tile = ({ icon, done }: { icon: IconName | Exclude<ReactNode, string>; done?: boolean }) => (
+  <span className={done ? "tile done" : "tile"}>
     {typeof icon === "string" ? <Icon name={icon as IconName} /> : icon}
+    {done && <Ticked />}
   </span>
 );
 

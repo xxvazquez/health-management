@@ -123,7 +123,7 @@ grant select, insert, update, delete on
   public.categories, public.food_items, public.supplement_items, public.habit_items, public.symptom_items, public.workout_items,
   public.food_logs, public.supplement_logs, public.habit_logs, public.symptom_logs,
   public.food_diary, public.supplement_diary, public.habit_diary, public.symptom_diary, public.workout_diary,
-  public.stool_logs, public.stool_options, public.workout_logs, public.workout_plans, public.period_logs, public.checkins, public.journal_entries, public.push_subscriptions, public.health_import_tokens,
+  public.stool_logs, public.stool_options, public.workout_logs, public.workout_plans, public.period_logs, public.checkins, public.meals, public.journal_entries, public.push_subscriptions, public.health_import_tokens,
   public.partner_invites, public.partner_links, public.notes,
   public.doctor_specialties, public.doctors, public.doctor_appointments, public.doctor_appointment_tasks
   to authenticated;
@@ -530,6 +530,24 @@ select public.test_assert_raises(
   $sql$insert into public.journal_entries (id, user_id, date, body)
        values ('99c00000-0000-0000-0000-00000000099c', '11111111-1111-1111-1111-111111111111', '2026-01-01', 'not mine')$sql$,
   'journal_entries: user_id cannot be spoofed on INSERT'
+);
+
+-- ============================================================================
+-- meals (PK is user_id + date + meal_tag — one row per meal of a day)
+-- ============================================================================
+
+select public.test_switch_user('11111111-1111-1111-1111-111111111111');
+insert into public.meals (user_id, date, meal_tag, note) values ('11111111-1111-1111-1111-111111111111', '2026-01-01', 'Lunch', 'A''s lunch');
+
+select public.test_switch_user('22222222-2222-2222-2222-222222222222');
+select public.test_assert(
+  (select count(*) from public.meals where note = 'A''s lunch') = 0,
+  'meals: user B cannot SELECT user A''s meal'
+);
+select public.test_assert_raises(
+  $sql$insert into public.meals (user_id, date, meal_tag, note)
+       values ('11111111-1111-1111-1111-111111111111', '2026-01-02', 'Lunch', 'Spoofed')$sql$,
+  'meals: user_id cannot be spoofed on INSERT'
 );
 
 -- ============================================================================

@@ -85,6 +85,7 @@ describe("every kind of record", () => {
   it.each(TABLE_NAMES)("%s is added offline, sent, changed and deleted", async (table) => {
     far.put("categories", { ...ONE.categories, user_id: ME });
     if (table === "symptom_logs" || table === "symptom_diary") far.put("symptom_items", { ...ONE.symptom_items, user_id: ME });
+    if (table === "food_logs") far.put("food_items", { ...ONE.food_items, user_id: ME });
     if (table === "workout_logs") far.put("workout_items", { ...ONE.workout_items, user_id: ME });
     if (table === "home_task_entries") far.put("home_tasks", { ...ONE.home_tasks, user_id: ME });
     if (table === "categories") far.drop("categories", { ...ONE.categories, user_id: ME });

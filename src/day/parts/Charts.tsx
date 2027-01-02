@@ -166,7 +166,7 @@ export function Columns({ label, groups, names = [], full = 0, line, small }: { 
   );
 }
 
-/** How often something was so at each of these places: a line for each thing, and a box for each place with more colour the larger its share. */
+/** How often something was so at each of these places, seven or four: a line for each thing, and a box for each place with more colour the larger its share. */
 export const Often = ({ names, lines }: { names: string[]; lines: { id: string; name: string; parts: { share: number; says: string }[] }[] }) => (
   <dl className="often">
     <div aria-hidden="true">

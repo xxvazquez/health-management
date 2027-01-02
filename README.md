@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, for stool, symptoms, how you feel, a journal, blood pressure, workout, supplements, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
+A personal health tracker for the phone, for stool, symptoms, how you feel, a journal, blood pressure, workout, meals, supplements, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
 
 Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -46,6 +46,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **From Apple Health** | A Shortcut on the iPhone sends the readings in Health by itself, by hand or on a day you choose. Only new ones are saved. Turned on in Settings, Apple Health |
 | **Workout** | Tap an exercise to add a weight, starting from the last one, and whatever else you record with it, such as the time beside the distance. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, choose what else to record with each, rename, sort, move or archive them |
+| **Meals** | Breakfast, lunch, dinner and snack, a morning and an afternoon one apart. Tap what was in it, or something you ate before to fill in all of it, or search for either. Say how much you liked it from 1 to 5, and add a note |
+| **Edit meals** | Add ingredients, put them in groups of your own, rename, search or archive them, and put the groups in your own order |
 | **Supplements** | What you take in the morning, the afternoon, at night or at any time of the day. A tap counts one dose, "1 of 2" when two are planned, and the + adds another one. In the app or on paper |
 | **Edit supplements** | Choose app or paper, say how often and how many, and in which part of the day. Sort, move or archive them. One can stay in the app only, also while the others are on paper |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
@@ -57,8 +59,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Notifications** | Your phone says who wrote, never what, and a tap opens the conversation. What is still unread comes back once the next morning, and **Remind** under a message asks again. On an iPhone only in the installed app |
 | **Print** | The sheets of a month as one PDF, for supplements, routines or home tasks, one page each for daily, weekly, monthly and yearly, with the groups on it. A whole month or from the 17th. Bank holidays can be crossed out for the groups chosen |
 | **Email reminder** | A home task can ask for one. It comes once the task is overdue, to both people, and its link opens Home |
-| **Weekly email** | Off until turned on in Settings. On Mondays it shows the results of the week before: stools by kind, the days of each symptom and feeling, how often mood, energy and overwhelm were low, middle or high, the last amount of each exercise, the days of each supplement and routine, and who did what at home. You choose which of them are in it |
-| **Trends** | How stools, exercises and routines changed, on how many days you had a symptom or felt low or high, on how many days you took each supplement, what goes with the cycle, and who did what at home. Over a week, 6 months, everything or a period of your own |
+| **Weekly email** | Off until turned on in Settings. On Mondays it shows the results of the week before: stools by kind, the days of each symptom and feeling, how often mood, energy and overwhelm were low, middle or high, the last amount of each exercise, what you ate on most days, at which meal and what you liked most, the days of each supplement and routine, and who did what at home. You choose which of them are in it |
+| **Trends** | How stools, exercises and routines changed, on how many days you had a symptom or felt low or high, what you ate on how many days and what you liked most, on how many days you took each supplement, what goes with the cycle, and who did what at home. Over a week, 6 months, everything or a period of your own |
 | **As you left it** | Diary, Trends and Home stay where and how they were when you go to another one, and also when the phone closes the app, until the day ends. A task, an exercise or a stool choice not saved yet opens again too |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, you see what differs, and when each was saved, and keep the old or the new one |
@@ -146,6 +148,7 @@ src/
     journal/          what only the journal uses, with its lock
     pressure/         what only blood pressure uses
     workout/          what only workout uses
+    meals/            what only meals use
     period/           the card of the period
     trends/           what only Trends uses
     home/             what home tasks, routines and supplements use, with the printed sheets

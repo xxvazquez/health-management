@@ -60,6 +60,8 @@ export const LINKS: Partial<Record<TableName, readonly [string, TableName]>> = {
   symptom_items: ["category_id", "categories"],
   workout_logs: ["item_id", "workout_items"],
   workout_items: ["category_id", "categories"],
+  food_logs: ["item_id", "food_items"],
+  food_items: ["category_id", "categories"],
   home_task_entries: ["task_id", "home_tasks"],
   notes: ["thread_root_id", "notes"],
 };

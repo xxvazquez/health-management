@@ -1,6 +1,6 @@
 # Data model
 
-What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**, **blood pressure**, **workout**, **supplements**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**, **blood pressure**, **workout**, **meals**, **supplements**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
@@ -8,6 +8,7 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**
 - [Journal](#journal)
 - [Blood pressure](#blood-pressure)
 - [Workout](#workout)
+- [Meals](#meals)
 - [Our home](#our-home)
 - [Routines](#routines)
 - [Supplements](#supplements)
@@ -29,7 +30,10 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**
 | `health_import_tokens` | The key with which the Shortcut of a person sends [readings from Health](architecture.md#from-apple-health), and when it last did | Added and deleted in Settings |
 | `workout_items` | The person's exercises | Added, renamed, archived, extra units turned on and off. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row, with what else was recorded | Added, changed, deleted |
-| `categories` | The groups of symptoms, and the group every exercise belongs to in the database | Of symptoms added, renamed and moved. Of exercises added when there is none |
+| `food_items` | The person's ingredients | Added, renamed, moved to another group, archived. Deleted only if nothing is recorded |
+| `food_logs` | One ingredient of one [meal](#meals) per row | Added, deleted |
+| `meals` | How much a meal was liked, and its note | Added, changed, deleted |
+| `categories` | The groups of symptoms and of ingredients, and the group every exercise belongs to in the database | Of symptoms and ingredients added, renamed and moved. Of exercises added when there is none |
 | `user_preferences` | The person's [settings](#settings), such as how the stool sheet is arranged | Changed |
 | `home_tasks` | The home tasks two people share, and the [routines](#routines) and [supplements](#supplements) of one | Added, changed, archived. Deleted only if nothing is recorded |
 | `home_task_entries` | One time a task was done, or several at once | Added, deleted |
@@ -245,6 +249,54 @@ erDiagram
 - **A weight has no hour of its own.** Within a day the one saved last, by `updated_at`, counts as the last. Changing an earlier one makes it the last.
 - The app doesn't show categories. A new exercise goes to "Cardio" if it is counted in minutes and to "Strength Training" otherwise, or to the person's first workout category if that one is missing.
 
+## Meals
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#d5e6d2", "primaryBorderColor": "#4c6a48", "primaryTextColor": "#1f2b30", "lineColor": "#4c6a48", "tertiaryColor": "#f1f7f0", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#f1f7f0"}}}%%
+erDiagram
+    USER ||--o{ FOOD_ITEMS : "chooses ingredients"
+    CATEGORIES ||--o{ FOOD_ITEMS : groups
+    FOOD_ITEMS ||--o{ FOOD_LOGS : "was in"
+    USER ||--o{ MEALS : "says of a meal"
+    FOOD_LOGS }o..o| MEALS : "same date and meal_tag"
+
+    FOOD_ITEMS {
+        uuid id PK
+        text name "unique per person"
+        uuid category_id FK
+        boolean is_archived "archived"
+        date created_date
+        timestamptz updated_at
+    }
+    FOOD_LOGS {
+        uuid id PK
+        uuid item_id FK
+        date date
+        text meal_tag "which meal, null: not by meal"
+        numeric value "how many times, never an amount"
+        uuid product_id "kept, always null here"
+        timestamptz updated_at
+    }
+    MEALS {
+        uuid user_id PK
+        date date PK
+        text meal_tag PK
+        smallint rating "1-5, null: not said"
+        text note
+        timestamptz updated_at
+    }
+```
+
+| `meal_tag` | In the app |
+|---|---|
+| `Breakfast`, `Lunch`, `Dinner` | The meal of that name |
+| `Morning snack`, `Afternoon snack` | Snack, Morning or Afternoon |
+| `Snack` | Snack, Unknown: nothing says which part of the day it was. No new one is made |
+| Null or anything else | Not by meal |
+
+- **A day without a row is unknown.**
+- **A row in `meals`** is there only once something was said of the meal. Emptied again, it stays with both null, and counts as nothing said.
+
 ## Our home
 
 ```mermaid
@@ -403,14 +455,14 @@ erDiagram
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z. The parts of the day stand under `supplements groups` once they were moved |
+| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `meals groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z. The parts of the day stand under `supplements groups` once they were moved |
 | `oneOffs` | The id of the category of the one-off symptoms. Absent = none was added |
 | `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`, and the category of the sliders of your own, with `"scale"`. Absent = all stand on Symptoms |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
 | `weeklyEmail` | The hour of the [weekly email](architecture.md#weekly-email), such as `"09:00"`. Absent or null = no email |
-| `weeklyWithout` | What that email leaves out, such as `{"stool": true, "home": true}`: `stool`, `symptoms`, `feelings`, `workout`, `supplements`, `routines` or `home`. Absent = everything is in it |
+| `weeklyWithout` | What that email leaves out, such as `{"stool": true, "home": true}`: `stool`, `symptoms`, `feelings`, `workout`, `meals`, `supplements`, `routines` or `home`. Absent = everything is in it |
 | `journalLock` | Whether the [journal is locked](architecture.md#the-lock). Absent = it isn't. The passkey is only on each device |
 | `pressureDeleted` | The readings from Health that were deleted, by their id, such as `{"c65e03c9-…": true}`, so that they don't come back |
 | `homeDates`, `routineDates`, `supplementDates` | Whether each home task, routine or supplement shows when it was last done. Absent = shown |

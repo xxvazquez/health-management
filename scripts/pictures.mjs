@@ -1,5 +1,5 @@
 // Writes src/day/parts/morePictures.ts, the pictures for tasks that Lucide
-// doesn't have, and src/day/symptoms/symptomPictures.ts. To add one, edit the list and run
+// doesn't have, src/day/symptoms/symptomPictures.ts and src/day/meals/foodPictures.ts. To add one, edit the list and run
 // NODE_USE_ENV_PROXY=1 node scripts/pictures.mjs
 import { writeFileSync } from "node:fs";
 
@@ -13,6 +13,9 @@ const USED = {
 /** For symptoms, from UIX Icons. */
 const SYMPTOMS = { uix: ["1.2.0", ["headache", "head-bandage", "migraine", "throat", "heartburn", "stomach-ache", "belly-pad", "bloating", "appetite-loss", "bad-odor", "uterus", "sore-throat", "cough", "dizziness", "mood-tired", "fatigue", "sleepy", "insomnia", "anxiety-symptom", "stress-symptom", "low-mood", "broken-nail", "toes", "neck-pain", "back-pain", "spine-curve", "joint-pain", "shoulder-pain", "chest-pain", "nerve-pain", "toothache", "head-battery-low", "head-tangle", "brain-fog", "dry-mouth", "thirst", "vomiting", "fever", "pain-face", "accuracy-target", "mood-calm", "mood-motivated", "mood-lonely", "mood-scale"]] };
 
+/** For ingredients and meals. */
+const FOODS = { hugeicons: ["1.2.37", ["egg-fried", "sandwich", "soup", "apple", "avocado", "banana", "bean", "bread-01", "broccoli", "carrot", "cheese", "cherry", "chocolate", "citrus", "corn", "croissant", "eggs", "fish-food", "glass-water", "grapes", "honey-01", "leafy-green", "milk-carton", "mushroom", "noodles", "nut", "orange", "organic-food", "pepper", "pumpkin", "rice-bowl-01", "watermelon", "wheat", "yogurt", "cookie", "coffee-01", "spoon-and-fork"]] };
+
 /** Each picture as a line of a file. Only the shapes, and which are filled: how thick a line is comes from where the picture stands. */
 async function linesOf(used) {
   const lines = [];
@@ -21,7 +24,7 @@ async function linesOf(used) {
     if (!answer.ok) throw new Error(`${set}: ${answer.status}`);
     const { icons } = await answer.json();
     for (const name of names) {
-      const shapes = [...icons[name].body.matchAll(/<(path|circle|rect)\b([^>]*)>/g)].map(([, tag, words]) => [
+      const shapes = [...icons[name].body.matchAll(/<(path|circle|rect|ellipse|line)\b([^>]*)>/g)].map(([, tag, words]) => [
         tag,
         Object.fromEntries([...words.matchAll(/([\w-]+)="([^"]*)"/g)].filter(([, word, value]) => !/^(fill|stroke)/.test(word) || (word === "fill" && value !== "none")).map(([, word, value]) => [word, value])),
       ]);
@@ -41,4 +44,9 @@ writeFileSync(
   "src/day/symptoms/symptomPictures.ts",
   `// Written by scripts/pictures.mjs. Pictures by UIX Icons (MIT), in public/licenses.txt.\nimport type { IconNode } from "../parts/pictures";\n\n/** Lines on a square of 24, by what they show. */\nexport const SYMPTOMS = {\n${symptoms.join("").replaceAll('"uix:', '"')}} satisfies Record<string, IconNode>;\n`,
 );
-console.log(`${lines.length + symptoms.length} pictures`);
+const foods = await linesOf(FOODS);
+writeFileSync(
+  "src/day/meals/foodPictures.ts",
+  `// Written by scripts/pictures.mjs. Pictures by Hugeicons (MIT), in public/licenses.txt.\nimport type { IconNode } from "../parts/pictures";\n\n/** Lines on a square of 24, by what they show. */\nexport const FOODS = {\n${foods.join("").replaceAll('"hugeicons:', '"')}} satisfies Record<string, IconNode>;\n`,
+);
+console.log(`${lines.length + symptoms.length + foods.length} pictures`);

@@ -5,6 +5,8 @@
 /* What one chooses from is as low as the icon of a row, and the space around it takes the tap. Numbers and days fill the row, and icons are square. */
 .day .tiles { --full: var(--text); position: relative; row-gap: 0; padding: 0 var(--side); }
 .day .tiles:has(.tile > svg) { grid-template-columns: repeat(7, var(--tile)); justify-content: space-between; }
+/* A few words share the whole width, with as much white above them as a search has. */
+.day .tiles.wide { padding-top: calc(12px - (var(--box) - var(--tile)) / 2); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .day .tiles > div { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .tiles button { position: relative; display: block; width: 100%; padding: calc((var(--box) - var(--tile)) / 2) 0; }
 .day .tiles button::after { content: ""; position: absolute; inset: 0 calc(var(--between) / -2); }

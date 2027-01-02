@@ -14,6 +14,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Journal](#journal)
 - [Blood pressure](#blood-pressure)
 - [Workout](#workout)
+- [Meals](#meals)
 - [Home tasks](#home-tasks)
 - [Routines](#routines)
 - [Supplements](#supplements)
@@ -44,7 +45,7 @@ One phone screen with three places at the bottom: Diary (`day` in the code, and 
 
 - The same screen on sample data and an imitated database (`DemoScreen.tsx`, `trial.ts`). It says that it shows sample data, and reaches nothing outside the browser.
 - What is added stays in the browser until the day ends. On a new day, or when the sample data itself has changed, it starts again.
-- The sample data (`sample` in `trial.ts`) is made up and the same for everyone. It goes back two years, dated from today, so every period of Trends can be tried: stool that is hard at first and gets softer, two weeks without a record, workouts and periods.
+- The sample data (`sample` in `trial.ts`) is made up and the same for everyone. It goes back two years, dated from today, so every period of Trends can be tried: stool that is hard at first and gets softer, two weeks without a record, workouts, meals and periods.
 - **Try the demo** on the sign-in page opens it, and its Settings lead back to sign in.
 
 ### Which project a build may use
@@ -80,7 +81,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Journal, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useMealsDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Journal, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Lock Journal, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
@@ -109,6 +110,9 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the icon of each |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
+| `src/day/meals/` | `meals.ts` | The rules: the parts of a meal, what a tap changes, what was eaten before, the search, new ingredients and groups. What the emails need too is in `_shared/meals.ts` |
+| | `useMealsDay`, `MealSheet`, `MealsEdit`, `FoodSheet`, `FoodIcon` | The card, one meal of one day, Edit meals, one ingredient, the icon of each |
+| | `useMeals.ts` | The ingredients, their groups and what was eaten on each day |
 | `src/day/trends/` | | [Trends](#trends) |
 | `src/day/home/` | `home.ts` | The rules: how often, who, what a circle on paper stands for, what a tap changes |
 | | `useHome.ts` | One list, the home tasks, the routines or the supplements (`WhichList`): its tasks, what was done, its people, words and settings |
@@ -188,8 +192,8 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Symptoms, How you feel, Journal, Blood pressure, Workout, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Supplements and Routines have a line with the day, all with "Back to today" |
+| An earlier day | Stool, Symptoms, How you feel, Journal, Blood pressure, Workout, Meals, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Meals, Supplements and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
 | Dates in Stool, How you feel, Journal, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, How you feel and Workout hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
@@ -211,6 +215,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | Journal | An entry alone in its day has its hour. Several are small squares | None |
 | Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | High, Low, Normal |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
+| Meals | A square for each meal recorded that day, one for both snacks | The meals ever recorded, A–Z |
 | Supplements | A square for each supplement taken that day | The supplements ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
 | Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |
@@ -447,6 +452,42 @@ Chosen for each exercise in Edit, such as minutes beside km. An exercise without
 - **Names:** two exercises can't share one, also when one is archived. Adding the name of an archived one brings that one back, unless it has numbers in another unit. The window then says so.
 - **Unit and deleting:** only while nothing is recorded, so numbers keep their meaning.
 - **Stored in:** [data model → Workout](data-model.md#workout).
+
+## Meals
+
+What was eaten, by ingredient. A card on Diary, after Workout, with a row for each meal. Once one is recorded it has a tick and says its ingredients.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
+flowchart LR
+    M("Breakfast") --> S("Search")
+    M --> B("Eaten before")
+    M --> G("Ingredients by group")
+    S -->|not there| N("New ingredient")
+    S --> R("Saved with the tap")
+    B --> R
+    G --> R
+    N --> R
+    classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
+    classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
+    class M,S,B,G,N screen
+    class R step
+```
+
+| What | Rule |
+|---|---|
+| Search | Each word typed begins a word of the name, whatever its accents. It finds ingredients, and meals eaten before with them. After a tap it is empty again, and the keyboard stays |
+| Eaten before | The same ingredients at this meal on other days, most often first and then the latest. A tap adds those that are missing, or takes all away when every one is there |
+| Snack | One row on the card and one in the calendar and Trends. Inside, Morning and Afternoon are apart, each with its own ingredients, rating and note. It opens on Morning before 12:00 |
+| Rating and note | How much it was liked, 1 to 5, and a note, for the whole meal |
+| A saved meal | Opens to read. The pencil changes it |
+| New ingredient | Asks for its group, one there is or a new one. One with the name of an archived one brings that back |
+| Not by meal | Ingredients recorded for a day without a meal. Only read, and never guessed into one |
+
+- **A day without a record is unknown,** never a day without food.
+- **Once a day:** an ingredient that two phones added to the same meal shows once.
+- **Never here:** calories, nutrients, and links with symptoms or stool.
+- **Deleting** a meal takes its ingredients, rating and note together. An ingredient goes only while nothing is recorded with it, otherwise it is archived.
 
 ## Home tasks
 
@@ -734,7 +775,7 @@ How things went over a period, up to today. It only reads the records and change
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from a card | The last icon on Stool, Symptoms, How you feel, Workout, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
+| Opened from a card | The last icon on Stool, Symptoms, How you feel, Workout, Meals, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### Workout
 
@@ -816,6 +857,19 @@ How things went over a period, up to today. It only reads the records and change
 - **The last 7 days** count in "9 days in all", but not in what is usual, in a change or in which days.
 - **Not here:** archived routines, and those only on paper.
 
+### Meals in Trends
+
+| Part of the card | What it says |
+|---|---|
+| **Days recorded** | On how many days of the period each ingredient was recorded, with a small column for every week, out of 7, and its first and last day. Those of most days stand first |
+| **At which meal** | For the same ingredients a box for each meal, with more colour the more often |
+| **Liked most** | The same ingredients together at one meal, when they were given 4 or 5 the last time it was said, and how many times they were eaten |
+| **One ingredient, opened** | The same larger, and how many times at each meal |
+
+- **A day counts once,** however often the ingredient was eaten. An ingredient recorded without a meal counts for its day.
+- **Never more or less than before,** because a day without a record is unknown. A week without any meal is a gap.
+- **Not here:** archived ingredients.
+
 ### Supplements in Trends
 
 | Part of the card | What it says |
@@ -870,14 +924,15 @@ Who did what, out of what was recorded. The card is there once two people are li
 |---|---|
 | `shares.ts` | Who did how much at home, and how often a task is planned |
 | `routines.ts` | On how many days of each week a routine was done, what is usual, and on which weekdays |
+| `meals.ts` | On which days each ingredient was recorded, week by week. At which meal, and what was liked, comes from `_shared/meals.ts` |
 | `supplements.ts` | On which days each supplement was recorded, its first and last record, and the doses of a day |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
 | `stools.ts` | Everything counted for stool: kinds, days, weeks and months, rhythm, phases, symptoms and minutes |
 | `marked.ts` | On how many days each symptom and feeling was recorded, how often an answer was low, in the middle or high, and both by phase |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
-| `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
+| `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `MealsWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
 | `FeltWeeks` | What is answered from 1 to 5 on the card of How you feel |
-| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel, Supplements and Routines share it |
+| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel, Meals, Supplements and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
 | `StoolSections` | The other parts of the stool card: days between, time of the day, cycle, symptoms and minutes |
@@ -890,9 +945,9 @@ Who did what, out of what was recorded. The card is there once two people are li
 | Off or on | In Settings, off at first, for each person apart (`weeklyEmail` in the preferences). Not in the demo |
 | When | Mondays, at the hour chosen, 9:00 at first, in the time zone of the email reminder |
 | Contents | "Your week is ready", the days of that week, a card with the results of each area and a link to `/trends` |
-| Areas | Chosen in Settings: Stool, Symptoms, How you feel, Workout, Supplements, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
+| Areas | Chosen in Settings: Stool, Symptoms, How you feel, Workout, Meals, Supplements, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
 | Nothing recorded | An area without a record has no card, and a week without any has no email. An area hidden in Settings and everything archived are left out, as on Trends. Our home needs two linked people |
-| Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts`. How a record counts stands in `supabase/functions/_shared/records.ts`, the same for the app and the email |
+| Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts`. How a record counts stands in `supabase/functions/_shared/records.ts`, and for meals in `_shared/meals.ts`, the same for the app and the email |
 
 | Card | Shows |
 |---|---|
@@ -900,6 +955,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | **Symptoms** | On how many of the 7 days each was recorded, the most first, and at the top the days with any. Two records on a day count once. A day without one is unknown. One-off symptoms aren't in it |
 | **How you feel** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were low 1–2, middle 3 and high 4–5, never an average. Below it the days of each feeling, as in Symptoms |
 | **Workout** | On how many days, and the last amount of each exercise and below it whatever else was recorded, with an arrow as on the card when it was more or less than on the day before it, in the order of Diary |
+| **Meals** | The parts of [its card in Trends](#meals-in-trends) for that week, with the first five of each and how many there are, "5 of 15" |
 | **Supplements** | On how many days each was recorded, however many doses, the most first. From a sheet by the week or month it says how often, "2 times on paper". One without a record isn't there |
 | **Routines** | On how many days each was marked, or how often one that comes less often. One that wasn't marked is unknown, so it isn't there, never 0 |
 | **Our home** | How often each of the two did something. Done together counts for both, and once in all |
@@ -936,14 +992,14 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Press`, `Word`, `ShowAll`, `Act` | A box to tap and a word to tap, the only two buttons with words, the word on a heading that shows all of a long list, and the icon at the end of a row |
 | `Facts` | What a record holds, to read |
 | `Compared` | Two versions of a record beside each other, with only what differs |
-| `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box. Settings and Help are made of these |
+| `Line`, `Row`, `Tile` | One line of a list; the usual one, with a picture, a name with a note under it, and something at the right; an icon in a box, with a tick once it is `done`. Settings and Help are made of these |
 | `Toggle`, `Switch` | What a heading or a row turns on or off; the switch by itself in a row of `Fields`. Choosing between several is for boxes |
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: under a heading that starts closed, two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search. That file is large, so it is fetched when a form with the choice opens, and All says so while it still loads |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it. Without `open` it opens a calendar, whose icon stands there instead |
 | `shade.ts` | How dark the box of a number is, from 1 to 5, in the week and in the calendar |
 | `Slider` | A bar with a part for each number, at the right of a row, filled up to the answer. Without one nothing is filled |
-| `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
+| `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons, or sharing the whole width (`wide`) for words |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right. More than planned says how many times (`over`) |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap, in red with an icon once late |
@@ -956,7 +1012,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Split` | Several things that share a box: how often each person did something, in its halves, on paper and in the calendar. With `piled` one below the other, as the readings of a day |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters. Each is loaded once, also for a closed card, and then kept on the device (`localStorage`), so it is there at once |
-| `SearchBox` | The field at the top of a list, which shows less of it with every letter: the icons and the journal |
+| `SearchBox` | The field at the top of a list, which shows less of it with every letter: the icons, the journal and the ingredients |
 | `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends, and one that is `tall` fills its sheet |
 | `NewTag` | "New", or how many are |
 | `OwnChoice` | A row that offers the words in use, or a new one |

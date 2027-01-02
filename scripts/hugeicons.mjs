@@ -70,6 +70,7 @@ const USED = {
   wipes: "towels",
   routines: "check-list",
   supplements: "medicine-02",
+  meals: "spoon-and-fork",
   print: "printer",
   onPaper: "task-01",
   walk: "walking",

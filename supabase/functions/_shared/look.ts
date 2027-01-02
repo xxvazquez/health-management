@@ -42,6 +42,7 @@ export const AREAS = {
   symptoms: { name: "Symptoms", icon: "email-symptoms.png", s: "#b5aecb" },
   feelings: { name: "How you feel", icon: "email-feelings.png", s: "#d2b9c8", gain: "#a27b93" },
   workout: { name: "Workout", icon: "email-workout.png", s: "#b0bccd" },
+  meals: { name: "Meals", icon: "email-meals.png", s: "#b3d6ae", gain: "#6f966a" },
   supplements: { name: "Supplements", icon: "email-supplements.png", s: "#a6cfcd" },
   routines: { name: "Routines", icon: "email-routines.png", s: "#d3c9b3" },
   home: { name: "Our home", icon: "email-home.png", s: "#85a9a3" },
@@ -180,6 +181,19 @@ export const splitsOf = (area: Area, splits: Split[], means: Pick<Part, "name" |
     .join("")}<tr><td style="padding:0 ${LOOK.side}px 12px;">${namesOf(area, means)}</td></tr></table>`;
 /** "1 low, 2 middle, 3 high". */
 export const partsIn = (parts: Part[]) => parts.map(({ n, name }) => `${n} ${name}`).join(", ");
+
+/** A name, and a box for each place with more colour the larger its share. The `names` of the places stand above. */
+export interface Places {
+  name: string;
+  parts: { share: number; says: string }[];
+}
+export const placesOf = (area: Area, names: string[], places: Places[]) => {
+  const wide = 30;
+  const first = (text: string) => `<td style="padding:0 12px 0 ${LOOK.side}px;${letters("text", LOOK.ink)}${BREAKS}">${text}</td>`;
+  const cell = (text: string, i: number, more: string) => `<td width="${wide}" align="center" style="width:${wide}px;padding:2px ${i === names.length - 1 ? LOOK.side : 1}px 2px 1px;${NOTE}">${text && `<div${more}>${text}</div>`}</td>`;
+  const row = ({ name, parts }: Places) => `<tr>${first(safe(name))}${parts.map(({ share, says }, i) => cell("&nbsp;", i, ` role="img" aria-label="${safe(says)}" style="height:28px;border-radius:4px;background:${mix(area.gain ?? area.s, 0.08 + 0.9 * share, tintOf(area))};"`)).join("")}</tr>`;
+  return `${WIDE}><tr>${first("")}${names.map((name, i) => cell(name, i, "")).join("")}</tr>${places.map(row).join("")}<tr><td height="10" style="height:10px;font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
+};
 
 /** A heading inside a card, and at its right a word about all of what stands below it. */
 export const bandOf = (area: Area, heading: string, end = "") => {

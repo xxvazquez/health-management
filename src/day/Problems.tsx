@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Entry } from "@/data/store";
 import { MISSING_LINK } from "@/data/sync";
-import type { Row } from "@/data/tables";
+import type { Row, TableName } from "@/data/tables";
 import { amountIn } from "../../supabase/functions/_shared/records";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
@@ -12,6 +12,8 @@ import { DATES, doneFrom, homeSettings, inGroups, isDated, LIST_NAMES, listOf, o
 import { LISTS, useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
+import { useMeals } from "./meals/useMeals";
+import { foodGroupsFrom } from "./meals/meals";
 import { Press } from "./parts/Button";
 import { Compared, differing } from "./parts/Compared";
 import { Facts, type Fact } from "./parts/Facts";
@@ -89,11 +91,14 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
 const isSymptom = ({ table, row, base }: Entry) => table.startsWith("symptom_") || (table === "categories" && (row ?? base)?.item_type === "symptom");
 const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
 
+const FOOD_TABLES: TableName[] = ["food_items", "food_logs", "meals"];
+const isMeal = ({ table, row, base }: Entry) => FOOD_TABLES.includes(table) || (table === "categories" && (row ?? base)?.item_type === "food");
+
 const isHome = ({ table }: Entry) => table.startsWith("home_");
 /** The list a task is in, and for anything else of these tables the home. */
 const listIn = ({ table, row, base }: Entry): ListName => (table === "home_tasks" ? listOf(row ?? base ?? {}) : "home");
 const isMessage = ({ table }: Entry) => table === "notes";
-const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isHome(entry) ? listIn(entry) : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "journal_entries" ? "journal" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isHome(entry) ? listIn(entry) : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "journal_entries" ? "journal" : entry.table === "blood_pressure" ? "pressure" : isMeal(entry) ? "meals" : isWorkout(entry) ? "workout" : "stool");
 
 /** The day of a reading, which has only its moment. */
 const dayIn = (row: Row) => wholeDay(dayOf(new Date(String(row.measured_at))));
@@ -106,8 +111,8 @@ function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "home_tasks") return `${LISTS[listIn(entry)].title}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
-  const kind = isSymptom(entry) ? AREAS.symptoms.name : entry.table === "checkins" ? AREAS.feelings.name : isWorkout(entry) ? "Workout" : "Stool";
-  if (!["stool_logs", "workout_logs", "symptom_logs", "symptom_diary", "checkins"].includes(entry.table)) return `Edit ${kind.toLowerCase()}`;
+  const kind = isSymptom(entry) ? AREAS.symptoms.name : entry.table === "checkins" ? AREAS.feelings.name : isMeal(entry) ? AREAS.meals.name : isWorkout(entry) ? "Workout" : "Stool";
+  if (!["stool_logs", "workout_logs", "symptom_logs", "symptom_diary", "checkins", "food_logs", "meals"].includes(entry.table)) return `Edit ${kind.toLowerCase()}`;
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
 
@@ -128,6 +133,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
     { name: "Order of symptoms", value: symptomsFrom(rows("symptom_items"), preferences).map((symptom) => symptom.name).join(", ") },
     ...(["symptoms", "feelings"] as const).map((card) => ({ name: `${AREAS[card].name}, order of groups`, value: groupsFrom(rows("categories"), preferences, card).map((group) => group.name).join(", ") })),
+    { name: `${AREAS.meals.name}, order of groups`, value: foodGroupsFrom(rows("categories"), preferences).map((group) => group.name).join(", ") },
     ...LIST_NAMES.map((list) => ({ name: `${LISTS[list].title}, order of groups`, value: inGroups(tasksFrom(rows("home_tasks"), list), list, preferences).map((group) => group.name).join(", ") })),
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days shown", value: String(daysShown(preferences)) },
@@ -144,6 +150,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
   const { rows } = useData();
   const { exercises } = useWorkout();
   const { symptoms, groups } = useSymptoms().all;
+  const { foods, groups: kinds } = useMeals();
   const { us, tasks, names } = useHome("home");
   const [{ tasks: supplements }, { tasks: routines }] = [useHome("supplements"), useHome("routines")];
   const stoolFacts = useStoolFacts();
@@ -168,6 +175,9 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, ...(row.value === null || row.value === undefined ? [] : [{ name: "Number", value: String(row.value) }])];
     if (table === "symptom_diary") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Note", value: String(row.content ?? "") }];
     if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, symptoms.some(({ id, scale }) => id === row.id && scale) ? { name: "Answer", value: "Slider from 1 to 5" } : symptoms.some(({ id, once }) => id === row.id && once) ? { name: "Group", value: ONCE } : { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
+    if (table === "food_logs") return [{ name: "Ingredient", value: foods.find((food) => food.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Meal", value: String(row.meal_tag ?? "Not by meal") }];
+    if (table === "meals") return [{ name: "Day", value: wholeDay(String(row.date)) }, { name: "Meal", value: String(row.meal_tag) }, { name: "Liked", value: row.rating ? `${row.rating} of 5` : "" }, { name: "Note", value: String(row.note ?? "") }];
+    if (table === "food_items") return [{ name: "Name", value: String(row.name) }, { name: "Group", value: kinds.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
     if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, ...FEELINGS.map(({ id, name }) => ({ name, value: String(row[id] ?? "") })), { name: "Note", value: String(row.note ?? "") }, { name: "Note about symptoms", value: String(row.symptoms_note ?? "") }];
     if (table === "home_task_entries") {
       const [did] = doneFrom([row], us);

@@ -72,6 +72,7 @@ await forEmail("workout", hugeicon("workout"), token("ink"));
 await forEmail("routines", hugeicon("routines"), token("ink"));
 await forEmail("symptoms", hugeicon("symptoms"), token("ink"));
 await forEmail("feelings", hugeicon("feelings"), token("ink"));
+await forEmail("meals", hugeicon("meals"), token("ink"));
 await forEmail("supplements", hugeicon("supplements"), token("ink"));
 await forEmail("up", hugeicon("up"), token("more"), { size: 16 });
 await forEmail("down", hugeicon("down"), token("less"), { size: 16 });

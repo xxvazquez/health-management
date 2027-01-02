@@ -23,7 +23,7 @@ import { canPush, nameFor, pushTo, unreadOf } from "../_shared/push.ts";
 import { unreadTold } from "../_shared/unread.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
 import { STEPS } from "../_shared/records.ts";
-import { feelingsWeek, homeWeek, isWeekly, lastOfEach, routinesWeek, shownTo, stoolWeek, supplementsWeek, symptomsWeek, weekBefore, weeklyEmail, weeklyExample, workoutWeek, type CheckinRow, type DoneRow, type ExerciseRow, type FeelingGroups, type ItemRow, type LeftOut, type LiftRow, type LogRow, type Result } from "./weekly.ts";
+import { feelingsWeek, homeWeek, isWeekly, lastOfEach, mealsWeek, routinesWeek, shownTo, stoolWeek, supplementsWeek, symptomsWeek, weekBefore, weeklyEmail, weeklyExample, workoutWeek, type CheckinRow, type DoneRow, type ExerciseRow, type FeelingGroups, type ItemRow, type LeftOut, type LiftRow, type LogRow, type MealRows, type Result } from "./weekly.ts";
 
 /** From when on the phones are reminded of unread messages. */
 const UNREAD_AT = "09:00";
@@ -120,6 +120,14 @@ async function resultsOf({ user_id: person, hidden, without, order, symptoms, fe
       const lifts = read(await logs().gte("date", from).lte("date", to)) as LiftRow[];
       const before = await Promise.all(lastOfEach(lifts).map(async ({ item_id, date }) => read(await logs().eq("item_id", item_id).lt("date", date).order("date", { ascending: false }).order("updated_at", { ascending: false }).limit(1)) as LiftRow[]));
       return workoutWeek(exercises, lifts, before.flat(), order);
+    },
+    meals: async () => {
+      const inWeek = (table: string, columns: string) => supabase.from(table).select(columns).eq("user_id", person).gte("date", from).lte("date", to);
+      return mealsWeek({
+        foods: read(await supabase.from("food_items").select("id, name, is_archived").eq("user_id", person)) as MealRows["foods"],
+        logs: read(await inWeek("food_logs", "item_id, date, meal_tag")) as unknown as MealRows["logs"],
+        about: read(await inWeek("meals", "date, meal_tag, rating")) as unknown as MealRows["about"],
+      });
     },
     supplements: async () => {
       const supplements = read(await own(true)) as { id: string; name: string }[];
