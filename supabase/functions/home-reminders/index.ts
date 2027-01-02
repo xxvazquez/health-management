@@ -115,8 +115,8 @@ async function resultsOf({ user_id: person, hidden, without, order, symptoms, fe
     symptoms: async () => symptomsWeek(await items(), await logs(), feelings, symptoms),
     feelings: async () => feelingsWeek(read(await supabase.from("checkins").select("date, mood, energy, overwhelm").eq("user_id", person).gte("date", from).lte("date", to)) as CheckinRow[], await items(), await logs(), feelings, symptoms),
     workout: async () => {
-      const exercises = read(await supabase.from("workout_items").select("id, name, unit").eq("user_id", person).eq("is_archived", false).neq("unit", STEPS)) as ExerciseRow[];
-      const logs = () => supabase.from("workout_logs").select("item_id, date, weight_kg, updated_at").eq("user_id", person);
+      const exercises = read(await supabase.from("workout_items").select("id, name, unit, extra_units").eq("user_id", person).eq("is_archived", false).neq("unit", STEPS)) as ExerciseRow[];
+      const logs = () => supabase.from("workout_logs").select("item_id, date, weight_kg, extras, updated_at").eq("user_id", person);
       const lifts = read(await logs().gte("date", from).lte("date", to)) as LiftRow[];
       const before = await Promise.all(lastOfEach(lifts).map(async ({ item_id, date }) => read(await logs().eq("item_id", item_id).lt("date", date).order("date", { ascending: false }).order("updated_at", { ascending: false }).limit(1)) as LiftRow[]));
       return workoutWeek(exercises, lifts, before.flat(), order);

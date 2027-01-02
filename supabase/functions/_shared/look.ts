@@ -114,18 +114,20 @@ export const itemsOf = (area: Area, items: Item[]) =>
 export interface Line {
   name: string;
   value: string;
+  /** What else was recorded with it, smaller below it. */
+  also?: string;
   /** Whether it was more or less than the time before, and that in words. */
   change?: { by: number; says: string };
 }
 /** The arrow stands before the answer, as on a card in the app, so that every answer ends at the margin. */
 export const linesOf = (area: Area, lines: Line[]) =>
   `${WIDE}>${lines
-    .map(({ name, value, change }, i) => {
+    .map(({ name, value, also, change }, i) => {
       const cell = `height:${LOOK.box - 12}px;padding-top:6px;padding-bottom:6px;${lineOf(area, i)}${letters("text", LOOK.ink)}`;
       const arrow = change?.by ? picture(change.by > 0 ? "email-up.png" : "email-down.png", 16, safe(change.says), "inline-block;vertical-align:middle;margin-right:4px") : "";
       return (
         `<tr><td style="${cell}padding-left:${LOOK.side}px;${BREAKS}">${safe(name)}</td>` +
-        `<td align="right" style="${cell}padding-left:12px;padding-right:${LOOK.side}px;text-align:right;white-space:nowrap;">${arrow}<span style="vertical-align:middle;">${safe(value)}</span></td></tr>`
+        `<td align="right" style="${cell}padding-left:12px;padding-right:${LOOK.side}px;text-align:right;white-space:nowrap;">${arrow}<span style="vertical-align:middle;">${safe(value)}</span>${also ? `<div style="${letters("label", LOOK.ink2)}line-height:${high(LOOK.label)}px;">${safe(also)}</div>` : ""}</td></tr>`
       );
     })
     .join("")}</table>`;

@@ -1,6 +1,6 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { amountIn, changeIn, rounded, STEPS, UNIT, unitOf as counted } from "../../../supabase/functions/_shared/records";
+import { amountIn, changeIn, extrasIn, extrasText, rounded, STEPS, UNIT, unitOf as counted } from "../../../supabase/functions/_shared/records";
 import { inOrderOf, savePrefs, withOrder } from "../parts/preferences";
 import { shadeOf } from "../parts/shade";
 import { sameWord, sortedBy, tidy } from "../parts/words";
@@ -39,14 +39,11 @@ export const unitOf = (unit: string) => ({ ...counted(unit), ...ALSO[unit] });
 export const unitTitle = (unit: string) => (unit in UNIT || unit in ALSO ? unitOf(unit).title : unit);
 export const amount = (lift: Pick<Lift, "weight_kg">, exercise: Exercise) => amountIn(lift.weight_kg, exercise.unit);
 /** What else was recorded with it: "25 min, 210 kcal". Empty without any. */
-export const extraText = ({ extras }: Lift, exercise: Exercise) => extrasOf(exercise, [{ extras }]).map((unit) => amountIn(extras[unit], unit)).join(", ");
+export const extraText = ({ extras }: Lift, exercise: Exercise) => extrasText(exercise.extras, extras);
 /** All of it: "5 km, 25 min". */
 export const wholeText = (lift: Lift, exercise: Exercise) => [amount(lift, exercise), extraText(lift, exercise)].filter(Boolean).join(", ");
-/** The extra units these records have, in the order of the exercise. One that isn't asked for any more comes last. */
-export const extrasOf = (exercise: Exercise, lifts: Pick<Lift, "extras">[]) => {
-  const there = new Set(lifts.flatMap(({ extras }) => Object.keys(extras)));
-  return [...exercise.extras.filter((unit) => there.has(unit)), ...[...there].filter((unit) => !exercise.extras.includes(unit)).sort()];
-};
+/** The extra units these records have, in the order of the exercise. */
+export const extrasOf = (exercise: Exercise, lifts: Pick<Lift, "extras">[]) => extrasIn(exercise.extras, lifts.map(({ extras }) => extras));
 /** The records that have this extra, with it in the place of the main number. */
 export const liftsIn = (lifts: Lift[], unit: string): Lift[] => lifts.flatMap((lift) => (unit in lift.extras ? [{ ...lift, weight_kg: lift.extras[unit] }] : []));
 

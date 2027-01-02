@@ -1,7 +1,7 @@
 import { addDays, daysAndMonth, noon } from "../_shared/days.ts";
 import { isDaily, type Covers, type Repeat } from "../_shared/homeDue.ts";
 import { AREAS, bandOf, barOf, emailPage, linesOf, partsIn, SITE, splitsOf, type AreaName, type Line, type Part, type Shown, type Split } from "../_shared/look.ts";
-import { added, amountIn, BANDS, changeIn, FEELINGS, kindsOf, levelOf, rounded, shareFrom, some, times } from "../_shared/records.ts";
+import { added, amountIn, BANDS, changeIn, extrasText, FEELINGS, kindsOf, levelOf, rounded, shareFrom, some, times } from "../_shared/records.ts";
 import type { Now } from "./due.ts";
 
 const MONDAY = 1;
@@ -115,11 +115,13 @@ export interface ExerciseRow {
   id: string;
   name: string;
   unit: string | null;
+  extra_units: string[] | null;
 }
 export interface LiftRow {
   item_id: string;
   date: string;
   weight_kg: number;
+  extras: Record<string, number> | null;
   updated_at: string;
 }
 /** The last one of each exercise. Within a day only the time of saving tells which came last. */
@@ -127,17 +129,18 @@ export function lastOfEach(lifts: LiftRow[]): LiftRow[] {
   const sorted = [...lifts].sort((a, b) => (a.date === b.date ? Date.parse(a.updated_at) - Date.parse(b.updated_at) : a.date < b.date ? -1 : 1));
   return [...new Map(sorted.map((lift) => [lift.item_id, lift])).values()];
 }
-/** The last amount of each exercise, in the person's `order`, and how it compares with `before`, the last one of an earlier day. */
+/** The last amount of each exercise with what else was recorded, in the person's `order`, and how it compares with `before`, the last one of an earlier day. */
 export function workoutWeek(exercises: ExerciseRow[], lifts: LiftRow[], before: LiftRow[], order: string[] | null): Result | null {
   const known = lifts.filter(({ item_id }) => exercises.some(({ id }) => id === item_id));
   if (isEmpty(known)) return null;
   const last = lastOfEach(known);
-  const lines = inOrder(exercises, order).flatMap(({ id, name, unit }) => {
+  const lines = inOrder(exercises, order).flatMap(({ id, name, unit, extra_units }) => {
     const lift = last.find((one) => one.item_id === id);
     if (!lift) return [];
     const [now, then] = [Number(lift.weight_kg), before.find((one) => one.item_id === id)];
     const by = then && rounded(now - Number(then.weight_kg));
-    return [{ name, value: amountIn(now, unit ?? "kg"), ...(by !== undefined && { change: { by, says: changeIn(by, unit ?? "kg") } }) }];
+    const also = extrasText(extra_units ?? [], lift.extras ?? {});
+    return [{ name, value: amountIn(now, unit ?? "kg"), ...(also && { also }), ...(by !== undefined && { change: { by, says: changeIn(by, unit ?? "kg") } }) }];
   });
   return { area: "workout", end: some(new Set(known.map(({ date }) => date)).size, "day"), lines };
 }
@@ -197,7 +200,7 @@ const WHY = "You get this on Mondays. Change it in Settings.";
 const TRENDS = `${SITE}/trends/`;
 
 const inWords = ({ lines = [], parts = [], levels = [] }: Told) => [
-  ...lines.map(({ name, value, change }) => `${name}: ${value}${change?.by ? `, ${change.says}` : ""}`),
+  ...lines.map(({ name, value, also, change }) => `${name}: ${value}${also ? `, ${also}` : ""}${change?.by ? `, ${change.says}` : ""}`),
   ...parts.map(({ name, n }) => `${name}: ${n}`),
   ...levels.map(({ name, value, parts: own }) => `${name}: ${value}, ${partsIn(own)}`),
 ];
@@ -220,8 +223,8 @@ export function weeklyEmail(monday: string, results: Result[]): { subject: strin
 /** The email with a made-up week, to see how it looks in an inbox. */
 export function weeklyExample(monday: string) {
   const { from: date } = weekBefore(monday);
-  const exercise = (name: string, unit = "kg") => ({ id: name, name, unit });
-  const lift = (item_id: string, weight_kg: number, day = date) => ({ item_id, date: day, weight_kg, updated_at: day });
+  const exercise = (name: string, unit = "kg", extra_units: string[] = []) => ({ id: name, name, unit, extra_units });
+  const lift = (item_id: string, weight_kg: number, day = date, extras = {}) => ({ item_id, date: day, weight_kg, extras, updated_at: day });
   const done = (task_id: string, amount: number, person_id: string | null = "me") => Array.from({ length: amount }, (_, i) => ({ task_id, date: addDays(date, i % 7), covers: "day" as const, amount: 1, person_id }));
   const routines = { "Balanced breakfast": 6, "15-minute walk": 5, "Dinner by 21:00": 4, "Night routine": 6 };
   const supplements = { Magnesium: 7, "Vitamin D": 6, Iron: 3 };
@@ -239,7 +242,7 @@ export function weeklyExample(monday: string) {
     stoolWeek([2, 3, 4, 4, 3, 6].map((type) => ({ bristol_scores: [type] }))),
     symptomsWeek(items, logs, groups, null),
     feelingsWeek(checkins, items, logs, groups, null),
-    workoutWeek([exercise("Bench Press"), exercise("Deadlift"), exercise("Row Machine", "minutes"), exercise("Squat")], [lift("Bench Press", 42.5), lift("Deadlift", 77.5, addDays(date, 3)), lift("Row Machine", 15), lift("Squat", 57.5)], [lift("Bench Press", 40), lift("Deadlift", 75), lift("Row Machine", 15), lift("Squat", 60)], null),
+    workoutWeek([exercise("Bench Press"), exercise("Cycling", "km", ["minutes"]), exercise("Deadlift"), exercise("Row Machine", "minutes"), exercise("Squat")], [lift("Bench Press", 42.5), lift("Cycling", 12, addDays(date, 2), { minutes: 44 }), lift("Deadlift", 77.5, addDays(date, 3)), lift("Row Machine", 15), lift("Squat", 57.5)], [lift("Bench Press", 40), lift("Deadlift", 75), lift("Row Machine", 15), lift("Squat", 60)], null),
     supplementsWeek(Object.keys(supplements).map((name) => ({ id: name, name })), Object.entries(supplements).flatMap(([name, days]) => done(name, days))),
     routinesWeek(Object.keys(routines).map((name) => ({ id: name, name, repeat: "daily" })), Object.entries(routines).flatMap(([name, days]) => done(name, days))),
     homeWeek([...done("", 12), ...done("", 9, "partner")], "me", "Partner", null),

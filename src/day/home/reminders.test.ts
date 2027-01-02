@@ -58,12 +58,14 @@ it("writes the results of the week in a card for each area, and names as they we
 const entry = (task_id: string, date: string, more: Partial<DoneRow> = {}): DoneRow => ({ task_id, date, covers: "day", amount: 1, person_id: "me", ...more });
 
 it("compares the last weight of the week with that of an earlier day, in the person's order", () => {
-  const lift = (item_id: string, date: string, weight_kg: number, updated_at = `${date}T10:00:00Z`) => ({ item_id, date, weight_kg, updated_at });
-  const exercises = [{ id: "s", name: "Squat", unit: "kg" }, { id: "b", name: "Bench", unit: "kg" }, { id: "r", name: "Row", unit: "minutes" }, { id: "x", name: "Not done", unit: "kg" }];
-  const week = [lift("b", "2026-12-23", 41, "2026-12-23T11:00:00Z"), lift("b", "2026-12-23", 50, "2026-12-23T09:00:00Z"), lift("s", "2026-12-21", 60), lift("r", "2026-12-23", 15), lift("archived", "2026-12-24", 9)];
+  const lift = (item_id: string, date: string, weight_kg: number, updated_at = `${date}T10:00:00Z`, extras: Record<string, number> | null = null) => ({ item_id, date, weight_kg, extras, updated_at });
+  const exercises = [{ id: "s", name: "Squat", unit: "kg" }, { id: "b", name: "Bench", unit: "kg" }, { id: "r", name: "Row", unit: "minutes" }, { id: "x", name: "Not done", unit: "kg" }].map((exercise) => ({ ...exercise, extra_units: exercise.id === "r" ? ["km"] : null }));
+  const week = [lift("b", "2026-12-23", 41, "2026-12-23T11:00:00Z"), lift("b", "2026-12-23", 50, "2026-12-23T09:00:00Z"), lift("s", "2026-12-21", 60), lift("r", "2026-12-23", 15, undefined, { kcal: 90, km: 3 }), lift("archived", "2026-12-24", 9)];
   const { end, lines } = workoutWeek(exercises, week, [lift("b", "2026-12-16", 42.5), lift("r", "2026-12-16", 15)], ["r", "s"])!;
   expect(end).toBe("2 days");
   expect(lines!.map(({ name, value, change }) => [name, value, change?.by])).toEqual([["Row", "15 min", 0], ["Squat", "60 kg", undefined], ["Bench", "41 kg", -1.5]]);
+  // What else was recorded, in the order of the exercise, and only where there is any.
+  expect(lines!.map(({ also }) => also)).toEqual(["3 km, 90 kcal", undefined, undefined]);
   expect(workoutWeek(exercises, [lift("archived", "2026-12-24", 9)], [], null)).toBeNull();
 });
 

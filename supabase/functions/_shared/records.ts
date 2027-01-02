@@ -31,6 +31,13 @@ export const UNIT: Record<string, Counted> = {
 };
 export const unitOf = (unit: string): Counted => UNIT[unit] ?? { short: unit, title: "Amount", step: 1, up: "more", down: "less", best: "most" };
 export const amountIn = (value: number, unit: string) => `${value} ${value === 1 && unit === "reps" ? "rep" : unitOf(unit).short}`;
+/** The extra units these records have, in the order of the exercise. One that isn't asked for any more comes last. */
+export function extrasIn(units: string[], records: Record<string, number>[]): string[] {
+  const there = new Set(records.flatMap((extras) => Object.keys(extras)));
+  return [...units.filter((unit) => there.has(unit)), ...[...there].filter((unit) => !units.includes(unit)).sort()];
+}
+/** What else was recorded: "25 min, 210 kcal". Empty without any. */
+export const extrasText = (units: string[], extras: Record<string, number>) => extrasIn(units, [extras]).map((unit) => amountIn(extras[unit], unit)).join(", ");
 /** Counted by the phone, not lifted. */
 export const STEPS = "steps";
 /** Two decimals, so that 1.25 can be added again and again. */

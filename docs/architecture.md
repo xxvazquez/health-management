@@ -865,7 +865,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | **Stool** | How many, and how many were hard, normal and loose. One of two kinds is half of each |
 | **Symptoms** | On how many of the 7 days each was recorded, the most first, and at the top the days with any. Two records on a day count once. A day without one is unknown. One-off symptoms aren't in it |
 | **How you feel** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were low 1–2, middle 3 and high 4–5, never an average. Below it the days of each feeling, as in Symptoms |
-| **Workout** | On how many days, and the last amount of each exercise with an arrow before it, as on the card, when it was more or less than on the day before it, in the order of Diary |
+| **Workout** | On how many days, and the last amount of each exercise and below it whatever else was recorded, with an arrow as on the card when it was more or less than on the day before it, in the order of Diary |
 | **Supplements** | On how many days each was recorded, however many doses, the most first. From a sheet by the week or month it says how often, "2 times on paper". One without a record isn't there |
 | **Routines** | On how many days each was marked, or how often one that comes less often. One that wasn't marked is unknown, so it isn't there, never 0 |
 | **Our home** | How often each of the two did something. Done together counts for both, and once in all |
