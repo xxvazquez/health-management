@@ -4,6 +4,7 @@ import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from "
 import { useData } from "@/data/DataProvider";
 import type { Area } from "./areas";
 import { DayCell, Weekdays } from "./parts/DayCell";
+import { shadeClass } from "./parts/shade";
 import { Icon } from "./parts/icons";
 import { Legend } from "./parts/Legend";
 import { Month } from "./parts/Month";
@@ -27,7 +28,8 @@ const FEW = 4;
 export interface Things {
   tone: Area;
   kinds: { id: string; name: string; icon?: (size: number) => ReactNode }[];
-  byDay: Map<string, { id: string; text?: ReactNode; says: string }[]>;
+  /** With a `shade` from 1 to 5 the box is darker the more it was. */
+  byDay: Map<string, { id: string; text?: ReactNode; says: string; shade?: number }[]>;
 }
 
 /** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
@@ -96,7 +98,7 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
               const said = [dayAndMonth(date), bleeding && "period", faces.length && `${some(faces.length, "stool")} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
               return (
                 <button key={date} disabled={date > today} aria-pressed={marking ? period.has(date) : date === day} aria-label={said} className={date === today ? "now" : undefined} onClick={() => (marking ? mark(date) : onPick(date))}>
-                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && whole && kept.length ? (coloured ? `t-${kept[0].id}` : `t-thing c-${things.tone}`) : shown ? `t-${band(faces[0])}` : undefined}>
+                  <DayCell day={dateOfMonth(date)} period={bleeding} tone={things && whole && kept.length ? (coloured ? `t-${kept[0].id}` : `t-thing c-${things.tone} ${shadeClass(kept[0].shade)}`) : shown ? `t-${band(faces[0])}` : undefined}>
                     {did.length > 0 && <Split did={did} />}
                     {whole && kept.map(({ id, text }) => (
                       <Fragment key={id}>
@@ -106,8 +108,8 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
                     ))}
                     {!whole && kept.length > 0 && (
                       <span className="squares">
-                        {kept.slice(0, room).map(({ id }, k) => (
-                          <i key={k} className={coloured ? `t-${id}` : `t-thing c-${things!.tone}`}>{pictureOf(id, 14)}</i>
+                        {kept.slice(0, room).map(({ id, shade }, k) => (
+                          <i key={k} className={coloured ? `t-${id}` : `t-thing c-${things!.tone} ${shadeClass(shade)}`}>{pictureOf(id, 14)}</i>
                         ))}
                       </span>
                     )}

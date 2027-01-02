@@ -10,6 +10,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Days and times](#days-and-times)
 - [Edit stool](#edit-stool)
 - [Symptoms](#symptoms)
+- [How you feel](#how-you-feel)
 - [Blood pressure](#blood-pressure)
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
@@ -76,7 +77,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `usePressureDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `usePressureDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
@@ -93,9 +94,10 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `stoolIcons` | One stool to fill in, one to read, Edit stool, the drawings |
 | | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
-| `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, the note of a day |
-| | `SymptomsCard`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | The card, its note, Edit symptoms, its sheets for a symptom and for a group, the picture of each |
-| | `useSymptoms.ts` | The symptoms, their groups and everything recorded for them |
+| `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, which card a group stands on, the note of a day |
+| | `feelings.ts` | Mood, energy and overwhelm: their numbers, and what a day has |
+| | `SymptomsCard`, `Felt`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | For both cards: the card, its sliders, its note, its Edit, the sheets for a symptom and for a group, the picture of each |
+| | `useSymptoms.ts` | What one of the two cards has, its groups and everything recorded for them. `WhichCard` says which card |
 | `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be typed, what deleting one remembers |
 | | `usePressureDay`, `ReadingSheet` | The card, and one reading |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
@@ -178,12 +180,12 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Symptoms, Blood pressure, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading of Stool and Workout says "Log · Sat 19 Dec", and Symptoms, Blood pressure and Routines have a line with the day, all with "Back to today" |
+| An earlier day | Stool, Symptoms, How you feel, Blood pressure, Workout and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Blood pressure and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
-| Dates in Stool, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool and of Workout hides and shows them, on every device |
+| Dates in Stool, How you feel, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, How you feel and Workout hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
-| The calendar icon | Opens the calendar of that card. On a phone of 350px or less Stool and Workout leave it out, and a tap on today opens it |
+| The calendar icon | Opens the calendar of that card. On a phone of 350px or less a card with dates leaves it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
 | Below the dates | What was recorded on those days, each in the column of its date |
 | Recording on an earlier day | Asks first: "Record for Thu 24 Dec?" Once for the day chosen in that card, and again after another was chosen (`recordIn` in `DayScreen`) |
@@ -197,6 +199,7 @@ A row in Settings. It puts everything the account holds in the database into one
 |---|---|---|
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
+| How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, A–Z |
 | Blood pressure | A reading alone in its day has its two numbers, several a square each, in the colour of high, low or normal | High, Low, Normal |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
@@ -248,9 +251,24 @@ Every section except Type can also be archived as a whole.
 
 - **Renaming:** always possible, because records point to the symptom and not to its name.
 - **Names:** two symptoms can't share one, also when one is archived. Adding the name of an archived one brings that one back.
-- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name. One without symptoms is shown nowhere.
+- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). One without symptoms is shown nowhere.
 - **Deleting a symptom:** only while nothing is recorded for it.
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
+
+## How you feel
+
+The same card as [Symptoms](#symptoms), from the same code, with three sliders above its rows.
+
+| What | Rule |
+|---|---|
+| Mood, Energy, Overwhelm | From 1, which is low, to 5 (`feelings.ts`). A tap or a drag on the slider chooses a number, and a tap on the chosen one takes it away |
+| One without an answer | Has no knob. It is unknown, never a 1 |
+| The rows below | Felt or not, such as sadness. They are symptoms whose group stands on this card, and everything said about symptoms holds for them |
+| Which groups | Those the person puts here: **Card** in the sheet of a group, in the Edit of either card. Their records go along, because they stay as they are |
+| The note | One for each day, apart from the one about symptoms |
+| An earlier day | It asks before it records, as every card does |
+| The week | A box for each number of a day below its icon, on the same line on every day, darker the higher the number. What is there or not stands only in the calendar. A tap on a box goes to its day, where it can be changed |
+
 
 ## Blood pressure
 
@@ -761,6 +779,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `IconChoice`, `pictures` | An icon to choose, wherever something can have one: two rows of common ones, and behind All every one of Lucide and `morePictures.ts`, with a search. That file is large, so it is fetched when a form with the choice opens, and All says so while it still loads |
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it. Without `open` it opens a calendar, whose icon stands there instead |
+| `shade.ts` | How dark the box of a number is, from 1 to 5, in the week and in the calendar |
+| `Slider` | A line with a stop for each number, at the right of a row. Without an answer it has no knob |
 | `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right |
 | `Choices` | What both have in common: the heading, and holding one to move it |

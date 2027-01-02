@@ -12,6 +12,8 @@ export interface Chosen {
   record: (then: () => void, unplanned?: string) => void;
   /** The dates to choose from, to stand first in its card, with what each day holds. */
   week: (boxes: Boxes) => ReactNode;
+  /** Goes to another day in this card only. */
+  onDay: (day: string) => void;
   /** What shows and hides them, for the header of its card. */
   tools: ReactNode;
   /** The earlier day with the way back, for a card without a heading that says it. */

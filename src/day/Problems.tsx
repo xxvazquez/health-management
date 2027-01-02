@@ -21,6 +21,7 @@ import { Confirm, Sheet } from "./parts/Sheet";
 import { readingFacts, type Reading } from "./pressure/pressure";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
+import { FEELINGS } from "./symptoms/feelings";
 import { groupsFrom, symptomsFrom } from "./symptoms/symptoms";
 import { useSymptoms } from "./symptoms/useSymptoms";
 import { dayOf, savedAt, wholeDay } from "./time";
@@ -83,13 +84,13 @@ export function Problems({ problems, onClose }: { problems: Entry[]; onClose: ()
   );
 }
 
-const isSymptom = ({ table, row, base }: Entry) => table.startsWith("symptom_") || table === "checkins" || (table === "categories" && (row ?? base)?.item_type === "symptom");
+const isSymptom = ({ table, row, base }: Entry) => table.startsWith("symptom_") || (table === "categories" && (row ?? base)?.item_type === "symptom");
 const isWorkout = ({ table }: Entry) => table === "workout_logs" || table === "workout_items" || table === "categories";
 
 const isHome = ({ table }: Entry) => table.startsWith("home_");
 const isRoutine = ({ table, row, base }: Entry) => table === "home_tasks" && (row ?? base)?.is_shared === false;
 const isMessage = ({ table }: Entry) => table === "notes";
-const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isSymptom(entry) ? "symptoms" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isRoutine(entry) ? "routines" : isHome(entry) ? "home" : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
 
 /** The day of a reading, which has only its moment. */
 const dayIn = (row: Row) => wholeDay(dayOf(new Date(String(row.measured_at))));
@@ -101,7 +102,7 @@ function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "home_tasks") return `${LISTS[isRoutine(entry) ? "routines" : "home"].title}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
-  const kind = isSymptom(entry) ? AREAS.symptoms.name : isWorkout(entry) ? "Workout" : "Stool";
+  const kind = isSymptom(entry) ? AREAS.symptoms.name : entry.table === "checkins" ? AREAS.feelings.name : isWorkout(entry) ? "Workout" : "Stool";
   if (!["stool_logs", "workout_logs", "symptom_logs", "checkins"].includes(entry.table)) return `Edit ${kind.toLowerCase()}`;
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
@@ -122,7 +123,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     ...(Object.keys(OWN) as OwnSection[]).map((section) => ({ name: SECTIONS[section], value: choicesOf(section, rows("stool_options"), preferences).map((choice) => choice.name).join(", ") })),
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
     { name: "Order of symptoms", value: symptomsFrom(rows("symptom_items"), preferences).map((symptom) => symptom.name).join(", ") },
-    { name: "Symptoms, order of groups", value: groupsFrom(rows("categories"), preferences).map((group) => group.name).join(", ") },
+    ...(["symptoms", "feelings"] as const).map((card) => ({ name: `${AREAS[card].name}, order of groups`, value: groupsFrom(rows("categories"), preferences, card).map((group) => group.name).join(", ") })),
     ...(["routines", "home"] as const).map((list) => ({ name: `${LISTS[list].title}, order of groups`, value: inGroups(tasksFrom(rows("home_tasks"), list), list, preferences).map((group) => group.name).join(", ") })),
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days shown", value: String(daysShown(preferences)) },
@@ -136,7 +137,7 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
 function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
   const { rows } = useData();
   const { exercises } = useWorkout();
-  const { symptoms, groups } = useSymptoms();
+  const { symptoms, groups } = useSymptoms().all;
   const { us, tasks, names } = useHome("home");
   const { tasks: routines } = useHome("routines");
   const stoolFacts = useStoolFacts();
@@ -157,7 +158,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     if (table === "blood_pressure") return [{ name: "Day", value: dayIn(row) }, ...readingFacts(row as Reading)];
     if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }];
     if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
-    if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, { name: "Note", value: String(row.symptoms_note ?? "") }];
+    if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, ...FEELINGS.map(({ id, name }) => ({ name, value: String(row[id] ?? "") })), { name: "Note", value: String(row.note ?? "") }, { name: "Note about symptoms", value: String(row.symptoms_note ?? "") }];
     if (table === "home_task_entries") {
       const [did] = doneFrom([row], us);
       return did ? [{ name: "Task", value: [...tasks, ...routines].find((task) => task.id === did.taskId)?.name ?? "Another one" }, { name: "Done by", value: names[did.who] }, { name: "When", value: writeDone(did, did.date) }] : [];

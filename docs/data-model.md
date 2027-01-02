@@ -1,6 +1,6 @@
 # Data model
 
-What Lauva stores for **stool**, **symptoms**, **blood pressure**, **workout**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressure**, **workout**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
@@ -21,7 +21,7 @@ What Lauva stores for **stool**, **symptoms**, **blood pressure**, **workout**, 
 | `stool_options` | The person's own words for the stool sheet | Added, archived, deleted. Never renamed here: see `names` under [Settings](#settings) |
 | `symptom_items` | The person's symptoms | Added, renamed, moved to another group, archived. Deleted only if nothing is recorded |
 | `symptom_logs` | One symptom on one day per row | Added, deleted |
-| `checkins` | One row per day, with the note about its symptoms | Its note added and changed |
+| `checkins` | One row per day, with how it felt, and its two notes | Its numbers and notes added, changed and emptied |
 | `blood_pressure` | One reading per row | Added, changed, deleted |
 | `health_import_tokens` | The key with which the Shortcut of a person sends [readings from Health](architecture.md#from-apple-health), and when it last did | Added and deleted in Settings |
 | `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
@@ -140,6 +140,10 @@ erDiagram
     }
     CHECKINS {
         date date PK
+        smallint mood "1 to 5, or empty"
+        smallint energy "1 to 5, or empty"
+        smallint overwhelm "1 to 5, or empty"
+        text note "about how the day felt"
         text symptoms_note "about all symptoms of the day"
         timestamptz updated_at
     }
@@ -148,7 +152,9 @@ erDiagram
 - **A day without a row is unknown.** It never means a day free of symptoms.
 - **`value` is empty** in what the app records. Older rows keep theirs. Up to 28 August 2026 it is always 1, so there it says nothing about how strong a symptom was.
 - **Two rows of one symptom on a day** count once, and a tap takes both away.
-- **`checkins`** has other columns too, which the app leaves as they are. Different columns changed on two phones go together.
+- **An empty number in `checkins`** is a question without an answer, never a low one.
+- **Different columns of `checkins`** changed on two phones go together.
+- **Feelings that are there or not,** such as sadness, are symptoms too. `feelingGroups` in the [settings](#settings) says which groups stand below How you feel.
 
 ## Blood pressure
 
@@ -340,7 +346,8 @@ erDiagram
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `routines groups` and `home groups`, and only while they are not from A to Z |
+| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines groups` and `home groups`, and only while they are not from A to Z |
+| `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`. Absent = all stand on Symptoms |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |

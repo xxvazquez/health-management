@@ -1,17 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Chosen } from "../parts/onDay";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
 import { useInTurn, useStoreWhenHidden } from "../parts/useSaving";
 import { noteOf, saveNote } from "./symptoms";
+import { WhichCard } from "./useSymptoms";
 
 const REST_MS = 700;
 
-/** The one note about the symptoms of a day, saved while it is typed. On an earlier day it asks first, as a tap does. */
+/** The one note of a day for its card, saved while it is typed. On an earlier day it asks first, as a tap does. */
 export function DayNote({ day, today, record }: Pick<Chosen, "day" | "today" | "record">) {
   const { rows, save } = useData();
-  const stored = noteOf(rows("checkins"), day);
+  const card = useContext(WhichCard);
+  const stored = noteOf(rows("checkins"), day, card);
   const [typed, setTyped] = useState<string | null>(null);
   const latest = useRef(typed);
   const rest = useRef(0);
@@ -22,7 +24,7 @@ export function DayNote({ day, today, record }: Pick<Chosen, "day" | "today" | "
     return inTurn(async () => {
       const now = latest.current;
       if (now === null) return true;
-      await save([saveNote(day, now)]);
+      await save([saveNote(day, now, card)]);
       // What was typed meanwhile is saved by the next one.
       if (latest.current === now) show(null);
       return true;
@@ -53,7 +55,7 @@ export function DayNote({ day, today, record }: Pick<Chosen, "day" | "today" | "
     <>
       {failed && <NotSaved onRetry={() => void store()} />}
       <Note
-        keep="symptoms note"
+        keep={`${card} note`}
         note={typed ?? stored}
         onNote={(note) => {
           show(note);

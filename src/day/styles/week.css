@@ -32,7 +32,7 @@
 .day .date.period::before { bottom: 1px; width: var(--stool); }
 .day .date.period { position: relative; }
 .day .box { display: grid; place-items: center; width: 100%; height: 42px; }
-.day .c-workout .box > span { background: var(--m); }
+.day :is(.c-workout, .c-feelings) .box > span { background: var(--m); }
 .day .c-pressure :is(.box > span, .cell) { text-align: center; font-size: var(--label); line-height: 16px; }
 .day .box > span { width: var(--stool); height: 38px; border-radius: var(--round-small); }
 /* What is recorded, in the week and in the calendar: its icon over small letters that fit a column. */

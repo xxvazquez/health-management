@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, linesOf, moreThanBefore, unitFrom, unitsOf, unitTaken } from "./workout";
+import { addExercise, exercisesFrom, heldIn, lastByDay, liftsFrom, linesOf, moreThanBefore, shadesOf, unitFrom, unitsOf, unitTaken } from "./workout";
 
 const items = [
   { id: "sq", name: "Squat", unit: "kg", is_archived: false },
@@ -55,4 +55,9 @@ it("gives each exercise its line in the order of the card, and an archived one o
   const lifts = liftsFrom([log("1", "be", "2026-12-21", 40, "2026-12-21T18:00:00Z"), log("2", "sq", "2026-12-23", 60, "2026-12-23T18:00:00Z")], exercises);
   const lines = (...days: string[]) => linesOf(exercises, lifts, days).map(({ id }) => id);
   expect([lines("2026-12-20", "2026-12-21"), lines("2026-12-23")]).toEqual([["be", "sq"], ["sq"]]);
+});
+
+it("shades a weight among those of its own exercise, and one that never changed as the heaviest", () => {
+  const lifts = liftsFrom([log("1", "sq", "2026-12-01", 40, "a"), log("2", "sq", "2026-12-08", 50, "b"), log("3", "sq", "2026-12-15", 60, "c"), log("4", "be", "2026-12-15", 20, "d")], exercisesFrom(items, undefined));
+  expect(lifts.map(shadesOf(lifts))).toEqual([1, 3, 5, 5]);
 });

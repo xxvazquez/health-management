@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { saveGroupOrder } from "../parts/preferences";
-import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, recordedByDay, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
+import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, putOn, recordedByDay, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
 
 const DAY = "2026-12-20";
 const log = (id: string, item_id: string, date = DAY, value: number | null = null): Row => ({ id, item_id, date, value });
@@ -40,7 +40,7 @@ it("finds the last day up to the one looked at, and none for one never recorded"
 
 it("shows the groups from A to Z until they are arranged, and a symptom keeps its place within its own", () => {
   const groups = [{ id: "1", item_type: "symptom", name: "Skin", sort_order: 0 }, { id: "2", item_type: "symptom", name: "Pain", sort_order: 1 }, { id: "3", item_type: "symptom", name: "Head" }, { id: "4", item_type: "workout", name: "Legs" }];
-  const names = (preferences?: Row) => groupsFrom(groups, preferences).map(({ name }) => name);
+  const names = (preferences?: Row) => groupsFrom(groups, preferences, "symptoms").map(({ name }) => name);
   expect(names()).toEqual(["Head", "Pain", "Skin"]);
   const arrange = (...keys: string[]) => saveGroupOrder({ prefs: { orders: { workout: ["x"] } } }, "symptoms", keys.map((key) => ({ key, name: groups[Number(key) - 1].name })));
   const moved = arrange("2", "3");
@@ -62,4 +62,14 @@ it("brings back an archived symptom of that name, and makes a group only when it
   const [group, item] = addSymptom(all, groups, "Itching", "Skin", DAY);
   expect(group).toMatchObject({ table: "categories", row: { item_type: "symptom", name: "Skin" } });
   expect(item).toMatchObject({ row: { name: "Itching", category_id: "row" in group && group.row.id } });
+});
+
+it("stands a group on one card, and forgets that when it goes back", () => {
+  const groups = ["Head", "Mind"].map((name) => ({ id: name, item_type: "symptom", name }));
+  const names = (preferences: Row, card: "symptoms" | "feelings") => groupsFrom(groups, preferences, card).map(({ name }) => name);
+  const moved = putOn({ prefs: { weeklyEmail: "08:00" } }, "Mind", "feelings");
+  const row = ("row" in moved && moved.row) as Row;
+  expect(row).toMatchObject({ prefs: { weeklyEmail: "08:00", feelingGroups: { Mind: true } } });
+  expect([names(row, "symptoms"), names(row, "feelings")]).toEqual([["Head"], ["Mind"]]);
+  expect(putOn(row, "Mind", "symptoms")).toMatchObject({ row: { prefs: { feelingGroups: {} } } });
 });

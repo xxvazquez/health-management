@@ -1,6 +1,6 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { groupsInOrder, inOrderOf, savePrefs, withOrder } from "../parts/preferences";
+import { groupsInOrder, inOrderOf, prefsOf, savePrefs, withOrder } from "../parts/preferences";
 import { sameWord, sortedBy, tidy } from "../parts/words";
 
 export interface Symptom {
@@ -18,8 +18,19 @@ export interface Group {
 
 const ORDER = "symptoms";
 
-/** The person's groups, from A to Z or in the person's order. */
-export const groupsFrom = (categories: Row[], preferences: Row | undefined): Group[] => groupsInOrder(preferences, ORDER, categories.filter((row) => row.item_type === "symptom").map((row) => ({ id: String(row.id), name: String(row.name) })), (group) => group.id);
+/** The two cards that are about how a person is: what they have, and how they feel. Each group stands on one of them. */
+export type SymptomCard = "symptoms" | "feelings";
+const FEELING_GROUPS = "feelingGroups";
+const feelingGroups = (preferences: Row | undefined) => (prefsOf(preferences)[FEELING_GROUPS] ?? {}) as Record<string, true | undefined>;
+export const cardOf = (preferences: Row | undefined, group: string): SymptomCard => (feelingGroups(preferences)[group] ? "feelings" : "symptoms");
+/** Puts a group on a card. Only those below How you feel are kept. */
+export function putOn(preferences: Row | undefined, group: string, card: SymptomCard): Change {
+  const { [group]: _, ...others } = feelingGroups(preferences);
+  return savePrefs(preferences, { [FEELING_GROUPS]: card === "feelings" ? { ...others, [group]: true } : others });
+}
+
+/** The person's groups on one card, from A to Z or in the person's order. */
+export const groupsFrom = (categories: Row[], preferences: Row | undefined, card: SymptomCard): Group[] => groupsInOrder(preferences, card, categories.filter((row) => row.item_type === "symptom" && cardOf(preferences, String(row.id)) === card).map((row) => ({ id: String(row.id), name: String(row.name) })), (group) => group.id);
 
 /** Every symptom in the person's order, the archived ones included. */
 export function symptomsFrom(items: Row[], preferences: Row | undefined): Symptom[] {
@@ -62,11 +73,11 @@ export function strengthOf(logs: Row[], id: string, day: string): number | null 
   return most > 1 || (most === 1 && day > LAST_UNGRADED) ? most : null;
 }
 
-/** Where another symptom already has this name, or null. A new one may have that of an archived one, which then comes back. */
-export function nameTaken(symptoms: Symptom[], name: string, id?: string): string | null {
+/** Where another symptom already has this name, or null. One on the other card says `elsewhere`. A new one may have that of an archived one, which then comes back. */
+export function nameTaken(symptoms: Symptom[], name: string, id?: string, elsewhere?: (group: string) => string | undefined): string | null {
   const there = symptoms.find((symptom) => symptom.id !== id && sameWord(symptom.name, name));
   if (!there) return null;
-  return there.on ? "the list" : id ? "Archived" : null;
+  return there.on ? (elsewhere?.(there.group) ?? "the list") : id ? "Archived" : null;
 }
 export const groupTaken = (groups: Group[], name: string, id?: string) => (groups.some((group) => group.id !== id && sameWord(group.name, name)) ? "the list" : null);
 
@@ -91,6 +102,14 @@ export function changeSymptom(id: string, groups: Group[], name: string, group: 
   return [...changes, { table: "symptom_items", edit: { id, name: tidy(name), category_id } }];
 }
 
-/** The note about the symptoms of a day. Without one, null. */
-export const noteOf = (checkins: Row[], day: string) => String(checkins.find((row) => row.date === day)?.symptoms_note ?? "");
-export const saveNote = (day: string, note: string): Change => ({ table: "checkins", row: { date: day, symptoms_note: note.trim() || null } });
+/** What a new group of those changes needs to stand on this card. */
+export function withCard(changes: Change[], preferences: Row | undefined, card: SymptomCard): Change[] {
+  const made = changes.find((change) => change.table === "categories" && "row" in change);
+  return made && "row" in made && card === "feelings" ? [...changes, putOn(preferences, String(made.row.id), card)] : changes;
+}
+
+/** Where the note of a day is kept: one about the symptoms, and one about how it felt. */
+const NOTE = { symptoms: "symptoms_note", feelings: "note" } as const satisfies Record<SymptomCard, string>;
+export const noteOf = (checkins: Row[], day: string, card: SymptomCard) => String(checkins.find((row) => row.date === day)?.[NOTE[card]] ?? "");
+/** Without words it is empty. */
+export const saveNote = (day: string, note: string, card: SymptomCard): Change => ({ table: "checkins", row: { date: day, [NOTE[card]]: note.trim() || null } });

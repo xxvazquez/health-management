@@ -33,3 +33,9 @@
 /* A colour to choose fills the box of an icon, and in a list to edit it is as large as an icon with its edge. */
 .day .swatch { width: 24px; height: 24px; border-radius: var(--round-mark); }
 .day .things .swatch { width: 100%; height: 100%; border-radius: var(--round); }
+/* A line with its stops, at the right of a row. The knob is only there once something was chosen. */
+.day .slider { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 34px; margin-right: -5px; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.day .slider::before { content: ""; position: absolute; inset: calc(50% - 1.5px) 10%; border-radius: 2px; background: var(--band); }
+.day .slider button { position: relative; display: grid; place-items: center; height: var(--box); }
+.day .slider i { width: 7px; height: 7px; border-radius: 50%; background: var(--bar-tone); font-style: normal; }
+.day .slider .knob { display: grid; place-items: center; width: 24px; height: 24px; background: var(--s); font-size: var(--label); font-variant-numeric: tabular-nums; }

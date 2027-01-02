@@ -22,7 +22,7 @@
 /* On a white row the initial has the colour of the header above it. */
 .day .row .initial { background: var(--s); box-shadow: none; color: var(--k); }
 /* What is tapped reaches over that white, so the row is no higher for it. */
-.day .row > :is(a, button, .lookback) { margin-block: calc(-1 * var(--white)); }
+.day .row > :is(a, button, .lookback, .slider) { margin-block: calc(-1 * var(--white)); }
 /* As in a list to edit, the icon ends at the margin and not its area. */
 .day .row > .act { margin-right: calc((var(--icon) - var(--box)) / 2); }
 .day .value { font-variant-numeric: tabular-nums; color: var(--k); white-space: nowrap; }

@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | A colour of the app | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--ink`, `--tap`, `--card`, `--line`, `--bad` |
 | The cool grey behind everything | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--sky`, and [two copies](#the-same-value-in-more-than-one-place) |
-| The colour of Stool, Symptoms, Blood pressure, Workout, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-pressure`, `.c-workout`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
+| The colour of Stool, Symptoms, How you feel, Blood pressure, Workout, Routines, Period, Our home or Messages | [`src/day/styles/day.css`](../src/day/styles/day.css) | `.c-stool`, `.c-symptoms`, `.c-feelings`, `.c-pressure`, `.c-workout`, `.c-routines`, `.c-period`, `.c-home`. Messages: `--message` |
 | The colour of hard, normal and loose | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--hard`, `--usual`, `--loose`, `.t-hard`, `.t-usual`, `.t-loose` |
 | The colour of low and high blood pressure | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--low`, `--high`, `.t-low`, `.t-high`, `.t-normal` |
 | My colour and my partner's | [`src/day/styles/day.css`](../src/day/styles/day.css) | `--me`, `--partner`, `.c-me`, `.c-partner` |
@@ -225,13 +225,13 @@ More about why it looks as it does: [design system](design-system.md).
 
 **Each area has three colours**, and the rest is mixed from them:
 
-| | Paints | Stool | Symptoms | Blood pressure | Workout | Routines | Period | Our home |
-|---|---|---|---|---|---|---|---|---|
-| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#b9bf9f` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
-| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
-| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#828a66` | `#7a8ba5` | `#9a8462` | `#a57d83` | `#66897f` |
-| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
-| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
+| | Paints | Stool | Symptoms | How you feel | Blood pressure | Workout | Routines | Period | Our home |
+|---|---|---|---|---|---|---|---|---|---|
+| `--s` | The header, and what is chosen or done | `#b8a496` | `#b5aecb` | `#d9b6d0` | `#b9bf9f` | `#b0bccd` | `#d3c9b3` | `#c9a9ad` | `#85a9a3` |
+| `--k` | Its icons | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#3d4a50` | `#263836` |
+| `--gain` | Its graphs on Trends | `#96806f` | `#857da3` | `#a77b9c` | `#828a66` | `#7a8ba5` | `#9a8462` | `#a57d83` | `#66897f` |
+| `--field` | Its boxes | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
+| `--band` | The headings of its sections | mixed | mixed | mixed | mixed | mixed | mixed | mixed | mixed |
 
 **Careful:** the colours of the emails are a copy. After changing one in `day.css`, change the same one in `LOOK` or `AREAS` in [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts). [`src/day/styles/styles.test.ts`](../src/day/styles/styles.test.ts) fails until both agree.
 
@@ -328,6 +328,7 @@ flowchart TD
 | A window that slides up, and "Are you sure?" | `Sheet.tsx` (`Sheet`, `Window`, `Confirm`) | Every window |
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
 | Boxes to choose from | `Boxes.tsx` | Stool, tasks |
+| The slider from 1 to 5 | `Slider.tsx` | How you feel |
 | A box for words of any length | `TextBox.tsx` | Notes, messages |
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
@@ -359,6 +360,7 @@ flowchart TD
     BAR --> S("Home")
     D --> SC("Stool card → StoolSheet, StoolEdit")
     D --> YC("Symptoms card → SymptomsEdit, SymptomSheet")
+    D --> FC("How you feel card → SymptomsEdit, SymptomSheet")
     D --> BC("Blood pressure card → ReadingSheet")
     D --> WC("Workout card → WorkoutSheet, WorkoutEdit")
     D --> RC("Routines card → HomeEdit, TaskSheet, HomePrint")
@@ -393,10 +395,10 @@ flowchart TD
 | File | Decides |
 |---|---|
 | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the card about no connection |
-| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top of Stool, Blood pressure and Workout |
+| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top of Stool, How you feel, Blood pressure and Workout |
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area is told, and what it hands over: a card and its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Diary |
-| [`src/day/symptoms/useSymptomsDay.tsx`](../src/day/symptoms/useSymptomsDay.tsx) | Symptoms on Diary |
+| [`src/day/symptoms/useSymptomsDay.tsx`](../src/day/symptoms/useSymptomsDay.tsx) | Symptoms and How you feel on Diary |
 | [`src/day/pressure/usePressureDay.tsx`](../src/day/pressure/usePressureDay.tsx) | Blood pressure on Diary |
 | [`src/day/workout/useWorkoutDay.tsx`](../src/day/workout/useWorkoutDay.tsx) | Workout on Diary |
 | [`src/day/home/useHomeDay.tsx`](../src/day/home/useHomeDay.tsx) | Routines on Diary, home tasks on Home |
@@ -447,20 +449,23 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 - **Size is checked by the database too.** A new one needs a [database change](#6-change-the-database) first.
 - **Paper and Cleaned with share one column.** The app tells them apart by the words in the paper list.
 
-### Symptoms
+### Symptoms and How you feel
+
+The two cards share every file.
 
 | File in [`src/day/symptoms/`](../src/day/symptoms/) | Responsible for |
 |---|---|
-| `symptoms.ts` | **Start here.** Groups, order, what a tap changes, adding and renaming |
-| `useSymptoms.ts` | The symptoms and their days, ready for the screen |
-| `useSymptomsDay.tsx` | The card, its window and its calendar |
-| `SymptomsCard.tsx`, `DayNote.tsx` | The symptoms to tap, and the note of the day |
+| `symptoms.ts` | **Start here.** Groups, which card each stands on (`cardOf`), order, what a tap changes, adding and renaming |
+| `feelings.ts` | Mood, Energy and Overwhelm, and their scale |
+| `useSymptoms.ts` | What one card has and its days, ready for the screen, and its words, such as "Add a feeling" (`CALLED`) |
+| `useSymptomsDay.tsx` | Each card, its window and its calendar |
+| `SymptomsCard.tsx`, `Felt.tsx`, `DayNote.tsx` | The rows to tap, the three sliders, and the note of the day |
 | `SymptomsEdit.tsx`, `SymptomSheet.tsx` | Edit symptoms, and one symptom or group |
 | `SymptomIcon.tsx` | Which picture each symptom has |
 
 **Be careful**
 
-- **A day without a symptom is unknown,** never free of symptoms. Nothing may count it as zero.
+- **A day without a symptom is unknown,** never free of symptoms. Nothing may count it as zero. The same for a mood without an answer.
 - **A symptom is matched to its picture by the words in its name.** Another word can be added in `ABOUT` in `SymptomIcon.tsx`.
 
 ### Blood pressure
@@ -595,7 +600,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 ### Supplements, sleep and anything else
 
-Lauva tracks **stool, symptoms, blood pressure, workout, routines, the period and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
+Lauva tracks **stool, symptoms, how you feel, blood pressure, workout, routines, the period and home tasks**. There is no code for supplements, sleep or food to change. To add one, follow [recipe 9](#9-add-something-new-to-track).
 
 ---
 
@@ -641,12 +646,12 @@ flowchart LR
 | `stool_options` | My own words for the stool sheet | Edit stool |
 | `symptom_items` | My symptoms | Symptoms |
 | `symptom_logs` | One row per symptom and day | Symptoms |
-| `checkins` | The note about the symptoms of a day | Symptoms |
+| `checkins` | Mood, energy and overwhelm of a day, and its two notes | Symptoms, How you feel |
 | `blood_pressure` | One row per reading | Blood pressure |
 | `health_import_tokens` | The key of the Shortcut that sends blood pressure | Settings, `blood-pressure` |
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends, weekly email |
-| `categories` | The groups of symptoms, and the group each exercise belongs to | Symptoms, Workout |
+| `categories` | The groups of symptoms and feelings, and the group each exercise belongs to | Symptoms, How you feel, Workout |
 | `home_tasks` | The home tasks, and my routines | Diary, Home, print, emails |
 | `home_task_entries` | Each time one was done | Diary, Home, Trends, emails |
 | `habit_items`, `habit_logs` | Earlier habits, only read | Edit routines |

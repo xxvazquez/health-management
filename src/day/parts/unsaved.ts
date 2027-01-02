@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { useAdding } from "./useWord";
 
-/** Whose form it is: a task of one of the lists, an exercise, a symptom or its group, a blood pressure reading, a choice of the stool sheet, or a new message. */
-type Form = "home" | "routines" | "workout" | "symptoms" | "symptom groups" | "pressure" | "stool" | "messages";
+/** Whose form it is: a task of one of the lists, an exercise, a symptom, a feeling or the group of one, a blood pressure reading, a choice of the stool sheet, or a new message. */
+type Form = "home" | "routines" | "workout" | "symptoms" | "symptoms groups" | "feelings" | "feelings groups" | "pressure" | "stool" | "messages";
 
 /** What was typed or chosen in a form and isn't saved yet. Without `id` it is for something new. */
 interface Unsaved<Words> {

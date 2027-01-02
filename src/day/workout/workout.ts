@@ -2,6 +2,7 @@ import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import { amountIn, changeIn, rounded, STEPS, UNIT, unitOf } from "../../../supabase/functions/_shared/records";
 import { inOrderOf, savePrefs, withOrder } from "../parts/preferences";
+import { shadeOf } from "../parts/shade";
 import { sameWord, sortedBy, tidy } from "../parts/words";
 
 export { rounded, unitOf } from "../../../supabase/functions/_shared/records";
@@ -82,6 +83,16 @@ export function linesOf(exercises: Exercise[], lifts: Lift[], days: string[]): E
   const of = (some: Lift[]) => new Set(some.map((lift) => lift.item_id));
   const [ever, now] = [of(lifts), of(lifts.filter((lift) => days.includes(lift.date)))];
   return exercises.filter((exercise) => (exercise.on ? ever : now).has(exercise.id));
+}
+
+/** How dark the box of a weight is, among all those of its exercise: the heaviest is the darkest. */
+export function shadesOf(lifts: Lift[]): (lift: Lift) => number {
+  const ends = new Map<string, [number, number]>();
+  for (const { item_id, weight_kg } of lifts) {
+    const [low, high] = ends.get(item_id) ?? [weight_kg, weight_kg];
+    ends.set(item_id, [Math.min(low, weight_kg), Math.max(high, weight_kg)]);
+  }
+  return ({ item_id, weight_kg }) => shadeOf(weight_kg, ...(ends.get(item_id) ?? ([weight_kg, weight_kg] as const)));
 }
 
 /** The last weight of an exercise before a day. */

@@ -2,6 +2,7 @@ import { Drawing } from "../parts/Drawing";
 import { Icon } from "../parts/icons";
 import { draw } from "../parts/pictures";
 import { WordIcon } from "../stool/stoolIcons";
+import type { Feeling } from "./feelings";
 import { SYMPTOMS } from "./symptomPictures";
 
 /** What a symptom shows, by the words in its name. The first that fits counts, so what says more stands first. */
@@ -61,3 +62,5 @@ export function SymptomIcon({ name, size = 24 }: { name: string; size?: number }
     </Drawing>
   );
 }
+
+export const FeelingIcon = ({ feeling, size = 24 }: { feeling: Feeling; size?: number }) => (feeling === "overwhelm" ? <SymptomIcon name="Overwhelm" size={size} /> : <Icon name={feeling} size={size} />);

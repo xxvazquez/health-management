@@ -391,7 +391,7 @@ it("takes the same name with another plan, and never minds an archived one", asy
   await start();
   await press("Edit our home");
   await press("Edit Bathroom");
-  fireEvent.change(screen.getByLabelText("Note"), { target: { value: "and the mirror" } });
+  fireEvent.change(within(screen.getByRole("dialog", { name: "Edit task" })).getByLabelText("Note"), { target: { value: "and the mirror" } });
   await press("Save");
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "ba")).toMatchObject({ note: "and the mirror" }));
   expect(far.rows("home_tasks").find((row) => row.id === "old")).toMatchObject({ is_archived: true, note: "as it was" });

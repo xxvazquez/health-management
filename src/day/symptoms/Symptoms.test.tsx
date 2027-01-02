@@ -39,6 +39,8 @@ const open = async () => {
 };
 const tap = (name: string, inside: HTMLElement = document.body) => fireEvent.click(within(inside).getByRole("button", { name }));
 const sheet = (name: string) => screen.findByRole("dialog", { name });
+/** The two cards have the same parts, so what both have is looked for in one. */
+const card = (name: string) => within(screen.getByRole("button", { name: `Edit ${name === "Symptoms" ? "symptoms" : "how you feel"}` }).closest("article, section, div.card") as HTMLElement);
 const logs = () => far.rows("symptom_logs").map(({ item_id, date, value }) => [item_id, date, value]);
 
 it("records a symptom with one tap, and takes it away with the next", async () => {
@@ -64,7 +66,7 @@ it("says how strong an older one was, and brings that back after a mistaken tap"
 it("keeps one note for the day, beside what was recorded of it before", async () => {
   far.put("checkins", { user_id: ME, date: today, mood: 4, note: "From before", updated_at: SAVED });
   await open();
-  const note = await screen.findByRole("textbox", { name: "Note" });
+  const note = card("Symptoms").getByRole("textbox", { name: "Note" });
   expect(note).toHaveValue("");
   fireEvent.change(note, { target: { value: "After the drive " } });
   fireEvent.blur(note);
@@ -76,13 +78,13 @@ it("keeps one note for the day, beside what was recorded of it before", async ()
 
 it("asks before it records or takes a note on an earlier day, and keeps what was typed on the day before it", async () => {
   await open();
-  fireEvent.change(screen.getByRole("textbox", { name: "Note" }), { target: { value: "Today" } });
+  fireEvent.change(card("Symptoms").getByRole("textbox", { name: "Note" }), { target: { value: "Today" } });
   tap("Symptoms calendar");
   const calendar = await screen.findByRole("dialog");
   fireEvent.change(within(calendar).getByRole("combobox", { name: "Month" }), { target: { value: before.slice(0, 7) } });
   fireEvent.click(within(calendar).getByRole("button", { name: new RegExp(`^${dayAndMonth(before)}`) }));
   await waitFor(() => expect(far.rows("checkins")).toMatchObject([{ date: today, symptoms_note: "Today" }]));
-  const note = screen.getByRole("textbox", { name: "Note" });
+  const note = card("Symptoms").getByRole("textbox", { name: "Note" });
   expect(note).toHaveValue("");
   act(() => note.focus());
   tap("Record", await screen.findByRole("alertdialog"));
@@ -121,4 +123,57 @@ it("adds a symptom in a new group, and archives one without losing its days", as
   fireEvent.click((await screen.findAllByRole("button", { name: "Archive" })).at(-1)!);
   await waitFor(() => expect(far.rows("symptom_items").find((row) => row.id === "h")).toMatchObject({ is_archived: true }));
   expect(logs()).toHaveLength(1);
+});
+
+it("records how the day felt from 1 to 5, with its own note, and takes a number away with a second tap", async () => {
+  far.put("checkins", { user_id: ME, date: today, symptoms_note: "Long drive", updated_at: SAVED });
+  await open();
+  tap("Mood 4", screen.getByRole("group", { name: "Mood" }));
+  await waitFor(() => expect(far.rows("checkins")).toMatchObject([{ mood: 4, symptoms_note: "Long drive" }]));
+  tap("Mood 2", screen.getByRole("group", { name: "Mood" }));
+  await waitFor(() => expect(far.rows("checkins")).toMatchObject([{ mood: 2 }]));
+  expect(within(screen.getByRole("group", { name: "Mood" })).getByRole("button", { name: "Mood 2" })).toHaveAttribute("aria-pressed", "true");
+  tap("Mood 2", screen.getByRole("group", { name: "Mood" }));
+  await waitFor(() => expect(far.rows("checkins")).toMatchObject([{ mood: null }]));
+  const note = card("How you feel").getByRole("textbox", { name: "Note" });
+  fireEvent.change(note, { target: { value: "Calm" } });
+  fireEvent.blur(note);
+  await waitFor(() => expect(far.rows("checkins")).toMatchObject([{ note: "Calm", symptoms_note: "Long drive" }]));
+});
+
+it("moves a group to How you feel with its records, and adds a feeling in a new group there", async () => {
+  far.put("symptom_logs", { id: "l", user_id: ME, item_id: "h", date: today, value: null, updated_at: SAVED });
+  await open();
+  tap("Edit symptoms");
+  tap("Edit group Head", await sheet("Edit symptoms"));
+  const group = await sheet("Edit group");
+  fireEvent.change(within(group).getByRole("combobox", { name: "Card" }), { target: { value: "feelings" } });
+  tap("Save", group);
+  await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { feelingGroups: { head: true } } }));
+  await waitFor(() => expect(card("How you feel").getByRole("button", { name: "Headache", pressed: true })).toBeVisible());
+  // The week has only what is on a slider.
+  expect(within(screen.getByRole("region", { name: /^How you feel: / })).queryByRole("button", { name: /Headache/ })).toBeNull();
+  expect(card("Symptoms").queryByRole("button", { name: "Headache" })).toBeNull();
+  tap("Edit how you feel");
+  const edit = await sheet("Edit how you feel");
+  tap("Add a feeling", edit);
+  const form = await sheet("New feeling");
+  fireEvent.change(within(form).getByRole("textbox", { name: "Name" }), { target: { value: "Sadness" } });
+  fireEvent.change(within(form).getByRole("combobox", { name: "Group" }), { target: { value: "\n" } });
+  fireEvent.change(within(form).getByRole("textbox", { name: "New group" }), { target: { value: "Mind" } });
+  tap("Save", form);
+  await waitFor(() => expect(card("How you feel").getByRole("button", { name: "Sadness" })).toBeVisible());
+  expect(logs()).toEqual([["h", today, null]]);
+});
+
+it("shows the week of How you feel, and a tap on a box goes to its day", async () => {
+  far.put("checkins", { user_id: ME, date: before, mood: 2, updated_at: SAVED });
+  await open();
+  const strip = await screen.findByRole("region", { name: /^How you feel: / });
+  fireEvent.click(await within(strip).findByRole("button", { name: "Mood 2" }));
+  await waitFor(() => expect(within(screen.getByRole("group", { name: "Mood" })).getByRole("button", { name: "Mood 2" })).toHaveAttribute("aria-pressed", "true"));
+  tap("How you feel: back to today");
+  await waitFor(() => expect(screen.getByRole("group", { name: "Mood" }).querySelector(".knob")).toBeNull());
+  tap("How you feel week");
+  expect(screen.queryByRole("region", { name: /^How you feel: / })).toBeNull();
 });

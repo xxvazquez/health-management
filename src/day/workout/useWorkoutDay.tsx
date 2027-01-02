@@ -6,7 +6,7 @@ import type { Chosen, OnDay } from "../parts/onDay";
 import { unsavedIn } from "../parts/unsaved";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, type Exercise, type Lift } from "./workout";
+import { amount, shadesOf, type Exercise, type Lift } from "./workout";
 import { WorkoutCard } from "./WorkoutCard";
 import { WorkoutEdit } from "./WorkoutEdit";
 import { WorkoutSheet } from "./WorkoutSheet";
@@ -15,7 +15,8 @@ type Open = "edit" | { exercise: Exercise; day: string; id?: string };
 
 /** Workout on Day. */
 export function useWorkoutDay({ day, today, record, week, tools, line, log, onTrends }: Chosen): OnDay & { things: Things } {
-  const { exercises, byDay } = useWorkout();
+  const { exercises, lifts, byDay } = useWorkout();
+  const shade = shadesOf(lifts);
   const { owner } = useData();
   // An exercise that was being written when the phone closed the app opens again.
   const [open, setOpen] = useState<Open | null>(() => (unsavedIn(owner, "workout", (id) => exercises.some((exercise) => exercise.id === id)) ? "edit" : null));
@@ -26,7 +27,7 @@ export function useWorkoutDay({ day, today, record, week, tools, line, log, onTr
   const things: Things = {
     tone: "workout",
     kinds: exercises.filter(({ id }) => lifted.has(id)).map(({ id, name }) => ({ id, name, icon: (size) => <ExerciseIcon name={name} size={size} /> })),
-    byDay: new Map([...byDay].map(([date, lifts]) => [date, exercises.flatMap((exercise) => lifts.filter((one) => one.item_id === exercise.id).slice(-1).map((one) => ({ id: exercise.id, text: one.weight_kg, says: `${exercise.name} ${amount(one, exercise)}` })))])),
+    byDay: new Map([...byDay].map(([date, lifts]) => [date, exercises.flatMap((exercise) => lifts.filter((one) => one.item_id === exercise.id).slice(-1).map((one) => ({ id: exercise.id, text: one.weight_kg, shade: shade(one), says: `${exercise.name} ${amount(one, exercise)}` })))])),
   };
   return {
     things,

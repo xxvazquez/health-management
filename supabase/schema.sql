@@ -228,9 +228,7 @@ create table public.meals (
 
 create index meals_user_date_idx on public.meals (user_id, date);
 
--- One mood and energy check-in per day from Log → Summary, each 1 (low) to
--- 5 (high); either can be left unset. Read by Trends → Patterns (low mood /
--- low energy as outcomes) and Trends → Cycle (by phase).
+-- How a day felt, each from 1 (low) to 5 (high). An empty one has no answer.
 create table public.checkins (
   user_id uuid not null default auth.uid() references auth.users(id),
   date date not null,

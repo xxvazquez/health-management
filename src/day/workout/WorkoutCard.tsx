@@ -10,7 +10,7 @@ import type { Chosen } from "../parts/onDay";
 import type { Boxes } from "../Week";
 import { ExerciseIcon } from "./ExerciseIcon";
 import { useWorkout } from "./useWorkout";
-import { amount, changeText, lastBefore, linesOf, moreThanBefore, type Exercise, type Lift } from "./workout";
+import { amount, changeText, lastBefore, linesOf, moreThanBefore, shadesOf, type Exercise, type Lift } from "./workout";
 
 /** The person's exercises: the dates with what was done on them, and below it each with its weight and whether that was more or less than the time before. Today one not done yet says its last weight; an earlier day says only what was done on it. Those done are marked, and open what was recorded. */
 export function WorkoutCard({ day, today, exercises, done, week, tools, line, log, onOpen, onPick, onEdit, onTrends, folding }: { day: string; today: string; exercises: Exercise[]; done: Lift[]; week: (boxes: Boxes) => ReactNode; tools: ReactNode; line: ReactNode; log: Chosen["log"]; onOpen: (exercise: Exercise, lift: Lift) => void; onPick: (exercise: Exercise, lift?: Lift) => void; onEdit: () => void; onTrends: () => void; folding: Folding }) {
@@ -35,6 +35,7 @@ export function WorkoutCard({ day, today, exercises, done, week, tools, line, lo
       </>
     );
   };
+  const shade = shadesOf(lifts);
   /** What was done on a day, each exercise on its own line. */
   const boxes: Boxes = (date, shown) => {
     const lines = linesOf(exercises, lifts, shown);
@@ -42,7 +43,7 @@ export function WorkoutCard({ day, today, exercises, done, week, tools, line, lo
     const end = lines.findLastIndex((exercise) => that.has(exercise.id)) + 1;
     return lines.slice(0, end).map((exercise) => {
       const one = that.get(exercise.id);
-      return one ? <DayBox key={exercise.id} icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} says={`${exercise.name}, ${amount(one, exercise)}`} onOpen={() => onOpen(exercise, one)} /> : <NoBox key={exercise.id} />;
+      return one ? <DayBox key={exercise.id} icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} shade={shade(one)} says={`${exercise.name}, ${amount(one, exercise)}`} onOpen={() => onOpen(exercise, one)} /> : <NoBox key={exercise.id} />;
     });
   };
   /** An archived one still shows on a day it was done. */
