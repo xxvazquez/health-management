@@ -132,6 +132,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Kinds beside the time before | Two split bars as one drawing, with a pale band from each kind to the same one below. What the colours mean stands above, from margin to margin, with the types of each |
 | Kinds over time | One bar for each week or month with the kinds on top of each other, normal at the bottom. For up to 2 weeks a line through every stool on its type. The chosen bar is stronger, and the row above opens its records |
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
+| Several graphs of one thing | Each below the other under its own heading band, such as Time below the distance of an exercise. Only the first has the period beside its number |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
 | Marks of days | On which days something was recorded, in a time of up to 5 weeks: one box for each day, strong or pale, with a little room between the weeks. Mondays and Today stand below |
 | Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. They are up to 30px wide and stand on a line. Days of a week are drawn out of 7, each on a paler column as high as all 7, so every routine has the same scale and what is missing shows too. In a row they are small, with the dashed trend over them when there is one, and the months stand once, below the last row |

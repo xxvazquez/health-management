@@ -127,6 +127,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | Nothing is added twice | A change that arrived without an answer is recognised by its own `updated_at` |
 | The same exercise is one | Added on two devices with the same name and unit, capitals aside, it becomes one, with the weights of both. So does its category. In different units it is asked about |
 | The same word is one | A word of a stool list added on two devices is joined, and stays in the list if one of the two has it there |
+| Values of one workout go together | The number of a workout and what else was recorded with it, changed on two devices, are combined, and so are the name and the units of an exercise. The same value changed on both is asked about |
 | Settings go together | `user_preferences` is one record with many settings. Different ones changed on two devices are combined; the same one is asked about |
 | Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records |
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
@@ -366,6 +367,19 @@ The text has one value on each line, in this order:
 | An exercise already done that day | Is marked. A tap opens what is recorded, with + in the header for another weight, so nothing is added twice by mistake |
 | An archived exercise | Still stands in the card on a day it was done |
 
+### What else is recorded
+
+Chosen for each exercise in Edit, such as minutes beside km. An exercise without any has only its number.
+
+| What | Rule |
+|---|---|
+| In the sheet | A row for each below the number, with the same − and + and wheel, and what it was the time before |
+| Left empty | "– min", which means unknown: nothing is saved for it, never 0. − goes back to it from the lowest value |
+| Added later | On a saved record, also one from before it was turned on |
+| On the card | Below the number and smaller, only when recorded |
+| Turned off in Edit | It isn't asked for any more. What was recorded stays on its records and in Trends |
+| What goes by the main number only | The arrow, the boxes in the week and the calendar with their shade, the change told in Trends and the weekly email |
+
 ### The dates and the arrow
 
 | What | Rule |
@@ -388,11 +402,13 @@ The text has one value on each line, in this order:
 |---|---|
 | kg | 1.25 |
 | Hours | 0.25 |
+| kcal | 10 |
 | Anything else | 1 |
 
 ### Edit workout
 
 - **Units:** kg, minutes, repetitions, or one typed, up to 6 characters. A typed one stays on offer while an exercise has it.
+- **Also record:** switches for the same units, kcal and one typed (`extraUnitsOf`). They can change at any time, because every value is kept under its own unit.
 - **Renaming:** always possible, because records point to the exercise and not to its name.
 - **Names:** two exercises can't share one, also when one is archived. Adding the name of an archived one brings that one back, unless it has numbers in another unit. The window then says so.
 - **Unit and deleting:** only while nothing is recorded, so numbers keep their meaning.
@@ -692,6 +708,7 @@ How things went over a period, up to today. It only reads the records and change
 |---|---|
 | Value | The most of each week, for each exercise that isn't archived. When it is from before the last 7 days, the row says its day. The card on Day shows the last weight of the day instead |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
+| What else was recorded | A graph of its own in the opened exercise, under its own heading, with the most of each week. Left out when the period has none. No change is told of it |
 | The best | The most of each exercise, with the first day it was reached, in the opened exercise |
 | Trend | The dashed line, and in the row what it was in the first week of the period: "up from 40 kg". The opened exercise says since when. Both numbers are recorded ones, so there are no words when the last went against the line, such as one easy week. Told only if it is at least one step of the weights. |
 
@@ -920,7 +937,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
 | `FormSheet` | What adds or changes a task, an exercise or a choice, always the same: Cancel at the left, or Back and a bin while it can be deleted, and Save, or another word such as Send, at the right. It closes only once it is stored. If that fails, everything typed stays, with Try again |
-| `NameSheet` | A `FormSheet` for a name and whatever else goes with it. Enter saves it |
+| `NameSheet` | A `FormSheet` for a name and whatever else goes with it, and with `more` a part below under its own heading. Enter saves it |
 | `Fields` | Rows to fill in, on the sign-in page and in a sheet. A tap anywhere in a row with a menu opens it, and the menu is only as wide as its words. What is wrong with one stands right below it |
 | `Alone` | A page with only the logo, a message and the way on |
 | `Hint`, `Quiet`, `NotLoaded` | In `Message.tsx`. Every warning: an icon and one short line, beside what it is about; something quiet to know; and what to do when a part of the app did not load |
