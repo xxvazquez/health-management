@@ -26,7 +26,7 @@ export interface Marked {
   days: string[];
   /** On how many days of the time before, as long as the period. Null with too few earlier records to compare. */
   before: Part | null;
-  /** Whether it was clearly recorded more often (1) or less often (-1) than before, or neither (0). Null with too few weeks to say. */
+  /** Whether it was clearly recorded more often (1) or less often (-1) than before, or neither (0). Null with too few weeks to say, and when the days beside it went the other way. */
   change: 1 | -1 | 0 | null;
   rhythm: Rhythm | null;
   /** On how many days of each weekday, Monday first, out of so many weeks that are over. */
@@ -120,6 +120,9 @@ function partsOf(dates: Set<string>, phases: Map<string, Phase>): Part[] {
   });
 }
 
+/** A change is told by the weeks with a record, and beside it stand days out of all days. So it is only told when those went the same way. */
+const agreed = (change: Marked["change"], days: number, all: number, before: Part | null) => (change && before && (days / all - before.n / before.all) * change <= 0 ? null : change);
+
 /** Each symptom that was recorded from the week `start` on or in the time before: what clearly changed first, then the one of most days. */
 export function markedOf(symptoms: Symptom[], byDay: Map<string, Set<string>>, period: string[], weeks: Weeks, start: number): Marked[] {
   const dates = [...byDay.keys()];
@@ -127,6 +130,7 @@ export function markedOf(symptoms: Symptom[], byDay: Map<string, Set<string>>, p
   const phases = phasesOf(period, own.first);
   const seen = [...new Set(dates.flatMap((date) => own.of(date) ?? []))].sort((a, b) => a - b);
   const earlier = daysBefore(dates, weeks, start);
+  const { all } = daysFrom(dates, weeks, start);
   /** The days looked at of a week. The first one can have begun before the first record. */
   const long = (week: number) => daysBetween(beginOf(own, week), own.end(week)) + 1;
   const whole = Array.from({ length: own.count - start }, (_, i) => start + i).filter((week) => isOver(own, week) && long(week) === 7);
@@ -160,7 +164,7 @@ export function markedOf(symptoms: Symptom[], byDay: Map<string, Set<string>>, p
       ];
     });
   const changes = shareChanges(marked);
-  return marked.map(({ one }, i) => ({ ...one, change: changes[i] })).sort((a, b) => Number(!!b.change) - Number(!!a.change) || b.days.length - a.days.length);
+  return marked.map(({ one }, i) => ({ ...one, change: agreed(changes[i], one.days.length, all, one.before) })).sort((a, b) => Number(!!b.change) - Number(!!a.change) || b.days.length - a.days.length);
 }
 
 /** A day's answer as low (1 and 2), middle (3) or high (4 and 5). */

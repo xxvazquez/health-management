@@ -858,6 +858,7 @@ How things went over a period, up to today. It only reads the records and change
 | Told only if | Both have at least 6 recorded weeks, the shares differ by at least 10 points, and chance is an unlikely reason |
 | The test | A permutation test: the weeks of both are dealt out at random 2,000 times, and at most 5% may differ as much. Weeks are dealt whole, because the stools of one week resemble each other. The same records always give the same answer |
 | Less normal | "Looser" when at least half of what normal lost went to loose, else "Harder" |
+| As many normal | "Looser" or "Harder" when both the hard and the loose ones clearly changed, one up and the other down |
 | Otherwise | "No clear difference", or nothing when there are too few weeks |
 
 ### Routines in Trends
@@ -922,7 +923,7 @@ Both only count days with a record. They say when something was recorded more or
 - **Out of how many days:** from the first record of that card, or the beginning of the period, up to today.
 - **Up to 5 weeks** every day has a mark of its own, strong when it was recorded, and the last is named Today. With more, each week is a column of 7 days.
 - **A day without a record is unknown.** A week in which nothing of the card was recorded is a gap. One with only other symptoms has an empty column. A day without an answer isn't in low, middle and high.
-- **More or less often** is told as in [Normal stools](#normal-stools-against-the-time-before): at least 6 weeks with a record in both, 10 points apart, and unlikely by chance. The more symptoms there are, the clearer each has to be (Benjamini-Hochberg, 5%). Otherwise "No clear difference", or only the numbers.
+- **More or less often** is told as in [Normal stools](#normal-stools-against-the-time-before): at least 6 weeks with a record in both, 10 points apart, and unlikely by chance. The more symptoms there are, the clearer each has to be (Benjamini-Hochberg, 5%). Otherwise "No clear difference", or only the numbers. The words are left out when the days beside them went the other way, which can be because the test looks only at weeks with a record.
 - **The last 7 days** count in "14 of 90 days", but not in more or less often or by weekday, because they can still become more.
 - **Recorded in the time before but not since,** a symptom still has its row, with 0 days.
 - **With your cycle** looks at every finished cycle since the first record, whatever the period, and needs 6. A phase with fewer than 7 days says "too few".

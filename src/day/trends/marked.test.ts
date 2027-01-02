@@ -54,6 +54,24 @@ it("compares with as long a time before, tells only a clear change, and keeps wh
   expect(markedOf([symptom("more")], byDay, period, weeks, weeks.count - 12)[0]).toMatchObject({ before: null, change: null });
 });
 
+it("doesn't say more often when the days beside it are fewer", () => {
+  // Every week before with seven days of it, and now only the seven weeks that were recorded, with more of it in each.
+  const byDay = new Map<string, Set<string>>();
+  const add = (week: number, days: number) => {
+    for (let i = 0; i < 7; i++) byDay.set(addDays(weeks.begin(week), i), new Set(i < days ? ["a", "other"] : ["other"]));
+  };
+  const start = weeks.count - 14;
+  for (let week = start - 14; week < start; week++) add(week, 3);
+  for (let week = start; week < start + 6; week++) add(week, 5);
+  const [one] = markedOf([symptom("a")], byDay, period, weeks, start);
+  expect([one.days.length, one.before!.n]).toEqual([30, 42]);
+  expect(one.change).toBeNull();
+  // Over the time in which all weeks are recorded the same weeks are told.
+  const until = weeksOf(["2026-01-05"], weeks.end(start + 6));
+  const all = new Map([...byDay, [until.today, new Set(["a", "other"])]]);
+  expect(markedOf([symptom("a")], all, period, until, until.count - 7)[0].change).toBe(1);
+});
+
 it("splits answers into low, middle and high, and never counts a day without one", () => {
   const days = [["2026-06-29", 1], ["2026-06-30", 2], ["2026-07-01", 3], ["2026-07-02", 5], ["2026-07-03", null]] as const;
   const felt = feltOf(scalesFrom(days.map(([date, mood]) => ({ date, mood })), [], []), period, weeks, weeks.count - 8);

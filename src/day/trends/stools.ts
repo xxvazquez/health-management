@@ -1,7 +1,7 @@
 import { added, kindsOf, type Kind } from "../../../supabase/functions/_shared/records";
 import { BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, write } from "../time";
-import { LEAST_WEEKS, type Part } from "./statistics";
+import { LEAST_WEEKS, shareChange, shareOf, type Part } from "./statistics";
 import { fitting, QUARTER, RECORDS_FROM, type Weeks } from "./weeks";
 
 /** The kinds of stool, from hard to loose, each with its types. */
@@ -42,6 +42,19 @@ export function partsOf(all: Seen[], kind: Kind): Part[] {
     weeks.set(one.week, { ...part, some: part.some + one.parts[kind], all: part.all + 1 });
   }
   return [...weeks.values()];
+}
+
+/** How the kinds of stool changed from the time before, in a few words. With as many normal ones as before, hard ones can still have become loose: that is told only when both clearly changed. */
+export function changeOf(now: Seen[], before: Seen[]) {
+  const changed = (kind: Kind) => shareChange(partsOf(now, kind), partsOf(before, kind));
+  const by = (kind: Kind) => shareOf(partsOf(now, kind)) - shareOf(partsOf(before, kind));
+  const [looser, harder] = ["Looser than before", "Harder than before"];
+  const change = changed("usual");
+  if (change === null) return undefined;
+  if (change > 0) return "More normal now";
+  if (change < 0) return by("loose") > -by("usual") / 2 ? looser : harder;
+  const turned = changed("loose");
+  return turned && changed("hard") === -turned ? (turned > 0 ? looser : harder) : "No clear difference";
 }
 
 /** One day, week or month and its stools. */

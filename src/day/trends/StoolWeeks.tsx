@@ -6,22 +6,12 @@ import { Flow } from "../parts/Flow";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
 import type { Naming, Stool } from "../stool/stool";
-import { LEAST_FOR_PERCENT, percentOf, shareChange, shareOf } from "./statistics";
+import { LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { OverTime } from "./OverTime";
 import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, Rhythm, splitOf, stoolsIn, tenths } from "./StoolSections";
-import { COLOURS, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
+import { changeOf, COLOURS, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
 import { beforeOf, recordedFrom, spanOfWeeks, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
-
-/** How the kinds of stool changed from the time before, in a few words. */
-function changeOf(now: Seen[], before: Seen[]) {
-  const change = shareChange(partsOf(now, "usual"), partsOf(before, "usual"));
-  if (change === null) return undefined;
-  if (change === 0) return "No clear difference";
-  if (change > 0) return "More normal now";
-  const looser = shareOf(partsOf(now, "loose")) - shareOf(partsOf(before, "loose"));
-  return looser > (shareOf(partsOf(before, "usual")) - shareOf(partsOf(now, "usual"))) / 2 ? "Looser than before" : "Harder than before";
-}
 
 /** What most of them were: hard, normal or loose. How many there are stands beside the bar. */
 function mostly(all: Seen[]): [string, string?] {

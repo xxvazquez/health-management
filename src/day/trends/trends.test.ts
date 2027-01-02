@@ -6,7 +6,7 @@ import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, clearlyIn, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
-import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
+import { amountOf, amountOfType, changeOf, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
 import { beforeOf, beganAt, changeFrom, daysOfWeeks, monthsOf, mostOfWeeks, recordedFrom, spanOf, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
@@ -285,4 +285,18 @@ describe("the weeks", () => {
       expect(plans.map((more) => planOf(task("t", "", more)))).toEqual(["every day", "twice a day", "on working days", "on Mon, Thu", "every 2 weeks", "3 times a week", "every 3 months", "twice a year"]);
     });
   });
+});
+
+it("tells that hard stools became loose, also with as many normal ones as before", () => {
+  const today = "2026-07-19";
+  const weeks = weeksOf(["2026-01-05"], today);
+  /** In each of eight weeks four stools, two of them normal. */
+  const eight = (from: number, types: number[]) =>
+    stoolsOfWeeks(Array.from({ length: 8 }, (_, i) => types.map((type, n) => ({ id: `${from + i}-${n}`, date: addDays(weeks.begin(from + i), n), logged_at: `${addDays(weeks.begin(from + i), n)}T08:00:00Z`, bristol_scores: [type] }) as Stool)).flat(), weeks);
+  const [hard, loose, mixed] = [[4, 1, 4, 2], [4, 6, 4, 7], [4, 1, 4, 6]];
+  const last = weeks.count - 8;
+  expect(changeOf(eight(last, loose), eight(last - 8, hard))).toBe("Looser than before");
+  expect(changeOf(eight(last, hard), eight(last - 8, loose))).toBe("Harder than before");
+  expect(changeOf(eight(last, mixed), eight(last - 8, mixed))).toBe("No clear difference");
+  expect(changeOf(eight(last, loose), eight(last - 8, [4, 4, 4, 4]))).toBe("Looser than before");
 });
