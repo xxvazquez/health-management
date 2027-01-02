@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AREAS } from "../areas";
 import { Card, type Folding } from "../parts/Card";
 import { datedText } from "../parts/Dated";
-import { DayBox, NoBox } from "../parts/DayBox";
+import { DayBox, linedUp } from "../parts/DayBox";
 import { Icon } from "../parts/icons";
 import { AddRow } from "../parts/Row";
 import { Things } from "../parts/Things";
@@ -42,12 +42,10 @@ export function WorkoutCard({ day, today, exercises, done, week, tools, line, lo
   const shade = shadesOf(lifts);
   /** What was done on a day, each exercise on its own line. */
   const boxes: Boxes = (date, shown) => {
-    const lines = linesOf(exercises, lifts, shown);
     const that = new Map(byDay.get(date)?.map((one) => [one.item_id, one]));
-    const end = lines.findLastIndex((exercise) => that.has(exercise.id)) + 1;
-    return lines.slice(0, end).map((exercise) => {
+    return linedUp(linesOf(exercises, lifts, shown), (exercise) => {
       const one = that.get(exercise.id);
-      return one ? <DayBox key={exercise.id} icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} shade={shade(one)} says={`${exercise.name}, ${wholeText(one, exercise)}`} onOpen={() => onOpen(exercise, one)} /> : <NoBox key={exercise.id} />;
+      return one && <DayBox icon={<ExerciseIcon name={exercise.name} size={18} />} text={one.weight_kg} shade={shade(one)} says={`${exercise.name}, ${wholeText(one, exercise)}`} onOpen={() => onOpen(exercise, one)} />;
     });
   };
   /** An archived one still shows on a day it was done. */

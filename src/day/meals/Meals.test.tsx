@@ -53,7 +53,8 @@ it("keeps the two snacks apart, takes back a second tap, and deletes both with w
   expect(await shown.findByText("Morning: apple")).toBeInTheDocument();
   expect(shown.getByText("Afternoon: pear")).toBeInTheDocument();
 
-  click(/^Snack/, shown);
+  // The box of the day opens it too.
+  click("Snack: Morning: apple, Afternoon: pear", shown);
   // A saved one is only read, so nothing in it can be tapped by accident.
   expect(screen.queryByRole("button", { name: "Apple" })).toBeNull();
   click("Delete");

@@ -27,7 +27,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 
 | Part | What it does |
 |---|---|
-| **Dates** | In a band at the top of Stool, Feelings, Journal, Blood pressure and Workout: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header of Stool, Feelings and Workout hides them |
+| **Dates** | In a band at the top of Stool, Feelings, Journal, Blood pressure, Workout, Meals and Supplements: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header of Stool, Feelings, Workout, Meals and Supplements hides them |
 | **An earlier day** | Each card has a day of its own. While it isn't today, the card says which day it is, with "Back to today" beside it |
 | **Below the dates** | What was recorded on those days, each stool with its hour, each reading with its two numbers, and each exercise with its number, on the same line every day. Below it "Log", with what there is to record |
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |

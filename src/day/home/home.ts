@@ -226,6 +226,9 @@ export function countOf(done: Done[], task: HomeTask, day: string, started?: str
   return { n: times(all), most: task.perPeriod, room: Math.max(1, task.perPeriod - others) };
 }
 
+/** How many times something was done on a day, whatever its plan. */
+export const timesOn = (done: Done[], taskId: string, day: string) => times(done.filter((one) => one.taskId === taskId && one.covers === "day" && one.date === day));
+
 /** What was filled in from a weekly or longer sheet for the time around this day. */
 export const onSheet = (done: Done[], task: HomeTask, day: string) => done.find((one) => one.taskId === task.id && one.covers !== "day" && one.date <= day && endOf(one) >= day);
 

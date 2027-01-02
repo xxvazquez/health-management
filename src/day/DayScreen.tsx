@@ -30,7 +30,7 @@ import { unsavedIn } from "./parts/unsaved";
 import { Problems } from "./Problems";
 import { OpenSettings, Settings } from "./Settings";
 import { NewPassword, SignIn } from "./SignIn";
-import { MyInitial } from "./home/useHome";
+import { MyInitial, useHome } from "./home/useHome";
 import { useMealsDay } from "./meals/useMealsDay";
 import { useMessages } from "./messages/useMessages";
 import { calledTo } from "./messages/useNotifying";
@@ -198,11 +198,12 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   /** The dates to choose from, with what each day holds when it stands in the card of an `area`. */
   const week = (area?: Dated, boxes?: Boxes) => <Week key={days} days={days} day={dayIn(area)} today={today} onPick={(date) => pick(date, area)} period={period.days} onToday={() => (pick(today, area), openCalendar(area))} of={area && AREAS[area].name} boxes={boxes} />;
   /** Whether the dates of a card are shown, and what turns that. Journal and Blood pressure are nothing without them. */
-  const folds = { stool: useKept("stool dates", true), feelings: useKept("feelings dates", true), workout: useKept("workout dates", true) };
+  const folds = { stool: useKept("stool dates", true), feelings: useKept("feelings dates", true), workout: useKept("workout dates", true), meals: useKept("meals dates", true), supplements: useKept("supplements dates", true) };
+  const { paper } = useHome("supplements");
   const chosenIn = (area: Dated) => {
     const on = dayIn(area);
     const { name } = AREAS[area];
-    const [open = true, turn] = area === "stool" || area === "feelings" || area === "workout" ? folds[area] : [];
+    const [open = true, turn] = area in folds && !(area === "supplements" && paper) ? folds[area as keyof typeof folds] : [];
     const earlier = earlierDay(on, today);
     const back = earlier && (
       <OnBand>
@@ -250,7 +251,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const meals = useMealsDay({ ...chosenIn("meals"), onTrends: () => go("trends", "meals") });
   const supplements = useOwnDay("supplements", { ...chosenIn("supplements"), onTrends: () => go("trends", "supplements") });
-  const routines = useOwnDay("routines", { ...chosenIn("routines"), onTrends: () => go("trends", "routines") });
+  const routines = useOwnDay("routines", { ...chosenIn("routines"), week: undefined, onTrends: () => go("trends", "routines") });
   const home = useHomeDay({ day, today, record, onTrends: () => go("trends", "home") });
   const messages = useMessages(today, !account, () => {
     setOpen(null);

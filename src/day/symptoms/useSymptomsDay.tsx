@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useData } from "@/data/DataProvider";
 import type { Things } from "../Calendar";
 import { useFolding } from "../parts/Card";
-import { DayBox, NoBox } from "../parts/DayBox";
+import { DayBox, linedUp } from "../parts/DayBox";
 import { Icon } from "../parts/icons";
 import type { Chosen, OnDay } from "../parts/onDay";
 import { unsavedIn } from "../parts/unsaved";
@@ -82,9 +82,9 @@ export function useFeelingsDay({ week, onDay, ...given }: Given & Pick<Chosen, "
   const strip = week((date, shown) => {
     const on = things.byDay.get(date) ?? [];
     const lines = things.kinds.filter(({ id }) => scales.some((one) => one.id === id) && shown.some((other) => things.byDay.get(other)?.some((one) => one.id === id)));
-    return lines.slice(0, lines.findLastIndex(({ id }) => on.some((one) => one.id === id)) + 1).map(({ id, icon }) => {
+    return linedUp(lines, ({ id, icon }) => {
       const one = on.find((other) => other.id === id);
-      return one ? <DayBox key={id} icon={icon?.(18)} text={one.text} shade={one.shade} says={one.says} onOpen={() => onDay(date)} /> : <NoBox key={id} />;
+      return one && <DayBox icon={icon?.(18)} text={one.text} shade={one.shade} says={one.says} onOpen={() => onDay(date)} />;
     });
   });
   return { things, ...useCard("feelings", given, { week: strip }) };
