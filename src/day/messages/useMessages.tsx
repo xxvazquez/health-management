@@ -27,7 +27,7 @@ const NOTES = ["notes"] as const;
 /** What two linked people write to each other: the card on Home, its windows, and how many conversations have something new.
  * Someone without a partner has no card. `onCalled` brings Home up for a tap on a notification. With sample data nobody is notified. */
 export function useMessages(today: string, sample: boolean, onCalled: () => void): OnDay & { fresh: number } {
-  const { owner, rows, waiting, look } = useData();
+  const { owner, rows, waiting, arrived, look } = useData();
   const [notes, links] = [rows("notes"), rows("partner_links")];
   const { partner } = usFrom(links, owner);
   const talks = useMemo(() => talksFrom(notes, owner, new Set(waiting.flatMap(({ table, base, row }) => (table === "notes" && !base && row ? [String(row.id)] : [])))), [notes, owner, waiting]);
@@ -36,7 +36,7 @@ export function useMessages(today: string, sample: boolean, onCalled: () => void
   const close = useCallback(() => setOpened(null), []);
   const open = talks.find((talk) => talk.id === opened);
   const { change } = useChanges();
-  const { drafts, write } = useDrafts();
+  const { drafts, write } = useDrafts(useMemo(() => (arrived ? talks.map(({ id }) => id) : null), [arrived, talks]));
   const { left, adding, field, toggle, leave } = useForm<Words, never>("messages", () => undefined);
   const folding = useFolding("messages");
   const [whole, setWhole] = useState(false);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useData } from "@/data/DataProvider";
 
 /** What was typed in a conversation and not sent, with the message it answers. */
@@ -27,8 +27,16 @@ export function forgetDrafts(owner: string) {
   }
 }
 
-/** Every conversation keeps what was typed in it on this device, until it is sent. */
-export function useDrafts() {
+function keep(owner: string, drafts: Drafts) {
+  try {
+    window.localStorage.setItem(keyFor(owner), JSON.stringify(drafts));
+  } catch {
+    // Without storage it stays on the screen, as long as the app is open.
+  }
+}
+
+/** Every conversation keeps what was typed in it on this device, until it is sent or the conversation isn’t `there` any more. Null while that isn’t known. */
+export function useDrafts(there: string[] | null) {
   const { owner } = useData();
   const [drafts, setDrafts] = useState(() => kept(owner));
   const write = (id: string, draft: Draft | null) => {
@@ -36,11 +44,13 @@ export function useDrafts() {
     const { [id]: _, ...others } = kept(owner);
     const next = draft && (draft.text || draft.quote) ? { ...others, [id]: draft } : others;
     setDrafts(next);
-    try {
-      window.localStorage.setItem(keyFor(owner), JSON.stringify(next));
-    } catch {
-      // Without storage it stays on the screen, as long as the app is open.
-    }
+    keep(owner, next);
   };
+  useEffect(() => {
+    if (!there) return;
+    const all = Object.entries(kept(owner));
+    const left = all.filter(([id]) => there.includes(id));
+    if (left.length < all.length) keep(owner, Object.fromEntries(left));
+  }, [owner, there]);
   return { drafts, write };
 }
