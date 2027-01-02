@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addDays, isAfterMidnight, namedDay } from "../time";
+import { notYet } from "../time";
 import { Hint } from "./Message";
 import { Wheels } from "./Wheels";
 
@@ -18,7 +18,7 @@ export function PastWheels({ day, clock, momentAt, onChange }: { day: string; cl
           if (!ahead) onChange(next);
         }}
       />
-      {later && <Hint>Not saved: {isAfterMidnight(later) ? `${later} still belongs to the evening before. Add it on ${namedDay(addDays(day, -1))}.` : "that time hasn’t come yet."}</Hint>}
+      {later && <Hint>{notYet(later, day)}</Hint>}
     </>
   );
 }

@@ -44,6 +44,9 @@ export function savedAt(moment: unknown): string {
 /** Whether a clock time still belongs to the evening before. */
 export const isAfterMidnight = (clock: string) => Number(clock.slice(0, 2)) < DAY_STARTS;
 
+/** Why a clock time still to come isn’t saved on this day. */
+export const notYet = (clock: string, day: string) => `Not saved: ${isAfterMidnight(clock) ? `${clock} still belongs to the evening before. Add it on ${namedDay(addDays(day, -1))}.` : "that time hasn’t come yet."}`;
+
 /** Sorts clock times through a day, the hours after midnight last. */
 export const throughDay = (clock: string) => (isAfterMidnight(clock) ? `1${clock}` : `0${clock}`);
 

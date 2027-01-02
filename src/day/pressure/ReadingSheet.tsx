@@ -9,7 +9,7 @@ import { Section } from "../parts/Section";
 import { TimeButton } from "../parts/TimeButton";
 import { useKeepUnsaved } from "../parts/unsaved";
 import { Wheels } from "../parts/Wheels";
-import { clockOf, dayOf, earlierDay, momentOf } from "../time";
+import { clockOf, dayOf, earlierDay, momentOf, notYet } from "../time";
 import type { Measure } from "../../../supabase/functions/_shared/pressure";
 import { LEVELS, levelOf, wrongIn, type Reading, type Typed } from "./pressure";
 
@@ -54,7 +54,7 @@ export function ReadingSheet({ reading, unsaved, field, day, today, onDelete, on
     <FormSheet title={reading ? "Edit reading" : "New reading"} tone="pressure" ready={words.systolic !== "" && words.diastolic !== ""} changed={() => changed} onDelete={onDelete} onSave={save} onClose={onClose}>
       <Section heading={reading ? LEVELS[levelOf(reading)] : "Reading"} keep={null} end={<TimeButton day={earlier} clock={words.clock} open={timing} onTurn={() => setTiming(!timing)} />}>
         {timing && <Wheels clock={words.clock} onChange={(clock) => fill({ clock })} />}
-        {tried && isAhead(momentOf(on, words.clock)) && <Hint>That time hasn’t come yet.</Hint>}
+        {tried && isAhead(momentOf(on, words.clock)) && <Hint>{notYet(words.clock, on)}</Hint>}
         <Fields>
           {FIELDS.map(({ what, name, unit }, i) => (
             <Field key={what} label={name} end={unit} wrong={tried ? wrong[what] : null}>
