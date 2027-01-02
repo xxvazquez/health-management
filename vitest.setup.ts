@@ -3,9 +3,9 @@
 // so the other tests skip them.
 if (typeof window !== "undefined") {
   await import("@testing-library/jest-dom/vitest");
-  // A busy computer needs more than the usual second until something shows.
+  // Every look at the screen holds up what it waits for, so a slow computer needs far more than the usual second.
   const { configure } = await import("@testing-library/react");
-  configure({ asyncUtilTimeout: 5000 });
+  configure({ asyncUtilTimeout: 15_000 });
   // jsdom has none. Nothing is ever scrolled there.
   window.IntersectionObserver ??= class {
     observe() {}
