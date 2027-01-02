@@ -116,7 +116,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
           field={field}
           tasks={tasks}
           done={done}
-          taken={(name, repeat) => nameTaken(tasks, name, repeat, task?.id)}
+          taken={(words) => nameTaken(tasks, words, task)}
           onDelete={task && !used.has(task.id) ? () => (leave(), setDeleting(task)) : undefined}
           onSave={async (given) => {
             const saved = await change(async () => (task ? changeTask(task, given) : [addTask(await stored(), given, which)]));

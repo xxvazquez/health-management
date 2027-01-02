@@ -692,7 +692,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | A stool with several types shows the one furthest from 4 | `furthest`, `face` in [`src/day/stool/stool.ts`](../src/day/stool/stool.ts) |
 | A new weight starts from the last one | [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `lastBefore` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
 | A weight is always above zero | `step` in [`src/day/workout/WorkoutSheet.tsx`](../src/day/workout/WorkoutSheet.tsx), `amountsFrom` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) |
-| The same name can't be used twice | `nameTaken` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and in [`src/day/home/home.ts`](../src/day/home/home.ts), `sameWord` in [`src/day/parts/words.ts`](../src/day/parts/words.ts) |
+| The same name can't be used twice, for a task only with the same plan | `nameTaken` in [`src/day/workout/workout.ts`](../src/day/workout/workout.ts) and in [`src/day/home/home.ts`](../src/day/home/home.ts), `sameWord` in [`src/day/parts/words.ts`](../src/day/parts/words.ts) |
 | A task can be planned at most 15 times | `MOST_TIMES` in [`src/day/home/home.ts`](../src/day/home/home.ts) |
 | When a task is due again | `dueAfter` in [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) |
 

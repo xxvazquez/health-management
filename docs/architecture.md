@@ -446,6 +446,7 @@ The date is red once the task is late (`isLate`):
 - A task of every day can be planned on some weekdays only (**Days**). Any other frequency is saved without days (`columns` in `home.ts`), and Working days is all five.
 - **Other…** makes a task come once in so many days, weeks or months, from one of the person's choice (`every`, `starts_on`). Doing it late doesn't move the next ones.
 - Such a task stays on its daily, weekly or monthly sheet, with the circles in between crossed out (`isOn`). In the month from paper those are only marked by a tap of their own.
+- **The same name** can stand once for each plan: how often, and on which weekdays (`nameTaken`). An archived task is never in the way, and stays as it is.
 - Times goes up to 15, because more circles are higher than a sheet.
 
 ### Email reminder

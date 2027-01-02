@@ -386,6 +386,27 @@ it("adds, changes and archives a task, and refuses the same name twice", async (
   await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "be")).toMatchObject({ is_archived: true }));
 });
 
+it("takes the same name with another plan, and never minds an archived one", async () => {
+  put("old", { name: "Bathroom", repeat: "weekly", sort_order: 3, is_archived: true, note: "as it was" });
+  await start();
+  await press("Edit our home");
+  await press("Edit Bathroom");
+  fireEvent.change(screen.getByLabelText("Note"), { target: { value: "and the mirror" } });
+  await press("Save");
+  await waitFor(() => expect(far.rows("home_tasks").find((row) => row.id === "ba")).toMatchObject({ note: "and the mirror" }));
+  expect(far.rows("home_tasks").find((row) => row.id === "old")).toMatchObject({ is_archived: true, note: "as it was" });
+  await press("Add a home task");
+  const added = screen.getByRole("dialog", { name: "New task" });
+  fireEvent.change(within(added).getByLabelText("Name"), { target: { value: "Bathroom" } });
+  fireEvent.change(within(added).getByLabelText("How often"), { target: { value: "weekly" } });
+  await press("Save", added);
+  expect(within(added).getByRole("alert")).toHaveTextContent("It’s already in Weekly.");
+  fireEvent.change(within(added).getByLabelText("How often"), { target: { value: "other" } });
+  expect(within(added).queryByRole("alert")).toBeNull();
+  await press("Save", added);
+  await waitFor(() => expect(far.rows("home_tasks").at(-1)).toMatchObject({ name: "Bathroom", repeat: "weekly", every: 2 }));
+});
+
 it("plans a task of some days on all five once it is for working days", async () => {
   put("be", { name: "Bed", sort_order: 1, days: [0, 2] });
   await start();

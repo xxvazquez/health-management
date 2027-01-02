@@ -371,10 +371,18 @@ export const settingsFacts = ({ tracking, started, country, holidaysOff }: ListS
   { name: "Crossed out for", value: holidaysOff?.join(", ") || "None" },
 ];
 
-/** Where a task of this name already is, or null. The same name may stand once for each frequency. */
-export function nameTaken(tasks: HomeTask[], name: string, repeat: Repeat, id?: string): string | null {
-  const there = tasks.find((task) => task.id !== id && task.repeat === repeat && sameWord(task.name, name));
-  return there ? (there.archived ? "Archived" : groupOf(there).name) : null;
+/** Whether two are planned alike: as often, and on the same weekdays. */
+const samePlan = (a: TaskWords, b: TaskWords) => {
+  const [one, other] = [columns(a), columns(b)];
+  return one.repeat === other.repeat && one.every === other.every && String(one.days) === String(other.days);
+};
+/** Under which heading another task of this name and plan stands, or null. An archived one is never in the way,
+ * and neither is anything for a task that keeps the name and plan it had `before`. */
+export function nameTaken(tasks: HomeTask[], words: TaskWords, before?: HomeTask): string | null {
+  const same = (task: HomeTask) => sameWord(task.name, words.name) && samePlan(task, words);
+  if (before && same(before)) return null;
+  const there = tasks.find((task) => task.id !== before?.id && !task.archived && same(task));
+  return there ? groupOf(there).name : null;
 }
 
 /** How a list is tracked and printed. Those of the home belong to both people, those of the routines to one. */

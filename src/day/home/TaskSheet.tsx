@@ -29,7 +29,7 @@ const OTHER = "other";
 const NEW: TaskWords = { name: "", category: "", repeat: "daily", every: 1, perPeriod: 1, note: "", days: [], section: "", icon: null };
 
 /** One task: what it is, how often it comes, and how it stands on paper. Without `task` it is a new one. `unsaved` is what was left of it when the app closed. */
-export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; unsaved?: Partial<TaskWords>; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (name: string, repeat: Repeat) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
+export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, onSave, onClose }: { task?: HomeTask; unsaved?: Partial<TaskWords>; field?: RefObject<HTMLInputElement | null>; tasks: HomeTask[]; done: Done[]; taken: (words: TaskWords) => string | null; onDelete?: () => void; onSave: (words: TaskWords) => Promise<boolean>; onClose: () => void }) {
   const { list, words: { short } } = useHome();
   const before: TaskWords = task ?? NEW;
   const [words, setWords] = useState<TaskWords>({ ...before, ...unsaved });
@@ -42,10 +42,15 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
   const [today] = useState(() => dayOf(new Date()));
   const every = words.every ?? 1;
   const own = every > 1;
-  const come = (repeat: Repeat, every: number, starts = today) => set({ repeat, every, starts: every > 1 ? starts : task?.starts });
+  /** A name that was taken may be free with another plan. */
+  const plan = (changed: Partial<TaskWords>) => {
+    name.type(name.word);
+    set(changed);
+  };
+  const come = (repeat: Repeat, every: number, starts = today) => plan({ repeat, every, starts: every > 1 ? starts : task?.starts });
   const now = { ...NEW, ...words } as HomeTask;
   const save = () => {
-    if (name.isIn(taken(name.word, words.repeat))) return undefined;
+    if (name.isIn(taken({ ...words, name: name.word }))) return undefined;
     return onSave({ ...words, name: name.word, remindFrom: reminds(now) ? words.remindFrom : "" });
   };
   const typed: TaskWords = { ...words, name: name.word };
@@ -90,7 +95,7 @@ export function TaskSheet({ task, unsaved, field, tasks, done, taken, onDelete, 
           onPick={(word) => {
             const day = WEEKDAYS.indexOf(word);
             const next = days.includes(day) ? days.filter((other) => other !== day) : [...days, day].sort();
-            if (next.length) set({ days: next.length === 7 ? [] : next });
+            if (next.length) plan({ days: next.length === 7 ? [] : next });
           }}
         />
       )}
