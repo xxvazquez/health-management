@@ -15,6 +15,8 @@ import { Sheet } from "../parts/Sheet";
 import { Told } from "../parts/Told";
 import { pastDay } from "../time";
 import { DaysRecorded } from "./DaysRecorded";
+import { HowLong } from "./HowLong";
+import { nameGroups, PAUSES } from "./marked";
 import { DaysOfWeeks } from "./RoutineWeeks";
 import { supplementsOf, supplementWeeks, type Taken } from "./supplements";
 import { spanOfWeeks, type Weeks } from "./weeks";
@@ -36,9 +38,9 @@ function FirstAndLast({ first, last, today }: Pick<Taken, "first" | "last"> & { 
   );
 }
 
-/** One supplement: on which days, its first and last one, and on how many days there was more than one dose. */
+/** One supplement: on which days, its first and last one, for how many days in a row, and on how many days there was more than one dose. */
 function SupplementSheet({ one, start, weeks, choice, onClose }: { one: Taken; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
-  const { task, dates, points, doses } = one;
+  const { task, dates, points, rows, doses } = one;
   return (
     <Sheet title={task.name} icon={<PictureOf task={task} />} tone="supplements" onClose={onClose}>
       <OwnPeriod {...choice} />
@@ -49,6 +51,11 @@ function SupplementSheet({ one, start, weeks, choice, onClose }: { one: Taken; s
         <FirstAndLast {...one} today={weeks.today} />
       </Footnote>
       {dates.length > 0 && <DaysOfWeeks dates={dates} points={points} start={start} weeks={weeks} />}
+      {rows && (
+        <HowLong heading="Days in a row" names={nameGroups(PAUSES)} numbers={rows.numbers} longest={rows.longest} today={weeks.today}>
+          {rows.now && rows.now.from !== rows.longest.from && <Footnote>{`now ${some(rows.now.n, "day")}, since ${pastDay(rows.now.from, weeks.today)}`}</Footnote>}
+        </HowLong>
+      )}
       {doses.length > 1 && (
         <Section heading="Days by doses">
           <Columns label={doses.map((n, i) => `${some(i + 1, "dose")}: ${some(n, "day")}`).join(", ")} groups={doses.map((n) => (n ? [{ n }] : null))} names={named(doses.map((_, i) => some(i + 1, "dose")))} />

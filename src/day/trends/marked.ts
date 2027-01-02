@@ -64,15 +64,31 @@ const usualOf = (all: { n: number; from: string; to: string }[], groups: number[
   };
 };
 
-/** How something comes and goes, by what was recorded from the day `from` on. What began before it and ended in it counts whole.
- * The pause up to today isn't over, so it only counts once it is the longest. Today itself can still be recorded. */
-export function rhythmOf(days: string[], from: string, today: string): Rhythm | null {
-  const rows: { n: number; from: string; to: string }[] = [];
-  for (const day of [...days].sort()) {
+type Row = { n: number; from: string; to: string };
+/** Every time something was recorded for days in a row, oldest first. */
+function rowsOf(days: string[]): Row[] {
+  const rows: Row[] = [];
+  for (const day of [...new Set(days)].sort()) {
     const last = rows.at(-1);
     if (last && addDays(last.to, 1) === day) Object.assign(last, { n: last.n + 1, to: day });
     else rows.push({ n: 1, from: day, to: day });
   }
+  return rows;
+}
+
+/** For how many days in a row something was recorded, also with a single time to tell of. `now` is the one that goes on, which today can still be added to.
+ * Null when it never was for two days. A row that began before `from` and ended after it counts whole. */
+export function inARow(days: string[], from: string, today: string): (Usual & { now: Row | null }) | null {
+  const rows = rowsOf(days).filter(({ to }) => to >= from);
+  if (!rows.some(({ n }) => n > 1)) return null;
+  const last = rows.at(-1)!;
+  return { ...usualOf(rows, PAUSES), now: last.to >= addDays(today, -1) ? last : null };
+}
+
+/** How something comes and goes, by what was recorded from the day `from` on. What began before it and ended in it counts whole.
+ * The pause up to today isn't over, so it only counts once it is the longest. Today itself can still be recorded. */
+export function rhythmOf(days: string[], from: string, today: string): Rhythm | null {
+  const rows = rowsOf(days);
   const pauses = rows.slice(1).map((next, i) => ({ n: daysBetween(rows[i].to, next.from) - 1, from: addDays(rows[i].to, 1), to: addDays(next.from, -1) })).filter(({ to }) => to >= from);
   if (pauses.length < LEAST_PAUSES) return null;
   const usual = usualOf(pauses, PAUSES);

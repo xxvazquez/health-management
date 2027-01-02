@@ -40,3 +40,11 @@ it("keeps what a sheet has without a day apart from the days, and its weeks unkn
   expect(all[0]).toMatchObject({ task: zinc, dates: ["2026-12-16"], undated: 2, points: [{ week: weeks.count - 1, value: 1 }] });
   expect(supplementWeeks(done, weeks).first).toBe("2026-12-09");
 });
+
+it("counts days in a row whole, also over the start of the period, and tells the one that goes on", () => {
+  const days = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `2026-12-${String(from + i).padStart(2, "0")}`);
+  const { all } = read([...days(4, 9), ...days(12, 12), ...days(17, 19)].map((date) => on("zinc", date)).concat(on("zinc", "2026-12-18"), on("calcium", "2026-12-19")), [zinc, calcium], 2);
+  expect(all[0].rows).toMatchObject({ longest: { n: 6, from: "2026-12-04", to: "2026-12-09" }, now: { n: 3, from: "2026-12-17" }, numbers: [1, 0, 1, 1, 0, 0, 0] });
+  // A single day is no row.
+  expect(all[1].rows).toBeNull();
+});

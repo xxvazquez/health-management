@@ -771,10 +771,11 @@ How things went over a period, up to today. It only reads the records and change
 |---|---|
 | **Days recorded** | On how many days of the period each supplement was recorded, with a small column for every week, out of 7. Below its name the first and the last record there is, whatever the period, also from before 2026. Those of most days stand first |
 | **Not recorded in these weeks** | Those with only older records, with their first and last day |
-| **One supplement, opened** | The same larger, and **Days by doses** once a day has more than one: on how many days there was one dose, two, and so on |
+| **One supplement, opened** | The same larger, **Days in a row** and **Days by doses** once a day has more than one: on how many days there was one dose, two, and so on |
 
 - **A day counts once,** however many doses it has.
 - **A day without a record is unknown.** There is never a rate of the plan. A week in which no supplement was recorded is a gap. One with only others has an empty column.
+- **Days in a row** are days with a record: the longest first with its dates, how often each number came, and the one that goes on, "now 7 days". A row that began before the period counts whole. Where one ends nothing was recorded, which never reads as missed. Without two days in a row it isn't there.
 - **From a sheet by the week or month** the day isn't known, so it stands apart as "2 times on paper", and its weeks are never empty.
 - **Not here:** archived supplements. Their records only tell that something was recorded in that week.
 

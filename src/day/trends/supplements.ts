@@ -1,7 +1,8 @@
 import { endOf, lastDone, times, type Done, type HomeTask } from "../home/home";
 import { doneInWeeks } from "./shares";
+import { inARow } from "./marked";
 import type { Point } from "./statistics";
-import { recordedFrom, type Weeks } from "./weeks";
+import { beginOf, recordedFrom, type Weeks } from "./weeks";
 
 /** One supplement, by what was recorded of it. A day without a record is unknown, so nothing here says that it wasn't taken. */
 export interface Taken {
@@ -14,6 +15,8 @@ export interface Taken {
   undated: number;
   /** On how many days there was one dose, two, and so on. */
   doses: number[];
+  /** For how many days in a row it was recorded. Where a row ends nothing was recorded, which is not the same as not taken. */
+  rows: ReturnType<typeof inARow>;
   /** The first and the last record there is, also outside the period. */
   first: Done;
   last: Done;
@@ -27,6 +30,7 @@ export function supplementsOf(done: Done[], tasks: HomeTask[], weeks: Weeks, sta
   const ever = done.filter(({ amount, date }) => amount > 0 && date <= weeks.today);
   // One that is archived by now still says that supplements were recorded in that week.
   const seen = [...new Set(doneInWeeks(ever, tasks, weeks, start).flatMap(({ covers, date }) => (covers === "day" ? [weeks.of(date)!] : [])))].sort((a, b) => a - b);
+  const from = beginOf(supplementWeeks(ever, weeks), start);
   return tasks
     .filter(({ archived }) => !archived)
     .flatMap((task): Taken[] => {
@@ -49,6 +53,7 @@ export function supplementsOf(done: Done[], tasks: HomeTask[], weeks: Weeks, sta
           points: seen.map((week) => ({ week, value: inWeek(week) })).filter(({ week, value }) => value > 0 || !onSheet(week)),
           undated: times(sheets),
           doses: Array.from({ length: Math.max(0, ...counts) }, (_, i) => counts.filter((n) => n === i + 1).length),
+          rows: inARow(all.filter(({ covers }) => covers === "day").map(({ date }) => date), from, weeks.today),
           first: all.reduce((a, b) => (b.date < a.date ? b : a)),
           last,
         },
