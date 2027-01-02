@@ -175,6 +175,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - `Press` and `Word` in `parts/Button.tsx` make every box and word of an action. `ShowAll` is the word on the heading of a long list, `Act` the icon at the end of a row, and `AddRow` in `parts/Row.tsx` the plus of an empty card.
 - Adding and changing anything on a list looks the same everywhere: a sheet with Cancel at the left, or Back and the bin, and Save at the right.
 - A small window only asks a question. It ends in two boxes of the same size: the way out at the left, pale grey (Cancel, Keep editing), and what it is for at the right, blue-grey, or red when something is lost.
+- A menu is always a `select`, which opens the phone's own. With a dark iPhone, iOS would show a black box in its place while it opens: one rule for every `select` in `day.css` (`day-unseen`) prevents that.
 - Every box has the same soft shadow as a card, whatever its colour and wherever it stands. What is tapped to record, such as the types of a stool, is flat.
 - A colour never makes another kind. The main box has the light blue-grey of the app. Red loses something or leaves. The other answer is grey, the same in every area.
 - The icon before the name of a card stands right on the colour of the header, at the margin, without a tile behind it.

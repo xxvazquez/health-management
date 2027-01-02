@@ -89,6 +89,15 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day small { display: block; font-size: var(--label); color: var(--ink2); }
 .day svg { display: block; flex: none; }
 .day :is(button, input, select, textarea) { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; }
+/* With a dark phone, iOS fills the place of a menu with black while it opens. It measures that place at the tap, so there it is almost nothing for a moment. Nothing moves, so it stays with less motion too. */
+@keyframes day-unseen { from, to { transform: scale(.01); } }
+@supports (font: -apple-system-body) {
+  .day select { transform-origin: 100% 0; }
+  .day select:focus { animation: day-unseen .3s; }
+  /* The end of that tap would fall on the row, which opens the first menu in it. */
+  .day label:has(select:focus) { pointer-events: none; }
+  .day label:has(select:focus) select { pointer-events: auto; }
+}
 .day button { border-radius: var(--round); text-align: left; cursor: pointer; touch-action: manipulation; }
 .day :is(button, a, .wheel, .graph):focus-visible, .day .lookback.tabbed { outline: 2px solid var(--tap); outline-offset: -2px; }
 .day button:disabled { opacity: .35; cursor: default; }
