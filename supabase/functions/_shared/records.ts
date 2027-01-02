@@ -57,3 +57,12 @@ export function shareFrom(done: { who: Who; amount: number }[]): Share {
   return { me: me + both, partner: partner + both, both, all: me + partner + both };
 }
 export const some = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
+/** What is asked of everyone, each from 1, which is low, to 5. */
+export const FEELINGS = [
+  { id: "mood", name: "Mood" },
+  { id: "energy", name: "Energy" },
+  { id: "overwhelm", name: "Overwhelm" },
+] as const;
+/** Whether such an answer is low (0), in the middle (1) or high (2). */
+export const levelOf = (n: number) => (n < 3 ? 0 : n > 3 ? 2 : 1);

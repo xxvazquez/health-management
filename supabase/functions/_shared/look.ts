@@ -25,8 +25,8 @@ export const LOOK = {
   "round-small": 8,
 };
 export const LINES = 1.36;
-/** How much colour is in the header of an area. The rest is white. */
-export const SHARES = { header: 0.78 };
+/** How much colour is in the header of an area, and in a heading inside its card. The rest is white. */
+export const SHARES = { header: 0.78, band: 0.46 };
 
 /** An area of the app, as the header of its card shows it. */
 export interface Area {
@@ -34,10 +34,15 @@ export interface Area {
   /** In public/icons. */
   icon: string;
   s: string;
+  /** The darker one of its graphs, where one needs it. */
+  gain?: string;
 }
 export const AREAS = {
   stool: { name: "Stool", icon: "email-stool.png", s: "#b8a496" },
+  symptoms: { name: "Symptoms", icon: "email-symptoms.png", s: "#b5aecb" },
+  feelings: { name: "How you feel", icon: "email-feelings.png", s: "#d2b9c8", gain: "#a27b93" },
   workout: { name: "Workout", icon: "email-workout.png", s: "#b0bccd" },
+  supplements: { name: "Supplements", icon: "email-supplements.png", s: "#a6cfcd" },
   routines: { name: "Routines", icon: "email-routines.png", s: "#d3c9b3" },
   home: { name: "Our home", icon: "email-home.png", s: "#85a9a3" },
 } as const satisfies Record<string, Area>;
@@ -82,6 +87,8 @@ const picture = (icon: string, size: number, says = "") => `<img src="${SITE}/ic
 const headOf = ({ s }: Area) => mix(s, SHARES.header);
 /** Below its header a card is a light tint of its area: white would blend with the white page. */
 const tintOf = ({ s }: Area) => mix(s, 0.2);
+/** Low, in the middle and high, the darker the higher, as in Trends. */
+const tonesOf = ({ s, gain = s }: Area) => ({ little: mix(s, 0.38), some: mix(s, 0.72), much: mix(gain, 0.35, s) });
 const lineOf = (area: Area, i: number) => (i ? `border-top:1px solid ${headOf(area)};` : "");
 const high = (size: number) => Math.round(size * LINES);
 
@@ -128,23 +135,56 @@ export const linesOf = (area: Area, lines: Line[]) => {
 export interface Part {
   name: string;
   n: number;
-  tone: "hard" | "usual" | "loose" | "me" | "partner";
+  tone: "hard" | "usual" | "loose" | "me" | "partner" | Level;
 }
+type Level = keyof ReturnType<typeof tonesOf>;
+const isLevel = (tone: Part["tone"]): tone is Level => tone === "little" || tone === "some" || tone === "much";
+const colourOf = (area: Area, { tone }: Pick<Part, "tone">) => (isLevel(tone) ? tonesOf(area)[tone] : LOOK[tone]);
 /** From this share on its number fits in the bar, as in the app. Else it stands beside the name. */
 const ROOM = 0.08;
 export const fits = (part: Part, parts: Part[]) => part.n > 0 && part.n / parts.reduce((sum, { n }) => sum + n, 0) >= ROOM;
-export const barOf = (area: Area, parts: Part[]) => {
+/** The parts side by side, each with its number. */
+const splitOf = (area: Area, parts: Part[]) => {
   const all = parts.reduce((sum, { n }) => sum + n, 0);
   const there = parts.filter(({ n }) => n > 0);
   const [round, tint] = [`${LOOK["round-small"]}px`, tintOf(area)];
   const corners = (i: number) => `border-radius:${i ? 0 : round} ${i < there.length - 1 ? `0 0` : `${round} ${round}`} ${i ? 0 : round};`;
-  const bar = there
-    .map((part, i) => `<td align="center" width="${Math.round((part.n / all) * 100)}%" height="32" bgcolor="${LOOK[part.tone]}" style="height:32px;background:${LOOK[part.tone]};${corners(i)}${letters("label", LOOK["on-kind"])}">${fits(part, parts) ? part.n : ""}</td>`)
+  const cells = there
+    .map((part, i) => `<td align="center" width="${Math.round((part.n / all) * 100)}%" height="32" bgcolor="${colourOf(area, part)}" style="height:32px;background:${colourOf(area, part)};${corners(i)}${letters("label", LOOK["on-kind"])}">${fits(part, parts) ? part.n : ""}</td>`)
     .join(`<td width="2" bgcolor="${tint}" style="width:2px;font-size:0;line-height:0;"></td>`);
-  const names = parts
-    .map((part, i) => `<td align="${i === 0 ? "left" : i === parts.length - 1 ? "right" : "center"}" style="padding-top:10px;white-space:nowrap;${letters("label", LOOK.ink)}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${LOOK[part.tone]};"></span>&nbsp; ${safe(part.name)}${fits(part, parts) ? "" : ` ${part.n}`}</td>`)
-    .join("");
-  return `${WIDE}><tr><td style="padding:14px ${LOOK.side}px 12px;">${WIDE} style="table-layout:fixed;"><tr>${bar}</tr></table>${WIDE}><tr>${names}</tr></table></td></tr></table>`;
+  return `${WIDE} style="table-layout:fixed;"><tr>${cells}</tr></table>`;
+};
+/** What each colour means, and the number of a part that has no room in the bar. */
+const namesOf = (area: Area, parts: (Pick<Part, "name" | "tone"> & { beside?: string })[]) =>
+  `${WIDE}><tr>${parts
+    .map((part, i) => `<td align="${i === 0 ? "left" : i === parts.length - 1 ? "right" : "center"}" style="padding-top:10px;white-space:nowrap;${letters("label", LOOK.ink)}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${colourOf(area, part)};"></span>&nbsp; ${safe(part.name)}${part.beside ?? ""}</td>`)
+    .join("")}</tr></table>`;
+export const barOf = (area: Area, parts: Part[]) =>
+  `${WIDE}><tr><td style="padding:14px ${LOOK.side}px 12px;">${splitOf(area, parts)}${namesOf(area, parts.map((part) => ({ ...part, beside: fits(part, parts) ? "" : ` ${part.n}` })))}</td></tr></table>`;
+
+/** A name and its answer, with a bar of its parts below. */
+export interface Split {
+  name: string;
+  value: string;
+  parts: Part[];
+}
+/** Bars that all have the same parts, so what the colours mean stands once, below the last. */
+export const splitsOf = (area: Area, splits: Split[], means: Pick<Part, "name" | "tone">[]) =>
+  `${WIDE}>${splits
+    .map(
+      ({ name, value, parts }, i) =>
+        `<tr><td style="padding:10px ${LOOK.side}px 12px;${lineOf(area, i)}">${WIDE}><tr><td style="padding-bottom:6px;${letters("text", LOOK.ink)}${BREAKS}">${safe(name)}</td><td align="right" style="padding:0 0 6px 12px;text-align:right;white-space:nowrap;${letters("text", LOOK.ink)}">${value}</td></tr></table>` +
+        `<div role="img" aria-label="${safe(partsIn(parts))}">${splitOf(area, parts)}</div></td></tr>`,
+    )
+    .join("")}<tr><td style="padding:0 ${LOOK.side}px 12px;">${namesOf(area, means)}</td></tr></table>`;
+/** "1 low, 2 middle, 3 high". */
+export const partsIn = (parts: Part[]) => parts.map(({ n, name }) => `${n} ${name}`).join(", ");
+
+/** A heading inside a card, and at its right a word about all of what stands below it. */
+export const bandOf = (area: Area, heading: string, end = "") => {
+  const band = mix(area.s, SHARES.band);
+  const cell = `height:${LOOK.box - 8}px;background:${band};${letters("text", LOOK.ink)}`;
+  return `${WIDE} bgcolor="${band}"><tr><td style="${cell}padding-left:${LOOK.side}px;">${heading}</td><td align="right" style="${cell}padding-right:${LOOK.side}px;text-align:right;white-space:nowrap;">${end}</td></tr></table>`;
 };
 
 /** A card of the app: the header of its area, at its right a word about all of it, and below it what is in it. */

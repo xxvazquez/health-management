@@ -179,7 +179,7 @@ flowchart TB
 | When a new day begins | [`src/day/time.ts`](../src/day/time.ts) | `DAY_STARTS` |
 | The words of the home reminder | [`supabase/functions/home-reminders/due.ts`](../supabase/functions/home-reminders/due.ts) | `emailOf` |
 | The words of the weekly email | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `weeklyEmail` |
-| What a card of the weekly email shows | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `stoolWeek`, `workoutWeek`, `routinesWeek`, `homeWeek` |
+| What a card of the weekly email shows | [`supabase/functions/home-reminders/weekly.ts`](../supabase/functions/home-reminders/weekly.ts) | `stoolWeek`, `symptomsWeek`, `feelingsWeek`, `workoutWeek`, `supplementsWeek`, `routinesWeek`, `homeWeek` |
 | The words of a notification | [`supabase/functions/notify-message/index.ts`](../supabase/functions/notify-message/index.ts) | `Sent you a message` |
 | The words of the morning reminder of messages | [`supabase/functions/_shared/unread.ts`](../supabase/functions/_shared/unread.ts) | `unreadTold` |
 | How emails look | [`supabase/functions/_shared/look.ts`](../supabase/functions/_shared/look.ts) | `LOOK`, `emailPage` |

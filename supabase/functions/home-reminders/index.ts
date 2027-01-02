@@ -23,7 +23,7 @@ import { canPush, nameFor, pushTo, unreadOf } from "../_shared/push.ts";
 import { unreadTold } from "../_shared/unread.ts";
 import { dueNow, emailOf, exampleOf, localNow, possible, type Due, type EntryRow, type TaskRow } from "./due.ts";
 import { STEPS } from "../_shared/records.ts";
-import { homeWeek, isWeekly, lastOfEach, routinesWeek, shownTo, stoolWeek, weekBefore, weeklyEmail, weeklyExample, workoutWeek, type DoneRow, type ExerciseRow, type LeftOut, type LiftRow, type Result } from "./weekly.ts";
+import { feelingsWeek, homeWeek, isWeekly, lastOfEach, routinesWeek, shownTo, stoolWeek, supplementsWeek, symptomsWeek, weekBefore, weeklyEmail, weeklyExample, workoutWeek, type CheckinRow, type DoneRow, type ExerciseRow, type FeelingGroups, type ItemRow, type LeftOut, type LiftRow, type LogRow, type Result } from "./weekly.ts";
 
 /** From when on the phones are reminded of unread messages. */
 const UNREAD_AT = "09:00";
@@ -95,16 +95,25 @@ interface Wanted {
   hidden: LeftOut;
   without: LeftOut;
   order: string[] | null;
+  symptoms: string[] | null;
+  feelings: FeelingGroups;
+  /** The group of symptoms that happened once. Their number of days says nothing. */
+  oneOffs: string | null;
   partner: string | null;
 }
 
-/** What Trends shows of those days, for each area that counts for them and has a record. An archived exercise or routine isn't there either. */
-async function resultsOf({ user_id: person, hidden, without, order, partner }: Wanted, { from, to }: { from: string; to: string }): Promise<Result[]> {
+/** What was recorded on those days, for each area that counts for them and has a record. What is archived isn't there either. */
+async function resultsOf({ user_id: person, hidden, without, order, symptoms, feelings, oneOffs, partner }: Wanted, { from, to }: { from: string; to: string }): Promise<Result[]> {
   const links = read(await supabase.from("partner_links").select("user_a_id, user_b_id").or(`user_a_id.eq.${person},user_b_id.eq.${person}`)) as { user_a_id: string; user_b_id: string }[];
   const both = links.flatMap(({ user_a_id, user_b_id }) => [user_a_id, user_b_id]);
   const doneOf = async (tasks: { id: string }[]) => (tasks.length ? (read(await supabase.from("home_task_entries").select("task_id, date, covers, amount, person_id").in("task_id", tasks.map(({ id }) => id)).gte("date", from).lte("date", to)) as DoneRow[]) : []);
+  const own = (supplement: boolean) => supabase.from("home_tasks").select("id, name, repeat").eq("owner_id", person).eq("is_shared", false).eq("is_supplement", supplement).eq("is_archived", false).eq("print_only", false).order("sort_order").order("id");
+  const items = async () => (read(await supabase.from("symptom_items").select("id, name, category_id").eq("user_id", person).eq("is_archived", false)) as ItemRow[]).filter(({ category_id }) => category_id !== oneOffs);
+  const logs = async () => read(await supabase.from("symptom_logs").select("item_id, date, value, updated_at").eq("user_id", person).gte("date", from).lte("date", to)) as LogRow[];
   const those: Record<ReturnType<typeof shownTo>[number], () => Promise<Result | null>> = {
     stool: async () => stoolWeek(read(await supabase.from("stool_logs").select("bristol_scores").eq("user_id", person).gte("date", from).lte("date", to)) as { bristol_scores: number[] }[]),
+    symptoms: async () => symptomsWeek(await items(), await logs(), feelings, symptoms),
+    feelings: async () => feelingsWeek(read(await supabase.from("checkins").select("date, mood, energy, overwhelm").eq("user_id", person).gte("date", from).lte("date", to)) as CheckinRow[], await items(), await logs(), feelings, symptoms),
     workout: async () => {
       const exercises = read(await supabase.from("workout_items").select("id, name, unit").eq("user_id", person).eq("is_archived", false).neq("unit", STEPS)) as ExerciseRow[];
       const logs = () => supabase.from("workout_logs").select("item_id, date, weight_kg, updated_at").eq("user_id", person);
@@ -112,8 +121,12 @@ async function resultsOf({ user_id: person, hidden, without, order, partner }: W
       const before = await Promise.all(lastOfEach(lifts).map(async ({ item_id, date }) => read(await logs().eq("item_id", item_id).lt("date", date).order("date", { ascending: false }).order("updated_at", { ascending: false }).limit(1)) as LiftRow[]));
       return workoutWeek(exercises, lifts, before.flat(), order);
     },
+    supplements: async () => {
+      const supplements = read(await own(true)) as { id: string; name: string }[];
+      return supplementsWeek(supplements, await doneOf(supplements));
+    },
     routines: async () => {
-      const routines = read(await supabase.from("home_tasks").select("id, name, repeat").eq("owner_id", person).eq("is_shared", false).eq("is_supplement", false).eq("is_archived", false).eq("print_only", false).order("sort_order").order("id")) as Parameters<typeof routinesWeek>[0];
+      const routines = read(await own(false)) as Parameters<typeof routinesWeek>[0];
       return routinesWeek(routines, await doneOf(routines));
     },
     home: async () => {
@@ -128,7 +141,7 @@ async function resultsOf({ user_id: person, hidden, without, order, partner }: W
 
 async function tellOfWeek(): Promise<number> {
   const now = localNow(timeZone);
-  const all = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail, hidden:prefs->hiddenOnDay, without:prefs->weeklyWithout, order:prefs->orders->workout, partner:prefs->homeNames->>partner").not("prefs->>weeklyEmail", "is", null)) as Wanted[];
+  const all = read(await supabase.from("user_preferences").select("user_id, at:prefs->>weeklyEmail, hidden:prefs->hiddenOnDay, without:prefs->weeklyWithout, order:prefs->orders->workout, symptoms:prefs->orders->symptoms, feelings:prefs->feelingGroups, oneOffs:prefs->>oneOffs, partner:prefs->homeNames->>partner").not("prefs->>weeklyEmail", "is", null)) as Wanted[];
   const sent = await Promise.all(
     all.filter(({ at }) => isWeekly(at, now)).map(async (wanted) => {
       const results = await resultsOf(wanted, weekBefore(now.day));

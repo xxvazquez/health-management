@@ -666,7 +666,7 @@ A card of its own on Diary, after Workout, from the same code as [Routines](#rou
 | One dose more | The + in the header opens **Add a dose**: a tap on one adds a dose, also above what is planned. The row then says "3 times" |
 | While tracked on paper | **On paper** in its form can be turned off. Then it stands under "Only in the app", with a tap as usual, and isn't printed (`appOnly`) |
 | Trends | On how many days each was recorded, [with its first and last day](#supplements-in-trends) |
-| The weekly email | None |
+| [The weekly email](#weekly-email) | A card of its own. Routines don't count them |
 | PDF | "Supplement sheets", with pages such as "Daily supplements" |
 
 The + is there while something can be tapped: always in the app, and on paper only for what is in the app alone.
@@ -838,14 +838,17 @@ Who did what, out of what was recorded. The card is there once two people are li
 | Off or on | In Settings, off at first, for each person apart (`weeklyEmail` in the preferences). Not in the demo |
 | When | Mondays, at the hour chosen, 9:00 at first, in the time zone of the email reminder |
 | Contents | "Your week is ready", the days of that week, a card with the results of each area and a link to `/trends` |
-| Areas | Chosen in Settings: Stool, Workout, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
-| Nothing recorded | An area without a record has no card, and a week without any has no email. An area hidden in Settings and an archived exercise or routine are left out, as on Trends. Our home needs two linked people |
+| Areas | Chosen in Settings: Stool, Symptoms, How you feel, Workout, Supplements, Routines or Our home, each on or off (`weeklyWithout`), all on at first. With none chosen no email comes |
+| Nothing recorded | An area without a record has no card, and a week without any has no email. An area hidden in Settings and everything archived are left out, as on Trends. Our home needs two linked people |
 | Rules | `isWeekly` and `weeklyEmail` in `supabase/functions/home-reminders/weekly.ts`. How a record counts stands in `supabase/functions/_shared/records.ts`, the same for the app and the email |
 
 | Card | Shows |
 |---|---|
 | **Stool** | How many, and how many were hard, normal and loose. One of two kinds is half of each |
+| **Symptoms** | On how many of the 7 days each was recorded, the most first, and at the top the days with any. Two records on a day count once. A day without one is unknown. One-off symptoms aren't in it |
+| **How you feel** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were low 1–2, middle 3 and high 4–5, never an average. Below it the days of each feeling, as in Symptoms |
 | **Workout** | On how many days, and the last amount of each exercise with an arrow when it was more or less than on the day before it, in the order of Diary |
+| **Supplements** | On how many days each was recorded, however many doses, the most first. From a sheet by the week or month it says how often, "2 times on paper". One without a record isn't there |
 | **Routines** | On how many days each was marked, or how often one that comes less often. One that wasn't marked is unknown, so it isn't there, never 0 |
 | **Our home** | How often each of the two did something. Done together counts for both, and once in all |
 

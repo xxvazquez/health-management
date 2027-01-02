@@ -1,7 +1,7 @@
 import { addDays, daysAndMonth, noon } from "../_shared/days.ts";
 import { isDaily, type Covers, type Repeat } from "../_shared/homeDue.ts";
-import { AREAS, barOf, emailPage, linesOf, SITE, type AreaName, type Line, type Part, type Shown } from "../_shared/look.ts";
-import { added, amountIn, BANDS, changeIn, kindsOf, rounded, shareFrom, some, times } from "../_shared/records.ts";
+import { AREAS, bandOf, barOf, emailPage, linesOf, partsIn, SITE, splitsOf, type AreaName, type Line, type Part, type Shown, type Split } from "../_shared/look.ts";
+import { added, amountIn, BANDS, changeIn, FEELINGS, kindsOf, levelOf, rounded, shareFrom, some, times } from "../_shared/records.ts";
 import type { Now } from "./due.ts";
 
 const MONDAY = 1;
@@ -18,21 +18,26 @@ export function isWeekly(at: string, now: Now): boolean {
 /** The week that ended the day before that Monday. */
 export const weekBefore = (monday: string) => ({ from: addDays(monday, -7), to: addDays(monday, -1) });
 
-/** The areas of Trends that can be hidden, by their name in the app. */
-const HIDEABLE = ["stool", "workout", "routines"] as const satisfies AreaName[];
+/** The areas that can be hidden, by their name and in the order of the app. */
+const HIDEABLE = ["stool", "symptoms", "feelings", "workout", "supplements", "routines"] as const satisfies AreaName[];
 /** Areas by their name, each with whether it is left out. */
 export type LeftOut = Partial<Record<AreaName, boolean>> | null;
-/** What a person hides in Settings isn't on Trends, so it isn't here either. Our home can't be hidden, but Trends shows it only to two linked people.
+/** What a person hides in Settings isn't here either. Our home can't be hidden, but Trends shows it only to two linked people.
  * Of those, only what they chose for this email is in it. */
 export const shownTo = (hidden: LeftOut, without: LeftOut, linked: boolean): AreaName[] => [...HIDEABLE.filter((area) => hidden?.[area] !== true), ...(linked ? (["home"] as const) : [])].filter((area) => without?.[area] !== true);
 
-/** What an area says of the week: lines, or the parts of a whole. */
-export interface Result {
-  area: AreaName;
+/** What is said of the week: lines, the parts of a whole, or how often each answer from 1 to 5 was low, in the middle and high. */
+interface Told {
   /** All of it, in the header. */
   end?: string;
   lines?: Line[];
   parts?: Part[];
+  levels?: Split[];
+}
+/** An area says it at once, or below headings. */
+export interface Result extends Told {
+  area: AreaName;
+  sections?: (Told & { heading: string })[];
 }
 const isEmpty = (rows: unknown[]) => rows.length === 0;
 /** A stool of three kinds is a third of each. */
@@ -43,6 +48,68 @@ export function stoolWeek(stools: { bristol_scores: number[] }[]): Result | null
   const kinds = stools.map((stool) => kindsOf(stool.bristol_scores));
   return { area: "stool", end: some(stools.length, "stool"), parts: BANDS.map(({ band, name }) => ({ name, tone: band, n: short(added(kinds.map((kind) => kind[band]))) })) };
 }
+
+export interface ItemRow {
+  id: string;
+  name: string;
+  category_id: string;
+}
+export interface LogRow {
+  item_id: string;
+  date: string;
+  /** The answer on a slider. Of anything else it says nothing. */
+  value: number | null;
+  updated_at: string;
+}
+export type CheckinRow = { date: string } & Record<(typeof FEELINGS)[number]["id"], number | null>;
+/** The groups on How you feel: `true`, or "scale" for the sliders. All others are symptoms. */
+export type FeelingGroups = Record<string, true | "scale" | undefined> | null;
+
+const LEVELS = [
+  { tone: "little", name: "low", range: "1–2" },
+  { tone: "some", name: "middle", range: "3" },
+  { tone: "much", name: "high", range: "4–5" },
+] as const;
+const MEANS = LEVELS.map(({ tone, name, range }) => ({ tone, name: `${name} ${range}` }));
+
+/** Sorted in the person's order. What it doesn't name follows from A to Z. */
+function inOrder<T extends { id: string; name: string }>(items: T[], order: string[] | null): T[] {
+  const place = ({ id }: T) => (order?.includes(id) ? order.indexOf(id) : Infinity);
+  return [...items].sort((a, b) => (place(a) === place(b) ? a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true }) : place(a) - place(b)));
+}
+
+const outOfWeek = (days: number) => `${days} of 7 days`;
+/** On how many days each was recorded, the one of most days first, and on how many any of them was. A day without a record is unknown. */
+function markedIn(items: ItemRow[], logs: LogRow[]): Told | null {
+  const daysOf = (some: ItemRow[]) => new Set(logs.filter(({ item_id }) => some.some(({ id }) => id === item_id)).map(({ date }) => date)).size;
+  const marked = items.map((item) => ({ name: item.name, days: daysOf([item]) })).filter(({ days }) => days > 0);
+  if (isEmpty(marked)) return null;
+  return { end: outOfWeek(daysOf(items)), lines: marked.sort((a, b) => b.days - a.days).map(({ name, days }) => ({ name, value: outOfWeek(days) })) };
+}
+
+export function symptomsWeek(items: ItemRow[], logs: LogRow[], groups: FeelingGroups, order: string[] | null): Result | null {
+  const told = markedIn(inOrder(items, order).filter((item) => !groups?.[item.category_id]), logs);
+  return told && { area: "symptoms", ...told };
+}
+
+/** How many of the answered days were low, in the middle and high, never an average, and the feelings that were marked. */
+export function feelingsWeek(checkins: CheckinRow[], items: ItemRow[], logs: LogRow[], groups: FeelingGroups, order: string[] | null): Result | null {
+  const sorted = inOrder(items, order);
+  const byTime = [...logs].sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at));
+  const answers = [
+    ...FEELINGS.map(({ id, name }) => ({ name, numbers: checkins.map((row) => row[id]) })),
+    // Of two answers on one day the last changed counts.
+    ...sorted.filter((item) => groups?.[item.category_id] === "scale").map(({ id, name }) => ({ name, numbers: [...new Map(byTime.filter((log) => log.item_id === id && isAnswer(log.value)).map(({ date, value }) => [date, Number(value)])).values()] })),
+  ];
+  const levels = answers.flatMap(({ name, numbers }) => {
+    const given = numbers.filter(isAnswer).map(Number);
+    return given.length ? [{ name, value: some(given.length, "day"), parts: LEVELS.map(({ tone, name: level }, i) => ({ tone, name: level, n: given.filter((n) => levelOf(n) === i).length })) }] : [];
+  });
+  const marked = markedIn(sorted.filter((item) => groups?.[item.category_id] === true), logs);
+  const sections = [...(isEmpty(levels) ? [] : [{ heading: "From 1 to 5", levels }]), ...(marked ? [{ heading: "Days with feelings", ...marked }] : [])];
+  return isEmpty(sections) ? null : { area: "feelings", sections };
+}
+const isAnswer = (value: number | null) => [1, 2, 3, 4, 5].includes(Number(value));
 
 export interface ExerciseRow {
   id: string;
@@ -65,9 +132,7 @@ export function workoutWeek(exercises: ExerciseRow[], lifts: LiftRow[], before: 
   const known = lifts.filter(({ item_id }) => exercises.some(({ id }) => id === item_id));
   if (isEmpty(known)) return null;
   const last = lastOfEach(known);
-  const place = ({ id }: ExerciseRow) => (order?.includes(id) ? order.indexOf(id) : Infinity);
-  const sorted = [...exercises].sort((a, b) => (place(a) === place(b) ? a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true }) : place(a) - place(b)));
-  const lines = sorted.flatMap(({ id, name, unit }) => {
+  const lines = inOrder(exercises, order).flatMap(({ id, name, unit }) => {
     const lift = last.find((one) => one.item_id === id);
     if (!lift) return [];
     const [now, then] = [Number(lift.weight_kg), before.find((one) => one.item_id === id)];
@@ -98,6 +163,19 @@ export function routinesWeek(routines: { id: string; name: string; repeat: Repea
   return isEmpty(lines) ? null : { area: "routines", lines };
 }
 
+/** On how many days each supplement was recorded, however many doses, the one of most days first. One filled in from a sheet by the week or month doesn't say on which day, so it says how often. */
+export function supplementsWeek(supplements: { id: string; name: string }[], done: DoneRow[]): Result | null {
+  const taken = supplements.map(({ id, name }) => {
+    const own = amounts(done).filter(({ task_id, amount }) => task_id === id && amount > 0);
+    return { name, days: new Set(own.filter(({ covers }) => covers === "day").map(({ date }) => date)).size, undated: times(own.filter(({ covers }) => covers !== "day")) };
+  });
+  const lines = taken
+    .filter(({ days, undated }) => days || undated)
+    .sort((a, b) => b.days - a.days || b.undated - a.undated)
+    .map(({ name, days, undated }) => ({ name, value: [days && some(days, "day"), undated && `${timesOf(undated)} on paper`].filter(Boolean).join(", ") }));
+  return isEmpty(lines) ? null : { area: "supplements", lines };
+}
+
 /** How often each of two people did something. Done together, it counts for both and once in all. `first` is whose settings the home has: that one has the first colour on both phones. */
 export function homeWeek(done: DoneRow[], me: string, partner: string, first: string | null): Result | null {
   const share = shareFrom(amounts(done).map(({ person_id, amount }) => ({ amount, who: person_id === null ? "both" : person_id === me ? "me" : "partner" })));
@@ -118,9 +196,15 @@ const OPEN = "Open Trends";
 const WHY = "You get this on Mondays. Change it in Settings.";
 const TRENDS = `${SITE}/trends/`;
 
-const inWords = ({ area, end, lines = [], parts = [] }: Result) =>
-  [`${AREAS[area].name}${end ? `: ${end}` : ""}`, ...lines.map(({ name, value, change }) => `${name}: ${value}${change?.by ? `, ${change.says}` : ""}`), ...parts.map(({ name, n }) => `${name}: ${n}`)].join("\n");
-const cardOf = ({ area, end, lines, parts }: Result): Shown => ({ area: AREAS[area], end, body: `${lines ? linesOf(AREAS[area], lines) : ""}${parts ? barOf(AREAS[area], parts) : ""}` });
+const inWords = ({ lines = [], parts = [], levels = [] }: Told) => [
+  ...lines.map(({ name, value, change }) => `${name}: ${value}${change?.by ? `, ${change.says}` : ""}`),
+  ...parts.map(({ name, n }) => `${name}: ${n}`),
+  ...levels.map(({ name, value, parts: own }) => `${name}: ${value}, ${partsIn(own)}`),
+];
+const headed = (heading: string, told: Told) => [`${heading}${told.end ? `: ${told.end}` : ""}`, ...inWords(told)];
+const areaInWords = ({ sections = [], ...told }: Result) => [...headed(AREAS[told.area].name, told), ...sections.flatMap(({ heading, ...own }) => headed(heading, own))].join("\n");
+const bodyOf = (area: AreaName, { lines, parts, levels }: Told) => `${lines ? linesOf(AREAS[area], lines) : ""}${parts ? barOf(AREAS[area], parts) : ""}${levels ? splitsOf(AREAS[area], levels, MEANS) : ""}`;
+const cardOf = ({ area, end, sections = [], ...told }: Result): Shown => ({ area: AREAS[area], end, body: bodyOf(area, told) + sections.map(({ heading, ...own }) => bandOf(AREAS[area], heading, own.end) + bodyOf(area, own)).join("") });
 
 /** The results of the week before that Monday, a card for each area. */
 export function weeklyEmail(monday: string, results: Result[]): { subject: string; text: string; html: string } {
@@ -128,7 +212,7 @@ export function weeklyEmail(monday: string, results: Result[]): { subject: strin
   const week = daysAndMonth(from, to);
   return {
     subject: TITLE,
-    text: [`${TITLE}\n${week}`, ...results.map(inWords), `${OPEN}: ${TRENDS}`, WHY].join("\n\n"),
+    text: [`${TITLE}\n${week}`, ...results.map(areaInWords), `${OPEN}: ${TRENDS}`, WHY].join("\n\n"),
     html: emailPage({ title: TITLE, titled: true, when: week, cards: results.map(cardOf), open: OPEN, link: TRENDS, why: WHY }),
   };
 }
@@ -140,9 +224,23 @@ export function weeklyExample(monday: string) {
   const lift = (item_id: string, weight_kg: number, day = date) => ({ item_id, date: day, weight_kg, updated_at: day });
   const done = (task_id: string, amount: number, person_id: string | null = "me") => Array.from({ length: amount }, (_, i) => ({ task_id, date: addDays(date, i % 7), covers: "day" as const, amount: 1, person_id }));
   const routines = { "Balanced breakfast": 6, "15-minute walk": 5, "Dinner by 21:00": 4, "Night routine": 6 };
+  const supplements = { Magnesium: 7, "Vitamin D": 6, Iron: 3 };
+  const symptoms = { Headache: 2, Bloating: 4, "Back pain": 1 };
+  const feelings = { Calm: 5, Irritable: 2 };
+  const item = (category_id: string) => (name: string) => ({ id: name, name, category_id });
+  const items = [...Object.keys(symptoms).map(item("symptoms")), ...Object.keys(feelings).map(item("feelings")), item("sliders")("Stress")];
+  const logs = [
+    ...Object.entries({ ...symptoms, ...feelings }).flatMap(([item_id, days]) => Array.from({ length: days }, (_, i) => ({ item_id, date: addDays(date, i), value: null, updated_at: date }))),
+    ...[2, 1, 3, 4, 2].map((value, i) => ({ item_id: "Stress", date: addDays(date, i), value, updated_at: date })),
+  ];
+  const checkins = [4, 4, 3, 5, 2, 4].map((mood, i) => ({ date: addDays(date, i), mood, energy: [3, 2, 3, 4, null, 2][i], overwhelm: [1, 2, 2, 3, 4, 1][i] }));
+  const groups = { feelings: true, sliders: "scale" } as const;
   const results = [
     stoolWeek([2, 3, 4, 4, 3, 6].map((type) => ({ bristol_scores: [type] }))),
+    symptomsWeek(items, logs, groups, null),
+    feelingsWeek(checkins, items, logs, groups, null),
     workoutWeek([exercise("Bench Press"), exercise("Deadlift"), exercise("Row Machine", "minutes"), exercise("Squat")], [lift("Bench Press", 42.5), lift("Deadlift", 77.5, addDays(date, 3)), lift("Row Machine", 15), lift("Squat", 57.5)], [lift("Bench Press", 40), lift("Deadlift", 75), lift("Row Machine", 15), lift("Squat", 60)], null),
+    supplementsWeek(Object.keys(supplements).map((name) => ({ id: name, name })), Object.entries(supplements).flatMap(([name, days]) => done(name, days))),
     routinesWeek(Object.keys(routines).map((name) => ({ id: name, name, repeat: "daily" })), Object.entries(routines).flatMap(([name, days]) => done(name, days))),
     homeWeek([...done("", 12), ...done("", 9, "partner")], "me", "Partner", null),
   ];

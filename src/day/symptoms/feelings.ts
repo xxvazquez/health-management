@@ -1,13 +1,9 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { FEELINGS } from "../../../supabase/functions/_shared/records";
 import type { Symptom } from "./symptoms";
 
-/** What is asked of everyone, each from 1, which is low, to 5. */
-export const FEELINGS = [
-  { id: "mood", name: "Mood" },
-  { id: "energy", name: "Energy" },
-  { id: "overwhelm", name: "Overwhelm" },
-] as const;
+export { FEELINGS };
 /** The numbers of a slider, and how dark a box is for each. */
 export const SCALE = [1, 2, 3, 4, 5];
 

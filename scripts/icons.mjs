@@ -70,6 +70,9 @@ await forEmail("home", quoted(readFileSync("src/day/parts/house.ts", "utf8")), t
 await forEmail("stool", [readFileSync("src/day/stool/stoolIcons.tsx", "utf8").match(/StoolIcon = [^]*?<path d="([^"]+)"/)[1]], token("ink"), { trim: 1.5, width: (1.25 * 21) / 20 });
 await forEmail("workout", hugeicon("workout"), token("ink"));
 await forEmail("routines", hugeicon("routines"), token("ink"));
+await forEmail("symptoms", hugeicon("symptoms"), token("ink"));
+await forEmail("feelings", hugeicon("feelings"), token("ink"));
+await forEmail("supplements", hugeicon("supplements"), token("ink"));
 await forEmail("up", hugeicon("up"), token("more"), { size: 16 });
 await forEmail("down", hugeicon("down"), token("less"), { size: 16 });
 const [nameBox, nameShape] = quoted(readFileSync("src/day/parts/nameShape.ts", "utf8"));

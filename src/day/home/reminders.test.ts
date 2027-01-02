@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { patientFetch } from "../../../supabase/functions/_shared/patient";
 import { dueNow, emailOf, localNow, type EntryRow, type TaskRow } from "../../../supabase/functions/home-reminders/due";
-import { homeWeek, isWeekly, routinesWeek, shownTo, stoolWeek, weeklyEmail, workoutWeek, type DoneRow } from "../../../supabase/functions/home-reminders/weekly";
+import { feelingsWeek, homeWeek, isWeekly, routinesWeek, shownTo, stoolWeek, supplementsWeek, symptomsWeek, weeklyEmail, workoutWeek, type DoneRow } from "../../../supabase/functions/home-reminders/weekly";
 
 const task = (more: Partial<TaskRow> = {}): TaskRow => ({ id: "m", owner_id: "me", name: "Rotate the mattress", repeat: "quarterly", every: 1, remind_from: "2027-01-05", remind_at: "18:00", reminded_on: null, ...more });
 const done = (date: string): EntryRow => ({ task_id: "m", date, covers: "day" });
@@ -39,11 +39,11 @@ it("tells of a new week on Mondays only, within the hour after the one chosen", 
 });
 
 it("looks only at what isn't hidden in Settings, and was chosen for the email", () => {
-  expect(shownTo(null, null, true)).toEqual(["stool", "workout", "routines", "home"]);
-  expect(shownTo(null, { stool: true, workout: true, home: true }, true)).toEqual(["routines"]);
-  expect(shownTo({ routines: true }, { stool: true, workout: true }, true)).toEqual(["home"]);
-  expect(shownTo({ workout: true, stool: false }, null, false)).toEqual(["stool", "routines"]);
-  expect(shownTo({ workout: true, stool: true, routines: true }, null, false)).toEqual([]);
+  expect(shownTo(null, null, true)).toEqual(["stool", "symptoms", "feelings", "workout", "supplements", "routines", "home"]);
+  expect(shownTo(null, { stool: true, feelings: true, workout: true, home: true }, true)).toEqual(["symptoms", "supplements", "routines"]);
+  expect(shownTo({ symptoms: true, feelings: true, supplements: true, routines: true }, { stool: true, workout: true }, true)).toEqual(["home"]);
+  expect(shownTo({ workout: true, stool: false }, null, false)).toEqual(["stool", "symptoms", "feelings", "supplements", "routines"]);
+  expect(shownTo({ stool: true, symptoms: true, feelings: true, workout: true, supplements: true, routines: true }, null, false)).toEqual([]);
 });
 
 it("writes the results of the week in a card for each area, and names as they were typed", () => {
@@ -72,6 +72,32 @@ it("counts the days of a routine once each, and leaves out one that wasn't marke
   const done = [entry("a", "2026-12-21"), entry("a", "2026-12-21"), entry("a", "2026-12-22"), entry("b", "2026-12-21", { covers: "week", amount: 2 })];
   expect(routinesWeek(routines, done)!.lines).toEqual([{ name: "Walk", value: "2 days" }, { name: "Mask", value: "2 times" }]);
   expect(routinesWeek(routines, [])).toBeNull();
+});
+
+it("counts the days of a supplement, however many doses, the most first, and how often one from a sheet by the week", () => {
+  const supplements = [{ id: "b", name: "Zinc" }, { id: "a", name: "Iron" }, { id: "c", name: "Magnesium" }];
+  const done = [entry("a", "2026-12-21", { amount: 2 }), entry("a", "2026-12-21"), entry("a", "2026-12-23"), entry("b", "2026-12-21", { covers: "week", amount: 2 })];
+  expect(supplementsWeek(supplements, done)!.lines).toEqual([{ name: "Iron", value: "2 days" }, { name: "Zinc", value: "2 times on paper" }]);
+  expect(supplementsWeek(supplements, [])).toBeNull();
+});
+
+const items = [{ id: "h", name: "Headache", category_id: "body" }, { id: "b", name: "Bloating", category_id: "body" }, { id: "c", name: "Calm", category_id: "felt" }, { id: "s", name: "Stress", category_id: "own" }];
+const groups = { felt: true, own: "scale" } as const;
+const log = (item_id: string, date: string, value: number | null = null, updated_at = `${date}T10:00:00Z`) => ({ item_id, date, value, updated_at });
+
+it("counts the days of each symptom once, the most first, without how strong it was", () => {
+  const logs = [log("h", "2026-12-21", 3), log("h", "2026-12-21"), log("b", "2026-12-21"), log("b", "2026-12-22"), log("c", "2026-12-25"), log("s", "2026-12-26", 4), log("archived", "2026-12-27")];
+  expect(symptomsWeek(items, logs, groups, ["h", "b"])).toEqual({ area: "symptoms", end: "2 of 7 days", lines: [{ name: "Bloating", value: "2 of 7 days" }, { name: "Headache", value: "1 of 7 days" }] });
+  expect(symptomsWeek(items, [log("c", "2026-12-25")], groups, null)).toBeNull();
+});
+
+it("counts only answered days as low, in the middle and high, and the last of two answers on a day", () => {
+  const checkin = (date: string, mood: number | null, energy: number | null) => ({ date, mood, energy, overwhelm: null });
+  const logs = [log("s", "2026-12-21", 5, "2026-12-21T12:00:00Z"), log("s", "2026-12-21", 1, "2026-12-21T09:00:00Z"), log("s", "2026-12-22"), log("c", "2026-12-25"), log("h", "2026-12-25", 2)];
+  const week = feelingsWeek([checkin("2026-12-21", 2, null), checkin("2026-12-22", 3, null), checkin("2026-12-23", 4, 1)], items, logs, groups, null)!;
+  const text = weeklyEmail("2026-12-28", [week]).text;
+  expect(text).toContain("How you feel\nFrom 1 to 5\nMood: 3 days, 1 low, 1 middle, 1 high\nEnergy: 1 day, 1 low, 0 middle, 0 high\nStress: 1 day, 0 low, 0 middle, 1 high\nDays with feelings: 1 of 7 days\nCalm: 1 of 7 days\n\n");
+  expect(feelingsWeek([checkin("2026-12-21", null, null)], items, [log("h", "2026-12-21")], groups, null)).toBeNull();
 });
 
 it("counts what two people did together for both, once in all, with the same colours on both phones", () => {

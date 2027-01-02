@@ -1,3 +1,4 @@
+import { levelOf } from "../../../supabase/functions/_shared/records";
 import { addDays, daysBetween, WEEKDAYS, weekday } from "../time";
 import type { Scale } from "../symptoms/feelings";
 import type { Symptom } from "../symptoms/symptoms";
@@ -152,7 +153,6 @@ export const LEVELS = [
   { tone: "t-some", name: "middle" },
   { tone: "t-much", name: "high" },
 ] as const;
-const levelOf = (n: number) => (n < 3 ? 0 : n > 3 ? 2 : 1);
 
 /** How many days were low, in the middle and high. Only answered days are in it. */
 export type Levels = number[];

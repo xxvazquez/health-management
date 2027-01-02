@@ -23,7 +23,7 @@ export const weeklyText = (preferences: Stored | undefined) => {
 /** What was turned off, so that it isn’t in the email. */
 const withoutIn = (preferences: Stored | undefined) => (prefsOf(preferences).weeklyWithout ?? {}) as Record<string, boolean | undefined>;
 
-/** Whether an email comes on Mondays with the results of the week before, at what hour, and of which areas. Only what Trends shows can be chosen. */
+/** Whether an email comes on Mondays with the results of the week before, at what hour, and of which areas. Blood pressure and the period aren’t in it. */
 export function WeeklyEmail() {
   const { owner, rows, read } = useData();
   const { failed, change } = useChanges();
@@ -31,7 +31,7 @@ export function WeeklyEmail() {
   const at = hourOf(preferences);
   const without = withoutIn(preferences);
   const offered = [
-    ...AREA_NAMES.filter((area) => area !== "period" && area !== "symptoms" && area !== "feelings" && area !== "pressure" && area !== "supplements" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
+    ...AREA_NAMES.filter((area) => area !== "period" && area !== "pressure" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
     ...(usFrom(rows("partner_links"), owner).partner ? [{ id: "home", name: LISTS.home.title, icon: "home" as const }] : []),
   ];
   const count = (id: string, on: boolean) =>
