@@ -6,14 +6,13 @@ import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Columns, Footnote, named } from "../parts/Charts";
 import { Icon } from "../parts/icons";
-import { lengthOf } from "../parts/period";
 import { Quiet } from "../parts/Message";
 import { Section } from "../parts/Section";
 import { Shares } from "../parts/Shares";
 import { monthName, pastDay, shortMonth } from "../time";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom, type Share } from "./shares";
 import { LEAST_FOR_PERCENT, percentOf } from "./statistics";
-import { fitting, type Weeks } from "./weeks";
+import { fitting, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const PEOPLE = ["me", "partner"] as const satisfies Who[];
@@ -23,7 +22,7 @@ const timesOf = (n: number) => some(n, "time");
  * How often a task is planned stands beside it, never how much of that was done, since a day without a record is unknown. */
 export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, folding }: { home: ReturnType<typeof useHome>; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [whole, setWhole] = useState(false);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const { total, categories, list, months } = useMemo(() => {
     const mine = doneInWeeks(done, tasks, weeks, start);
     return { total: shareFrom(mine), categories: byCategory(mine, tasks), list: byTask(mine, tasks), months: byMonth(mine, weeks, start) };

@@ -8,7 +8,6 @@ import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Columns, Footnote, named, Often, Reading } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
-import { lengthOf } from "../parts/period";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
 import { Row, Tile, Value } from "../parts/Row";
 import { Section } from "../parts/Section";
@@ -18,7 +17,7 @@ import { pastDay } from "../time";
 import { DaysRecorded } from "./DaysRecorded";
 import { eatenIn, mealWeeks, type Recorded } from "./meals";
 import { DaysOfWeeks } from "./RoutineWeeks";
-import { spanOfWeeks, type Weeks } from "./weeks";
+import { spanOfWeeks, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const NAMES = MEALS.map(({ name }) => name);
@@ -47,7 +46,7 @@ export function MealsWeeks({ weeks, choice, folding }: { weeks: Weeks; choice: C
   const [whole, setWhole] = useState(false);
   const [allAt, setAllAt] = useState(false);
   const [allLiked, setAllLiked] = useState(false);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const own = useMemo(() => mealWeeks(days, weeks), [days, weeks]);
   const { recorded: all, liked } = useMemo(() => eatenIn(days, foods, weeks, start), [days, foods, weeks, start]);
   const shown = whole ? all : all.slice(0, FEW);

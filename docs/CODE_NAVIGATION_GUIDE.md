@@ -619,6 +619,7 @@ Both use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/OverTime.tsx`](../src/day/trends/OverTime.tsx) | Stools over time, and the list of those of one month |
 | [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) | Everything counted for stool |
 | [`src/day/trends/HowLong.tsx`](../src/day/trends/HowLong.tsx) | How many days something takes, usually and at the longest, on Stool, Symptoms and Feelings |
+| [`src/day/trends/ByPhase.tsx`](../src/day/trends/ByPhase.tsx) | With your cycle: a bar for each phase, on Stool, Symptoms and Feelings |
 | [`src/day/trends/MarkedWeeks.tsx`](../src/day/trends/MarkedWeeks.tsx), [`src/day/trends/FeltWeeks.tsx`](../src/day/trends/FeltWeeks.tsx) | The cards of symptoms and feelings, and its mood, energy and overwhelm |
 | [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |

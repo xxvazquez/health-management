@@ -11,8 +11,8 @@ import { Told } from "../parts/Told";
 import { FeelingIcon } from "../symptoms/SymptomIcon";
 import { useScales } from "../symptoms/useSymptoms";
 import { monthName, shortMonth } from "../time";
-import { ALL_CYCLES, daysIn, feltOf, LEAST_DAYS, LEVELS, PHASES_NOTE, type Felt, type Levels } from "./marked";
-import { PHASES } from "./stools";
+import { ByPhase } from "./ByPhase";
+import { daysIn, feltOf, LEVELS, type Felt, type Levels } from "./marked";
 import { beginOf, spanOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
@@ -47,12 +47,7 @@ function FeltSheet({ felt, weeks, start, choice, onClose }: { felt: Felt; weeks:
           ))}
         </Section>
       )}
-      {felt.phases && (
-        <Section heading="With your cycle" end={<small>{ALL_CYCLES}</small>}>
-          {felt.phases.map((levels, i) => (daysIn(levels) < LEAST_DAYS ? <Shares key={PHASES[i].phase} name={PHASES[i].name} end="too few" says="Too few to say" slices={[]} /> : <Bar key={PHASES[i].phase} name={PHASES[i].name} levels={levels} />))}
-          <Footnote>{PHASES_NOTE}</Footnote>
-        </Section>
-      )}
+      {felt.phases && <ByPhase daysOf={(_, i) => daysIn(felt.phases![i])} bar={(name, phase, i) => <Bar key={phase} name={name} levels={felt.phases![i]} />} />}
     </Sheet>
   );
 }

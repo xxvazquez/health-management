@@ -5,13 +5,12 @@ import { Footnote, Reading } from "../parts/Charts";
 import { Flow } from "../parts/Flow";
 import { Legend } from "../parts/Legend";
 import { Quiet } from "../parts/Message";
-import { lengthOf } from "../parts/period";
 import type { Naming, Stool } from "../stool/stool";
 import { LEAST_FOR_PERCENT, percentOf, shareChange, shareOf } from "./statistics";
 import { OverTime } from "./OverTime";
 import { ByCycle, CameWith, KindsBar, kindsOf, OnToilet, Rhythm, splitOf, stoolsIn, tenths } from "./StoolSections";
 import { COLOURS, partsOf, stoolsOfWeeks, stretchesOf, type Kind, type Seen } from "./stools";
-import { beforeOf, recordedFrom, spanOfWeeks, type Weeks } from "./weeks";
+import { beforeOf, recordedFrom, spanOfWeeks, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** How the kinds of stool changed from the time before, in a few words. */
@@ -36,7 +35,7 @@ export function StoolWeeks({ stools, period, naming, weeks: looked, choice, fold
   const [kind, setKind] = useState<Kind | null>(null);
   const onOnly = (one: Kind) => setKind(one === kind ? null : one);
   const weeks = useMemo(() => recordedFrom(looked, stools.map(({ date }) => date)), [looked, stools]);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const { all, now, before, from, stretches, change } = useMemo(() => {
     const all = stoolsOfWeeks(stools, weeks);
     const now = all.filter(({ week }) => week >= start);

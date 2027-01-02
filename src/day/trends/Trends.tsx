@@ -22,7 +22,7 @@ import { MealsWeeks } from "./MealsWeeks";
 import { RoutinesWeeks } from "./RoutinesWeeks";
 import { StoolWeeks } from "./StoolWeeks";
 import { SupplementsWeeks } from "./SupplementsWeeks";
-import { spanOfWeeks, weeksOf } from "./weeks";
+import { spanOfWeeks, startOf, weeksOf } from "./weeks";
 import { WorkoutWeeks } from "./WorkoutWeeks";
 
 /** The cards here: the areas of Day, and what two people do at home. */
@@ -33,7 +33,6 @@ const CARDS: Trended[] = ["stool", "symptoms", "feelings", "journal", "workout",
 export function Trends({ today, only, lock, onStool, children }: { today: string; only?: Trended; lock: Lock; onStool: (stool: Stool) => void; children: ReactNode }) {
   const { rows, arrived } = useData();
   const preferences = rows("user_preferences")[0];
-  const [stoolShown, symptomsShown, feelingsShown, journalShown, workoutShown, mealsShown, supplementsShown, routinesShown] = (["stool", "symptoms", "feelings", "journal", "workout", "meals", "supplements", "routines"] as const).map((area) => isShown(preferences, area));
   const stools = rows("stool_logs") as Stool[];
   const bleeding = rows("period_logs");
   const period = useMemo(() => bleeding.map(({ date }) => String(date)), [bleeding]);
@@ -47,8 +46,9 @@ export function Trends({ today, only, lock, onStool, children }: { today: string
   const supplements = useHome("supplements");
   const routines = useHome("routines");
   // Who did what says something only of two people.
-  const homeShown = home.us.partner !== undefined && home.done.length > 0;
-  const { first } = weeksOf([...(stoolShown ? stools : []), ...(symptomsShown ? symptoms.logs : []), ...(feelingsShown ? [...feelings.logs, ...scales.flatMap(({ byDay }) => [...byDay.keys()].map((date) => ({ date })))] : []), ...(journalShown ? written : []), ...(workoutShown ? lifts : []), ...(mealsShown ? eaten : []), ...(supplementsShown ? supplements.done : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => String(date)), today);
+  const shown = CARDS.filter((card) => (card === "home" ? home.us.partner !== undefined && home.done.length > 0 : isShown(preferences, card)));
+  const has = (card: Trended) => shown.includes(card);
+  const { first } = weeksOf([...(has("stool") ? stools : []), ...(has("symptoms") ? symptoms.logs : []), ...(has("feelings") ? [...feelings.logs, ...scales.flatMap(({ byDay }) => [...byDay.keys()].map((date) => ({ date })))] : []), ...(has("journal") ? written : []), ...(has("workout") ? lifts : []), ...(has("meals") ? eaten : []), ...(has("supplements") ? supplements.done : []), ...(has("routines") ? routines.done : []), ...(has("home") ? home.done : [])].map(({ date }) => String(date)), today);
   // The same weeks until the first record or the day is another, so that a card calculates again only for records of its own.
   const weeks = useMemo(() => weeksOf([first], today), [first, today]);
   const [chosen, setChosen] = useLeft<Chosen>(only ? undefined : "trends period", { period: { n: 6, unit: "months" }, own: false });
@@ -71,7 +71,7 @@ export function Trends({ today, only, lock, onStool, children }: { today: string
       <Top title="Trends">
         {arrived && (
           <>
-            <p>{spanOfWeeks(weeks, weeks.count - lengthOf(choice.period, weeks.count))}</p>
+            <p>{spanOfWeeks(weeks, startOf(weeks, choice.period))}</p>
             <PeriodChoice {...choice} />
           </>
         )}
@@ -82,16 +82,16 @@ export function Trends({ today, only, lock, onStool, children }: { today: string
           <div className="covers">
             <OwnPeriod {...choice} />
           </div>
-          {stoolShown && <StoolWeeks stools={stools} period={period} naming={namesFrom(preferences)} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
-          {symptomsShown && <MarkedWeeks which="symptoms" period={period} weeks={weeks} choice={choice} folding={folding("symptoms")} />}
-          {feelingsShown && <MarkedWeeks which="feelings" period={period} weeks={weeks} choice={choice} folding={folding("feelings")} />}
-          {journalShown && <JournalWeeks weeks={weeks} choice={choice} folding={journal} />}
-          {workoutShown && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
-          {mealsShown && <MealsWeeks weeks={weeks} choice={choice} folding={folding("meals")} />}
-          {supplementsShown && <SupplementsWeeks supplements={supplements} weeks={weeks} choice={choice} folding={folding("supplements")} />}
-          {routinesShown && <RoutinesWeeks routines={routines} weeks={weeks} choice={choice} folding={folding("routines")} />}
-          {homeShown && <HomeWeeks home={home} weeks={weeks} choice={choice} folding={folding("home")} />}
-          {!homeShown && !stoolShown && !symptomsShown && !feelingsShown && !journalShown && !workoutShown && !mealsShown && !supplementsShown && !routinesShown && <Quiet>Everything here is hidden. Settings brings it back.</Quiet>}
+          {has("stool") && <StoolWeeks stools={stools} period={period} naming={namesFrom(preferences)} weeks={weeks} choice={choice} folding={folding("stool")} onOpen={onStool} />}
+          {has("symptoms") && <MarkedWeeks which="symptoms" period={period} weeks={weeks} choice={choice} folding={folding("symptoms")} />}
+          {has("feelings") && <MarkedWeeks which="feelings" period={period} weeks={weeks} choice={choice} folding={folding("feelings")} />}
+          {has("journal") && <JournalWeeks weeks={weeks} choice={choice} folding={journal} />}
+          {has("workout") && <WorkoutWeeks exercises={exercises} lifts={lifts} weeks={weeks} choice={choice} folding={folding("workout")} />}
+          {has("meals") && <MealsWeeks weeks={weeks} choice={choice} folding={folding("meals")} />}
+          {has("supplements") && <SupplementsWeeks supplements={supplements} weeks={weeks} choice={choice} folding={folding("supplements")} />}
+          {has("routines") && <RoutinesWeeks routines={routines} weeks={weeks} choice={choice} folding={folding("routines")} />}
+          {has("home") && <HomeWeeks home={home} weeks={weeks} choice={choice} folding={folding("home")} />}
+          {!shown.length && <Quiet>Everything here is hidden. Settings brings it back.</Quiet>}
         </>
       ) : (
         <Arriving />

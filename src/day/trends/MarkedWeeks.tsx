@@ -5,7 +5,6 @@ import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Amounts, Footnote, Reading } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
-import { lengthOf } from "../parts/period";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
 import { Section } from "../parts/Section";
 import { Shares } from "../parts/Shares";
@@ -15,14 +14,14 @@ import { pastDay } from "../time";
 import type { SymptomCard } from "../symptoms/symptoms";
 import { SymptomIcon } from "../symptoms/SymptomIcon";
 import { CALLED, useSymptoms } from "../symptoms/useSymptoms";
+import { ByPhase } from "./ByPhase";
 import { FeltWeeks } from "./FeltWeeks";
 import { HowLong } from "./HowLong";
-import { ALL_CYCLES, daysBefore, daysFrom, LEAST_DAYS, markedOf, nameGroups, PAUSES, PHASES_NOTE, ROWS, type Marked, type Part, type Rhythm } from "./marked";
+import { daysBefore, daysFrom, markedOf, nameGroups, PAUSES, ROWS, type Marked, type Part, type Rhythm } from "./marked";
 import { LEAST_FOR_DAYS } from "./routines";
 import { ByWeekday, DaysOfWeeks } from "./RoutineWeeks";
 import { DaysRecorded } from "./DaysRecorded";
-import { PHASES } from "./stools";
-import { recordedFrom, spanOf, type Weeks } from "./weeks";
+import { recordedFrom, spanOf, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const CHANGES = { [1]: "Recorded more often", [-1]: "Recorded less often", [0]: "No clear difference" };
@@ -60,15 +59,7 @@ function MarkedSheet({ one, which, span, all, before, start, weeks, choice, onCl
         </>
       )}
       {weekdays.weeks >= LEAST_FOR_DAYS && <ByWeekday days={weekdays.days} out={weekdays.weeks}>out of {some(weekdays.weeks, "earlier week")}</ByWeekday>}
-      {one.phases && (
-        <Section heading="With your cycle" end={<small>{ALL_CYCLES}</small>}>
-          {one.phases.map((part, i) => {
-            const { phase, name } = PHASES[i];
-            return part.all < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <PartBar key={phase} name={name} {...part} />;
-          })}
-          <Footnote>{PHASES_NOTE}</Footnote>
-        </Section>
-      )}
+      {one.phases && <ByPhase daysOf={(_, i) => one.phases![i].all} bar={(name, phase, i) => <PartBar key={phase} name={name} {...one.phases![i]} />} />}
     </Sheet>
   );
 }
@@ -78,7 +69,7 @@ export function MarkedWeeks({ which, period, weeks, choice, folding }: { which: 
   const [open, setOpen] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);
   const { symptoms, byDay } = useSymptoms(which);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const marked = useMemo(() => markedOf(symptoms, byDay, period, weeks, start), [symptoms, byDay, period, weeks, start]);
   const dates = [...byDay.keys()];
   const { from, all } = daysFrom(dates, weeks, start);

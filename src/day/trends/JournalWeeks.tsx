@@ -7,11 +7,10 @@ import { Card, type Folding } from "../parts/Card";
 import { Amounts, Columns, Footnote, Reading } from "../parts/Charts";
 import { Facts } from "../parts/Facts";
 import { Quiet } from "../parts/Message";
-import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Shares } from "../parts/Shares";
 import { columnsOf } from "./routines";
-import { namesBelow, type Weeks } from "./weeks";
+import { namesBelow, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 import { LEAST_WRITTEN, writtenByDay, writtenIn } from "./written";
 
@@ -23,7 +22,7 @@ export function JournalWeeks({ weeks, choice, folding }: { weeks: Weeks; choice:
   const [entries, checkins] = [rows("journal_entries") as unknown as Entry[], rows("checkins")];
   const days = useMemo(() => writtenByDay(entries), [entries]);
   const mood = useMemo(() => new Map(checkins.flatMap(({ date, mood }) => (typeof mood === "number" ? [[String(date), mood] as const] : []))), [checkins]);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const { all, before, points, moods, most } = useMemo(() => writtenIn(days, mood, weeks, start), [days, mood, weeks, start]);
   const { bars, each, from } = columnsOf(points, weeks, start);
   const longest = Math.max(1, ...moods.map(({ words }) => words));

@@ -8,7 +8,6 @@ import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Quiet } from "../parts/Message";
 import { Often } from "../parts/Charts";
-import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
 import { WEEKDAYS } from "../time";
@@ -16,7 +15,7 @@ import { DaysRecorded } from "./DaysRecorded";
 import { LEAST_FOR_DAYS, levelsOf, routinesOf } from "./routines";
 import { FULL, RoutineWeeks } from "./RoutineWeeks";
 import { planOf } from "./shares";
-import { changeFrom, type Weeks } from "./weeks";
+import { changeFrom, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** "4", or "4–5" when it lies between. */
@@ -28,7 +27,7 @@ const often = (days: number) => `${between(days)} ${days === 1 ? "day" : "days"}
 export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, folding }: { routines: ReturnType<typeof useHome>; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const { daily, rare } = useMemo(() => routinesOf(done, tasks, weeks, start), [done, tasks, weeks, start]);
   const place = daily.findIndex(({ task }) => task.id === open);
   // What changed stands first.

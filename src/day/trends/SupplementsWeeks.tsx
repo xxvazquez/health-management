@@ -7,7 +7,6 @@ import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Columns, Footnote, named, Reading } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
-import { lengthOf } from "../parts/period";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
 import { Picture } from "../parts/pictures";
 import { Section } from "../parts/Section";
@@ -19,7 +18,7 @@ import { HowLong } from "./HowLong";
 import { nameGroups, PAUSES } from "./marked";
 import { DaysOfWeeks } from "./RoutineWeeks";
 import { supplementsOf, supplementWeeks, type Taken } from "./supplements";
-import { spanOfWeeks, type Weeks } from "./weeks";
+import { spanOfWeeks, startOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const PictureOf = ({ task }: Pick<Taken, "task">) => <Picture icon={task.icon ?? null} name={task.name} size={20} />;
@@ -70,7 +69,7 @@ function SupplementSheet({ one, start, weeks, choice, onClose }: { one: Taken; s
 export function SupplementsWeeks({ supplements: { done, tasks }, weeks, choice, folding }: { supplements: ReturnType<typeof useHome>; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const all = useMemo(() => supplementsOf(done, tasks, weeks, start), [done, tasks, weeks, start]);
   const own = useMemo(() => supplementWeeks(done, weeks), [done, weeks]);
   const now = all.filter((one) => recorded(one));

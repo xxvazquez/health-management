@@ -6,7 +6,6 @@ import { inWords, type Eaten, type MealName, type Tag } from "../../../supabase/
 import { Boxes } from "../parts/Boxes";
 import { ShowAll } from "../parts/Button";
 import { Facts } from "../parts/Facts";
-import { Icon } from "../parts/icons";
 import { NotSaved } from "../parts/NotSaved";
 import { AddRow, Row, Tile } from "../parts/Row";
 import { SearchBox } from "../parts/SearchBox";

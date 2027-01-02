@@ -973,6 +973,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `OverTime` | Stools over time, and the list of those of one month |
 | `StoolSections` | The other parts of the stool card: days between, time of the day, cycle, symptoms and minutes |
 | `HowLong` | How many days something takes, with the usual number and the longest: for stools, symptoms and feelings |
+| `ByPhase` | With your cycle: a bar for each phase, or "too few". Stool, Symptoms and Feelings share it |
 
 ### Weekly email
 

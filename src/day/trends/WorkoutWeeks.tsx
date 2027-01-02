@@ -4,7 +4,6 @@ import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Amounts, Columns, Glance, Reading } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
-import { lengthOf } from "../parts/period";
 import type { OwnPeriod } from "../parts/PeriodChoice";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
@@ -13,7 +12,7 @@ import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendsOf } from "./statistics";
-import { beganAt, beginOf, changeFrom, daysOfWeeks, isOver, lastWhen, mostOfWeeks, monthsOf, spanOfWeeks, type Weeks } from "./weeks";
+import { beganAt, beginOf, changeFrom, daysOfWeeks, isOver, lastWhen, mostOfWeeks, monthsOf, spanOfWeeks, startOf, type Weeks } from "./weeks";
 import { some } from "../../../supabase/functions/_shared/records";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
@@ -22,7 +21,7 @@ export type Choice = Parameters<typeof OwnPeriod>[0];
 export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const [whole, setWhole] = useState(false);
-  const start = weeks.count - lengthOf(choice.period, weeks.count);
+  const start = startOf(weeks, choice.period);
   const lines = useMemo(() => {
     const own = exercises
       .filter(({ on }) => on)

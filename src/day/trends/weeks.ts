@@ -1,4 +1,5 @@
 import { addDays, addMonths, clearYear, dayAndMonth, daysBetween, monthName, pastDay, pastDays, shortMonth } from "../time";
+import { lengthOf, type Period } from "../parts/period";
 import type { Lift } from "../workout/workout";
 import type { Point, Trend } from "./statistics";
 
@@ -25,6 +26,9 @@ export function weeksOf(days: string[], today: string): Weeks {
   const begin = (week: number) => addDays(start, week * 7);
   return { today, first, count, begin, end: (week) => addDays(begin(week), 6), of: (day) => (day >= first && day <= today ? Math.floor(daysBetween(start, day) / 7) : null) };
 }
+
+/** The week in which a period that ends today begins. */
+export const startOf = (weeks: Weeks, period: Period) => weeks.count - lengthOf(period, weeks.count);
 
 /** The same weeks for one kind of record. Before its first day nothing is known of it, even when others are older. */
 export const recordedFrom = (weeks: Weeks, days: string[]): Weeks => ({ ...weeks, first: days.filter((day) => day >= weeks.first).reduce((a, b) => (a && a < b ? a : b), "") || weeks.first });
