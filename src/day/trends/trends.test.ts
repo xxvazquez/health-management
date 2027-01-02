@@ -246,15 +246,15 @@ describe("the weeks", () => {
     const weeks = weeksOf(done.map(({ date }) => date), today);
     const mine = doneInWeeks(done, tasks, weeks, 0);
 
-    it("counts what both did for each, but once in all, and nothing of this week or of a task that is gone", () => {
-      expect(shareFrom(mine)).toEqual({ me: 6, partner: 4, both: 2, all: 8 });
-      expect(byTask(mine, tasks).map(({ task, share }) => [task.id, share.all])).toEqual([["dishes", 6], ["bed", 1], ["bath", 1]]);
+    it("counts what both did for each, but once in all, this week too, and nothing of a task that is gone", () => {
+      expect(shareFrom(mine)).toEqual({ me: 7, partner: 4, both: 2, all: 9 });
+      expect(byTask(mine, tasks).map(({ task, share }) => [task.id, share.all])).toEqual([["dishes", 6], ["bed", 2], ["bath", 1]]);
       expect(byCategory(mine, tasks)[0]).toEqual({ name: "Kitchen", share: { me: 5, partner: 3, both: 2, all: 6 } });
     });
 
     it("leaves out a month cut off at the beginning, and says how far the last one goes", () => {
-      expect(byMonth(mine, weeks, 0).map(({ month, share, until }) => [month, share?.all ?? null, until])).toEqual([["2026-11", 4, null], ["2026-12", 3, "2026-12-20"]]);
-      expect(byMonth([], weeks, 0).map(({ share }) => share)).toEqual([null, null]);
+      expect(byMonth(mine, weeks, 0).map(({ month, share, until }) => [month, share?.all ?? null, until])).toEqual([["2026-11", 4, null], ["2026-12", 4, today]]);
+      expect(byMonth([], weeks, 0).map(({ share, until }) => [share, until])).toEqual([[null, null], [null, "2026-12-20"]]);
     });
 
     it("says how often a task is planned", () => {

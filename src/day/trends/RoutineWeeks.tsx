@@ -6,17 +6,20 @@ import { Sheet } from "../parts/Sheet";
 import { dayAndMonth, pastDay, WEEKDAYS } from "../time";
 import { columnsOf, type Days } from "./routines";
 import { planOf } from "./shares";
-import { beginOf, type Weeks } from "./weeks";
+import { beginOf, lastOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 import { some } from "../../../supabase/functions/_shared/records";
 
 export const FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export const weeksInWords = (bars: (number | null)[], each: number) => `Days in ${each > 1 ? "every four weeks" : "each week"}: ${bars.map((n) => n ?? "nothing recorded").join(", ")}`;
+/** With `now` the last one is the week that isn't over. */
+export const weeksInWords = (bars: (number | null)[], each: number, now: boolean) => `Days in ${each > 1 ? "every four weeks" : "each week"}: ${bars.map((n, i) => `${now && i === bars.length - 1 ? "this week until today " : ""}${n ?? "nothing recorded"}`).join(", ")}`;
 
 /** On how many days of each week one routine was done, out of seven, and on which. */
 export function RoutineWeeks({ task, points, whole, weekdays, usual, says, start, weeks, choice, onClose }: Days & { says: string; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
-  const { bars, each, from } = columnsOf(points, weeks, start);
+  const last = lastOf(points, weeks);
+  const now = last === weeks.count;
+  const { bars, each, from } = columnsOf(points, weeks, start, last);
   const span = usual && (usual.low < usual.high ? `mostly ${usual.low}–${usual.high}` : "in most weeks");
   return (
     <Sheet title={task.name} icon={<Picture icon={task.icon ?? null} name={task.name} size={20} />} tone="routines" onClose={onClose}>
@@ -31,11 +34,11 @@ export function RoutineWeeks({ task, points, whole, weekdays, usual, says, start
         </span>
       </Footnote>
       <Amounts>
-        <Columns full={7} label={weeksInWords(bars, each)} groups={bars.map((n) => (n === null ? null : [{ n }]))} />
+        <Columns full={7} label={weeksInWords(bars, each, now)} groups={bars.map((n) => (n === null ? null : [{ n }]))} />
         <p>
           <small>{pastDay(beginOf(weeks, from), weeks.today)}</small>
           <small>{each > 1 ? "a usual week of every 4" : "days in each week"}, out of 7</small>
-          <small>{dayAndMonth(weeks.sunday(weeks.count - 1))}</small>
+          <small>{dayAndMonth(now ? weeks.today : weeks.sunday(last))}</small>
         </p>
       </Amounts>
       {whole.length > 0 && (

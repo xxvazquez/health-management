@@ -7,7 +7,7 @@ import type { useHome } from "../home/useHome";
 import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Quiet } from "../parts/Message";
-import { Columns, Often } from "../parts/Charts";
+import { Columns, Footnote, Often } from "../parts/Charts";
 import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
@@ -16,7 +16,7 @@ import { columnsOf, LEAST_FOR_DAYS, routinesOf, type Days } from "./routines";
 import { FULL, RoutineWeeks, weeksInWords } from "./RoutineWeeks";
 import { planOf } from "./shares";
 import type { Point } from "./statistics";
-import { monthsOf, whenOf, type Weeks } from "./weeks";
+import { lastOf, monthsOf, whenOf, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** "4", or "4–5" when it lies between. */
@@ -35,6 +35,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
   const place = daily.findIndex(({ task }) => task.id === open);
   // What changed stands first.
   const all = [...daily.filter(({ trend }) => trend), ...daily.filter(({ trend }) => !trend)];
+  const last = Math.max(weeks.count - 1, ...daily.map(({ points }) => lastOf(points, weeks)));
   const shown = whole ? all : all.slice(0, FEW);
   const byDay = shown.filter((one) => one.whole.length >= LEAST_FOR_DAYS);
   return (
@@ -44,7 +45,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
         <Section heading="Days a week" keep="trends days" end={<ShowAll count={daily.length} whole={whole} onTurn={setWhole} />}>
           {shown.map((one, i) => {
             const { task, usual, days, points, trend } = one;
-            const { bars, each, from } = columnsOf(points, weeks, start);
+            const { bars, each, from } = columnsOf(points, weeks, start, last);
             /** Where a week stands among the columns. */
             const at = (week: number) => (week - from + 0.5) / each - 0.5;
             const dot = ({ week, value }: Point) => ({ at: at(week), value });
@@ -61,7 +62,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
                 <Columns
                   small
                   full={7}
-                  label={weeksInWords(bars, each)}
+                  label={weeksInWords(bars, each, last === weeks.count)}
                   groups={bars.map((n) => (n === null ? null : [{ n }]))}
                   line={trend ? [dot(trend.from), dot(trend.to)] : undefined}
                   names={i === shown.length - 1 ? monthsOf(weeks, start).map((name) => ({ ...name, at: at(name.at) - 0.5 / each })) : undefined}
@@ -69,6 +70,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
               </Told>
             );
           })}
+          {last === weeks.count && <Footnote>This week only until today</Footnote>}
         </Section>
       )}
       {byDay.length > 0 && (

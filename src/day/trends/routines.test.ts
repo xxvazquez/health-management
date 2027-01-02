@@ -29,11 +29,20 @@ describe("how often a routine was done", () => {
     expect(late.daily[0]).toMatchObject({ days: 26, usual: null, whole: expect.objectContaining({ length: 5 }) });
   });
 
-  it("leaves out archived ones and the week that isn't over, and keeps apart what comes less often", () => {
+  it("leaves out archived ones, and keeps apart what comes less often", () => {
     const soup: HomeTask = { ...walk, id: "soup", repeat: "weekly" };
-    const { daily, rare } = read([...kept([3]), on(today), on("2026-06-08", "soup", { covers: "week", amount: 2 }), on(monday, "old")], [walk, soup, { ...walk, id: "old", archived: true }]);
+    const { daily, rare } = read([...kept([3]), on("2026-06-08", "soup", { covers: "week", amount: 2 }), on(monday, "old")], [walk, soup, { ...walk, id: "old", archived: true }]);
     expect(daily).toMatchObject([{ days: 3 }]);
     expect(rare).toMatchObject([{ n: 2, last: { date: "2026-06-08" } }]);
+  });
+
+  it("shows the week that isn't over, which changes nothing of what is usual", () => {
+    const before = read(kept([4, 4, 4, 4, 4, 4]));
+    const { daily, weeks } = read([...kept([4, 4, 4, 4, 4, 4]), on(today), on(addDays(today, 1))]);
+    expect(daily[0]).toMatchObject({ days: 25, usual: before.daily[0].usual, whole: before.daily[0].whole, weekdays: before.daily[0].weekdays });
+    expect(daily[0].points.at(-1)).toEqual({ week: weeks.count, value: 1 });
+    expect(columnsOf(daily[0].points, weeks, weeks.count - 2, weeks.count).bars).toEqual([null, null, 1]);
+    expect(read([on(today)]).daily[0]).toMatchObject({ days: 1, usual: null, trend: null });
   });
 
   it("tells a change that is clear, and none that only goes up and down", () => {
@@ -43,8 +52,10 @@ describe("how often a routine was done", () => {
 
   it("has the middle of every four weeks when there are many", () => {
     const weeks = weeksOf(["2026-01-05"], "2027-06-07");
-    const { bars, each } = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count - 2, value: 5 }], weeks, 0);
+    const { bars, each } = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count - 2, value: 5 }], weeks, 0, weeks.count - 1);
     expect([bars.at(-1), bars.at(-2), each]).toEqual([4, null, 4]);
+    const now = columnsOf([{ week: weeks.count - 1, value: 3 }, { week: weeks.count, value: 1 }], weeks, 0, weeks.count);
+    expect([now.bars.length, ...now.bars.slice(-2)]).toEqual([bars.length + 1, 3, 1]);
   });
 });
 

@@ -522,7 +522,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them, except in [what was reached in a workout](#workout) |
+| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them, except in [what was reached in a workout](#workout), [Routines](#routines-in-trends) and [Our home](#our-home) |
 | Dates below the title | The first and the last day of the period, or only its months when it is longer than 3 |
 | Records used | From 1 January 2026 on |
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
@@ -604,7 +604,8 @@ How things went over a period, up to the last whole week. It only reads the reco
 - **The week a routine began in** isn't used for what is usual when it began after Monday.
 - **Changes** are found as in [Workout](#workout), and are at least one day a week.
 - **Many routines at once** are held to the same rule as many exercises.
-- **Not here:** archived routines, those only on paper, and the week that isn't over.
+- **This week** shows once it has a record, as the last column, with "This week only until today". It counts in "9 days in all", but not in what is usual, in a change or in which days.
+- **Not here:** archived routines, and those only on paper.
 
 ### Our home
 
@@ -615,7 +616,8 @@ Who did what, out of what was recorded. The card is there once two people are li
 | Done together | Counts for each person, and once in the total. Below the bar: "214 times recorded" and "51 together" |
 | Shares | In all as percentages, or as numbers out of fewer than 10 times. By category and by task always as numbers, the most first |
 | Planned | How often a task is planned now stands beside how often it was done. There is never a rate of it, because a day without a record is unknown |
-| Month by month | Whole months only. One cut off at the beginning is left out, and the last one says until when it goes |
+| This week | Counts as soon as something is recorded |
+| Month by month | One cut off at the beginning is left out, and the last one says until when it goes |
 | A paper sheet | A week, month or quarter counts from its first day |
 
 ### Its files

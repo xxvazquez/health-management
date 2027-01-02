@@ -30,12 +30,15 @@ export function weeksOf(days: string[], today: string): Weeks {
 /** The same weeks for one kind of record. Before its first day nothing is known of it, even when others are older. */
 export const recordedFrom = (weeks: Weeks, days: string[]): Weeks => ({ ...weeks, first: days.filter((day) => day >= weeks.first).reduce((a, b) => (a && a < b ? a : b), "") || weeks.first });
 
+/** The number of the week of a day, also of the week that isn't over, which is `count`. */
+export const weekWithNow = (weeks: Weeks, day: string) => (day >= weeks.monday(weeks.count) && day <= weeks.today ? weeks.count : weeks.of(day));
+
 /** The most of each week, for the weeks that have a record, with the day it was on. The week that isn't over, numbered `count`,
  * is in them too: what was reached is reached, though it can still become more. So a trend leaves it out. */
 export function mostOfWeeks(lifts: Lift[], weeks: Weeks): (Point & { day: string })[] {
   const most = new Map<number, Point & { day: string }>();
   for (const { date, weight_kg } of lifts) {
-    const week = date >= weeks.monday(weeks.count) && date <= weeks.today ? weeks.count : weeks.of(date);
+    const week = weekWithNow(weeks, date);
     if (week !== null && weight_kg > (most.get(week)?.value ?? -Infinity)) most.set(week, { week, value: weight_kg, day: date });
   }
   return [...most.values()].sort((a, b) => a.week - b.week);

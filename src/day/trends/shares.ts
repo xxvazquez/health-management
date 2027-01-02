@@ -1,14 +1,14 @@
 import { shareFrom, type Share } from "../../../supabase/functions/_shared/records";
 import type { Done, HomeTask } from "../home/home";
 import { addDays, addMonths, WEEKDAYS } from "../time";
-import type { Weeks } from "./weeks";
+import { weekWithNow, type Weeks } from "./weeks";
 
 export { shareFrom, type Share };
 
-/** What was done of these tasks from the week `start` on. A week or month from paper counts from its first day. */
+/** What was done of these tasks from the week `start` on, up to today. A week or month from paper counts from its first day. */
 export function doneInWeeks(done: Done[], tasks: HomeTask[], weeks: Weeks, start: number): Done[] {
   const known = new Set(tasks.map((task) => task.id));
-  return done.filter((one) => known.has(one.taskId) && (weeks.of(one.date) ?? -1) >= start);
+  return done.filter((one) => known.has(one.taskId) && (weekWithNow(weeks, one.date) ?? -1) >= start);
 }
 
 /** Those with something done, the most first. */
@@ -27,9 +27,10 @@ export function byCategory(done: Done[], tasks: HomeTask[]) {
 }
 
 /** Every month that begins within the weeks from `start` on. A month cut off at the beginning would look like less was done,
- * so it is left out. One without a record has no share. `until` is the last day looked at when the month goes on after it. */
+ * so it is left out. One without a record has no share. `until` is the last day looked at when the month goes on after it: today once this week has a record, else the last Sunday. */
 export function byMonth(done: Done[], weeks: Weeks, start: number) {
-  const [from, to] = [weeks.monday(start), weeks.sunday(weeks.count - 1)];
+  const from = weeks.monday(start);
+  const to = done.some(({ date }) => date >= weeks.monday(weeks.count)) ? weeks.today : weeks.sunday(weeks.count - 1);
   const months: { month: string; share: Share | null; until: string | null }[] = [];
   let month = from.slice(0, 7);
   if (from > `${month}-01`) month = addMonths(month, 1);
