@@ -13,7 +13,7 @@ import { useChanges } from "../parts/useSaving";
 /** So long the app can be out of sight before the journal is locked again. */
 const AWAY_MS = 60_000;
 
-export const isLockOn = (preferences: Stored | undefined) => prefsOf(preferences).journalLock === true;
+const isLockOn = (preferences: Stored | undefined) => prefsOf(preferences).journalLock === true;
 
 export interface Lock {
   /** Whether the person wants the journal to be locked. */

@@ -5,7 +5,7 @@ import type { Point } from "./statistics";
 import { beginOf, namesBelow, type Weeks } from "./weeks";
 
 /** Up to this many weeks every day has a mark of its own. With more of them each week is a column. */
-export const DAY_BY_DAY = 5;
+const DAY_BY_DAY = 5;
 export const isDayByDay = (weeks: Weeks, start: number) => weeks.count - start <= DAY_BY_DAY;
 
 const weeksInWords = (bars: (number | null)[], each: number) => `Days in ${each > 1 ? "every four weeks" : "each week"}: ${bars.map((n) => n || "nothing recorded").join(", ")}`;

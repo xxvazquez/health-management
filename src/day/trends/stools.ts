@@ -118,7 +118,7 @@ const typeOf = ({ bristol_scores: types }: Stool) => average(types);
 /** A cycle outside these lengths most likely has a period that wasn't recorded. */
 const CYCLE = [18, 45];
 /** The first day of each period. Bleeding within ten days of the last one still belongs to it. */
-export function periodsOf(days: string[]): string[] {
+function periodsOf(days: string[]): string[] {
   return [...new Set(days)].sort().filter((day, i, all) => i === 0 || daysBetween(all[i - 1], day) > 10);
 }
 

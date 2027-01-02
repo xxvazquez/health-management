@@ -22,10 +22,6 @@
 .day .fits { position: fixed; visibility: hidden; width: calc(56 * var(--pt)); height: 2.4em; }
 /* A word goes to the next line whole. Only one of 12 letters or more may get a hyphen. */
 .day .fits { -webkit-hyphenate-limit-before: 8; hyphenate-limit-chars: 12 8 3; }
-/* A number between the boxes that make it less or more. */
-/* Placed as in any box, the 0 of an empty field would be as wide as itself and stand at the left. */
-.day .tiles .amount { place-items: normal; margin: var(--between) 0; border-radius: var(--round); outline: none; background: var(--m); color: var(--k); text-align: center; }
-.day .amount[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad); }
 /* Held for a moment, boxes and rows can be moved, as the apps on a phone. */
 .day .arranging > div { touch-action: none; }
 .day .arranging .tile { animation: day-loose .26s ease-in-out infinite alternate; }

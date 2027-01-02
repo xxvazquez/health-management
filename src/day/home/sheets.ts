@@ -21,7 +21,7 @@ const KIND_OF: Record<Repeat, SheetKind> = {
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 const DAY_LETTERS = "MTWTFSS";
 
-export interface SheetSection {
+interface SheetSection {
   band: string;
   rows: HomeTask[];
 }
@@ -141,7 +141,7 @@ export function splitPage(page: SheetPage): SheetSection[][] {
 
 // ---- columns ----
 
-export interface SheetColumn {
+interface SheetColumn {
   small: string;
   bold: string;
   /** A divider before it: Mondays, a new month or year. */
@@ -228,7 +228,7 @@ function titleOf(page: SheetPage, part: SheetSection[], parts: number): string {
 const monthOf = (iso: string) => monthName(iso.slice(0, 7));
 const dayLabel = (iso: string) => `${WEEKDAYS[weekday(iso)]} ${Number(iso.slice(8))}`;
 
-export interface PrintOptions {
+interface PrintOptions {
   /** `YYYY-MM-DD`, the day the sheets were first used. */
   started: string;
   /** Daily sheets from the 17th only (the back). */

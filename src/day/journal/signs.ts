@@ -62,7 +62,7 @@ export function linesOf(body: string): Line[] {
   });
 }
 
-export const wordsIn = (pieces: Piece[]) => pieces.map(({ text }) => text).join("");
+const wordsIn = (pieces: Piece[]) => pieces.map(({ text }) => text).join("");
 
 /** Only the words of an entry, for its first line in the list and for the search. */
 export const wordsOf = (body: string) => linesOf(body.trim()).map(({ pieces }) => wordsIn(pieces)).join("\n");
