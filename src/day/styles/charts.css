@@ -28,7 +28,7 @@
 .day .of-all .whole { fill: var(--band); }
 /* In a row it is as wide as the row. */
 .day .exercise .columns { grid-column: 1 / -1; width: 100%; margin: 0; }
-.day .exercise:has(> .columns) { padding-block: var(--gap); }
+.day .exercise:has(> :is(.columns, .split-bar)) { padding-block: var(--gap); }
 .day .columns :is(.c-me, .c-partner) rect { fill: var(--s); }
 /* A whole and its parts, under its name. */
 .day .shares { padding: 0 var(--side) 12px; }
@@ -38,8 +38,8 @@
 /* Its height is odd, as that of the numbers is, so there is as much above them as below. */
 .day .split-bar.tall { height: 27px; line-height: 27px; }
 .day .split-bar i { flex-basis: 0; text-align: center; font-style: normal; background: var(--c, var(--s)); color: var(--deep); }
-/* Numbers on a kind of stool are as dark as the times in its boxes. */
-.day .split-bar :is(.t-hard, .t-usual, .t-loose) { color: var(--on-kind); }
+/* Numbers on a kind of stool are as dark as the times in its boxes, and so are those on the darkest of three. */
+.day .split-bar :is(.t-hard, .t-usual, .t-loose, .t-much) { color: var(--on-kind); }
 .day .split-bar + small { margin-top: 3px; }
 /* Two times one above the other, with a band from each kind to the same one below. */
 .day .flow :is(rect, path) { fill: var(--c); }
@@ -58,6 +58,10 @@
 .day :is(.flow, .split-bar, .stacks, .stacks .now, .points) .behind { opacity: .18; }
 /* What was marked, out of all. */
 .day .t-marked { --c: var(--bar-soft); }
+/* Low, in the middle and high: the higher, the darker. */
+.day .t-little { --c: var(--field); }
+.day .t-some { --c: color-mix(in srgb, var(--s) 72%, var(--card)); }
+.day .t-much { --c: color-mix(in srgb, var(--gain) 35%, var(--s)); }
 /* On which days of the week: the more often, the more colour. */
 .day .often { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 24px); align-items: center; gap: 3px; margin: 0; padding: 0 var(--side) var(--gap); }
 .day .often > div { display: contents; }

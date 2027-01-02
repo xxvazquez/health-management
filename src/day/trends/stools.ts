@@ -1,7 +1,7 @@
 import { added, kindsOf, type Kind } from "../../../supabase/functions/_shared/records";
 import { BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, weekStart, write } from "../time";
-import type { Part } from "./statistics";
+import { LEAST_WEEKS, type Part } from "./statistics";
 import { QUARTER, RECORDS_FROM, type Weeks } from "./weeks";
 
 /** The kinds of stool, from hard to loose, each with its types. */
@@ -127,10 +127,30 @@ export const PHASES = [
   { phase: "ovulation", name: "Ovulation" },
   { phase: "luteal", name: "Luteal, before the next" },
 ] as const;
-type Phase = (typeof PHASES)[number]["phase"];
+export type Phase = (typeof PHASES)[number]["phase"];
 type ByPhase = Record<Phase, Seen[]>;
 const byPhase = (): ByPhase => ({ period: [], follicular: [], ovulation: [], luteal: [] });
 const phaseBefore = (days: number): Phase => (days > 15 ? "follicular" : days > 12 ? "ovulation" : "luteal");
+
+/** Every finished cycle, from the first day of its period to that of the next one. */
+function finishedCycles(days: string[]): { from: string; next: string }[] {
+  const starts = periodsOf(days);
+  return starts.slice(1).flatMap((next, i) => {
+    const long = daysBetween(starts[i], next);
+    return long < CYCLE[0] || long > CYCLE[1] ? [] : [{ from: starts[i], next }];
+  });
+}
+
+/** The phase of every day from `first` on that lies in a finished cycle. Null with too few cycles to say anything. */
+export function phasesOf(days: string[], first: string): Map<string, Phase> | null {
+  const bleeding = new Set(days);
+  const cycles = finishedCycles(days).filter(({ next }) => next > first);
+  if (cycles.length < LEAST_WEEKS) return null;
+  const phases = new Map<string, Phase>();
+  for (const { from, next } of cycles)
+    for (let date = from < first ? first : from; date < next; date = addDays(date, 1)) phases.set(date, bleeding.has(date) ? "period" : phaseBefore(daysBetween(date, next)));
+  return phases;
+}
 
 /** The stools of all finished cycles by phase, and for each cycle how much softer or harder they were in its luteal phase than in its follicular one. `first` and `last` are the days these cycles began and ended, but never from before the records looked at. */
 export function cyclesOf(all: Seen[], days: string[]) {
@@ -138,22 +158,19 @@ export function cyclesOf(all: Seen[], days: string[]) {
   const phases = byPhase();
   const differences: number[] = [];
   let [first, last] = ["", ""];
-  const starts = periodsOf(days);
-  starts.slice(1).forEach((next, i) => {
-    const long = daysBetween(starts[i], next);
-    if (long < CYCLE[0] || long > CYCLE[1]) return;
+  for (const { from, next } of finishedCycles(days)) {
     const own = byPhase();
     for (const one of all) {
       const { date } = one.stool;
-      if (date >= starts[i] && date < next) own[bleeding.has(date) ? "period" : phaseBefore(daysBetween(date, next))].push(one);
+      if (date >= from && date < next) own[bleeding.has(date) ? "period" : phaseBefore(daysBetween(date, next))].push(one);
     }
     for (const { phase } of PHASES) phases[phase].push(...own[phase]);
     const [follicular, luteal] = [own.follicular, own.luteal].map((some) => some.map(({ stool }) => typeOf(stool)));
-    if (!follicular.length || !luteal.length) return;
+    if (!follicular.length || !luteal.length) continue;
     differences.push(average(luteal) - average(follicular));
-    first ||= starts[i] > RECORDS_FROM ? starts[i] : RECORDS_FROM;
+    first ||= from > RECORDS_FROM ? from : RECORDS_FROM;
     last = addDays(next, -1);
-  });
+  }
   return { phases, differences, first, last };
 }
 

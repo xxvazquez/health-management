@@ -5,6 +5,7 @@ import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
+import { LEAST_DAYS } from "./marked";
 import { clearlyIn, cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { spanOf } from "./weeks";
 import { amountOf, cyclesOf, HOURS, hoursOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen, WAITS, waitsOf } from "./stools";
@@ -32,8 +33,6 @@ export function splitOf(name: string, all: Seen[], only: Kind | null) {
 /** The same as one bar. */
 export const KindsBar = ({ name, when = false, all, only }: { name: string; when?: boolean; all: Seen[]; only: Kind | null }) => <Shares {...splitOf(name, all, only)} name={when ? <small>{name}</small> : name} tall />;
 
-/** A phase with stools on fewer days than this says too little. */
-const LEAST_DAYS = 7;
 /** The kinds of stool in each phase, over all finished cycles there are: a few would say too little. */
 export function ByCycle({ all, period, today, only }: { all: Seen[]; period: string[]; today: string; only: Kind | null }) {
   const { phases, differences, first, last } = useMemo(() => cyclesOf(all, period), [all, period]);

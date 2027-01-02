@@ -642,13 +642,13 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them, except in [what was reached in a workout](#workout), [Routines](#routines-in-trends) and [Our home](#our-home) |
+| Weeks | Whole ones, Monday to Sunday. The week that is still going on isn't in them, except in [what was reached in a workout](#workout), [Routines](#routines-in-trends), [Symptoms and How you feel](#symptoms-and-how-you-feel-in-trends) and [Our home](#our-home) |
 | Dates below the title | The first and the last day of the period, or only its months when it is longer than 3 |
 | Records used | From 1 January 2026 on |
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from a card | The last icon on Stool, Workout, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
+| Opened from a card | The last icon on Stool, Symptoms, How you feel, Workout, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### Workout
 
@@ -727,6 +727,21 @@ How things went over a period, up to the last whole week. It only reads the reco
 - **This week** shows once it has a record, as the last column, with "This week only until today". It counts in "9 days in all", but not in what is usual, in a change or in which days.
 - **Not here:** archived routines, and those only on paper.
 
+### Symptoms and How you feel in Trends
+
+Both only count days. They never say that something got better or worse, and never join it with food, sleep or anything else.
+
+| Part of the card | What it says |
+|---|---|
+| **Days with symptoms, or feelings** | Each with a small column for every week, out of 7, and "14 of 90 days" at the right. Those of most days stand first |
+| **Mood, energy and overwhelm** | How many of the answered days were 1–2, 3 and 4–5, never an average. On How you feel only |
+| **One of them, opened** | Its weeks, or its months for a number, and both with the phases of the cycle |
+
+- **Out of how many days:** from the first record of that card, or the beginning of the period, up to the last Sunday, or today once this week has a record.
+- **A day without a record is unknown.** A week without one is a gap, and a day without an answer isn't in low, middle and high.
+- **With your cycle** looks at every finished cycle since the first record, whatever the period, and needs 6. A phase with fewer than 7 days says "too few".
+- **Not here:** what is archived.
+
 ### Our home
 
 Who did what, out of what was recorded. The card is there once two people are linked and something was recorded.
@@ -748,8 +763,10 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `routines.ts` | On how many days of each week a routine was done, what is usual, and on which weekdays |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
 | `stools.ts` | Everything counted for stool: kinds, days, weeks and months, rhythm, phases, symptoms and minutes |
+| `marked.ts` | On how many days each symptom and feeling was recorded, how often an answer was low, in the middle or high, and both by phase |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
-| `Trends`, `StoolWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its four cards |
+| `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
+| `FeltWeeks` | Mood, energy and overwhelm on the card of How you feel |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
 | `StoolSections` | The other parts of the stool card: rhythm, cycle, symptoms and minutes |

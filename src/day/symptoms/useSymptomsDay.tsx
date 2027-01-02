@@ -12,7 +12,7 @@ import { SymptomsCard } from "./SymptomsCard";
 import { SymptomsEdit } from "./SymptomsEdit";
 import { useSymptoms, WhichCard } from "./useSymptoms";
 
-type Given = Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "log">;
+type Given = Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "log" | "onTrends">;
 
 /** What was tapped on one of the two cards, by day. */
 function useThings(which: SymptomCard): Things {
@@ -29,7 +29,7 @@ function useThings(which: SymptomCard): Things {
 }
 
 /** One of the two cards on Diary, and its Edit. */
-function useCard(which: SymptomCard, { day, today, record, tools, line, log }: Given, week?: ReactNode): OnDay {
+function useCard(which: SymptomCard, { day, today, record, tools, line, log, onTrends }: Given, week?: ReactNode): OnDay {
   const { owner } = useData();
   const { symptoms, groups } = useSymptoms(which);
   // A symptom or a group that was being written when the phone closed the app opens again.
@@ -37,7 +37,7 @@ function useCard(which: SymptomCard, { day, today, record, tools, line, log }: G
   const folding = useFolding(which);
   const about = (what: ReactNode) => <WhichCard value={which}>{what}</WhichCard>;
   return {
-    card: about(<SymptomsCard day={day} today={today} record={record} week={week} tools={tools} line={line} log={log} onEdit={() => setEditing(true)} folding={folding} />),
+    card: about(<SymptomsCard day={day} today={today} record={record} week={week} tools={tools} line={line} log={log} onEdit={() => setEditing(true)} onTrends={onTrends} folding={folding} />),
     sheets: about(editing && <SymptomsEdit today={today} onClose={() => setEditing(false)} />),
   };
 }

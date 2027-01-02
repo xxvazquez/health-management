@@ -239,8 +239,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   };
   const record = recordIn();
   const stool = useStoolDay({ ...chosenIn("stool"), onTrends: () => go("trends", "stool") });
-  const symptoms = useSymptomsDay(chosenIn("symptoms"));
-  const feelings = useFeelingsDay(chosenIn("feelings"));
+  const symptoms = useSymptomsDay({ ...chosenIn("symptoms"), onTrends: () => go("trends", "symptoms") });
+  const feelings = useFeelingsDay({ ...chosenIn("feelings"), onTrends: () => go("trends", "feelings") });
   const pressure = usePressureDay(chosenIn("pressure"));
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const routines = useRoutinesDay({ ...chosenIn("routines"), onTrends: () => go("trends", "routines") });

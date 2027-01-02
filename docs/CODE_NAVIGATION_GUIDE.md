@@ -570,6 +570,8 @@ Routines use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts: rhythm, cycle, symptoms, minutes |
 | [`src/day/trends/OverTime.tsx`](../src/day/trends/OverTime.tsx) | Stools over time, and the list of those of one month |
 | [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) | Everything counted for stool |
+| [`src/day/trends/MarkedWeeks.tsx`](../src/day/trends/MarkedWeeks.tsx), [`src/day/trends/FeltWeeks.tsx`](../src/day/trends/FeltWeeks.tsx) | The cards of symptoms and how you feel, and its mood, energy and overwhelm |
+| [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
 | [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |
 | [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
@@ -645,8 +647,8 @@ flowchart LR
 | `stool_logs` | One row per stool | Stool, Trends, weekly email |
 | `stool_options` | My own words for the stool sheet | Edit stool |
 | `symptom_items` | My symptoms | Symptoms |
-| `symptom_logs` | One row per symptom and day | Symptoms |
-| `checkins` | Mood, energy and overwhelm of a day, and its two notes | Symptoms, How you feel |
+| `symptom_logs` | One row per symptom and day | Symptoms, How you feel, Trends |
+| `checkins` | Mood, energy and overwhelm of a day, and its two notes | Symptoms, How you feel, Trends |
 | `blood_pressure` | One row per reading | Blood pressure |
 | `health_import_tokens` | The key of the Shortcut that sends blood pressure | Settings, `blood-pressure` |
 | `workout_items` | My exercises | Workout |
@@ -793,7 +795,7 @@ flowchart LR
 | What is kept when the phone closes the app | [`src/day/left.test.tsx`](../src/day/left.test.tsx), [`src/day/unsaved.test.tsx`](../src/day/unsaved.test.tsx) |
 | Printed sheets | [`src/day/home/sheets.test.ts`](../src/day/home/sheets.test.ts) |
 | Emails | [`src/day/home/reminders.test.ts`](../src/day/home/reminders.test.ts) |
-| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts) |
+| Trends | [`src/day/trends/trends.test.ts`](../src/day/trends/trends.test.ts), [`src/day/trends/routines.test.ts`](../src/day/trends/routines.test.ts), [`src/day/trends/marked.test.ts`](../src/day/trends/marked.test.ts) |
 | Settings and Help | [`src/day/Settings.test.tsx`](../src/day/Settings.test.tsx) |
 | Signing in | [`src/day/SignIn.test.tsx`](../src/day/SignIn.test.tsx), [`src/day/NewPassword.test.tsx`](../src/day/NewPassword.test.tsx), [`src/day/ExpiredLink.test.tsx`](../src/day/ExpiredLink.test.tsx) |
 | Saving and two phones | [`src/data/saving.test.ts`](../src/data/saving.test.ts), [`src/data/server.test.ts`](../src/data/server.test.ts), [`src/data/DataProvider.test.tsx`](../src/data/DataProvider.test.tsx) |
