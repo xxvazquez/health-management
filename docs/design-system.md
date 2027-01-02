@@ -65,7 +65,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | Period, month or the day at the top | Always words with the arrows of a menu: dark slate, or in the colour of the header when it stands in one, as Done does |
 | On or off | A switch at the right of its row, never a menu of two |
 | Height | A long sheet ends right below the name of the app (`--below-top`), never through it. It is only as high as what is in it, so there is never white below its last row. While icons are searched it keeps its height, so the field stays where it is. The boxes of the calendar are the same in every month, and it is as high as the weeks of that month |
-| A short sheet | Lower than half the screen it is a card, 30% of the screen above the bottom and as wide as the cards, so its buttons are where the thumb is. It grows upwards, so nothing moves under the finger. A longer one, and one that a tap makes long, such as Stool, stands at the bottom |
+| A short sheet | Lower than half the screen it is a card, 30% of the screen above the bottom and 8px from both sides, so its buttons are where the thumb is. It grows upwards, so nothing moves under the finger. A longer one, and one that a tap makes long, such as Stool, stands at the bottom |
 | End of a sheet | Right below its last row, or 8px below its last box. On an iPhone there is only the room its own bar needs, `--foot`. One rule for every sheet, `.body` in `windows.css` |
 | End of a card | Right below its last row, so the white below it is that above it, or 6px below anything else. One rule for every card, in `lists.css` |
 

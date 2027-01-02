@@ -57,7 +57,7 @@
 .day .stepper > button { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .day .stepper .tile { background: var(--s); }
 .day .stepper > button:active .tile { background: var(--bar-soft); }
-.day .rolled { width: 6.4em; height: var(--box); color: var(--k); }
+.day .rolled { width: 5.9em; height: var(--box); color: var(--k); }
 .day .rolled .low { position: relative; }
 .day .rolled .wheel { cursor: ns-resize; clip-path: inset(var(--edge) 0); -webkit-user-select: none; user-select: none; }
 .day .rolled .wheel span { color: inherit; cursor: inherit; }
