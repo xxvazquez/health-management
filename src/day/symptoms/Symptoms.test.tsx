@@ -125,6 +125,26 @@ it("adds a symptom in a new group, and archives one without losing its days", as
   expect(logs()).toHaveLength(1);
 });
 
+it("moves a symptom by its grip into another group, with its records, and keeps it in the order it was put", async () => {
+  far.put("categories", { id: "skin", user_id: ME, item_type: "symptom", name: "Skin", sort_order: 1 });
+  far.put("symptom_items", { id: "i", user_id: ME, name: "Itching", category_id: "skin", is_archived: false, updated_at: SAVED });
+  far.put("symptom_items", { id: "d", user_id: ME, name: "Dizziness", category_id: "head", is_archived: false, updated_at: SAVED });
+  far.put("symptom_logs", { id: "l", user_id: ME, item_id: "h", date: today, value: null, updated_at: SAVED });
+  await open();
+  tap("Edit symptoms");
+  const edit = await sheet("Edit symptoms");
+  const names = () => within(edit).getAllByRole("button", { name: /^Move / }).map((grip) => grip.getAttribute("aria-label")!.slice(5));
+  await waitFor(() => expect(names()).toEqual(["Dizziness", "Headache", "Itching"]));
+  // Above the first heading there is nowhere to go.
+  fireEvent.keyDown(within(edit).getByRole("button", { name: "Move Dizziness" }), { key: "ArrowUp" });
+  // Down, past the heading of the next group.
+  fireEvent.keyDown(within(edit).getByRole("button", { name: "Move Headache" }), { key: "ArrowDown" });
+  await waitFor(() => expect(far.rows("symptom_items").find((row) => row.id === "h")).toMatchObject({ category_id: "skin", name: "Headache" }));
+  expect(far.rows("symptom_items").find((row) => row.id === "d")).toMatchObject({ category_id: "head" });
+  await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { orders: { symptoms: ["d", "h", "i"] } } }));
+  expect(logs()).toEqual([["h", today, null]]);
+});
+
 it("records how the day felt from 1 to 5, with its own note, and takes a number away with a second tap", async () => {
   far.put("checkins", { user_id: ME, date: today, symptoms_note: "Long drive", updated_at: SAVED });
   await open();

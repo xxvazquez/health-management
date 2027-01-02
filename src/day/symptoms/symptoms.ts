@@ -44,6 +44,11 @@ export function orderWithin(symptoms: Symptom[], ids: string[]): string[] {
   let next = 0;
   return symptoms.map(({ id }) => (ids.includes(id) ? ids[next++] : id));
 }
+/** Puts the symptoms in this order, each in the group it stands below now. */
+export function arrange(symptoms: Symptom[], preferences: Row | undefined, placed: { id: string; group: string }[]): Change[] {
+  const moved = placed.filter(({ id, group }) => symptoms.some((symptom) => symptom.id === id && symptom.group !== group));
+  return [...moved.map(({ id, group }): Change => ({ table: "symptom_items", edit: { id, category_id: group } })), saveSymptomOrder(preferences, orderWithin(symptoms, placed.map(({ id }) => id)))];
+}
 /** Which symptoms were recorded on each day, each once. A day without one is unknown, never free of symptoms. */
 export function recordedByDay(logs: Row[]): Map<string, Set<string>> {
   const days = new Map<string, Set<string>>();

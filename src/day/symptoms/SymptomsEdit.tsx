@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
-import { EditList } from "../parts/EditList";
+import { EditList, type EditItem } from "../parts/EditList";
 import { AREAS } from "../areas";
 import { useGroupOrder } from "../parts/GroupOrder";
 import { Icon } from "../parts/icons";
@@ -13,7 +13,7 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { SortedSection } from "../parts/SortedSection";
 import { useForm } from "../parts/unsaved";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
-import { addSymptom, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
+import { addSymptom, arrange, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
 import { SymptomIcon } from "./SymptomIcon";
 import { SymptomGroupSheet, SymptomSheet, type GroupWords, type SymptomWords } from "./SymptomSheet";
 import { CALLED, useSymptoms } from "./useSymptoms";
@@ -44,28 +44,48 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
       const now = await stored();
       return [saveSymptomOrder(now.preferences, orderWithin(now.symptoms, ids))];
     });
-  const list = (label: string | undefined, some: Symptom[], movable: boolean) => (
-    <EditList
-      label={label}
-      items={some.map((symptom) => ({
-        key: symptom.id,
-        name: symptom.name,
-        on: symptom.on,
-        icon: <SymptomIcon name={symptom.name} size={20} />,
-        onOpen: () => form.setOpened(symptom),
-        // One in use has its bin inside.
-        onDelete: !symptom.on && unused(symptom) ? () => setDeleting(symptom) : undefined,
-      }))}
-      onArchive={(id, archived) => void change(async () => [{ table: "symptom_items", edit: { id, is_archived: archived } }])}
-      onOrder={movable ? order : undefined}
-    />
-  );
+  const item = (symptom: Symptom): EditItem => ({
+    key: symptom.id,
+    name: symptom.name,
+    on: symptom.on,
+    icon: <SymptomIcon name={symptom.name} size={20} />,
+    onOpen: () => form.setOpened(symptom),
+    // One in use has its bin inside.
+    onDelete: !symptom.on && unused(symptom) ? () => setDeleting(symptom) : undefined,
+  });
+  const archive = (id: string, archived: boolean) => void change(async () => [{ table: "symptom_items", edit: { id, is_archived: archived } }]);
   /** A group that nothing is in any more isn't shown, so its name is free on both cards. */
   const isUsed = (among: Symptom[], id: string) => among.some((symptom) => symptom.group === id);
   const elsewhere = all.groups.filter(({ id }) => isUsed(all.symptoms, id) && !groups.some((one) => one.id === id)).map((one) => one.name);
   const archived = symptoms.filter((symptom) => !symptom.on);
   /** The groups that stand on the card. */
   const shown = groups.filter(({ id }) => symptoms.some((symptom) => symptom.on && symptom.group === id));
+  /** Each group with its symptoms, in one list, so that a symptom can be moved from one to another. */
+  const headOf = (id: string) => `group ${id}`;
+  const items = shown.flatMap((one): EditItem[] => {
+    const some = symptoms.filter((symptom) => symptom.on && symptom.group === one.id);
+    const keep = `edit ${card} ${one.id}`;
+    const head = (
+      <SortedSection name={one.name} items={some} keep={keep} onOrder={(ids) => void order(ids)} onEdit={() => groupForm.setOpened(one)}>
+        {null}
+      </SortedSection>
+    );
+    return [{ key: headOf(one.id), name: one.name, on: true, head }, ...some.map((symptom) => ({ ...item(symptom), under: [keep] }))];
+  });
+  const isHead = (key: string) => shown.some(({ id }) => headOf(id) === key);
+  /** Nothing stands above the first group. */
+  const settle = (keys: string[]) => (isHead(keys[0]) ? keys : [keys[1], keys[0], ...keys.slice(2)]);
+  const move = (keys: string[]) =>
+    change(async () => {
+      const now = await stored();
+      let group = "";
+      const placed = keys.flatMap((key) => {
+        if (!isHead(key)) return [{ id: key, group }];
+        group = key.slice(headOf("").length);
+        return [];
+      });
+      return arrange(now.symptoms, now.preferences, placed);
+    });
   const grouping = useGroupOrder(card, [{ name: "Groups", list: card, groups: shown.map(({ id, name }) => ({ key: id, name })) }]);
   const saved = async (stored: Promise<boolean>, close: () => void) => {
     const fine = await stored;
@@ -90,15 +110,8 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
       >
         {failed && <NotSaved />}
         {symptoms.length === 0 && <Quiet>{`No ${called.many} yet. Add one with +${card === "feelings" ? `, or bring a group over from ${AREAS.symptoms.name}: tap its pencil in ${CALLED.symptoms.edit}` : ""}.`}</Quiet>}
-        {shown.map((one) => {
-          const some = symptoms.filter((symptom) => symptom.on && symptom.group === one.id);
-          return (
-            <SortedSection key={one.id} name={one.name} items={some} onOrder={(ids) => void order(ids)} onEdit={() => groupForm.setOpened(one)}>
-              {list(one.name, some, true)}
-            </SortedSection>
-          );
-        })}
-        {archived.length > 0 && list(undefined, archived, false)}
+        {items.length > 0 && <EditList label={AREAS[card].name} items={items} onArchive={archive} onOrder={move} settle={settle} />}
+        {archived.length > 0 && <EditList items={archived.map(item)} onArchive={archive} />}
       </Sheet>
       {grouping.sheet}
       {(opened || adding) && (
