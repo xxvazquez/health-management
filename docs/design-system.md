@@ -76,7 +76,7 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | 2. What is it, and the answer | `--lead`, 18px | The title of a card, a sheet or a window, and the one thing to know in a part of Trends. Also the wheels. 17px on a phone narrower than 375px | Stool. "47% normal", "77.5 kg" |
 | 3. What I read and tap | `--text`, 15px | Names, also in every row, and the answer at the right of a name, fields and their answers, also a day or number to choose in a box, buttons | Bench Press, "42.5 kg", Dinner by 21:00, Save |
 | 4. One of many | `--item`, 13px | Headings of sections and the word beside one, the day or the period at the top. Always smaller than the names below them | Symptoms, "All 6", 6 months, the numbers of the dates |
-| 5. What is said about it | `--label`, 12px | Counts, dates, how long ago, units and notes, mostly in grey, also beside a heading. The number under a type of stool, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec 26", kg |
+| 5. What is said about it | `--label`, 12px | Counts, dates, how long ago, units and notes, mostly in grey, also beside a heading. The number under a type of stool, the words of a graph and of the bar at the bottom | "53 of 94 stools", "Jun – Dec", kg |
 | 6. The smallest | `--tiny`, 11px | What fills a small box, where words look larger than beside it | "D" |
 
 - **The week strip** has its times and weights in 10px, so that "14:05" fits in its box. It is the only text below 11px.
@@ -95,10 +95,10 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 |---|---|
 | Day | "24 Dec" |
 | Day with its weekday | "Sat 12 Dec". In full, "Thursday 24 Dec", as the name of a record |
-| Day of another year, on Trends | "26 Dec 25". One of this year has no year |
-| Month by itself, in a menu | "Dec", or "Dec 25" of another year (`menuMonth`) |
+| Day whose year isn't plain | "30 Apr 26", seen in January 2027. One of this year or of the eight months before has no year: "26 Jun" (`clearYear`) |
+| Month by itself, in a menu | "Dec", or "Apr 26" when its year isn't plain (`menuMonth`) |
 | Month on a sheet or in a graph | "Dec 26": a year is always its last two numbers |
-| A period in Trends | "Jun – Dec 26" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter. Of another year, "1–27 Dec 26" |
+| A period in Trends | "Jun – Dec" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter. With the year when that isn't plain: "Jan – Dec 26" |
 
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
 
@@ -130,7 +130,6 @@ Every colour with its name and code is on the [palette](palette.md).
 | Kinds over time | One bar for each week or month with the kinds on top of each other, normal at the bottom. For up to 2 weeks a line through every stool on its type. The chosen bar is stronger, and the row above opens its records |
 | Out of all | A thin bar on a pale one, with "8 of 90 stools" at the right |
 | Glance | A small line in the row of an exercise, filled down to its lowest. The row opens the large graph. It needs two weeks with a record |
-| The best | A ring on the line of the glance |
 | Columns | How many in each week or month. One without a record has only a thin line. Up to 7 have their number above. They are up to 30px wide and stand on a line. Days of a week are drawn out of 7, each on a paler column as high as all 7, so every routine has the same scale and what is missing shows too. In a row they are small, with the dashed trend over them when there is one, and the months stand once, below the last row |
 | Weekdays | One line for each routine and a box for each day: the more of the recorded weeks, the more colour |
 | Shares | A bar split in the colours of its parts, with 2px of white between them, with the number inside where it fits |

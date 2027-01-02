@@ -10,7 +10,7 @@ import { Sheet } from "../parts/Sheet";
 import { Stacks } from "../parts/Stacks";
 import { band, clockIn, face, TYPES, typeText, type Stool } from "../stool/stool";
 import { TypeIcon } from "../stool/stoolIcons";
-import { addDays, monthName, pastDay, pastDays, shortMonth } from "../time";
+import { addDays, menuMonth, pastDay, pastDays } from "../time";
 import { kindsOf, stoolsIn, tenths } from "./StoolSections";
 import { amountOfType, COLOURS, namesOf, type Kind, type Seen, type Stretch } from "./stools";
 
@@ -19,7 +19,7 @@ function spanOf(first: string, last: string, today: string): string {
   if (first === last) return pastDay(first, today);
   const month = first.slice(0, 7);
   if (!first.endsWith("-01") || !last.startsWith(month) || addDays(last, 1).startsWith(month)) return pastDays(first, last, today);
-  return month.slice(0, 4) === today.slice(0, 4) ? shortMonth(month) : monthName(month);
+  return menuMonth(month, today);
 }
 
 /** "9 hard, 7 normal, 2 loose", without a kind there is none of. */

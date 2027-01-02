@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { nearest, offeredIn, periodText } from "../parts/period";
 import type { Stool } from "../stool/stool";
-import { addDays, daysAndMonth, pastDay, pastDays } from "../time";
+import { addDays, daysAndMonth, menuMonth, pastDay, pastDays } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, clearlyIn, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
-import { beforeOf, daysOfWeeks, mostOfWeeks, recordedFrom, spanOfWeeks, weeksOf, whenOf } from "./weeks";
+import { beforeOf, daysOfWeeks, mostOfWeeks, recordedFrom, spanOf, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -83,10 +83,15 @@ it("writes one month once", () => {
   expect(daysAndMonth("2026-06-22", "2026-11-22")).toMatch(/^22 Jun\s–\s22 Nov$/);
 });
 
-it("gives a date its year only when it wasn't this one", () => {
+it("gives a date its year only when that isn't plain", () => {
   expect(["2026-12-14", "2025-12-29"].map((day) => pastDay(day, "2026-12-26"))).toEqual(["14 Dec", "29 Dec 25"]);
   expect(["2026-12-14", "2026-06-22", "2025-12-29"].map((day) => pastDays(day, "2026-12-20", "2026-12-26").replace(/\s/g, " "))).toEqual(["14–20 Dec", "22 Jun – 20 Dec", "29 Dec 25 – 20 Dec"]);
-  expect(pastDays("2026-12-01", "2026-12-27", "2027-01-01").replace(/\s/g, " ")).toBe("1–27 Dec 26");
+  expect(pastDays("2026-12-01", "2026-12-27", "2027-01-01").replace(/\s/g, " ")).toBe("1–27 Dec");
+  expect(["2026-06-26", "2026-05-01", "2026-04-30"].map((day) => pastDay(day, "2027-01-02"))).toEqual(["26 Jun", "1 May", "30 Apr 26"]);
+  expect(pastDay("2026-08-20", "2027-08-10")).toBe("20 Aug 26");
+  expect(["2026-06-29", "2026-01-05"].map((day) => spanOf(day, "2026-12-27", "2027-01-02"))).toEqual(["Jun – Dec", "Jan – Dec 26"]);
+  // Not a day to come, such as a month to print.
+  expect(menuMonth("2027-01", "2026-12")).toBe("Jan 27");
 });
 
 describe("a cycle", () => {
@@ -196,7 +201,7 @@ describe("the weeks", () => {
 
   it("say the days of a short period, and only the months of a long one", () => {
     const weeks = weeksOf(["2026-01-02"], today);
-    expect([1, 26, weeks.count].map((count) => spanOfWeeks(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec 26", "Jan – Dec 26"]);
+    expect([1, 26, weeks.count].map((count) => spanOfWeeks(weeks, weeks.count - count).replace(/\s/g, " "))).toEqual(["14–20 Dec", "Jun – Dec", "Jan – Dec"]);
   });
 
   it("offer only periods with records", () => {
@@ -211,7 +216,7 @@ describe("the weeks", () => {
     const weeks = weeksOf(["2026-01-02"], today);
     expect(weeks.count).toBe(51);
     expect([25, 17, 34, 0].map((start) => beforeOf(weeks, start))).toEqual([0, 0, 17, null]);
-    expect(spanOfWeeks(weeks, 0, 24).replace(/\s/g, " ")).toBe("Jan – Jun 26");
+    expect(spanOfWeeks(weeks, 0, 24).replace(/\s/g, " ")).toBe("Jan – Jun");
   });
 
   it("leave out the weeks before the first stool, when other records are older", () => {

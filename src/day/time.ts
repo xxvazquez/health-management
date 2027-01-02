@@ -1,4 +1,4 @@
-import { addDays, dayAndMonth, daysAndMonth, iso, namedDay, noon, two, write } from "../../supabase/functions/_shared/days";
+import { addDays, addMonths, dayAndMonth, daysAndMonth, iso, namedDay, noon, two, write } from "../../supabase/functions/_shared/days";
 
 export { addDays, addMonths, dateOfMonth, dayAndMonth, daysAndMonth, daysBetween, namedDay, two, wholeDay, write, writeSpan } from "../../supabase/functions/_shared/days";
 
@@ -47,13 +47,17 @@ export const isAfterMidnight = (clock: string) => Number(clock.slice(0, 2)) < DA
 /** Sorts clock times through a day, the hours after midnight last. */
 export const throughDay = (clock: string) => (isAfterMidnight(clock) ? `1${clock}` : `0${clock}`);
 
-/** "26 Dec", or "26 Dec 25" when it wasn't in the year of `today`. */
-export const pastDay = (day: string, today: string) => (day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
-/** The day of a record that isn't of today, as it stands in its sheet: "Wed 23 Dec", or "26 Dec 25" of another year. */
-export const earlierDay = (day: string, today: string) => day !== today && (day.slice(0, 4) === today.slice(0, 4) ? namedDay(day) : pastDay(day, today));
-/** "14–20 Dec", "14–20 Dec 25" of another year than `today`, or "29 Dec 25 – 20 Dec" when it began in one and ended in the next. */
+/** In the eight months before this one a date needs no year, also once a new year has begun. */
+const CLEAR_MONTHS = 8;
+/** Whether a day or a month up to `today` is plain without its year. */
+export const clearYear = (day: string, today: string) => day.slice(0, 4) === today.slice(0, 4) || (day < today && day.slice(0, 7) >= addMonths(today.slice(0, 7), -CLEAR_MONTHS));
+/** "26 Dec", or "26 Dec 25" when its year isn't plain. */
+export const pastDay = (day: string, today: string) => (clearYear(day, today) ? dayAndMonth(day) : write(day, { day: "numeric", month: "short", year: "2-digit" }));
+/** The day of a record that isn't of today, as it stands in its sheet: "Wed 23 Dec", or "26 Dec 25" when its year isn't plain. */
+export const earlierDay = (day: string, today: string) => day !== today && (clearYear(day, today) ? namedDay(day) : pastDay(day, today));
+/** "14–20 Dec", "14–20 Dec 25" when its year isn't plain, or "29 Dec 25 – 20 Dec" when it began in one and ended in the next. */
 export const pastDays = (start: string, end: string, today: string) =>
-  start.slice(0, 4) !== end.slice(0, 4) ? `${pastDay(start, today)} – ${pastDay(end, today)}` : `${daysAndMonth(start, end)}${end.slice(0, 4) === today.slice(0, 4) ? "" : ` ${end.slice(2, 4)}`}`;
+  start.slice(0, 4) !== end.slice(0, 4) ? `${pastDay(start, today)} – ${pastDay(end, today)}` : `${daysAndMonth(start, end)}${clearYear(start, today) ? "" : ` ${end.slice(2, 4)}`}`;
 /** From Monday on, in the three letters they always have. */
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** 0 is Monday, 6 is Sunday. */
@@ -63,8 +67,8 @@ export const weekStart = (day: string) => addDays(day, -weekday(day));
 export const shortMonth = (month: string) => write(`${month}-01`, { month: "short" });
 /** "Dec 26": a year is always its last two numbers. */
 export const monthName = (month: string) => write(`${month}-01`, { month: "short", year: "2-digit" });
-/** A month to choose: "Dec", or "Dec 25" when it isn't in the year of `today`. */
-export const menuMonth = (month: string, today: string) => (month.slice(0, 4) === today.slice(0, 4) ? shortMonth(month) : monthName(month));
+/** A month to choose: "Dec", or "Dec 25" when its year isn't plain. */
+export const menuMonth = (month: string, today: string) => (clearYear(month, today) ? shortMonth(month) : monthName(month));
 
 /** Every day of the month, with how many empty places come before a Monday start. */
 export function monthDays(month: string): { lead: number; days: string[] } {

@@ -5,7 +5,7 @@ import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone 
 import type { Fact } from "../parts/Facts";
 import { groupsInOrder, prefsOf, savePrefs } from "../parts/preferences";
 import { inOneSpelling, sameWord, tidy } from "../parts/words";
-import { addDays, addMonths, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
+import { addDays, addMonths, clearYear, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, KINDS, MOST_EMPTY, type PageChoice, type SheetKind, type SheetPage } from "./sheets";
 
 export { times, type Who } from "../../../supabase/functions/_shared/records";
@@ -205,8 +205,8 @@ export function markedAt(done: Done[]): string {
   return last ? (dayOf(new Date(last.at!), last.offset) === last.date ? clockOf(last.at, last.offset) : LATER) : "";
 }
 
-/** The day one was done, for a small box: "Tu 22 Dec". */
-export const writeDone = (one: Done, day: string) => written(one, day, namedDay);
+/** The day one was done, for a small box: "Tu 22 Dec", with its year once that isn't plain. */
+export const writeDone = (one: Done, day: string) => written(one, clearYear(endOf(one), day) ? endOf(one) : day, namedDay);
 /** The last time a task was done, up to that day. */
 export const lastDone = (done: Done[], task: HomeTask, day: string) => lastOf(done.filter((one) => one.taskId === task.id), day);
 

@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayAndMonth, daysBetween, monthName, pastDay, pastDays, shortMonth, weekStart } from "../time";
+import { addDays, addMonths, clearYear, dayAndMonth, daysBetween, monthName, pastDay, pastDays, shortMonth, weekStart } from "../time";
 import type { Lift } from "../workout/workout";
 import type { Point, Trend } from "./statistics";
 
@@ -86,11 +86,11 @@ export function daysOfWeeks(days: string[], weeks: Weeks, start: number) {
 /** Three months in weeks. Longer than that the months count, not the weeks or days. */
 export const QUARTER = 13;
 
-/** "14–20 Dec" for a short time, or "Jan – Dec 26" for a long one. */
+/** "14–20 Dec" for a short time, or "Jun – Dec" for a long one, and "Jan – Dec 26" when its year isn't plain. */
 export function spanOf(from: string, to: string, today: string): string {
   if (daysBetween(from, to) < 7 * QUARTER) return pastDays(from, to, today);
-  const [first, last] = [from, to].map((day) => monthName(day.slice(0, 7)));
-  return `${first.slice(-2) === last.slice(-2) ? first.slice(0, -3) : first} – ${last}`;
+  const [first, last] = [from, to].map((day) => (clearYear(from, today) ? shortMonth : monthName)(day.slice(0, 7)));
+  return `${from.slice(0, 4) === to.slice(0, 4) ? shortMonth(from.slice(0, 7)) : first} – ${last}`;
 }
 
 /** The same for the weeks from one up to another, or to the last. */

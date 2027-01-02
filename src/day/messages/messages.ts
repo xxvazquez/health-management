@@ -1,7 +1,7 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
 import type { IconName } from "../parts/icons";
-import { dayAndMonth, dayOf, clockOf, pastDay, addDays, namedDay } from "../time";
+import { dayOf, clockOf, earlierDay, pastDay, addDays } from "../time";
 
 export const KINDS = { note: "General", reminder: "Reminder", appreciation: "Appreciation", question: "Question" } as const;
 export type Kind = keyof typeof KINDS;
@@ -94,11 +94,11 @@ export function stateOf(talk: Talk, today: string): string | null {
 }
 
 /** "Today", "Yesterday", or the day itself. */
-export const dayName = (day: string, today: string) => (day === today ? "Today" : day === addDays(today, -1) ? "Yesterday" : day.slice(0, 4) === today.slice(0, 4) ? namedDay(day) : pastDay(day, today));
+export const dayName = (day: string, today: string) => (day === today ? "Today" : day === addDays(today, -1) ? "Yesterday" : earlierDay(day, today));
 /** When the last message came, at the right of its row. */
 export function whenOf(at: string, today: string): string {
   const day = dayOf(new Date(at));
-  return day === today ? clockOf(at) : day === addDays(today, -1) ? "Yesterday" : day.slice(0, 4) === today.slice(0, 4) ? dayAndMonth(day) : pastDay(day, today);
+  return day === today ? clockOf(at) : day === addDays(today, -1) ? "Yesterday" : pastDay(day, today);
 }
 
 /** What is typed for a new conversation. */
