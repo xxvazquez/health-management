@@ -28,12 +28,12 @@ const FEW = 4;
 export interface Things {
   tone: Area;
   kinds: { id: string; name: string; icon?: (size: number) => ReactNode }[];
-  /** With a `shade` from 1 to 5 the box is darker the more it was. */
-  byDay: Map<string, { id: string; text?: ReactNode; says: string; shade?: number }[]>;
+  /** With a `shade` from 1 to 5 the box is darker the more it was. `line` is what it says among several of a day, and `text` when it is alone. */
+  byDay: Map<string, { id: string; text?: ReactNode; line?: string; says: string; shade?: number }[]>;
 }
 
 /** Stool and period by month. It opens at the month of the chosen day or at `start`, and another is chosen in the header. The weekdays stand above the days, and what was recorded stands below its date: a box in the colour of its stool, and the period as a line above it.
- * The legend chooses which of them to show, and with none chosen all are. What was done in a day fills coloured squares of the same size from the top left, and so do several stools. On Home it has the `home` tasks instead: how many each person did, in their colours.
+ * The legend chooses which of them to show, and with none chosen all are. What was done in a day fills coloured squares of the same size from the top left, and so do several stools. Several with a `line` stand in one box, one below the other, and the box grows with them. On Home it has the `home` tasks instead: how many each person did, in their colours.
  * In that of the period a tap on a day makes it one of the period, or takes that away. */
 export function Calendar({ tone, day, start, today, stools, things, period, home, onPick, onClose }: { tone: Area | "home"; day: string; start?: string; today: string; stools?: Map<string, Stool[]>; things?: Things; period: Set<string>; home?: { counts: Counts; names: Record<Who, string>; looks: Record<Who, Who> }; onPick: (day: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(start ?? day.slice(0, 7));
@@ -65,13 +65,13 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
   /** How many the fullest day has. Every box is as high as that day needs, whatever the month and the legend, so that a tap there moves nothing. */
   const most = Math.max(0, ...[...(things?.byDay ?? stools ?? new Map<string, unknown[]>()).values()].map((those) => those.length));
   const room = all ? most : FEW;
-  const rows = { "--rows": Math.ceil(Math.min(most, room) / 2) } as CSSProperties;
   const pictureOf = (id: string, size: number) => things?.kinds.find((kind) => kind.id === id)?.icon?.(size);
   /** Kinds told apart by their colour: a day with one of them has its box in that, with its number. */
   const coloured = things !== undefined && !things.kinds.some(({ icon }) => icon);
+  const rows = { "--rows": coloured ? 0 : Math.ceil(Math.min(most, room) / 2) } as CSSProperties;
   const places = [...Array<null>(lead).fill(null), ...days];
   const weeks = Array.from({ length: Math.ceil(places.length / 7) }, (_, week) => Array.from({ length: 7 }, (_, i) => places[week * 7 + i] ?? null));
-  const more = most > FEW && (
+  const more = most > FEW && !coloured && (
     <Tools>
       <button aria-label={all ? "Show less" : "Show all"} onClick={() => setAll(!all)}>
         <Icon name={all ? "shrink" : "expand"} />
@@ -81,7 +81,7 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
   return (
     <Sheet title={marking ? "Tap your days" : "Calendar"} icon={<Icon name="calendar" />} tone={tone} onClose={onClose} also={more} left={<Month month={month} last={today.slice(0, 7)} recorded={[...(stools?.keys() ?? []), ...(things?.byDay.keys() ?? []), ...period, ...(home?.counts.keys() ?? [])]} onPick={setMonth} />}>
       {failed && <NotSaved />}
-      <div className={weeks.length > 5 ? "days six" : "days"} style={rows}>
+      <div className="days" style={rows}>
         <Weekdays />
         {weeks.map((week) => (
           <div key={week.find(Boolean)}>
@@ -106,10 +106,11 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
                         {text}
                       </Fragment>
                     ))}
-                    {!whole && kept.length > 0 && (
+                    {!whole && coloured && kept.length > 0 && <Split piled did={kept.map(({ id, line = "" }, k) => ({ who: String(k), n: line, tone: `t-${id}` }))} />}
+                    {!whole && !coloured && kept.length > 0 && (
                       <span className="squares">
                         {kept.slice(0, room).map(({ id, shade }, k) => (
-                          <i key={k} className={coloured ? `t-${id}` : `t-thing c-${things!.tone} ${shadeClass(shade)}`}>{pictureOf(id, 14)}</i>
+                          <i key={k} className={`t-thing c-${things!.tone} ${shadeClass(shade)}`}>{pictureOf(id, 14)}</i>
                         ))}
                       </span>
                     )}

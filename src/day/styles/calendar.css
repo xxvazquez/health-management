@@ -1,9 +1,7 @@
 /* The month in the calendar, week below week. The weekdays stand in the header, as its last line, the legend in the middle below the days, and every day has a box. */
-.day :is(.days, .circles) { --numbers: calc(19 * var(--pt) + 7px); --less: 0px; --rows: 0; --square: 19px; }
+.day :is(.days, .circles) { --numbers: calc(19 * var(--pt) + 7px); --less: 0px; --rows: 0; --square: 19px; --cell: max(var(--box) - var(--less), var(--rows) * (var(--square) + 2px) + 2px); }
 /* An empty day is grey, whatever the colour of the card. */
 .day .days { --field: color-mix(in srgb, var(--place) 45%, var(--card)); }
-/* Six weeks share the height of five, except where a day has more in it. */
-.day .days.six { --less: calc((var(--numbers) + var(--box) + 8px) / 6); }
 .day .days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 var(--side); }
 .day .days > .weekdays { height: var(--tile); min-height: 0; margin-bottom: 6px; }
 .day .sheet:has(.weekdays) > header { box-shadow: none; }
@@ -14,15 +12,17 @@
 /* Today is white on red. */
 .day .days .now > .number { isolation: isolate; color: var(--card); }
 .day .days .now > .number::after { content: ""; position: absolute; z-index: -1; inset: 1px 0; width: 30px; margin: 0 auto; border-radius: var(--round-small); background: var(--now); }
-.day .cell { position: relative; width: calc(100% - 7px); height: max(var(--box) - var(--less), var(--rows) * (var(--square) + 2px) + 2px); margin: 4px 0; border-radius: var(--round); }
-/* A lower box keeps its hour off the edge: the drawings have room above and below. */
-.day .six .cell > svg { margin-block: -3px; }
+.day .cell { position: relative; width: calc(100% - 7px); height: var(--cell); margin: 4px 0; border-radius: var(--round); }
 .day .cell:not([class*="t-"]) { --s: var(--field); }
 /* What each person did, side by side. */
 .day .split { position: absolute; inset: 0; display: flex; gap: 1px; background: var(--card); overflow: hidden; border-radius: inherit; font-size: var(--label); }
 .day .split b { flex: 1; display: grid; place-items: center; background: var(--s); color: var(--k); }
 /* Whoever did less has a pale one. */
 .day .split > .less { background: color-mix(in srgb, var(--s) 32%, var(--card)); }
+/* Several readings stand below each other, each on a line of its own. Two fill a box, and with more it grows. */
+.day .cell:has(> .piled) { height: auto; min-height: var(--cell); }
+.day .piled { position: static; flex-direction: column; width: 100%; min-height: var(--cell); --tiny: min(11px, 2.9vw); font-size: var(--tiny); letter-spacing: -.03em; }
+.day .piled b { flex: 1 0 calc((var(--cell) - 1px) / 2); }
 /* A day to come has a paler one. */
 .day :is(.days, .circles) :disabled > .cell { opacity: .35; }
 .day .number.period::before { bottom: -2px; }

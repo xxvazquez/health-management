@@ -201,7 +201,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
 | How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, A–Z |
-| Blood pressure | A reading alone in its day has its two numbers, several a square each, in the colour of high, low or normal | High, Low, Normal |
+| Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | High, Low, Normal |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
 | Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |
@@ -836,9 +836,9 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `DayBox`, `NoBox` | One record in the week, and the empty place of something that has the same line on every day |
 | `Places` | The buttons at the bottom, one for each place of the app, with how many new messages wait there |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
-| `Month` | Which month, in the calendar: a menu back to the oldest record, and never less than a year |
+| `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |
 | `DayCell` | A day with its box below, the same in the calendar and on paper |
-| `Split` | How often each person did something, in the halves of a box, on paper and in the calendar |
+| `Split` | Several things that share a box: how often each person did something, in its halves, on paper and in the calendar. With `piled` one below the other, as the readings of a day |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters. Each is loaded once, also for a closed card, and then kept on the device (`localStorage`), so it is there at once |
 | `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends |

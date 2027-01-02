@@ -32,7 +32,7 @@ export function usePressureDay({ today, dayNow, record, week, tools, line }: Pic
   const { rows, read } = useData();
   const readings = rows("blood_pressure") as Reading[];
   const byDay = useMemo(() => byDayFrom(readings), [readings]);
-  const things = useMemo((): Things => ({ tone: "pressure", kinds: KINDS, byDay: new Map([...byDay].map(([date, those]) => [date, those.map((reading) => ({ id: levelOf(reading), text: stacked(reading), says: saysOf(reading) }))])) }), [byDay]);
+  const things = useMemo((): Things => ({ tone: "pressure", kinds: KINDS, byDay: new Map([...byDay].map(([date, those]) => [date, those.map((reading) => ({ id: levelOf(reading), text: stacked(reading), line: numbers(reading), says: saysOf(reading) }))])) }), [byDay]);
   const find = (id: string) => readings.find((reading) => reading.id === id);
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<ReadingWords, Reading>("pressure", find);
   useCloseWhenGone(opened !== null && !find(opened.id), leave);

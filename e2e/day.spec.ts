@@ -617,16 +617,16 @@ test.describe("day", () => {
     expect(await word.locator(".called").evaluate((name) => name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
-  test("the calendar is as high in every month, and a window only as high as what is in it", async ({ page }) => {
+  test("the boxes of the calendar are as high in every month, and a window only as high as what is in it", async ({ page }) => {
     await page.goto("/day/");
     await page.getByRole("button", { name: "Stool calendar" }).click();
     const month = page.getByRole("combobox", { name: "Month" });
-    const heights = new Set<number>();
+    const boxes = new Set<number>();
     for (let index = 0; index < 12; index++) {
       await month.selectOption({ index });
-      heights.add(await month.evaluate((menu) => menu.closest("dialog")!.offsetHeight));
+      for (const height of await page.locator("dialog .cell").evaluateAll((cells) => cells.map((cell) => (cell as HTMLElement).offsetHeight))) boxes.add(height);
     }
-    expect(heights.size).toBe(1);
+    expect(boxes.size).toBe(1);
     await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
 
     await page.getByRole("button", { name: "Settings" }).click();
