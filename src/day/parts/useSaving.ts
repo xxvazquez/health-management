@@ -35,10 +35,14 @@ export function useChanges() {
   return { failed, change };
 }
 
-/** What the sheet of one record does: it stores it, or deletes it after asking, and closes with `leave` once that went well. */
-export function useSheetChanges(leave: () => void) {
+/** What the sheet of one record does: it stores it, or deletes it after asking, and closes with `leave` once that went well, or when the record is `gone` because it was deleted elsewhere. */
+export function useSheetChanges(leave: () => void, gone: boolean) {
   const { change } = useChanges();
   const [deleting, setDeleting] = useState(false);
+  useCloseWhenGone(gone, () => {
+    setDeleting(false);
+    leave();
+  });
   const save = async (make: () => Promise<Change[]>) => {
     const done = await change(make);
     if (done) leave();

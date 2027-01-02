@@ -20,7 +20,7 @@ export function useMealsDay({ day, today, record, tools, line, onTrends }: Given
   const { owner } = useData();
   const { foods, groups, days } = useMeals();
   // An ingredient or a group that was being written when the phone closed the app opens again.
-  const [open, setOpen] = useState<MealName | "edit" | null>(() => (unsavedIn(owner, "meals", (id) => foods.some((food) => food.id === id)) || unsavedIn(owner, "meals groups", (id) => groups.some((group) => group.id === id)) ? "edit" : null));
+  const [open, setOpen] = useState<{ meal: MealName; day: string } | "edit" | null>(() => (unsavedIn(owner, "meals", (id) => foods.some((food) => food.id === id)) || unsavedIn(owner, "meals groups", (id) => groups.some((group) => group.id === id)) ? "edit" : null));
   const folding = useFolding("meals");
   const things = useMemo(
     (): Things => ({
@@ -37,6 +37,8 @@ export function useMealsDay({ day, today, record, tools, line, onTrends }: Given
     return `${part ? `${name}: ` : ""}${inWords(eaten.foods, foods, part) || eaten.note}`;
   };
   const close = () => setOpen(null);
+  /** A meal stays on the day it was opened for, also when another begins meanwhile. */
+  const show = (meal: MealName) => setOpen({ meal, day });
   return {
     things,
     card: (
@@ -50,13 +52,13 @@ export function useMealsDay({ day, today, record, tools, line, onTrends }: Given
                 picture={<Tile done={parts.length > 0} icon={<MealIcon meal={name} />} />}
                 name={name}
                 note={parts.length > 0 && parts.map((part) => <span key={part.tag}>{says(part)}</span>)}
-                onClick={() => (parts.length ? setOpen(name) : record(() => setOpen(name)))}
+                onClick={() => (parts.length ? show(name) : record(() => show(name)))}
               />
             );
           })}
           {!!on?.loose.length && <Row picture={<Tile icon={AREAS.meals.icon} />} name="Not by meal" note={inWords(on.loose, foods)} />}
       </Card>
     ),
-    sheets: open === "edit" ? <MealsEdit today={today} onClose={close} /> : open && <MealSheet key={`${day} ${open}`} meal={open} day={day} today={today} onClose={close} />,
+    sheets: open === "edit" ? <MealsEdit today={today} onClose={close} /> : open && <MealSheet key={`${open.day} ${open.meal}`} {...open} today={today} onClose={close} />,
   };
 }

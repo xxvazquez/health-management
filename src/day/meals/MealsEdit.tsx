@@ -13,7 +13,7 @@ import { SearchBox } from "../parts/SearchBox";
 import { OnBand, Section } from "../parts/Section";
 import { Sheet, Tools } from "../parts/Sheet";
 import { useForm } from "../parts/unsaved";
-import { useChanges, useCloseWhenGone, useSheetChanges } from "../parts/useSaving";
+import { useChanges, useSheetChanges } from "../parts/useSaving";
 import { FoodIcon } from "./FoodIcon";
 import { FoodSheet, type FoodWords } from "./FoodSheet";
 import { foodGroupsFrom, foodsFrom, foodTaken, isFound, keepFood, nameFoodGroup, type Food, type FoodGroup } from "./meals";
@@ -29,11 +29,9 @@ export function MealsEdit({ today, onClose }: { today: string; onClose: () => vo
   const form = useForm<FoodWords, Food>("meals", (id) => foods.find((food) => food.id === id));
   const groupForm = useForm<GroupWords, FoodGroup>("meals groups", (id) => groups.find((group) => group.id === id));
   const { opened, adding, leave } = form;
-  const keeping = useSheetChanges(leave);
-  const naming = useSheetChanges(groupForm.leave);
   const group = groupForm.opened;
-  useCloseWhenGone(opened !== null && !foods.some(({ id }) => id === opened.id), leave);
-  useCloseWhenGone(group !== null && !groups.some(({ id }) => id === group.id), groupForm.leave);
+  const keeping = useSheetChanges(leave, opened !== null && !foods.some(({ id }) => id === opened.id));
+  const naming = useSheetChanges(groupForm.leave, group !== null && !groups.some(({ id }) => id === group.id));
 
   const stored = async () => {
     const [items, categories, [preferences]] = await Promise.all([read("food_items"), read("categories"), read("user_preferences")]);

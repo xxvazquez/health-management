@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
 import { openStore } from "@/data/store";
@@ -94,4 +94,20 @@ it("asks before it records on an earlier day, and shows what has no meal without
   expect(screen.queryByRole("searchbox")).toBeNull();
   click("Record");
   expect(await screen.findByRole("searchbox")).toBeInTheDocument();
+});
+
+it("keeps an open meal on its day when the next one begins", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${today}T20:00`) });
+  try {
+    const shown = await card();
+    click("Dinner", shown);
+    click("Apple");
+    await waitFor(() => expect(logs()).toHaveLength(1));
+    vi.setSystemTime(new Date(`${addDays(today, 1)}T08:00`));
+    fireEvent(document, new Event("visibilitychange"));
+    click("Pear");
+    await waitFor(() => expect(far.rows("food_logs").map(({ date }) => date)).toEqual([today, today]));
+  } finally {
+    vi.useRealTimers();
+  }
 });

@@ -8,7 +8,7 @@ import type { Chosen, OnDay } from "../parts/onDay";
 import { Icon } from "../parts/icons";
 import { Confirm } from "../parts/Sheet";
 import { useForm } from "../parts/unsaved";
-import { useCloseWhenGone, useSheetChanges } from "../parts/useSaving";
+import { useSheetChanges } from "../parts/useSaving";
 import { clockOf } from "../time";
 import { numbers } from "../../../supabase/functions/_shared/pressure";
 import { byDayFrom, deleted, LEVELS, levelOf, type Level, type Reading } from "./pressure";
@@ -35,8 +35,7 @@ export function usePressureDay({ today, dayNow, record, week, tools, line }: Pic
   const things = useMemo((): Things => ({ tone: "pressure", kinds: KINDS, byDay: new Map([...byDay].map(([date, those]) => [date, those.map((reading) => ({ id: levelOf(reading), text: stacked(reading), line: numbers(reading), says: saysOf(reading) }))])) }), [byDay]);
   const find = (id: string) => readings.find((reading) => reading.id === id);
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<ReadingWords, Reading>("pressure", find);
-  useCloseWhenGone(opened !== null && !find(opened.id), leave);
-  const { save, remove, deleting, setDeleting } = useSheetChanges(leave);
+  const { save, remove, deleting, setDeleting } = useSheetChanges(leave, opened !== null && !find(opened.id));
   const folding = useFolding("pressure");
   const store = (filled: Filled) => save(async () => [opened ? { table: "blood_pressure", edit: { ...filled, id: opened.id } } : { table: "blood_pressure", row: { ...filled, id: crypto.randomUUID() } }]);
   return {
@@ -63,7 +62,7 @@ export function usePressureDay({ today, dayNow, record, week, tools, line }: Pic
     sheets: (
       <>
         {(adding || opened) && <ReadingSheet key={opened?.id} reading={opened ?? undefined} unsaved={left} field={field} day={dayNow()} today={today} onDelete={opened ? () => setDeleting(true) : undefined} onSave={store} onClose={leave} />}
-        {deleting && <Confirm question="Delete this reading?" action="Delete" onYes={() => void remove(async () => deleted((await read("user_preferences"))[0], opened!.id))} onNo={() => setDeleting(false)} />}
+        {deleting && opened && <Confirm question="Delete this reading?" action="Delete" onYes={() => void remove(async () => deleted((await read("user_preferences"))[0], opened.id))} onNo={() => setDeleting(false)} />}
       </>
     ),
   };

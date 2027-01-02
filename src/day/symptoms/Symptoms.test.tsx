@@ -290,3 +290,20 @@ it("shows the week of How you feel, and a tap on a box goes to its day", async (
   tap("How you feel week");
   expect(screen.queryByRole("region", { name: /^How you feel: / })).toBeNull();
 });
+
+it("closes the question to delete a one-off that was deleted elsewhere", async () => {
+  far.put("user_preferences", { user_id: ME, prefs: { oneOffs: "once" }, updated_at: SAVED });
+  far.put("categories", { id: "once", user_id: ME, item_type: "symptom", name: "One-offs" });
+  far.put("symptom_items", { id: "nose", user_id: ME, name: "Nosebleed", category_id: "once", is_archived: false });
+  const log = { id: "nl", user_id: ME, item_id: "nose", date: today, value: null, updated_at: SAVED };
+  far.put("symptom_logs", log);
+  await open();
+  fireEvent.click(await screen.findByRole("button", { name: /^Nosebleed/ }));
+  tap("Delete", await sheet("Edit one-off"));
+  await screen.findByRole("alertdialog");
+  far.drop("symptom_logs", log);
+  fireEvent(window, new Event("online"));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("button", { name: "Add a one-off" })).toBeVisible();
+});

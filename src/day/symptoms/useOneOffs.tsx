@@ -10,7 +10,7 @@ import { AddRow, Row, Tile, When } from "../parts/Row";
 import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
 import { useForm, useKeepUnsaved } from "../parts/unsaved";
-import { useCloseWhenGone, useSheetChanges } from "../parts/useSaving";
+import { useSheetChanges } from "../parts/useSaving";
 import { useWord } from "../parts/useWord";
 import { dayAndMonth, earlierDay } from "../time";
 import { addOneOff, changeOneOff, oneOffsFrom, removeOneOff, wrongName, type OneOff } from "./oneOffs";
@@ -33,11 +33,9 @@ export function useOneOffs({ day, today, record }: Pick<Chosen, "day" | "today" 
   const all = useMemo(() => oneOffsFrom(symptoms, logs, notes), [symptoms, logs, notes]);
   const find = (id: string) => all.find((one) => one.id === id && !one.older);
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<Words, OneOff>("one-offs", find);
-  useCloseWhenGone(opened !== null && !find(opened.id), leave);
   const [listing, setListing] = useState(false);
-  const { save, remove, deleting, setDeleting } = useSheetChanges(leave);
-  const on = left?.day ?? day;
-  const store = (name: string, note: string) =>
+  const { save, remove, deleting, setDeleting } = useSheetChanges(leave, opened !== null && !find(opened.id));
+  const store = (name: string, note: string, on: string) =>
     save(async () => {
       const [items, categories, notes, [preferences]] = await Promise.all([read("symptom_items"), read("categories"), read("symptom_diary"), read("user_preferences")]);
       return opened ? changeOneOff({ notes }, opened, { name, note }) : addOneOff({ symptoms: symptomsFrom(items, preferences), categories, preferences, notes }, name, on, note, today);
@@ -63,22 +61,23 @@ export function useOneOffs({ day, today, record }: Pick<Chosen, "day" | "today" 
             ))}
           </Sheet>
         )}
-        {(adding || opened) && <OneOffSheet key={opened?.id} one={opened ?? undefined} unsaved={left} field={field} day={opened?.date ?? on} today={today} taken={(name) => wrongName(symptoms, all, name, on, (group) => AREAS[cardOf(rows("user_preferences")[0], group)].name, opened ?? undefined)} onDelete={opened ? () => setDeleting(true) : undefined} onSave={store} onClose={leave} />}
-        {deleting && <Confirm question={`Delete ${opened!.name} of ${dayAndMonth(opened!.date)}?`} action="Delete" onYes={() => void remove(async () => removeOneOff(await read("symptom_logs"), await read("symptom_diary"), opened!))} onNo={() => setDeleting(false)} />}
+        {(adding || opened) && <OneOffSheet key={opened?.id} one={opened ?? undefined} unsaved={left} field={field} day={opened?.date ?? left?.day ?? day} today={today} taken={(name, on) => wrongName(symptoms, all, name, on, (group) => AREAS[cardOf(rows("user_preferences")[0], group)].name, opened ?? undefined)} onDelete={opened ? () => setDeleting(true) : undefined} onSave={store} onClose={leave} />}
+        {deleting && opened && <Confirm question={`Delete ${opened.name} of ${dayAndMonth(opened.date)}?`} action="Delete" onYes={() => void remove(async () => removeOneOff(await read("symptom_logs"), await read("symptom_diary"), opened))} onNo={() => setDeleting(false)} />}
       </>
     ),
   };
 }
 
-/** The sheet for one of them: what it was, on which day, and a note. Without `one` it is for a new one. */
-function OneOffSheet({ one, unsaved, field, day, today, taken, onDelete, onSave, onClose }: { one?: OneOff; unsaved?: Words; field?: RefObject<HTMLInputElement | null>; day: string; today: string; taken: (name: string) => string | null; onDelete?: () => void; onSave: (name: string, note: string) => Promise<boolean>; onClose: () => void }) {
+/** The sheet for one of them: what it was, on which day, and a note. Without `one` it is for a new one, which stays on the `day` the sheet was opened for. */
+function OneOffSheet({ one, unsaved, field, day: given, today, taken, onDelete, onSave, onClose }: { one?: OneOff; unsaved?: Words; field?: RefObject<HTMLInputElement | null>; day: string; today: string; taken: (name: string, day: string) => string | null; onDelete?: () => void; onSave: (name: string, note: string, day: string) => Promise<boolean>; onClose: () => void }) {
+  const [day] = useState(given);
   const name = useWord(undefined, one?.name, undefined, unsaved?.name);
   const start = one?.note ?? "";
   const [note, setNote] = useState(unsaved?.note ?? start);
   const changed = name.changed || note !== start;
   useKeepUnsaved<Words>("one-offs", one?.id, changed ? { ...(name.changed && { name: name.word }), ...(note !== start && { note }), ...(!one && { day }) } : null);
   return (
-    <FormSheet title={one ? "Edit one-off" : "New one-off"} tone="symptoms" ready={name.fine} changed={() => changed} onDelete={onDelete} onSave={() => (name.isIn(taken(name.word)) ? undefined : onSave(name.word, note))} onClose={onClose}>
+    <FormSheet title={one ? "Edit one-off" : "New one-off"} tone="symptoms" ready={name.fine} changed={() => changed} onDelete={onDelete} onSave={() => (name.isIn(taken(name.word, day)) ? undefined : onSave(name.word, note, day))} onClose={onClose}>
       <Section heading={earlierDay(day, today) || "Today"} keep={null}>
         <Fields>
           <NameField name={name} field={field} />
