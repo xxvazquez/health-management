@@ -25,7 +25,7 @@ const SLIDERS = "edit feelings sliders";
 
 /** What the person taps on one card, group by group: which are on the card, in what order, those archived, and new ones. The pencil of a group changes its name and its card. */
 export function SymptomsEdit({ today, onClose }: { today: string; onClose: () => void }) {
-  const { read } = useData();
+  const { read, rows } = useData();
   const { failed, change } = useChanges();
   const { card, other, symptoms, sliders, groups, all } = useSymptoms();
   const both = [...sliders, ...symptoms];
@@ -38,7 +38,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
   useCloseWhenGone(opened !== null && !both.some(({ id }) => id === opened.id), leave);
   useCloseWhenGone(group !== null && !groups.some(({ id }) => id === group.id), groupForm.leave);
 
-  const unused = (symptom: Symptom) => !all.logs.some((log) => log.item_id === symptom.id);
+  const unused = (symptom: Symptom) => ![...all.logs, ...rows("symptom_diary")].some((one) => one.item_id === symptom.id);
   const nameOf = (id: string) => groups.find((one) => one.id === id)?.name ?? "";
   /** The lists as they are stored at that moment. */
   const stored = async () => {
