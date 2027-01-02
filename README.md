@@ -2,7 +2,7 @@
 
 # Lauva
 
-A personal health tracker for the phone, for stool, symptoms, how you feel, blood pressure, workout, supplements, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
+A personal health tracker for the phone, for stool, symptoms, how you feel, a journal, blood pressure, workout, supplements, routines, the period and home tasks. It is live at [lauva.pl](https://lauva.pl).
 
 Built with a Supabase project it asks to sign in; without one it opens with sample data.
 
@@ -27,7 +27,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 
 | Part | What it does |
 |---|---|
-| **Dates** | In a band at the top of Stool, How you feel, Blood pressure and Workout: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header of Stool, How you feel and Workout hides them |
+| **Dates** | In a band at the top of Stool, How you feel, Journal, Blood pressure and Workout: the last seven, or 3 to 6 as chosen in Settings. A tap goes to that day, and one on today opens the calendar. Swipe for earlier weeks. An icon in the header of Stool, How you feel and Workout hides them |
 | **An earlier day** | Each card has a day of its own. While it isn't today, the card says which day it is, with "Back to today" beside it |
 | **Below the dates** | What was recorded on those days, each stool with its hour, each reading with its two numbers, and each exercise with its number, on the same line every day. Below it "Log", with what there is to record |
 | **A question first** | Before anything is recorded on an earlier day, or that isn't planned for the day |
@@ -40,6 +40,8 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them. The groups go from A to Z, or in your own order |
 | **How you feel** | Mood, energy and overwhelm from 1 to 5, each on a slider, and sliders of your own. Below them what you feel or not, such as sadness, and a note of its own |
 | **What stands where** | A group of symptoms moves to How you feel, and back, with its pencil in Edit |
+| **Journal** | The + begins an entry, kept as you write, several a day if you like. The week says when you wrote and never what. The list in its header has every entry, with a search |
+| **Lock Journal** | In Settings. Opening the journal then asks for your face, finger or the code of the phone, or else for your password |
 | **Blood pressure** | The readings of each day, blue when low, red when high and grey when normal. The + adds one, and a tap on one changes or deletes it |
 | **From Apple Health** | A Shortcut on the iPhone sends the readings in Health by itself, by hand or on a day you choose. Only new ones are saved. Turned on in Settings, Apple Health |
 | **Workout** | Tap an exercise to add a weight, starting from the last one, and whatever else you record with it, such as the time beside the distance. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
@@ -141,6 +143,7 @@ src/
     parts/            what every card can use
     stool/            what only stool uses
     symptoms/         what only Symptoms and How you feel use
+    journal/          what only the journal uses, with its lock
     pressure/         what only blood pressure uses
     workout/          what only workout uses
     period/           the card of the period

@@ -1,6 +1,6 @@
 import { useData } from "@/data/DataProvider";
 import type { Row as Stored } from "@/data/tables";
-import { AREA_NAMES, AREAS, isShown } from "./areas";
+import { AREA_NAMES, AREAS, isShown, type Area } from "./areas";
 import { REMIND_AT, usFrom } from "./home/home";
 import { LISTS } from "./home/useHome";
 import { Field, Fields } from "./parts/Fields";
@@ -23,7 +23,9 @@ export const weeklyText = (preferences: Stored | undefined) => {
 /** What was turned off, so that it isn’t in the email. */
 const withoutIn = (preferences: Stored | undefined) => (prefsOf(preferences).weeklyWithout ?? {}) as Record<string, boolean | undefined>;
 
-/** Whether an email comes on Mondays with the results of the week before, at what hour, and of which areas. Blood pressure and the period aren’t in it. */
+const NOT_IN_IT: Area[] = ["pressure", "journal", "period"];
+
+/** Whether an email comes on Mondays with the results of the week before, at what hour, and of which areas. Blood pressure and the period aren’t in it, nor anything of the journal. */
 export function WeeklyEmail() {
   const { owner, rows, read } = useData();
   const { failed, change } = useChanges();
@@ -31,7 +33,7 @@ export function WeeklyEmail() {
   const at = hourOf(preferences);
   const without = withoutIn(preferences);
   const offered = [
-    ...AREA_NAMES.filter((area) => area !== "period" && area !== "pressure" && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
+    ...AREA_NAMES.filter((area) => !NOT_IN_IT.includes(area) && isShown(preferences, area)).map((area) => ({ id: area as string, ...AREAS[area] })),
     ...(usFrom(rows("partner_links"), owner).partner ? [{ id: "home", name: LISTS.home.title, icon: "home" as const }] : []),
   ];
   const count = (id: string, on: boolean) =>

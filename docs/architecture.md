@@ -11,6 +11,7 @@ How Lauva is built, saves and is published. For the tables see [data-model.md](d
 - [Edit stool](#edit-stool)
 - [Symptoms](#symptoms)
 - [How you feel](#how-you-feel)
+- [Journal](#journal)
 - [Blood pressure](#blood-pressure)
 - [Workout](#workout)
 - [Home tasks](#home-tasks)
@@ -68,6 +69,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | `src/testing/` | `leaveScreen.ts` | For tests only: takes a screen away once what it had started is done |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
 | | `exportData.ts` | Every table of a person, for Save a copy |
+| | `deviceLock.ts` | Asks the phone whether its owner is there, for the [lock of the journal](#the-lock) |
 | | `healthKey.ts` | The key with which a Shortcut may send blood pressure |
 | | `useDragReorder.ts`, `appVersion.ts` | Moving a row by its grip, and the version in Settings |
 | `src/data/` | `tables.ts` | The tables Day can save to, and which columns identify a record |
@@ -78,8 +80,8 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `usePressureDay`, `useWorkoutDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, How you feel, Journal, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Lock Journal, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
 | | `Notifications.tsx` | Turns [notifications](#notifications) off or on, for this device |
@@ -99,6 +101,9 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `feelings.ts` | Everything on a slider, those of the person too: the numbers, what a day has, and saving it |
 | | `SymptomsCard`, `Felt`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | For both cards: the card, its sliders, its note, its Edit, the sheet for a symptom and the card of a group, the picture of each |
 | | `useSymptoms.ts` | What one of the two cards has, its groups and everything recorded for them. `WhichCard` says which card |
+| `src/day/journal/` | `journal.ts` | The rules: the hour of an entry, its order, the months, its first words, the search |
+| | `useJournalDay`, `EntrySheet`, `EntriesSheet` | The card, one entry to write or read, all of them |
+| | `useLock.tsx` | [The lock](#the-lock) |
 | `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be typed, what deleting one remembers |
 | | `usePressureDay`, `ReadingSheet` | The card, and one reading |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
@@ -183,10 +188,10 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added today | Gets the time of that moment |
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
-| An earlier day | Stool, Symptoms, How you feel, Blood pressure, Workout, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Blood pressure, Supplements and Routines have a line with the day, all with "Back to today" |
+| An earlier day | Stool, Symptoms, How you feel, Journal, Blood pressure, Workout, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
+| Where a card says it | The heading Log of Stool, How you feel and Workout says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Supplements and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
-| Dates in Stool, How you feel, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, How you feel and Workout hides and shows them, on every device |
+| Dates in Stool, How you feel, Journal, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, How you feel and Workout hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
 | The calendar icon | Opens the calendar of that card. On a phone of 350px or less a card with dates leaves it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
@@ -203,6 +208,7 @@ A row in Settings. It puts everything the account holds in the database into one
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
 | How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, A–Z |
+| Journal | An entry alone in its day has its hour. Several are small squares | None |
 | Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | High, Low, Normal |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
 | Supplements | A square for each supplement taken that day | The supplements ever recorded, A–Z |
@@ -288,6 +294,34 @@ The same card as [Symptoms](#symptoms), from the same code, with sliders above i
 | An earlier day | It asks before it records, as every card does |
 | The week | A box for each number of a day below its icon, on the same line on every day, darker the higher the number. What is there or not stands only in the calendar. A tap on a box goes to its day, where it can be changed |
 
+
+## Journal
+
+| What | Rule |
+|---|---|
+| A box in the week | The hour of an entry, and never a word of it. A tap opens it to read |
+| A new entry | The + in the header, or in the list. It is a record from its first word on, and saved while it is written (`useEdits`) |
+| Leaving one | Keeps it, in every way. Only the bin takes it away, after asking |
+| All its words deleted | It asks whether to delete the entry. Until then the last words stay stored |
+| Its hour | When it was begun, to change with the wheels. On an earlier day the hour it is now |
+| Written down on another day | It has no hour, because that of the writing isn't the one it is about (`clockIn`) |
+| A title | Only on entries that have one stored, where it can be changed. A new one has none |
+| All entries | By month, the newest first, each with its first line. The search looks in every word, and shows the place it found |
+
+It is private to one person. It isn't in Trends, in the weekly email or in any reckoning, and nobody is reminded to write. [Save a copy](#save-a-copy) has it.
+
+### The lock
+
+| What | Rule |
+|---|---|
+| Turned on | In Settings, Lock Journal, on every device of the person (`journalLock`). Turning it on or off asks first |
+| What asks | Opening an entry, the list, or a new one, and also Needs your answer when an entry is among it. The week and the calendar stay, with hours only |
+| How it asks | With a passkey of the phone (`deviceLock.ts`): Face ID, Touch ID, a fingerprint or the code. Each device makes its own the first time |
+| When the phone can't tell | The password of the account opens it, which needs a connection. The phone then makes a new passkey the next time |
+| Locks again | After a minute out of sight, and whenever the app starts |
+| What it isn't | Encryption. It hides the journal from whoever holds the open phone |
+
+- **Stored in:** [data model → Journal](data-model.md#journal).
 
 ## Blood pressure
 
@@ -894,7 +928,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`) |
 | `Arriving` | In place of the records until they are on the device |
-| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard. It is as high as what is in it. One lower than half the screen stands higher up (`useLift`). With `steady`, as while searching the icons, never lower than it has been |
+| `Sheet`, `Tools`, `RecordTools` | A panel over Day with Done at the right and icons at its left: Back on a page inside it, or Cancel, Delete and Edit for one record. Its `foot` stays at the bottom, above the keyboard, and one for `writing` takes all the room above it. It is as high as what is in it. One lower than half the screen stands higher up (`useLift`). With `steady`, as while searching the icons, never lower than it has been |
 | `Confirm` | The small window that asks first. It ends in two boxes: a plain one that leaves it, and a coloured one for what it is for |
 | `ConfirmArchive` | The question before anything is archived, in `EditList` |
 | `useBackCloses`, in `back.ts` | The phone's Back closes only the topmost of what is open. `Sheet` and `Window` use it themselves |
@@ -922,7 +956,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Split` | Several things that share a box: how often each person did something, in its halves, on paper and in the calendar. With `piled` one below the other, as the readings of a day |
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters. Each is loaded once, also for a closed card, and then kept on the device (`localStorage`), so it is there at once |
-| `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends |
+| `SearchBox` | The field at the top of a list, which shows less of it with every letter: the icons and the journal |
+| `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends, and one that is `tall` fills its sheet |
 | `NewTag` | "New", or how many are |
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |
@@ -946,6 +981,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `unsaved.ts` | `useForm` says which form is open over a list, and `useKeepUnsaved` keeps what it holds on the device with every change, for each person apart. Of something that exists only what differs is kept, so a change from the other phone stays |
 | `useAdding`, `useWord`, `fits` | Opens what asks for something new, with the keyboard up, and holds the word being typed. `fits` stops it where two lines below a box are full, by the room it takes and not its letters |
 | `Wheels`, `OneWheel`, `RowWheel` | Hours and minutes to scroll, one wheel of any words, such as the weights, and one as high as a row. A tap elsewhere keeps what is seen |
+| `PastWheels` | The wheels for a record that is saved at once. A time still to come isn't saved, and it says so |
 | `TimeButton` | The hour of a record in the heading of its section, with its day when that isn't today. It opens the wheels |
 | `Stepper` | − and + with what they change between them, as one field in the colour of its area |
 | `Icon` | The icons, all drawn with the same line |

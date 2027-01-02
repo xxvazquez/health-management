@@ -5,6 +5,7 @@ import { Boxes } from "./Boxes";
 import { Word } from "./Button";
 import { NotLoaded, Quiet } from "./Message";
 import { libraryAtOnce, loadLibrary, nameOf, Picture, search, type Found } from "./pictures";
+import { SearchBox } from "./SearchBox";
 import { OnBand } from "./Section";
 import { Sheet, Tools } from "./Sheet";
 
@@ -81,20 +82,14 @@ function IconLibrary({ tone, common, chosen, onPick, onClose }: { tone: string; 
   const box = { chosen: chosen ? [chosen] : [], name: nameOf, inside: drawn, onPick };
   return (
     <Sheet steady title="Icons" icon={null} tone={tone} onClose={onClose} left={<Tools onBack={onClose} />}>
-      <div className="search">
-        <input
-          type="search"
-          aria-label="Search icons"
-          placeholder="Search"
-          value={typed}
-          enterKeyHint="search"
-          autoComplete="off"
-          onChange={(event) => {
-            setTyped(event.target.value);
-            setShown(PART);
-          }}
-        />
-      </div>
+      <SearchBox
+        label="Search icons"
+        text={typed}
+        onText={(next) => {
+          setTyped(next);
+          setShown(PART);
+        }}
+      />
       {!all && !failed && <Quiet>Loading the icons…</Quiet>}
       {!wanted && (all || failed) && <Boxes {...box} heading="Common" words={common} />}
       {failed && <Quiet><NotLoaded to="show all icons" /></Quiet>}

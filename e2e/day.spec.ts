@@ -428,7 +428,7 @@ test.describe("day", () => {
     const look = async (name: string) => {
       const sheet = page.getByRole("dialog", { name, exact: true });
       await expect(sheet).toBeVisible();
-      sheets[name] = (await headers("dialog > header")).at(-1)!;
+      sheets[name] = (await headers("dialog:not(.leaving) > header")).at(-1)!;
       const done = await sheet.getByRole("button", { name: "Done" }).evaluate((button) => {
         const range = document.createRange();
         range.selectNodeContents(button);
@@ -441,9 +441,10 @@ test.describe("day", () => {
       await open("Done");
       await expect(page.getByRole("dialog")).toHaveCount(0);
     };
-    for (const name of ["Calendar", "Settings", "Edit symptoms", "Edit how you feel", "Edit supplements", "Add a dose", "Edit stool"]) {
+    for (const name of ["Calendar", "Settings", "Edit symptoms", "Edit how you feel", "Edit supplements", "Add a dose", "All entries", "Write in the journal", "Edit stool"]) {
+      const title = { "All entries": "Journal", "Write in the journal": "New entry" }[name] ?? name;
       await open(name);
-      await look(name);
+      await look(title);
       if (name === "Edit symptoms") {
         await open("Order the groups");
         await look("Order");
@@ -810,7 +811,7 @@ test.describe("day", () => {
       });
       return Object.fromEntries(all);
     });
-    expect(Object.keys(contrast).sort()).toEqual(["box shade-1", "box shade-2", "box shade-3", "box shade-4", "box shade-5", "box t-hard", "box t-high", "box t-loose", "box t-low", "box t-normal", "box t-usual"]);
+    expect(Object.keys(contrast).sort()).toEqual(["box", "box shade-1", "box shade-2", "box shade-3", "box shade-4", "box shade-5", "box t-hard", "box t-high", "box t-loose", "box t-low", "box t-normal", "box t-usual"]);
     for (const [box, ratio] of Object.entries(contrast)) expect(ratio, box).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -844,7 +845,7 @@ test.describe("day", () => {
   test("the dates stand in the cards, over what was recorded, and a swipe moves only its own card", async ({ page }) => {
     await page.goto("/demo/");
     const strips = page.locator(".week");
-    await expect(strips).toHaveCount(4);
+    await expect(strips).toHaveCount(5);
     /** How many boxes are cut off, and how many stand outside the column of their date. */
     const seen = () =>
       page.evaluate(() => {
@@ -857,11 +858,11 @@ test.describe("day", () => {
     const card = (await strips.last().boundingBox())!;
     await page.mouse.move(card.x + card.width / 2, card.y + 20);
     await page.mouse.wheel(-card.width * 0.7, 0);
-    await expect.poll(places).toEqual([0, 0, 0, 1]);
+    await expect.poll(places).toEqual([0, 0, 0, 0, 1]);
     await expect.poll(seen).toEqual({ some: true, cut: 0, off: 0 });
     await expect(page.getByRole("button", { name: "Stool: back to today" })).toHaveCount(0);
     await page.getByRole("button", { name: "Workout: back to today" }).click();
-    await expect.poll(places).toEqual([0, 0, 0, 0]);
+    await expect.poll(places).toEqual([0, 0, 0, 0, 0]);
   });
 
   test("a tap on today opens the calendar, and one on another date only goes there", async ({ page }) => {

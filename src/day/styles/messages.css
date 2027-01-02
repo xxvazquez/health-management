@@ -2,7 +2,7 @@
 .day .c-messages { --m: var(--bar-tone); --pale: color-mix(in srgb, var(--s) 22%, var(--card)); }
 /* A bubble and a reaction have the paler colour of their person. */
 .day .said, .day .faces span { --soft: color-mix(in srgb, var(--s) 62%, var(--card)); }
-.day :is(.c-messages .row > span, .c-messages .row > span > small:not(.new-tag), .foot p span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day :is(:is(.c-messages, .c-journal) .row > span, :is(.c-messages, .c-journal) .row > span > small:not(.new-tag), .foot p span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day .c-messages .row > .when { align-self: start; display: grid; justify-items: end; gap: 4px; padding-top: 3px; }
 /* What is new has a strong icon, a dark last message and a box that says so. What was read has a pale icon. */
 .day .fresh > .when, .day .fresh > span > small { color: var(--ink); }
@@ -62,4 +62,4 @@
 .day .foot p span { flex: 1; }
 .day .tools [aria-pressed="true"] path { fill: var(--k); }
 /* Above the keyboard, and no higher than what is left to see. */
-.day .sheet:has(> .foot) { bottom: max(var(--keyboard, 0px) + var(--gap), var(--lift)); --most: min(calc(100dvh - var(--below-top) - var(--lift)), calc(var(--seen, 100dvh) - var(--top) - 2 * var(--gap))); }
+.day .sheet:is(.writing, :has(> .foot)) { bottom: max(var(--keyboard, 0px) + var(--gap), var(--lift)); --most: min(calc(100dvh - var(--below-top) - var(--lift)), calc(var(--seen, 100dvh) - var(--top) - 2 * var(--gap))); }

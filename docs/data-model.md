@@ -1,10 +1,11 @@
 # Data model
 
-What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressure**, **workout**, **supplements**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**, **blood pressure**, **workout**, **supplements**, **routines**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
 - [Symptoms](#symptoms)
+- [Journal](#journal)
 - [Blood pressure](#blood-pressure)
 - [Workout](#workout)
 - [Our home](#our-home)
@@ -23,6 +24,7 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **blood pressur
 | `symptom_items` | The person's symptoms | Added, renamed, moved to another group, archived. Deleted only if nothing is recorded |
 | `symptom_logs` | One symptom on one day per row | Added, deleted |
 | `checkins` | One row per day, with how it felt, and its two notes | Its numbers and notes added, changed and emptied |
+| `journal_entries` | One entry of the [journal](#journal) per row | Added, changed, deleted |
 | `blood_pressure` | One reading per row | Added, changed, deleted |
 | `health_import_tokens` | The key with which the Shortcut of a person sends [readings from Health](architecture.md#from-apple-health), and when it last did | Added and deleted in Settings |
 | `workout_items` | The person's exercises | Added, renamed, archived, extra units turned on and off. Unit changed or deleted only if nothing is recorded |
@@ -169,6 +171,24 @@ erDiagram
 - **`symptom_diary`** also has older notes on other symptoms. The app shows them and never changes them.
 - **Different columns of `checkins`** changed on two phones go together.
 - **Feelings that are there or not,** such as sadness, are symptoms too. `feelingGroups` in the [settings](#settings) says which groups stand below How you feel.
+
+## Journal
+
+```mermaid
+erDiagram
+    journal_entries {
+        uuid id
+        date date "the day it is about"
+        text title "only on some, empty otherwise"
+        text body "never empty"
+        timestamptz created_at "its hour"
+        timestamptz updated_at
+    }
+```
+
+- **The words stay as they were typed.** The app changes nothing in them, signs at the start of a line included.
+- **The hour is that of `created_at`,** by the clock of the phone, and only when it falls on `date`. Otherwise the entry was written down later, and [its hour isn't known](architecture.md#journal).
+- **A day without a row** says nothing about that day.
 
 ## Blood pressure
 
@@ -391,6 +411,7 @@ erDiagram
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
 | `weeklyEmail` | The hour of the [weekly email](architecture.md#weekly-email), such as `"09:00"`. Absent or null = no email |
 | `weeklyWithout` | What that email leaves out, such as `{"stool": true, "home": true}`: `stool`, `symptoms`, `feelings`, `workout`, `supplements`, `routines` or `home`. Absent = everything is in it |
+| `journalLock` | Whether the [journal is locked](architecture.md#the-lock). Absent = it isn't. The passkey is only on each device |
 | `pressureDeleted` | The readings from Health that were deleted, by their id, such as `{"c65e03c9-…": true}`, so that they don't come back |
 | `homeDates`, `routineDates`, `supplementDates` | Whether each home task, routine or supplement shows when it was last done. Absent = shown |
 | `turned` | The groups, cards and headings that are the other way round than they start, such as `{"stool log": true}`. Absent = as they start |

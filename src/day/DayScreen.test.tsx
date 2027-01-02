@@ -401,7 +401,7 @@ describe("the calendar", () => {
   it("marks a day of the period, in the week too", async () => {
     far.put("period_logs", { id: "p", user_id: "me", date: today, intensity: "medium", collection_methods: [], updated_at: momentOf(today, "05:00") });
     await open();
-    expect(await screen.findAllByRole("button", { name: /, period$/ })).toHaveLength(4);
+    expect(await screen.findAllByRole("button", { name: /, period$/ })).toHaveLength(5);
     tap("Stool calendar");
     expect(within(await sheet()).getByRole("button", { name: /, period$/ })).toBeVisible();
   });

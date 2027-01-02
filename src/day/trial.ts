@@ -26,6 +26,11 @@ function sample(today: string, owner: string): [string, Row][] {
     const measured_at = momentOf(addDays(today, -ago), clock);
     return ["blood_pressure", { id: `00000000-0000-4000-a400-${String(ago).padStart(4, "0")}${clock.replace(":", "")}0000`, user_id: owner, measured_at, systolic, diastolic, pulse, note: null, updated_at: measured_at }];
   };
+  const wrote = (ago: number, clock: string, body: string, n: number): [string, Row] => {
+    const date = addDays(today, -ago);
+    const created_at = momentOf(date, clock);
+    return ["journal_entries", { id: `00000000-0000-4000-a500-${String(n).padStart(12, "0")}`, user_id: owner, date, title: null, body, created_at, updated_at: created_at }];
+  };
   const period = (ago: number, intensity: string): [string, Row] => {
     const date = addDays(today, -ago);
     return ["period_logs", { id: `00000000-0000-4000-9000-${String(ago).padStart(12, "0")}`, user_id: owner, date, intensity, collection_methods: [], updated_at: momentOf(date, "12:00") }];
@@ -38,6 +43,20 @@ function sample(today: string, owner: string): [string, Row][] {
     const date = addDays(today, -ago);
     return ["workout_logs", { id: id("b000", ago * 100 + n * 10 + set), user_id: owner, item_id: id("a000", n + 1), date, weight_kg, extras, updated_at: momentOf(date, `18:${n}${set}`) }];
   };
+  const written: [number, string, string][] = [
+    [1, "21:40", "Long walk by the river before it got dark. The water was higher than last week and there was nobody around.\n\nMade soup afterwards and read two chapters. I want to do this more often."],
+    [2, "23:10", "A quiet evening with a book and no plans at all."],
+    [4, "08:05", "Woke up before the alarm and had breakfast by the window."],
+    [4, "22:30", "The new lamp makes the corner so much nicer."],
+    [6, "21:15", "Called an old friend and we laughed a lot."],
+    [9, "20:50", "Train was late, so I read the whole way."],
+    [13, "18:20", "Baked the bread with seeds. Less salt next time."],
+    [24, "19:30", "Moved the desk to the other wall. More light in the morning."],
+    [38, "09:10", "First frost on the balcony.\nA short walk to see the white roofs."],
+    [47, "20:05", "Finished the blue scarf."],
+    [75, "22:00", "Concert in the small hall. The second half was the best part."],
+    [130, "21:20", "Swam in the lake in the evening. The water was still warm."],
+  ];
   // Name, category, how often, times and picture.
   const tasks: [string, string, string, number, string][] = [
     ["Wash the dishes", "Kitchen", "daily", 2, "utensils"],
@@ -165,6 +184,7 @@ function sample(today: string, owner: string): [string, Row][] {
       const near = (middle: number, n: number) => Math.min(5, Math.max(1, middle + [0, 1, 0, -1, 0, -2, 1][(ago * n) % 7]));
       return [["symptom_logs", { id: id("b301", ago), user_id: owner, item_id: id("a300", 50), date, value: near(3, 4), updated_at: momentOf(date, "20:10") }], ["checkins", { user_id: owner, date, mood: near(4, 3), energy: near(3, 5), overwhelm: near(2, 2), ...(ago === 1 && { symptoms_note: "Back pain after a long drive, gone by the evening.", note: "Calm day, early to bed." }), updated_at: momentOf(date, "20:10") }]];
     }),
+    ...written.map(([ago, clock, body], n) => wrote(ago, clock, body, n)),
     // Twice on some days: mostly normal, sometimes high in the evening or low in the morning.
     ...[1, 2, 4, 5, 8, 11, 12, 15, 19, 23, 26, 30, 34, 41, 48, 56, 63, 71, 80, 92].flatMap((ago, i) => [pressure(ago, "08:20", 104 + ((i * 7) % 17) - (i % 5 === 3 ? 24 : 0), 66 + ((i * 5) % 9) - (i % 5 === 3 ? 10 : 0), i % 3 ? null : 62 + (i % 7)), ...(i % 2 ? [] : [pressure(ago, "20:45", 116 + ((i * 5) % 13) + (i % 4 ? 0 : 14), 71 + ((i * 3) % 8) + (i % 4 ? 0 : 10), null)])]),
     ...messages,

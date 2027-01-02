@@ -17,6 +17,7 @@ import { useChanges } from "./parts/useSaving";
 import { Menu } from "./parts/Menu";
 import { SaveCopy } from "./SaveCopy";
 import { DATES, dateThem, isDated, LIST_NAMES } from "./home/home";
+import type { Lock } from "./journal/useLock";
 import { DAYS_SHOWN, daysShown, showDays } from "./daysShown";
 import { WeeklyEmail, weeklyText } from "./WeeklyEmail";
 
@@ -56,7 +57,7 @@ function Areas() {
   );
 }
 
-/** How many days stand at the top of Stool, How you feel, Blood pressure and Workout. */
+/** How many days stand at the top of Stool, How you feel, Journal, Blood pressure and Workout. */
 function DaysShown() {
   const { rows, read } = useData();
   const { failed, change } = useChanges();
@@ -94,7 +95,7 @@ function ShowDates() {
 }
 
 /** Without an account nobody is signed in and the records are sample data. */
-export function Settings({ account, unsent, unanswered, onClose }: { account?: Account; unsent: number; unanswered: number; onClose: () => void }) {
+export function Settings({ account, unsent, unanswered, lock, onClose }: { account?: Account; lock: Lock; unsent: number; unanswered: number; onClose: () => void }) {
   const { arrived, rows } = useData();
   const [page, setPage] = useState<Page | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -116,6 +117,12 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           {arrived && row("Areas", "look", AREA_NAMES.filter((area) => isShown(rows("user_preferences")[0], area)).map((area) => AREAS[area].name).join(", ") || "All hidden")}
           {arrived && <DaysShown />}
           {arrived && <ShowDates />}
+          {account && arrived && (
+            <>
+              {lock.failed && <NotSaved />}
+              <Row picture={<Tile icon="lock" />} name="Lock Journal" end={<Toggle says="Lock Journal" on={lock.on} onTurn={lock.turn} />} />
+            </>
+          )}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && arrived && <Notifications />}
           {account && hasHealth() && row("Apple Health", "pressure")}

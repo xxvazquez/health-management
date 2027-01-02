@@ -805,13 +805,9 @@ create table public.habit_reminders (
   primary key (user_id, domain)
 );
 
--- Log -> Journal: a personal freeform journal entry, one row per entry.
--- Unrelated to food_diary/supplement_diary/etc. above (those are a single
--- optional note attached to one specific logged item on one specific day,
--- synced through the outbox) — this has no item of its own and is written
--- and read directly against Supabase instead, same pattern as `notes` (see
--- src/lib/supabase/journal.ts), since an entry is written once in a sitting
--- and edited occasionally rather than logged repeatedly.
+-- Diary -> Journal: what a person wrote, one row per entry and several a day.
+-- `date` is the day it is about and `created_at` its hour. `title` is only on
+-- some. Private to one person.
 create table public.journal_entries (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id),
@@ -833,7 +829,7 @@ create table public.notes_digest_state (
 );
 
 -- Reminders -> Personal: private to one user, same ownership shape as
--- journal_entries above (no offline/outbox — written directly against
+-- notes above (no offline/outbox — written directly against
 -- Supabase). A "task" covers both a one-off deadline and a recurring chore:
 -- recurrence_days null means one-off (last_completed_at, once set, means
 -- done); recurrence_days set means recurring (due_at is the *next* due
@@ -943,7 +939,7 @@ create index personal_items_user_expires_idx on public.personal_items (user_id, 
 
 -- Doctors: a personal history log of appointments already attended (not a
 -- scheduler). Direct-to-Supabase, owner-only, no offline/outbox — same class
--- as journal_entries / personal_* above. `doctor_specialties` is the managed
+-- as personal_* above. `doctor_specialties` is the managed
 -- picker list AND holds the one current next-appointment date per specialty
 -- (deliberately not per doctor or per appointment — you keep a single "next
 -- internist visit" date regardless of which internist you end up seeing).

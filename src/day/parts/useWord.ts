@@ -5,9 +5,9 @@ import { flushSync } from "react-dom";
 import { fits } from "./fits";
 
 /** Whether what asks for a new one is open, with its `field`. */
-export function useAdding(open = false) {
+export function useAdding<Field extends HTMLElement = HTMLInputElement>(open = false) {
   const [adding, setAdding] = useState(open);
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<Field>(null);
   // An iPhone only brings up the keyboard for a field focused during the tap itself.
   const toggle = () => {
     flushSync(() => setAdding(!adding));

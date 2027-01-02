@@ -19,7 +19,7 @@ export function Line({ fresh, onClick, children }: { fresh?: boolean; onClick?: 
 }
 
 /** A line with a picture, a name with a note under it, and something at the right. */
-export function Row({ picture, name, note, end, fresh, onClick }: { fresh?: boolean; picture: ReactNode; name: string; note?: ReactNode; end?: ReactNode; onClick?: () => void }) {
+export function Row({ picture, name, note, end, fresh, onClick }: { fresh?: boolean; picture: ReactNode; name: ReactNode; note?: ReactNode; end?: ReactNode; onClick?: () => void }) {
   return (
     <Line fresh={fresh} onClick={onClick}>
       {picture}

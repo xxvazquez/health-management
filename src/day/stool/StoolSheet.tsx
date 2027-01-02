@@ -1,42 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { choicesOf, FIXED, isOwn, reordered, SECTIONS, STOOL_SHEET, type FixedSection, type OwnSection, type Section as Part } from "./arrange";
 import { Boxes, type BoxGroup } from "../parts/Boxes";
-import { Hint } from "../parts/Message";
 import { Note } from "../parts/Note";
 import { NotSaved } from "../parts/NotSaved";
+import { PastWheels } from "../parts/PastWheels";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet } from "../parts/Sheet";
 import { Things, type ThingGroup } from "../parts/Things";
 import { TimeButton } from "../parts/TimeButton";
-import { useCloseWhenGone, useInTurn, useStoreWhenHidden } from "../parts/useSaving";
+import { useCloseWhenGone, useEdits } from "../parts/useSaving";
 import { SizeIcon, StoolIcon, TypeIcon, WordIcon } from "./stoolIcons";
 import { band, BANDS, coloursFrom, choosePellets, choosePieces, chooseTime, clockIn, hasDetails, paperWordsOf, shorter, timed, timesFor, toggle, togglePaper, toggleType, TYPES, withStored, wordsOf, type Stool } from "./stool";
 import { StoolRead } from "./StoolRead";
 import { useStoolSetup } from "./useStoolSetup";
-import { addDays, earlierDay, isAfterMidnight, namedDay } from "../time";
-import { Wheels } from "../parts/Wheels";
-
-const NOTE_REST_MS = 700;
+import { earlierDay } from "../time";
 
 /** One stool. A new one can be filled in at once, every tap saved as it is
  * made. A saved one opens to read, so that no tap changes it by accident. */
 export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: boolean; today: string; onClose: () => void }) {
   const { rows, save } = useData();
   const stored = rows("stool_logs").find((row) => row.id === id) as Stool | undefined;
-  const [edits, setEdits] = useState<Partial<Stool>>({});
-  const latest = useRef(edits);
-  const noteRest = useRef(0);
-  const { failed, inTurn } = useInTurn();
-  /** A time that can't be saved, because it is still to come. */
-  const [later, setLater] = useState<string | null>(null);
+  const { edits, failed, inTurn, store, change, type, drop } = useEdits<Stool>(async (now) => {
+    const values = "note" in now ? { ...now, note: now.note?.trim() ? now.note : null } : now;
+    await save([{ table: "stool_logs", edit: { ...values, id } }]);
+    return now;
+  });
   const [timing, setTiming] = useState(false);
-  const turnTiming = () => {
-    setTiming(!timing);
-    setLater(null);
-  };
   const [asking, setAsking] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [editing, setEditing] = useState(fresh);
@@ -44,37 +36,16 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
   const stool = { ...stored, ...edits } as Stool;
   const day = !gone && earlierDay(stool.date, today);
 
-  const show = (next: Partial<Stool>) => {
-    latest.current = next;
-    setEdits(next);
-  };
-  /** Saves what isn't yet. Whatever fails stays on screen for the next try. */
-  const store = () =>
-    inTurn(async () => {
-      const now = latest.current;
-      if (Object.keys(now).length === 0) return true;
-      const values = "note" in now ? { ...now, note: now.note?.trim() ? now.note : null } : now;
-      await save([{ table: "stool_logs", edit: { ...values, id } }]);
-      show(Object.fromEntries(Object.entries(latest.current).filter(([column, value]) => value !== now[column])));
-      return true;
-    });
-  const change = (patch: Partial<Stool>) => {
-    show({ ...latest.current, ...patch });
-    void store();
-  };
-  useStoreWhenHidden(store);
-  useEffect(() => () => window.clearTimeout(noteRest.current), []);
   useCloseWhenGone(gone, onClose);
 
   const done = async () => {
-    window.clearTimeout(noteRest.current);
     if (await store()) onClose();
   };
   const remove = async () => {
     setAsking(false);
-    window.clearTimeout(noteRest.current);
     const removed = await inTurn(async () => {
       await save([{ table: "stool_logs", remove: { id } }]);
+      drop();
       return true;
     });
     if (removed) onClose();
@@ -99,20 +70,9 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
           <>
             <Section
               heading="Type"
-              end={<TimeButton day={day} clock={clockIn(stool)} open={timing} onTurn={turnTiming} />}
+              end={<TimeButton day={day} clock={clockIn(stool)} open={timing} onTurn={() => setTiming(!timing)} />}
             >
-              {timing && (
-                <Wheels
-                  clock={clockIn(stool)}
-                  onChange={(clock) => {
-                    const moment = timed(stool, clock);
-                    const ahead = Date.parse(moment.logged_at) > Date.now();
-                    setLater(ahead ? clock : null);
-                    if (!ahead) change(moment);
-                  }}
-                />
-              )}
-              {timing && later && <Hint>Not saved: {isAfterMidnight(later) ? `${later} still belongs to the evening before. Add it on ${namedDay(addDays(stool.date, -1))}.` : "that time hasn’t come yet."}</Hint>}
+              {timing && <PastWheels day={stool.date} clock={clockIn(stool)} momentAt={(clock) => timed(stool, clock).logged_at} onChange={(clock) => change(timed(stool, clock))} />}
               <Types chosen={stool.bristol_scores} label={(type) => `Type ${type}`} onPick={(type) => change({ bristol_scores: toggleType(stool, type) })} />
             </Section>
             <Details
@@ -120,11 +80,7 @@ export function StoolSheet({ id, fresh, today, onClose }: { id: string; fresh: b
               change={change}
               arranging={arranging}
               onHold={() => setArranging(true)}
-              onNote={(note) => {
-                show({ ...latest.current, note });
-                window.clearTimeout(noteRest.current);
-                noteRest.current = window.setTimeout(() => void store(), NOTE_REST_MS);
-              }}
+              onNote={(note) => type({ note })}
               onNoteLeft={() => void store()}
             />
           </>

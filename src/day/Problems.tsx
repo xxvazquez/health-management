@@ -20,6 +20,7 @@ import { NotSaved } from "./parts/NotSaved";
 import { Section } from "./parts/Section";
 import { Confirm, Sheet } from "./parts/Sheet";
 import { readingFacts, type Reading } from "./pressure/pressure";
+import { entryFacts, type Entry as Written } from "./journal/journal";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
 import { FEELINGS } from "./symptoms/feelings";
@@ -92,7 +93,7 @@ const isHome = ({ table }: Entry) => table.startsWith("home_");
 /** The list a task is in, and for anything else of these tables the home. */
 const listIn = ({ table, row, base }: Entry): ListName => (table === "home_tasks" ? listOf(row ?? base ?? {}) : "home");
 const isMessage = ({ table }: Entry) => table === "notes";
-const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isHome(entry) ? listIn(entry) : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
+const toneOf = (entry: Entry) => (isMessage(entry) ? "messages" : entry.table === "user_preferences" || entry.table === "period_logs" ? "app" : isHome(entry) ? listIn(entry) : isSymptom(entry) ? "symptoms" : entry.table === "checkins" ? "feelings" : entry.table === "journal_entries" ? "journal" : entry.table === "blood_pressure" ? "pressure" : isWorkout(entry) ? "workout" : "stool");
 
 /** The day of a reading, which has only its moment. */
 const dayIn = (row: Row) => wholeDay(dayOf(new Date(String(row.measured_at))));
@@ -101,6 +102,7 @@ function titleOf(entry: Entry, row: Row | null): string {
   if (entry.table === "user_preferences") return "Your arrangement";
   if (entry.table === "period_logs") return row ? `Period, ${wholeDay(String(row.date))}` : "Period";
   if (entry.table === "blood_pressure") return row ? `${AREAS.pressure.name}, ${dayIn(row)}` : AREAS.pressure.name;
+  if (entry.table === "journal_entries") return row ? `${AREAS.journal.name}, ${wholeDay(String(row.date))}` : AREAS.journal.name;
   if (entry.table === "home_tasks") return `${LISTS[listIn(entry)].title}, ${String(row?.name ?? "a task")}`;
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
@@ -162,6 +164,7 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
       return [{ name: "Exercise", value: exercise?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Amount", value: exercise ? amount(row as Lift, exercise) : String(row.weight_kg) }, ...extras.map((unit) => ({ name: unitTitle(unit), value: amountIn(held[unit], unit) }))];
     }
     if (table === "blood_pressure") return [{ name: "Day", value: dayIn(row) }, ...readingFacts(row as Reading)];
+    if (table === "journal_entries") return entryFacts(row as unknown as Written);
     if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, ...(row.value === null || row.value === undefined ? [] : [{ name: "Number", value: String(row.value) }])];
     if (table === "symptom_diary") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Note", value: String(row.content ?? "") }];
     if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, symptoms.some(({ id, scale }) => id === row.id && scale) ? { name: "Answer", value: "Slider from 1 to 5" } : symptoms.some(({ id, once }) => id === row.id && once) ? { name: "Group", value: ONCE } : { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];

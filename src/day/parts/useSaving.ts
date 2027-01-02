@@ -64,6 +64,54 @@ export function useStoreWhenHidden(store: () => Promise<unknown>) {
   }, []);
 }
 
+/** How long one pauses in typing before it is saved. */
+const REST_MS = 700;
+
+/** What was changed in a record that is saved as it is made: at once with `change`, and with `type` after a short rest. It is saved too when the app or the sheet goes out of sight.
+ * `save` gives back what it stored. Anything else, and whatever fails, stays on screen for the next try. */
+export function useEdits<Edits extends object>(save: (now: Partial<Edits>) => Promise<Partial<Edits>>) {
+  const [edits, setEdits] = useState<Partial<Edits>>({});
+  const latest = useRef(edits);
+  const rest = useRef(0);
+  const { failed, inTurn } = useInTurn();
+  const show = (next: Partial<Edits>) => {
+    latest.current = next;
+    setEdits(next);
+  };
+  const store = () => {
+    window.clearTimeout(rest.current);
+    return inTurn(async () => {
+      const now = latest.current;
+      if (Object.keys(now).length === 0) return true;
+      const stored = await save(now);
+      const left = Object.entries(latest.current).filter(([column, value]) => !(column in stored) || value !== stored[column as keyof Edits]);
+      show(Object.fromEntries(left) as Partial<Edits>);
+      return true;
+    });
+  };
+  const change = (patch: Partial<Edits>) => {
+    show({ ...latest.current, ...patch });
+    void store();
+  };
+  const type = (patch: Partial<Edits>) => {
+    show({ ...latest.current, ...patch });
+    window.clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => void store(), REST_MS);
+  };
+  /** Forgets what isn’t saved, once the record is deleted. */
+  const drop = () => {
+    window.clearTimeout(rest.current);
+    show({});
+  };
+  useStoreWhenHidden(store);
+  const leaving = useRef(store);
+  useEffect(() => {
+    leaving.current = store;
+  });
+  useEffect(() => () => void leaving.current(), []);
+  return { edits, failed, inTurn, store, change, type, drop };
+}
+
 /** Closes the sheet of a record that was deleted elsewhere while it was open here. */
 export function useCloseWhenGone(gone: boolean, onClose: () => void) {
   useEffect(() => {

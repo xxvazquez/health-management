@@ -25,10 +25,10 @@ const KINDS = [{ band: "period", name: "Period" }, ...BANDS] as const;
 /** How many of a day are shown, until all of them are. */
 const FEW = 4;
 
-/** What was done each day, such as exercises or routines: each kind with its icon in the order of its card, and those of a day in that order. Kinds without an icon have a colour each (`t-<id>`) instead. */
+/** What was done each day, such as exercises or routines: each kind with its icon in the order of its card, and those of a day in that order. Kinds without an icon have a colour each (`t-<id>`) instead, and one without a name isn’t in the legend. */
 export interface Things {
   tone: Area;
-  kinds: { id: string; name: string; icon?: (size: number) => ReactNode }[];
+  kinds: { id: string; name?: string; icon?: (size: number) => ReactNode }[];
   /** With a `shade` from 1 to 5 the box is darker the more it was. `line` is what it says among several of a day, and `text` when it is alone. */
   byDay: Map<string, { id: string; text?: ReactNode; line?: string; says: string; shade?: number }[]>;
 }
@@ -62,7 +62,7 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
   const [all, setAll] = useState(false);
   const shows = (kind: string) => only.length === 0 || only.includes(kind);
   const { lead, days } = monthDays(month);
-  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : marking ? [] : sortedBy(things?.kinds ?? [], ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon?.(16) }));
+  const kinds: { band: string; name: string; icon?: ReactNode }[] = stools ? [...KINDS] : marking ? [] : sortedBy((things?.kinds ?? []).flatMap(({ name, ...kind }) => (name ? [{ ...kind, name }] : [])), ({ name }) => name).map(({ id, name, icon }) => ({ band: id, name, icon: icon?.(16) }));
   /** One thing fills the box of a day. With one chosen, its number stands below its icon. */
   const alone = marking || only.filter((kind) => kind !== "period").length === 1;
   /** How many the fullest day has. Every box is as high as that day needs, whatever the month and the legend, so that a tap there moves nothing. */
@@ -103,7 +103,7 @@ export function Calendar({ tone, day, start, today, stools, things, period, home
               const bleeding = !marking && period.has(date) && shows("period");
               const shown = faces.length === 1 && seen[0];
               const kept = things?.byDay.get(date)?.filter(({ id }) => shows(id)) ?? [];
-              const whole = coloured ? kept.length === 1 : alone;
+              const whole = coloured || things?.kinds.length === 1 ? kept.length === 1 : alone;
               const each = home?.counts.get(date);
               const did = home && each ? sidesOf(each, home.looks) : [];
               const said = [dayAndMonth(date), bleeding && "period", faces.length && `${some(faces.length, "stool")} at ${seen.map(clockIn).join(" and ")}`, ...kept.map(({ says }) => says), ...did.map(({ who, n }) => `${home!.names[who]} ${n}`)].filter(Boolean).join(", ");
