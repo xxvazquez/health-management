@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Picture } from "../parts/pictures";
 import { Amounts, Columns, Footnote, named, Reading } from "../parts/Charts";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
@@ -29,6 +30,14 @@ export function DaysOfWeeks({ dates, points, start, weeks }: { dates: string[]; 
   );
 }
 
+/** How often something was recorded on each weekday, out of so many weeks. */
+export const ByWeekday = ({ days, out, children }: { days: number[]; out: number; children: ReactNode }) => (
+  <Section heading="By weekday">
+    <Columns full={out} label={days.map((n, day) => `${FULL[day]} ${n}`).join(", ")} groups={days.map((n) => [{ n }])} names={named(WEEKDAYS)} />
+    <Footnote>{children}</Footnote>
+  </Section>
+);
+
 /** On how many days of each week one routine was done, out of seven, and on which. */
 export function RoutineWeeks({ task, dates, points, whole, weekdays, usual, trend, says, start, weeks, choice, onClose }: Days & { says: string; start: number; weeks: Weeks; choice: Choice; onClose: () => void }) {
   const [was, level] = trend ? levelsOf(trend) : [];
@@ -48,14 +57,9 @@ export function RoutineWeeks({ task, dates, points, whole, weekdays, usual, tren
       </Footnote>
       <DaysOfWeeks dates={dates} points={points} start={start} weeks={weeks} />
       {whole.length > 0 && (
-        <Section heading="By weekday">
-          <Columns full={whole.length} label={weekdays.map((n, day) => `${FULL[day]} ${n}`).join(", ")} groups={weekdays.map((n) => (n ? [{ n }] : null))} names={named(WEEKDAYS)} />
-          <Footnote>
-            <span>
-              out of {some(whole.length, "earlier week")}
-            </span>
-          </Footnote>
-        </Section>
+        <ByWeekday days={weekdays} out={whole.length}>
+          out of {some(whole.length, "earlier week")}
+        </ByWeekday>
       )}
     </Sheet>
   );

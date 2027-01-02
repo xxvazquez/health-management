@@ -674,7 +674,8 @@ How things went over a period, up to today. It only reads the records and change
 | **Header** | "Harder than before", "Looser than before" or "More normal now". See the next section | The period and the time before |
 | **Bars** | The share of hard (1 and 2), normal (3 and 4) and loose (5 to 7), with a band from each kind to the same one in the time before. A tap on a kind shows only that, here and in every graph of the card that has the kinds | The period and the time before |
 | **Over time** | How many stools of each kind, in one bar for each week (up to 3 months) or month, normal at the bottom. For up to 2 weeks every stool is a point on its day and type, joined by a line. A tap chooses one, and the line above the graph opens its stools with how many there were of each type, each to its record | The period |
-| **Your rhythm** | How many days pass from one day with a stool to the next, the longest with its dates, and at what time of the day stools come | The period |
+| **Days from one to the next** | How many days pass from one day with a stool to the next, and the longest with its dates | The period |
+| **Time of the day** | At what time of the day stools come | The period |
 | **With your cycle** | The kinds of stool in each phase | All finished cycles, whatever the period. Their months stand beside the heading, from January 2026 on |
 | **What came with it** | Each symptom, and straining, as "8 of 90 stools" with its first and last day | The period |
 | **Minutes on the toilet** | How many stools took how long, and the middle one | The period |
@@ -733,17 +734,23 @@ How things went over a period, up to today. It only reads the records and change
 
 ### Symptoms and How you feel in Trends
 
-Both only count days. They never say that something got better or worse, and never join it with food, sleep or anything else.
+Both only count days with a record. They say when something was recorded more or less often than before, never that it got better or worse, and never join it with food, sleep or anything else.
 
 | Part of the card | What it says |
 |---|---|
 | **Days with symptoms, or feelings** | Each with a small column for every week, out of 7, and "14 of 90 days" at the right. Those of most days stand first |
+| **Beside the time before** | Below each name "9 of 28 before": as many days earlier as the period has, or as long as there are records, but at least half of it. On top the same for the days with any of them. What clearly changed stands first, with "Recorded more often" or "Recorded less often" |
 | **Mood, energy and overwhelm** | How many of the answered days were 1–2, 3 and 4–5, never an average. On How you feel only |
-| **One of them, opened** | Its weeks, or its months for a number, and both with the phases of the cycle |
+| **One symptom or feeling, opened** | Its days or weeks with the last one, now and before, days in a row and between, by weekday from 8 weeks on, and the phases of the cycle |
+| **Days in a row, days without a record between** | For how many days in a row it is recorded, and how many days pass without a record until the next: the usual number, how often each, and the longest with its days. From 3 pauses on. What began before the period and ended in it counts whole. The pause up to today isn't over, so it is told only once it is the longest |
+| **A number, opened** | Its answers beside those of the time before, joined by bands, when that has 7 answered days or more, its months, and the phases of the cycle |
 
 - **Out of how many days:** from the first record of that card, or the beginning of the period, up to today.
 - **Up to 5 weeks** every day has a mark of its own, strong when it was recorded, and the last is named Today. With more, each week is a column of 7 days.
 - **A day without a record is unknown.** A week in which nothing of the card was recorded is a gap. One with only other symptoms has an empty column. A day without an answer isn't in low, middle and high.
+- **More or less often** is told as in [Normal stools](#normal-stools-against-the-time-before): at least 6 weeks with a record in both, 10 points apart, and unlikely by chance. The more symptoms there are, the clearer each has to be (Benjamini-Hochberg, 5%). Otherwise "No clear difference", or only the numbers.
+- **The last 7 days** count in "14 of 90 days", but not in more or less often or by weekday, because they can still become more.
+- **Recorded in the time before but not since,** a symptom still has its row, with 0 days.
 - **With your cycle** looks at every finished cycle since the first record, whatever the period, and needs 6. A phase with fewer than 7 days says "too few".
 - **Not here:** what is archived.
 
@@ -774,7 +781,8 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
-| `StoolSections` | The other parts of the stool card: rhythm, cycle, symptoms and minutes |
+| `StoolSections` | The other parts of the stool card: days between, time of the day, cycle, symptoms and minutes |
+| `HowLong` | How many days something takes, with the usual number and the longest: for stools, symptoms and feelings |
 
 ### Weekly email
 

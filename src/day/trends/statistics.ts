@@ -141,17 +141,31 @@ export function chanceOf(now: Part[], before: Part[]): { chance: number; size: n
   return { chance: (asMuch + 1) / (SHUFFLES + 1), size: seen / Math.sqrt(squares / SHUFFLES) };
 }
 
-/** Whether a share went up (1) or down (-1) from one period to the next, or 0 when that is too little or could be chance.
- * Null with fewer than 6 recorded weeks in either. */
-export function shareChange(now: Part[], before: Part[]): 1 | -1 | 0 | null {
+/** How much a share differs from one period to the next, and how often as much would come by chance. Null with fewer than 6 recorded weeks in either. */
+function shareTest(now: Part[], before: Part[]): { by: number; chance: number } | null {
   if (Math.min(now.length, before.length) < LEAST_WEEKS) return null;
   const by = shareOf(now) - shareOf(before);
-  if (Math.abs(by) < LEAST_SHARE) return 0;
+  if (Math.abs(by) < LEAST_SHARE) return { by, chance: 1 };
   const { chance, size } = chanceOf(now, before);
   const own = new Map([before, now].flatMap((parts) => parts.map((part) => [part.week, shareOf(parts)] as const)));
   const weeks = [...before, ...now].map(({ week, some, all }) => ({ week, value: some / all })).sort((a, b) => a.week - b.week);
   const alike = likeness(weeks, ({ week }) => own.get(week)!, 2);
-  return chance > 0.05 || size <= Z * Math.sqrt(alike) ? 0 : by > 0 ? 1 : -1;
+  return { by, chance: Math.max(chance, beyond(size / Math.sqrt(alike))) };
+}
+const way = (by: number) => (by > 0 ? 1 : -1);
+
+/** Whether a share went up (1) or down (-1) from one period to the next, or 0 when that is too little or could be chance.
+ * Null with too few weeks to say. */
+export function shareChange(now: Part[], before: Part[]): 1 | -1 | 0 | null {
+  const test = shareTest(now, before);
+  return test && (test.chance > 0.05 ? 0 : way(test.by));
+}
+
+/** The same for several things looked at together. Only those changes are told that wouldn't come by chance among so many. */
+export function shareChanges(all: { now: Part[]; before: Part[] }[]): (1 | -1 | 0 | null)[] {
+  const tests = all.map(({ now, before }) => shareTest(now, before));
+  const told = telling(tests.map((test) => test?.chance ?? null), tests.filter(Boolean).length);
+  return tests.map((test, i) => test && (told[i] ? way(test.by) : 0));
 }
 
 /** With more than this many, every way to turn them is too much to count. */

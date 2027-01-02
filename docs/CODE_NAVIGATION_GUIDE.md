@@ -168,7 +168,7 @@ flowchart TB
 | When a home task is late | [`supabase/functions/_shared/homeDue.ts`](../supabase/functions/_shared/homeDue.ts) | `dueAfter`, `lateFrom` |
 | The printed sheets | [`src/day/home/sheets.ts`](../src/day/home/sheets.ts), [`src/day/home/sheetsPdf.ts`](../src/day/home/sheetsPdf.ts) | `paperPages`, `drawPaper` |
 | The periods offered on Trends | [`src/day/parts/period.ts`](../src/day/parts/period.ts) | `OFFERED` |
-| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `trendsOf`, `shareChange`, `cycleChange`, `clearlyIn`, `LEAST_WEEKS` |
+| When Trends says something changed | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | `trendOf`, `trendsOf`, `shareChange`, `shareChanges`, `cycleChange`, `clearlyIn`, `LEAST_WEEKS` |
 
 ### Data and emails
 
@@ -567,9 +567,10 @@ Routines use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/Trends.tsx`](../src/day/trends/Trends.tsx) | The page, and the period it opens with (6 months) |
 | [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) | **Start here.** Turning records into weeks |
 | [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) | Whether something really changed |
-| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts: rhythm, cycle, symptoms, minutes |
+| [`src/day/trends/StoolWeeks.tsx`](../src/day/trends/StoolWeeks.tsx), [`src/day/trends/StoolSections.tsx`](../src/day/trends/StoolSections.tsx) | The stool card, and its parts: days between, time of the day, cycle, symptoms, minutes |
 | [`src/day/trends/OverTime.tsx`](../src/day/trends/OverTime.tsx) | Stools over time, and the list of those of one month |
 | [`src/day/trends/stools.ts`](../src/day/trends/stools.ts) | Everything counted for stool |
+| [`src/day/trends/HowLong.tsx`](../src/day/trends/HowLong.tsx) | How many days something takes, usually and at the longest, on Stool, Symptoms and How you feel |
 | [`src/day/trends/MarkedWeeks.tsx`](../src/day/trends/MarkedWeeks.tsx), [`src/day/trends/FeltWeeks.tsx`](../src/day/trends/FeltWeeks.tsx) | The cards of symptoms and how you feel, and its mood, energy and overwhelm |
 | [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |

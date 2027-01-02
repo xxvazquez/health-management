@@ -5,7 +5,8 @@ import { Section } from "../parts/Section";
 import { Shares, type Slice } from "../parts/Shares";
 import type { Naming } from "../stool/stool";
 import { pastDay, pastDays } from "../time";
-import { LEAST_DAYS } from "./marked";
+import { HowLong } from "./HowLong";
+import { LEAST_DAYS, PHASES_NOTE } from "./marked";
 import { clearlyIn, cycleChange, LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { spanOf } from "./weeks";
 import { amountOf, cyclesOf, HOURS, hoursOf, KINDS, marksOf, MINUTES, minutesOf, PHASES, type Kind, type Seen, WAITS, waitsOf } from "./stools";
@@ -42,7 +43,7 @@ export function ByCycle({ all, period, today, only }: { all: Seen[]; period: str
     <Section heading="With your cycle" keep="trends cycle" end={<small>{spanOf(first, last, today)}</small>}>
       {change !== 0 && <Reading value={change < 0 ? "Harder before your period" : "Softer before your period"} when={`${clearlyIn(differences, change)} of ${differences.length} cycles`} />}
       {PHASES.map(({ phase, name }) => (new Set(phases[phase].map(({ stool }) => stool.date)).size < LEAST_DAYS ? <Shares key={phase} name={name} end="too few" says="Too few to say" slices={[]} /> : <KindsBar key={phase} name={name} all={phases[phase]} only={only} />))}
-      <Footnote>Phases other than your period are estimated</Footnote>
+      <Footnote>{PHASES_NOTE}</Footnote>
     </Section>
   );
 }
@@ -71,27 +72,15 @@ export function Rhythm({ all, start, today }: { all: Seen[]; start: number; toda
   const total = stoolsIn(hours.reduce((sum, n) => sum + n, 0));
   const [low, high] = waits?.middle ?? [];
   return (
-    <Section heading="Your rhythm" keep="trends rhythm">
-      {waits && (
+    <>
+      {waits && <HowLong heading="Days from one to the next" keep="trends rhythm" value={high === 1 ? "Every day" : `Every ${low === high ? low : `${low}–${high}`} days`} names={WAITS} numbers={waits.numbers} longest={waits.longest} today={today} />}
+      <Section heading="Time of the day" keep="trends hours">
         <Amounts>
-          <Reading value={high === 1 ? "Every day" : `Every ${low === high ? low : `${low}–${high}`} days`} when={waits.numbers.filter(Boolean).length > 1 ? "usually" : "always"} />
-          <Columns label={WAITS.map((name, i) => `${name} ${name === "1" ? "day" : "days"}: ${waits.numbers[i]} times`).join(", ")} groups={waits.numbers.map((n) => (n ? [{ n }] : null))} names={named(WAITS)} />
-          <p>
-            <small>Days from one to the next</small>
-            <small>
-              longest {waits.longest.n}, {pastDays(waits.longest.from, waits.longest.to, today)}
-            </small>
-          </p>
+          <Reading {...(hours.lastIndexOf(most) === often ? { value: `Between ${HOURS[often].replace("–", " and ")}`, when: `${most} of ${total}` } : { value: "At different times", when: total })} />
+          <Columns label={HOURS.map((name, i) => `${name}: ${hours[i]}`).join(", ")} groups={hours.map((n) => (n ? [{ n }] : null))} names={named(HOURS)} />
         </Amounts>
-      )}
-      <Amounts>
-        <Reading {...(hours.lastIndexOf(most) === often ? { value: `Between ${HOURS[often].replace("–", " and ")}`, when: `${most} of ${total}` } : { value: "At different times", when: total })} />
-        <Columns label={HOURS.map((name, i) => `${name}: ${hours[i]}`).join(", ")} groups={hours.map((n) => (n ? [{ n }] : null))} names={named(HOURS)} />
-        <p>
-          <small>Time of the day</small>
-        </p>
-      </Amounts>
-    </Section>
+      </Section>
+    </>
   );
 }
 

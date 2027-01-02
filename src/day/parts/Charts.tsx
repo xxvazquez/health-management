@@ -60,7 +60,7 @@ export function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) =>
   return names.map(({ at, text }, i) => (
     <g key={at}>
       <line className="tick" x1={x(at)} x2={x(at)} y1={y} y2={y + 4} />
-      {(i === names.length - 1 || place(names[i + 1]) - place(names[i]) > half(text) + half(names[i + 1].text)) && (
+      {(i === names.length - 1 || place(names[i + 1]) - place(names[i]) > half(text) + half(names[i + 1].text) + 4) && (
         <text className="axis" x={place(names[i])} y={y + 17} textAnchor="middle">
           {text}
         </text>
@@ -103,6 +103,8 @@ export interface Column {
 /** With more groups than this the numbers have no room. */
 const NUMBERED = 7;
 const BARS = { floor: 66, top: 16 };
+/** Without numbers above them they need no room there. */
+const PLAIN_BARS = { floor: 52, top: 2 };
 /** In the row of what it is about. */
 const SMALL_BARS = { floor: 30, top: 2 };
 /** The names below the floor. */
@@ -130,10 +132,10 @@ export function DayMarks({ label, marks, begins, names = [], small }: { label: s
  * A `line` over them is their trend. */
 export function Columns({ label, groups, names = [], full = 0, line, small }: { label: string; groups: (Column[] | null)[]; names?: Name[]; full?: number; line?: [Dot, Dot]; small?: boolean }) {
   const [box, wide] = useWide<SVGSVGElement>();
-  const { floor, top } = small ? SMALL_BARS : BARS;
+  const numbered = !small && groups.length <= NUMBERED;
+  const { floor, top } = small ? SMALL_BARS : numbered ? BARS : PLAIN_BARS;
   const most = Math.max(1, full, ...groups.flatMap((group) => group?.map(({ n }) => n) ?? []));
   const room = wide / groups.length;
-  const numbered = !small && groups.length <= NUMBERED;
   const x = (at: number) => room * (at + 0.5);
   const y = (n: number) => floor - ((floor - top) * Math.min(n, most)) / most;
   return (

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { addDays } from "../time";
-import { daysFrom, feltOf, markedOf } from "./marked";
+import { daysBefore, daysFrom, feltOf, markedOf, rhythmOf } from "./marked";
 import { weeksOf } from "./weeks";
 
 const today = "2026-07-19";
@@ -25,6 +25,32 @@ it("counts the days of each phase over every finished cycle, whatever the period
   const [{ phases }] = markedOf([symptom("a")], byDay, period, weeks, weeks.count - 8);
   // Six cycles of 28 days: five of the period, seven after it, three around ovulation, twelve before the next.
   expect(phases).toEqual([{ n: 6, all: 30 }, { n: 0, all: 48 }, { n: 0, all: 18 }, { n: 0, all: 72 }]);
+});
+
+it("says how many days in a row something lasts, and how many pass until the next, also over the beginning of the period", () => {
+  const days = ["2026-05-30", "2026-05-31", "2026-06-01", "2026-06-04", "2026-06-13", "2026-06-14", "2026-06-16"];
+  expect(rhythmOf(days, "2026-06-01", "2026-06-20")).toEqual({
+    rows: { low: 1, high: 2, numbers: [2, 1, 1, 0, 0, 0, 0], longest: { n: 3, from: "2026-05-30", to: "2026-06-01" } },
+    pauses: { low: 2, high: 2, numbers: [1, 1, 0, 0, 1, 0, 0], longest: { n: 8, from: "2026-06-05", to: "2026-06-12" } },
+  });
+  expect(rhythmOf(days, "2026-06-05", "2026-06-20")).toBeNull();
+  // The pause since the last one isn't over, so it is only ever the longest.
+  expect(rhythmOf(days, "2026-06-01", "2026-06-30")!.pauses).toMatchObject({ numbers: [1, 1, 0, 0, 1, 0, 0], longest: { n: 13, from: "2026-06-17", to: "2026-06-29" } });
+});
+
+it("compares with as long a time before, tells only a clear change, and keeps what wasn't recorded again", () => {
+  /** On so many days of each of the last 16 weeks. */
+  const recorded = (id: string, often: (week: number) => number) => Array.from({ length: 16 }, (_, week) => Array.from({ length: often(week) }, (_, i) => [addDays(weeks.begin(weeks.count - 16 + week), (i * 2 + week) % 7), id] as const)).flat();
+  const byDay = new Map<string, Set<string>>();
+  for (const [date, id] of [...recorded("more", (week) => (week < 8 ? 1 : 4)), ...recorded("same", () => 2), ...recorded("gone", (week) => (week === 3 ? 1 : 0))]) byDay.set(date, (byDay.get(date) ?? new Set()).add(id));
+  const marked = markedOf([symptom("same"), symptom("more"), symptom("gone")], byDay, period, weeks, weeks.count - 8);
+  const { all } = daysBefore([...byDay.keys()], weeks, weeks.count - 8)!;
+  expect(marked.map(({ id, days, before, change }) => [id, days.length, before, change])).toEqual([["more", 32, { n: 8, all }, 1], ["same", 16, { n: 16, all }, 0], ["gone", 0, { n: 1, all }, 0]]);
+  // The last seven days can still become more.
+  expect(marked[0].weekdays.weeks).toBe(7);
+  expect(marked[0].weekdays.days.reduce((a, b) => a + b)).toBe(28);
+  // With less than half of it before there is nothing to compare with.
+  expect(markedOf([symptom("more")], byDay, period, weeks, weeks.count - 12)[0]).toMatchObject({ before: null, change: null });
 });
 
 it("splits answers into low, middle and high, and never counts a day without one", () => {
