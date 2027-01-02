@@ -78,7 +78,7 @@ export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: num
   const [low, high] = [Math.min(...values), Math.max(...values)];
   const { top, floor } = SMALL;
   // A dot at either end stays whole.
-  const x = (at: number) => (to > from ? 4 + ((wide - 8) * (at - from)) / (to - from) : wide - 4);
+  const x = (at: number) => (to > from ? 4 + ((wide - 8) * (Math.min(at, to) - from)) / (to - from) : wide - 4);
   // One that never changed goes through the middle.
   const y = (value: number) => (high > low ? floor - 8 - ((floor - 8 - top) * (value - low)) / (high - low) : (top + floor) / 2);
   const points = dots.map(({ at, value }) => `${x(at)},${y(value)}`).join(" ");
@@ -243,7 +243,7 @@ export function Graph({ label, dots, from, to, names, line, chosen, says, onChoo
   const [low, high] = [numbers[0], numbers.at(-1)!];
   const end = wide - NUMBERS;
   const floor = HIGH - BOTTOM;
-  const x = (at: number) => (to > from ? (end * (at - from)) / (to - from) : end);
+  const x = (at: number) => (to > from ? (end * (Math.min(at, to) - from)) / (to - from) : end);
   const y = (value: number) => floor - ((floor - TOP) * (value - low)) / (high - low);
   return (
     <Slide box={box} label={label} count={dots.length} place={dots.indexOf(chosen)} says={says} onRead={(left) => onChoose(dots.reduce((a, b) => (Math.abs(x(b.at) - left) < Math.abs(x(a.at) - left) ? b : a)))} onPlace={(place) => onChoose(dots[place])} high={HIGH} wide={wide}>

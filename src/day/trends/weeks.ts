@@ -93,23 +93,30 @@ export const spanOfWeeks = (weeks: Weeks, from: number, last = weeks.count - 1) 
 
 /** Up to as many weeks as this are named by their first days. */
 const SHORT = 10;
-/** The first days of the weeks of a short time. Else the months where they begin, only as many as have room, and the year in place of January once there are several. */
+/** Up to as many as this every month has its short name, and up to the next its first letter. */
+const NAMES = 35;
+const LETTERS = 80;
+/** The first days of the weeks of a short time. Else every month where it begins, also the one it starts in and the one of today. Of more than there is room for only some are named, with the year in place of January. */
 export function monthsOf(weeks: Weeks, start: number) {
   const last = weeks.count - 1;
   const count = weeks.count - start;
   if (count <= SHORT) return Array.from({ length: count }, (_, i) => start + i).filter((week) => (last - week) % Math.ceil(count / 5) === 0).map((at) => ({ at, text: dayAndMonth(weeks.begin(at)) }));
-  const every = count > 120 ? 12 : count > 60 ? 4 : count > 30 ? 2 : 1;
+  const every = count > 120 ? 12 : count > LETTERS ? 4 : 1;
   const names: { at: number; text: string }[] = [];
-  for (let month = addMonths(weeks.begin(start).slice(0, 7), 1); `${month}-01` <= weeks.begin(last); month = addMonths(month, 1)) {
+  for (let month = weeks.end(start).slice(0, 7); month <= weeks.today.slice(0, 7); month = addMonths(month, 1)) {
     const n = Number(month.slice(5)) - 1;
-    if (n % every === 0) names.push({ at: daysBetween(weeks.begin(0), `${month}-01`) / 7, text: count > 60 && n === 0 ? month.slice(2, 4) : shortMonth(month) });
+    const text = every > 1 && n === 0 ? month.slice(2, 4) : count > NAMES && every === 1 ? shortMonth(month)[0] : shortMonth(month);
+    if (n % every === 0) names.push({ at: Math.max(start, daysBetween(weeks.begin(0), `${month}-01`) / 7), text });
   }
   return names;
 }
 
+/** Months of which each has a place of its own, by their first letters once there are too many for their names. */
+export const fitting = (months: string[]) => (months.length > 7 ? months.map(([letter]) => letter) : months);
+
 /** The same below columns that start with the week `from` and hold `each` weeks: a first day in the middle of its column, a month where it begins. */
 export const namesBelow = (weeks: Weeks, start: number, { each, from }: { each: number; from: number }) =>
-  monthsOf(weeks, start).map(({ at, text }) => ({ text, at: weeks.count - start <= SHORT ? at - from : (at - from) / each - 0.5 }));
+  monthsOf(weeks, start).map(({ at, text }) => ({ text, at: weeks.count - start <= SHORT ? at - from : Math.max(0, at - from) / each - 0.5 }));
 
 /** A last record older than this says nothing about now. */
 const LATELY = 4;

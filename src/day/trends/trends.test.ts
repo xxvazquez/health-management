@@ -7,7 +7,7 @@ import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, clearlyIn, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
-import { beforeOf, beganAt, changeFrom, daysOfWeeks, mostOfWeeks, recordedFrom, spanOf, spanOfWeeks, weeksOf, whenOf } from "./weeks";
+import { beforeOf, beganAt, changeFrom, daysOfWeeks, monthsOf, mostOfWeeks, recordedFrom, spanOf, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -145,7 +145,16 @@ describe("the weeks", () => {
     // The two days of June in it belong to July, and none is lost or counted twice.
     expect(last(25)[0]).toMatchObject({ name: "Jul", first: "2026-06-29", last: "2026-07-31" });
     expect(last(weeks.count).flatMap(({ stools }) => stools)).toHaveLength(5);
-    expect(namesOf(last(weeks.count)).map(({ text }) => text)).toEqual(["Feb", "Apr", "Jun", "Aug", "Oct", "Dec"]);
+    expect(namesOf(last(weeks.count)).map(({ text }) => text)).toEqual([..."JFMAMJJASOND"]);
+  });
+
+  it("name every month below them, also the one they begin in and the one of today", () => {
+    const names = (first: string, today: string, count: number) => {
+      const weeks = weeksOf([first], today);
+      return monthsOf(weeks, weeks.count - count).map(({ text }) => text);
+    };
+    expect(names("2026-01-01", "2027-01-02", 26)).toEqual(["Jul", "Aug", "Sept", "Oct", "Nov", "Dec", "Jan"]);
+    expect(names("2026-01-01", "2027-01-02", 53).join("")).toBe("JFMAMJJASONDJ");
   });
 
   it("tell how many days pass between stools, and at what time they come", () => {

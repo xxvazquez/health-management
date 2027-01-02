@@ -2,7 +2,7 @@ import { added, kindsOf, type Kind } from "../../../supabase/functions/_shared/r
 import { BANDS, clockIn, type Stool } from "../stool/stool";
 import { addDays, dayAndMonth, daysBetween, pastDay, write } from "../time";
 import { LEAST_WEEKS, type Part } from "./statistics";
-import { QUARTER, RECORDS_FROM, type Weeks } from "./weeks";
+import { fitting, QUARTER, RECORDS_FROM, type Weeks } from "./weeks";
 
 /** The kinds of stool, from hard to loose, each with its types. */
 export const KINDS = BANDS.map(({ band, name, types }) => ({ band, name, types: `${types[0]}–${types.at(-1)}` }));
@@ -101,8 +101,10 @@ export function hoursOf(all: Seen[]): number[] {
   return HOURS.map((_, i) => parts.filter((part) => part === i).length);
 }
 
-/** Only as many names as have room, up to the last one. */
+/** Every month, or only as many other names as have room, up to the last one. */
 export function namesOf(stretches: Stretch[]) {
+  // Days and weeks are never so many without a number in their name.
+  if (stretches.length > 7 && stretches.length <= 24 && stretches.every(({ name }) => /^\p{L}{3}/u.test(name))) return fitting(stretches.map(({ name }) => name)).map((text, at) => ({ at, text }));
   const longest = Math.max(...stretches.map(({ name }) => name.length));
   const room = longest === 1 ? 14 : longest > 4 ? 5 : 7;
   const every = Math.ceil(stretches.length / room);

@@ -105,6 +105,8 @@ The larger the text, the earlier it is read. Each size is one step of a screen, 
 | Month on a sheet or in a graph | "Dec 26": a year is always its last two numbers |
 | A period in Trends | "Jun – Dec" when it is longer than three months, "30 Nov – 27 Dec" when it is shorter. With the year when that isn't plain: "Jan – Dec 26" |
 
+Below a graph every month is named, also the one the period begins in and the one of today: "Jul" for up to eight months, "J" for up to a year and a half. Over longer times only some, with the year in place of January. Weeks have a date below as many as have room.
+
 The month is always short and the year its last two numbers (`time.ts`), also on the printed sheets and in the emails.
 
 While a record of an earlier day is added or changed, its day stands beside the time of a stool, "Wed 23 Dec, 09:20", and beside the unit of a workout (`earlierDay`).
