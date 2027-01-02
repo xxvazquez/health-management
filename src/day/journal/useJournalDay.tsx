@@ -18,7 +18,7 @@ const KINDS: Things["kinds"] = [{ id: "entry", icon: (size) => <Icon name="journ
 const saysOf = (entry: Entry) => ["Entry", clockIn(entry)].filter(Boolean).join(" at ");
 
 /** The journal on Diary: a week with a box for each entry, and never a word of it. The list in its header has all of them, and the plus begins one. */
-export function useJournalDay({ today, dayNow, record, week, tools, line, lock }: Pick<Chosen, "today" | "dayNow" | "record" | "week" | "tools" | "line"> & { lock: Lock }): OnDay & { things: Things } {
+export function useJournalDay({ today, dayNow, record, week, tools, line, onTrends, lock }: Pick<Chosen, "today" | "dayNow" | "record" | "week" | "tools" | "line" | "onTrends"> & { lock: Lock }): OnDay & { things: Things } {
   const { rows } = useData();
   const entries = rows("journal_entries") as unknown as Entry[];
   const byDay = useMemo(() => byDayFrom(entries), [entries]);
@@ -53,6 +53,7 @@ export function useJournalDay({ today, dayNow, record, week, tools, line, lock }
             </button>
           </>
         }
+        onTrends={onTrends}
         {...folding}
       >
         {week((date) => byDay.get(date)?.map((entry) => <DayBox key={entry.id} icon={<Icon name="journal" size={18} />} text={clockIn(entry)} says={saysOf(entry)} onOpen={() => lock.open(() => setOpened(entry.id))} />))}

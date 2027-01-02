@@ -245,7 +245,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const symptoms = useSymptomsDay({ ...chosenIn("symptoms"), onTrends: () => go("trends", "symptoms") });
   const feelings = useFeelingsDay({ ...chosenIn("feelings"), onTrends: () => go("trends", "feelings") });
   const lock = useLock(account);
-  const journal = useJournalDay({ ...chosenIn("journal"), lock });
+  const journal = useJournalDay({ ...chosenIn("journal"), lock, onTrends: () => lock.open(() => go("trends", "journal")) });
   const pressure = usePressureDay(chosenIn("pressure"));
   const workout = useWorkoutDay({ ...chosenIn("workout"), onTrends: () => go("trends", "workout") });
   const meals = useMealsDay({ ...chosenIn("meals"), onTrends: () => go("trends", "meals") });
@@ -265,7 +265,7 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const shownDay = day === today ? "Today" : namedDay(day);
   const settings = <OpenSettings account={account} onOpen={() => setOpen("settings")} />;
   const trends = (only?: Trended) => (
-    <Trends today={today} only={only} onStool={stool.onOpen}>
+    <Trends today={today} only={only} lock={lock} onStool={stool.onOpen}>
       {settings}
     </Trends>
   );

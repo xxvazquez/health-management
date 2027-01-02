@@ -316,7 +316,7 @@ The same card as [Symptoms](#symptoms), from the same code, with sliders above i
 | A title | Only on entries that have one stored, where it can be changed. A new one has none |
 | All entries | By month, the newest first, each with its first line. The search looks in every word, and shows the place it found |
 
-It is private to one person. It isn't in Trends, in the weekly email or in any reckoning, and nobody is reminded to write. [Save a copy](#save-a-copy) has it.
+It is private to one person. [Trends](#the-journal-in-trends) counts its words, the weekly email has nothing of it, and nobody is reminded to write. [Save a copy](#save-a-copy) has it.
 
 ### Writing
 
@@ -340,7 +340,7 @@ ProseMirror does the typing itself, because what a phone's keyboard does in a bo
 | What | Rule |
 |---|---|
 | Turned on | In Settings, Lock Journal, on every device of the person (`journalLock`). Turning it on or off asks first |
-| What asks | Opening an entry, the list, or a new one, and also Needs your answer when an entry is among it. The week and the calendar stay, with hours only |
+| What asks | Opening an entry, the list, or a new one, and also Needs your answer when an entry is among it, and its card in Trends. The week and the calendar stay, with hours only |
 | How it asks | With a passkey of the phone (`deviceLock.ts`): Face ID, Touch ID, a fingerprint or the code. Each device makes its own the first time |
 | When the phone can't tell | The password of the account opens it, which needs a connection. The phone then makes a new passkey the next time |
 | Locks again | After a minute out of sight, and whenever the app starts |
@@ -795,7 +795,7 @@ How things went over a period, up to today. It only reads the records and change
 | Period | 6 months at first. A menu offers 1 and 2 weeks, 1, 2, 3, 6 and 9 months, 1 and 2 years, everything, or a number of one's own, and never more than is recorded |
 | An area hidden in Settings | Is left out here too |
 | A card | Opens and closes with a tap on its header. From the bar at the bottom or the email all are open |
-| Opened from a card | The last icon on Stool, Symptoms, How you feel, Workout, Meals, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
+| Opened from a card | The last icon on Stool, Symptoms, How you feel, Journal, Workout, Meals, Supplements, Routines and Our home opens Trends with only that card open and the others closed. The phone's Back, or the place it came from at the bottom, leads to the same spot |
 
 ### Workout
 
@@ -926,6 +926,20 @@ Both only count days with a record. They say when something was recorded more or
 - **With your cycle** looks at every finished cycle since the first record, whatever the period, and needs 6. A phase with fewer than 7 days says "too few".
 - **Not here:** what is archived.
 
+### The journal in Trends
+
+| Part of the card | What it says | From when |
+|---|---|---|
+| **How much you write** | The words of a day on average, a column for every week, and the same average of the time before | One entry. The time before needs 5 written days |
+| **Beside your mood** | The words of a day on days of a low (1–2), middle (3) and high (4–5) mood, with the number of days | 5 days with both. With fewer it says "too few" |
+| **Words you use most** | The ten words written most often, and how many times | Written 3 times |
+
+- **A day counts once,** with all its entries together. A day or a week without an entry is left out and never counts as none.
+- **Mood stands beside it,** never as the reason, and no difference is called clear.
+- **Small words** such as "and" or "pero" are left out, in English and Spanish. "Walk" and "walk" are one word, "walk" and "walks" are two.
+- **While the journal is locked** the card stays closed, and a tap on it asks who is there.
+- **Not in the weekly email.** It is the only card of Trends that isn't there.
+
 ### Our home
 
 Who did what, out of what was recorded. The card is there once two people are linked and something was recorded.
@@ -947,10 +961,11 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `meals.ts` | On which days each ingredient was recorded, week by week. At which meal, and what was liked, comes from `_shared/meals.ts` |
 | `supplements.ts` | On which days each supplement was recorded, its first and last record, and the doses of a day |
 | `weeks.ts` | Which weeks there are, the most of each, and the names below a graph |
+| `written.ts` | How many words a day has, by week and by mood, and which are used most |
 | `stools.ts` | Everything counted for stool: kinds, days, weeks and months, rhythm, phases, symptoms and minutes |
 | `marked.ts` | On how many days each symptom and feeling was recorded, how often an answer was low, in the middle or high, and both by phase |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
-| `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `MealsWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
+| `Trends`, `StoolWeeks`, `MarkedWeeks`, `JournalWeeks`, `WorkoutWeeks`, `MealsWeeks`, `SupplementsWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
 | `FeltWeeks` | What is answered from 1 to 5 on the card of How you feel |
 | `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel, Meals, Supplements and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |

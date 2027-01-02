@@ -372,7 +372,7 @@ flowchart TD
     D --> PC("Period card → Calendar.tsx")
     S --> MC("Messages card → Conversation, NewMessage")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
-    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>MarkedWeeks → FeltWeeks<br/>MealsWeeks, SupplementsWeeks<br/>RoutinesWeeks → RoutineWeeks")
+    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>MarkedWeeks → FeltWeeks<br/>JournalWeeks, MealsWeeks, SupplementsWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
     BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Apple Health, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
@@ -493,7 +493,7 @@ The two cards share every file.
 
 - **Everything that shows words of the journal goes through `lock.open`.** What doesn't can be read by anyone with the phone.
 - **What is stored is text with signs,** such as `# ` before a heading. Changing one in `signs.ts` changes how every older entry looks.
-- **The words never leave the journal.** Not in Trends, an email or a notification.
+- **The words never leave the app.** Trends counts them, behind the same lock. No email or notification has any.
 
 ### Blood pressure
 
@@ -624,6 +624,7 @@ Both use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
 | [`src/day/trends/DaysRecorded.tsx`](../src/day/trends/DaysRecorded.tsx) | The days or weeks drawn in Symptoms, How you feel, Meals, Supplements and Routines |
+| [`src/day/trends/JournalWeeks.tsx`](../src/day/trends/JournalWeeks.tsx), [`src/day/trends/written.ts`](../src/day/trends/written.ts) | The card of the journal, and how its words are counted, with the small ones left out (`SMALL`) |
 | [`src/day/trends/MealsWeeks.tsx`](../src/day/trends/MealsWeeks.tsx), [`src/day/trends/meals.ts`](../src/day/trends/meals.ts) | The card of the meals with one ingredient opened, and its weeks |
 | [`src/day/trends/SupplementsWeeks.tsx`](../src/day/trends/SupplementsWeeks.tsx), [`src/day/trends/supplements.ts`](../src/day/trends/supplements.ts) | The card of the supplements with one opened, and everything counted for them |
 | [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |

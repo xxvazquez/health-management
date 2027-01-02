@@ -77,6 +77,9 @@ function sample(today: string, owner: string): [string, Row][] {
     [75, "22:00", "Concert in the small hall. The second half was the best part."],
     [130, "21:20", "Swam in the lake in the evening. The water was still warm."],
   ];
+  // Short ones all along, so that there are enough to put beside the mood.
+  const often = ["A long walk and an early night.", "Too much work today. I missed my walk and went to bed late.", "Read by the window until the tea was cold.", "Worked from home, then a walk with my sister. We talked about the summer and the lake, and I slept well.", "Tired, but the evening was quiet."];
+  for (let ago = 15; ago < 400; ago += 4) written.push([ago, "21:05", often[((ago - 15) / 4) % often.length]]);
   // Name, category, how often, times and picture.
   const tasks: [string, string, string, number, string][] = [
     ["Wash the dishes", "Kitchen", "daily", 2, "utensils"],

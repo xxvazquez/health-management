@@ -153,10 +153,19 @@ it("shows nothing while it is locked and the phone doesn't know who is there", a
     click("Cancel");
     await closed();
   }
+  click("Trends");
+  const trends = (await screen.findAllByRole("region", { name: "Journal" })).find((one) => !within(one).queryByRole("button", { name: "All entries" }))!;
+  click("Journal", within(trends));
+  expect(await screen.findByRole("dialog", { name: "Journal is locked" })).toBeVisible();
+  expect(within(trends).queryByText("How much you write")).toBeNull();
+  click("Cancel");
+  await closed();
+  click("Diary");
   click(/^Entry at/, shown);
   isOwner.mockResolvedValue(true);
   fireEvent.click(await screen.findByRole("button", { name: /^Unlock with this phone/ }));
   expect(await screen.findByText("Made soup")).toBeVisible();
+  expect(within(trends).getByText("How much you write")).toBeInTheDocument();
 
   const away = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   fireEvent(document, new Event("visibilitychange"));
@@ -164,6 +173,7 @@ it("shows nothing while it is locked and the phone doesn't know who is there", a
   away.mockReturnValue("visible");
   fireEvent(document, new Event("visibilitychange"));
   await closed();
+  expect(within(trends).queryByText("How much you write")).toBeNull();
   away.mockRestore();
   later.mockRestore();
 });
