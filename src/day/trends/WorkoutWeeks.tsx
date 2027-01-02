@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { AREAS } from "../areas";
+import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Amounts, Columns, Glance, Reading } from "../parts/Charts";
 import { Quiet } from "../parts/Message";
 import { lengthOf } from "../parts/period";
 import type { OwnPeriod } from "../parts/PeriodChoice";
+import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
 import { pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
@@ -19,6 +21,7 @@ export type Choice = Parameters<typeof OwnPeriod>[0];
 /** On how many days there was a workout, and how each exercise changed over the period. One opens to its weeks and its best. */
 export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [whole, setWhole] = useState(false);
   const start = weeks.count - lengthOf(choice.period, weeks.count);
   const lines = useMemo(() => {
     const own = exercises
@@ -33,7 +36,9 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
     const trends = trendsOf(own.map(({ points }) => points.filter(({ week }) => isOver(weeks, week))));
     return own.map((one, i) => ({ ...one, trend: trends[i], was: beganAt(one.points, trends[i]) }));
   }, [exercises, lifts, weeks, start]);
-  const names = monthsOf(weeks, start);
+  const shown = whole ? lines : lines.slice(0, FEW);
+  /** The last graph has the months of all of them below it. */
+  const named = shown.findLast(({ points }) => points.length > 1)?.exercise.id;
   // A day of an exercise that is archived by now was still a workout.
   const { total, bars, each, from } = useMemo(() => daysOfWeeks(lifts.map(({ date }) => date), weeks, start), [lifts, weeks, start]);
   const most = Math.max(...bars);
@@ -55,24 +60,28 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
           )}
         </Amounts>
       )}
-      {lines.map(({ exercise, latest, points, trend, was }) => {
-        const unit = unitOf(exercise.unit).short;
-        const change = was !== null && changeFrom(`${was} ${unit}`, trend!, weeks, true);
-        const said = [lastWhen(latest!, weeks), change].filter((one) => typeof one === "string");
-        return (
-          <Told
-            key={exercise.id}
-            id={exercise.id}
-            icon={<ExerciseIcon name={exercise.name} size={20} />}
-            name={exercise.name}
-            value={`${latest!.value} ${unit}`}
-            onOpen={() => setOpen(exercise.id)}
-            note={said.length > 0 && said.map((one) => <span key={one}>{one}</span>)}
-          >
-            {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={weeks.count - 1} names={names} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
-          </Told>
-        );
-      })}
+      {lines.length > 0 && (
+        <Section heading="Exercises" keep="trends workout" end={<ShowAll count={lines.length} whole={whole} onTurn={setWhole} />}>
+          {shown.map(({ exercise, latest, points, trend, was }) => {
+            const unit = unitOf(exercise.unit).short;
+            const change = was !== null && changeFrom(`${was} ${unit}`, trend!, weeks, true);
+            const said = [lastWhen(latest!, weeks), change].filter((one) => typeof one === "string");
+            return (
+              <Told
+                key={exercise.id}
+                id={exercise.id}
+                icon={<ExerciseIcon name={exercise.name} size={20} />}
+                name={exercise.name}
+                value={`${latest!.value} ${unit}`}
+                onOpen={() => setOpen(exercise.id)}
+                note={said.length > 0 && said.map((one) => <span key={one}>{one}</span>)}
+              >
+                {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={weeks.count - 1} names={exercise.id === named ? monthsOf(weeks, start) : undefined} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
+              </Told>
+            );
+          })}
+        </Section>
+      )}
       {!lines.length && <Quiet>No workouts recorded in these weeks</Quiet>}
       {opened && <ExerciseWeeks key={opened.exercise.id} {...opened} start={start} weeks={weeks} choice={choice} onClose={() => setOpen(null)} />}
     </Card>

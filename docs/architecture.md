@@ -802,6 +802,7 @@ How things went over a period, up to today. It only reads the records and change
 | What | Rule |
 |---|---|
 | Value | The most of each week, for each exercise that isn't archived. When it is from before the last 7 days, the row says its day. The card on Day shows the last weight of the day instead |
+| Exercises | The first five of the card, and the others with "All 12" in the heading. The months stand below the last graph |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
 | What else was recorded | A graph of its own in the opened exercise, under its own heading, with the most of each week. Left out when the period has none. No change is told of it |
 | The best | The most of each exercise, with the first day it was reached, in the opened exercise |

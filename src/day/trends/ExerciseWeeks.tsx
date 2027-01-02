@@ -8,7 +8,7 @@ import { pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
 import { extrasOf, liftsIn, unitTitle, unitOf, type Exercise, type Lift } from "../workout/workout";
 import { dot, type Trend } from "./statistics";
-import { changeFrom, monthsOf, mostOfWeeks, type Weeks } from "./weeks";
+import { beginOf, changeFrom, monthsOf, mostOfWeeks, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 type Points = ReturnType<typeof mostOfWeeks>;
@@ -26,7 +26,7 @@ function Most({ name, unit, points, trend, was = null, start, weeks, children }:
   const chosen = dots.find(({ at }) => at === week) ?? dots.at(-1);
   // The first day it was reached.
   const best = points.length > 1 ? points.reduce((a, b) => (b.value > a.value ? b : a)) : undefined;
-  const when = (at: number) => pastDay(weeks.begin(at), weeks.today);
+  const when = (at: number) => pastDay(beginOf(weeks, at), weeks.today);
   return (
     <>
       <Reading value={chosen && `${chosen.value} ${short}`} when={chosen && `week of ${when(chosen.at)}`}>

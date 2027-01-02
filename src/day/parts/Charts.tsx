@@ -69,10 +69,10 @@ export function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) =>
   ));
 }
 
-const SMALL = { high: 76, top: 6, floor: 54 };
+const SMALL = { top: 6, floor: 54 };
 
 /** How something went, at a glance: the line over time, filled down to its lowest, with its trend. It is only looked at. */
-export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: number; to: number; names: Name[]; line?: [Dot, Dot] }) {
+export function Glance({ dots, from, to, names = [], line }: { dots: Dot[]; from: number; to: number; names?: Name[]; line?: [Dot, Dot] }) {
   const [box, wide] = useWide<SVGSVGElement>();
   const values = [...dots, ...(line ?? [])].map(({ value }) => value);
   const [low, high] = [Math.min(...values), Math.max(...values)];
@@ -84,7 +84,7 @@ export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: num
   const points = dots.map(({ at, value }) => `${x(at)},${y(value)}`).join(" ");
   const [first, last] = [dots[0], dots.at(-1)!];
   return (
-    <svg ref={box} className="graph glance" height={SMALL.high} aria-hidden="true">
+    <svg ref={box} className="graph glance" height={names.length ? SMALL.floor + NAMED : SMALL.floor + 1} aria-hidden="true">
       <polygon points={`${x(first.at)},${floor} ${points} ${x(last.at)},${floor}`} />
       <Floor wide={wide} y={floor} />
       <Names names={names} x={x} y={floor} wide={wide} />
@@ -96,7 +96,7 @@ export function Glance({ dots, from, to, names, line }: { dots: Dot[]; from: num
 }
 
 /** One column, or some side by side, with its number above it when there are few. */
-export interface Column {
+interface Column {
   tone?: string;
   n: number;
 }

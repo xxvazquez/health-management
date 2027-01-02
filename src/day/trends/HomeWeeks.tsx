@@ -10,7 +10,7 @@ import { lengthOf } from "../parts/period";
 import { Quiet } from "../parts/Message";
 import { Section } from "../parts/Section";
 import { Shares } from "../parts/Shares";
-import { pastDay, shortMonth } from "../time";
+import { monthName, pastDay, shortMonth } from "../time";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom, type Share } from "./shares";
 import { LEAST_FOR_PERCENT, percentOf } from "./statistics";
 import { fitting, type Weeks } from "./weeks";
@@ -64,7 +64,7 @@ export function HomeWeeks({ home: { done, tasks, names, looks }, weeks, choice, 
           </Section>
           {months.length > 1 && (
             <Section heading="Month by month" keep="trends month">
-              <Columns label={months.map(({ month, share }) => `${shortMonth(month)}: ${share ? says(share) : "nothing recorded"}`).join(". ")} groups={months.map(({ share }) => share && slices(share))} names={named(fitting(months.map(({ month }) => shortMonth(month))))} />
+              <Columns label={months.map(({ month, share }) => `${(months.length > 12 ? monthName : shortMonth)(month)}: ${share ? says(share) : "nothing recorded"}`).join(". ")} groups={months.map(({ share }) => share && slices(share))} names={named(fitting(months.map(({ month }) => shortMonth(month))))} />
               {until && <Footnote>{shortMonth(months.at(-1)!.month)} only until {pastDay(until, weeks.today)}</Footnote>}
             </Section>
           )}

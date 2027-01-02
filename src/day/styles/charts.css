@@ -28,7 +28,7 @@
 .day .of-all .whole { fill: var(--band); }
 /* In a row it is as wide as the row. */
 .day .exercise .columns { grid-column: 1 / -1; width: 100%; margin: 0; }
-.day .exercise:has(> :is(.columns, .split-bar)) { padding-block: var(--gap); }
+.day .exercise:has(> :is(.columns, .split-bar, .glance)) { padding-block: var(--gap); }
 .day .columns :is(.c-me, .c-partner) rect { fill: var(--s); }
 /* A whole and its parts, under its name. */
 .day .shares { padding: 0 var(--side) 12px; }
