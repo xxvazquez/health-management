@@ -557,7 +557,7 @@ flowchart LR
 |---|---|
 | Paper | A4, landscape, with 9 mm circles for 8 mm stickers. The code that draws it has its own measures, apart from `styles/` |
 | Months | Last month, this one and the 12 after it, whole or from the 17th |
-| Pages | One for each frequency: daily, weekly, monthly and yearly, with the groups as headings on it. One that doesn't fit goes on over several sheets, and a sheet with one or two groups is named after them. Capitals make no difference: "kitchen" and "Kitchen" are one, written as most tasks have it. The note of a task is printed below its name, unless **Print** on the note is off |
+| Pages | One for each frequency: daily, weekly, monthly and yearly, with the groups as headings on it. One that doesn't fit goes on over several sheets, and a sheet with one or two groups is named after them. Capitals make no difference: "kitchen" and "Kitchen" are one, written as most tasks have it. The note of a task is printed below its name, on two lines at most, in smaller letters when they are wide, unless **Print** on the note is off |
 | Icon of a page | The one chosen in Edit stands before its name on paper. Without one, or with one that Lauva doesn't know, paper has none, and Edit and Print show that of its first task |
 | Empty rows | None to 4, chosen in Edit, each with a circle and a line to write on. They end the last sheet of a page. Without room for them, its last section or its last tasks go along to the next sheet |
 | Chosen from the start | Every page, also after another month is chosen. A tap leaves one out |

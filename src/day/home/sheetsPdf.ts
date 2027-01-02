@@ -1,6 +1,6 @@
 import fontkit from "@pdf-lib/fontkit";
 import { LineCapStyle, LineJoinStyle, PDFDocument, popGraphicsState, pushGraphicsState, rgb, setLineJoin, type PDFFont, type PDFPage } from "pdf-lib";
-import { CIRCLE, EMPTY, HEADING, PAIR, circlesOf, groupName, hasCircle, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
+import { CIRCLE, EMPTY, HEADING, PAIR, circlesOf, groupName, hasCircle, linesOf, lowerFirst, rowHeight, type PaperPage, type SheetKind } from "./sheets";
 import { loadPicture, type IconNode } from "../parts/pictures";
 
 // Draws the paper pages from sheets.ts as a PDF: black on white, thin
@@ -58,6 +58,14 @@ function wrap(value: string, font: PDFFont, size: number, width: number): string
   }
   if (line) lines.push(line);
   return lines;
+}
+
+const TEXT_WIDTH = 186;
+/** Text in no more lines than there is room for. It gets a little smaller when wide letters need more, or a word is wider than a line. */
+function fitted(value: string, font: PDFFont, size: number, most: number): { lines: string[]; size: number } {
+  const lines = wrap(value, font, size, TEXT_WIDTH);
+  if (size < 4 || (lines.length <= most && lines.every((line) => font.widthOfTextAtSize(line, size) <= TEXT_WIDTH))) return { lines, size };
+  return fitted(value, font, size - 0.25, most);
 }
 
 // ---- pictures, turned into stroked paths ----
@@ -280,18 +288,20 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
     });
     hline(page, rowsX, rowsRight, y + h - 0.25, 0.5, DOTTED, [0.5, 0.5]);
   };
-  const label = (iconShape: IconShape | null | undefined, lines: string[], noteLines: string[], h: number) => {
+  const label = (iconShape: IconShape | null | undefined, name: string, note: string, most: { name: number; note: number }, h: number) => {
+    const { lines, size } = fitted(name, fonts.regular, 10, most.name);
+    const { lines: noteLines, size: noteSize } = fitted(note, fonts.regular, 7.5, most.note);
     const inner = h - 0.5;
     drawIcon(page, iconShape, rowsX, y + (inner - 15.2) / 2, 15.2);
     const block = 11.2 * lines.length + (noteLines.length ? 2 + 8.85 * noteLines.length : 0);
     let top = y + (inner - block) / 2;
     for (const line of lines) {
-      text(page, line, rowsX + 26.7, baseline(top, 10, 11.2), 10, fonts.regular);
+      text(page, line, rowsX + 26.7, baseline(top, size, 11.2), size, fonts.regular);
       top += 11.2;
     }
     top += 2;
     for (const line of noteLines) {
-      text(page, line, rowsX + 26.7, baseline(top, 7.5, 8.85), 7.5, fonts.regular, SOFT);
+      text(page, line, rowsX + 26.7, baseline(top, noteSize, 8.85), noteSize, fonts.regular, SOFT);
       top += 8.85;
     }
   };
@@ -305,8 +315,7 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
     }
     for (const task of rows) {
       const h = rowHeight(task);
-      const note = task.note?.trim() ?? "";
-      label(task.icon ? icons.get(task.icon) : null, wrap(lowerFirst(task.name), fonts.regular, 10, 186), note ? wrap(note, fonts.regular, 7.5, 165) : [], h);
+      label(task.icon ? icons.get(task.icon) : null, lowerFirst(task.name), task.note ?? "", linesOf(task), h);
       const times = circlesOf(task);
       const stack = times * CIRCLE + (times - 1) * PAIR;
       columns.forEach((c, i) => {
@@ -321,7 +330,7 @@ function drawPaper(doc: PDFDocument, paper: PaperPage, fonts: Fonts, icons: Map<
   }
 
   for (let n = 0; n < paper.empty; n++) {
-    label(icons.get(EMPTY_ICON), ["other"], [], EMPTY);
+    label(icons.get(EMPTY_ICON), "other", "", { name: 1, note: 0 }, EMPTY);
     columns.forEach((_, i) => {
       const centre = cellsX + i * cellW + cellW / 2;
       circle(page, centre - CIRCLE / 2, y + 3, false);

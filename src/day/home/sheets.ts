@@ -79,11 +79,13 @@ export function sheetPages(tasks: HomeTask[], chosen: (page: Pick<SheetPage, "ke
   return [...pages.values()].sort((a, b) => SHEET_KINDS.indexOf(a.kind) - SHEET_KINDS.indexOf(b.kind));
 }
 
+const noteOf = (task: HomeTask) => task.note?.trim() ?? "";
+/** On how many lines the name and the note of a task stand. */
+export const linesOf = (task: HomeTask) => ({ name: Math.max(1, Math.ceil(task.name.length / 37)), note: Math.ceil(noteOf(task).length / 45) });
+
 function textHeight(task: HomeTask): number {
-  const lines = 1 + (task.name.length > 37 ? 1 : 0);
-  const note = task.note?.trim() ?? "";
-  const notes = note ? 1 + (note.length > 44 ? 1 : 0) : 0;
-  return 11.2 * lines + (notes ? 2 + 8.85 * notes : 0) + 5;
+  const { name, note } = linesOf(task);
+  return 11.2 * name + (note ? 2 + 8.85 * note : 0) + 5;
 }
 
 export const circlesOf = (task: HomeTask) => Math.max(1, task.perPeriod);
@@ -290,5 +292,5 @@ export function sheetFileName(name: string, month: string, fromHalf: boolean): s
   return `${name} – ${monthOf(month)}${fromHalf ? " (from 17th)" : ""}.pdf`;
 }
 
-/** Tasks print in lowercase; names inside them (Q10, vitamin D) stay as written. */
-export const lowerFirst = (text: string) => text.slice(0, 1).toLowerCase() + text.slice(1);
+/** Tasks print in lowercase; names in them (Q10, TV, vitamin D) stay as written. */
+export const lowerFirst = (text: string) => (/^\p{Lu}[\p{Lu}\d]/u.test(text) ? text : text.slice(0, 1).toLowerCase() + text.slice(1));

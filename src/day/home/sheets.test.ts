@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayColumns, hasCircle, kindSpan, monthColumns, paperPages, sheetPages, splitPage, weekBlocks, weekColumns, yearBlock } from "./sheets";
+import { dayColumns, hasCircle, kindSpan, lowerFirst, monthColumns, paperPages, sheetPages, splitPage, weekBlocks, weekColumns, yearBlock } from "./sheets";
 import { normalisePath } from "./sheetsPdf";
 import { changeTask, homePage, moveTask, partsOf, renameGroup, routinePage, setHomePage, setRoutinePage, tasksFrom, type HomeTask } from "./home";
 
@@ -195,6 +195,10 @@ describe("paperPages", () => {
     expect(titles([...some(9, "Home"), ...some(7, "Bathroom")])).toEqual(["Weekly Home", "Weekly Bathroom"]);
     expect(titles([...some(2, "A"), ...some(2, "B"), ...some(2, "C"), ...some(9, "D")])).toEqual(["Weekly home tasks", "Weekly D"]);
   });
+});
+
+it("begins a task with a small letter, but not a name in capitals", () => {
+  expect(["Make the bed", "Vitamin D", "Q10", "TV remote"].map(lowerFirst)).toEqual(["make the bed", "vitamin D", "Q10", "TV remote"]);
 });
 
 describe("normalisePath", () => {
