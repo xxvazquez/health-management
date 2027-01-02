@@ -82,7 +82,7 @@ const STYLES =
 
 /** What is typed in the app stands in an email as it was typed. */
 export const safe = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
-const picture = (icon: string, size: number, says = "") => `<img src="${SITE}/icons/${icon}" width="${size}" height="${size}" alt="${says}" style="display:block;${letters("label", LOOK.ink2)}">`;
+const picture = (icon: string, size: number, says = "", display = "block") => `<img src="${SITE}/icons/${icon}" width="${size}" height="${size}" alt="${says}" style="display:${display};${letters("label", LOOK.ink2)}">`;
 
 const headOf = ({ s }: Area) => mix(s, SHARES.header);
 /** Below its header a card is a light tint of its area: white would blend with the white page. */
@@ -117,19 +117,18 @@ export interface Line {
   /** Whether it was more or less than the time before, and that in words. */
   change?: { by: number; says: string };
 }
-/** Once one of them can have an arrow, all keep its place, so that the answers stand below each other. */
-export const linesOf = (area: Area, lines: Line[]) => {
-  const arrows = lines.some(({ change }) => change);
-  return `${WIDE}>${lines
+/** The arrow stands before the answer, as on a card in the app, so that every answer ends at the margin. */
+export const linesOf = (area: Area, lines: Line[]) =>
+  `${WIDE}>${lines
     .map(({ name, value, change }, i) => {
       const cell = `height:${LOOK.box - 12}px;padding-top:6px;padding-bottom:6px;${lineOf(area, i)}${letters("text", LOOK.ink)}`;
+      const arrow = change?.by ? picture(change.by > 0 ? "email-up.png" : "email-down.png", 16, safe(change.says), "inline-block;vertical-align:middle;margin-right:4px") : "";
       return (
-        `<tr><td style="${cell}padding-left:${LOOK.side}px;${BREAKS}">${safe(name)}</td><td align="right" style="${cell}padding-left:12px;padding-right:${arrows ? 4 : LOOK.side}px;text-align:right;white-space:nowrap;">${safe(value)}</td>` +
-        `${arrows ? `<td width="16" style="${cell}width:16px;padding-right:${LOOK.side}px;">${change?.by ? picture(change.by > 0 ? "email-up.png" : "email-down.png", 16, safe(change.says)) : ""}</td>` : ""}</tr>`
+        `<tr><td style="${cell}padding-left:${LOOK.side}px;${BREAKS}">${safe(name)}</td>` +
+        `<td align="right" style="${cell}padding-left:12px;padding-right:${LOOK.side}px;text-align:right;white-space:nowrap;">${arrow}<span style="vertical-align:middle;">${safe(value)}</span></td></tr>`
       );
     })
     .join("")}</table>`;
-};
 
 /** One part of a whole, in its colour. */
 export interface Part {
