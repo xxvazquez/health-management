@@ -591,7 +591,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 |---|---|
 | Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, and the value says "most this week". The card on Day shows the last weight of the day instead |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
-| The best | The most of each exercise, with the first day it was reached and a ring on its line |
+| The best | The most of each exercise, with the first day it was reached |
 | Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights. Only from whole weeks |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
