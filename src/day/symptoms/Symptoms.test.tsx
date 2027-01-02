@@ -199,7 +199,7 @@ it("lets a group have the name of one on the other card that nothing is in", asy
   tap("Save", group);
   await waitFor(() => expect(within(edit).getByRole("region", { name: "Mind" })).toBeVisible());
   await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { feelingGroups: {} } }));
-  expect(far.rows("symptom_items")[0]).toMatchObject({ id: "h", category_id: "mind" });
+  await waitFor(() => expect(far.rows("symptom_items")[0]).toMatchObject({ id: "h", category_id: "mind" }));
 });
 
 it("shows the week of How you feel, and a tap on a box goes to its day", async () => {

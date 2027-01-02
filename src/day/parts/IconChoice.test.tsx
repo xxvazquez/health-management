@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
+import { leaveScreen } from "@/testing/leaveScreen";
 import { IconChoice } from "./IconChoice";
 import { picturesOf } from "./pictures";
 
-afterEach(cleanup);
+afterEach(leaveScreen);
 
 it("says that the icons load, and then draws every one, also by its second name", async () => {
   HTMLDialogElement.prototype.showModal = function () {
