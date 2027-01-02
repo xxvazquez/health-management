@@ -13,6 +13,7 @@
 .day .exercise { grid-template-columns: var(--icon) minmax(0, 1fr) auto; }
 .day .exercise svg { color: var(--ink2); }
 .day .exercise > span { overflow-wrap: anywhere; }
+.day .exercise > span:not(:has(+ svg)) { grid-column: 2 / -1; }
 /* Words of two sizes at both ends stand on one line. */
 .day :is(.shares p, .shares > small, .footnote small, .amounts > p, .exercise b, .exercise small) { display: flex; align-items: baseline; justify-content: space-between; gap: 0 var(--gap); }
 /* On a narrow phone the change goes below the day, as a whole. */
