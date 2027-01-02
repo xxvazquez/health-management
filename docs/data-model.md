@@ -1,6 +1,6 @@
 # Data model
 
-What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**, **blood pressure**, **workout**, **meals**, **supplements**, **routines**, **home tasks** and **messages**.
+What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**, **blood pressure**, **workout**, **meals**, **supplements**, **routines**, **the period**, **home tasks** and **messages**.
 
 - [Tables in use](#tables-in-use)
 - [Stool](#stool)
@@ -24,6 +24,7 @@ What Lauva stores for **stool**, **symptoms**, **how you feel**, **the journal**
 | `stool_options` | The person's own words for the stool sheet | Added, archived, deleted. Never renamed here: see `names` under [Settings](#settings) |
 | `symptom_items` | The person's symptoms | Added, renamed, moved to another group, archived. Deleted only if nothing is recorded |
 | `symptom_logs` | One symptom on one day per row | Added, deleted |
+| `symptom_diary` | The note of a one-off symptom, and older notes on other symptoms | Those of one-offs added, changed, deleted. The others only read |
 | `checkins` | One row per day, with how it felt, and its two notes | Its numbers and notes added, changed and emptied |
 | `journal_entries` | One entry of the [journal](#journal) per row | Added, changed, deleted |
 | `blood_pressure` | One reading per row | Added, changed, deleted |

@@ -51,7 +51,7 @@ How Lauva looks. Every rule is in `src/day/styles/`: the shared values and basic
 | What | Rule |
 |---|---|
 | Margin at both sides | `--side` (16px) everywhere. An icon ends there itself, not the larger area around it that takes the tap |
-| Boxes to choose from | In every form as low as the icon of a row (32px), seven to a line and with a tick once chosen. Numbers and days fill the row, right below the types, and icons are square. The space around a box takes the tap, 44px high. Only the types of a stool are larger, a seventh of the row wide and 44px high. The rules are in `boxes.css` and `stool.css` Words and numbers are as dark as the other answers, on a pale box once chosen and on a nearly white one before |
+| Boxes to choose from | In every form as low as the icon of a row (32px), seven to a line and with a tick once chosen. Numbers and days fill the row, right below the types, and icons are square. The space around a box takes the tap, 44px high. Only the types of a stool are larger, a seventh of the row wide and 44px high. The rules are in `boxes.css` and `stool.css`. Words and numbers are as dark as the other answers, on a pale box once chosen and on a nearly white one before |
 | Boxes or rows | What has a name is in rows, on a card and in a window alike (`Things`): the icon, the name and, once chosen, a tick. In a window two stand in a line (`beside`), and one with large text. What says all by itself, a number, a day or an icon to pick, is in boxes beside each other (`Boxes`) |
 | Days in rows | "2d" at the margin, small and grey, never in a box. Once late it is red (`--now`) with the icon of a warning before it. A tap turns it into the date, "26 Dec", in every row of the card, and back. A task once done has the hour it was marked before it. What was done today says "Today", and on an earlier day that is open its date |
 | Weights in rows | As large as the name, at the margin, with a small arrow before it when it changed: up in green (`--more`), down in clay (`--less`), never in the red of what is late. |
@@ -151,7 +151,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Layer | Look |
 |---|---|
 | Page | `--sky`, plain |
-| Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. With Stool and Workout both hidden the dates stand below it on Diary, and the chosen day has a grey-blue behind it (`--place`) |
+| Top of a page | Right on the page, without a card: "lauva" in the letters of the logo, the day or the period, and the initial. The bar at the bottom says which place it is. |
 | Card | White, with a fine edge and a soft shadow below it. On the sign-in it has the lighter shadow of the button |
 | Header of a card, a sheet or a window | One flat colour: that of its area, a little greyed and a step stronger than the headings inside, with a fine line where it ends |
 | Heading of a section | One flat tone of its area, much paler than the header and nearly grey, so that the answers stand out more. A fine line from side to side says where each begins |

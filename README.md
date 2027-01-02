@@ -64,7 +64,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **As you left it** | Diary, Trends and Home stay where and how they were when you go to another one, and also when the phone closes the app, until the day ends. A task, an exercise or a stool choice not saved yet opens again too |
 | **No connection** | A card at the top says how many changes are only on this phone. They are sent once it is connected |
 | **Needs your answer** | Appears only when a change couldn't be saved by itself. If two phones changed the same thing, such as the size of a stool, you see what differs, and when each was saved, and keep the old or the new one |
-| **Settings** | Which areas Diary shows, how many days stand at the top, whether supplements, routines and home tasks say when they were last done, the weekly email, notifications of messages, a copy of all your records in one file, Help, and your account with Sign out |
+| **Settings** | Which areas Diary shows, how many days stand at the top, whether supplements, routines and home tasks say when they were last done, the lock of the journal, the weekly email, notifications of messages, readings from Apple Health, a copy of all your records in one file, Help, and your account with Sign out |
 
 ---
 
@@ -159,7 +159,7 @@ src/
 supabase/schema.sql   the database
 e2e/                  browser tests
 supabase/functions/   home-reminders sends the emails, notify-message the notifications, blood-pressure receives readings from Apple Health
-scripts/              make the icons, the lettering, the palette and the licences
+scripts/              make the icons, the pictures, the lettering, the palette and the licences, and clean up
 docs/                 the detail behind this page
 ```
 

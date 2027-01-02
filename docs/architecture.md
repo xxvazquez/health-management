@@ -45,7 +45,7 @@ One phone screen with three places at the bottom: Diary (`day` in the code, and 
 
 - The same screen on sample data and an imitated database (`DemoScreen.tsx`, `trial.ts`). It says that it shows sample data, and reaches nothing outside the browser.
 - What is added stays in the browser until the day ends. On a new day, or when the sample data itself has changed, it starts again.
-- The sample data (`sample` in `trial.ts`) is made up and the same for everyone. It goes back two years, dated from today, so every period of Trends can be tried: stool that is hard at first and gets softer, two weeks without a record, workouts, meals and periods.
+- The sample data (`sample` in `trial.ts`) is made up and the same for everyone. It goes back two years, dated from today, so every period of Trends can be tried: stool that is hard at first and gets softer, two weeks without a record, and records in every other area.
 - **Try the demo** on the sign-in page opens it, and its Settings lead back to sign in.
 
 ### Which project a build may use
@@ -603,7 +603,7 @@ A [supplement](#supplements) has one level, the part of the day. The others have
 
 ### The order of the headings
 
-The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms and Supplements (`useGroupOrder`):
+The same for how often a task comes, for the groups of Routines and Our home, and for those of Symptoms, How you feel, Meals and Supplements (`useGroupOrder`):
 
 | Question | Answer |
 |---|---|
@@ -768,7 +768,7 @@ What one person does for themselves, on Day. They have the same card, windows, p
 
 ## Supplements
 
-A card of its own on Diary, after Workout, from the same code as [Routines](#routines) and with everything in its table, except:
+A card of its own on Diary, after Meals, from the same code as [Routines](#routines) and with everything in its table, except:
 
 | | Supplements |
 |---|---|
@@ -1042,7 +1042,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
 | `EditList` | A list whose rows are archived and brought back, or only moved, by a grip. With headings among its rows (`head`) a row can be moved from one to another, and `settle` keeps it where it may stand |
-| `GroupSheet` | The name of a group, in Symptoms, Routines and Our home. It says when the name belongs to another one, which then takes it in |
+| `GroupSheet` | The name of a group, in Symptoms, How you feel, Meals, Routines and Our home. It says when the name belongs to another one, which then takes it in |
 | `useGroupOrder` | The order of the groups of one list or several: the button for its Edit, and the window where they are moved |
 | `SortedSection` | One group of such a list, or a `small` one inside another, with a sort of its own in its heading, and a pencil when the group itself can be changed |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |

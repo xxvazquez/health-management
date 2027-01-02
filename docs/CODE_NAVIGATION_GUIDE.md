@@ -4,7 +4,7 @@
 
 | Last review | Checked up to commit |
 |---|---|
-| 31 December 2026 | `6846a924` |
+| 2 January 2027 | `f731cf82` |
 
 What each review changed is in the [review log](#review-log) at the end.
 
@@ -295,14 +295,15 @@ There are only these six, and nothing is bold. A seventh size, a second font or 
 | A symptom on its own card | [UIX Icons](https://github.com/mdrakibshekh/uix-icons), by the words in its name | `SYMPTOMS` in [`scripts/pictures.mjs`](../scripts/pictures.mjs), then run it, and `ABOUT` in [`src/day/symptoms/SymptomIcon.tsx`](../src/day/symptoms/SymptomIcon.tsx) |
 | A stool type, a symptom of a stool, a detail | Hugeicons or our own drawing | `TYPES`, `WORDS`, `DRAWN` in [`src/day/stool/stoolIcons.tsx`](../src/day/stool/stoolIcons.tsx) |
 | An exercise | Hugeicons: its lift, else the kind of movement or a dumbbell | `LIFTS`, `MOVES` in [`src/day/workout/ExerciseIcon.tsx`](../src/day/workout/ExerciseIcon.tsx) |
-| A home task, routine or supplement | [Lucide](https://lucide.dev), chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
+| A home task, routine or supplement | [Lucide](https://lucide.dev) and a few from Hugeicons, Tabler and Lucide Lab, chosen in the app | First ones offered: `COMMON` in [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) |
+| An ingredient or a meal | Hugeicons, by the words in its name | The list in [`scripts/pictures.mjs`](../scripts/pictures.mjs), then run it, and `ABOUT` in [`src/day/meals/FoodIcon.tsx`](../src/day/meals/FoodIcon.tsx) |
 | The two people | Their initials, not an icon | `initials` in [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) |
 
 ```bash
 node scripts/hugeicons.mjs
 ```
 
-**Never edit by hand:** [`src/day/parts/hugeicons.ts`](../src/day/parts/hugeicons.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/symptoms/symptomPictures.ts`](../src/day/symptoms/symptomPictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
+**Never edit by hand:** [`src/day/parts/hugeicons.ts`](../src/day/parts/hugeicons.ts), [`src/day/parts/morePictures.ts`](../src/day/parts/morePictures.ts), [`src/day/symptoms/symptomPictures.ts`](../src/day/symptoms/symptomPictures.ts), [`src/day/meals/foodPictures.ts`](../src/day/meals/foodPictures.ts), [`src/day/parts/nameShape.ts`](../src/day/parts/nameShape.ts) and the pictures in [`public/icons/`](../public/icons/). A script writes them.
 
 ### Shared piece or single screen?
 
@@ -333,8 +334,8 @@ flowchart TD
 | The field to search in | `SearchBox.tsx` | Journal, icons, meals |
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
-| Adding or changing a task, a symptom, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, symptoms, workout, routines and our home |
-| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it, `GroupOrder.tsx` for the order of the groups, `GroupSheet.tsx` for the name of one | Edit stool, symptoms, workout, routines and our home |
+| Adding or changing a task, a symptom, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, symptoms, feelings, workout, meals, supplements, routines and our home |
+| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it, `GroupOrder.tsx` for the order of the groups, `GroupSheet.tsx` for the name of one | Edit stool, symptoms, feelings, workout, meals, supplements, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The wheels | `Wheels.tsx`, `PastWheels.tsx`, `TimeButton.tsx`, `HourField.tsx` | Stool, journal, blood pressure, workout, reminders, weekly email |
 | − and + around a number | `Stepper.tsx` | Workout |
@@ -371,7 +372,7 @@ flowchart TD
     D --> PC("Period card → Calendar.tsx")
     S --> MC("Messages card → Conversation, NewMessage")
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
-    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>MealsWeeks<br/>RoutinesWeeks → RoutineWeeks")
+    T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>MarkedWeeks → FeltWeeks<br/>MealsWeeks, SupplementsWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
     BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Apple Health, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
@@ -445,7 +446,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 | Pellets, Pieces | Not asked: shown only on a stool that has them (`NOT_ASKED` in `arrange.ts`) | No | `amount`, `piece_amount` |
 | Time on toilet | `TIMES` | Archive only | `time_on_toilet_minutes`, `time_on_toilet_or_more` |
 
-> **Symptoms are symptoms of a stool.** Lauva has no separate list of general symptoms.
+> **These are the symptoms of a stool.** Those of a day are in [Symptoms and How you feel](#symptoms-and-how-you-feel).
 
 **Be careful**
 
@@ -596,7 +597,7 @@ Both use the files of [Our home](#our-home-on-home). Only this is their own:
 |---|---|---|
 | Their words, such as "Add a routine" | [`src/day/home/useHome.ts`](../src/day/home/useHome.ts) | `LISTS` |
 | Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `ownSettings`, `setOwn` |
-| Where the choices for their printed pages are kept | [`src/day/home/home.ts`](../src/day/home/home.ts) | `ownPage`, `setOwnPage` |
+| Where the choices for their printed pages are kept | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routinePage`, `setRoutinePage` |
 | Morning, Afternoon, Night and Daily of the supplements | [`src/day/home/home.ts`](../src/day/home/home.ts) | `PARTS_OF_DAY` |
 | The + for another dose | [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx) | `Add a dose` |
 | Which list a task is in | [`src/day/home/home.ts`](../src/day/home/home.ts) | `listOf` |
@@ -644,7 +645,7 @@ The rules behind the numbers are in [business logic](#7-business-logic).
 
 | File | Responsible for |
 |---|---|
-| [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list, and its pages Areas, Weekly email and Help |
+| [`src/day/Settings.tsx`](../src/day/Settings.tsx) | The list, and its pages Areas, Weekly email, Apple Health and Help |
 | [`src/day/WeeklyEmail.tsx`](../src/day/WeeklyEmail.tsx) | Turning the weekly email on, its hour and its areas |
 | [`src/day/Notifications.tsx`](../src/day/Notifications.tsx) | Turning notifications of messages off or on |
 | [`src/day/SaveCopy.tsx`](../src/day/SaveCopy.tsx), [`src/day/copy.ts`](../src/day/copy.ts), [`src/lib/exportData.ts`](../src/lib/exportData.ts) | A file with all my records |
@@ -699,9 +700,9 @@ flowchart LR
 | `stool_logs` | One row per stool | Stool, Trends, weekly email |
 | `stool_options` | My own words for the stool sheet | Edit stool |
 | `symptom_items` | My symptoms | Symptoms |
-| `symptom_logs` | One row per symptom and day | Symptoms, How you feel, Trends |
+| `symptom_logs` | One row per symptom and day | Symptoms, How you feel, Trends, weekly email |
 | `symptom_diary` | The note of a one-off symptom, and older notes on other symptoms | Symptoms |
-| `checkins` | Mood, energy and overwhelm of a day, and its two notes | Symptoms, How you feel, Trends |
+| `checkins` | Mood, energy and overwhelm of a day, and its two notes | Symptoms, How you feel, Trends, weekly email |
 | `journal_entries` | One row per entry | Journal |
 | `blood_pressure` | One row per reading | Blood pressure |
 | `health_import_tokens` | The key of the Shortcut that sends blood pressure | Settings, `blood-pressure` |
@@ -746,7 +747,7 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 | Rule | Where |
 |---|---|
 | A day begins at 3 in the morning | `DAY_STARTS` in [`src/day/time.ts`](../src/day/time.ts) |
-| A week begins on Monday | `weekStart` in [`src/day/time.ts`](../src/day/time.ts) |
+| A week begins on Monday for home tasks and the printed pages. Trends counts back from today | `weekStart` in [`src/day/time.ts`](../src/day/time.ts) |
 | How dates are written | [`src/day/time.ts`](../src/day/time.ts) and [`supabase/functions/_shared/days.ts`](../supabase/functions/_shared/days.ts) |
 | How many days the strip can show | `DAYS_SHOWN` in [`src/day/daysShown.ts`](../src/day/daysShown.ts) |
 | How far back I can swipe | `DAYS` in [`src/day/Week.tsx`](../src/day/Week.tsx) |
@@ -769,8 +770,8 @@ Rules in [`supabase/schema.sql`](../supabase/schema.sql) (search for `create pol
 |---|---|
 | Only records from 1 January 2026 | `RECORDS_FROM` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | Weeks of seven days, counted back from today | `weeksOf` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
-| For an exercise, the most of each week counts, this week's too | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
-| Exercises, routines and our home show this week too | `weekWithNow` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| For an exercise, the most of each week counts, the last 7 days too | `mostOfWeeks` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
+| The last 7 days are shown, but don’t count in what is usual or in a change | `isOver` in [`src/day/trends/weeks.ts`](../src/day/trends/weeks.ts) |
 | At least 6 weeks with records before a change is told | `LEAST_WEEKS` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | The least change of the share of normal stools worth telling | `LEAST_SHARE` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
 | From how many records a percentage is written | `LEAST_FOR_PERCENT` in [`src/day/trends/statistics.ts`](../src/day/trends/statistics.ts) |
@@ -922,7 +923,7 @@ The browser tests need a special build first: see [testing](architecture.md#test
 2. The printed sheets and the emails have their own: see [Fonts](#fonts).
 3. Check that long names still fit below the boxes, on Diary and in the windows.
 
-### 3. Add a symptom
+### 3. Add a symptom of a stool
 
 | For whom | Do this |
 |---|---|
@@ -1142,3 +1143,4 @@ This guide is compared with the code every Monday.
 |---|---|
 | 26 December 2026 | First version |
 | 31 December 2026 | Added graph colours, the period card, notifications and more tests and database checks. Corrected how a new area gets its colour |
+| 2 January 2027 | Added the icons of food, and the newer areas where a shared part or a table is used. Corrected the names for printed pages and for the last 7 days of Trends |
