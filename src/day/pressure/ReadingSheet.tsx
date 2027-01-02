@@ -10,8 +10,8 @@ import { TimeButton } from "../parts/TimeButton";
 import { useKeepUnsaved } from "../parts/unsaved";
 import { Wheels } from "../parts/Wheels";
 import { clockOf, dayOf, earlierDay, momentOf } from "../time";
-import { PasteRow } from "./PasteRow";
-import { LEVELS, levelOf, wrongIn, type Measure, type Reading, type Typed } from "./pressure";
+import type { Measure } from "../../../supabase/functions/_shared/pressure";
+import { LEVELS, levelOf, wrongIn, type Reading, type Typed } from "./pressure";
 
 /** What was filled in. */
 export interface ReadingWords extends Partial<Typed> {
@@ -28,7 +28,7 @@ const FIELDS: { what: Measure; name: string; unit: string }[] = [
   { what: "pulse", name: "Pulse", unit: "a minute" },
 ];
 
-/** The sheet for one reading. Without `reading` it is for a new one on `day`, or for those pasted from Apple Health, which Android doesn’t have. */
+/** The sheet for one reading. Without `reading` it is for a new one on `day`. */
 export function ReadingSheet({ reading, unsaved, field, day, today, onDelete, onSave, onClose }: { reading?: Reading; unsaved?: ReadingWords; field?: RefObject<HTMLInputElement | null>; day: string; today: string; onDelete?: () => void; onSave: (filled: Filled) => Promise<boolean>; onClose: () => void }) {
   const text = (value: unknown) => String(value ?? "");
   const [start] = useState(() => ({ systolic: text(reading?.systolic), diastolic: text(reading?.diastolic), pulse: text(reading?.pulse), note: text(reading?.note), clock: clockOf(reading?.measured_at ?? new Date().toISOString()) }));
@@ -52,7 +52,6 @@ export function ReadingSheet({ reading, unsaved, field, day, today, onDelete, on
   const earlier = earlierDay(on, today);
   return (
     <FormSheet title={reading ? "Edit reading" : "New reading"} tone="pressure" ready={words.systolic !== "" && words.diastolic !== ""} changed={() => changed} onDelete={onDelete} onSave={save} onClose={onClose}>
-      {!reading && !/Android/.test(navigator.userAgent) && <PasteRow today={today} onSaved={() => !changed && onClose()} />}
       <Section heading={reading ? LEVELS[levelOf(reading)] : "Reading"} keep={null} end={<TimeButton day={earlier} clock={words.clock} open={timing} onTurn={() => setTiming(!timing)} />}>
         {timing && <Wheels clock={words.clock} onChange={(clock) => fill({ clock })} />}
         {tried && isAhead(momentOf(on, words.clock)) && <Hint>That time hasn’t come yet.</Hint>}

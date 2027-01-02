@@ -32,7 +32,6 @@ const USED = {
   warning: "alert-circle",
   symptoms: "temperature",
   pressure: "blood-pressure",
-  paste: "clipboard-paste",
   records: "database",
   help: "help-circle",
   hold: "tap-01",

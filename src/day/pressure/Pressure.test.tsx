@@ -11,13 +11,11 @@ import { DayScreen } from "../DayScreen";
 let far: ReturnType<typeof imitateServer>;
 let source: Source;
 let n = 0;
-let clipboard: () => Promise<string>;
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
-  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { readText: () => clipboard() } });
 });
 beforeEach(async () => {
   far = imitateServer();
@@ -60,25 +58,4 @@ it("adds a reading, corrects it and deletes it", async () => {
   click("Delete");
   click("Delete", within(screen.getByRole("alertdialog")));
   await waitFor(() => expect(stored()).toEqual([]));
-});
-
-it("saves what Health copied once, however often it is pasted", async () => {
-  const text = ["Lauva blood pressure 1", "systolic times", "2026-12-20T08:30:10+01:00", "2026-12-21T08:30:10+01:00", "systolic values", "118", "120", "diastolic times", "2026-12-20T08:30:10+01:00", "diastolic values", "76", "end"].join("\n");
-  clipboard = async () => text;
-  const shown = await card();
-  click("Add a reading", shown);
-  click("Paste from Health");
-  const asked = await screen.findByRole("alertdialog", { name: "Save 1 new reading?" });
-  expect(asked).toHaveTextContent("1 reading has only one number");
-  expect(stored()).toEqual([]);
-  click("Save", within(asked));
-  await waitFor(() => expect(stored()).toEqual([[118, 76, null]]));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  click("Add a reading", shown);
-  click("Paste from Health");
-  await screen.findByText(/^Nothing new. 1 is already in Lauva/);
-  expect(stored()).toHaveLength(1);
-  clipboard = async () => Promise.reject(new DOMException("No", "NotAllowedError"));
-  click("Paste from Health");
-  await screen.findByText(/^Nothing was pasted/);
 });

@@ -5,7 +5,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { leaveScreen } from "@/testing/leaveScreen";
 
-const { buildExport, downloadFile } = vi.hoisted(() => ({ buildExport: vi.fn(), downloadFile: vi.fn() }));
+const { buildExport, downloadFile, keys } = vi.hoisted(() => ({ buildExport: vi.fn(), downloadFile: vi.fn(), keys: { healthKeyOf: vi.fn(), makeHealthKey: vi.fn(), deleteHealthKey: vi.fn() } }));
+vi.mock("@/lib/healthKey", () => keys);
 vi.mock("@/lib/exportData", () => ({ buildExport, downloadFile }));
 vi.mock("@/lib/supabase/client", async () => (await import("./testAccount")).client);
 const { auth, session } = await import("./testAccount");
@@ -161,4 +162,24 @@ it("shows fewer days once chosen, and the chosen day stays among them", async ()
   fireEvent.change(screen.getByRole("combobox", { name: "Days shown" }), { target: { value: "3" } });
   await waitFor(() => expect(strip()).toHaveLength(3));
   expect(strip()[2]).toHaveAttribute("aria-pressed", "true");
+});
+
+it("makes the key for the Shortcut, copies it and takes it back only after asking", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  keys.healthKeyOf.mockResolvedValue(null);
+  keys.makeHealthKey.mockResolvedValue({ token: "abc", last_used_at: null });
+  keys.deleteHealthKey.mockResolvedValue(undefined);
+  await openSettings();
+  tap("Apple Health");
+  fireEvent.click(await screen.findByRole("switch", { name: "Blood pressure from Health" }));
+  expect(await screen.findByText("Never")).toBeInTheDocument();
+  tap("Copy");
+  await screen.findByText(/^Copied/);
+  expect(writeText).toHaveBeenCalledWith("abc");
+  fireEvent.click(screen.getByRole("switch"));
+  expect(keys.deleteHealthKey).not.toHaveBeenCalled();
+  tap("Turn off");
+  await waitFor(() => expect(screen.queryByText("Your key")).toBeNull());
+  expect(keys.deleteHealthKey).toHaveBeenCalledWith("me");
 });

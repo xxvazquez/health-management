@@ -39,7 +39,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Symptoms** | Tap one you have, and again to take it away. Each says when you had it last. One note a day for all of them |
 | **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them. The groups go from A to Z, or in your own order |
 | **Blood pressure** | The readings of each day, blue when low, red when high and grey when normal. The + adds one, and a tap on one changes or deletes it |
-| **Paste from Health** | In the window of the +, on an iPhone or iPad. A Shortcut copies the readings in Apple Health, and Lauva saves those it doesn't have yet |
+| **From Apple Health** | A Shortcut on the iPhone sends the readings in Health by itself, by hand or on a day you choose. Only new ones are saved. Turned on in Settings, Apple Health |
 | **Workout** | Tap an exercise to add a weight, starting from the last one. An arrow says whether it was more or less than the time before. Several weights a day, today or on an earlier day |
 | **Edit workout** | Add exercises in kg, minutes, repetitions or a unit of your own, rename, sort, move or archive them |
 | **Routines** | What you do for yourself, such as a walk or a night routine. In the app, tap one once it is done. Each says when it was last done, in red once it is late. On paper, fill in a whole month at once |
@@ -147,7 +147,7 @@ src/
   lib/                sign-in, the copy of all records, reordering a list, the version
 supabase/schema.sql   the database
 e2e/                  browser tests
-supabase/functions/   home-reminders sends the emails, notify-message the notifications
+supabase/functions/   home-reminders sends the emails, notify-message the notifications, blood-pressure receives readings from Apple Health
 scripts/              make the icons, the lettering, the palette and the licences
 docs/                 the detail behind this page
 ```

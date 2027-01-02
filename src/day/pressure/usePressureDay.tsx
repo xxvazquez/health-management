@@ -10,7 +10,8 @@ import { Confirm } from "../parts/Sheet";
 import { useForm } from "../parts/unsaved";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
 import { clockOf } from "../time";
-import { byDayFrom, LEVELS, levelOf, numbers, type Level, type Reading } from "./pressure";
+import { numbers } from "../../../supabase/functions/_shared/pressure";
+import { byDayFrom, deleted, LEVELS, levelOf, type Level, type Reading } from "./pressure";
 import { ReadingSheet, type Filled, type ReadingWords } from "./ReadingSheet";
 
 const KINDS = (Object.keys(LEVELS) as Level[]).map((id) => ({ id, name: LEVELS[id] }));
@@ -28,7 +29,7 @@ const stacked = ({ systolic, diastolic }: Reading) => (
 
 /** Blood pressure on Diary: a week with a box for each reading, in the colour of low, high or normal. The plus in its header adds one. */
 export function usePressureDay({ today, dayNow, record, week, tools, line }: Pick<Chosen, "today" | "dayNow" | "record" | "week" | "tools" | "line">): OnDay & { things: Things } {
-  const { rows } = useData();
+  const { rows, read } = useData();
   const readings = rows("blood_pressure") as Reading[];
   const byDay = useMemo(() => byDayFrom(readings), [readings]);
   const things = useMemo((): Things => ({ tone: "pressure", kinds: KINDS, byDay: new Map([...byDay].map(([date, those]) => [date, those.map((reading) => ({ id: levelOf(reading), text: stacked(reading), says: saysOf(reading) }))])) }), [byDay]);
@@ -45,7 +46,7 @@ export function usePressureDay({ today, dayNow, record, week, tools, line }: Pic
   };
   const remove = async () => {
     setDeleting(false);
-    if (await change(async () => [{ table: "blood_pressure", remove: { id: opened!.id } }])) leave();
+    if (await change(async () => deleted((await read("user_preferences"))[0], opened!.id))) leave();
   };
   return {
     things,

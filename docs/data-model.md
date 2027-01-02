@@ -23,6 +23,7 @@ What Lauva stores for **stool**, **symptoms**, **blood pressure**, **workout**, 
 | `symptom_logs` | One symptom on one day per row | Added, deleted |
 | `checkins` | One row per day, with the note about its symptoms | Its note added and changed |
 | `blood_pressure` | One reading per row | Added, changed, deleted |
+| `health_import_tokens` | The key with which the Shortcut of a person sends [readings from Health](architecture.md#from-apple-health), and when it last did | Added and deleted in Settings |
 | `workout_items` | The person's exercises | Added, renamed, archived. Unit changed or deleted only if nothing is recorded |
 | `workout_logs` | One weight of one exercise per row | Added, changed, deleted |
 | `categories` | The groups of symptoms, and the group every exercise belongs to in the database | Of symptoms added, renamed and moved. Of exercises added when there is none |
@@ -154,7 +155,7 @@ erDiagram
 ```mermaid
 erDiagram
     blood_pressure {
-        uuid id "made from the time and numbers when pasted"
+        uuid id "made from the time and numbers when sent from Health"
         timestamptz measured_at
         int systolic "40 to 300"
         int diastolic "20 to 200"
@@ -345,6 +346,7 @@ erDiagram
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |
 | `weeklyEmail` | The hour of the [weekly email](architecture.md#weekly-email), such as `"09:00"`. Absent or null = no email |
 | `weeklyWithout` | What that email leaves out, such as `{"stool": true, "home": true}`: `stool`, `workout`, `routines` or `home`. Absent = everything is in it |
+| `pressureDeleted` | The readings from Health that were deleted, by their id, such as `{"c65e03c9-…": true}`, so that they don't come back |
 | `homeDates`, `routineDates` | Whether each home task, or each routine, shows when it was last done. Absent = shown |
 | `turned` | The groups, cards and headings that are the other way round than they start, such as `{"stool log": true}`. Absent = as they start |
 | `routines` | How [routines](#routines) are tracked and printed |

@@ -367,7 +367,7 @@ flowchart TD
     S --> HC("Our home card → HomeEdit, TaskSheet, HomePrint")
     T --> TC("StoolWeeks → StoolSections<br/>HomeWeeks, WorkoutWeeks → ExerciseWeeks<br/>RoutinesWeeks → RoutineWeeks")
     D --> CAL("Calendar.tsx")
-    BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Help")
+    BAR --> SET("Settings.tsx → Areas, Weekly email, Message notifications, Apple Health, Help")
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef part fill:#ccb6c7,stroke:#b39bad,color:#46303f,rx:12,ry:12
@@ -467,14 +467,16 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 
 | File in [`src/day/pressure/`](../src/day/pressure/) | Responsible for |
 |---|---|
-| `pressure.ts` | **Start here.** From which number it is high or low (`levelOf`), what can be saved, and reading what was copied from Health |
+| `pressure.ts` | **Start here.** From which number it is high or low (`levelOf`), and what can be typed |
 | `usePressureDay.tsx` | The card, its window and its calendar |
 | `ReadingSheet.tsx` | One reading to fill in |
-| `PasteRow.tsx` | Paste from Health, and what it says |
+| [`_shared/pressure.ts`](../supabase/functions/_shared/pressure.ts) | Reading what the Shortcut sends, and which of it is new |
+| [`blood-pressure/index.ts`](../supabase/functions/blood-pressure/index.ts) | Receives it on the server and saves it |
+| [`AppleHealth.tsx`](../src/day/AppleHealth.tsx), [`healthKey.ts`](../src/lib/healthKey.ts) | Apple Health in Settings, and its key |
 
 **Be careful**
 
-- **The Shortcut on the iPhone writes the text that `readCopied` reads.** Change one and the other stops working.
+- **The Shortcut on the iPhone writes the text that `readSent` reads.** Change one and the other stops working.
 - **`idOf` keeps a reading from being saved twice.** Changing it would add all of them again.
 
 ### Workout
@@ -641,6 +643,7 @@ flowchart LR
 | `symptom_logs` | One row per symptom and day | Symptoms |
 | `checkins` | The note about the symptoms of a day | Symptoms |
 | `blood_pressure` | One row per reading | Blood pressure |
+| `health_import_tokens` | The key of the Shortcut that sends blood pressure | Settings, `blood-pressure` |
 | `workout_items` | My exercises | Workout |
 | `workout_logs` | One row per weight | Workout, Trends, weekly email |
 | `categories` | The groups of symptoms, and the group each exercise belongs to | Symptoms, Workout |

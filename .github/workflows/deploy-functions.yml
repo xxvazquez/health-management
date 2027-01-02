@@ -59,9 +59,9 @@ jobs:
             fn="$(basename "$dir")"
             # _shared holds modules the functions import, not a function.
             case "$fn" in _*) continue ;; esac
-            # It checks the scheduler's key itself (see isScheduledCall).
+            # These check the key they are sent themselves: that of the scheduler, and that of a person.
             flags=""
-            case "$fn" in home-reminders) flags="--no-verify-jwt" ;; esac
+            case "$fn" in home-reminders | blood-pressure) flags="--no-verify-jwt" ;; esac
             supabase functions deploy "$fn" --remote="${{ secrets.SUPABASE_PROJECT_REF }}" --yes $flags
           done
 

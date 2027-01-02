@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { appVersion } from "@/lib/appVersion";
+import { AppleHealth, hasHealth } from "./AppleHealth";
 import { connected, hasTyped, initialOf, signOut, type Account } from "./account";
 import { AREA_NAMES, AREAS, isShown, showArea } from "./areas";
 import { Help } from "./Help";
@@ -34,7 +35,7 @@ export function OpenSettings({ account, onOpen }: { account?: Account; onOpen: (
 }
 
 /** The pages inside Settings, by the name of their row. */
-type Page = "Areas" | "Weekly email" | "Help";
+type Page = "Areas" | "Weekly email" | "Apple Health" | "Help";
 
 /** What is shown on Day, in the calendar and on Trends. */
 function Areas() {
@@ -105,6 +106,8 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
         <Help signedIn={account !== undefined} />
       ) : page === "Weekly email" ? (
         <WeeklyEmail />
+      ) : page === "Apple Health" ? (
+        <AppleHealth owner={account!.id} />
       ) : page ? (
         <Areas />
       ) : (
@@ -115,6 +118,7 @@ export function Settings({ account, unsent, unanswered, onClose }: { account?: A
           {arrived && <ShowDates />}
           {account && arrived && row("Weekly email", "email", weeklyText(rows("user_preferences")[0]))}
           {account && arrived && <Notifications />}
+          {account && hasHealth() && row("Apple Health", "pressure")}
           {account && <SaveCopy owner={account.id} />}
           {row("Help", "help")}
           {/* Low in the list, so that Sign out is far from Done. */}

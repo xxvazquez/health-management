@@ -66,20 +66,22 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | `src/testing/` | `leaveScreen.ts` | For tests only: takes a screen away once what it had started is done |
 | `src/lib/` | `supabase/` | The connection to Supabase, the sign-in kept on the device, reading a table page by page |
 | | `exportData.ts` | Every table of a person, for Save a copy |
+| | `healthKey.ts` | The key with which a Shortcut may send blood pressure |
 | | `useDragReorder.ts`, `appVersion.ts` | Moving a row by its grip, and the version in Settings |
 | `src/data/` | `tables.ts` | The tables Day can save to, and which columns identify a record |
 | | `store.ts` | The records on the device, in their own IndexedDB database (`lauva-day`) |
 | | `sync.ts` | Sends what waits, then loads the given tables; `settle` applies the person's answer to a problem |
 | | `merge.ts` | Combines settings changed on two devices |
-| | `server.ts` | The only file that writes to Supabase |
+| | `server.ts` | The only file that writes records to Supabase |
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
 | | `useStoolDay`, `useSymptomsDay`, `usePressureDay`, `useWorkoutDay`, `useRoutinesDay`, `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
-| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
+| | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show routine dates, Show home dates, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
 | | `Notifications.tsx` | Turns [notifications](#notifications) off or on, for this device |
+| | `AppleHealth.tsx` | Turns [sending from Apple Health](#from-apple-health) on or off, and copies the key. Not shown on Android |
 | | `Help.tsx` | The tips in Help: only what the app does and its screens don't show by themselves |
 | | `SaveCopy.tsx`, `copy.ts` | [Save a copy](#save-a-copy) |
 | | `DemoScreen.tsx`, `trial.ts` | The demo at `/demo`, and its sample data |
@@ -94,8 +96,8 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, the note of a day |
 | | `SymptomsCard`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | The card, its note, Edit symptoms, its sheets for a symptom and for a group, the picture of each |
 | | `useSymptoms.ts` | The symptoms, their groups and everything recorded for them |
-| `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be saved, reading what was copied from Health, which of it is new |
-| | `usePressureDay`, `ReadingSheet`, `PasteRow` | The card, one reading, and Paste from Health |
+| `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be typed, what deleting one remembers |
+| | `usePressureDay`, `ReadingSheet` | The card, and one reading |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
 | | `WorkoutCard`, `WorkoutSheet`, `WorkoutEdit`, `ExerciseSheet`, `ExerciseIcon` | The card, one exercise on one day, Edit workout, its sheet for a new exercise or an existing one, the icon of each |
 | | `useWorkout.ts` | The exercises and everything recorded for them |
@@ -264,25 +266,35 @@ Every section except Type can also be archived as a whole.
 
 It isn't in Trends or in the weekly email.
 
-### Paste from Health
+### From Apple Health
 
-A web app can't read Apple Health, so a Shortcut on the iPhone copies the readings and Lauva reads what was copied. The row stands in the window of a new reading, and not on Android.
+A web app can't read Apple Health, so a Shortcut on the iPhone sends the readings to the Edge Function `blood-pressure`, by hand or from an automation.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#8f9b9f", "edgeLabelBackground": "#ffffff", "primaryTextColor": "#374449", "fontSize": "15px"}, "flowchart": {"curve": "basis", "padding": 14, "nodeSpacing": 28, "rankSpacing": 42}}}%%
 flowchart LR
-    HEALTH("Apple Health") --> SHORTCUT("Shortcut<br/>copies as text")
-    SHORTCUT --> PASTE("Paste from Health<br/>PasteRow.tsx")
-    PASTE --> RULES("readCopied, newFrom<br/>pressure.ts")
-    RULES --> ASK("Save 2 new readings?")
-    ASK --> SAVE("save()")
+    HEALTH("Apple Health") --> SHORTCUT("Shortcut")
+    SHORTCUT -->|"text and key"| SERVER("blood-pressure<br/>Edge Function")
+    SERVER --> DB("Supabase")
+    DB --> SHOW("Diary")
+    SERVER -->|"3 new readings saved"| SHORTCUT
     classDef step fill:#ececec,stroke:#d3d3d3,color:#374449,rx:12,ry:12
     classDef screen fill:#e3d6e0,stroke:#c9b3c4,color:#5f4358,rx:12,ry:12
     classDef data fill:#dbe0e4,stroke:#b9c1c8,color:#33373a,rx:12,ry:12
-    class HEALTH,SHORTCUT,RULES step
-    class PASTE,ASK screen
-    class SAVE data
+    classDef db fill:#b3bec7,stroke:#93a1ac,color:#1f2b30,rx:12,ry:12
+    class HEALTH,SHORTCUT step
+    class SHOW screen
+    class SERVER data
+    class DB db
 ```
+
+| What | Rule |
+|---|---|
+| The key | Made in Settings, Apple Health, one for each person. It goes in the header `x-lauva-key`, never in the address. It lets readings in and nothing out. Turning it off deletes it |
+| The sign-in | None, because a Shortcut can't sign in. The function is deployed without that check and looks at the key itself |
+| Which are sent | All of them, each time. Only new ones are saved |
+| The answer | One sentence in plain words, which the Shortcut shows as a notification |
+| The iPhone is locked | Health gives nothing, so nothing is sent |
 
 The text has one value on each line, in this order:
 
@@ -291,13 +303,18 @@ The text has one value on each line, in this order:
 | `Lauva blood pressure 1` | The next heading |
 | `systolic times` | The time of each, in ISO 8601 |
 | `systolic values` | As many numbers |
+| `systolic units` | The unit of each: `mmHg`, `Pa` or `kPa` |
 | `diastolic times` | The time of each |
 | `diastolic values` | As many numbers |
-| `end` | Nothing. Without it, not all was copied and nothing is saved |
+| `diastolic units` | The unit of each: `mmHg`, `Pa` or `kPa` |
+| `end` | Nothing. Without it, not all arrived and nothing is saved |
 
-- **Two numbers of one reading** are joined by their time. One without the other isn't saved, and the question says how many.
-- **Pasted again:** nothing is there twice. The id of a reading is made from the person, its time and its numbers (`idOf`), and one typed by hand is known by its minute and numbers.
-- **Changed in Lauva:** it stays as it is. One deleted in Lauva is offered again, and one corrected in Health comes as a new one.
+- **Rules:** `supabase/functions/_shared/pressure.ts`, used by the function and the app.
+- **Saved in mmHg:** the first time a Shortcut may read Health it gets Pa, so the unit is sent along and the numbers are converted.
+- **Two numbers of one reading** are joined by their time. One without the other isn't saved, and the answer says how many.
+- **Never twice:** the id of a reading is made from the person, its time and its numbers (`idOf`), and one typed by hand is known by its minute and numbers.
+- **Changed in Lauva:** it stays as it is. One corrected in Health comes as a new one.
+- **Deleted in Lauva:** one that came from Health stays deleted. Its id is kept in the setting `pressureDeleted`.
 - **Stored in:** [data model → Blood pressure](data-model.md#blood-pressure).
 
 ## Workout
