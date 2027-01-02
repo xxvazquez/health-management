@@ -1,6 +1,5 @@
-import type { Row } from "@/data/tables";
 import { addDays, daysBetween, WEEKDAYS, weekday } from "../time";
-import { FEELINGS, feltOn, type Feeling } from "../symptoms/feelings";
+import type { Scale } from "../symptoms/feelings";
 import type { Symptom } from "../symptoms/symptoms";
 import { PHASES, phasesOf, type Phase } from "./stools";
 import { shareChanges, type Point } from "./statistics";
@@ -159,9 +158,9 @@ const levelOf = (n: number) => (n < 3 ? 0 : n > 3 ? 2 : 1);
 export type Levels = number[];
 export const daysIn = (levels: Levels) => levels.reduce((sum, n) => sum + n, 0);
 
-/** The answers to one question: in all, month by month, and by phase of every finished cycle. */
+/** The answers on one slider: in all, month by month, and by phase of every finished cycle. */
 export interface Felt {
-  id: Feeling;
+  id: string;
   name: string;
   levels: Levels;
   /** The same of the time before, with its days. Null with too few earlier answers to compare. */
@@ -170,14 +169,10 @@ export interface Felt {
   phases: Levels[] | null;
 }
 
-/** Every question that was answered from the week `start` on. */
-export function feltOf(checkins: Row[], period: string[], weeks: Weeks, start: number): Felt[] {
-  return FEELINGS.flatMap(({ id, name }) => {
-    const ever = checkins.flatMap((row) => {
-      const date = String(row.date);
-      const n = feltOn(checkins, date, id);
-      return n === null || date > weeks.today ? [] : [{ date, level: levelOf(n) }];
-    });
+/** Everything on a slider that was answered from the week `start` on. What is archived isn't there. */
+export function feltOf(scales: Scale[], period: string[], weeks: Weeks, start: number): Felt[] {
+  return scales.flatMap(({ id, name, on, byDay }) => {
+    const ever = on ? [...byDay].filter(([date]) => date <= weeks.today).map(([date, n]) => ({ date, level: levelOf(n) })) : [];
     const split = (days: { level: number }[]): Levels => LEVELS.map((_, level) => days.filter((day) => day.level === level).length);
     const looked = ever.filter(({ date }) => (weeks.of(date) ?? -1) >= start);
     if (!looked.length) return [];

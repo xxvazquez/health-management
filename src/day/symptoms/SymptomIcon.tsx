@@ -2,7 +2,6 @@ import { Drawing } from "../parts/Drawing";
 import { Icon } from "../parts/icons";
 import { draw } from "../parts/pictures";
 import { WordIcon } from "../stool/stoolIcons";
-import type { Feeling } from "./feelings";
 import { SYMPTOMS } from "./symptomPictures";
 
 /** What a symptom shows, by the words in its name. The first that fits counts, so what says more stands first. */
@@ -44,17 +43,21 @@ const ABOUT: [RegExp, keyof typeof SYMPTOMS][] = [
   [/stress|irrita|anger|angry/, "stress-symptom"],
   [/sad|low mood|cry/, "low-mood"],
   [/shut.?down|burn.?out/, "head-battery-low"],
-  [/switch|focus|concentrat|overwhelm/, "head-tangle"],
+  [/switch|overwhelm/, "head-tangle"],
+  [/focus|concentrat/, "accuracy-target"],
+  [/calm|relax|\bpatien/, "mood-calm"],
+  [/\bmotivat/, "mood-motivated"],
+  [/lonel/, "mood-lonely"],
   [/pain|ache|sore/, "pain-face"],
 ];
 /** What is felt there has its drawing in the sheet of a stool. */
 const BEHIND = /\banal\b/;
 
-/** What a symptom looks like, or a thermometer for one whose name says nothing that can be shown. */
-export function SymptomIcon({ name, size = 24 }: { name: string; size?: number }) {
+/** What a symptom looks like, or a thermometer for one whose name says nothing that can be shown. On a slider it is a slider. */
+export function SymptomIcon({ name, size = 24, scale }: { name: string; size?: number; scale?: boolean }) {
   const plain = name.toLowerCase();
   if (BEHIND.test(plain)) return <WordIcon word={/cramp/.test(plain) ? "Anal cramping" : "Anal pressure"} size={size} />;
-  const about = ABOUT.find(([words]) => words.test(plain))?.[1];
+  const about = ABOUT.find(([words]) => words.test(plain))?.[1] ?? (scale ? "mood-scale" : undefined);
   if (!about) return <Icon name="symptoms" size={size} />;
   return (
     <Drawing size={size} side={24}>
@@ -63,4 +66,5 @@ export function SymptomIcon({ name, size = 24 }: { name: string; size?: number }
   );
 }
 
-export const FeelingIcon = ({ feeling, size = 24 }: { feeling: Feeling; size?: number }) => (feeling === "overwhelm" ? <SymptomIcon name="Overwhelm" size={size} /> : <Icon name={feeling} size={size} />);
+/** The same for something on a slider. */
+export const FeelingIcon = ({ of: { id, name }, size = 24 }: { of: { id: string; name: string }; size?: number }) => (id === "mood" || id === "energy" ? <Icon name={id} size={size} /> : <SymptomIcon name={name} size={size} scale />);

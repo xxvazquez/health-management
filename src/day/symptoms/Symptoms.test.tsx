@@ -161,6 +161,52 @@ it("records how the day felt from 1 to 5, with its own note, and takes a number 
   await waitFor(() => expect(far.rows("checkins")).toMatchObject([{ note: "Calm", symptoms_note: "Long drive" }]));
 });
 
+it("adds a slider of one's own, answers it from 1 to 5 as the others, and never turns it into something to tap", async () => {
+  await open();
+  tap("Edit how you feel");
+  const edit = await sheet("Edit how you feel");
+  const add = async (name: string, answer: string) => {
+    tap("Add a feeling", edit);
+    const form = await sheet("New feeling");
+    fireEvent.change(within(form).getByRole("textbox", { name: "Name" }), { target: { value: name } });
+    fireEvent.change(within(form).getByRole("combobox", { name: "Answer" }), { target: { value: answer } });
+    return form;
+  };
+  tap("Save", await add("Focus", "scale"));
+  const slider = within(await screen.findByRole("group", { name: "Focus" }));
+  const [{ id, category_id }] = await waitFor(() => {
+    const found = far.rows("symptom_items").filter(({ name }) => name === "Focus");
+    expect(found).toHaveLength(1);
+    return found;
+  });
+  await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { feelingGroups: { [String(category_id)]: "scale" } } }));
+  // Its group is nowhere to be seen, and it isn't something to tap.
+  expect(screen.queryByText(/^Sliders \(/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Focus" })).toBeNull();
+
+  fireEvent.click(slider.getByRole("button", { name: "Focus 4" }));
+  await waitFor(() => expect(logs()).toEqual([[id, today, 4]]));
+  fireEvent.click(slider.getByRole("button", { name: "Focus 2" }));
+  await waitFor(() => expect(logs()).toEqual([[id, today, 2]]));
+  expect(within(screen.getByRole("region", { name: /^How you feel: / })).getByRole("button", { name: "Focus 2" })).toBeVisible();
+  fireEvent.click(slider.getByRole("button", { name: "Focus 2" }));
+  await waitFor(() => expect(logs()).toEqual([]));
+
+  // Archived, it comes back only as a slider.
+  tap("Archive Focus", edit);
+  fireEvent.click((await screen.findAllByRole("button", { name: "Archive" })).at(-1)!);
+  await waitFor(() => expect(far.rows("symptom_items").find((row) => row.id === id)).toMatchObject({ is_archived: true }));
+  const form = await add("focus", "tap");
+  fireEvent.change(within(form).getByRole("combobox", { name: "Group" }), { target: { value: "\n" } });
+  fireEvent.change(within(form).getByRole("textbox", { name: "New group" }), { target: { value: "Mind" } });
+  tap("Save", form);
+  expect(await within(form).findByText(/Archived/)).toBeVisible();
+  fireEvent.change(within(form).getByRole("combobox", { name: "Answer" }), { target: { value: "scale" } });
+  tap("Save", form);
+  await waitFor(() => expect(far.rows("symptom_items").find((row) => row.id === id)).toMatchObject({ is_archived: false, category_id }));
+  expect(far.rows("categories").filter(({ name }) => name === "Sliders (1–5)")).toHaveLength(1);
+});
+
 it("moves a group to How you feel with its records, and adds a feeling in a new group there", async () => {
   far.put("symptom_logs", { id: "l", user_id: ME, item_id: "h", date: today, value: null, updated_at: SAVED });
   await open();
@@ -209,7 +255,7 @@ it("shows the week of How you feel, and a tap on a box goes to its day", async (
   fireEvent.click(await within(strip).findByRole("button", { name: "Mood 2" }));
   await waitFor(() => expect(within(screen.getByRole("group", { name: "Mood" })).getByRole("button", { name: "Mood 2" })).toHaveAttribute("aria-pressed", "true"));
   tap("How you feel: back to today");
-  await waitFor(() => expect(screen.getByRole("group", { name: "Mood" }).querySelector(".knob")).toBeNull());
+  await waitFor(() => expect(screen.getByRole("group", { name: "Mood" }).querySelector(".full")).toBeNull());
   tap("How you feel week");
   expect(screen.queryByRole("region", { name: /^How you feel: / })).toBeNull();
 });

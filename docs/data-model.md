@@ -136,7 +136,7 @@ erDiagram
         uuid id PK
         uuid item_id FK
         date date
-        numeric value "how strong, 1 to 3, or empty"
+        numeric value "1 to 5 on a slider, else empty"
         timestamptz updated_at
     }
     CHECKINS {
@@ -151,9 +151,11 @@ erDiagram
 ```
 
 - **A day without a row is unknown.** It never means a day free of symptoms.
-- **`value` is empty** in what the app records. Older rows keep theirs. Up to 28 August 2026 it is always 1, so there it says nothing about how strong a symptom was.
+- **`value` of a slider** is the number chosen, from 1 to 5. Two rows of one slider on a day, from two phones, show the last changed, and the next tap leaves one.
+- **`value` of anything else is empty** in what the app records. Older rows keep theirs, how strong it was from 1 to 3. Up to 28 August 2026 it is always 1, so there it says nothing about how strong a symptom was.
 - **Two rows of one symptom on a day** count once, and a tap takes both away.
 - **An empty number in `checkins`** is a question without an answer, never a low one.
+- **Sliders of your own** are rows of `symptom_items`, all in one category that no screen shows. `feelingGroups` marks it with `"scale"`.
 - **Different columns of `checkins`** changed on two phones go together.
 - **Feelings that are there or not,** such as sadness, are symptoms too. `feelingGroups` in the [settings](#settings) says which groups stand below How you feel.
 
@@ -365,7 +367,7 @@ erDiagram
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z. The parts of the day stand under `supplements groups` once they were moved |
-| `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`. Absent = all stand on Symptoms |
+| `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`, and the category of the sliders of your own, with `"scale"`. Absent = all stand on Symptoms |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |

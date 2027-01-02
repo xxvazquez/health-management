@@ -38,7 +38,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
 | **Symptoms** | Tap one you have, and again to take it away. Each says when you had it last. One note a day for all of them |
 | **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them. The groups go from A to Z, or in your own order |
-| **How you feel** | Mood, energy and overwhelm from 1 to 5, each on a slider. Below them what you feel or not, such as sadness, and a note of its own |
+| **How you feel** | Mood, energy and overwhelm from 1 to 5, each on a slider, and sliders of your own. Below them what you feel or not, such as sadness, and a note of its own |
 | **What stands where** | A group of symptoms moves to How you feel, and back, with its pencil in Edit |
 | **Blood pressure** | The readings of each day, blue when low, red when high and grey when normal. The + adds one, and a tap on one changes or deletes it |
 | **From Apple Health** | A Shortcut on the iPhone sends the readings in Health by itself, by hand or on a day you choose. Only new ones are saved. Turned on in Settings, Apple Health |

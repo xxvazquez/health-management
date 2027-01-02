@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { saveGroupOrder } from "../parts/preferences";
+import { feel, scalesFrom } from "./feelings";
 import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, putOn, recordedByDay, renameGroup, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
 
 const DAY = "2026-12-20";
@@ -79,4 +80,17 @@ it("gives a group another name, or puts it together with the one that has it", (
   const groups = [{ id: "1", name: "Face" }, { id: "2", name: "Skin" }];
   expect(renameGroup(symptoms, groups, "1", "Head ")).toEqual([{ table: "categories", edit: { id: "1", name: "Head" } }]);
   expect(renameGroup(symptoms, groups, "1", "skin")).toEqual(["a", "b"].map((id) => ({ table: "symptom_items", edit: { id, category_id: "2" } })));
+});
+
+it("shows the last answer when two phones each gave one for a day, and leaves one behind when it is changed", () => {
+  const slider = { id: "f", name: "Focus", group: "g", on: true, scale: true as const };
+  const logs = [
+    { id: "1", item_id: "f", date: "2026-12-01", value: 5, updated_at: "2026-12-01T10:00:00Z" },
+    { id: "2", item_id: "f", date: "2026-12-01", value: 2, updated_at: "2026-12-01T09:00:00Z" },
+    { id: "3", item_id: "f", date: "2026-12-02", value: null, updated_at: "2026-12-02T09:00:00Z" },
+  ];
+  const focus = scalesFrom([{ date: "2026-12-01", mood: 3, energy: null }], [slider], logs);
+  expect(focus.map(({ name, byDay }) => [name, [...byDay]])).toEqual([["Mood", [["2026-12-01", 3]]], ["Energy", []], ["Overwhelm", []], ["Focus", [["2026-12-01", 5]]]]);
+  expect(feel(focus[3], "2026-12-01", 4, logs)).toEqual([{ table: "symptom_logs", edit: { id: "1", value: 4 } }, { table: "symptom_logs", remove: { id: "2" } }]);
+  expect(feel(focus[3], "2026-12-01", null, logs)).toEqual(["1", "2"].map((id) => ({ table: "symptom_logs", remove: { id } })));
 });

@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { addDays } from "../time";
 import { daysBefore, daysFrom, feltOf, markedOf, rhythmOf } from "./marked";
+import { scalesFrom } from "../symptoms/feelings";
 import { weeksOf } from "./weeks";
 
 const today = "2026-07-19";
@@ -55,6 +56,6 @@ it("compares with as long a time before, tells only a clear change, and keeps wh
 
 it("splits answers into low, middle and high, and never counts a day without one", () => {
   const days = [["2026-06-29", 1], ["2026-06-30", 2], ["2026-07-01", 3], ["2026-07-02", 5], ["2026-07-03", null]] as const;
-  const felt = feltOf(days.map(([date, mood]) => ({ date, mood })), period, weeks, weeks.count - 8);
+  const felt = feltOf(scalesFrom(days.map(([date, mood]) => ({ date, mood })), [], []), period, weeks, weeks.count - 8);
   expect(felt).toMatchObject([{ id: "mood", levels: [2, 1, 1], months: [{ month: "2026-06", levels: [2, 0, 0] }, { month: "2026-07", levels: [0, 1, 1] }] }]);
 });

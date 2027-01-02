@@ -11,8 +11,7 @@ import { OwnPeriod, PeriodChoice, type Chosen } from "../parts/PeriodChoice";
 import { Top } from "../parts/Top";
 import { useLeft } from "../parts/useLeft";
 import { namesFrom, type Stool } from "../stool/stool";
-import { useSymptoms } from "../symptoms/useSymptoms";
-import { FEELINGS } from "../symptoms/feelings";
+import { useScales, useSymptoms } from "../symptoms/useSymptoms";
 import { useWorkout } from "../workout/useWorkout";
 import { HomeWeeks } from "./HomeWeeks";
 import { MarkedWeeks } from "./MarkedWeeks";
@@ -36,12 +35,12 @@ export function Trends({ today, only, onStool, children }: { today: string; only
   const { exercises, lifts } = useWorkout();
   const symptoms = useSymptoms("symptoms");
   const feelings = useSymptoms("feelings");
-  const checkins = rows("checkins");
+  const scales = useScales();
   const home = useHome("home");
   const routines = useHome("routines");
   // Who did what says something only of two people.
   const homeShown = home.us.partner !== undefined && home.done.length > 0;
-  const { first } = weeksOf([...(stoolShown ? stools : []), ...(symptomsShown ? symptoms.logs : []), ...(feelingsShown ? [...feelings.logs, ...checkins.filter((row) => FEELINGS.some(({ id }) => typeof row[id] === "number"))] : []), ...(workoutShown ? lifts : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => String(date)), today);
+  const { first } = weeksOf([...(stoolShown ? stools : []), ...(symptomsShown ? symptoms.logs : []), ...(feelingsShown ? [...feelings.logs, ...scales.flatMap(({ byDay }) => [...byDay.keys()].map((date) => ({ date })))] : []), ...(workoutShown ? lifts : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => String(date)), today);
   // The same weeks until the first record or the day is another, so that a card calculates again only for records of its own.
   const weeks = useMemo(() => weeksOf([first], today), [first, today]);
   const [chosen, setChosen] = useLeft<Chosen>(only ? undefined : "trends period", { period: { n: 6, unit: "months" }, own: false });

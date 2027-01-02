@@ -9,6 +9,8 @@ export interface Symptom {
   /** The id of its group. */
   group: string;
   on: boolean;
+  /** Answered from 1 to 5 on a slider, instead of there or not. */
+  scale?: true;
 }
 
 export interface Group {
@@ -18,10 +20,15 @@ export interface Group {
 
 const ORDER = "symptoms";
 
-/** The two cards that are about how a person is: what they have, and how they feel. Each group stands on one of them. */
+/** The two cards that are about how a person is: what they have, and how they feel. Each group stands on one of them.
+ * The sliders of How you feel are in a group of their own, which is never shown. */
 export type SymptomCard = "symptoms" | "feelings";
 const FEELING_GROUPS = "feelingGroups";
-const feelingGroups = (preferences: Row | undefined) => (prefsOf(preferences)[FEELING_GROUPS] ?? {}) as Record<string, true | undefined>;
+const SCALES = "scale";
+/** The database has each name once, so this one isn't a word that a person would type for a group. */
+const SCALES_NAME = "Sliders (1–5)";
+const feelingGroups = (preferences: Row | undefined) => (prefsOf(preferences)[FEELING_GROUPS] ?? {}) as Record<string, true | typeof SCALES | undefined>;
+const isScales = (preferences: Row | undefined, group: string) => feelingGroups(preferences)[group] === SCALES;
 export const cardOf = (preferences: Row | undefined, group: string): SymptomCard => (feelingGroups(preferences)[group] ? "feelings" : "symptoms");
 /** Puts a group on a card. Only those below How you feel are kept. */
 export function putOn(preferences: Row | undefined, group: string, card: SymptomCard): Change {
@@ -30,11 +37,11 @@ export function putOn(preferences: Row | undefined, group: string, card: Symptom
 }
 
 /** The person's groups on one card, from A to Z or in the person's order. */
-export const groupsFrom = (categories: Row[], preferences: Row | undefined, card: SymptomCard): Group[] => groupsInOrder(preferences, card, categories.filter((row) => row.item_type === "symptom" && cardOf(preferences, String(row.id)) === card).map((row) => ({ id: String(row.id), name: String(row.name) })), (group) => group.id);
+export const groupsFrom = (categories: Row[], preferences: Row | undefined, card: SymptomCard): Group[] => groupsInOrder(preferences, card, categories.filter((row) => row.item_type === "symptom" && !isScales(preferences, String(row.id)) && cardOf(preferences, String(row.id)) === card).map((row) => ({ id: String(row.id), name: String(row.name) })), (group) => group.id);
 
 /** Every symptom in the person's order, the archived ones included. */
 export function symptomsFrom(items: Row[], preferences: Row | undefined): Symptom[] {
-  const all = items.map((item) => ({ id: String(item.id), name: String(item.name), group: String(item.category_id), on: !item.is_archived }));
+  const all = items.map((item) => ({ id: String(item.id), name: String(item.name), group: String(item.category_id), on: !item.is_archived, ...(isScales(preferences, String(item.category_id)) && { scale: true as const }) }));
   return inOrderOf(preferences, ORDER, sortedBy(all, (symptom) => symptom.name), (symptom) => symptom.id);
 }
 export const saveSymptomOrder = (preferences: Row | undefined, ids: string[]): Change => savePrefs(preferences, withOrder(preferences, ORDER, ids));
@@ -78,11 +85,11 @@ export function strengthOf(logs: Row[], id: string, day: string): number | null 
   return most > 1 || (most === 1 && day > LAST_UNGRADED) ? most : null;
 }
 
-/** Where another symptom already has this name, or null. One on the other card says `elsewhere`. A new one may have that of an archived one, which then comes back. */
-export function nameTaken(symptoms: Symptom[], name: string, id?: string, elsewhere?: (group: string) => string | undefined): string | null {
+/** Where another symptom already has this name, or null. One on the other card says `elsewhere`. A new one may have that of an archived one, which then comes back, but never as a slider when it was none, or the other way round. */
+export function nameTaken(symptoms: Symptom[], name: string, id?: string, elsewhere?: (group: string) => string | undefined, scale = false): string | null {
   const there = symptoms.find((symptom) => symptom.id !== id && sameWord(symptom.name, name));
   if (!there) return null;
-  return there.on ? (elsewhere?.(there.group) ?? "the list") : id ? "Archived" : null;
+  return there.on ? (elsewhere?.(there.group) ?? "the list") : id || !!there.scale !== scale ? "Archived" : null;
 }
 
 /** The group of this name, and what makes it when there is none. */
@@ -99,6 +106,19 @@ export function addSymptom(symptoms: Symptom[], groups: Group[], name: string, g
   const there = symptoms.find((symptom) => sameWord(symptom.name, name));
   if (there) return [...changes, { table: "symptom_items", edit: { id: there.id, is_archived: false, category_id } }];
   return [...changes, { table: "symptom_items", row: { id: crypto.randomUUID(), name: tidy(name), category_id, is_archived: false, created_date: today } }];
+}
+/** Adds a slider of the person's own, or brings back the archived one of that name. */
+export function addSlider(symptoms: Symptom[], categories: Row[], preferences: Row | undefined, name: string, today: string): Change[] {
+  const there = symptoms.find((symptom) => sameWord(symptom.name, name));
+  if (there) return [{ table: "symptom_items", edit: { id: there.id, is_archived: false } }];
+  const own = categories.filter((row) => row.item_type === "symptom");
+  const group = own.find((row) => isScales(preferences, String(row.id))) ?? own.find((row) => row.name === SCALES_NAME);
+  const id = String(group?.id ?? crypto.randomUUID());
+  return [
+    ...(group ? [] : [{ table: "categories", row: { id, item_type: "symptom", name: SCALES_NAME } } satisfies Change]),
+    ...(isScales(preferences, id) ? [] : [savePrefs(preferences, { [FEELING_GROUPS]: { ...feelingGroups(preferences), [id]: SCALES } })]),
+    { table: "symptom_items", row: { id: crypto.randomUUID(), name: tidy(name), category_id: id, is_archived: false, created_date: today } },
+  ];
 }
 /** Gives a symptom another name or group. Its records point to it, not to its name. */
 export function changeSymptom(id: string, groups: Group[], name: string, group: string): Change[] {

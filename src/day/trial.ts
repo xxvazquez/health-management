@@ -148,13 +148,15 @@ function sample(today: string, owner: string): [string, Row][] {
       const date = addDays(today, -ago);
       return symptoms.flatMap(([, , often], n): [string, Row][] => ((ago * ago * 7 + ago * (n + 3) * 11 + n * 31) % 101) / 101 < often / 30 ? [["symptom_logs", { id: id("b300", ago * 100 + n), user_id: owner, item_id: id("a300", n), date, value: null, updated_at: momentOf(date, "20:00") }]] : []);
     }),
-    ["user_preferences", { user_id: owner, prefs: { feelingGroups: { [id("a200", symptomGroups.indexOf("Mind"))]: true } }, updated_at: start }],
+    ["user_preferences", { user_id: owner, prefs: { feelingGroups: { [id("a200", symptomGroups.indexOf("Mind"))]: true, [id("a200", 50)]: "scale" } }, updated_at: start }],
+    ["categories", { id: id("a200", 50), user_id: owner, item_type: "symptom", name: "Sliders (1–5)" }],
+    ["symptom_items", { id: id("a300", 50), user_id: owner, name: "Focus", category_id: id("a200", 50), is_archived: false, updated_at: start }],
     // How each day felt, from 1 to 5, with a day without an answer now and then.
     ...Array.from({ length: 400 }, (_, i) => i + 1).flatMap((ago): [string, Row][] => {
       const date = addDays(today, -ago);
       if (ago !== 1 && (ago * 7) % 10 > 6) return [];
       const near = (middle: number, n: number) => Math.min(5, Math.max(1, middle + [0, 1, 0, -1, 0, -2, 1][(ago * n) % 7]));
-      return [["checkins", { user_id: owner, date, mood: near(4, 3), energy: near(3, 5), overwhelm: near(2, 2), ...(ago === 1 && { symptoms_note: "Back pain after a long drive, gone by the evening.", note: "Calm day, early to bed." }), updated_at: momentOf(date, "20:10") }]];
+      return [["symptom_logs", { id: id("b301", ago), user_id: owner, item_id: id("a300", 50), date, value: near(3, 4), updated_at: momentOf(date, "20:10") }], ["checkins", { user_id: owner, date, mood: near(4, 3), energy: near(3, 5), overwhelm: near(2, 2), ...(ago === 1 && { symptoms_note: "Back pain after a long drive, gone by the evening.", note: "Calm day, early to bed." }), updated_at: momentOf(date, "20:10") }]];
     }),
     // Twice on some days: mostly normal, sometimes high in the evening or low in the morning.
     ...[1, 2, 4, 5, 8, 11, 12, 15, 19, 23, 26, 30, 34, 41, 48, 56, 63, 71, 80, 92].flatMap((ago, i) => [pressure(ago, "08:20", 104 + ((i * 7) % 17) - (i % 5 === 3 ? 24 : 0), 66 + ((i * 5) % 9) - (i % 5 === 3 ? 10 : 0), i % 3 ? null : 62 + (i % 7)), ...(i % 2 ? [] : [pressure(ago, "20:45", 116 + ((i * 5) % 13) + (i % 4 ? 0 : 14), 71 + ((i * 3) % 8) + (i % 4 ? 0 : 10), null)])]),

@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
+import { shadeClass, shadeOf } from "./shade";
 import { STILL_PX } from "./useHold";
 
-/** A line with a stop for each number, at the right of a row. A tap or a drag chooses one, and a tap on the chosen one takes it away.
- * While nothing is chosen there is no knob, so an unanswered one never looks like an answer. */
+/** A bar with a part for each number, at the right of a row, filled up to the chosen one and darker the higher that is. A tap or a drag chooses one, and a tap on the chosen one takes it away.
+ * While nothing is chosen nothing is filled, so an unanswered one never looks like an answer. */
 export function Slider({ label, stops, value, onPick }: { label: string; stops: readonly number[]; value: number | null; onPick: (value: number | null) => void }) {
   const from = useRef<number | null>(null);
   /** After a drag the same finger doesn't tap as well. */
@@ -21,7 +22,7 @@ export function Slider({ label, stops, value, onPick }: { label: string; stops: 
   };
   return (
     <div
-      className="slider"
+      className={["slider", shown !== null && shadeClass(shadeOf(shown, stops[0], stops[stops.length - 1]))].filter(Boolean).join(" ")}
       role="group"
       aria-label={label}
       onPointerDown={(event) => {
@@ -43,7 +44,7 @@ export function Slider({ label, stops, value, onPick }: { label: string; stops: 
     >
       {stops.map((stop) => (
         <button key={stop} aria-label={`${label} ${stop}`} aria-pressed={value === stop} onClick={() => !dragged.current && onPick(value === stop ? null : stop)}>
-          <i className={shown === stop ? "knob" : undefined}>{shown === stop && stop}</i>
+          <i className={shown !== null && stop <= shown ? "full" : undefined}>{shown === stop && stop}</i>
         </button>
       ))}
     </div>

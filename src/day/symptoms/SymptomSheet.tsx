@@ -18,26 +18,39 @@ import { CALLED, WhichCard } from "./useSymptoms";
 export interface SymptomWords {
   name?: string;
   group?: string;
+  scale?: boolean;
 }
 export interface GroupWords {
   name?: string;
   card?: SymptomCard;
 }
 
-/** The sheet for one symptom or feeling: its name and its group, one there is or a new one, but none of those that stand `elsewhere`. Without `symptom` it is for a new one. */
-export function SymptomSheet({ symptom, unsaved, field, groups, elsewhere, taken, onDelete, onSave, onClose }: { symptom?: { id: string; name: string; group: string }; unsaved?: SymptomWords; field?: RefObject<HTMLInputElement | null>; groups: string[]; elsewhere: string[]; taken: (name: string) => string | null; onDelete?: () => void; onSave: (name: string, group: string) => Promise<boolean>; onClose: () => void }) {
+/** The sheet for one symptom or feeling: its name and its group, one there is or a new one, but none of those that stand `elsewhere`. Without `symptom` it is for a new one.
+ * A new feeling can be a slider, which has no group. That never changes afterwards, because its records are numbers. */
+export function SymptomSheet({ symptom, unsaved, field, groups, elsewhere, taken, onDelete, onSave, onClose }: { symptom?: { id: string; name: string; group: string; scale?: true }; unsaved?: SymptomWords; field?: RefObject<HTMLInputElement | null>; groups: string[]; elsewhere: string[]; taken: (name: string, scale: boolean) => string | null; onDelete?: () => void; onSave: (name: string, group: string, scale: boolean) => Promise<boolean>; onClose: () => void }) {
   const card = useContext(WhichCard);
   const before = symptom?.group ?? "";
   const name = useWord(undefined, symptom?.name, undefined, unsaved?.name);
   const [group, setGroup] = useState(unsaved?.group ?? before);
-  const changed = group !== before;
+  const [scale, setScale] = useState(symptom ? !!symptom.scale : (unsaved?.scale ?? false));
+  const turned = !symptom && scale;
+  const changed = turned || (!scale && group !== before);
   const away = elsewhere.some((other) => sameWord(other, group));
-  useKeepUnsaved<SymptomWords>(card, symptom?.id, changed || name.changed ? { ...(name.changed && { name: name.word }), ...(changed && { group }) } : null);
+  useKeepUnsaved<SymptomWords>(card, symptom?.id, changed || name.changed ? { ...(name.changed && { name: name.word }), ...(group !== before && { group }), ...(turned && { scale }) } : null);
   return (
-    <NameSheet title={`${symptom ? "Edit" : "New"} ${CALLED[card].one}`} tone={card} name={name} field={field} ready={group.trim() !== "" && !away} changed={changed} onDelete={onDelete} onSave={() => (name.isIn(taken(name.word)) ? undefined : onSave(name.word, group))} onClose={onClose}>
-      <OwnChoice label="Group" value={group} words={groups} none="Choose" onPick={setGroup} />
-      {away && <Hint>{`This group is in ${AREAS[card === "symptoms" ? "feelings" : "symptoms"].name}.`}</Hint>}
-      {name.fine && !group.trim() && <Hint>Choose a group, or type a new one.</Hint>}
+    <NameSheet title={`${symptom ? "Edit" : "New"} ${CALLED[card].one}`} tone={card} name={name} field={field} ready={scale || (group.trim() !== "" && !away)} changed={changed} onDelete={onDelete} onSave={() => (name.isIn(taken(name.word, scale)) ? undefined : onSave(name.word, group, scale))} onClose={onClose}>
+      {card === "feelings" && !symptom && (
+        <Field label="Answer">
+          <select value={scale ? "scale" : "tap"} onChange={({ target }) => setScale(target.value === "scale")}>
+            <option value="tap">On or off</option>
+            <option value="scale">Slider from 1 to 5</option>
+          </select>
+          <Icon name="choose" size={16} />
+        </Field>
+      )}
+      {!scale && <OwnChoice label="Group" value={group} words={groups} none="Choose" onPick={setGroup} />}
+      {!scale && away && <Hint>{`This group is in ${AREAS[card === "symptoms" ? "feelings" : "symptoms"].name}.`}</Hint>}
+      {!scale && name.fine && !group.trim() && <Hint>Choose a group, or type a new one.</Hint>}
     </NameSheet>
   );
 }

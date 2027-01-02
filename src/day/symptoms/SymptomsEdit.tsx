@@ -13,31 +13,37 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { SortedSection } from "../parts/SortedSection";
 import { useForm } from "../parts/unsaved";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
-import { addSymptom, arrange, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
+import { sameWord, tidy } from "../parts/words";
+import { addSlider, addSymptom, arrange, cardOf, changeSymptom, groupsFrom, nameTaken, orderWithin, renameGroup, saveSymptomOrder, symptomsFrom, withCard, type Group, type Symptom } from "./symptoms";
+import { FEELINGS } from "./feelings";
 import { SymptomIcon } from "./SymptomIcon";
 import { SymptomGroupSheet, SymptomSheet, type GroupWords, type SymptomWords } from "./SymptomSheet";
 import { CALLED, useSymptoms } from "./useSymptoms";
+
+/** What the heading above the sliders is kept by. */
+const SLIDERS = "edit feelings sliders";
 
 /** What the person taps on one card, group by group: which are on the card, in what order, those archived, and new ones. The pencil of a group changes its name and its card. */
 export function SymptomsEdit({ today, onClose }: { today: string; onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { card, other, symptoms, groups, all, logs } = useSymptoms();
+  const { card, other, symptoms, sliders, groups, all } = useSymptoms();
+  const both = [...sliders, ...symptoms];
   const called = CALLED[card];
-  const form = useForm<SymptomWords, Symptom>(card, (id) => symptoms.find((symptom) => symptom.id === id));
+  const form = useForm<SymptomWords, Symptom>(card, (id) => both.find((symptom) => symptom.id === id));
   const groupForm = useForm<GroupWords, Group>(`${card} groups`, (id) => groups.find((group) => group.id === id));
   const [deleting, setDeleting] = useState<Symptom | null>(null);
   const { opened, adding, leave } = form;
   const group = groupForm.opened;
-  useCloseWhenGone(opened !== null && !symptoms.some(({ id }) => id === opened.id), leave);
+  useCloseWhenGone(opened !== null && !both.some(({ id }) => id === opened.id), leave);
   useCloseWhenGone(group !== null && !groups.some(({ id }) => id === group.id), groupForm.leave);
 
-  const unused = (symptom: Symptom) => !logs.some((log) => log.item_id === symptom.id);
+  const unused = (symptom: Symptom) => !all.logs.some((log) => log.item_id === symptom.id);
   const nameOf = (id: string) => groups.find((one) => one.id === id)?.name ?? "";
   /** The lists as they are stored at that moment. */
   const stored = async () => {
     const [items, categories, [preferences]] = await Promise.all([read("symptom_items"), read("categories"), read("user_preferences")]);
-    return { symptoms: symptomsFrom(items, preferences), groups: [...groupsFrom(categories, preferences, card), ...groupsFrom(categories, preferences, other)], preferences };
+    return { symptoms: symptomsFrom(items, preferences), groups: [...groupsFrom(categories, preferences, card), ...groupsFrom(categories, preferences, other)], categories, preferences };
   };
   const order = (ids: string[]) =>
     change(async () => {
@@ -57,7 +63,8 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
   /** A group that nothing is in any more isn't shown, so its name is free on both cards. */
   const isUsed = (among: Symptom[], id: string) => among.some((symptom) => symptom.group === id);
   const elsewhere = all.groups.filter(({ id }) => isUsed(all.symptoms, id) && !groups.some((one) => one.id === id)).map((one) => one.name);
-  const archived = symptoms.filter((symptom) => !symptom.on);
+  const archived = both.filter((symptom) => !symptom.on);
+  const scales = sliders.filter(({ on }) => on);
   /** The groups that stand on the card. */
   const shown = groups.filter(({ id }) => symptoms.some((symptom) => symptom.on && symptom.group === id));
   /** Each group with its symptoms, in one list, so that a symptom can be moved from one to another. */
@@ -109,7 +116,16 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
         }
       >
         {failed && <NotSaved />}
-        {symptoms.length === 0 && <Quiet>{`No ${called.many} yet. Add one with +${card === "feelings" ? `, or bring a group over from ${AREAS.symptoms.name}: tap its pencil in ${CALLED.symptoms.edit}` : ""}.`}</Quiet>}
+        {both.length === 0 && <Quiet>{`No ${called.many} yet. Add one with +${card === "feelings" ? `, or bring a group over from ${AREAS.symptoms.name}: tap its pencil in ${CALLED.symptoms.edit}` : ""}.`}</Quiet>}
+        {scales.length > 0 && (
+          <EditList
+            label="Sliders"
+            items={[{ key: SLIDERS, name: "Sliders", on: true, head: <SortedSection name="Sliders" items={scales} keep={SLIDERS} onOrder={(ids) => void order(ids)}>{null}</SortedSection> }, ...scales.map((one) => ({ ...item(one), under: [SLIDERS] }))]}
+            onArchive={archive}
+            onOrder={(keys) => order(keys.filter((key) => key !== SLIDERS))}
+            settle={(keys) => [SLIDERS, ...keys.filter((key) => key !== SLIDERS)]}
+          />
+        )}
         {items.length > 0 && <EditList label={AREAS[card].name} items={items} onArchive={archive} onOrder={move} settle={settle} />}
         {archived.length > 0 && <EditList items={archived.map(item)} onArchive={archive} />}
       </Sheet>
@@ -122,12 +138,13 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
           field={form.field}
           groups={groups.filter(({ id }) => isUsed(symptoms, id)).map((one) => one.name)}
           elsewhere={elsewhere}
-          taken={(name) => nameTaken(all.symptoms, name, opened?.id, (group) => (groups.some(({ id }) => id === group) ? undefined : AREAS[other].name))}
+          taken={(name, scale) => (FEELINGS.some((one) => sameWord(one.name, name)) ? AREAS.feelings.name : nameTaken(all.symptoms, name, opened?.id, (group) => (both.some((one) => one.group === group) ? undefined : AREAS[other].name), scale))}
           onDelete={opened && unused(opened) ? () => (leave(), setDeleting(opened)) : undefined}
-          onSave={(name, to) =>
+          onSave={(name, to, scale) =>
             saved(
               change(async () => {
                 const now = await stored();
+                if (scale) return opened ? [{ table: "symptom_items", edit: { id: opened.id, name: tidy(name) } }] : addSlider(now.symptoms, now.categories, now.preferences, name, today);
                 return withCard(opened ? changeSymptom(opened.id, now.groups, name, to) : addSymptom(now.symptoms, now.groups, name, to, today), now.preferences, card);
               }),
               leave,

@@ -457,10 +457,10 @@ The two cards share every file.
 | File in [`src/day/symptoms/`](../src/day/symptoms/) | Responsible for |
 |---|---|
 | `symptoms.ts` | **Start here.** Groups, which card each stands on (`cardOf`), order, what a tap changes, adding and renaming |
-| `feelings.ts` | Mood, Energy and Overwhelm, and their scale |
+| `feelings.ts` | Mood, Energy and Overwhelm, the sliders of your own, and their scale |
 | `useSymptoms.ts` | What one card has and its days, ready for the screen, and its words, such as "Add a feeling" (`CALLED`) |
 | `useSymptomsDay.tsx` | Each card, its window and its calendar |
-| `SymptomsCard.tsx`, `Felt.tsx`, `DayNote.tsx` | The rows to tap, the three sliders, and the note of the day |
+| `SymptomsCard.tsx`, `Felt.tsx`, `DayNote.tsx` | The rows to tap, the sliders, and the note of the day |
 | `SymptomsEdit.tsx`, `SymptomSheet.tsx` | Edit symptoms, and one symptom or group |
 | `SymptomIcon.tsx` | Which picture each symptom has |
 

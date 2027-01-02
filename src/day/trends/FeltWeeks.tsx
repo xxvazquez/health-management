@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useData } from "@/data/DataProvider";
 import { some } from "../../../supabase/functions/_shared/records";
 import { Footnote, Reading } from "../parts/Charts";
 import { Flow } from "../parts/Flow";
@@ -10,6 +9,7 @@ import { Shares, Split } from "../parts/Shares";
 import { Sheet } from "../parts/Sheet";
 import { Told } from "../parts/Told";
 import { FeelingIcon } from "../symptoms/SymptomIcon";
+import { useScales } from "../symptoms/useSymptoms";
 import { monthName, shortMonth } from "../time";
 import { ALL_CYCLES, daysIn, feltOf, LEAST_DAYS, LEVELS, PHASES_NOTE, type Felt, type Levels } from "./marked";
 import { PHASES } from "./stools";
@@ -26,7 +26,7 @@ const Bar = ({ name, levels }: { name: string; levels: Levels }) => <Shares name
 /** The answers to one question, month by month and in each phase of the cycle. */
 function FeltSheet({ felt, weeks, start, choice, onClose }: { felt: Felt; weeks: Weeks; start: number; choice: Choice; onClose: () => void }) {
   return (
-    <Sheet title={felt.name} icon={<FeelingIcon feeling={felt.id} size={20} />} tone="feelings" onClose={onClose}>
+    <Sheet title={felt.name} icon={<FeelingIcon of={felt} size={20} />} tone="feelings" onClose={onClose}>
       <OwnPeriod {...choice} />
       <Reading value={some(daysIn(felt.levels), "day")} when="with an answer">
         <PeriodChoice {...choice} />
@@ -57,14 +57,14 @@ function FeltSheet({ felt, weeks, start, choice, onClose }: { felt: Felt; weeks:
 /** How often each number of How you feel was low, in the middle or high, out of the days with an answer, and never an average. */
 export function FeltWeeks({ period, weeks, start, choice }: { period: string[]; weeks: Weeks; start: number; choice: Choice }) {
   const [open, setOpen] = useState<string | null>(null);
-  const checkins = useData().rows("checkins");
-  const felt = useMemo(() => feltOf(checkins, period, weeks, start), [checkins, period, weeks, start]);
+  const scales = useScales();
+  const felt = useMemo(() => feltOf(scales, period, weeks, start), [scales, period, weeks, start]);
   const opened = felt.find(({ id }) => id === open);
   if (!felt.length) return <Quiet>No mood, energy or overwhelm recorded in these weeks</Quiet>;
   return (
-    <Section heading="Mood, energy and overwhelm" keep="trends felt">
+    <Section heading="From 1 to 5" keep="trends felt">
       {felt.map(({ id, name, levels }) => (
-        <Told key={id} id={id} icon={<FeelingIcon feeling={id} size={20} />} name={name} value={some(daysIn(levels), "day")} onOpen={() => setOpen(id)}>
+        <Told key={id} id={id} icon={<FeelingIcon of={{ id, name }} size={20} />} name={name} value={some(daysIn(levels), "day")} onOpen={() => setOpen(id)}>
           <Split says={says(levels)} slices={slices(levels)} tall />
         </Told>
       ))}

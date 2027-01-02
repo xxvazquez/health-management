@@ -96,7 +96,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
 | `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, which card a group stands on, the note of a day |
-| | `feelings.ts` | Mood, energy and overwhelm: their numbers, and what a day has |
+| | `feelings.ts` | Everything on a slider, those of the person too: the numbers, what a day has, and saving it |
 | | `SymptomsCard`, `Felt`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | For both cards: the card, its sliders, its note, its Edit, the sheet for a symptom and the card of a group, the picture of each |
 | | `useSymptoms.ts` | What one of the two cards has, its groups and everything recorded for them. `WhichCard` says which card |
 | `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be typed, what deleting one remembers |
@@ -261,12 +261,14 @@ Every section except Type can also be archived as a whole.
 
 ## How you feel
 
-The same card as [Symptoms](#symptoms), from the same code, with three sliders above its rows.
+The same card as [Symptoms](#symptoms), from the same code, with sliders above its rows.
 
 | What | Rule |
 |---|---|
 | Mood, Energy, Overwhelm | From 1, which is low, to 5 (`feelings.ts`). A tap or a drag on the slider chooses a number, and a tap on the chosen one takes it away |
-| One without an answer | Has no knob. It is unknown, never a 1 |
+| Sliders of your own | Added in Edit with **Answer** on "Slider from 1 to 5". They stand below Overwhelm and everywhere Overwhelm does: the week, the calendar and Trends. They can be renamed, moved among each other and archived |
+| On or off, or a slider | Chosen for a new one and never changed afterwards, because its records are numbers. Nor does an archived one come back as the other kind |
+| One without an answer | Has nothing filled and no number. It is unknown, never a 1 |
 | The rows below | Felt or not, such as sadness. They are symptoms whose group stands on this card, and everything said about symptoms holds for them |
 | Which groups | Those the person puts here: **Card** in the sheet of a group, in the Edit of either card. Their records go along, because they stay as they are |
 | The note | One for each day, apart from the one about symptoms |
@@ -758,7 +760,7 @@ Both only count days with a record. They say when something was recorded more or
 |---|---|
 | **Days with symptoms, or feelings** | Each with a small column for every week, out of 7, and "14 of 90 days" at the right. Those of most days stand first |
 | **Beside the time before** | Below each name "9 of 28 before": as many days earlier as the period has, or as long as there are records, but at least half of it. On top the same for the days with any of them. What clearly changed stands first, with "Recorded more often" or "Recorded less often" |
-| **Mood, energy and overwhelm** | How many of the answered days were 1–2, 3 and 4–5, never an average. On How you feel only |
+| **From 1 to 5** | For Mood, Energy, Overwhelm and each slider of your own, how many of the answered days were 1–2, 3 and 4–5, never an average. On How you feel only |
 | **One symptom or feeling, opened** | Its days or weeks with the last one, now and before, days in a row and between, by weekday from 8 weeks on, and the phases of the cycle |
 | **Days in a row, days without a record between** | For how many days in a row it is recorded, and how many days pass without a record until the next: the usual number, how often each, and the longest with its days. From 3 pauses on. What began before the period and ended in it counts whole. The pause up to today isn't over, so it is told only once it is the longest |
 | **A number, opened** | Its answers beside those of the time before, joined by bands, when that has 7 answered days or more, its months, and the phases of the cycle |
@@ -795,7 +797,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `marked.ts` | On how many days each symptom and feeling was recorded, how often an answer was low, in the middle or high, and both by phase |
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
 | `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
-| `FeltWeeks` | Mood, energy and overwhelm on the card of How you feel |
+| `FeltWeeks` | What is answered from 1 to 5 on the card of How you feel |
 | `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
@@ -858,7 +860,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Section`, `KeepSections` | A group with a band above it. Every one opens and closes with a tap on its name. One with a `keep` stays as it was left, on every device (`turned` in the preferences): those on the cards and in Trends. `useKept` is the same for a card |
 | `Fold` | The name a tap opens and closes, with its arrow. Sections and cards have it. Without `open` it opens a calendar, whose icon stands there instead |
 | `shade.ts` | How dark the box of a number is, from 1 to 5, in the week and in the calendar |
-| `Slider` | A line with a stop for each number, at the right of a row. Without an answer it has no knob |
+| `Slider` | A bar with a part for each number, at the right of a row, filled up to the answer. Without one nothing is filled |
 | `Boxes` | A group of choices in small boxes, as large as the icon of a row, for numbers, days and icons |
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right. More than planned says how many times (`over`) |
 | `Choices` | What both have in common: the heading, and holding one to move it |

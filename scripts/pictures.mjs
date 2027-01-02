@@ -11,7 +11,7 @@ const USED = {
 };
 
 /** For symptoms, from UIX Icons. */
-const SYMPTOMS = { uix: ["1.2.0", ["headache", "head-bandage", "migraine", "throat", "heartburn", "stomach-ache", "belly-pad", "bloating", "appetite-loss", "bad-odor", "uterus", "sore-throat", "cough", "dizziness", "mood-tired", "fatigue", "sleepy", "insomnia", "anxiety-symptom", "stress-symptom", "low-mood", "broken-nail", "toes", "neck-pain", "back-pain", "spine-curve", "joint-pain", "shoulder-pain", "chest-pain", "nerve-pain", "toothache", "head-battery-low", "head-tangle", "brain-fog", "dry-mouth", "thirst", "vomiting", "fever", "pain-face"]] };
+const SYMPTOMS = { uix: ["1.2.0", ["headache", "head-bandage", "migraine", "throat", "heartburn", "stomach-ache", "belly-pad", "bloating", "appetite-loss", "bad-odor", "uterus", "sore-throat", "cough", "dizziness", "mood-tired", "fatigue", "sleepy", "insomnia", "anxiety-symptom", "stress-symptom", "low-mood", "broken-nail", "toes", "neck-pain", "back-pain", "spine-curve", "joint-pain", "shoulder-pain", "chest-pain", "nerve-pain", "toothache", "head-battery-low", "head-tangle", "brain-fog", "dry-mouth", "thirst", "vomiting", "fever", "pain-face", "accuracy-target", "mood-calm", "mood-motivated", "mood-lonely", "mood-scale"]] };
 
 /** Each picture as a line of a file. Only the shapes, and which are filled: how thick a line is comes from where the picture stands. */
 async function linesOf(used) {
