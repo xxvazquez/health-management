@@ -30,8 +30,8 @@ export function WorkoutCard({ day, today, exercises, done, week, tools, line, lo
     const change = moreThanBefore(lifts, one);
     return (
       <>
+        {!!change && <span className={change < 0 ? "compare less" : "compare"}><Icon name={change > 0 ? "up" : "down"} size={16} /></span>}
         <span className="lifted">{amount(one, byId(id))}</span>
-        <span className={change && change < 0 ? "compare less" : "compare"}>{!!change && <Icon name={change > 0 ? "up" : "down"} size={16} />}</span>
       </>
     );
   };

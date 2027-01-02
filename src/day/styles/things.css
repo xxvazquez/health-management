@@ -32,8 +32,8 @@
 .day .who span { padding: 4px 0; border-radius: var(--round-small); background: var(--field); font-size: var(--tiny); line-height: 1.36; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
 /* A weight is what matters in its row: as large as the name, and darker than what is said about it. */
 .day .lifted { font-size: var(--text); color: var(--k); }
-/* Whether it was more or less than the time before. Without a change its place stays empty, so the weights stand below each other. */
-.day .compare { width: 16px; color: var(--more); }
+/* Whether it was more or less than the time before. It stands before the weight, so that every weight ends at the margin. */
+.day .compare { color: var(--more); }
 .day .compare.less { color: var(--less); }
 .day .called:has(~ .since > .lifted) { flex-basis: 6em; }
 /* A heading inside a group: a band as high as that of the group, and paler. */
