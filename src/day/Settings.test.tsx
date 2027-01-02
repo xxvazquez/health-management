@@ -16,9 +16,6 @@ const { DemoScreen } = await import("./DemoScreen");
 const everything = { exportedAt: "2026-12-24T10:00:00Z", userId: "me", tables: { journal_entries: [{ id: "j1" }], stool_logs: [] }, totalRows: 1 };
 
 beforeEach(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
   auth.getSession.mockResolvedValue({ data: { session }, error: null });
   buildExport.mockReset().mockResolvedValue(everything);
   downloadFile.mockReset();

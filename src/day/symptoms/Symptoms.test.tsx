@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it } from "vitest";
 import { leaveScreen } from "@/testing/leaveScreen";
 import type { Source } from "@/data/DataProvider";
 import { imitateServer } from "@/data/imitation";
@@ -17,11 +17,6 @@ let far: ReturnType<typeof imitateServer>;
 let source: Source;
 let n = 0;
 
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-});
 beforeEach(async () => {
   far = imitateServer();
   source = { store: await openStore(`symptoms-${++n}`), server: far.server, owner: ME };

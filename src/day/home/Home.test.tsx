@@ -18,9 +18,6 @@ let source: Source;
 let n = 0;
 
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
   window.scrollTo = () => undefined;
 });
 beforeEach(async () => {

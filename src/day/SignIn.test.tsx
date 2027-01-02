@@ -12,7 +12,6 @@ const { DayScreen } = await import("./DayScreen");
 const { DemoScreen } = await import("./DemoScreen");
 
 beforeEach(() => {
-  HTMLDialogElement.prototype.showModal ??= () => undefined;
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
   savedSession.mockReturnValue(null);
 });

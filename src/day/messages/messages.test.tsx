@@ -19,9 +19,6 @@ let n = 0;
 const note = (id: string, from: string, at: string, body: string, more: Row = {}): Row => ({ id, user_id: ME, sender_id: from, recipient_id: from === ME ? HER : ME, thread_root_id: null, category: "note", subject: null, body, created_at: at, last_message_at: at, sender_read_at: null, recipient_read_at: null, sender_favourited: false, recipient_favourited: false, reply_to_id: null, sender_tapback: null, recipient_tapback: null, ...more });
 
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
   window.scrollTo = () => undefined;
   Element.prototype.scrollTo = () => undefined;
 });

@@ -8,7 +8,6 @@ const { auth, session } = await import("./testAccount");
 // The link is read when the app loads.
 window.location.hash = "#access_token=x&type=recovery";
 const { DayScreen } = await import("./DayScreen");
-HTMLDialogElement.prototype.showModal ??= () => undefined;
 
 it("sets a new password before it opens Day", async () => {
   auth.getSession.mockResolvedValue({ data: { session }, error: null });

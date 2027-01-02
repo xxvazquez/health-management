@@ -12,6 +12,10 @@ if (typeof window !== "undefined") {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof IntersectionObserver;
+  // It can’t open a dialog either.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
 }
 
 // Tests never reach a server: one that needs an answer brings its own fetch.

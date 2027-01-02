@@ -19,9 +19,6 @@ let n = 0;
 const today = dayOf(new Date());
 
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
   // Where a letter stands on the screen, which jsdom doesn’t know.
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
   Range.prototype.getBoundingClientRect = () => new DOMRect();
