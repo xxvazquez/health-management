@@ -1,7 +1,7 @@
 /* Trends. */
 /* Which months it is about. A period of one's own is chosen in a row below. */
 .day .covers .fields { box-shadow: inset 0 1px var(--line); }
-.day .body > .fields { box-shadow: inset 0 -1px var(--line); }
+.day .body > .fields:has(+ .reading) { box-shadow: inset 0 -1px var(--line); }
 /* Its smaller letters stand on the same line as those of the title. */
 .day .card > h2 small { display: flex; gap: 10px; margin: calc((var(--lead) - 1em) * .73) 0 0 auto; color: inherit; white-space: nowrap; }
 .day .c-stool > .graph { margin-bottom: 12px; }
