@@ -425,6 +425,10 @@ it("takes the same name with another plan, and never minds an archived one", asy
   expect(within(added).queryByRole("alert")).toBeNull();
   await press("Save", added);
   await waitFor(() => expect(far.rows("home_tasks").at(-1)).toMatchObject({ name: "Bathroom", repeat: "weekly", every: 2 }));
+  // Back again it would stand there twice.
+  await press("Bring back Bathroom");
+  expect(await screen.findByText("Bathroom is in Weekly already.")).toBeVisible();
+  expect(far.rows("home_tasks").find((row) => row.id === "old")).toMatchObject({ is_archived: true });
 });
 
 it("plans a task of some days on all five once it is for working days", async () => {

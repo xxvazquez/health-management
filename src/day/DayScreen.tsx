@@ -129,8 +129,8 @@ function Day({ account, first }: { account?: Account; first: Place }) {
   const dayIn = (area?: Dated) => (area ? (choices[area] ?? today) : day);
   const [open, setOpen] = useState<Open | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  // The link in an email of home reminders ends in #shared, and a notification names its message. A home task or a message that wasn't saved opens again on Home.
-  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || calledTo() || unsavedIn(owner, "home") || unsavedIn(owner, "messages") ? "shared" : first === "day" ? undefined : first));
+  // The link in an email of home reminders ends in #shared, and a notification names its message. A home task, a group or a message that wasn't saved opens again on Home.
+  const [led] = useState<Place | undefined>(() => (window.location.hash === "#shared" || calledTo() || unsavedIn(owner, "home") || unsavedIn(owner, "home groups") || unsavedIn(owner, "messages") ? "shared" : first === "day" ? undefined : first));
   const [place, setPlace] = useLeft<Place>("place", first, led);
   /** The places that were looked at. Each stays as it was left while another is shown. */
   const [seen, setSeen] = useState<Place[]>([place]);

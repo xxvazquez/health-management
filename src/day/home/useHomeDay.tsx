@@ -27,8 +27,8 @@ function useCard(list: ListName, { day, today, record, tools, line, onTrends }: 
   const [picked, setPicked] = useState<{ day: string; month: string } | null>(null);
   const month = picked?.day === day ? picked.month : day.slice(0, 7);
   const onMonth = (month: string) => setPicked({ day, month });
-  // A task that was being written when the phone closed the app opens again.
-  const [open, setOpen] = useState<"edit" | "print" | null>(() => (unsavedIn(owner, list, (id) => tasks.some((task) => task.id === id)) ? "edit" : null));
+  // A task or a group that was being written when the phone closed the app opens again.
+  const [open, setOpen] = useState<"edit" | "print" | null>(() => (unsavedIn(owner, list, (id) => tasks.some((task) => task.id === id)) || unsavedIn(owner, `${list} groups`, (id) => tasks.some((task) => task.category === id && !task.archived)) ? "edit" : null));
   /** Kept here, so that a second tap still takes back what was filled in from paper after a look at another place. */
   const [filled] = useState<Filled>(() => new Map());
   const folding = useFolding(list);

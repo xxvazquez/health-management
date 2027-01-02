@@ -136,3 +136,12 @@ it("opens a new exercise again with its own unit, and a stool choice in its sect
   await screen.findByRole("button", { name: "Edit stool" });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
+
+it("opens the group of a list again with the name that was typed", async () => {
+  far.put("home_tasks", { ...far.rows("home_tasks")[0], id: "wi", name: "Windows", category: "Bedroom" });
+  await editHome();
+  await press("Edit group Kitchen");
+  fireEvent.change(within(await sheet("Edit group")).getByLabelText("Name"), { target: { value: "Cooking" } });
+  again();
+  expect(within(await sheet("Edit group")).getByLabelText("Name")).toHaveValue("Cooking");
+});

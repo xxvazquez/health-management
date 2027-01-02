@@ -39,6 +39,8 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   /** Why a task went back to where it was, and how often one did. */
   const [refused, setRefused] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
+  /** Why an archived one wasn’t brought back. */
+  const [held, setHeld] = useState<string | null>(null);
   /** The printed page that is open, by its key. */
   const [page, setPage] = useState<string | null>(null);
   const opening = pages.find(({ key }) => key === page);
@@ -52,7 +54,12 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
     onOpen: () => setOpened(task),
     onDelete: task.archived && !used.has(task.id) ? () => setDeleting(task) : undefined,
   });
-  const archive = (id: string, archived: boolean) => void change(async () => [{ table: "home_tasks", edit: { id, is_archived: archived } }]);
+  const archive = (id: string, archived: boolean) => {
+    const task = tasks.find((one) => one.id === id);
+    const there = task && !archived ? nameTaken(tasks.filter((one) => one !== task), task) : null;
+    setHeld(there && `${task!.name} is in ${there} already.`);
+    if (!there) void change(async () => [{ table: "home_tasks", edit: { id, is_archived: archived } }]);
+  };
   /** What stands on the card. */
   const shown = groups(tasks.filter((one) => !one.archived && !one.paperOnly));
   const headings = { list: which, groups: shown.map(({ name }) => ({ key: name, name })) };
@@ -123,6 +130,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
   const archived = tasks.filter((task) => task.archived);
   const task = opened ?? undefined;
   useCloseWhenGone(opened !== null && !tasks.some(({ id }) => id === opened.id), leave);
+  useCloseWhenGone(groupForm.opened !== null && !own.some(({ id }) => id === groupForm.opened!.id), groupForm.leave);
   return (
     <>
       <Sheet
@@ -168,6 +176,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
             ))}
           </Section>
         )}
+        {held && <Hint>{held}</Hint>}
         {archived.length > 0 && <EditList items={archived.map(item)} onArchive={archive} />}
         {which === "routines" && <OldHabits />}
       </Sheet>
