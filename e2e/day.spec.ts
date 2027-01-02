@@ -451,7 +451,7 @@ test.describe("day", () => {
     await open("Add a one-off");
     await expect(page.getByRole("dialog", { name: "New one-off" })).toBeVisible();
     await open("Cancel");
-    await open("All by date");
+    await page.getByRole("button", { name: /^All by date/ }).click();
     await look("One-off symptoms");
     await done();
     await open("Add stool type 4");
