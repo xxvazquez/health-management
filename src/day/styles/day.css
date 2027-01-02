@@ -56,7 +56,7 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day .c-pressure { --s: #b9bf9f; --k: var(--ink); --gain: #828a66; }
 .day .c-workout { --s: #b0bccd; --k: var(--ink); --gain: #7a8ba5; }
 .day .c-home { --s: #85a9a3; --k: #263836; --gain: #66897f; }
-.day .c-routines { --s: #d3c9b3; --k: var(--ink); --gain: #968f7d; }
+.day .c-routines { --s: #d3c9b3; --k: var(--ink); --gain: #9a8462; }
 .day .c-period { --s: #c9a9ad; --k: var(--ink); --gain: #a57d83; }
 .day .c-messages { --s: var(--message); --k: var(--ink); }
 /* What belongs to the whole app, such as the calendar and Settings. */

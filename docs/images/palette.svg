@@ -52,9 +52,9 @@
 <rect x="54" y="638" width="22" height="22" fill="#3d4a50" rx="6"/>
 <text x="86" y="654" font-size="13" fill="#59656a">Icons</text>
 <text x="176" y="654" font-size="13" fill="#3d4a50">#3d4a50</text>
-<rect x="54" y="668" width="22" height="22" fill="#968f7d" rx="6"/>
+<rect x="54" y="668" width="22" height="22" fill="#9a8462" rx="6"/>
 <text x="86" y="684" font-size="13" fill="#59656a">Graph</text>
-<text x="176" y="684" font-size="13" fill="#3d4a50">#968f7d</text>
+<text x="176" y="684" font-size="13" fill="#3d4a50">#9a8462</text>
 <rect x="264" y="474" width="208" height="232" fill="#fff" rx="16" stroke="#e2e6e7"/>
 <path d="M264 574v-84a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16v84z" fill="#85a9a3"/>
 <text x="278" y="600" font-size="18" fill="#3d4a50">Our home</text>
