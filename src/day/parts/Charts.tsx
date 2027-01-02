@@ -56,11 +56,12 @@ const half = (text: string) => 3.2 * text.length + 1;
 
 /** The names below a graph whose floor is at `y`. One too close to the next has only its line. */
 export function Names({ names, x, y, wide }: { names: Name[]; x: (at: number) => number; y: number; wide: number }) {
+  const place = ({ at, text }: Name) => Math.min(Math.max(x(at), half(text)), wide - half(text));
   return names.map(({ at, text }, i) => (
     <g key={at}>
       <line className="tick" x1={x(at)} x2={x(at)} y1={y} y2={y + 4} />
-      {(i === names.length - 1 || x(names[i + 1].at) - x(at) > half(text) + half(names[i + 1].text)) && (
-        <text className="axis" x={Math.min(Math.max(x(at), half(text)), wide - half(text))} y={y + 17} textAnchor="middle">
+      {(i === names.length - 1 || place(names[i + 1]) - place(names[i]) > half(text) + half(names[i + 1].text)) && (
+        <text className="axis" x={place(names[i])} y={y + 17} textAnchor="middle">
           {text}
         </text>
       )}
@@ -107,6 +108,24 @@ const SMALL_BARS = { floor: 30, top: 2 };
 /** The names below the floor. */
 const NAMED = 22;
 
+/** The room between two weeks of days. */
+const APART = 6;
+/** One mark for each day, in its full colour when something was recorded and pale when not. A new week `begins` after a little room. */
+export function DayMarks({ label, marks, begins, names = [], small }: { label: string; marks: boolean[]; begins: number[]; names?: Name[]; small?: boolean }) {
+  const [box, wide] = useWide<SVGSVGElement>();
+  const high = small ? 18 : 30;
+  const room = (wide - APART * begins.length + 2) / marks.length;
+  const left = (at: number) => room * at + APART * begins.filter((one) => one <= at).length;
+  return (
+    <svg ref={box} className="graph columns of-all" height={names.length ? high + NAMED : high} role="img" aria-label={label}>
+      {marks.map((marked, at) => (
+        <rect key={at} className={marked ? undefined : "whole"} x={left(at)} y={0} width={room - 2} height={high} rx={Math.min(4, room / 4)} />
+      ))}
+      <Names names={names} x={(at) => left(at) + (room - 2) / 2} y={high} wide={wide} />
+    </svg>
+  );
+}
+
 /** How many of something in each stretch of time, one after the other. One without a record is null, and has only a short line. With `full` that is the height of all of it, whatever the most is, and each stands on a pale column of that height.
  * A `line` over them is their trend. */
 export function Columns({ label, groups, names = [], full = 0, line, small }: { label: string; groups: (Column[] | null)[]; names?: Name[]; full?: number; line?: [Dot, Dot]; small?: boolean }) {
@@ -128,7 +147,7 @@ export function Columns({ label, groups, names = [], full = 0, line, small }: { 
           return (
             <g key={`${i} ${k}`} className={tone}>
               {full > 0 && group && <rect className="whole" x={left + bar * k + 0.5} y={top} width={bar - 1} height={floor - top} rx={Math.min(2, bar / 4)} />}
-              {tall > 0 ? <rect x={left + bar * k + 0.5} y={floor - tall} width={bar - 1} height={tall} rx={Math.min(2, bar / 4)} /> : <line className="tick" x1={left + bar * k} x2={left + bar * (k + 1)} y1={floor} y2={floor} />}
+              {tall > 0 ? <rect x={left + bar * k + 0.5} y={floor - tall} width={bar - 1} height={tall} rx={Math.min(2, bar / 4)} /> : full > 0 && group ? null : <line className="tick" x1={left + bar * k} x2={left + bar * (k + 1)} y1={floor} y2={floor} />}
               {numbered && n > 0 && (
                 <text x={left + bar * (k + 0.5)} y={floor - tall - 4} textAnchor="middle">
                   {n}

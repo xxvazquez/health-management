@@ -725,7 +725,8 @@ How things went over a period, up to the last whole week. It only reads the reco
 - **The week a routine began in** isn't used for what is usual when it began after Monday.
 - **Changes** are found as in [Workout](#workout), and are at least one day a week.
 - **Many routines at once** are held to the same rule as many exercises.
-- **This week** shows once it has a record, as the last column, with "This week only until today". It counts in "9 days in all", but not in what is usual, in a change or in which days.
+- **Up to 5 weeks** every day has a mark of its own, up to today. With more, each week is a column of 7 days.
+- **This week** shows once it has a record. As a column it has "This week only until today" below. It counts in "9 days in all", but not in what is usual, in a change or in which days.
 - **Not here:** archived routines, and those only on paper.
 
 ### Symptoms and How you feel in Trends
@@ -739,7 +740,8 @@ Both only count days. They never say that something got better or worse, and nev
 | **One of them, opened** | Its weeks, or its months for a number, and both with the phases of the cycle |
 
 - **Out of how many days:** from the first record of that card, or the beginning of the period, up to the last Sunday, or today once this week has a record.
-- **A day without a record is unknown.** A week without one is a gap, and a day without an answer isn't in low, middle and high.
+- **Up to 5 weeks** every day has a mark of its own, strong when it was recorded, and the last is named Today. With more, each week is a column of 7 days, and "This week only until today" stands below. So it does for mood, energy and overwhelm, whose days aren't drawn.
+- **A day without a record is unknown.** A week in which nothing of the card was recorded is a gap. One with only other symptoms has an empty column. A day without an answer isn't in low, middle and high.
 - **With your cycle** looks at every finished cycle since the first record, whatever the period, and needs 6. A phase with fewer than 7 days says "too few".
 - **Not here:** what is archived.
 
@@ -768,6 +770,7 @@ Who did what, out of what was recorded. The card is there once two people are li
 | `statistics.ts` | The trend, whether a share or a cycle really makes a difference, and whole percentages |
 | `Trends`, `StoolWeeks`, `MarkedWeeks`, `WorkoutWeeks`, `RoutinesWeeks`, `HomeWeeks` | The page and its cards. `MarkedWeeks` is both Symptoms and How you feel |
 | `FeltWeeks` | Mood, energy and overwhelm on the card of How you feel |
+| `DaysRecorded` | On which days something was recorded: a mark for each day, or a column for each week (`DAY_BY_DAY`). Symptoms, How you feel and Routines share it |
 | `ExerciseWeeks`, `RoutineWeeks` | The weeks of one exercise, and of one routine |
 | `OverTime` | Stools over time, and the list of those of one month |
 | `StoolSections` | The other parts of the stool card: rhythm, cycle, symptoms and minutes |
@@ -810,7 +813,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Stacks` | Kinds on top of each other over time, a bar for each stretch |
 | `Points` | Every record on a scale, joined by a line |
 | `Slide`, `Across`, `Floor` | In `Charts.tsx`, for every graph to slide over: the finger and the arrow keys, the lines with their numbers, and the line it stands on |
-| `Graph`, `Glance`, `Columns`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a line of boxes with more colour the more often something was so, and the value above a graph |
+| `Graph`, `Glance`, `Columns`, `DayMarks`, `Often`, `Reading` | In `Charts.tsx`: values over time to slide over, a small one only to look at, columns, a mark for each day, a line of boxes with more colour the more often something was so, and the value above a graph |
 | `Told` | One thing in Trends: its name and value, and more below. It can open |
 | `Legend` | What the colours or icons mean, each to tap to show only that. Many slide in one row (`sliding`) |
 | `Arriving` | In place of the records until they are on the device |

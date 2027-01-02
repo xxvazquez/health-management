@@ -20,7 +20,7 @@ export interface Part {
 export interface Marked {
   id: string;
   name: string;
-  /** On how many days of each week that has one, also of the one that isn't over. */
+  /** On how many days of each week in which anything of this card was recorded, also of the one that isn't over. */
   points: Point[];
   days: string[];
   phases: Part[] | null;
@@ -45,6 +45,7 @@ function partsOf(dates: Set<string>, phases: Map<string, Phase>): Part[] {
 export function markedOf(symptoms: Symptom[], byDay: Map<string, Set<string>>, period: string[], weeks: Weeks, start: number): Marked[] {
   const { first } = recordedFrom(weeks, [...byDay.keys()]);
   const phases = phasesOf(period, first);
+  const seen = [...new Set([...byDay.keys()].flatMap((date) => weekWithNow(weeks, date) ?? []))].filter((week) => week >= start).sort((a, b) => a - b);
   return symptoms
     .filter(({ on }) => on)
     .flatMap(({ id, name }) => {
@@ -53,7 +54,7 @@ export function markedOf(symptoms: Symptom[], byDay: Map<string, Set<string>>, p
       if (!days.length) return [];
       const counts = new Map<number, number>();
       for (const date of days) counts.set(weekWithNow(weeks, date)!, (counts.get(weekWithNow(weeks, date)!) ?? 0) + 1);
-      return [{ id, name, days, points: [...counts].map(([week, value]) => ({ week, value })), phases: phases && partsOf(new Set(ever), phases) }];
+      return [{ id, name, days, points: seen.map((week) => ({ week, value: counts.get(week) ?? 0 })), phases: phases && partsOf(new Set(ever), phases) }];
     })
     .sort((a, b) => b.days.length - a.days.length);
 }
@@ -75,6 +76,8 @@ export interface Felt {
   id: Feeling;
   name: string;
   levels: Levels;
+  /** Whether the week that isn't over is in them. */
+  now: boolean;
   months: { month: string; levels: Levels }[];
   phases: Levels[] | null;
 }
@@ -88,10 +91,10 @@ export function feltOf(checkins: Row[], period: string[], weeks: Weeks, start: n
       return n === null || date > weeks.today ? [] : [{ date, level: levelOf(n) }];
     });
     const split = (days: { level: number }[]): Levels => LEVELS.map((_, level) => days.filter((day) => day.level === level).length);
-    const now = ever.filter(({ date }) => (weekWithNow(weeks, date) ?? -1) >= start);
-    if (!now.length) return [];
+    const looked = ever.filter(({ date }) => (weekWithNow(weeks, date) ?? -1) >= start);
+    if (!looked.length) return [];
     const phases = phasesOf(period, recordedFrom(weeks, ever.map(({ date }) => date)).first);
-    const months = [...new Set(now.map(({ date }) => date.slice(0, 7)))].sort().map((month) => ({ month, levels: split(now.filter(({ date }) => date.startsWith(month))) }));
-    return [{ id, name, levels: split(now), months, phases: phases && PHASES.map(({ phase }) => split(ever.filter(({ date }) => phases.get(date) === phase))) }];
+    const months = [...new Set(looked.map(({ date }) => date.slice(0, 7)))].sort().map((month) => ({ month, levels: split(looked.filter(({ date }) => date.startsWith(month))) }));
+    return [{ id, name, levels: split(looked), now: looked.some(({ date }) => weekWithNow(weeks, date) === weeks.count), months, phases: phases && PHASES.map(({ phase }) => split(ever.filter(({ date }) => phases.get(date) === phase))) }];
   });
 }

@@ -9,6 +9,8 @@ export interface Days {
   /** On how many different days of each recorded week, also of the one that isn't over. */
   points: Point[];
   days: number;
+  /** Those days. */
+  dates: string[];
   /** Those of them that count for what is usual: the week it began in may have started late, and this one can still become more. */
   whole: Point[];
   /** The days recorded in those, Monday first. */
@@ -54,7 +56,7 @@ export function routinesOf(done: Done[], tasks: HomeTask[], weeks: Weeks, start:
       const values = whole.map(({ value }) => value);
       const weekdays = WEEKDAYS.map((_, day) => dates.filter((date) => weekday(date) === day && counts(weekOf(date))).length);
       const usual = whole.length < LEAST_WEEKS ? null : { days: middle(values), low: Math.round(below(values, 0.25)), high: Math.round(below(values, 0.75)) };
-      return [{ task, points, days: dates.length, whole, weekdays, usual }];
+      return [{ task, points, dates, days: dates.length, whole, weekdays, usual }];
     });
   const trends = trendsOf(daily.map(({ whole }) => whole));
   const rare = own

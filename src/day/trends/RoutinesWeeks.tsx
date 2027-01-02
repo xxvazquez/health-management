@@ -7,16 +7,16 @@ import type { useHome } from "../home/useHome";
 import { FEW, ShowAll } from "../parts/Button";
 import { Card, type Folding } from "../parts/Card";
 import { Quiet } from "../parts/Message";
-import { Columns, Footnote, Often } from "../parts/Charts";
+import { Footnote, Often } from "../parts/Charts";
 import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
 import { WEEKDAYS } from "../time";
-import { columnsOf, LEAST_FOR_DAYS, levelsOf, routinesOf } from "./routines";
-import { FULL, RoutineWeeks, weeksInWords } from "./RoutineWeeks";
+import { DaysRecorded, isDayByDay } from "./DaysRecorded";
+import { LEAST_FOR_DAYS, levelsOf, routinesOf } from "./routines";
+import { FULL, RoutineWeeks } from "./RoutineWeeks";
 import { planOf } from "./shares";
-import type { Point } from "./statistics";
-import { changeFrom, lastOf, namesBelow, type Weeks } from "./weeks";
+import { changeFrom, lastOf, UNTIL_TODAY, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** "4", or "4–5" when it lies between. */
@@ -44,10 +44,6 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
           {shown.map((one, i) => {
             const { task, usual, days, points, trend } = one;
             const [was, now] = trend ? levelsOf(trend) : [];
-            const { bars, each, from } = columnsOf(points, weeks, start, last);
-            /** Where a week stands among the columns. */
-            const at = (week: number) => (week - from + 0.5) / each - 0.5;
-            const dot = ({ week, value }: Point) => ({ at: at(week), value });
             return (
               <Told
                 key={task.id}
@@ -58,18 +54,11 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
                 note={trend && was !== now && changeFrom(`${was}`, trend, weeks, true)}
                 onOpen={() => setOpen(task.id)}
               >
-                <Columns
-                  small
-                  full={7}
-                  label={weeksInWords(bars, each, last === weeks.count)}
-                  groups={bars.map((n) => (n === null ? null : [{ n }]))}
-                  line={trend ? [dot(trend.from), dot(trend.to)] : undefined}
-                  names={i === shown.length - 1 ? namesBelow(weeks, start, last, { each, from }) : undefined}
-                />
+                <DaysRecorded small dates={one.dates} points={points} start={start} last={last} weeks={weeks} named={i === shown.length - 1} line={trend ? [trend.from, trend.to] : undefined} />
               </Told>
             );
           })}
-          {last === weeks.count && <Footnote>This week only until today</Footnote>}
+          {last === weeks.count && !isDayByDay(weeks, start) && <Footnote>{UNTIL_TODAY}</Footnote>}
         </Section>
       )}
       {byDay.length > 0 && (

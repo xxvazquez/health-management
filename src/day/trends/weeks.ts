@@ -30,6 +30,9 @@ export function weeksOf(days: string[], today: string): Weeks {
 /** The same weeks for one kind of record. Before its first day nothing is known of it, even when others are older. */
 export const recordedFrom = (weeks: Weeks, days: string[]): Weeks => ({ ...weeks, first: days.filter((day) => day >= weeks.first).reduce((a, b) => (a && a < b ? a : b), "") || weeks.first });
 
+/** What to say below numbers in which the week that isn't over counts. */
+export const UNTIL_TODAY = "This week only until today";
+
 /** The number of the week of a day, also of the week that isn't over, which is `count`. */
 export const weekWithNow = (weeks: Weeks, day: string) => (day >= weeks.monday(weeks.count) && day <= weeks.today ? weeks.count : weeks.of(day));
 

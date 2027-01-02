@@ -573,6 +573,7 @@ Routines use the files of [Our home](#our-home-on-home). Only this is their own:
 | [`src/day/trends/MarkedWeeks.tsx`](../src/day/trends/MarkedWeeks.tsx), [`src/day/trends/FeltWeeks.tsx`](../src/day/trends/FeltWeeks.tsx) | The cards of symptoms and how you feel, and its mood, energy and overwhelm |
 | [`src/day/trends/marked.ts`](../src/day/trends/marked.ts) | Everything counted for both |
 | [`src/day/trends/WorkoutWeeks.tsx`](../src/day/trends/WorkoutWeeks.tsx), [`src/day/trends/ExerciseWeeks.tsx`](../src/day/trends/ExerciseWeeks.tsx) | The workout card, and one exercise |
+| [`src/day/trends/DaysRecorded.tsx`](../src/day/trends/DaysRecorded.tsx) | The days or weeks drawn in Symptoms, How you feel and Routines |
 | [`src/day/trends/RoutinesWeeks.tsx`](../src/day/trends/RoutinesWeeks.tsx), [`src/day/trends/RoutineWeeks.tsx`](../src/day/trends/RoutineWeeks.tsx) | The card of the routines, and one routine |
 | [`src/day/trends/routines.ts`](../src/day/trends/routines.ts) | Everything counted for routines |
 | [`src/day/trends/HomeWeeks.tsx`](../src/day/trends/HomeWeeks.tsx), [`src/day/trends/shares.ts`](../src/day/trends/shares.ts) | The card of our home, and who did how much |

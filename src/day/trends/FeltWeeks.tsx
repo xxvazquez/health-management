@@ -12,7 +12,7 @@ import { FeelingIcon } from "../symptoms/SymptomIcon";
 import { monthName, shortMonth } from "../time";
 import { daysIn, feltOf, LEAST_DAYS, LEVELS, PHASES_NOTE, type Felt, type Levels } from "./marked";
 import { PHASES } from "./stools";
-import type { Weeks } from "./weeks";
+import { UNTIL_TODAY, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 const MEANS = "From light to dark: low 1–2, middle 3, high 4–5";
@@ -31,6 +31,7 @@ function FeltSheet({ felt, choice, onClose }: { felt: Felt; choice: Choice; onCl
       </Reading>
       <Shares says={says(felt.levels)} slices={slices(felt.levels)} tall />
       <Footnote>{MEANS}</Footnote>
+      {felt.now && <Footnote>{UNTIL_TODAY}</Footnote>}
       {felt.months.length > 1 && (
         <Section heading="Month by month">
           {felt.months.map(({ month, levels }) => (
@@ -63,6 +64,7 @@ export function FeltWeeks({ period, weeks, start, choice }: { period: string[]; 
         </Told>
       ))}
       <Footnote>{MEANS}</Footnote>
+      {felt.some(({ now }) => now) && <Footnote>{UNTIL_TODAY}</Footnote>}
       {opened && <FeltSheet key={open} felt={opened} choice={choice} onClose={() => setOpen(null)} />}
     </Section>
   );
