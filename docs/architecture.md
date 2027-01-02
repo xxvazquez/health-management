@@ -214,11 +214,11 @@ A row in Settings. It puts everything the account holds in the database into one
 |---|---|---|
 | Stool | Each stool. One in a day has its hour, several a square each | Period, Hard, Normal, Loose |
 | Symptoms | A square for each symptom recorded that day | The symptoms ever recorded, A–Z |
-| How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, A–Z |
+| How you feel | A square for each answer and each feeling of that day. With only one chosen in the legend, its number | Mood, Energy, Overwhelm and the feelings ever recorded, in the order of the card |
 | Journal | An entry alone in its day has its hour. Several are small squares | None |
-| Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | High, Low, Normal |
+| Blood pressure | A reading alone in its day has its two numbers one over the other. Several stand below each other, each on a line with its numbers, in the colour of high, low or normal. Two fill the box, and with more it grows | Low, Normal, High |
 | Workout | A square for each exercise. With only one chosen in the legend, its weight | The exercises ever recorded, A–Z |
-| Meals | A square for each meal recorded that day, one for both snacks | The meals ever recorded, A–Z |
+| Meals | A square for each meal recorded that day, one for both snacks | Breakfast, Lunch, Dinner, Snack |
 | Supplements | A square for each supplement taken that day | The supplements ever recorded, A–Z |
 | Routines | A square for each routine done that day | The routines ever recorded, A–Z |
 | Period | The days of the period, under "Tap your days": a tap marks one, another takes it away, and one from before is asked about first | None |

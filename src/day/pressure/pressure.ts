@@ -14,7 +14,7 @@ export interface Reading extends Row {
   note?: string | null;
 }
 
-export const LEVELS = { high: "High", low: "Low", normal: "Normal" } as const;
+export const LEVELS = { low: "Low", normal: "Normal", high: "High" } as const;
 export type Level = keyof typeof LEVELS;
 /** Low is under 90 or under 60, high from 130 or from 80. One that is both is high. */
 export const levelOf = ({ systolic, diastolic }: Pick<Reading, "systolic" | "diastolic">): Level => (systolic >= 130 || diastolic >= 80 ? "high" : systolic < 90 || diastolic < 60 ? "low" : "normal");

@@ -25,6 +25,7 @@ export function useMealsDay({ day, today, record, tools, line, onTrends }: Given
   const things = useMemo(
     (): Things => ({
       tone: "meals",
+      ordered: true,
       kinds: MEALS.map(({ name }) => ({ id: name, name, icon: (size) => <MealIcon meal={name} size={size} /> })),
       byDay: new Map([...days].map(([date, eaten]) => [date, MEALS.filter(({ name }) => recordedParts(eaten, name).length).map(({ name }) => ({ id: name, says: name }))])),
     }),

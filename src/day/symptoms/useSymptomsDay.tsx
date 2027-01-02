@@ -73,6 +73,7 @@ export function useFeelingsDay({ week, onDay, ...given }: Given & Pick<Chosen, "
       });
     return {
       tone: "feelings",
+      ordered: true,
       kinds: [...answered.map(({ id, name }) => ({ id, name, icon: (size: number) => <FeelingIcon of={{ id, name }} size={size} /> })), ...tapped.kinds],
       byDay: new Map([...new Set([...answered.flatMap(({ byDay }) => [...byDay.keys()]), ...tapped.byDay.keys()])].map((date) => [date, [...felt(date), ...(tapped.byDay.get(date) ?? [])]])),
     };
