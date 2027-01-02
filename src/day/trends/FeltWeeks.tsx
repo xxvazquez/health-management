@@ -5,7 +5,7 @@ import { Flow } from "../parts/Flow";
 import { Quiet } from "../parts/Message";
 import { OwnPeriod, PeriodChoice } from "../parts/PeriodChoice";
 import { Section } from "../parts/Section";
-import { Shares, Split } from "../parts/Shares";
+import { ROOM, Shares, Split } from "../parts/Shares";
 import { Sheet } from "../parts/Sheet";
 import { Told } from "../parts/Told";
 import { FeelingIcon } from "../symptoms/SymptomIcon";
@@ -20,8 +20,11 @@ const MEANS = "From light to dark: low 1–2, middle 3, high 4–5";
 
 const slices = (levels: Levels) => LEVELS.map(({ tone }, i) => ({ tone, n: levels[i], text: `${levels[i]}` }));
 const says = (levels: Levels) => LEVELS.map(({ name }, i) => `${levels[i]} ${name}`).join(", ");
-const splitOf = (levels: Levels) => ({ end: some(daysIn(levels), "day"), says: says(levels), slices: slices(levels) });
-const Bar = ({ name, levels }: { name: string; levels: Levels }) => <Shares name={name} end={some(daysIn(levels), "day")} says={`${name}: ${says(levels)}`} slices={slices(levels)} tall />;
+/** The parts of a bar that are too narrow for their number, with it: "1 low, 1 middle". */
+const narrowOf = (levels: Levels) => LEVELS.flatMap(({ name }, i) => (levels[i] > 0 && levels[i] / daysIn(levels) < ROOM ? `${levels[i]} ${name}` : [])).join(", ");
+const endOf = (levels: Levels) => [narrowOf(levels), some(daysIn(levels), "day")].filter(Boolean).join(" · ");
+const splitOf = (levels: Levels) => ({ end: endOf(levels), says: says(levels), slices: slices(levels) });
+const Bar = ({ name, levels }: { name: string; levels: Levels }) => <Shares name={name} end={endOf(levels)} says={`${name}: ${says(levels)}`} slices={slices(levels)} tall />;
 
 /** The answers to one question, month by month and in each phase of the cycle. */
 function FeltSheet({ felt, weeks, start, choice, onClose }: { felt: Felt; weeks: Weeks; start: number; choice: Choice; onClose: () => void }) {
@@ -34,7 +37,7 @@ function FeltSheet({ felt, weeks, start, choice, onClose }: { felt: Felt; weeks:
       {felt.before ? (
         <Flow above={{ ...splitOf(felt.levels), name: spanOf(beginOf(weeks, start), weeks.today, weeks.today) }} below={{ ...splitOf(felt.before.levels), name: spanOf(felt.before.from, felt.before.to, weeks.today) }} />
       ) : (
-        <Shares says={says(felt.levels)} slices={slices(felt.levels)} tall />
+        <Shares note={narrowOf(felt.levels)} says={says(felt.levels)} slices={slices(felt.levels)} tall />
       )}
       <Footnote>{MEANS}</Footnote>
       {felt.months.length > 1 && (

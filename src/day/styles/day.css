@@ -71,11 +71,11 @@ body:has(.day) { margin: 0; overscroll-behavior-x: none; }
 .day, .day :is(.c-stool, .c-symptoms, .c-feelings, .c-pressure, .c-workout, .c-supplements, .c-routines, .c-period, .c-home, .c-messages, .c-app) { --band: color-mix(in srgb, var(--s) 46%, var(--card)); --bar-tone: color-mix(in srgb, var(--s) 78%, var(--card)); }
 /* On a card and in its windows a box has the colour of the header, a little lighter, and what is chosen or done is as strong as the header. A person keeps the colour of the week. */
 .day :is(.c-stool, .c-symptoms, .c-feelings, .c-pressure, .c-workout, .c-home, .c-supplements, .c-routines, .c-period) { --field: color-mix(in srgb, var(--s) 38%, var(--card)); --m: var(--bar-tone); --bar-soft: color-mix(in srgb, var(--gain) 62%, var(--card)); }
-/* A box with a number, in the week and in the calendar, and a slider: the higher the number, the darker. */
-.day :is(.box, .t-thing, .slider).shade-1 { --m: color-mix(in srgb, var(--s) 30%, var(--card)); }
-.day :is(.box, .t-thing, .slider).shade-2 { --m: color-mix(in srgb, var(--s) 48%, var(--card)); }
-.day :is(.box, .t-thing, .slider).shade-3 { --m: color-mix(in srgb, var(--s) 66%, var(--card)); }
-.day :is(.box, .t-thing, .slider).shade-4 { --m: color-mix(in srgb, var(--s) 84%, var(--card)); }
+/* A box with a number, in the week and in the calendar, and a slider: the higher the number, the darker. The palest still stands out on the column of the day chosen. */
+.day :is(.box, .t-thing, .slider).shade-1 { --m: color-mix(in srgb, var(--s) 44%, var(--card)); }
+.day :is(.box, .t-thing, .slider).shade-2 { --m: color-mix(in srgb, var(--s) 58%, var(--card)); }
+.day :is(.box, .t-thing, .slider).shade-3 { --m: color-mix(in srgb, var(--s) 72%, var(--card)); }
+.day :is(.box, .t-thing, .slider).shade-4 { --m: color-mix(in srgb, var(--s) 86%, var(--card)); }
 .day :is(.box, .t-thing, .slider).shade-5 { --m: var(--s); }
 .day :is(.c-me, .c-partner, .c-both) { --m: var(--s); }
 /* Routines and supplements are of one person, so what is done has the colour of the card and not that of who did it. */
