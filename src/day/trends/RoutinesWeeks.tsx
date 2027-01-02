@@ -12,18 +12,16 @@ import { lengthOf } from "../parts/period";
 import { Section } from "../parts/Section";
 import { Told } from "../parts/Told";
 import { WEEKDAYS } from "../time";
-import { columnsOf, LEAST_FOR_DAYS, routinesOf, type Days } from "./routines";
+import { columnsOf, LEAST_FOR_DAYS, levelsOf, routinesOf } from "./routines";
 import { FULL, RoutineWeeks, weeksInWords } from "./RoutineWeeks";
 import { planOf } from "./shares";
 import type { Point } from "./statistics";
-import { lastOf, namesBelow, whenOf, type Weeks } from "./weeks";
+import { changeFrom, lastOf, namesBelow, type Weeks } from "./weeks";
 import type { Choice } from "./WorkoutWeeks";
 
 /** "4", or "4–5" when it lies between. */
 const between = (days: number) => (days % 1 ? `${Math.floor(days)}–${Math.ceil(days)}` : `${days}`);
 const often = (days: number) => `${between(days)} ${days === 1 ? "day" : "days"} a week`;
-/** "3 to 5", by the line of the change. */
-const change = ({ from, to }: NonNullable<Days["trend"]>) => `${[from, to].map(({ value }) => Math.min(7, Math.max(1, Math.round(value)))).join(" to ")}`;
 
 /** How often each routine was done, week by week, with what changed first, and on which days. One of every day opens to its weeks and its plan.
  * A week without a record is a gap, and there is never a rate of what was planned, since a day without a record is unknown. */
@@ -45,6 +43,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
         <Section heading="Days a week" keep="trends days" end={<ShowAll count={daily.length} whole={whole} onTurn={setWhole} />}>
           {shown.map((one, i) => {
             const { task, usual, days, points, trend } = one;
+            const [was, now] = trend ? levelsOf(trend) : [];
             const { bars, each, from } = columnsOf(points, weeks, start, last);
             /** Where a week stands among the columns. */
             const at = (week: number) => (week - from + 0.5) / each - 0.5;
@@ -55,8 +54,8 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
                 id={task.id}
                 icon={<Picture icon={task.icon ?? null} name={task.name} size={20} />}
                 name={task.name}
-                value={trend ? change(trend) : usual ? between(usual.days) : `${some(days, "day")} in all`}
-                note={trend && whenOf(trend, weeks)}
+                value={trend ? `${now}` : usual ? between(usual.days) : `${some(days, "day")} in all`}
+                note={trend && was !== now && changeFrom(`${was}`, trend, weeks, true)}
                 onOpen={() => setOpen(task.id)}
               >
                 <Columns
@@ -104,7 +103,7 @@ export function RoutinesWeeks({ routines: { done, tasks }, weeks, choice, foldin
           ))}
         </Section>
       )}
-      {place >= 0 && <RoutineWeeks key={open} {...daily[place]} says={daily[place].usual ? often(daily[place].usual.days) : some(daily[place].days, "day")} start={start} weeks={weeks} choice={choice} onClose={() => setOpen(null)} />}
+      {place >= 0 && <RoutineWeeks key={open} {...daily[place]} says={daily[place].trend ? often(levelsOf(daily[place].trend)[1]) : daily[place].usual ? often(daily[place].usual.days) : some(daily[place].days, "day")} start={start} weeks={weeks} choice={choice} onClose={() => setOpen(null)} />}
     </Card>
   );
 }

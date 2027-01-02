@@ -137,7 +137,7 @@ Every colour with its name and code is on the [palette](palette.md).
 | Below a graph | At most a few words, one thing at the left and one at the right. Never a sentence that explains what is seen |
 | Legend | Above a graph, from margin to margin, each name beside its colour. A tap shows only that and its share |
 | All of a long list | The first 5, and "All 12" at the right of the heading, where "All" stands beside Icon. Then "Fewer" in the same place |
-| Change | In the words of the unit: "15.5 kg heavier since 29 Jun", "10 min longer". The date is the first week with a record in it, and a change that ended over four weeks ago has both dates: "13 Jul – 30 Aug". Never only "more" or "less" of nothing |
+| Change | The number now at the right, and below the name what it was: "up from 40 kg". In a row the months of the graph say since when. What opens has the date, "up from 40 kg since 29 Jun", the first week with a record in it. A change that ended over four weeks ago has both dates everywhere: "up from 40 kg, 13 Jul – 30 Aug" |
 
 ## Depth
 

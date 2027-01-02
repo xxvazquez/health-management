@@ -24,6 +24,9 @@ interface Rare {
   last: Done;
 }
 
+/** How many days a week it was when a change began and how many it is now, by the line of the change. */
+export const levelsOf = ({ from, to }: Trend) => [from, to].map(({ value }) => Math.min(7, Math.max(1, Math.round(value))));
+
 /** The value below which this part of them lies. */
 function below(values: number[], part: number): number {
   const sorted = [...values].sort((a, b) => a - b);

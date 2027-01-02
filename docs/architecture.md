@@ -589,10 +589,10 @@ How things went over a period, up to the last whole week. It only reads the reco
 
 | What | Rule |
 |---|---|
-| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, and the value says "most this week". The card on Day shows the last weight of the day instead |
+| Value | The most of each week, for each exercise that isn't archived. This week counts too once it has a record, else the row says "last week" or its day. The card on Day shows the last weight of the day instead |
 | Days | On how many there was a workout, week by week, or by four weeks when there are more than 60. A day counts whatever was done, also an exercise archived since |
-| The best | The most of each exercise, with the first day it was reached |
-| Trend | The dashed line, and in the row: "15.5 kg heavier since 29 Jun". Told only if it is at least one step of the weights. Only from whole weeks |
+| The best | The most of each exercise, with the first day it was reached, in the opened exercise |
+| Trend | The dashed line, and in the row what it was in the first week of the period: "up from 40 kg". The opened exercise says since when. Both numbers are recorded ones, so there are no words when the last went against the line, such as one easy week. Told only if it is at least one step of the weights. Only from whole weeks |
 
 - **How a trend is found:** the middle of the slopes between every two weeks (Theil-Sen), tested with Mann-Kendall at 5%, from 6 recorded weeks on.
 - **Weeks that resemble the one before count for less** (`likeness`), so a run of good weeks isn't taken for a trend.
@@ -649,7 +649,7 @@ How things went over a period, up to the last whole week. It only reads the reco
 | Part of the card | What it says | From when |
 |---|---|---|
 | **Days a week** | Each routine of every day with a small column for every week, out of 7, and the middle of them at the right. A week without a record is a gap. A tap opens it | One record for the columns, 6 recorded weeks for the middle. With fewer, "9 days in all" |
-| **A clear change** | Those routines stand first, with "2 to 5", "since 22 Jun" and the dashed trend. The others have no line | 6 recorded weeks |
+| **A clear change** | Those routines stand first, with "5", "up from 2" below the name and the dashed trend. Both are the line of the change, at its end and its beginning. The opened routine says since when. The others have no line | 6 recorded weeks |
 | **Which days** | A box for every weekday, with more colour the more of the recorded weeks it was done in | 8 recorded weeks |
 | **Weekly and less often** | How many times, and the last one | One record |
 | **One routine, opened** | How often it is planned, the days of every week out of 7 with their dates below, where the middle half of the weeks lies, and how often on each weekday, out of the finished weeks | One record |

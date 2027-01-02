@@ -8,15 +8,15 @@ import type { OwnPeriod } from "../parts/PeriodChoice";
 import { Told } from "../parts/Told";
 import { dayAndMonth, pastDay } from "../time";
 import { ExerciseIcon } from "../workout/ExerciseIcon";
-import { rounded, unitOf, type Exercise, type Lift } from "../workout/workout";
+import { unitOf, type Exercise, type Lift } from "../workout/workout";
 import { ExerciseWeeks } from "./ExerciseWeeks";
 import { dot, trendsOf } from "./statistics";
-import { beginOf, daysOfWeeks, lastOf, mostOfWeeks, monthsOf, spanOfWeeks, whenOf, type Weeks } from "./weeks";
+import { beganAt, beginOf, changeFrom, daysOfWeeks, lastOf, lastWhen, mostOfWeeks, monthsOf, spanOfWeeks, type Weeks } from "./weeks";
 import { some } from "../../../supabase/functions/_shared/records";
 
 export type Choice = Parameters<typeof OwnPeriod>[0];
 
-/** On how many days there was a workout, and how each exercise changed over the period, with its best. One opens to its weeks. */
+/** On how many days there was a workout, and how each exercise changed over the period. One opens to its weeks and its best. */
 export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exercises: Exercise[]; lifts: Lift[]; weeks: Weeks; choice: Choice; folding: Folding }) {
   const [open, setOpen] = useState<string | null>(null);
   const start = weeks.count - lengthOf(choice.period, weeks.count);
@@ -32,7 +32,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
       })
       .filter(({ latest }) => latest);
     const trends = trendsOf(own.map(({ points }) => points.filter(({ week }) => week < weeks.count)));
-    return own.map((one, i) => ({ ...one, trend: trends[i] }));
+    return own.map((one, i) => ({ ...one, trend: trends[i], was: beganAt(one.points, trends[i]) }));
   }, [exercises, lifts, weeks, start]);
   const names = monthsOf(weeks, start);
   // A day of an exercise that is archived by now was still a workout.
@@ -56,8 +56,10 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
           )}
         </Amounts>
       )}
-      {lines.map(({ exercise, latest, points, best, trend }) => {
-        const { short: unit, up, down, best: word } = unitOf(exercise.unit);
+      {lines.map(({ exercise, latest, points, trend, was }) => {
+        const unit = unitOf(exercise.unit).short;
+        const change = was !== null && changeFrom(`${was} ${unit}`, trend!, weeks, true);
+        const said = [lastWhen(latest!, weeks), change].filter((one) => typeof one === "string");
         return (
           <Told
             key={exercise.id}
@@ -66,21 +68,7 @@ export function WorkoutWeeks({ exercises, lifts, weeks, choice, folding }: { exe
             name={exercise.name}
             value={`${latest!.value} ${unit}`}
             onOpen={() => setOpen(exercise.id)}
-            note={
-              <>
-                {latest!.week === weeks.count ? "most this week" : latest!.week === weeks.count - 1 ? "most last week" : pastDay(latest!.day, weeks.today)}
-                {best && (
-                  <span>
-                    {word} {best.value} {unit}, {pastDay(best.day, weeks.today)}
-                  </span>
-                )}
-                {trend && (
-                  <span>
-                    {rounded(Math.abs(trend.by))} {unit} {trend.by > 0 ? up : down} {whenOf(trend, weeks)}
-                  </span>
-                )}
-              </>
-            }
+            note={said.length > 0 && said.map((one) => <span key={one}>{one}</span>)}
           >
             {points.length > 1 && <Glance dots={points.map(dot)} from={start} to={lastOf(points, weeks)} names={names} line={trend ? [dot(trend.from), dot(trend.to)] : undefined} />}
           </Told>

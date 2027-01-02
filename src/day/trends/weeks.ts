@@ -118,8 +118,19 @@ export const namesBelow = (weeks: Weeks, start: number, last: number, { each, fr
 /** A last record older than this says nothing about now. */
 const LATELY = 4;
 
+const goesOn = ({ to }: Trend, weeks: Weeks) => weeks.count - to.week <= LATELY;
 /** When a change was, by the first and last week that have a record in it: "since 2 Nov", or "13 Jul – 30 Aug" when it ended long ago. */
-export function whenOf({ from, to }: Trend, weeks: Weeks): string {
-  const first = beginOf(weeks, from.week);
-  return weeks.count - to.week <= LATELY ? `since ${pastDay(first, weeks.today)}` : pastDays(first, weeks.sunday(to.week), weeks.today);
+export function whenOf(trend: Trend, weeks: Weeks): string {
+  const first = beginOf(weeks, trend.from.week);
+  return goesOn(trend, weeks) ? `since ${pastDay(first, weeks.today)}` : pastDays(first, weeks.sunday(trend.to.week), weeks.today);
 }
+/** What something was before it changed: "up from 40 kg". In a row the months below say since when, so only a change that ended long ago has its dates there: "up from 40 kg, 13 Jul – 30 Aug". */
+export function changeFrom(was: string, trend: Trend, weeks: Weeks, row = false): string {
+  const from = `${trend.by > 0 ? "up" : "down"} from ${was}`;
+  if (!goesOn(trend, weeks)) return `${from}, ${whenOf(trend, weeks)}`;
+  return row ? from : `${from} ${whenOf(trend, weeks)}`;
+}
+/** The first number of a period, to stand beside the last one. Null without a clear change, and when the last one went against it, such as one easy week. */
+export const beganAt = (points: Point[], trend: Trend | null) => (trend && (points.at(-1)!.value - points[0].value) * trend.by > 0 ? points[0].value : null);
+/** When the last number is from, unless it is of this week: "last week", or its day. */
+export const lastWhen = ({ week, day }: { week: number; day: string }, weeks: Weeks) => (week === weeks.count ? null : week === weeks.count - 1 ? "last week" : pastDay(day, weeks.today));

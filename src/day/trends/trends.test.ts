@@ -7,7 +7,7 @@ import type { Done, HomeTask } from "../home/home";
 import { byCategory, byMonth, byTask, doneInWeeks, planOf, shareFrom } from "./shares";
 import { chanceOf, clearlyIn, cycleChange, likeness, percentOf, shareChange, trendOf } from "./statistics";
 import { amountOf, amountOfType, cyclesOf, hoursOf, marksOf, minutesOf, namesOf, partsOf, stoolsOfWeeks, stretchesOf, waitsOf } from "./stools";
-import { beforeOf, daysOfWeeks, mostOfWeeks, recordedFrom, spanOf, spanOfWeeks, weeksOf, whenOf } from "./weeks";
+import { beforeOf, beganAt, changeFrom, daysOfWeeks, mostOfWeeks, recordedFrom, spanOf, spanOfWeeks, weeksOf, whenOf } from "./weeks";
 
 const points = (values: (number | null)[]) => values.flatMap((value, week) => (value === null ? [] : [{ week, value }]));
 
@@ -197,6 +197,16 @@ describe("the weeks", () => {
     const change = (first: string) => whenOf(trendOf(mostOfWeeks(Array.from({ length: 7 }, (_, i) => lift(addDays(first, 7 * i), 40 + 2.5 * i)), weeks))!, weeks).replace(/\s/g, " ");
     expect(change("2026-11-04")).toBe("since 2 Nov");
     expect(change("2026-07-15")).toBe("13 Jul – 30 Aug");
+    const from = (first: string, row: boolean) => changeFrom("40 kg", trendOf(mostOfWeeks(Array.from({ length: 7 }, (_, i) => lift(addDays(first, 7 * i), 40 + 2.5 * i)), weeks))!, weeks, row).replace(/\s/g, " ");
+    expect([from("2026-11-04", true), from("2026-11-04", false), from("2026-07-15", true)]).toEqual(["up from 40 kg", "up from 40 kg since 2 Nov", "up from 40 kg, 13 Jul – 30 Aug"]);
+  });
+
+  it("say what something began at only when the last number went the same way", () => {
+    const points = [40, 42.5, 45, 47.5, 50, 52.5, 55].map((value, week) => ({ week, value }));
+    const trend = trendOf(points);
+    expect(beganAt(points, trend)).toBe(40);
+    expect(beganAt([...points, { week: 7, value: 37.5 }], trend)).toBeNull();
+    expect(beganAt(points, null)).toBeNull();
   });
 
   it("say the days of a short period, and only the months of a long one", () => {
