@@ -24,6 +24,7 @@ export const TABLES = {
   categories: { key: ["id"], versioned: false },
   symptom_items: { key: ["id"], versioned: true },
   symptom_logs: { key: ["id"], versioned: true },
+  symptom_diary: { key: ["id"], versioned: true },
   supplement_items: { key: ["id"], versioned: true },
   supplement_logs: { key: ["id"], versioned: true },
   supplement_paper_days: { key: ["item_id", "date"], versioned: false },
@@ -55,6 +56,7 @@ export const TABLE_NAMES = Object.keys(TABLES) as TableName[];
 /** The column that points to a record of another table, by its id. */
 export const LINKS: Partial<Record<TableName, readonly [string, TableName]>> = {
   symptom_logs: ["item_id", "symptom_items"],
+  symptom_diary: ["item_id", "symptom_items"],
   symptom_items: ["category_id", "categories"],
   workout_logs: ["item_id", "workout_items"],
   workout_items: ["category_id", "categories"],

@@ -22,7 +22,7 @@ import { readingFacts, type Reading } from "./pressure/pressure";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
 import { FEELINGS } from "./symptoms/feelings";
-import { groupsFrom, symptomsFrom } from "./symptoms/symptoms";
+import { ONCE, groupsFrom, symptomsFrom } from "./symptoms/symptoms";
 import { useSymptoms } from "./symptoms/useSymptoms";
 import { dayOf, savedAt, wholeDay } from "./time";
 import { weeklyText } from "./WeeklyEmail";
@@ -104,7 +104,7 @@ function titleOf(entry: Entry, row: Row | null): string {
   if (isHome(entry)) return LISTS.home.title;
   if (isMessage(entry)) return "Messages";
   const kind = isSymptom(entry) ? AREAS.symptoms.name : entry.table === "checkins" ? AREAS.feelings.name : isWorkout(entry) ? "Workout" : "Stool";
-  if (!["stool_logs", "workout_logs", "symptom_logs", "checkins"].includes(entry.table)) return `Edit ${kind.toLowerCase()}`;
+  if (!["stool_logs", "workout_logs", "symptom_logs", "symptom_diary", "checkins"].includes(entry.table)) return `Edit ${kind.toLowerCase()}`;
   return row ? `${kind}, ${wholeDay(String(row.date))}` : kind;
 }
 
@@ -160,7 +160,8 @@ function useFactsOf(): (entry: Entry, row: Row) => Fact[] {
     }
     if (table === "blood_pressure") return [{ name: "Day", value: dayIn(row) }, ...readingFacts(row as Reading)];
     if (table === "symptom_logs") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, ...(row.value === null || row.value === undefined ? [] : [{ name: "Number", value: String(row.value) }])];
-    if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, symptoms.some(({ id, scale }) => id === row.id && scale) ? { name: "Answer", value: "Slider from 1 to 5" } : { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
+    if (table === "symptom_diary") return [{ name: "Symptom", value: symptoms.find((symptom) => symptom.id === row.item_id)?.name ?? "Another one" }, { name: "Day", value: wholeDay(String(row.date)) }, { name: "Note", value: String(row.content ?? "") }];
+    if (table === "symptom_items") return [{ name: "Name", value: String(row.name) }, symptoms.some(({ id, scale }) => id === row.id && scale) ? { name: "Answer", value: "Slider from 1 to 5" } : symptoms.some(({ id, once }) => id === row.id && once) ? { name: "Group", value: ONCE } : { name: "Group", value: groups.find((group) => group.id === row.category_id)?.name ?? "Another one" }, archived];
     if (table === "checkins") return [{ name: "Day", value: wholeDay(String(row.date)) }, ...FEELINGS.map(({ id, name }) => ({ name, value: String(row[id] ?? "") })), { name: "Note", value: String(row.note ?? "") }, { name: "Note about symptoms", value: String(row.symptoms_note ?? "") }];
     if (table === "home_task_entries") {
       const [did] = doneFrom([row], us);

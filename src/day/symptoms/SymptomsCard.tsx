@@ -15,8 +15,8 @@ import { lastDay, strengthOf, tap, type Symptom } from "./symptoms";
 import { SymptomIcon } from "./SymptomIcon";
 import { useSymptoms } from "./useSymptoms";
 
-/** What the person has or feels, in their groups, each recorded for the day with one tap and taken away with another. Its row says how long ago it was recorded last, and below all of them is a note about that day. How you feel begins with its `week` and its numbers. */
-export function SymptomsCard({ day, today, record, week, tools, line, log, onEdit, onTrends, folding }: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "log"> & { week?: ReactNode; onEdit: () => void; onTrends?: () => void; folding: Folding }) {
+/** What the person has or feels, in their groups, each recorded for the day with one tap and taken away with another. Its row says how long ago it was recorded last, and below all of them is a note about that day. How you feel begins with its `week` and its numbers, and `once` is what happened now and then. */
+export function SymptomsCard({ day, today, record, week, tools, line, log, once, onEdit, onTrends, folding }: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "log"> & { week?: ReactNode; once?: ReactNode; onEdit: () => void; onTrends?: () => void; folding: Folding }) {
   const { read } = useData();
   const { card, symptoms, groups, logs, byDay } = useSymptoms();
   const { failed, change } = useChanges();
@@ -80,6 +80,7 @@ export function SymptomsCard({ day, today, record, week, tools, line, log, onEdi
         const some = offered.filter((symptom) => symptom.group === id);
         return some.length > 0 && list(name, id, some);
       })}
+      {once}
       {(card === "feelings" || offered.length > 0) && <DayNote key={day} day={day} today={today} record={record} />}
     </Card>
   );

@@ -148,9 +148,16 @@ function sample(today: string, owner: string): [string, Row][] {
       const date = addDays(today, -ago);
       return symptoms.flatMap(([, , often], n): [string, Row][] => ((ago * ago * 7 + ago * (n + 3) * 11 + n * 31) % 101) / 101 < often / 30 ? [["symptom_logs", { id: id("b300", ago * 100 + n), user_id: owner, item_id: id("a300", n), date, value: null, updated_at: momentOf(date, "20:00") }]] : []);
     }),
-    ["user_preferences", { user_id: owner, prefs: { feelingGroups: { [id("a200", symptomGroups.indexOf("Mind"))]: true, [id("a200", 50)]: "scale" } }, updated_at: start }],
+    ["user_preferences", { user_id: owner, prefs: { feelingGroups: { [id("a200", symptomGroups.indexOf("Mind"))]: true, [id("a200", 50)]: "scale" }, oneOffs: id("a200", 51) }, updated_at: start }],
     ["categories", { id: id("a200", 50), user_id: owner, item_type: "symptom", name: "Sliders (1–5)" }],
     ["symptom_items", { id: id("a300", 50), user_id: owner, name: "Focus", category_id: id("a200", 50), is_archived: false, updated_at: start }],
+    // What happened now and then, each with its day and a note.
+    ["categories", { id: id("a200", 51), user_id: owner, item_type: "symptom", name: "One-offs (by date)" }],
+    ...([["Nosebleed", 0, "Stopped after ten minutes."], ["Itchy rash on the arm", 24, "After gardening. Gone the next day."], ["Stiff jaw", 131, ""], ["Ringing in the ear", 395, "Left side, after the concert."]] as const).flatMap(([name, ago, content], n): [string, Row][] => {
+      const [item_id, date, updated_at] = [id("a300", 60 + n), addDays(today, -ago), start];
+      return [["symptom_items", { id: item_id, user_id: owner, name, category_id: id("a200", 51), is_archived: false, updated_at }], ["symptom_logs", { id: id("b302", n), user_id: owner, item_id, date, value: null, updated_at }], ...(content ? [["symptom_diary", { id: id("b303", n), user_id: owner, item_id, date, title: null, content, updated_at }] as [string, Row]] : [])];
+    }),
+    ["symptom_diary", { id: id("b303", 9), user_id: owner, item_id: id("a300", 0), date: addDays(today, -52), title: null, content: "Came after a short night.", updated_at: start }],
     // How each day felt, from 1 to 5, with a day without an answer now and then.
     ...Array.from({ length: 400 }, (_, i) => i + 1).flatMap((ago): [string, Row][] => {
       const date = addDays(today, -ago);

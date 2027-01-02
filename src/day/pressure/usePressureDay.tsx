@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useData } from "@/data/DataProvider";
 import { AREAS } from "../areas";
 import type { Things } from "../Calendar";
@@ -8,7 +8,7 @@ import type { Chosen, OnDay } from "../parts/onDay";
 import { Icon } from "../parts/icons";
 import { Confirm } from "../parts/Sheet";
 import { useForm } from "../parts/unsaved";
-import { useChanges, useCloseWhenGone } from "../parts/useSaving";
+import { useCloseWhenGone, useSheetChanges } from "../parts/useSaving";
 import { clockOf } from "../time";
 import { numbers } from "../../../supabase/functions/_shared/pressure";
 import { byDayFrom, deleted, LEVELS, levelOf, type Level, type Reading } from "./pressure";
@@ -36,18 +36,9 @@ export function usePressureDay({ today, dayNow, record, week, tools, line }: Pic
   const find = (id: string) => readings.find((reading) => reading.id === id);
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<ReadingWords, Reading>("pressure", find);
   useCloseWhenGone(opened !== null && !find(opened.id), leave);
-  const [deleting, setDeleting] = useState(false);
-  const { change } = useChanges();
+  const { save, remove, deleting, setDeleting } = useSheetChanges(leave);
   const folding = useFolding("pressure");
-  const save = async (filled: Filled) => {
-    const done = await change(async () => [opened ? { table: "blood_pressure", edit: { ...filled, id: opened.id } } : { table: "blood_pressure", row: { ...filled, id: crypto.randomUUID() } }]);
-    if (done) leave();
-    return done;
-  };
-  const remove = async () => {
-    setDeleting(false);
-    if (await change(async () => deleted((await read("user_preferences"))[0], opened!.id))) leave();
-  };
+  const store = (filled: Filled) => save(async () => [opened ? { table: "blood_pressure", edit: { ...filled, id: opened.id } } : { table: "blood_pressure", row: { ...filled, id: crypto.randomUUID() } }]);
   return {
     things,
     card: (
@@ -71,8 +62,8 @@ export function usePressureDay({ today, dayNow, record, week, tools, line }: Pic
     ),
     sheets: (
       <>
-        {(adding || opened) && <ReadingSheet key={opened?.id} reading={opened ?? undefined} unsaved={left} field={field} day={dayNow()} today={today} onDelete={opened ? () => setDeleting(true) : undefined} onSave={save} onClose={leave} />}
-        {deleting && <Confirm question="Delete this reading?" action="Delete" onYes={() => void remove()} onNo={() => setDeleting(false)} />}
+        {(adding || opened) && <ReadingSheet key={opened?.id} reading={opened ?? undefined} unsaved={left} field={field} day={dayNow()} today={today} onDelete={opened ? () => setDeleting(true) : undefined} onSave={store} onClose={leave} />}
+        {deleting && <Confirm question="Delete this reading?" action="Delete" onYes={() => void remove(async () => deleted((await read("user_preferences"))[0], opened!.id))} onNo={() => setDeleting(false)} />}
       </>
     ),
   };

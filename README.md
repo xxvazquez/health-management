@@ -36,7 +36,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Stool** | Tap a type from 1 to 7 to add one, today or on an earlier day |
 | **Stool details** | Hour, symptoms, how it was, size, colour, paper, cleaned with, time and a note. Every tap is saved |
 | **Edit stool** | Move or archive sections, archive choices, add and rename your own words |
-| **Symptoms** | Tap one you have, and again to take it away. Each says when you had it last. One note a day for all of them |
+| **Symptoms** | Tap one you have, and again to take it away. Each says when you had it last. One note a day for all of them. What happens now and then, such as a nosebleed, is kept by its date with a note of its own |
 | **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them. The groups go from A to Z, or in your own order |
 | **How you feel** | Mood, energy and overwhelm from 1 to 5, each on a slider, and sliders of your own. Below them what you feel or not, such as sadness, and a note of its own |
 | **What stands where** | A group of symptoms moves to How you feel, and back, with its pencil in Edit |

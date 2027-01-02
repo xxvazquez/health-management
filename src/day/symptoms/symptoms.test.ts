@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import type { Row } from "@/data/tables";
 import { saveGroupOrder } from "../parts/preferences";
 import { feel, scalesFrom } from "./feelings";
+import { addOneOff, oneOffsFrom, removeOneOff } from "./oneOffs";
 import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, putOn, recordedByDay, renameGroup, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
 
 const DAY = "2026-12-20";
@@ -93,4 +94,13 @@ it("shows the last answer when two phones each gave one for a day, and leaves on
   expect(focus.map(({ name, byDay }) => [name, [...byDay]])).toEqual([["Mood", [["2026-12-01", 3]]], ["Energy", []], ["Overwhelm", []], ["Focus", [["2026-12-01", 5]]]]);
   expect(feel(focus[3], "2026-12-01", 4, logs)).toEqual([{ table: "symptom_logs", edit: { id: "1", value: 4 } }, { table: "symptom_logs", remove: { id: "2" } }]);
   expect(feel(focus[3], "2026-12-01", null, logs)).toEqual(["1", "2"].map((id) => ({ table: "symptom_logs", remove: { id } })));
+});
+
+it("lets a one-off come back on another day as the same symptom, and deletes only the day that was meant", () => {
+  const nosebleed = { id: "n", name: "Nosebleed", group: "g", on: true, once: true as const };
+  const added = addOneOff({ symptoms: [nosebleed], categories: [], preferences: undefined, notes: [] }, " nosebleed", "2026-12-20", "", "2026-12-20");
+  expect(added).toEqual([{ table: "symptom_logs", row: expect.objectContaining({ item_id: "n", date: "2026-12-20", value: null }) }]);
+  const logs = [log("1", "n", "2026-12-01"), log("2", "n", "2026-12-20")];
+  const [last] = oneOffsFrom([nosebleed], logs, []);
+  expect(removeOneOff(logs, [], last)).toEqual([{ table: "symptom_logs", remove: { id: "2" } }]);
 });

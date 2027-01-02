@@ -117,6 +117,7 @@ Solid lines are foreign keys, to `auth.users`. Dotted ones are not: **a stool ke
 erDiagram
     CATEGORIES ||--o{ SYMPTOM_ITEMS : groups
     SYMPTOM_ITEMS ||--o{ SYMPTOM_LOGS : "days"
+    SYMPTOM_ITEMS ||--o{ SYMPTOM_DIARY : "notes"
     USER ||--o{ CHECKINS : "a note a day"
 
     CATEGORIES {
@@ -139,6 +140,14 @@ erDiagram
         numeric value "1 to 5 on a slider, else empty"
         timestamptz updated_at
     }
+    SYMPTOM_DIARY {
+        uuid id PK
+        uuid item_id FK
+        date date "one note a symptom a day"
+        text title "only in older ones"
+        text content "the note"
+        timestamptz updated_at
+    }
     CHECKINS {
         date date PK
         smallint mood "1 to 5, or empty"
@@ -156,6 +165,8 @@ erDiagram
 - **Two rows of one symptom on a day** count once, and a tap takes both away.
 - **An empty number in `checkins`** is a question without an answer, never a low one.
 - **Sliders of your own** are rows of `symptom_items`, all in one category that no screen shows. `feelingGroups` marks it with `"scale"`.
+- **One-off symptoms** are rows of `symptom_items` in one category that no screen shows, which `oneOffs` in the settings names. Each has a row of `symptom_logs` for its day, and its note in `symptom_diary`.
+- **`symptom_diary`** also has older notes on other symptoms. The app shows them and never changes them.
 - **Different columns of `checkins`** changed on two phones go together.
 - **Feelings that are there or not,** such as sadness, are symptoms too. `feelingGroups` in the [settings](#settings) says which groups stand below How you feel.
 
@@ -367,6 +378,7 @@ erDiagram
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
 | `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `feelings groups`, `routines own groups` and `home own groups`, and how often a task comes under `routines groups` and `home groups`, all only while they are not from A to Z. The parts of the day stand under `supplements groups` once they were moved |
+| `oneOffs` | The id of the category of the one-off symptoms. Absent = none was added |
 | `feelingGroups` | The groups of symptoms that stand on How you feel, by their id, such as `{"<id>": true}`, and the category of the sliders of your own, with `"scale"`. Absent = all stand on Symptoms |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |

@@ -207,6 +207,42 @@ it("adds a slider of one's own, answers it from 1 to 5 as the others, and never 
   expect(far.rows("categories").filter(({ name }) => name === "Sliders (1–5)")).toHaveLength(1);
 });
 
+it("keeps what happened now and then by its day with a note, and apart from the rows to tap", async () => {
+  far.put("symptom_diary", { id: "old", user_id: ME, item_id: "h", date: "2026-08-01", content: "Came with the heat", title: null, updated_at: SAVED });
+  await open();
+  const add = async (name: string, note = "") => {
+    tap("Add a one-off");
+    const form = await sheet("New one-off");
+    fireEvent.change(within(form).getByRole("textbox", { name: "Name" }), { target: { value: name } });
+    fireEvent.change(within(form).getByRole("textbox", { name: "Note" }), { target: { value: note } });
+    tap("Save", form);
+    return form;
+  };
+  const taken = await add("headache");
+  expect(await within(taken).findByText(/already in/)).toBeVisible();
+  tap("Cancel", taken);
+  tap("Discard", await screen.findByRole("alertdialog"));
+  await add("Nosebleed", "Ten minutes");
+  await waitFor(() => expect(far.rows("symptom_diary").find(({ id }) => id !== "old")).toMatchObject({ date: today, content: "Ten minutes" }));
+  const [[item]] = logs();
+  expect(logs()).toEqual([[item, today, null]]);
+  await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { oneOffs: far.rows("symptom_items").find(({ id }) => id === item)!.category_id } }));
+  expect(screen.queryByText("One-offs (by date)")).toBeNull();
+
+  // The older note is there to read, and not to change.
+  fireEvent.click(await screen.findByRole("button", { name: /^All by date/ }));
+  const list = await sheet("One-off symptoms");
+  expect(within(list).getByText("Came with the heat")).toBeVisible();
+  expect(within(list).queryByRole("button", { name: /^Headache/ })).toBeNull();
+
+  fireEvent.click(within(list).getByRole("button", { name: /^Nosebleed/ }));
+  tap("Delete", await sheet("Edit one-off"));
+  tap("Delete", await screen.findByRole("alertdialog"));
+  await waitFor(() => expect(far.rows("symptom_items").map(({ id }) => id)).toEqual(["h"]));
+  expect(logs()).toEqual([]);
+  expect(far.rows("symptom_diary").map(({ id }) => id)).toEqual(["old"]);
+});
+
 it("moves a group to How you feel with its records, and adds a feeling in a new group there", async () => {
   far.put("symptom_logs", { id: "l", user_id: ME, item_id: "h", date: today, value: null, updated_at: SAVED });
   await open();

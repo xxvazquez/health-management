@@ -23,7 +23,7 @@ export function useSymptoms(given?: SymptomCard) {
     const groups = groupsFrom(categories, preferences, card);
     const all = { symptoms: symptomsFrom(items, preferences), groups: [...groups, ...groupsFrom(categories, preferences, other)], logs: recorded };
     const here = all.symptoms.filter(({ group }) => cardOf(preferences, group) === card);
-    const symptoms = here.filter(({ scale }) => !scale);
+    const symptoms = here.filter(({ scale, once }) => !scale && !once);
     const sliders = here.filter(({ scale }) => scale);
     const mine = new Set(symptoms.map(({ id }) => id));
     const logs = recorded.filter((log) => mine.has(String(log.item_id)));

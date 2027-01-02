@@ -448,6 +448,12 @@ test.describe("day", () => {
       }
       await done();
     }
+    await open("Add a one-off");
+    await expect(page.getByRole("dialog", { name: "New one-off" })).toBeVisible();
+    await open("Cancel");
+    await open("All by date");
+    await look("One-off symptoms");
+    await done();
     await open("Add stool type 4");
     await look("Stool");
     for (const [name, { type, tall, middle }] of Object.entries(sheets)) expect({ type, tall, middle }, name).toEqual({ type: cards[0].type, tall: sheets.Calendar.tall, middle: 0 });

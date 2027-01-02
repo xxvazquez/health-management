@@ -33,6 +33,7 @@ const ONE: Record<TableName, Row> = {
   categories: { id: "c", item_type: "symptom", name: "Head" },
   symptom_items: { id: "i", category_id: "c", name: "Headache" },
   symptom_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 2 },
+  symptom_diary: { id: "d", item_id: "i", date: "2026-12-24", content: "After a short night" },
   supplement_items: { id: "i", category_id: "c", name: "Iron" },
   supplement_logs: { id: "l", item_id: "i", date: "2026-12-24", value: 1 },
   supplement_paper_days: { item_id: "i", date: "2026-12-24" },
@@ -83,7 +84,7 @@ it("tells in which tables another device changed something, and nothing when it 
 describe("every kind of record", () => {
   it.each(TABLE_NAMES)("%s is added offline, sent, changed and deleted", async (table) => {
     far.put("categories", { ...ONE.categories, user_id: ME });
-    if (table === "symptom_logs") far.put("symptom_items", { ...ONE.symptom_items, user_id: ME });
+    if (table === "symptom_logs" || table === "symptom_diary") far.put("symptom_items", { ...ONE.symptom_items, user_id: ME });
     if (table === "workout_logs") far.put("workout_items", { ...ONE.workout_items, user_id: ME });
     if (table === "home_task_entries") far.put("home_tasks", { ...ONE.home_tasks, user_id: ME });
     if (table === "categories") far.drop("categories", { ...ONE.categories, user_id: ME });

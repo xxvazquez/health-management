@@ -257,6 +257,18 @@ Every section except Type can also be archived as a whole.
 - **Moving a symptom** by its grip, also below the heading of another group of the same card, which then is its group (`arrange`).
 - **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name, or moves it to [How you feel](#how-you-feel). The name of another group on the same card puts the two together. One on the other card is refused. One without symptoms is shown nowhere, and its name is free on both cards.
 - **Deleting a symptom:** only while nothing is recorded for it.
+- **One-off symptoms:** what happens now and then, such as a nosebleed, has a part of its own above the note (`oneOffs.ts`, `useOneOffs`).
+
+  | What | Rule |
+  |---|---|
+  | A new one | A name and a note if wanted, for the day that is open on the card |
+  | On the card | Those of that day. **All by date** opens the whole list, year by year |
+  | The same one again | Add it on the other day under the same name. It is the same symptom with two days, and a new name holds for both |
+  | A name from the rows above | Is refused, because a tap records that one |
+  | Older notes on other symptoms | Stand in the list too, only to read |
+  | The calendar | Marks all of them as one kind, One-off |
+  | Trends | Leaves them out: how often says nothing about something that happens once |
+
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
 
 ## How you feel

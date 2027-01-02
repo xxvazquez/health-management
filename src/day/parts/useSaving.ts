@@ -35,6 +35,22 @@ export function useChanges() {
   return { failed, change };
 }
 
+/** What the sheet of one record does: it stores it, or deletes it after asking, and closes with `leave` once that went well. */
+export function useSheetChanges(leave: () => void) {
+  const { change } = useChanges();
+  const [deleting, setDeleting] = useState(false);
+  const save = async (make: () => Promise<Change[]>) => {
+    const done = await change(make);
+    if (done) leave();
+    return done;
+  };
+  const remove = async (make: () => Promise<Change[]>) => {
+    setDeleting(false);
+    await save(make);
+  };
+  return { save, remove, deleting, setDeleting };
+}
+
 /** Stores what is on screen when the app goes out of sight, because a phone may never bring it back. */
 export function useStoreWhenHidden(store: () => Promise<unknown>) {
   const latest = useRef(store);

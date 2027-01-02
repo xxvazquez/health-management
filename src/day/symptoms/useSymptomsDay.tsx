@@ -3,8 +3,10 @@ import { useData } from "@/data/DataProvider";
 import type { Things } from "../Calendar";
 import { useFolding } from "../parts/Card";
 import { DayBox, NoBox } from "../parts/DayBox";
+import { Icon } from "../parts/icons";
 import type { Chosen, OnDay } from "../parts/onDay";
 import { unsavedIn } from "../parts/unsaved";
+import { useOneOffs } from "./useOneOffs";
 import type { SymptomCard } from "./symptoms";
 import { FeelingIcon, SymptomIcon } from "./SymptomIcon";
 import { SymptomsCard } from "./SymptomsCard";
@@ -28,7 +30,7 @@ function useThings(which: SymptomCard): Things {
 }
 
 /** One of the two cards on Diary, and its Edit. */
-function useCard(which: SymptomCard, { day, today, record, tools, line, log, onTrends }: Given, week?: ReactNode): OnDay {
+function useCard(which: SymptomCard, { day, today, record, tools, line, log, onTrends }: Given, { week, once }: { week?: ReactNode; once?: ReactNode } = {}): OnDay {
   const { owner } = useData();
   const { symptoms, sliders, groups } = useSymptoms(which);
   // A symptom or a group that was being written when the phone closed the app opens again.
@@ -36,14 +38,26 @@ function useCard(which: SymptomCard, { day, today, record, tools, line, log, onT
   const folding = useFolding(which);
   const about = (what: ReactNode) => <WhichCard value={which}>{what}</WhichCard>;
   return {
-    card: about(<SymptomsCard day={day} today={today} record={record} week={week} tools={tools} line={line} log={log} onEdit={() => setEditing(true)} onTrends={onTrends} folding={folding} />),
+    card: about(<SymptomsCard day={day} today={today} record={record} week={week} tools={tools} line={line} log={log} once={once} onEdit={() => setEditing(true)} onTrends={onTrends} folding={folding} />),
     sheets: about(editing && <SymptomsEdit today={today} onClose={() => setEditing(false)} />),
   };
 }
 
-/** Symptoms on Diary. */
+/** Symptoms on Diary. In its calendar everything that happened now and then is one kind. */
 export function useSymptomsDay(given: Given): OnDay & { things: Things } {
-  return { things: useThings("symptoms"), ...useCard("symptoms", given) };
+  const once = useOneOffs(given);
+  const { card, sheets } = useCard("symptoms", given, { once: once.card });
+  const { symptoms, logs } = useSymptoms("symptoms").all;
+  const tapped = useThings("symptoms");
+  const things = useMemo((): Things => {
+    const names = new Map(symptoms.filter((symptom) => symptom.once).map(({ id, name }) => [id, name]));
+    const those = logs.filter((log) => names.has(String(log.item_id)));
+    if (!those.length) return tapped;
+    const byDay = new Map(tapped.byDay);
+    for (const { date, item_id } of those) byDay.set(String(date), [...(byDay.get(String(date)) ?? []), { id: "once", says: names.get(String(item_id))! }]);
+    return { ...tapped, kinds: [...tapped.kinds, { id: "once", name: "One-off", icon: (size) => <Icon name="symptoms" size={size} /> }], byDay };
+  }, [symptoms, logs, tapped]);
+  return { things, card, sheets: <>{sheets}{once.sheets}</> };
 }
 
 /** How you feel on Diary. Its week has the numbers of each day, and its calendar what was tapped too. */
@@ -72,5 +86,5 @@ export function useFeelingsDay({ week, onDay, ...given }: Given & Pick<Chosen, "
       return one ? <DayBox key={id} icon={icon?.(18)} text={one.text} shade={one.shade} says={one.says} onOpen={() => onDay(date)} /> : <NoBox key={id} />;
     });
   });
-  return { things, ...useCard("feelings", given, strip) };
+  return { things, ...useCard("feelings", given, { week: strip }) };
 }

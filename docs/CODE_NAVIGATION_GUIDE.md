@@ -460,6 +460,7 @@ The two cards share every file.
 | `feelings.ts` | Mood, Energy and Overwhelm, the sliders of your own, and their scale |
 | `useSymptoms.ts` | What one card has and its days, ready for the screen, and its words, such as "Add a feeling" (`CALLED`) |
 | `useSymptomsDay.tsx` | Each card, its window and its calendar |
+| `oneOffs.ts`, `useOneOffs.tsx` | One-off symptoms: their rules, their part of the card and their sheets |
 | `SymptomsCard.tsx`, `Felt.tsx`, `DayNote.tsx` | The rows to tap, the sliders, and the note of the day |
 | `SymptomsEdit.tsx`, `SymptomSheet.tsx` | Edit symptoms, and one symptom or group |
 | `SymptomIcon.tsx` | Which picture each symptom has |
@@ -654,6 +655,7 @@ flowchart LR
 | `stool_options` | My own words for the stool sheet | Edit stool |
 | `symptom_items` | My symptoms | Symptoms |
 | `symptom_logs` | One row per symptom and day | Symptoms, How you feel, Trends |
+| `symptom_diary` | The note of a one-off symptom, and older notes on other symptoms | Symptoms |
 | `checkins` | Mood, energy and overwhelm of a day, and its two notes | Symptoms, How you feel, Trends |
 | `blood_pressure` | One row per reading | Blood pressure |
 | `health_import_tokens` | The key of the Shortcut that sends blood pressure | Settings, `blood-pressure` |
