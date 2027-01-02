@@ -3,7 +3,6 @@
 import type { ReactNode, RefObject } from "react";
 import { Fields, NameField } from "./Fields";
 import { FormSheet } from "./FormSheet";
-import { Quiet } from "./Message";
 import type { useWord } from "./useWord";
 
 /** The sheet for the name of something, with whatever else it has as `children`. */
@@ -28,7 +27,7 @@ export function NameSheet({
   /** Whether the rest is filled in, and whether it was changed. */
   ready?: boolean;
   changed?: boolean;
-  /** Something quiet to know. */
+  /** Something quiet to know about the name. */
   note?: string | false;
   onDelete?: () => void;
   onSave: () => Promise<boolean> | undefined;
@@ -40,10 +39,9 @@ export function NameSheet({
   return (
     <FormSheet title={title} tone={tone} ready={ready && name.fine} enter changed={() => changed || name.changed} onDelete={onDelete} onSave={onSave} onClose={onClose}>
       <Fields>
-        <NameField name={name} field={field} />
+        <NameField name={name} note={note} field={field} />
         {children}
       </Fields>
-      {note && <Quiet>{note}</Quiet>}
       {more}
     </FormSheet>
   );

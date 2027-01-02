@@ -73,7 +73,6 @@ export function ExerciseSheet({
       field={field}
       ready={(!typing || own.fine) && (!typingOther || other.fine)}
       changed={changed}
-      note={kept && "You can’t change units: it has records."}
       onDelete={onDelete}
       onSave={save}
       onClose={onClose}
@@ -97,7 +96,7 @@ export function ExerciseSheet({
         </Section>
       }
     >
-      <Field label="Unit">
+      <Field label="Unit" note={kept && "You can’t change units: it has records."}>
         <select value={typing ? ANOTHER : unit} disabled={kept} onChange={(event) => pick(event.target.value)}>
           {units.map((word) => (
             <option key={word}>{word}</option>

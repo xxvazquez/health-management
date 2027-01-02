@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Field, Fields } from "../parts/Fields";
 import { IconChoice } from "../parts/IconChoice";
 import { Icon } from "../parts/icons";
-import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
 import { loadPicture, Picture } from "../parts/pictures";
 import { Sheet, Tools } from "../parts/Sheet";
@@ -33,7 +32,7 @@ export function PageSheet({ page, onClose }: { page: SheetPage; onClose: () => v
     <Sheet title={page.name} icon={null} tone={list} onClose={onClose} left={<Tools onBack={onClose} />}>
       {failed && <NotSaved />}
       <Fields>
-        <Field label="Empty rows">
+        <Field label="Empty rows" note={`On paper, below the last ${words.short}`}>
           <select value={page.empty} onChange={({ target }) => choose({ empty: Number(target.value) })}>
             {Array.from({ length: MOST_EMPTY + 1 }, (_, n) => (
               <option key={n} value={n}>
@@ -45,7 +44,6 @@ export function PageSheet({ page, onClose }: { page: SheetPage; onClose: () => v
         </Field>
       </Fields>
       <IconChoice tone={list} common={COMMON[list]} chosen={page.icon} onPick={(icon) => choose({ icon })} />
-      <Quiet>The icon stands beside the name on paper, and the empty rows below the last {words.short}.</Quiet>
     </Sheet>
   );
 }

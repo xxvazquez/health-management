@@ -17,7 +17,7 @@
 .day .facts > dt:not(.long) { position: relative; --from: var(--side); --to: 0px; }
 .day .facts > dd:not(.long) { position: relative; --from: 0px; --to: var(--side); }
 .day .edit.movable li { --from: calc(var(--grip) + var(--tile) + 2 * var(--gap)); }
-.day :is(.row + .row, .things > div + div, .twos > div, .edit li + li, .fields :is(label, .hint) + label, .facts > :nth-child(n + 3):not(dd.long), .lines > * + .line:not(.with), .exercise + .exercise)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
+.day :is(.row + .row, .things > div + div, .twos > div, .edit li + li, .fields :is(label, small, .hint) + label, .facts > :nth-child(n + 3):not(dd.long), .lines > * + .line:not(.with), .exercise + .exercise)::before { content: ""; position: absolute; inset: 0 var(--to) auto var(--from); height: 1px; background: var(--line); }
 .day .row { --white: 4px; padding-block: var(--white); grid-template-columns: var(--tile) minmax(0, 1fr) auto; }
 /* A name with a note under it needs more white than one line does. */
 .day :is(.row, .exercise):has(> span > small) { --white: var(--gap); padding-block: var(--white); }
@@ -101,6 +101,8 @@
 .day .fields label > span:first-child { color: var(--ink2); }
 .day .fields label { position: relative; display: flex; gap: var(--side); align-items: center; margin-left: var(--side); }
 .day .fields label[data-end]::after { content: attr(data-end); padding-right: var(--side); color: var(--ink2); }
+/* What is good to know about a field stands right below what it asks for. */
+.day .fields > small { margin: calc(-1 * var(--gap)) var(--side) var(--gap); }
 /* What is wrong with a field stands below its answer. */
 .day .fields .hint { margin: calc(-1 * var(--gap)) 0 0; padding-top: 0; justify-content: end; }
 /* The arrow stands right below those of the headings. */
