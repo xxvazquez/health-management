@@ -81,7 +81,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `DataProvider.tsx` | Gives the screens their records and a `save`, and decides when to send and load |
 | | `imitation.ts` | Stands in for the database, in memory, in tests and for trying Day |
 | `src/day/` | `DayScreen`, `Week`, `Calendar`, `Problems` | The screen, the week strip, the month, where the period is marked, and changes that need an answer |
-| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useMealsDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Feelings, Journal, Blood pressure and Workout the dates that stand in their cards, each with a chosen day of its own |
+| | `useStoolDay`, `useSymptomsDay`, `useFeelingsDay`, `useJournalDay`, `usePressureDay`, `useWorkoutDay`, `useMealsDay`, `useOwnDay` (Supplements and Routines), `usePeriod`, `useHomeDay`, `useMessages` | Each in the folder of its area: the card and the sheets it brings (`OnDay` in `parts/`). `DayScreen` only puts them in place, and gives Stool, Feelings, Journal, Blood pressure, Workout, Meals and Supplements the dates that stand in their cards, each with a chosen day of its own |
 | | `Settings.tsx` | Opens from the initial at the top right (the first letter of the email, D on the demo), with Sign in beside it on the demo while nobody is signed in: Areas (which are shown), Days shown (`daysShown.ts`), Show supplement dates, Show routine dates, Show home dates, Lock Journal, Weekly email, Message notifications, Apple Health, Save a copy, Help, the account with Sign out or Sign in (low, far from Done), the version |
 | | `areas.tsx` | The areas of Day, and which of them the person hides. A hidden one loses its card and its place in the calendar, never its records |
 | | `WeeklyEmail.tsx` | Turns the [weekly email](#weekly-email) on, its hour and its areas |
@@ -196,9 +196,9 @@ A row in Settings. It puts everything the account holds in the database into one
 | A stool added on an earlier day | Starts at the same hour of that day, to change with the wheels |
 | Your period | Its card is one line with the latest period, where a single day left out doesn't end it. A tap opens [its calendar](#the-calendar-of-each-card). Hiding the card keeps the lines |
 | An earlier day | Stool, Symptoms, Feelings, Journal, Blood pressure, Workout, Meals, Supplements and Routines each have their own (`Choice` in `DayScreen`), and nothing outside a card changes it. It stays chosen until the day ends, then today shows again |
-| Where a card says it | The heading Log of Stool, Feelings and Workout says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Meals, Supplements and Routines have a line with the day, all with "Back to today" |
+| Where a card says it | The heading Log of Stool, Feelings, Workout and Meals says "Log · Sat 19 Dec", and Symptoms, Journal, Blood pressure, Supplements and Routines have a line with the day, all with "Back to today" |
 | The day of Home | Is the date at the top right. A tap on it opens the calendar |
-| Dates in Stool, Feelings, Journal, Blood pressure and Workout | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, Feelings and Workout hides and shows them, on every device |
+| Dates in Stool, Feelings, Journal, Blood pressure, Workout, Meals and Supplements | The last seven days (`Week`), or 3 to 6 as chosen in Settings. A tap or a swipe chooses a day only for that card. The icon with three columns in the header of Stool, Feelings, Workout, Meals and Supplements hides and shows them, on every device |
 | The date at the left of seven days | The last one of the week before. A tap chooses it there, and only a swipe goes to another week |
 | The calendar icon | Opens the calendar of that card. On a phone of 350px or less a card with dates leaves it out, and a tap on today opens it |
 | A tap on a date | Goes to that day. A tap on today also opens the calendar; a swipe that ends there doesn't |
@@ -498,6 +498,7 @@ flowchart LR
 |---|---|
 | Search | Each word typed begins a word of the name, whatever its accents. It finds ingredients, and meals eaten before with them. After a tap it is empty again, and the keyboard stays |
 | Eaten before | The same ingredients at this meal on other days, most often first and then the latest. A tap adds those that are missing, or takes all away when every one is there |
+| Dates | A box for each meal of a day, always on the same line, with its icon. A tap opens the meal |
 | Snack | One row on the card and one in the calendar and Trends. Inside, Morning and Afternoon are apart, each with its own ingredients, rating and note. It opens on Morning before 12:00 |
 | Rating and note | How much it was liked, 1 to 5, and a note, for the whole meal |
 | A saved meal | Opens to read. The pencil changes it |
@@ -774,13 +775,12 @@ A card of its own on Diary, after Meals, from the same code as [Routines](#routi
 |---|---|
 | Headings | Morning, Afternoon, Night and Daily (`PARTS_OF_DAY`), one for each supplement, chosen in its form under Group or by [its grip in Edit](#edit-our-home). The same on the card, in Edit and on paper |
 | A tap | One planned dose more, "1 of 2", and after the last one it clears the day. A dose above what is planned goes first, by itself |
-| One dose more | The + in the header opens **Add a dose**: a tap on one adds a dose, also above what is planned. The row then says "3 times" |
+| Dates | A box for each one taken on a day, with "2×" when it was more than once. A tap goes to that day. On paper the month stands there instead |
+| How many doses | Chosen in its form, such as twice a day. A day with more recorded than that says "3 times" |
 | While tracked on paper | **On paper** in its form can be turned off. Then it stands under "Only in the app", with a tap as usual, and isn't printed (`appOnly`) |
 | Trends | On how many days each was recorded, [with its first and last day](#supplements-in-trends) |
 | [The weekly email](#weekly-email) | A card of its own. Routines don't count them |
 | PDF | "Supplement sheets", with pages such as "Daily supplements" |
-
-The + is there while something can be tapped: always in the app, and on paper only for what is in the app alone.
 
 ## Trends
 
@@ -1039,7 +1039,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `Things`, `Done`, `Answer` | Things with a name in rows, each with its icon, what was last and the answer at the right. More than planned says how many times (`over`) |
 | `Choices` | What both have in common: the heading, and holding one to move it |
 | `Ago` | How long ago, "2d" or "Today", or the date after a tap, in red with an icon once late |
-| `DayBox`, `NoBox` | One record in the week, and the empty place of something that has the same line on every day |
+| `DayBox`, `linedUp` | One record in the week, and the boxes of a day where everything has the same line on every day |
 | `Places` | The buttons at the bottom, one for each place of the app, with how many new messages wait there |
 | `Menu`, `MenuButton` | What is chosen, with the arrows of a menu that a tap opens. The period of Trends and the month use it. The date at the top is a `MenuButton`: it looks the same and opens the calendar |
 | `Month` | Which month, in the calendar and on paper: a menu back to the oldest record, and never less than a year |

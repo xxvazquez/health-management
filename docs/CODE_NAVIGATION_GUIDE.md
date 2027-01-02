@@ -400,7 +400,7 @@ flowchart TD
 | File | Decides |
 |---|---|
 | [`src/day/DayScreen.tsx`](../src/day/DayScreen.tsx) | Which place is open, which day is chosen, the title, the card about no connection |
-| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top of Stool, Feelings, Journal, Blood pressure and Workout |
+| [`src/day/daysShown.ts`](../src/day/daysShown.ts) | How many days stand at the top of Stool, Feelings, Journal, Blood pressure, Workout, Meals and Supplements |
 | [`src/day/parts/onDay.ts`](../src/day/parts/onDay.ts) | What every area is told, and what it hands over: a card and its windows |
 | [`src/day/stool/useStoolDay.tsx`](../src/day/stool/useStoolDay.tsx) | Stool on Diary |
 | [`src/day/symptoms/useSymptomsDay.tsx`](../src/day/symptoms/useSymptomsDay.tsx) | Symptoms and Feelings on Diary |
@@ -599,7 +599,6 @@ Both use the files of [Our home](#our-home-on-home). Only this is their own:
 | Their settings, such as app or paper | [`src/day/home/home.ts`](../src/day/home/home.ts) | `ownSettings`, `setOwn` |
 | Where the choices for their printed pages are kept | [`src/day/home/home.ts`](../src/day/home/home.ts) | `routinePage`, `setRoutinePage` |
 | Morning, Afternoon, Night and Daily of the supplements | [`src/day/home/home.ts`](../src/day/home/home.ts) | `PARTS_OF_DAY` |
-| The + for another dose | [`src/day/home/HomeCard.tsx`](../src/day/home/HomeCard.tsx) | `Add a dose` |
 | Which list a task is in | [`src/day/home/home.ts`](../src/day/home/home.ts) | `listOf` |
 | The icons offered first | [`src/day/home/TaskSheet.tsx`](../src/day/home/TaskSheet.tsx) | `COMMON` |
 | The icon a name gets by itself | [`src/day/parts/pictures.tsx`](../src/day/parts/pictures.tsx) | `ABOUT` |

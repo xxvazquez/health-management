@@ -769,37 +769,39 @@ const startSupplements = async (prefs?: Row) => {
   return screen.findByRole("region", { name: "Supplements" });
 };
 
-it("counts the planned doses of a supplement one by one, adds another with +, and takes that one away before it clears the day", async () => {
+it("counts the planned doses of a supplement one by one, and then clears the day", async () => {
   const card = await startSupplements();
   // As the day goes, not from A to Z, and apart from the routines.
   expect(within(card).getAllByRole("button", { name: /^(Morning|Night)$/ }).map((heading) => heading.textContent)).toEqual(["Morning", "Night"]);
   expect(within(card).queryByRole("button", { name: "Read" })).toBeNull();
   expect(within(screen.getByRole("region", { name: "Routines" })).queryByRole("button", { name: "Zinc" })).toBeNull();
 
-  const zinc = () => within(card).getByRole("button", { name: /^Zinc/ });
+  /** Its row, below the boxes of the week. */
+  const zinc = () => within(card).getAllByRole("button", { name: /^Zinc/ }).at(-1)!;
   fireEvent.click(zinc());
   await waitFor(() => expect(zinc()).toHaveTextContent("1 of 2"));
   fireEvent.click(zinc());
   await waitFor(() => expect(entries()).toHaveLength(2));
   expect(zinc()).not.toHaveTextContent("of 2");
-  await press("Add a dose", card);
-  await press("Zinc", await screen.findByRole("dialog", { name: "Add a dose" }));
-  await waitFor(() => expect(zinc()).toHaveTextContent("3 times"));
-  expect(screen.queryByRole("dialog")).toBeNull();
-  await waitFor(() => expect(entries()).toHaveLength(3));
   expect(entries().every((row) => row.task_id === "zi" && row.person_id === ME && row.date === today && row.covers === "day" && row.amount === 1)).toBe(true);
-  fireEvent.click(zinc());
-  await waitFor(() => expect(entries()).toHaveLength(2));
   expect(zinc()).not.toHaveTextContent("times");
   fireEvent.click(zinc());
   await waitFor(() => expect(entries()).toEqual([]));
 });
 
+it("takes a dose recorded above what is planned away first, by itself", async () => {
+  for (const n of [1, 2]) did(`o${n}`, "om", today, { created_at: `${today}T0${n + 7}:00:00Z` });
+  const card = await startSupplements();
+  const omega = () => within(card).getAllByRole("button", { name: /^Omega-3/ }).at(-1)!;
+  await waitFor(() => expect(omega()).toHaveTextContent("2 times"));
+  expect(within(card).getByRole("button", { name: "Omega-3, 2 times" })).toHaveTextContent("2×");
+  fireEvent.click(omega());
+  await waitFor(() => expect(entries().map(({ id }) => id)).toEqual(["o1"]));
+});
+
 it("keeps a supplement that is only in the app off the paper, and lets it be tapped there", async () => {
   const card = await startSupplements({ supplements: { tracking: "paper" } });
   await within(card).findByRole("button", { name: "All of Zinc" });
-  // What is on paper is never recorded twice, so nothing can be added to it.
-  expect(within(card).queryByRole("button", { name: "Add a dose" })).toBeNull();
   await press("Edit supplements");
   await press("Edit Omega-3", await screen.findByRole("dialog"));
   const form = await screen.findByRole("dialog", { name: "Edit supplement" });

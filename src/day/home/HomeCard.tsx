@@ -12,15 +12,15 @@ import { Section } from "../parts/Section";
 import { Confirm, Sheet } from "../parts/Sheet";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
-import { addDone, countOf, doneFrom, isLate, isOff, lastDone, markedAt, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
+import { countOf, doneFrom, isLate, isOff, lastDone, markedAt, onSheet, removeDone, tap, whoDid, WHO, writeDone, type HomeTask, type Who } from "./home";
 import { HomePaper } from "./HomePaper";
 import type { Chosen } from "../parts/onDay";
 import { useHome } from "./useHome";
 import { WhoBox } from "./WhoBox";
 
 /** One list of tasks, tracked in the app or on paper. On the phone a tap marks one as done on
- * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards, and only what is in the app alone has a tap. Of something to take another dose can be added at any time. */
-export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { tools?: ReactNode; line?: ReactNode; day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who">) {
+ * this day, with a partner by whoever is chosen above the tasks; on paper a month is filled in afterwards, and only what is in the app alone has a tap. */
+export function HomeCard({ week, tools, line, day, record, onEdit, onPrint, onTrends, folding, ...sheets }: { week?: ReactNode; tools?: ReactNode; line?: ReactNode; day: string; record: Chosen["record"]; onEdit: () => void; onPrint: () => void; onTrends?: () => void; folding: Folding } & Omit<ComponentProps<typeof HomePaper>, "who">) {
   const { read } = useData();
   const { list, words, us, tasks, groups, parts, done, names, initials, looks, paper, dated, settings } = useHome();
   const { failed, change } = useChanges();
@@ -90,14 +90,6 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
     else record(go, off(task) ? task.name : undefined);
   };
 
-  /** Whether the window for another dose is open. What was filled in from paper for longer than a day has no dose of its own. */
-  const [adding, setAdding] = useState(false);
-  const another = list === "supplements" ? tapped.filter((task) => !sheet(task)) : [];
-  const add = (task: HomeTask) => {
-    setAdding(false);
-    record(() => void change(async () => [addDone(task.id, "me", day, "day", 1, us)]));
-  };
-
   const countOn = (task: HomeTask) => (sheet(task) ? { n: 1, most: 1 } : { ...countOf(done, task, day, settings.started), over: list === "supplements" });
   const rows = (some: HomeTask[], more: Pick<ComponentProps<typeof Things>, "heading" | "label" | "keep">) => (
     <Things
@@ -128,11 +120,6 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
       {...folding}
       tools={
         <>
-          {another.length > 0 && (
-            <button className="icon" aria-label="Add a dose" onClick={() => setAdding(true)}>
-              <Icon name="plus" />
-            </button>
-          )}
           {tools}
           {us.partner && offered.length > 0 && <WhoBox names={names} initials={initials} who={who} onPick={setWho} />}
           {paper && (
@@ -143,6 +130,7 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
         </>
       }
     >
+      {week}
       {line}
       {failed && <NotSaved />}
       {offered.length === 0 && <AddRow name={`Add your ${words.many}`} onClick={onEdit} />}
@@ -172,11 +160,6 @@ export function HomeCard({ tools, line, day, record, onEdit, onPrint, onTrends, 
             ))}
           </Section>
         ))}
-      {adding && (
-        <Sheet title="Add a dose" icon={null} tone={list} onClose={() => setAdding(false)}>
-          <Things label="Add a dose" words={groups(another).flatMap((group) => group.tasks).map((task) => task.id)} chosen={another.filter((task) => that(task).length > 0).map((task) => task.id)} name={(id) => byId(id).name} icon={(id) => <Picture icon={byId(id).icon ?? null} name={byId(id).name} />} count={(id) => countOn(byId(id))} onPick={(id) => add(byId(id))} />
-        </Sheet>
-      )}
       {giving && (
         <Sheet title={giving.name} icon={<Picture icon={giving.icon ?? null} name={giving.name} size={20} />} tone={list} onClose={() => setGiving(null)}>
           <Things
