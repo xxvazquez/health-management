@@ -69,6 +69,7 @@ const USED = {
   soap: "body-soap",
   wipes: "towels",
   routines: "check-list",
+  heading: "heading",
   supplements: "medicine-02",
   meals: "spoon-and-fork",
   print: "printer",

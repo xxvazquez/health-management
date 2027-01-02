@@ -25,7 +25,7 @@ export function useJournalDay({ today, dayNow, record, week, tools, line, lock }
   const things = useMemo((): Things => ({ tone: "journal", kinds: KINDS, byDay: new Map([...byDay].map(([date, those]) => [date, those.map((entry) => ({ id: "entry", text: clockIn(entry), says: saysOf(entry) }))])) }), [byDay]);
   const [listed, setListed] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
-  const { adding, field, toggle, close } = useAdding<HTMLTextAreaElement>();
+  const { adding, field, toggle, close } = useAdding<HTMLDivElement>();
   const folding = useFolding("journal");
   const leave = () => {
     setOpened(null);

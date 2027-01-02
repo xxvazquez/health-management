@@ -32,8 +32,8 @@ it("reads the whole of Day", () => {
 
 it("makes headers, panels, lists and drawings only in parts", () => {
   const made = /<(h2|dialog|header|ul|dl|svg)\b/g;
-  // The seven types, which no icon set has.
-  const own = ["stool/stoolIcons.tsx <svg"];
+  // The seven types, which no icon set has, and a list a person wrote in the journal.
+  const own = ["stool/stoolIcons.tsx <svg", "journal/Written.tsx <ul"];
   const found = code
     .filter(({ file }) => !file.startsWith("parts/"))
     .flatMap(({ file, text }) => [...text.matchAll(made)].map(([what]) => `${file} ${what}`))

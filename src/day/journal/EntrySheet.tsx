@@ -7,12 +7,12 @@ import { NotSaved } from "../parts/NotSaved";
 import { PastWheels } from "../parts/PastWheels";
 import { Section } from "../parts/Section";
 import { Confirm, RecordTools, Sheet, Tools } from "../parts/Sheet";
-import { TextBox } from "../parts/TextBox";
 import { TimeButton } from "../parts/TimeButton";
 import { Icon } from "../parts/icons";
 import { useCloseWhenGone, useEdits } from "../parts/useSaving";
 import { clearYear, clockOf, dayOf, earlierDay, momentOf, wholeDay } from "../time";
 import { clockIn, type Entry } from "./journal";
+import { WritingBox, WritingButtons, Written, type Writer } from "./Written";
 
 /** Now, or the same hour of an earlier day. */
 function momentOn(day: string) {
@@ -21,7 +21,7 @@ function momentOn(day: string) {
 }
 
 /** One entry, saved while it is written. A new one on `day` opens to write, and one with an `id` to read. */
-export function EntrySheet({ id: given, day, today, field, onClose }: { id?: string; day: string; today: string; field?: RefObject<HTMLTextAreaElement | null>; onClose: () => void }) {
+export function EntrySheet({ id: given, day, today, field, onClose }: { id?: string; day: string; today: string; field?: RefObject<HTMLDivElement | null>; onClose: () => void }) {
   const { rows, read, save } = useData();
   const [fresh] = useState<Entry>(() => ({ id: given ?? crypto.randomUUID(), date: day, title: null, body: "", created_at: momentOn(day) }));
   const { id } = fresh;
@@ -44,6 +44,7 @@ export function EntrySheet({ id: given, day, today, field, onClose }: { id?: str
   const entry: Entry = { ...(stored ?? fresh), ...edits };
   const [titled] = useState(Boolean(entry.title));
   const [editing, setEditing] = useState(!given);
+  const [writer, setWriter] = useState<Writer | null>(null);
   const [timing, setTiming] = useState(false);
   const [asking, setAsking] = useState(false);
   useCloseWhenGone(kept && !stored, onClose);
@@ -70,6 +71,7 @@ export function EntrySheet({ id: given, day, today, field, onClose }: { id?: str
     <>
       <Sheet
         writing={editing}
+        foot={editing && writer && <WritingButtons {...writer} />}
         title={given ? `${wholeDay(entry.date)}${clearYear(entry.date, today) ? "" : ` ${entry.date.slice(2, 4)}`}` : "New entry"}
         icon={null}
         tone="journal"
@@ -97,11 +99,11 @@ export function EntrySheet({ id: given, day, today, field, onClose }: { id?: str
                 </Field>
               </Fields>
             )}
-            <TextBox label="Entry" tall field={field} text={entry.body} onText={(body) => type({ body })} onLeft={() => void store()} />
+            <WritingBox field={field} text={entry.body} onText={(body) => type({ body })} onLeft={() => void store()} onWriter={setWriter} />
           </Section>
         ) : (
           <Section heading={entry.title || "Entry"} keep={null} end={clock && <small>{clock}</small>}>
-            <p className="written">{entry.body.trim()}</p>
+            <Written body={entry.body} />
           </Section>
         )}
       </Sheet>

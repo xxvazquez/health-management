@@ -65,7 +65,7 @@ function sample(today: string, owner: string): [string, Row][] {
   };
   const written: [number, string, string][] = [
     [1, "21:40", "Long walk by the river before it got dark. The water was higher than last week and there was nobody around.\n\nMade soup afterwards and read two chapters. I want to do this more often."],
-    [2, "23:10", "A quiet evening with a book and no plans at all."],
+    [2, "23:10", "# A quiet evening\nNo plans at all, and I liked it.\n\nWhat was good:\n- the last chapters of the book\n- tea by the window\n- rain on the roof"],
     [4, "08:05", "Woke up before the alarm and had breakfast by the window."],
     [4, "22:30", "The new lamp makes the corner so much nicer."],
     [6, "21:15", "Called an old friend and we laughed a lot."],

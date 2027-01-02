@@ -22,6 +22,9 @@ beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
+  // Where a letter stands on the screen, which jsdom doesn’t know.
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
 });
 beforeEach(async () => {
   isOwner.mockReset().mockResolvedValue(false);
@@ -38,7 +41,13 @@ const card = async () => {
   return within(await screen.findByRole("region", { name: "Journal" }));
 };
 const click = (name: string | RegExp, inside: Pick<typeof screen, "getByRole"> = screen) => fireEvent.click(inside.getByRole("button", { name }));
-const write = (text: string) => fireEvent.change(screen.getByRole("textbox", { name: "Entry" }), { target: { value: text } });
+/** Everything there is gives way to other words, by the keyboard. */
+const write = (text: string) => {
+  const box = screen.getByRole("textbox", { name: "Entry" });
+  fireEvent.keyDown(box, { key: "a", keyCode: 65, ctrlKey: true });
+  if (text) fireEvent.paste(box, { clipboardData: { getData: () => text } });
+  else fireEvent.keyDown(box, { key: "Backspace", keyCode: 8 });
+};
 const stored = () => far.rows("journal_entries").map(({ body }) => body);
 const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 const entry = (id: string, body: string, title: string | null = null) => {
@@ -69,6 +78,42 @@ it("keeps what is written when it is left, and nothing without a word", async ()
   click("Done");
   await closed();
   await waitFor(() => expect(stored()).toEqual(["Made soup and bread"]));
+});
+
+it("makes a heading and a list with its buttons, and never shows a sign", async () => {
+  const shown = await card();
+  click("Write in the journal", shown);
+  write("A good day");
+  click("Heading");
+  expect(screen.getByRole("heading", { name: "A good day" })).toBeVisible();
+  const box = screen.getByRole("textbox", { name: "Entry" });
+  fireEvent.keyDown(box, { key: "Enter", keyCode: 13 });
+  click("List");
+  expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.paste(box, { clipboardData: { getData: () => "the lake" } });
+  expect(box).not.toHaveTextContent(/[#-]/);
+  click("Undo");
+  expect(box).not.toHaveTextContent("lake");
+  fireEvent.paste(box, { clipboardData: { getData: () => "the market" } });
+  click("Done");
+  await closed();
+  await waitFor(() => expect(stored()).toEqual(["# A good day\n- the market"]));
+  click(/^Entry at/, shown);
+  expect(screen.getByRole("heading", { name: "A good day" })).toBeVisible();
+  expect(screen.getByText("the market")).toBeVisible();
+});
+
+it("leaves an older entry as it was stored when nothing in it is changed", async () => {
+  const body = "**So** tired\n\n* and  _happy_\n- [x] Called\n";
+  far.put("journal_entries", entry("a", body));
+  const shown = await card();
+  click(/^Entry at/, shown);
+  click("Edit");
+  expect(screen.getByRole("img", { name: "Done" })).toBeInTheDocument();
+  click("Done");
+  await closed();
+  expect(stored()).toEqual([body]);
+  expect(new Date(far.rows("journal_entries")[0].updated_at as string).toISOString()).toBe(entry("a", body).updated_at);
 });
 
 it("asks before an entry is deleted, also when all its words are", async () => {

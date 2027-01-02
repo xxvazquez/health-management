@@ -329,7 +329,7 @@ flowchart TD
 | A section with a heading in a window | `Section.tsx` | Stool, workout, home |
 | Boxes to choose from | `Boxes.tsx` | Stool, tasks |
 | The slider from 1 to 5 | `Slider.tsx` | How you feel |
-| A box for words of any length | `TextBox.tsx` | Notes, journal, messages |
+| A box for words of any length | `TextBox.tsx` | Notes, messages. The journal has its own, in `journal/Written.tsx` |
 | The field to search in | `SearchBox.tsx` | Journal, icons, meals |
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
@@ -481,6 +481,9 @@ The two cards share every file.
 | `journal.ts` | **Start here.** The order of the entries, when an hour is known, the search |
 | `useJournalDay.tsx` | The card, its icons and its calendar |
 | `EntrySheet.tsx` | One entry, to write or to read |
+| `Written.tsx` | How an entry looks, to read and to write, and the buttons Heading, List and Undo |
+| `writing.ts` | What a key, a button or a paste does while writing |
+| `signs.ts` | How headings and lists are stored |
 | `EntriesSheet.tsx` | All entries by month, with the search |
 | `useLock.tsx` | When it is locked (`AWAY_MS` is how long it stays open), and the window for the password |
 | [`deviceLock.ts`](../src/lib/deviceLock.ts) | Asking the phone for a face, a finger or its code |
@@ -488,6 +491,7 @@ The two cards share every file.
 **Be careful**
 
 - **Everything that shows words of the journal goes through `lock.open`.** What doesn't can be read by anyone with the phone.
+- **What is stored is text with signs,** such as `# ` before a heading. Changing one in `signs.ts` changes how every older entry looks.
 - **The words never leave the journal.** Not in Trends, an email or a notification.
 
 ### Blood pressure
@@ -842,7 +846,7 @@ flowchart LR
 | Workout | [`src/day/workout/workout.test.ts`](../src/day/workout/workout.test.ts), [`src/day/workout/Workout.test.tsx`](../src/day/workout/Workout.test.tsx) |
 | Meals | [`src/day/meals/meals.test.ts`](../src/day/meals/meals.test.ts), [`src/day/meals/Meals.test.tsx`](../src/day/meals/Meals.test.tsx), [`src/day/trends/meals.test.ts`](../src/day/trends/meals.test.ts) |
 | Symptoms | [`src/day/symptoms/symptoms.test.ts`](../src/day/symptoms/symptoms.test.ts), [`src/day/symptoms/Symptoms.test.tsx`](../src/day/symptoms/Symptoms.test.tsx) |
-| Journal and its lock | [`src/day/journal/journal.test.ts`](../src/day/journal/journal.test.ts), [`src/day/journal/Journal.test.tsx`](../src/day/journal/Journal.test.tsx), [`src/lib/deviceLock.test.ts`](../src/lib/deviceLock.test.ts) |
+| Journal and its lock | [`src/day/journal/signs.test.ts`](../src/day/journal/signs.test.ts), [`src/day/journal/journal.test.ts`](../src/day/journal/journal.test.ts), [`src/day/journal/Journal.test.tsx`](../src/day/journal/Journal.test.tsx), [`src/lib/deviceLock.test.ts`](../src/lib/deviceLock.test.ts) |
 | Blood pressure | [`src/day/pressure/pressure.test.ts`](../src/day/pressure/pressure.test.ts), [`src/day/pressure/Pressure.test.tsx`](../src/day/pressure/Pressure.test.tsx) |
 | Home tasks, routines, supplements | [`src/day/home/Home.test.tsx`](../src/day/home/Home.test.tsx) |
 | Messages | [`src/day/messages/messages.test.tsx`](../src/day/messages/messages.test.tsx), [`src/lib/push.test.ts`](../src/lib/push.test.ts) |

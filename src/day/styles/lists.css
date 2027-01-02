@@ -1,9 +1,9 @@
 /* Rows, lists, fields to fill in and the slim controls, wherever they stand. */
 /* What is typed into. */
-.day :is(.note, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; }
+.day :is(.note, .writes, .search input) { min-height: var(--box); border-radius: var(--round); outline: none; }
 .day .search input { background: var(--field); }
 /* What one writes looks the same everywhere, in no colour of an area. */
-.day .note { background: var(--note); }
+.day :is(.note, .writes) { background: var(--note); }
 .day :is(.row, .exercise) { display: grid; align-items: center; gap: var(--gap); width: 100%; min-height: var(--box); padding: 4px var(--side); border-radius: 0; }
 /* The name of a thing in a list, on a card, in a window and in Trends, and what is said about it, which is smaller. */
 .day :is(.row, .called, .edit .name, .value, .exercise b, .often dt, .shares p) { font-size: var(--text); line-height: 1.33; }
@@ -127,10 +127,20 @@
 .day input.switch:checked { background: color-mix(in srgb, var(--k) 50%, var(--s)); }
 .day input.switch:checked::after { translate: 12px; }
 /* What was written, to read at ease, and the box for it, which takes what the sheet has left. */
-.day .written { padding: 4px var(--side) 12px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.day .written { padding: 4px var(--side) 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.day .written > p { position: relative; min-height: 1.5em; margin: 0; }
+.day .written > p + [data-kind*=heading] { margin-top: var(--gap); }
+.day .written > [data-kind=heading] { font-size: var(--lead); }
+.day .written > [data-kind=subheading] { color: var(--ink2); }
+.day .written > :is([data-kind=point], [data-kind=open], [data-kind=ticked]) { padding-left: calc(18px + var(--gap)); }
+.day .written > [data-kind=point]::before { content: "•" / ""; position: absolute; left: var(--gap); }
+.day .written > p > [role=img] { position: absolute; top: 2px; left: 0; width: 18px; height: 18px; border-radius: var(--round-mark); background: var(--band); }
+.day .written > [data-kind=ticked] > [role=img]::after { content: "✓" / ""; display: block; font-size: var(--label); line-height: 18px; text-align: center; }
+.day .written > [data-kind=quote] { padding-left: 12px; box-shadow: inset 2px 0 var(--s); }
+.day .written a { color: inherit; text-decoration: underline; }
 .day .writing { height: var(--most); }
 .day .writing > .body { flex: 1; display: flex; flex-direction: column; }
-.day .writing section:has(> .fills) { flex: 1; display: flex; flex-direction: column; }
-.day .note.fills { flex: 1 0 calc(3 * var(--box)); max-height: none; field-sizing: fixed; line-height: 1.5; }
+.day .writing section:has(> .writes) { flex: 1; display: flex; flex-direction: column; }
+.day .writes { flex: 1 0 calc(3 * var(--box)); margin: 0 var(--side); padding: 12px; overflow-y: auto; }
 /* A word that was looked for. */
 .day mark { background: var(--band); color: inherit; }

@@ -40,7 +40,7 @@ Three places at the bottom: Diary to record, Trends to see what changed, and Hom
 | **Edit symptoms** | Add symptoms, put them in groups of your own, rename, sort, move or archive them. The groups go from A to Z, or in your own order |
 | **How you feel** | Mood, energy and overwhelm from 1 to 5, each on a slider, and sliders of your own. Below them what you feel or not, such as sadness, and a note of its own |
 | **What stands where** | A group of symptoms moves to How you feel, and back, with its pencil in Edit |
-| **Journal** | The + begins an entry, kept as you write, several a day if you like. The week says when you wrote and never what. The list in its header has every entry, with a search |
+| **Journal** | The + begins an entry, kept as you write, several a day if you like, with headings and lists that look finished while you write. The week says when you wrote and never what. The list in its header has every entry, with a search |
 | **Lock Journal** | In Settings. Opening the journal then asks for your face, finger or the code of the phone, or else for your password |
 | **Blood pressure** | The readings of each day, blue when low, red when high and grey when normal. The + adds one, and a tap on one changes or deletes it |
 | **From Apple Health** | A Shortcut on the iPhone sends the readings in Health by itself, by hand or on a day you choose. Only new ones are saved. Turned on in Settings, Apple Health |
@@ -99,6 +99,7 @@ Open [localhost:3000](http://localhost:3000). It needs no setup and no account; 
 |---|---|
 | App | Next.js 16 (App Router, static export), React 19, TypeScript |
 | Styling | Plain CSS in `src/day/styles/`, one file for each area |
+| Writing in the journal | ProseMirror |
 | Printed sheets | pdf-lib, Inter, the pictures of the tasks |
 | On the device | IndexedDB: the records and the changes still to send |
 | Database | Supabase (Postgres) |

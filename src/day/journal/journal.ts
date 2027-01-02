@@ -1,5 +1,6 @@
 import type { Fact } from "../parts/Facts";
 import { clockOf, dayOf, throughDay, wholeDay, write } from "../time";
+import { wordsOf } from "./signs";
 
 /** What was written at one time. `created_at` is its moment, and some older ones have a title. */
 export interface Entry {
@@ -22,7 +23,7 @@ export function byDayFrom(entries: Entry[]): Map<string, Entry[]> {
 }
 
 /** The first line of an entry, by which the list knows it. */
-export const firstWords = ({ title, body }: Pick<Entry, "title" | "body">) => title?.trim() || body.trim().split("\n")[0];
+export const firstWords = ({ title, body }: Pick<Entry, "title" | "body">) => title?.trim() || wordsOf(body).split("\n")[0];
 
 /** A part of a text with the words that were looked for in its middle. */
 export interface Found {
@@ -46,7 +47,7 @@ function findIn(text: string, wanted: string, cut: boolean): Found | null {
 export function search(entry: Entry, wanted: string): { in: "first" | "rest"; found: Found } | null {
   const first = findIn(firstWords(entry), wanted, false);
   if (first && first.before.length <= BEFORE) return { in: "first", found: first };
-  const rest = findIn([entry.title, entry.body].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), wanted, true);
+  const rest = findIn([entry.title, wordsOf(entry.body)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), wanted, true);
   return rest && { in: "rest", found: rest };
 }
 

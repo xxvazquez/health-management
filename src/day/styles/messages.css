@@ -57,6 +57,8 @@
 .day .react [aria-pressed="true"] { background: var(--field); }
 .day .foot { flex: none; padding: var(--gap) var(--gap) max(var(--gap), var(--foot)) var(--side); box-shadow: inset 0 1px var(--line); }
 .day .foot > div { display: flex; align-items: flex-end; }
+.day .foot .icon[aria-pressed=true] { border-radius: var(--round); background: var(--band); }
+.day .foot .icon:disabled { opacity: .4; }
 .day .foot .note { flex: 1; margin: 0; padding: 11px 12px; }
 .day .foot p { display: flex; align-items: center; font-size: var(--label); color: var(--ink2); }
 .day .foot p span { flex: 1; }

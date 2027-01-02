@@ -190,7 +190,7 @@ erDiagram
     }
 ```
 
-- **The words stay as they were typed.** The app changes nothing in them, signs at the start of a line included.
+- **The words stand as text,** with a sign at the start of a line that is a heading or a point ([which ones](architecture.md#writing)). A line nobody changes stays exactly as it was stored.
 - **The hour is that of `created_at`,** by the clock of the phone, and only when it falls on `date`. Otherwise the entry was written down later, and [its hour isn't known](architecture.md#journal).
 - **A day without a row** says nothing about that day.
 

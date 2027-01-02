@@ -103,6 +103,9 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `SymptomsCard`, `Felt`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | For both cards: the card, its sliders, its note, its Edit, the sheet for a symptom and the card of a group, the picture of each |
 | | `useSymptoms.ts` | What one of the two cards has, its groups and everything recorded for them. `WhichCard` says which card |
 | `src/day/journal/` | `journal.ts` | The rules: the hour of an entry, its order, the months, its first words, the search |
+| | `signs.ts` | How headings, lists and links are stored in the words of an entry, and read back |
+| | `writing.ts` | What a key, a button or a paste does while writing, on ProseMirror |
+| | `Written.tsx` | An entry to read, the box it is written in and the buttons below it |
 | | `useJournalDay`, `EntrySheet`, `EntriesSheet` | The card, one entry to write or read, all of them |
 | | `useLock.tsx` | [The lock](#the-lock) |
 | `src/day/pressure/` | `pressure.ts` | The rules: high, low and normal, which numbers can be typed, what deleting one remembers |
@@ -314,6 +317,23 @@ The same card as [Symptoms](#symptoms), from the same code, with sliders above i
 | All entries | By month, the newest first, each with its first line. The search looks in every word, and shows the place it found |
 
 It is private to one person. It isn't in Trends, in the weekly email or in any reckoning, and nobody is reminded to write. [Save a copy](#save-a-copy) has it.
+
+### Writing
+
+What is written looks as it does to read, and nobody types or sees a sign.
+
+| What | Rule |
+|---|---|
+| Heading, List | A button below the box turns the line into one, and back. A dash and a space begin a list too |
+| Enter | In a list the next point, and on an empty one the end of the list. Below a heading plain words |
+| Undo | One step at a time: each line, button and paste is its own |
+| A paste | Only its words, without the look they had |
+| How it is stored | As text in `body`, with `# ` before a heading and `- ` before a point, or `• ` where a dash could be part of a sentence (`signs.ts`) |
+| Older entries | Smaller headings, quotes, links and boxes that were ticked or not show as such too. Nothing makes new ones, and a box can't be tapped. Strong and leaning words look like the others |
+| What only looks like a sign | Stays as it was typed, such as `5 * 3`, or one dash right below a sentence |
+| Saving | Only the lines that changed are written anew. An entry that is only opened stays exactly as it was |
+
+ProseMirror does the typing itself, because what a phone's keyboard does in a box with headings and lists differs between browsers.
 
 ### The lock
 
@@ -1013,7 +1033,7 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `keepPlace` | Keeps the page where it is when a tap makes it shorter, such as closing a heading |
 | `pictures.tsx` | The icon of a task: the one chosen, else the one a word in its name suggests (`ABOUT`), else a tag. A box never shows letters. Each is loaded once, also for a closed card, and then kept on the device (`localStorage`), so it is there at once |
 | `SearchBox` | The field at the top of a list, which shows less of it with every letter: the icons, the journal and the ingredients |
-| `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends, and one that is `tall` fills its sheet |
+| `Note`, `TextBox` | A note, the same for every record, which can start `closed`, and the box it and a message are typed in. In one that `sends`, Enter sends |
 | `NewTag` | "New", or how many are |
 | `OwnChoice` | A row that offers the words in use, or a new one |
 | `ConfirmUnused` | The question before something without records is deleted |
