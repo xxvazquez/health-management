@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
+import { useGroupOrder } from "../parts/GroupOrder";
 import { Row, Tile, When } from "../parts/Row";
 import { Toggle } from "../parts/Toggle";
 import { Section } from "../parts/Section";
@@ -14,7 +15,7 @@ import { Sheet, Tools } from "../parts/Sheet";
 import { SortedSection } from "../parts/SortedSection";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
 import { useForm } from "../parts/unsaved";
-import { addTask, changeTask, inGroups, nameTaken, orderTasks, tasksFrom, writeEmpty, type HomeTask, type TaskWords } from "./home";
+import { addTask, changeTask, nameTaken, orderTasks, tasksFrom, writeEmpty, type HomeTask, type TaskWords } from "./home";
 import { Picture } from "../parts/pictures";
 import { OldHabits } from "./OldHabits";
 import { PagePicture, PageSheet } from "./PageSheet";
@@ -26,7 +27,7 @@ import { useHome } from "./useHome";
 export function HomeEdit({ onClose }: { onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
-  const { list: which, words, tasks, pages, done, used, paper, set } = useHome();
+  const { list: which, words, tasks, groups, pages, done, used, paper, set } = useHome();
   const { left, opened, setOpened, adding, field, toggle, leave } = useForm<Partial<TaskWords>, HomeTask>(which, (id) => tasks.find((task) => task.id === id));
   const [deleting, setDeleting] = useState<HomeTask | null>(null);
   /** The printed page that is open, by its key. */
@@ -49,6 +50,9 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
       onOrder={movable ? order : undefined}
     />
   );
+  /** What stands on the card. */
+  const shown = groups(tasks.filter((one) => !one.archived && !one.paperOnly));
+  const grouping = useGroupOrder(which, shown.map(({ name }) => ({ key: name, name })));
   const archived = tasks.filter((task) => task.archived);
   const task = opened ?? undefined;
   useCloseWhenGone(opened !== null && !tasks.some(({ id }) => id === opened.id), leave);
@@ -64,6 +68,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
             <button aria-label={`Add a ${words.one}`} aria-expanded={adding} onClick={toggle}>
               <Icon name="plus" />
             </button>
+            {grouping.button}
           </Tools>
         }
       >
@@ -76,7 +81,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
             end={<Toggle says="Track on paper" on={paper} onTurn={(on) => void change(async () => [await set(() => ({ tracking: on ? "paper" : "phone" }))])} />}
           />
         )}
-        {[...inGroups(tasks.filter((one) => !one.archived && !one.paperOnly)), { name: "Only on paper", tasks: tasks.filter((one) => !one.archived && one.paperOnly) }].filter((group) => group.tasks.length > 0).map((group) => (
+        {[...shown, { name: "Only on paper", tasks: tasks.filter((one) => !one.archived && one.paperOnly) }].filter((group) => group.tasks.length > 0).map((group) => (
           <SortedSection key={group.name} name={group.name} items={group.tasks} onOrder={(ids) => void order(ids)}>
             {list(group.name, group.tasks, true)}
           </SortedSection>
@@ -102,6 +107,7 @@ export function HomeEdit({ onClose }: { onClose: () => void }) {
         {archived.length > 0 && list(undefined, archived, false)}
         {which === "routines" && <OldHabits />}
       </Sheet>
+      {grouping.sheet}
       {(opened || adding) && (
         <TaskSheet
           key={task?.id}

@@ -13,7 +13,7 @@ import { Ticked } from "../parts/Ticked";
 import { useChanges } from "../parts/useSaving";
 import { addDays, dateOfMonth, dayAndMonth, monthDays, write } from "../time";
 import { Circles } from "./Circles";
-import { addDone, after, comesIn, coversOf, doneFrom, give, inGroups, isOthers, nextOf, partsOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
+import { addDone, after, comesIn, coversOf, doneFrom, give, isOthers, nextOf, partsOf, plannedOn, removeDone, startOf, together, WHO, whoDid, whoOf, within, type Done, type HomeTask, type Who } from "./home";
 import { Picture } from "../parts/pictures";
 import { circlesOf } from "./sheets";
 import { useHome } from "./useHome";
@@ -32,7 +32,7 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
   const { us } = useHome();
   /** One recorded before, for which a tap asks whether to take it away. */
   const [asked, setAsked] = useState<{ task: HomeTask; date: string } | null>(null);
-  const { list, tasks, done, settings, looks } = useHome();
+  const { list, tasks, groups, done, settings, looks } = useHome();
   const [opened, setOpened] = useState<string | null>(null);
   const { started } = settings;
   const comes = (task: HomeTask, date: string) => comesIn(task, date, started);
@@ -162,7 +162,7 @@ export function HomePaper({ today, month, onMonth, who, filled }: { today: strin
     <>
       {failed && <NotSaved />}
       {onMonth && <Row picture={<Tile icon="calendar" />} name="Month" end={<Month month={month} last={today.slice(0, 7)} recorded={done.map((one) => one.date)} onPick={onMonth} />} />}
-      {inGroups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
+      {groups(tasks.filter((task) => !task.archived && !task.paperOnly && circles(task).length)).map((group) => (
         <Section key={group.name} heading={group.name} closed={!group.open} keep={`${list} ${group.name}`}>
           {partsOf(group.tasks).map(({ name, tasks }) =>
             name ? (

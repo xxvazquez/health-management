@@ -331,7 +331,7 @@ flowchart TD
 | "New", or how many are | `NewTag.tsx` | Messages, the bottom bar |
 | Rows of things with a name | `Things.tsx`, `Dated.tsx` | Stool, symptoms, workout, routines, home, print |
 | Adding or changing a task, a symptom, an exercise or a choice | `FormSheet.tsx`, `NameSheet.tsx` | Edit stool, symptoms, workout, routines and our home |
-| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it | Edit stool, symptoms, workout, routines and our home |
+| A list to sort and archive | `EditList.tsx`, `SortedSection.tsx` for one group of it, `GroupOrder.tsx` for the order of the groups | Edit stool, symptoms, workout, routines and our home |
 | Rows and fields | `Row.tsx`, `Fields.tsx`, `Toggle.tsx` | Settings, tasks, sign-in |
 | The wheels | `Wheels.tsx`, `HourField.tsx` | Stool, workout, reminders, weekly email |
 | − and + around a number | `Stepper.tsx` | Workout |
@@ -448,7 +448,7 @@ To add a screen, see [recipe 7](#7-add-a-place-to-the-bottom-bar) and [recipe 8]
 
 | File in [`src/day/symptoms/`](../src/day/symptoms/) | Responsible for |
 |---|---|
-| `symptoms.ts` | **Start here.** Groups, order, what a tap changes, which come up most, adding and renaming |
+| `symptoms.ts` | **Start here.** Groups, order, what a tap changes, adding and renaming |
 | `useSymptoms.ts` | The symptoms and their days, ready for the screen |
 | `useSymptomsDay.tsx` | The card, its window and its calendar |
 | `SymptomsCard.tsx`, `DayNote.tsx` | The symptoms to tap, and the note of the day |

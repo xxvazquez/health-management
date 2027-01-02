@@ -15,7 +15,7 @@ export function SortedSection({ name, items, onOrder, onEdit, children }: { name
           {sort.back}
           {onEdit && (
             <button aria-label={`Edit group ${name}`} onClick={onEdit}>
-              <Icon name="pencil" size={16} />
+              <Icon name="pencil" size={16} share={0.9} />
             </button>
           )}
           {sort.button}

@@ -179,6 +179,7 @@ Everything to tap is at least 44px high. Only a box in the week strip is less, 4
 - The icon before the name of a card stands right on the colour of the header, at the margin, without a tile behind it.
 - On the header of a card its trends are always the last icon at the right, with Edit before it.
 - On the coloured header of a card or a sheet, and on the heading of a section, words and icons have its dark colour.
+- Icons on a heading, such as the pencil and sort, are equally large and as far from each other as from its arrow.
 - The arrow of a heading takes the tap up to the edge of the screen. The area of a word or an icon beside it, such as sort, ends before that, so that neither is tapped by mistake.
 
 ## Warnings

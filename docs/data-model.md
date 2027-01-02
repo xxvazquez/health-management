@@ -119,7 +119,6 @@ erDiagram
         uuid id PK
         text item_type "symptom"
         text name "unique per person"
-        integer sort_order "place on the card"
     }
     SYMPTOM_ITEMS {
         uuid id PK
@@ -320,7 +319,7 @@ erDiagram
 | Key | Meaning |
 |---|---|
 | `stoolSheet` | `order`, `hidden` (archived sections) and `off` (archived choices of a fixed scale). Absent = the built-in arrangement |
-| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms` |
+| `orders` | The order of the person's own words, under `stool:<section>`, of the exercises, under `workout`, and of the symptoms, under `symptoms`. The groups of a list stand under `symptoms groups`, `routines groups` and `home groups`, and only while they are not from A to Z |
 | `names` | What the person calls a word, by the stored one, under the same list names: `{"stool:how": {"Smelly": "Strong smell"}}`. A word that isn't there goes by its stored name |
 | `daysShown` | How many days the dates show, 3 to 7. Absent = 7 |
 | `hiddenOnDay` | The areas the person hides from Day, such as `{"workout": true}`. Absent = everything is shown |

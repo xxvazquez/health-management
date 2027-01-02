@@ -124,7 +124,7 @@ function sample(today: string, owner: string): [string, Row][] {
   ];
   const symptomGroups = [...new Set(symptoms.map(([, group]) => group))];
   return [
-    ...symptomGroups.map((name, n): [string, Row] => ["categories", { id: id("a200", n), user_id: owner, item_type: "symptom", name, sort_order: n }]),
+    ...symptomGroups.map((name, n): [string, Row] => ["categories", { id: id("a200", n), user_id: owner, item_type: "symptom", name }]),
     ...symptoms.map(([name, group], n): [string, Row] => ["symptom_items", { id: id("a300", n), user_id: owner, name, category_id: id("a200", symptomGroups.indexOf(group)), is_archived: false, updated_at: start }]),
     ...Array.from({ length: 400 }, (_, i) => i + 1).flatMap((ago) => {
       const date = addDays(today, -ago);

@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, type RefObject } from "react";
-import { Field } from "../parts/Fields";
-import { Icon } from "../parts/icons";
 import { Hint } from "../parts/Message";
 import { NameSheet } from "../parts/NameSheet";
 import { OwnChoice } from "../parts/OwnChoice";
@@ -13,12 +11,6 @@ import { useWord } from "../parts/useWord";
 export interface SymptomWords {
   name?: string;
   group?: string;
-}
-
-export interface GroupWords {
-  name?: string;
-  /** The group it stands after, by its id. Empty for the first place. */
-  after?: string;
 }
 
 /** The sheet for one symptom: its name and its group, one there is or a new one. Without `symptom` it is for a new one. */
@@ -36,30 +28,9 @@ export function SymptomSheet({ symptom, unsaved, field, groups, taken, onDelete,
   );
 }
 
-const FIRST = "";
-
-/** The sheet for a group: its name, and which of the `others` it stands after. `place` is how many of them stand before it. */
-export function GroupSheet({ group, others, place, unsaved, taken, onSave, onClose }: { group: { id: string; name: string }; others: { id: string; name: string }[]; place: number; unsaved?: GroupWords; taken: (name: string) => string | null; onSave: (name: string, after?: string) => Promise<boolean>; onClose: () => void }) {
-  const before = others[place - 1]?.id ?? FIRST;
+/** The sheet for the name of a group. */
+export function GroupSheet({ group, unsaved, taken, onSave, onClose }: { group: { id: string; name: string }; unsaved?: SymptomWords; taken: (name: string) => string | null; onSave: (name: string) => Promise<boolean>; onClose: () => void }) {
   const name = useWord(undefined, group.name, undefined, unsaved?.name);
-  const [after, setAfter] = useState(unsaved?.after ?? before);
-  const moved = after !== before;
-  useKeepUnsaved<GroupWords>("symptom groups", group.id, moved || name.changed ? { ...(name.changed && { name: name.word }), ...(moved && { after }) } : null);
-  return (
-    <NameSheet title="Edit group" tone="symptoms" name={name} changed={moved} onSave={() => (name.isIn(taken(name.word)) ? undefined : onSave(name.word, moved ? after : undefined))} onClose={onClose}>
-      {others.length > 0 && (
-        <Field label="Place">
-          <select value={after} onChange={({ target }) => setAfter(target.value)}>
-            <option value={FIRST}>First</option>
-            {others.map((other) => (
-              <option key={other.id} value={other.id}>
-                After {other.name}
-              </option>
-            ))}
-          </select>
-          <Icon name="choose" size={16} />
-        </Field>
-      )}
-    </NameSheet>
-  );
+  useKeepUnsaved<SymptomWords>("symptom groups", group.id, name.changed ? { name: name.word } : null);
+  return <NameSheet title="Edit group" tone="symptoms" name={name} onSave={() => (name.isIn(taken(name.word)) ? undefined : onSave(name.word))} onClose={onClose} />;
 }

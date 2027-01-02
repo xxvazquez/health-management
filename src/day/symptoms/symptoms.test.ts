@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import type { Row } from "@/data/tables";
-import { addSymptom, groupsFrom, lastDay, nameTaken, oftenOf, orderWithin, placeGroup, recordedByDay, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
+import { saveGroupOrder } from "../parts/preferences";
+import { addSymptom, groupsFrom, lastDay, nameTaken, orderWithin, recordedByDay, strengthOf, symptomsFrom, tap, type Symptom } from "./symptoms";
 
 const DAY = "2026-12-20";
 const log = (id: string, item_id: string, date = DAY, value: number | null = null): Row => ({ id, item_id, date, value });
@@ -37,20 +38,16 @@ it("finds the last day up to the one looked at, and none for one never recorded"
   expect([lastDay(days, "a", DAY), lastDay(days, "a", "2026-12-21"), lastDay(days, "c", DAY)]).toEqual(["2026-12-18", "2026-12-21", undefined]);
 });
 
-it("puts the five of most days first, without today, and only when there are many", () => {
-  const all = ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => symptom(id));
-  const logs = [...all.flatMap(({ id }, i) => Array.from({ length: i }, (_, n) => log(`${id}${n}`, id, `2026-12-${String(n + 1).padStart(2, "0")}`))), ...Array.from({ length: 9 }, (_, n) => log(`t${n}`, "a"))];
-  expect(oftenOf(all, logs, DAY)).toEqual([]);
-  const names = oftenOf([...all, symptom("i"), symptom("old", false)], [...logs, log("o", "old", "2026-12-01")], DAY).map(({ id }) => id);
-  expect(names).toEqual(["h", "g", "f", "e", "d"]);
-});
-
-it("keeps the order of the groups, and that of a symptom within its own", () => {
-  const groups = [{ id: "1", item_type: "symptom", name: "Skin", sort_order: null }, { id: "2", item_type: "symptom", name: "Pain", sort_order: 1 }, { id: "3", item_type: "symptom", name: "Head", sort_order: 0 }, { id: "4", item_type: "workout", name: "Legs", sort_order: 0 }];
-  expect(groupsFrom(groups).map(({ name }) => name)).toEqual(["Head", "Pain", "Skin"]);
-  const placed = (id: string, after: string) => placeGroup(groupsFrom(groups), id, after).map((change) => "edit" in change && change.edit.id);
-  expect(placed("3", "2")).toEqual(["2", "3", "1"]);
-  expect(placed("1", "")).toEqual(["1", "3", "2"]);
+it("shows the groups from A to Z until they are arranged, and a symptom keeps its place within its own", () => {
+  const groups = [{ id: "1", item_type: "symptom", name: "Skin", sort_order: 0 }, { id: "2", item_type: "symptom", name: "Pain", sort_order: 1 }, { id: "3", item_type: "symptom", name: "Head" }, { id: "4", item_type: "workout", name: "Legs" }];
+  const names = (preferences?: Row) => groupsFrom(groups, preferences).map(({ name }) => name);
+  expect(names()).toEqual(["Head", "Pain", "Skin"]);
+  const arrange = (...keys: string[]) => saveGroupOrder({ prefs: { orders: { workout: ["x"] } } }, "symptoms", keys.map((key) => ({ key, name: groups[Number(key) - 1].name })));
+  const moved = arrange("2", "3");
+  expect(names("row" in moved ? moved.row : undefined)).toEqual(["Pain", "Head", "Skin"]);
+  // From A to Z nothing is kept, so a new group finds its place.
+  expect(arrange("3", "2")).toMatchObject({ row: { prefs: { orders: { workout: ["x"] } } } });
+  expect(arrange("3", "2")).not.toHaveProperty("row.prefs.orders.symptoms groups");
   const symptoms = symptomsFrom(["a", "b", "c"].map((id) => ({ id, name: id, category_id: id === "b" ? "2" : "1", is_archived: false })), undefined);
   expect(orderWithin(symptoms, ["c", "a"])).toEqual(["c", "b", "a"]);
 });
@@ -63,6 +60,6 @@ it("brings back an archived symptom of that name, and makes a group only when it
   expect(nameTaken(all, "nausea", "Cramps")).toBe("Archived");
   expect(addSymptom(all, groups, "nausea", "digestion", DAY)).toEqual([{ table: "symptom_items", edit: { id: "Nausea", is_archived: false, category_id: "g" } }]);
   const [group, item] = addSymptom(all, groups, "Itching", "Skin", DAY);
-  expect(group).toMatchObject({ table: "categories", row: { item_type: "symptom", name: "Skin", sort_order: 1 } });
+  expect(group).toMatchObject({ table: "categories", row: { item_type: "symptom", name: "Skin" } });
   expect(item).toMatchObject({ row: { name: "Itching", category_id: "row" in group && group.row.id } });
 });

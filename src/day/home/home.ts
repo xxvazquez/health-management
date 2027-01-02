@@ -3,7 +3,7 @@ import type { Row } from "@/data/tables";
 import { times, type Who } from "../../../supabase/functions/_shared/records";
 import { after, dueAfter, endOf, isDaily, lastOf, REMIND_AT, REPEATS, writeDone as written, writeOften, type Covers, type Repeat } from "../../../supabase/functions/_shared/homeDue";
 import type { Fact } from "../parts/Facts";
-import { prefsOf, savePrefs } from "../parts/preferences";
+import { groupsInOrder, prefsOf, savePrefs } from "../parts/preferences";
 import { inOneSpelling, sameWord, tidy } from "../parts/words";
 import { addDays, addMonths, clockOf, dayOf, namedDay, offsetAt, WEEKDAYS, weekday, weekStart } from "../time";
 import { isOn, KINDS, MOST_EMPTY, type PageChoice, type SheetKind, type SheetPage } from "./sheets";
@@ -17,7 +17,7 @@ export type ListName = "home" | "routines";
 /** With more circles a task would be higher than a sheet. */
 export const MOST_TIMES = 15;
 
-/** The headings on the card, in Edit and when filling in from paper, and whether each starts open. A task stands below the first that it fits. */
+/** The headings on the card, in Edit and when filling in from paper, and whether each starts open. A task belongs to the first that it fits. */
 const GROUPS: { name: string; open?: true; fits: (task: HomeTask) => boolean }[] = [
   { name: "Daily", open: true, fits: (task) => task.repeat === "daily" && (task.every ?? 1) < 2 && [0, 7].includes(task.days?.length ?? 0) },
   { name: "Weekdays", open: true, fits: ({ repeat, days }) => repeat === "weekdays" && !days?.length },
@@ -127,7 +127,9 @@ export function doneFrom(rows: Row[], { me }: Us): Done[] {
 }
 
 const groupOf = (task: HomeTask) => GROUPS.find((group) => group.fits(task))!;
-export const inGroups = (tasks: HomeTask[]) => GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => groupOf(task) === group) })).filter((group) => group.tasks.length > 0);
+/** The tasks below their headings, from A to Z or in the order of the person. */
+export const inGroups = (tasks: HomeTask[], list: ListName, preferences: Row | undefined) =>
+  groupsInOrder(preferences, list, GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => groupOf(task) === group) })).filter((group) => group.tasks.length > 0), (group) => group.name);
 
 /** More than this in one group gets smaller headings inside it. */
 const LONG = 6;

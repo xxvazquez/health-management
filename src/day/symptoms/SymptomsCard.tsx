@@ -10,12 +10,11 @@ import { AddRow } from "../parts/Row";
 import { Things } from "../parts/Things";
 import { useChanges } from "../parts/useSaving";
 import { DayNote } from "./DayNote";
-import { lastDay, oftenOf, strengthOf, tap, type Symptom } from "./symptoms";
+import { lastDay, strengthOf, tap, type Symptom } from "./symptoms";
 import { SymptomIcon } from "./SymptomIcon";
 import { useSymptoms } from "./useSymptoms";
 
-/** The person's symptoms in their groups, each recorded for the day with one tap and taken away with another. Its row says how long ago it was recorded last, and below all of them is a note about that day.
- * Of many, those that come up most stand first too. They keep their place in their group. */
+/** The person's symptoms in their groups, each recorded for the day with one tap and taken away with another. Its row says how long ago it was recorded last, and below all of them is a note about that day. */
 export function SymptomsCard({ day, today, record, tools, line, onEdit, onTrends, folding }: Pick<Chosen, "day" | "today" | "record" | "tools" | "line"> & { onEdit: () => void; onTrends?: () => void; folding: Folding }) {
   const { read } = useData();
   const { symptoms, groups, logs, byDay } = useSymptoms();
@@ -38,17 +37,15 @@ export function SymptomsCard({ day, today, record, tools, line, onEdit, onTrends
   };
   const [dates, setDates] = useState(false);
   const last = (id: string) => lastDay(byDay, id, day);
-  const often = oftenOf(symptoms, logs, today);
   /** An archived one still shows on a day it was recorded. */
   const offered = symptoms.filter((symptom) => symptom.on || recorded.has(symptom.id));
-  const list = (heading: string, keep: string, some: Symptom[], closed: boolean): ReactNode => {
+  const list = (heading: string, keep: string, some: Symptom[]): ReactNode => {
     const chosen = some.filter((symptom) => recorded.has(symptom.id)).map((symptom) => symptom.id);
     return (
       <Things
         key={keep}
         heading={heading}
         keep={`symptoms ${keep}`}
-        closed={closed}
         steady
         end={chosen.length > 0 && <small>{chosen.length}</small>}
         words={some.map((symptom) => symptom.id)}
@@ -76,10 +73,9 @@ export function SymptomsCard({ day, today, record, tools, line, onEdit, onTrends
       {line}
       {failed && <NotSaved />}
       {offered.length === 0 && <AddRow name="Add your symptoms" onClick={onEdit} />}
-      {often.length > 0 && list("Most often", "often", often, false)}
       {groups.map(({ id, name }) => {
         const some = offered.filter((symptom) => symptom.group === id);
-        return some.length > 0 && list(name, id, some, often.length > 0);
+        return some.length > 0 && list(name, id, some);
       })}
       {offered.length > 0 && <DayNote key={day} day={day} today={today} record={record} />}
     </Card>

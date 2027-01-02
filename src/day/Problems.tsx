@@ -7,7 +7,7 @@ import { MISSING_LINK } from "@/data/sync";
 import type { Row } from "@/data/tables";
 import { AREA_NAMES, AREAS, isShown } from "./areas";
 import { daysShown } from "./daysShown";
-import { DATES, doneFrom, homeSettings, isDated, ownPageFacts, pageFacts, routineSettings, settingsFacts, taskFacts, writeDone } from "./home/home";
+import { DATES, doneFrom, homeSettings, inGroups, isDated, ownPageFacts, pageFacts, routineSettings, settingsFacts, taskFacts, tasksFrom, writeDone } from "./home/home";
 import { LISTS, useHome } from "./home/useHome";
 import { layoutFacts, layoutOf } from "./parts/layout";
 import { choicesOf, OWN, sectionOf, SECTIONS, STOOL_SHEET, type OwnSection } from "./stool/arrange";
@@ -20,7 +20,7 @@ import { Section } from "./parts/Section";
 import { Confirm, Sheet } from "./parts/Sheet";
 import { clockIn, namesFrom, typesOf, type Stool } from "./stool/stool";
 import { useStoolFacts } from "./stool/StoolRead";
-import { symptomsFrom } from "./symptoms/symptoms";
+import { groupsFrom, symptomsFrom } from "./symptoms/symptoms";
 import { useSymptoms } from "./symptoms/useSymptoms";
 import { savedAt, wholeDay } from "./time";
 import { weeklyText } from "./WeeklyEmail";
@@ -117,6 +117,8 @@ function arranged(preferences: Row, rows: Data["rows"]): Fact[] {
     ...(Object.keys(OWN) as OwnSection[]).map((section) => ({ name: SECTIONS[section], value: choicesOf(section, rows("stool_options"), preferences).map((choice) => choice.name).join(", ") })),
     { name: "Exercises", value: exercisesFrom(rows("workout_items"), preferences).map((exercise) => exercise.name).join(", ") },
     { name: "Order of symptoms", value: symptomsFrom(rows("symptom_items"), preferences).map((symptom) => symptom.name).join(", ") },
+    { name: "Symptoms, order of groups", value: groupsFrom(rows("categories"), preferences).map((group) => group.name).join(", ") },
+    ...(["routines", "home"] as const).map((list) => ({ name: `${LISTS[list].title}, order of groups`, value: inGroups(tasksFrom(rows("home_tasks"), list), list, preferences).map((group) => group.name).join(", ") })),
     ...AREA_NAMES.map((area) => ({ name: AREAS[area].name, value: isShown(preferences, area) ? "Shown" : "Hidden" })),
     { name: "Days shown", value: String(daysShown(preferences)) },
     ...(["routines", "home"] as const).map((list) => ({ name: DATES[list], value: isDated(preferences, list) ? "Yes" : "No" })),

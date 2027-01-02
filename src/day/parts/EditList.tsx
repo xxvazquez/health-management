@@ -19,7 +19,7 @@ interface EditItem {
   onDelete?: () => void;
 }
 
-/** Things to archive, after asking, and bring back.
+/** Things to archive, after asking, and bring back. Without `onArchive` they can only be moved.
  * With `onOrder` a grip at the left moves them. The archived ones stand below, under a heading of their own. */
 export function EditList({
   label,
@@ -29,7 +29,7 @@ export function EditList({
 }: {
   label?: string;
   items: EditItem[];
-  onArchive: (key: string, archived: boolean) => void;
+  onArchive?: (key: string, archived: boolean) => void;
   onOrder?: (keys: string[]) => Promise<unknown>;
 }) {
   const [archiving, setArchiving] = useState<EditItem | null>(null);
@@ -48,7 +48,7 @@ export function EditList({
     onOrder && ((next) => onOrder(withArchived(next))),
   );
   const { order, dragging, handleProps, rowRef } = useDragReorder(stored, store);
-  const kind = (movable: boolean) => ["edit", !items.some((item) => item.icon) && "plain", movable && "movable"].filter(Boolean).join(" ");
+  const kind = (movable: boolean) => ["edit", !items.some((item) => item.icon) && "plain", movable && "movable", !onArchive && "lasting"].filter(Boolean).join(" ");
 
   const act = (icon: IconName, says: string, onClick: () => void) => <Act icon={icon} says={says} onClick={onClick} />;
   const row = (item: EditItem) => (
@@ -65,7 +65,7 @@ export function EditList({
           {item.onDelete && act("bin", `Delete ${item.name}`, item.onDelete)}
         </span>
       )}
-      {item.on ? act("archive", `Archive ${item.name}`, () => setArchiving(item)) : act("restore", `Bring back ${item.name}`, () => onArchive(item.key, false))}
+      {onArchive && (item.on ? act("archive", `Archive ${item.name}`, () => setArchiving(item)) : act("restore", `Bring back ${item.name}`, () => onArchive(item.key, false)))}
     </>
   );
 
@@ -103,7 +103,7 @@ export function EditList({
         <ConfirmArchive
           name={archiving.name}
           onYes={() => {
-            onArchive(archiving.key, true);
+            onArchive?.(archiving.key, true);
             setArchiving(null);
           }}
           onNo={() => setArchiving(null)}

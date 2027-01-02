@@ -421,7 +421,7 @@ test.describe("day", () => {
     const look = async (name: string) => {
       const sheet = page.getByRole("dialog", { name, exact: true });
       await expect(sheet).toBeVisible();
-      [sheets[name]] = await headers("dialog > header");
+      sheets[name] = (await headers("dialog > header")).at(-1)!;
       const done = await sheet.getByRole("button", { name: "Done" }).evaluate((button) => {
         const range = document.createRange();
         range.selectNodeContents(button);
@@ -437,6 +437,11 @@ test.describe("day", () => {
     for (const name of ["Calendar", "Settings", "Edit symptoms", "Edit stool"]) {
       await open(name);
       await look(name);
+      if (name === "Edit symptoms") {
+        await open("Order the groups");
+        await look("Order");
+        await page.getByRole("dialog", { name: "Order" }).getByRole("button", { name: "Done" }).click();
+      }
       if (name === "Edit stool") {
         await open("Edit Details");
         await look("Details");

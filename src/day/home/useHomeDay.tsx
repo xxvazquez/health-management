@@ -6,7 +6,7 @@ import type { Month } from "../parts/Month";
 import type { Chosen, OnDay } from "../parts/onDay";
 import { Picture } from "../parts/pictures";
 import { unsavedIn } from "../parts/unsaved";
-import { inGroups, type ListName } from "./home";
+import type { ListName } from "./home";
 import { HomeCard } from "./HomeCard";
 import { HomeEdit } from "./HomeEdit";
 import type { Filled } from "./HomePaper";
@@ -49,19 +49,19 @@ function useCard(list: ListName, { day, today, record, tools, line, onTrends }: 
 
 /** What a person does for themselves, on Diary. */
 export function useRoutinesDay(chosen: Pick<Chosen, "day" | "today" | "record" | "tools" | "line" | "onTrends">): OnDay & { things: Things; paper: Paper | null } {
-  const { tasks, done } = useHome("routines");
+  const { tasks, groups, done } = useHome("routines");
   // What was filled in from paper for a week or a month doesn't say on which day.
   const things = useMemo((): Things => {
     const days = new Map<string, Set<string>>();
     for (const { taskId, covers, amount, date } of done) if (covers === "day" && amount > 0) days.set(date, (days.get(date) ?? new Set()).add(taskId));
     const known = new Set([...days.values()].flatMap((ids) => [...ids]));
-    const kinds = inGroups(tasks).flatMap((group) => group.tasks).filter((task) => known.has(task.id));
+    const kinds = groups(tasks).flatMap((group) => group.tasks).filter((task) => known.has(task.id));
     return {
       tone: "routines",
       kinds: kinds.map(({ id, name, icon }) => ({ id, name, icon: (size) => <Picture icon={icon ?? null} name={name} size={size} /> })),
       byDay: new Map([...days].map(([date, ids]) => [date, kinds.filter((task) => ids.has(task.id)).map(({ id, name }) => ({ id, says: name }))])),
     };
-  }, [tasks, done]);
+  }, [tasks, groups, done]);
   return { things, ...useCard("routines", chosen) };
 }
 

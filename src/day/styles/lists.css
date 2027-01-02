@@ -72,6 +72,8 @@
 .day .edit.plain li { grid-template-columns: minmax(0, 1fr) var(--box); }
 /* The lines of the grip start at the margin. Its tap area reaches the edge, and a little over the icon beside it. */
 .day .edit.movable li { --grip: 30px; grid-template-columns: var(--grip) var(--tile) minmax(0, 1fr) var(--box); padding-left: 0; }
+/* A list that is only moved: a grip and a name, which ends at the margin. */
+.day .edit.movable.lasting li { --from: calc(var(--grip) + var(--gap)); grid-template-columns: var(--grip) minmax(0, 1fr); padding-right: var(--side); }
 .day .edit .held { box-shadow: var(--lifted); }
 .day .edit .name { display: flex; align-items: center; justify-content: space-between; min-height: var(--box); overflow-wrap: anywhere; }
 /* Its arrow stands right before the icon that archives, whose area is wider than what is seen of it. */

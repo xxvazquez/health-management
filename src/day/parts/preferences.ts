@@ -1,5 +1,6 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
+import { isSortedBy, sortedBy } from "./words";
 
 export const prefsOf = (preferences: Row | undefined) => (preferences?.prefs ?? {}) as Row;
 
@@ -36,4 +37,14 @@ export function inOrderOf<T>(preferences: Row | undefined, list: string, items: 
     return at < 0 ? order.length : at;
   };
   return [...items].sort((a, b) => place(a) - place(b));
+}
+
+const groupsOf = (list: string) => `${list} groups`;
+/** The groups of one list from A to Z, or as the person arranged them. New ones then come last. */
+export const groupsInOrder = <T extends { name: string }>(preferences: Row | undefined, list: string, groups: T[], id: (group: T) => string): T[] => inOrderOf(preferences, groupsOf(list), sortedBy(groups, (group) => group.name), id);
+/** Keeps the order of those groups. From A to Z none is kept, so that new ones find their place by themselves. */
+export function saveGroupOrder(preferences: Row | undefined, list: string, groups: { key: string; name: string }[]): Change {
+  if (!isSortedBy(groups, (group) => group.name)) return savePrefs(preferences, withOrder(preferences, groupsOf(list), groups.map((group) => group.key)));
+  const { [groupsOf(list)]: _, ...orders } = ordersOf(preferences);
+  return savePrefs(preferences, { orders });
 }

@@ -109,9 +109,14 @@ it("adds a symptom in a new group, and archives one without losing its days", as
   tap("Edit group Skin", edit);
   const group = await sheet("Edit group");
   fireEvent.change(within(group).getByRole("textbox", { name: "Name" }), { target: { value: "Skin and hair" } });
-  fireEvent.change(within(group).getByRole("combobox", { name: "Place" }), { target: { value: "" } });
   tap("Save", group);
-  await waitFor(() => expect(far.rows("categories").find((row) => row.id === skin!.id)).toMatchObject({ name: "Skin and hair", sort_order: 0 }));
+  await waitFor(() => expect(far.rows("categories").find((row) => row.id === skin!.id)).toMatchObject({ name: "Skin and hair" }));
+  tap("Order the groups", edit);
+  const order = await sheet("Order");
+  fireEvent.keyDown(within(order).getByRole("button", { name: "Move Skin and hair" }), { key: "ArrowUp" });
+  await waitFor(() => expect(far.rows("user_preferences")[0]).toMatchObject({ prefs: { orders: { "symptoms groups": [skin!.id, "head"] } } }));
+  tap("Done", order);
+  await waitFor(() => expect(within(edit).getAllByRole("region").map((group) => group.getAttribute("aria-label"))).toEqual(["Skin and hair", "Head"]));
   tap("Archive Headache", edit);
   fireEvent.click((await screen.findAllByRole("button", { name: "Archive" })).at(-1)!);
   await waitFor(() => expect(far.rows("symptom_items").find((row) => row.id === "h")).toMatchObject({ is_archived: true }));

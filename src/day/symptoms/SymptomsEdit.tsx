@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useData } from "@/data/DataProvider";
 import { ConfirmUnused } from "../parts/ConfirmUnused";
 import { EditList } from "../parts/EditList";
+import { useGroupOrder } from "../parts/GroupOrder";
 import { Icon } from "../parts/icons";
 import { Quiet } from "../parts/Message";
 import { NotSaved } from "../parts/NotSaved";
@@ -12,18 +13,18 @@ import { SortedSection } from "../parts/SortedSection";
 import { useForm } from "../parts/unsaved";
 import { useChanges, useCloseWhenGone } from "../parts/useSaving";
 import { tidy } from "../parts/words";
-import { addSymptom, changeSymptom, groupsFrom, groupTaken, nameTaken, placeGroup, orderWithin, saveSymptomOrder, symptomsFrom, type Group, type Symptom } from "./symptoms";
+import { addSymptom, changeSymptom, groupsFrom, groupTaken, nameTaken, orderWithin, saveSymptomOrder, symptomsFrom, type Group, type Symptom } from "./symptoms";
 import { SymptomIcon } from "./SymptomIcon";
-import { GroupSheet, SymptomSheet, type GroupWords, type SymptomWords } from "./SymptomSheet";
+import { GroupSheet, SymptomSheet, type SymptomWords } from "./SymptomSheet";
 import { useSymptoms } from "./useSymptoms";
 
-/** The person's symptoms, group by group: which are on the card, in what order, those archived, and new ones. The heading of a group changes its name and its place. */
+/** The person's symptoms, group by group: which are on the card, in what order, those archived, and new ones. The pencil of a group changes its name. */
 export function SymptomsEdit({ today, onClose }: { today: string; onClose: () => void }) {
   const { read } = useData();
   const { failed, change } = useChanges();
   const { symptoms, groups, logs } = useSymptoms();
   const form = useForm<SymptomWords, Symptom>("symptoms", (id) => symptoms.find((symptom) => symptom.id === id));
-  const groupForm = useForm<GroupWords, Group>("symptom groups", (id) => groups.find((group) => group.id === id));
+  const groupForm = useForm<SymptomWords, Group>("symptom groups", (id) => groups.find((group) => group.id === id));
   const [deleting, setDeleting] = useState<Symptom | null>(null);
   const { opened, adding, leave } = form;
   const group = groupForm.opened;
@@ -35,7 +36,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
   /** The lists as they are stored at that moment. */
   const stored = async () => {
     const [items, categories, [preferences]] = await Promise.all([read("symptom_items"), read("categories"), read("user_preferences")]);
-    return { symptoms: symptomsFrom(items, preferences), groups: groupsFrom(categories), preferences };
+    return { symptoms: symptomsFrom(items, preferences), groups: groupsFrom(categories, preferences), preferences };
   };
   const order = (ids: string[]) =>
     change(async () => {
@@ -61,6 +62,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
   const archived = symptoms.filter((symptom) => !symptom.on);
   /** The groups that stand on the card. */
   const shown = groups.filter(({ id }) => symptoms.some((symptom) => symptom.on && symptom.group === id));
+  const grouping = useGroupOrder("symptoms", shown.map(({ id, name }) => ({ key: id, name })));
   const saved = async (stored: Promise<boolean>, close: () => void) => {
     const fine = await stored;
     if (fine) close();
@@ -78,6 +80,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
             <button aria-label="Add a symptom" aria-expanded={adding} onClick={form.toggle}>
               <Icon name="plus" />
             </button>
+            {grouping.button}
           </Tools>
         }
       >
@@ -93,6 +96,7 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
         })}
         {archived.length > 0 && list(undefined, archived, false)}
       </Sheet>
+      {grouping.sheet}
       {(opened || adding) && (
         <SymptomSheet
           key={opened?.id}
@@ -118,16 +122,9 @@ export function SymptomsEdit({ today, onClose }: { today: string; onClose: () =>
         <GroupSheet
           key={group.id}
           group={group}
-          others={shown.filter(({ id }) => id !== group.id)}
-          place={shown.findIndex(({ id }) => id === group.id)}
           unsaved={groupForm.left}
           taken={(name) => groupTaken(groups, name, group.id)}
-          onSave={(name, after) =>
-            saved(
-              change(async () => [{ table: "categories", edit: { id: group.id, name: tidy(name) } }, ...(after === undefined ? [] : placeGroup((await stored()).groups, group.id, after))]),
-              groupForm.leave,
-            )
-          }
+          onSave={(name) => saved(change(async () => [{ table: "categories", edit: { id: group.id, name: tidy(name) } }]), groupForm.leave)}
           onClose={groupForm.leave}
         />
       )}

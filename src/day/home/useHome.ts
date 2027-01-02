@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo } from "react";
 import { useData } from "@/data/DataProvider";
-import { countsByDay, doneFrom, homePage, homeSettings, isDated, looksOf, partnerName, routinePage, routineSettings, setHome, setHomePage, setRoutinePage, setRoutines, tasksFrom, usFrom, type ListName, type ListSettings, type Who } from "./home";
+import { countsByDay, doneFrom, homePage, homeSettings, inGroups, isDated, looksOf, partnerName, routinePage, routineSettings, setHome, setHomePage, setRoutinePage, setRoutines, tasksFrom, usFrom, type HomeTask, type ListName, type ListSettings, type Who } from "./home";
 import { sheetPages, type PageChoice, type SheetPage } from "./sheets";
 
 /** What each list is called on its card and in its windows. */
@@ -42,6 +42,6 @@ export function useHome(given?: ListName) {
     const pages = sheetPages(tasks, (page) => (home ? homePage(shared, page) : routinePage(preferences, page)));
     /** Changes what a printed page has of its own, from what is stored at that moment. */
     const setPage = async (page: SheetPage, chosen: Partial<PageChoice>) => (home ? setHomePage(await read("home_sheet_pages"), us, page, chosen) : setRoutinePage((await read("user_preferences"))[0], page, chosen));
-    return { list, pages, setPage, words: LISTS[list], us, tasks, done, names, initials, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
+    return { list, pages, setPage, words: LISTS[list], us, tasks, groups: (some: HomeTask[]) => inGroups(some, list, preferences), done, names, initials, looks: looksOf(home ? homes : [], us), paper: settings.tracking === "paper", dated: isDated(preferences, list), settings, set, counts: countsByDay(done, tasks), used: new Set(entries.map((entry) => String(entry.task_id))) };
   }, [items, entries, preferences, links, homes, shared, owner, list, read, mine]);
 }

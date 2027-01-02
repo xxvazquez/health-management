@@ -1,8 +1,7 @@
 import type { Change } from "@/data/store";
 import type { Row } from "@/data/tables";
-import { inOrderOf, savePrefs, withOrder } from "../parts/preferences";
+import { groupsInOrder, inOrderOf, savePrefs, withOrder } from "../parts/preferences";
 import { sameWord, sortedBy, tidy } from "../parts/words";
-import { addDays } from "../time";
 
 export interface Symptom {
   id: string;
@@ -19,12 +18,8 @@ export interface Group {
 
 const ORDER = "symptoms";
 
-/** The person's groups in their order, and those without a place behind them from A to Z. */
-export function groupsFrom(categories: Row[]): Group[] {
-  const place = (row: Row) => (typeof row.sort_order === "number" ? row.sort_order : Infinity);
-  const mine = sortedBy(categories.filter((row) => row.item_type === "symptom"), (row) => String(row.name));
-  return mine.sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b))).map((row) => ({ id: String(row.id), name: String(row.name) }));
-}
+/** The person's groups, from A to Z or in the person's order. */
+export const groupsFrom = (categories: Row[], preferences: Row | undefined): Group[] => groupsInOrder(preferences, ORDER, categories.filter((row) => row.item_type === "symptom").map((row) => ({ id: String(row.id), name: String(row.name) })), (group) => group.id);
 
 /** Every symptom in the person's order, the archived ones included. */
 export function symptomsFrom(items: Row[], preferences: Row | undefined): Symptom[] {
@@ -38,13 +33,6 @@ export function orderWithin(symptoms: Symptom[], ids: string[]): string[] {
   let next = 0;
   return symptoms.map(({ id }) => (ids.includes(id) ? ids[next++] : id));
 }
-/** Puts a group right after another one, or first when that one isn't there. */
-export function placeGroup(groups: Group[], id: string, after: string): Change[] {
-  const ids = groups.map((group) => group.id).filter((other) => other !== id);
-  ids.splice(ids.indexOf(after) + 1, 0, id);
-  return ids.map((one, place) => ({ table: "categories", edit: { id: one, sort_order: place } }));
-}
-
 /** Which symptoms were recorded on each day, each once. A day without one is unknown, never free of symptoms. */
 export function recordedByDay(logs: Row[]): Map<string, Set<string>> {
   const days = new Map<string, Set<string>>();
@@ -74,25 +62,6 @@ export function strengthOf(logs: Row[], id: string, day: string): number | null 
   return most > 1 || (most === 1 && day > LAST_UNGRADED) ? most : null;
 }
 
-/** With more symptoms than this, those that come up most stand first as well. */
-const MANY = 8;
-const OFTEN = 5;
-/** Those recorded on most of the last 30 days, then the latest, then the most ever. Today is left out, so that none moves while one records. */
-export function oftenOf(symptoms: Symptom[], logs: Row[], today: string): Symptom[] {
-  const offered = symptoms.filter((symptom) => symptom.on);
-  if (offered.length <= MANY) return [];
-  const from = addDays(today, -30);
-  const counted = offered.map((symptom) => {
-    const days = [...new Set(logs.filter((log) => log.item_id === symptom.id && String(log.date) < today).map((log) => String(log.date)))].sort();
-    return { symptom, days: days.length, lately: days.filter((day) => day >= from).length, last: days.at(-1) ?? "" };
-  });
-  return counted
-    .filter(({ days }) => days > 0)
-    .sort((a, b) => b.lately - a.lately || b.last.localeCompare(a.last) || b.days - a.days)
-    .slice(0, OFTEN)
-    .map(({ symptom }) => symptom);
-}
-
 /** Where another symptom already has this name, or null. A new one may have that of an archived one, which then comes back. */
 export function nameTaken(symptoms: Symptom[], name: string, id?: string): string | null {
   const there = symptoms.find((symptom) => symptom.id !== id && sameWord(symptom.name, name));
@@ -106,7 +75,7 @@ function groupNamed(groups: Group[], name: string): { id: string; changes: Chang
   const there = groups.find((group) => sameWord(group.name, name));
   if (there) return { id: there.id, changes: [] };
   const id = crypto.randomUUID();
-  return { id, changes: [{ table: "categories", row: { id, item_type: "symptom", name: tidy(name), sort_order: groups.length } }] };
+  return { id, changes: [{ table: "categories", row: { id, item_type: "symptom", name: tidy(name) } }] };
 }
 
 /** Adds a symptom to a group, or brings back the archived one of that name. */

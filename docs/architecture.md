@@ -90,7 +90,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | | `StoolSheet`, `StoolRead`, `StoolEdit`, `stoolIcons` | One stool to fill in, one to read, Edit stool, the drawings |
 | | `WordSheet.tsx` | The sheet for a new choice, or for one of the person's own words |
 | | `useStoolSetup.ts` | How the person set up the sheet, and the ways to change it |
-| `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, which come up most, new ones, the note of a day |
+| `src/day/symptoms/` | `symptoms.ts` | The rules: groups, order, what a tap changes, the last day, new ones, the note of a day |
 | | `SymptomsCard`, `DayNote`, `SymptomsEdit`, `SymptomSheet`, `SymptomIcon` | The card, its note, Edit symptoms, its sheets for a symptom and for a group, the picture of each |
 | | `useSymptoms.ts` | The symptoms, their groups and everything recorded for them |
 | `src/day/workout/` | `workout.ts` | The rules: units, order, the last weight of a day, the line of an exercise in the week, how a weight compares, new exercises |
@@ -233,8 +233,7 @@ Every section except Type can also be archived as a whole.
 | How strong it was | Isn't asked. A record that has a number says so in its row, "Strength 3". Up to 28 August 2026 every one was stored as 1, so there a 1 says nothing and isn't shown (`strengthOf`) |
 | A day without one | Is unknown, never a day free of symptoms |
 | The last day | At the margin of each row, as in [Routines](#routines): "2d", or the date after a tap. Never in red, because nothing is planned |
-| Most often | With more than eight symptoms, the five recorded on most of the last 30 days stand first as well (`oftenOf`). Today doesn't count, so none moves while one records. Each keeps its place in its group |
-| Groups | The person's own. They start closed when Most often is there, and stay as they were left. The number beside a name says how many of it are recorded that day |
+| Groups | The person's own, [from A to Z or in an order of one's own](#the-order-of-the-headings). They start open, and stay as they were left. The number beside a name says how many of it are recorded that day |
 | An archived symptom | Still stands in the card on a day it was recorded |
 | The note | One for each day, about all of its symptoms. Saved while it is typed. On an earlier day it asks first, as a tap does |
 | The picture | Found by the words in its name (`SymptomIcon`). One whose name says nothing that can be shown has a thermometer |
@@ -243,7 +242,7 @@ Every section except Type can also be archived as a whole.
 
 - **Renaming:** always possible, because records point to the symptom and not to its name.
 - **Names:** two symptoms can't share one, also when one is archived. Adding the name of an archived one brings that one back.
-- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name and its place. One without symptoms is shown nowhere.
+- **Groups:** chosen in the sheet of each symptom, or typed there for a new one. The pencil in the heading of a group changes its name. One without symptoms is shown nowhere.
 - **Deleting a symptom:** only while nothing is recorded for it.
 - **Stored in:** [data model → Symptoms](data-model.md#symptoms).
 
@@ -362,6 +361,18 @@ A task stands below the first heading it fits, by how often it is planned (`GROU
 | Weekly, Monthly, Every 3 months, Twice a year | As their name says |
 
 A group of more than six has smaller headings inside: the category of a home task, or the part of the day of a routine (`partsOf`). They are the same on the card and in the month from paper, and stay open or closed in both. Edit has one list for each frequency, because its order also says which of these headings comes first.
+
+### The order of the headings
+
+The same for the headings of Routines and Our home and for the groups of Symptoms (`useGroupOrder`):
+
+| Question | Answer |
+|---|---|
+| Until they are moved | From A to Z, also when one is added |
+| To move them | The icon beside + in Edit opens **Order**, with a grip for each and a sort |
+| Once moved | They keep that order, and a new one comes last. Sorted from A to Z again, new ones find their place by themselves |
+| Whose it is | One person's, on all their devices. In Our home each of the two has an order of their own |
+| On paper | The printed sheets keep their own order |
 
 ### In the calendar
 
@@ -696,7 +707,8 @@ In `src/day/parts/`. Nothing here knows about one kind of record.
 | `useRepeat` | A button that goes on while it is held, such as − and + of a weight |
 | `useStored` | Keeps a new order on screen while it is being stored |
 | `useSaving.ts` | Changes stored one after the other, saving when the app goes out of sight, and closing the sheet of a record deleted elsewhere |
-| `EditList` | A list whose rows are archived and brought back, optionally moved by a grip |
+| `EditList` | A list whose rows are archived and brought back, or only moved, by a grip |
+| `useGroupOrder` | The order of the groups of a list: the button for its Edit, and the window where they are moved |
 | `SortedSection` | One group of such a list, with a sort of its own in its heading, and a pencil when the group itself can be changed |
 | `useSort` | The icon that sorts a list A–Z, then Z–A, and the Undo that brings back the order from before |
 | `Drawing` | The frame for a drawing of our own, or for one on a square of another size |
