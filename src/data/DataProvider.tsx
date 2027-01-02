@@ -51,14 +51,20 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
   const behind = useRef(false);
   /** The latest reading. Every change in the store starts one, so whoever made the change waits for this. */
   const newest = useRef<Promise<void>>(Promise.resolve());
+  /** Tables that changed and aren't on screen yet. One leaves only once a reading that began after its change is shown. */
+  const due = useRef(new Set<TableName>());
 
   // A slower, older reading never replaces a newer one: it waits for that one instead,
-  // so whoever asked for it finds the screen up to date.
-  const load = useCallback((): Promise<void> => {
+  // so whoever asked for it finds the screen up to date. It reads what that one would have.
+  // A table that didn't change keeps its rows, and so everything calculated from them.
+  const load = useCallback((changed: readonly TableName[] = tables): Promise<void> => {
+    for (const table of changed) due.current.add(table);
     const read = async () => {
-      const [waiting, arrived, ...rows] = await Promise.all([store.waiting(owner), store.arrived(owner, tables), ...tables.map((table) => store.rows(owner, table))]);
+      const some = tables.filter((table) => due.current.has(table));
+      const [waiting, arrived, ...rows] = await Promise.all([store.waiting(owner), store.arrived(owner, tables), ...some.map((table) => store.rows(owner, table))]);
       if (newest.current !== reading) return newest.current;
-      setLoaded({ waiting, arrived, rows: new Map(tables.map((table, i) => [table, rows[i]])) });
+      due.current.clear();
+      setLoaded((now) => ({ waiting, arrived, rows: new Map([...(now?.rows ?? []), ...some.map((table, i) => [table, rows[i]] as const)]) }));
     };
     const reading: Promise<void> = read();
     newest.current = reading;
@@ -83,7 +89,7 @@ export function DataProvider({ source, tables, children }: { source: Source; tab
   useEffect(() => {
     const everything = () => void reach(true);
     const visible = () => document.visibilityState === "visible" && everything();
-    const stop = store.onChange(() => void load());
+    const stop = store.onChange((changed) => void load(changed));
     void load();
     everything();
     window.addEventListener("online", everything);

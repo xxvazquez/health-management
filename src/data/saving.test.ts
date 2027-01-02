@@ -63,8 +63,21 @@ it("tells another window with the same records what changed", async () => {
   const told = vi.fn();
   window.onChange(told);
   await put(stool());
-  await vi.waitFor(() => expect(told).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(told.mock.calls).toEqual([[["stool_logs"]]]));
   window.close();
+});
+
+it("tells in which tables another device changed something, and nothing when it didn't", async () => {
+  far.put("categories", { ...ONE.categories, user_id: ME });
+  await syncAll();
+  const told = vi.fn();
+  store.onChange(told);
+  await syncAll();
+  expect(told).not.toHaveBeenCalled();
+  far.put("stool_logs", stool({ user_id: ME }));
+  far.drop("categories", { ...ONE.categories, user_id: ME });
+  await syncAll();
+  expect(told.mock.calls).toEqual([[["categories", "stool_logs"]]]);
 });
 
 describe("every kind of record", () => {

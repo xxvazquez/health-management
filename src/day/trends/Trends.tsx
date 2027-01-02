@@ -41,7 +41,9 @@ export function Trends({ today, only, onStool, children }: { today: string; only
   const routines = useHome("routines");
   // Who did what says something only of two people.
   const homeShown = home.us.partner !== undefined && home.done.length > 0;
-  const weeks = weeksOf([...(stoolShown ? stools : []), ...(symptomsShown ? symptoms.logs : []), ...(feelingsShown ? [...feelings.logs, ...checkins.filter((row) => FEELINGS.some(({ id }) => typeof row[id] === "number"))] : []), ...(workoutShown ? lifts : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => String(date)), today);
+  const { first } = weeksOf([...(stoolShown ? stools : []), ...(symptomsShown ? symptoms.logs : []), ...(feelingsShown ? [...feelings.logs, ...checkins.filter((row) => FEELINGS.some(({ id }) => typeof row[id] === "number"))] : []), ...(workoutShown ? lifts : []), ...(routinesShown ? routines.done : []), ...(homeShown ? home.done : [])].map(({ date }) => String(date)), today);
+  // The same weeks until the first record or the day is another, so that a card calculates again only for records of its own.
+  const weeks = useMemo(() => weeksOf([first], today), [first, today]);
   const [chosen, setChosen] = useLeft<Chosen>(only ? undefined : "trends period", { period: { n: 6, unit: "months" }, own: false });
   const [folded, setFolded] = useLeft<Trended[]>(only ? undefined : "trends folded", only ? CARDS.filter((card) => card !== only) : []);
   const folding = (area: Trended) => ({ folded: folded.includes(area), onFold: () => setFolded((now) => (now.includes(area) ? now.filter((one) => one !== area) : [...now, area])) });

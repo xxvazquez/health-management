@@ -90,14 +90,15 @@ export async function openStore(name = "lauva-day") {
       return (await connection).transaction(["records", "counters"], mode);
     }
   }
-  const listeners = new Set<() => void>();
-  const tell = () => listeners.forEach((listener) => listener());
+  const listeners = new Set<(tables?: TableName[]) => void>();
+  const tell = (tables?: TableName[]) => listeners.forEach((listener) => listener(tables));
   /** Other windows with the same records open. A message never comes back to the one that sent it. */
   const windows = "BroadcastChannel" in globalThis ? new BroadcastChannel(name) : null;
-  if (windows) windows.onmessage = tell;
-  const changed = () => {
-    tell();
-    if (!closed) windows?.postMessage(null);
+  if (windows) windows.onmessage = ({ data }: MessageEvent<TableName[] | null>) => tell(data ?? undefined);
+  /** Without `tables`, any of them may have changed. */
+  const changed = (tables?: TableName[]) => {
+    tell(tables);
+    if (!closed) windows?.postMessage(tables ?? null);
   };
 
   /** Stores every change or none of them. */
@@ -149,7 +150,7 @@ export async function openStore(name = "lauva-day") {
     } catch (error) {
       throw new NotSavedError(error);
     }
-    changed();
+    changed(changes.map(({ table }) => table));
   }
 
   /** Replaces one entry based on how it is now, in one step. Returning null removes it.
@@ -165,7 +166,7 @@ export async function openStore(name = "lauva-day") {
     }
     await tx.done;
     // Which versions were sent isn't shown anywhere, so nothing has to be read again for it.
-    if (now && !(then && JSON.stringify({ ...now, sent: [] }) === JSON.stringify({ ...then, sent: [] }))) changed();
+    if (now && !(then && JSON.stringify({ ...now, sent: [] }) === JSON.stringify({ ...then, sent: [] }))) changed([entry.table]);
     return now !== undefined;
   }
 
@@ -217,7 +218,7 @@ export async function openStore(name = "lauva-day") {
     const tx = await begin("readwrite");
     const records = tx.objectStore("records");
     // Asked for often, and mostly nothing is new.
-    let news = false;
+    const news = new Set<TableName>();
     for (const [table, rows] of tables) {
       const here = new Map((await records.index("table").getAll([owner, table])).map((entry) => [entry.key, entry]));
       for (const row of rows) {
@@ -226,21 +227,21 @@ export async function openStore(name = "lauva-day") {
         here.delete(key);
         if (now?.order !== undefined) continue;
         if (now && JSON.stringify(now.base) === JSON.stringify(row)) continue;
-        news = true;
+        news.add(table);
         await records.put({ owner, table, key, row, base: row, edit: now?.edit ?? 0, sent: [] });
       }
       for (const gone of here.values()) {
         if (gone.order !== undefined) continue;
-        news = true;
+        news.add(table);
         await records.delete([owner, table, gone.key]);
       }
       const counters = tx.objectStore("counters");
       if (await counters.get(arrivedKey(owner, table))) continue;
-      news = true;
+      news.add(table);
       await counters.put(1, arrivedKey(owner, table));
     }
     await tx.done;
-    if (news) changed();
+    if (news.size) changed([...news]);
   }
 
   return {
@@ -275,7 +276,8 @@ export async function openStore(name = "lauva-day") {
       const counters = (await begin("readonly")).objectStore("counters");
       return (await Promise.all(tables.map((table) => counters.get(arrivedKey(owner, table))))).every(Boolean);
     },
-    onChange(listener: () => void): () => void {
+    /** Tells of every change, here or in another window, and in which tables. Without them it may be any. */
+    onChange(listener: (tables?: TableName[]) => void): () => void {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },

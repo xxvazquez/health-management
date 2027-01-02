@@ -130,6 +130,7 @@ The diagram is in the [README](../README.md#how-saving-works), the rules under [
 | Nothing is added before the records are here | Until the first loading on a device has gone through, Day says that it is loading or couldn't, and offers nothing to add. An empty list would look like lost records |
 | One record holds up no other | When the server fails on one record, the rest is still sent and loaded, and that one is tried again |
 | Two windows agree | A change stored in one shows at once in another on the same device (`BroadcastChannel` in `store.ts`) |
+| Only what changed is read again | The store says in which tables something changed, and `DataProvider` reads only those. The others keep their rows, so nothing is calculated from them again |
 | Loading is careful | It asks only for the tables the screen shows. It never touches a record that still waits. An incomplete list, or one given while signed out, isn't used |
 
 ## Every screen stays as it was left
