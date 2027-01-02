@@ -505,8 +505,11 @@ it("fills in a month from paper with one tap a task, leaves out what is taken ou
     fireEvent.click(await dishes.findByRole("button", { name: "1 Dec, 1 of 2" }), { detail: 0 });
     fireEvent.click(await dishes.findByRole("button", { name: "2 Dec, 1 of 2" }), { detail: 0 });
     fireEvent.click(await dishes.findByRole("button", { name: "2 Dec, 2 of 2" }), { detail: 0 });
+    // Once the last tap shows, all are stored on the phone. They are sent one by one, however long that takes.
+    await dishes.findByRole("button", { name: "2 Dec" });
+    while ((await source.store.waiting(ME)).length) await new Promise((later) => setTimeout(later, 20));
     // 24 days, without the one there was, the one taken out, and with the weeks of 7, 14 and 21 December.
-    await waitFor(() => expect(entries()).toHaveLength(1 + 22 + 3 + 23), { timeout: 3000 });
+    expect(entries()).toHaveLength(1 + 22 + 3 + 23);
     expect(entries().filter((row) => row.task_id === "be" && row.date === "2026-12-03")).toMatchObject([{ person_id: "partner" }]);
     expect(entries().some((row) => row.task_id === "be" && row.date === "2026-12-10")).toBe(false);
     expect(entries().filter((row) => row.task_id === "ba").map((row) => [row.date, row.covers])).toEqual([["2026-12-07", "week"], ["2026-12-14", "week"], ["2026-12-21", "week"]]);
